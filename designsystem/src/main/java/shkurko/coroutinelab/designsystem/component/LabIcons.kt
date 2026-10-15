@@ -16,10 +16,13 @@ object LabIcons {
     val Stop: Painter @Composable get() = painterResource(R.drawable.ic_stop)
     val Search: Painter @Composable get() = painterResource(R.drawable.ic_search)
     val Close: Painter @Composable get() = painterResource(R.drawable.ic_close)
+    val ChevronLeft: Painter @Composable get() = painterResource(R.drawable.ic_chevron_left)
     val ChevronRight: Painter @Composable get() = painterResource(R.drawable.ic_chevron_right)
     val ExpandMore: Painter @Composable get() = painterResource(R.drawable.ic_expand_more)
     val Book: Painter @Composable get() = painterResource(R.drawable.ic_book)
     val CheckCircle: Painter @Composable get() = painterResource(R.drawable.ic_check_circle)
     val Schedule: Painter @Composable get() = painterResource(R.drawable.ic_schedule)
     val Code: Painter @Composable get() = painterResource(R.drawable.ic_code)
+    val Lightbulb: Painter @Composable get() = painterResource(R.drawable.ic_lightbulb)
+    val Restart: Painter @Composable get() = painterResource(R.drawable.ic_restart)
 }

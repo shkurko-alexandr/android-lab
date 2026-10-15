@@ -27,7 +27,7 @@ New ──start──▶ Active ──тело готово──▶ Completing 
 
 ## Как изучать
 
-1. Ликбез: «Structured concurrency», «Job», «CoroutineScope», «SupervisorJob».
+1. Теория, тема «Корутины»: Structured concurrency, Job, CoroutineScope, Exception propagation, SupervisorJob.
 2. Приложение: дорожки на таймлайне вложены так же, как Job'ы в дереве.
    - «Родитель ждёт детей» — тонкая полоса родителя тянется до последнего ребёнка.
    - «Отмена идёт вниз», «Ошибка идёт вверх», «Отмена ребёнка…» — сравни, кто получает ✕, а кто 💥.

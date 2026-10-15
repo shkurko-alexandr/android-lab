@@ -5,19 +5,24 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import shkurko.coroutinelab.core.ui.LessonScreen
 import shkurko.coroutinelab.designsystem.theme.CoroutineLabTheme
 import shkurko.coroutinelab.home.HomeScreen
 import shkurko.coroutinelab.lessons.allLessons
 import shkurko.coroutinelab.reference.BestPracticesScreen
-import shkurko.coroutinelab.reference.GlossaryScreen
+import shkurko.coroutinelab.theory.CardsScreen
+import shkurko.coroutinelab.theory.TopicsScreen
+import shkurko.coroutinelab.theory.theoryTopics
 
 /**
- * Навигация намеренно простая: текущий экран — это строка-маршрут.
+ * Навигация намеренно простая: стек строк-маршрутов.
+ * «home» → «theory» → «theory/2» → «lesson/4»; «назад» снимает верхний маршрут.
  * (Navigation Compose здесь только отвлекал бы от корутин.)
  */
 class MainActivity : ComponentActivity() {
@@ -28,20 +33,38 @@ class MainActivity : ComponentActivity() {
             // Тема — из модуля :designsystem. Каждый экран сам рисует свой Scaffold
             // (верхнюю панель и отступы от системных баров).
             CoroutineLabTheme {
-                var route by rememberSaveable { mutableStateOf("home") }
-                BackHandler(enabled = route != "home") { route = "home" }
-                val goHome = { route = "home" }
+                val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf("home") }
+                val route = backStack.last()
+                val open: (String) -> Unit = { backStack.add(it) }
+                val back: () -> Unit = { backStack.removeAt(backStack.lastIndex) }
+                BackHandler(enabled = backStack.size > 1, onBack = back)
 
-                when {
-                    route == "glossary" -> GlossaryScreen(onBack = goHome)
-                    route == "practices" -> BestPracticesScreen(onBack = goHome)
-                    route.startsWith("lesson/") -> {
-                        val number = route.removePrefix("lesson/").toInt()
-                        LessonScreen(allLessons.first { it.number == number }, onBack = goHome)
+                // Сохраняет состояние экранов в стеке (например, открытую карточку темы),
+                // пока поверх открыт другой экран.
+                val stateHolder = rememberSaveableStateHolder()
+                stateHolder.SaveableStateProvider(route) {
+                    when {
+                        route == "theory" -> TopicsScreen(onBack = back, onOpenTopic = { open("theory/$it") })
+                        route.startsWith("theory/") -> CardsScreen(
+                            topic = theoryTopics[route.removePrefix("theory/").toInt()],
+                            availableLessons = allLessons.map { it.number }.toSet(),
+                            onBack = back,
+                            onOpenLesson = { open("lesson/$it") },
+                        )
+                        route == "practices" -> BestPracticesScreen(onBack = back)
+                        route.startsWith("lesson/") -> {
+                            val number = route.removePrefix("lesson/").toInt()
+                            LessonScreen(allLessons.first { it.number == number }, onBack = back)
+                        }
+                        else -> HomeScreen(onOpen = open)
                     }
-                    else -> HomeScreen(onOpen = { route = it })
                 }
             }
         }
     }
 }
+
+private val backStackSaver = listSaver<SnapshotStateList<String>, String>(
+    save = { it.toList() },
+    restore = { it.toMutableStateList() },
+)

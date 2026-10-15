@@ -22,10 +22,28 @@ import androidx.compose.ui.text.style.TextOverflow
  * - [large] — большая шапка, которая сворачивается при прокрутке (для главного экрана).
  * - [content] получает отступы: под панелью и над системными барами — их нужно применить.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabScaffold(
     title: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    large: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) = LabScaffold(
+    titleContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    modifier = modifier,
+    onBack = onBack,
+    large = large,
+    actions = actions,
+    content = content,
+)
+
+/** То же, но заголовок — произвольный composable (например, [Breadcrumbs]). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LabScaffold(
+    titleContent: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     large: Boolean = false,
@@ -39,9 +57,6 @@ fun LabScaffold(
             }
         }
     }
-    val titleText: @Composable () -> Unit = {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
 
     if (large) {
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -49,7 +64,7 @@ fun LabScaffold(
             modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
                 LargeTopAppBar(
-                    title = titleText,
+                    title = titleContent,
                     navigationIcon = navigationIcon,
                     actions = actions,
                     scrollBehavior = scrollBehavior,
@@ -60,7 +75,7 @@ fun LabScaffold(
     } else {
         Scaffold(
             modifier = modifier,
-            topBar = { TopAppBar(title = titleText, navigationIcon = navigationIcon, actions = actions) },
+            topBar = { TopAppBar(title = titleContent, navigationIcon = navigationIcon, actions = actions) },
             content = content,
         )
     }

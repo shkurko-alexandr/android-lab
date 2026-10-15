@@ -1,0 +1,224 @@
+package shkurko.coroutinelab.theory
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import shkurko.coroutinelab.designsystem.component.Breadcrumbs
+import shkurko.coroutinelab.designsystem.component.CodeBlock
+import shkurko.coroutinelab.designsystem.component.Crumb
+import shkurko.coroutinelab.designsystem.component.LabIcons
+import shkurko.coroutinelab.designsystem.component.LabScaffold
+import shkurko.coroutinelab.designsystem.theme.LabTheme
+
+/**
+ * Карточки одной темы: по одной на экран, листаются свайпом или кнопками.
+ *
+ * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
+ */
+@Composable
+fun CardsScreen(
+    topic: TheoryTopic,
+    availableLessons: Set<Int>,
+    onBack: () -> Unit,
+    onOpenLesson: (Int) -> Unit,
+) {
+    val progress = readProgress()
+    // Открываем тему на первой непрочитанной карточке (или на первой, если прочитано всё).
+    val pager = rememberPagerState(
+        initialPage = topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0),
+        pageCount = { topic.cards.size },
+    )
+    val scope = rememberCoroutineScope()
+    var confirmReset by remember { mutableStateOf(false) }
+
+    // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
+    // Каждый раз, когда пейджер остановился на странице, отмечаем карточку прочитанной.
+    LaunchedEffect(pager, topic) {
+        snapshotFlow { pager.settledPage }.collect { page -> progress.markRead(topic.cards[page]) }
+    }
+
+    LabScaffold(
+        titleContent = { Breadcrumbs(listOf(Crumb("Теория", onBack), Crumb(topic.title))) },
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { confirmReset = true }) {
+                Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс темы")
+            }
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            LinearProgressIndicator(
+                progress = { (pager.currentPage + 1f) / topic.cards.size },
+                strokeCap = StrokeCap.Round,
+                drawStopIndicator = {},
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+            )
+            HorizontalPager(
+                state = pager,
+                contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
+                pageSpacing = LabTheme.spacing.s,
+                modifier = Modifier.weight(1f),
+            ) { page ->
+                TheoryCardView(topic.cards[page], availableLessons, onOpenLesson)
+            }
+
+            val last = pager.currentPage == topic.cards.lastIndex
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.s),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                    enabled = pager.currentPage > 0,
+                    contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
+                ) {
+                    Icon(LabIcons.ChevronLeft, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text("Назад")
+                }
+                Text(
+                    "${pager.currentPage + 1} / ${topic.cards.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        if (last) onBack() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                    },
+                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                ) {
+                    Text(if (last) "К темам" else "Далее")
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Icon(
+                        if (last) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                }
+            }
+        }
+    }
+
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text("Сбросить прогресс темы?") },
+            text = { Text("Карточки темы «${topic.title}» снова станут непрочитанными.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    progress.reset(topic)
+                    confirmReset = false
+                    scope.launch { pager.scrollToPage(0) }
+                }) { Text("Сбросить") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
+            },
+        )
+    }
+}
+
+/** Одна карточка: термин → перевод → суть → аналогия → код → уроки. */
+@Composable
+private fun TheoryCardView(card: TheoryCard, availableLessons: Set<Int>, onOpenLesson: (Int) -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+        ) {
+            Column {
+                Text(card.term, style = MaterialTheme.typography.headlineSmall)
+                card.translation?.let {
+                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            Text(card.definition, style = MaterialTheme.typography.bodyLarge)
+            Analogy(card.analogy)
+            card.code?.let { CodeBlock(it) }
+            if (card.lessons.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        "Вживую:",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.CenterVertically),
+                    )
+                    card.lessons.forEach { lesson ->
+                        val available = lesson in availableLessons
+                        AssistChip(
+                            onClick = { onOpenLesson(lesson) },
+                            enabled = available,
+                            label = { Text(if (available) "Урок $lesson" else "Урок $lesson · скоро") },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Analogy(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(LabTheme.spacing.m)) {
+            Icon(LabIcons.Lightbulb, contentDescription = "Аналогия", modifier = Modifier.size(20.dp))
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = LabTheme.spacing.s),
+            )
+        }
+    }
+}

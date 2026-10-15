@@ -13,9 +13,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.coroutinelab.designsystem.component.LabIcons
 import shkurko.coroutinelab.designsystem.component.LabScaffold
 import shkurko.coroutinelab.designsystem.component.NumberBadge
@@ -23,9 +25,16 @@ import shkurko.coroutinelab.designsystem.component.SectionHeader
 import shkurko.coroutinelab.designsystem.theme.LabTheme
 import shkurko.coroutinelab.lessons.allLessons
 import shkurko.coroutinelab.lessons.plannedLessons
+import shkurko.coroutinelab.theory.readCount
+import shkurko.coroutinelab.theory.readProgress
+import shkurko.coroutinelab.theory.theoryTopics
 
 @Composable
 fun HomeScreen(onOpen: (route: String) -> Unit) {
+    val readIds by readProgress().readIds.collectAsStateWithLifecycle()
+    val totalCards = theoryTopics.sumOf { it.cards.size }
+    val readCount = theoryTopics.sumOf { it.readCount(readIds) }
+
     LabScaffold(title = "Coroutine Lab", large = true) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -40,10 +49,11 @@ fun HomeScreen(onOpen: (route: String) -> Unit) {
             item { SectionHeader("Справочник") }
             item {
                 MenuCard(
-                    title = "Ликбез",
-                    subtitle = "Ключевые понятия: потоки, конкурентность, корутины, Flow — простыми словами",
+                    title = "Теория",
+                    subtitle = "Карточки с понятиями: зачем всё это, многопоточность, корутины, Flow, Android. " +
+                        "Прочитано $readCount из $totalCards",
                     leading = { Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                ) { onOpen("glossary") }
+                ) { onOpen("theory") }
             }
             item {
                 MenuCard(
