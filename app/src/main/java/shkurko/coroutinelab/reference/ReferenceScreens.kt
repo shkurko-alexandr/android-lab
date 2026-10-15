@@ -1,21 +1,23 @@
 package shkurko.coroutinelab.reference
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,11 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import shkurko.coroutinelab.designsystem.component.CodeBlock
+import shkurko.coroutinelab.designsystem.component.CodeTone
+import shkurko.coroutinelab.designsystem.component.LabIcons
+import shkurko.coroutinelab.designsystem.component.LabScaffold
+import shkurko.coroutinelab.designsystem.component.SectionHeader
+import shkurko.coroutinelab.designsystem.theme.LabTheme
 
 @Composable
 fun GlossaryScreen(onBack: () -> Unit) {
@@ -40,20 +45,45 @@ fun GlossaryScreen(onBack: () -> Unit) {
         if (terms.isEmpty()) null else section.copy(terms = terms)
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Header("📖 Ликбез", onBack)
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("Поиск") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text("Нажми на термин, чтобы увидеть аналогию и номер урока.", fontSize = 11.sp, color = MaterialTheme.colorScheme.outline)
-        LazyColumn {
-            sections.forEach { section ->
-                item { Text(section.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
-                items(section.terms, key = { section.title + it.name }) { TermCard(it) }
+    LabScaffold(title = "Ликбез", onBack = onBack) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text("Поиск по терминам") },
+                leadingIcon = { Icon(LabIcons.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) { Icon(LabIcons.Close, contentDescription = "Очистить") }
+                    }
+                },
+                singleLine = true,
+                shape = MaterialTheme.shapes.extraLarge,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+            )
+            ReferenceList {
+                item {
+                    Text(
+                        "Нажми на термин, чтобы увидеть аналогию и номер урока.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = LabTheme.spacing.s),
+                    )
+                }
+                if (sections.isEmpty()) {
+                    item {
+                        Text(
+                            "Ничего не найдено",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = LabTheme.spacing.xl),
+                        )
+                    }
+                }
+                sections.forEach { section ->
+                    item { SectionHeader(section.title) }
+                    items(section.terms, key = { section.title + it.name }) { TermCard(it) }
+                }
             }
         }
     }
@@ -62,13 +92,45 @@ fun GlossaryScreen(onBack: () -> Unit) {
 @Composable
 private fun TermCard(term: Term) {
     var expanded by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { expanded = !expanded }) {
-        Column(Modifier.padding(10.dp)) {
-            Text(term.name, style = MaterialTheme.typography.titleSmall)
-            Text(term.definition, fontSize = 13.sp, lineHeight = 17.sp)
+    val expandable = term.analogy != null || term.lesson != null
+    Card(
+        onClick = { expanded = !expanded },
+        enabled = expandable,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.animateContentSize().padding(LabTheme.spacing.l)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(term.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                if (expandable) {
+                    Icon(
+                        LabIcons.ExpandMore,
+                        contentDescription = if (expanded) "Свернуть" else "Подробнее",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f),
+                    )
+                }
+            }
+            Text(
+                term.definition,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = LabTheme.spacing.xs),
+            )
             if (expanded) {
-                term.analogy?.let { Text("Аналогия: $it", fontSize = 12.sp, fontStyle = FontStyle.Italic, modifier = Modifier.padding(top = 4.dp)) }
-                term.lesson?.let { Text("Урок: $it", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary) }
+                term.analogy?.let {
+                    Text(
+                        "Аналогия: $it",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = LabTheme.spacing.s),
+                    )
+                }
+                term.lesson?.let { LessonRef(it) }
             }
         }
     }
@@ -76,11 +138,10 @@ private fun TermCard(term: Term) {
 
 @Composable
 fun BestPracticesScreen(onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Header("✅ Best practices", onBack)
-        LazyColumn {
+    LabScaffold(title = "Best practices", onBack = onBack) { padding ->
+        ReferenceList(Modifier.padding(padding)) {
             bestPractices.forEach { section ->
-                item { Text(section.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
+                item { SectionHeader(section.title) }
                 items(section.practices, key = { section.title + it.title }) { PracticeCard(it) }
             }
         }
@@ -89,36 +150,44 @@ fun BestPracticesScreen(onBack: () -> Unit) {
 
 @Composable
 private fun PracticeCard(practice: Practice) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Column(Modifier.padding(10.dp)) {
-            Text(practice.title, style = MaterialTheme.typography.titleSmall)
-            Text(practice.why, fontSize = 13.sp, lineHeight = 17.sp)
-            practice.bad?.let { Code("✗ плохо", it, Color(0x22E53935)) }
-            practice.good?.let { Code("✓ хорошо", it, Color(0x2243A047)) }
-            practice.lesson?.let { Text("Урок: $it", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary) }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.padding(LabTheme.spacing.l),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
+        ) {
+            Text(practice.title, style = MaterialTheme.typography.titleMedium)
+            Text(practice.why, style = MaterialTheme.typography.bodyMedium)
+            practice.bad?.let { CodeBlock(it, label = "✗ Плохо", tone = CodeTone.Bad) }
+            practice.good?.let { CodeBlock(it, label = "✓ Хорошо", tone = CodeTone.Good) }
+            practice.lesson?.let { LessonRef(it) }
         }
     }
 }
 
+/** Общий список справочных экранов: отступы от краёв и между карточками. */
 @Composable
-private fun Code(label: String, code: String, background: Color) {
-    Column(Modifier.padding(top = 6.dp).fillMaxWidth().background(background).padding(6.dp)) {
-        Text(label, fontSize = 11.sp)
-        Text(
-            code,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            lineHeight = 14.sp,
-            softWrap = false,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        )
-    }
+private fun ReferenceList(modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = LabTheme.spacing.screen,
+            end = LabTheme.spacing.screen,
+            bottom = LabTheme.spacing.xl,
+        ),
+        verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
+        content = content,
+    )
 }
 
 @Composable
-private fun Header(title: String, onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) { Text("←") }
-        Text(title, style = MaterialTheme.typography.titleMedium)
-    }
+private fun LessonRef(lesson: String) {
+    Text(
+        "Урок: $lesson",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = LabTheme.spacing.xs),
+    )
 }

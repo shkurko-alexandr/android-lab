@@ -60,11 +60,13 @@ app/
   core/demo/       фейковые API с задержками (без сети)
   lessons/lNN_*/   уроки
   reference/       экраны «Ликбез» и «Best practices» (данные — в *Data.kt)
+designsystem/      тема Material 3: цвета (светлая/тёмная), шрифты, отступы, иконки,
+                   общие компоненты (LabScaffold, CodeBlock…) — только внешний вид
 playground/        консольные примеры к урокам
 docs/ROADMAP.md    план, порядок изучения, чек-лист
 ```
 
 ## Стек
 
-Kotlin 2.2, kotlinx-coroutines 1.11, Jetpack Compose (используется минимально, только для UI-обвязки),
+Kotlin 2.2, kotlinx-coroutines 1.11, Jetpack Compose + Material 3 (используется минимально, только для UI-обвязки),
 Lifecycle 2.11, тесты: JUnit 4 + kotlinx-coroutines-test + [Turbine](https://github.com/cashapp/turbine).

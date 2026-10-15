@@ -26,28 +26,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import shkurko.coroutinelab.core.trace.Lane
 import shkurko.coroutinelab.core.trace.LaneStatus
 import shkurko.coroutinelab.core.trace.SegmentKind
 import shkurko.coroutinelab.core.trace.TraceSnapshot
 import shkurko.coroutinelab.core.trace.Tracer
-
-val RunningColor = Color(0xFF43A047)
-val SuspendedColor = Color(0xFF90A4AE)
-val BlockedColor = Color(0xFFFB8C00)
-val FailedColor = Color(0xFFE53935)
-
-private val threadPalette = listOf(
-    Color(0xFF1E88E5), Color(0xFF8E24AA), Color(0xFF00897B), Color(0xFFF4511E),
-    Color(0xFF6D4C41), Color(0xFFC0CA33), Color(0xFFD81B60), Color(0xFF3949AB),
-    Color(0xFF00ACC1), Color(0xFF7CB342),
-)
+import shkurko.coroutinelab.designsystem.theme.LabTheme
 
 /**
  * Таймлайн: каждая строка — корутина, по горизонтали — время.
@@ -72,18 +62,24 @@ fun TimelineView(
     val windowMs = maxOf(2_000L, (visibleEnd + 999) / 1000 * 1000) // округляем вверх до секунды
 
     val threads = lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct()
+    val threadPalette = LabTheme.colors.threadPalette
     val threadColor = { thread: String -> threadPalette[threads.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
 
     Column(modifier) {
         Legend(colorByThread, threads, threadColor)
         Text(
-            "шкала 0…${windowMs / 1000} с, вертикальные линии — каждую секунду",
-            fontSize = 10.sp,
-            color = MaterialTheme.colorScheme.outline,
+            "Шкала 0…${windowMs / 1000} с, вертикальные линии — каждую секунду",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = LabTheme.spacing.xs),
         )
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Запусти сценарий — здесь появятся корутины", color = MaterialTheme.colorScheme.outline)
+                Text(
+                    "Запусти сценарий — здесь появятся корутины",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
@@ -103,32 +99,34 @@ private fun LaneRow(
     colorByThread: Boolean,
     threadColor: (String) -> Color,
 ) {
+    val colors = LabTheme.colors
     val (icon, labelColor) = when {
-        lane.isCancelling -> "⊘" to BlockedColor
-        lane.status == LaneStatus.ACTIVE -> "●" to RunningColor
+        lane.isCancelling -> "⊘" to colors.blocked
+        lane.status == LaneStatus.ACTIVE -> "●" to colors.running
         lane.status == LaneStatus.COMPLETED -> "✓" to MaterialTheme.colorScheme.onSurface
-        lane.status == LaneStatus.CANCELLED -> "✕" to MaterialTheme.colorScheme.outline
-        else -> "💥" to FailedColor
+        lane.status == LaneStatus.CANCELLED -> "✕" to MaterialTheme.colorScheme.onSurfaceVariant
+        else -> "💥" to colors.failed
     }
-    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(118.dp).padding(start = (lane.depth * 10).dp)) {
+    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(124.dp).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
             Text(
                 text = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}",
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.labelLarge,
                 color = labelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = lane.cause ?: lane.segments.lastOrNull()?.thread.orEmpty(),
-                fontSize = 9.sp,
-                color = if (lane.status == LaneStatus.FAILED) FailedColor else MaterialTheme.colorScheme.outline,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (lane.status == LaneStatus.FAILED) colors.failed else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         val gridColor = MaterialTheme.colorScheme.outlineVariant
-        Canvas(Modifier.weight(1f).height(22.dp)) {
+        val cancelMarkColor = MaterialTheme.colorScheme.onSurfaceVariant
+        Canvas(Modifier.weight(1f).height(24.dp)) {
             val pxPerMs = size.width / windowMs
             for (second in 0..windowMs / 1000) {
                 val x = second * 1000 * pxPerMs
@@ -140,17 +138,17 @@ private fun LaneRow(
                 val width = maxOf(2f, end - start)
                 val thin = segment.kind == SegmentKind.SUSPENDED
                 val color = when {
-                    thin -> SuspendedColor
+                    thin -> colors.suspended
                     colorByThread -> threadColor(segment.thread)
-                    segment.kind == SegmentKind.BLOCKED -> BlockedColor
-                    else -> RunningColor
+                    segment.kind == SegmentKind.BLOCKED -> colors.blocked
+                    else -> colors.running
                 }
                 val h = if (thin) size.height * 0.25f else size.height * 0.8f
-                drawRect(color, Offset(start, (size.height - h) / 2), Size(width, h))
+                drawRoundRect(color, Offset(start, (size.height - h) / 2), Size(width, h), CornerRadius(h / 4))
             }
             if (lane.status == LaneStatus.FAILED || lane.status == LaneStatus.CANCELLED) {
                 val x = (lane.endMs ?: now) * pxPerMs
-                val color = if (lane.status == LaneStatus.FAILED) FailedColor else Color.DarkGray
+                val color = if (lane.status == LaneStatus.FAILED) colors.failed else cancelMarkColor
                 drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = 4f)
             }
         }
@@ -159,24 +157,25 @@ private fun LaneRow(
 
 @Composable
 private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (String) -> Color) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    val colors = LabTheme.colors
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m)) {
         if (colorByThread) {
             items(threads) { LegendItem(threadColor(it), it) }
-            item { LegendItem(SuspendedColor, "приостановлена", thin = true) }
+            item { LegendItem(colors.suspended, "приостановлена", thin = true) }
         } else {
-            item { LegendItem(RunningColor, "выполняется") }
-            item { LegendItem(SuspendedColor, "приостановлена", thin = true) }
-            item { LegendItem(BlockedColor, "поток заблокирован") }
+            item { LegendItem(colors.running, "выполняется") }
+            item { LegendItem(colors.suspended, "приостановлена", thin = true) }
+            item { LegendItem(colors.blocked, "поток заблокирован") }
         }
-        item { Text("✓ готово  ✕ отменена  ⊘ отменяется  💥 ошибка", fontSize = 10.sp) }
+        item { Text("✓ готово  ✕ отменена  ⊘ отменяется  💥 ошибка", style = MaterialTheme.typography.labelMedium) }
     }
 }
 
 @Composable
 private fun LegendItem(color: Color, label: String, thin: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 14.dp, height = if (thin) 3.dp else 10.dp).background(color))
-        Spacer(Modifier.width(4.dp))
-        Text(label, fontSize = 10.sp)
+        Box(Modifier.size(width = 14.dp, height = if (thin) 3.dp else 10.dp).background(color, MaterialTheme.shapes.extraSmall))
+        Spacer(Modifier.width(LabTheme.spacing.xs))
+        Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }

@@ -20,5 +20,6 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CoroutineLab"
-include(":app")        // Android-приложение с визуализацией
-include(":playground") // консольные примеры: запускаются без эмулятора
+include(":app")          // Android-приложение с визуализацией
+include(":designsystem") // тема и общие UI-компоненты (Material 3)
+include(":playground")   // консольные примеры: запускаются без эмулятора
