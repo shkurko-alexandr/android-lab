@@ -1,0 +1,53 @@
+package shkurko.coroutinelab.core.trace
+
+import kotlinx.coroutines.Job
+
+/** Чем занята корутина на отрезке времени. */
+enum class SegmentKind {
+    /** Выполняет код и занимает поток. */
+    RUNNING,
+
+    /** Приостановлена (delay, await, join…). Поток свободен и делает другую работу. */
+    SUSPENDED,
+
+    /** Заблокировала поток (Thread.sleep, блокирующий I/O). Поток занят, но простаивает. */
+    BLOCKED,
+}
+
+data class Segment(
+    val kind: SegmentKind,
+    val thread: String,
+    val startMs: Long,
+    val endMs: Long? = null,
+    val note: String? = null,
+)
+
+enum class LaneStatus { ACTIVE, COMPLETED, CANCELLED, FAILED }
+
+/** Одна дорожка таймлайна = одна корутина. */
+data class Lane(
+    val id: Int,
+    val name: String,
+    val depth: Int,
+    val job: Job,
+    val segments: List<Segment>,
+    val status: LaneStatus = LaneStatus.ACTIVE,
+    val endMs: Long? = null,
+    val cause: String? = null,
+) {
+    /** Отмена запрошена, но корутина ещё не завершилась (состояние Cancelling). */
+    val isCancelling: Boolean get() = status == LaneStatus.ACTIVE && job.isCancelled
+}
+
+data class LogLine(
+    val timeMs: Long,
+    val thread: String,
+    val coroutine: String?,
+    val text: String,
+    val isError: Boolean,
+)
+
+data class TraceSnapshot(
+    val lanes: List<Lane> = emptyList(),
+    val log: List<LogLine> = emptyList(),
+)

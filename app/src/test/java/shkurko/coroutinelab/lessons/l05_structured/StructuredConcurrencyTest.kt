@@ -1,0 +1,145 @@
+package shkurko.coroutinelab.lessons.l05_structured
+
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.IOException
+
+/**
+ * «Тесты-исследования»: они проверяют не наш код, а ПРАВИЛА библиотеки.
+ * Хороший способ учиться: сформулируй гипотезу → напиши тест → запусти.
+ * Попробуй поменять ожидания и посмотри, как тест упадёт.
+ */
+class StructuredConcurrencyTest {
+
+    @Test
+    fun `родитель завершается только после детей`() = runTest {
+        val parent = launch {
+            launch { delay(1000) }
+            launch { delay(3000) }
+        }
+
+        parent.join()
+
+        assertEquals(3000, currentTime)
+    }
+
+    @Test
+    fun `отмена родителя отменяет всех потомков`() = runTest {
+        lateinit var child: Job
+        lateinit var grandchild: Job
+        val parent = launch {
+            child = launch {
+                grandchild = launch { delay(10_000) }
+                delay(10_000)
+            }
+        }
+        runCurrent()
+
+        parent.cancel()
+
+        assertTrue(child.isCancelled)
+        assertTrue(grandchild.isCancelled)
+    }
+
+    @Test
+    fun `ошибка ребёнка отменяет братьев и долетает до родителя`() = runTest {
+        lateinit var sibling: Job
+
+        val result = runCatching {
+            coroutineScope {
+                sibling = launch { delay(10_000) }
+                launch {
+                    delay(100)
+                    throw IOException("сеть упала")
+                }
+            }
+        }
+
+        assertTrue(result.exceptionOrNull() is IOException) // coroutineScope перебросил ошибку ребёнка
+        assertTrue(sibling.isCancelled)
+        assertEquals(100, currentTime) // никто не ждал 10 секунд брата
+    }
+
+    @Test
+    fun `отмена ребёнка не затрагивает родителя и братьев`() = runTest {
+        lateinit var victim: Job
+        lateinit var sibling: Job
+        val parent = launch {
+            victim = launch { delay(10_000) }
+            sibling = launch { delay(1_000) }
+        }
+        runCurrent()
+
+        victim.cancel()
+        runCurrent()
+
+        assertTrue(parent.isActive)
+        assertTrue(sibling.isActive)
+        parent.join()
+        assertFalse(parent.isCancelled)
+    }
+
+    @Test
+    fun `в supervisorScope падение ребёнка не трогает соседей`() = runTest {
+        var caught: Throwable? = null
+        // В supervisorScope ошибка ребёнка не идёт к родителю, поэтому её нужно где-то обработать.
+        val handler = CoroutineExceptionHandler { _, e -> caught = e }
+        lateinit var sibling: Job
+
+        supervisorScope {
+            sibling = launch { delay(1000) }
+            launch(handler) { throw IOException("boom") }
+        }
+
+        assertTrue(caught is IOException)
+        assertTrue(sibling.isCompleted)
+        assertFalse(sibling.isCancelled)
+    }
+
+    @Test
+    fun `launch(Job()) выпадает из дерева и не отменяется с родителем`() = runTest {
+        lateinit var orphan: Job
+        val parent = launch {
+            orphan = launch(Job()) { delay(10_000) }
+        }
+        runCurrent()
+
+        parent.cancel()
+        runCurrent()
+
+        assertTrue("сирота продолжает работать — утечка", orphan.isActive)
+        orphan.cancel() // прибираем за собой
+    }
+
+    @Test
+    fun `состояния Job`() = runTest {
+        val job = launch(start = CoroutineStart.LAZY) {
+            launch { delay(1000) }
+        }
+        // New
+        assertFalse(job.isActive)
+        assertFalse(job.isCompleted)
+
+        job.start()
+        runCurrent()
+        // Тело закончилось, но ребёнок работает → Completing: снаружи выглядит как Active
+        assertTrue(job.isActive)
+
+        job.join()
+        // Completed
+        assertTrue(job.isCompleted)
+        assertFalse(job.isCancelled)
+    }
+}
