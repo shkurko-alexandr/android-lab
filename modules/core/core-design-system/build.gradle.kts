@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "shkurko.coroutinelab.designsystem"
+    namespace = "shkurko.lab.coroutines.designsystem"
     compileSdk {
         version = release(37)
     }

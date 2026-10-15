@@ -2,7 +2,7 @@
 <resources>
     <!--
         Тема окна (до того, как отрисуется Compose): только фон, чтобы не было «вспышки» при запуске.
-        Всё остальное оформление — в Compose: shkurko.coroutinelab.designsystem.theme.CoroutineLabTheme.
+        Всё остальное оформление — в Compose: shkurko.lab.coroutines.designsystem.theme.CoroutineLabTheme.
     -->
     <style name="Theme.CoroutineLab" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/lab_window_background</item>

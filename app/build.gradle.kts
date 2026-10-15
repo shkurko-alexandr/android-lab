@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "shkurko.coroutinelab"
+    namespace = "shkurko.lab.coroutines"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "shkurko.coroutinelab"
+        applicationId = "shkurko.lab.coroutines"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

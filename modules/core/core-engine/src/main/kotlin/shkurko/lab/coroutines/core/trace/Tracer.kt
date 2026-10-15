@@ -1,0 +1,235 @@
+package shkurko.lab.coroutines.core.trace
+
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
+import kotlinx.coroutines.yield
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Tracer — «осциллограф» для корутин. Он ничего не меняет в логике уроков,
+ * только записывает, что происходит, чтобы экран мог это нарисовать.
+ *
+ * Как использовать в коде урока:
+ * ```
+ * scope.launch(CoroutineName("A")) {
+ *     tracer.watch()            // 1. «следи за этой корутиной» — появится дорожка на таймлайне
+ *     tracer.log("старт")       // 2. строка в логе (+ видно, на каком потоке мы сейчас)
+ *     tracer.pause(1000)        // 3. это просто delay(1000), но дорожка покрасится как «приостановлена»
+ * }
+ * ```
+ * Изучать внутренности этого файла НЕ обязательно. Но если интересно — тут используются
+ * StateFlow (урок 15), invokeOnCompletion (урок 5) и Job.parent.
+ */
+class Tracer {
+
+    private val _snapshot = MutableStateFlow(TraceSnapshot())
+
+    /** Всё, что знает трейсер. Экран подписывается на этот StateFlow и перерисовывается. */
+    val snapshot: StateFlow<TraceSnapshot> = _snapshot.asStateFlow()
+
+    @Volatile
+    private var startedAt = System.currentTimeMillis()
+    private val ids = AtomicInteger()
+
+    /** Миллисекунды с момента последнего [reset]. */
+    fun now(): Long = System.currentTimeMillis() - startedAt
+
+    fun reset() {
+        startedAt = System.currentTimeMillis()
+        _snapshot.value = TraceSnapshot()
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Регистрация корутин
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Начать следить за текущей корутиной. Имя берётся из [CoroutineName].
+     * Родитель ищется по цепочке Job.parent — поэтому на таймлайне видна иерархия.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    suspend fun watch() {
+        val context = currentCoroutineContext()
+        val job = context.job
+        if (_snapshot.value.lanes.any { it.job === job }) return // уже следим
+
+        val parent = findLane(job.parent)
+        val lane = Lane(
+            id = ids.incrementAndGet(),
+            name = context[CoroutineName]?.name ?: "coroutine",
+            depth = parent?.let { it.depth + 1 } ?: 0,
+            job = job,
+            segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now())),
+        )
+        _snapshot.update { it.copy(lanes = it.lanes + lane) }
+
+        // invokeOnCompletion вызывается, когда Job полностью завершён (в т.ч. все дети).
+        job.invokeOnCompletion { cause -> finish(job, cause) }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Лог
+    // ---------------------------------------------------------------------------------------------
+
+    /** Строка в лог от имени текущей корутины. */
+    suspend fun log(text: String) {
+        val context = currentCoroutineContext()
+        val lane = findLane(context.job)
+        if (lane != null) markThreadSwitch(lane.job)
+        addLog(text, context[CoroutineName]?.name ?: lane?.name, isError = false)
+    }
+
+    /** Строка в лог об ошибке. */
+    suspend fun error(text: String) {
+        val context = currentCoroutineContext()
+        addLog(text, context[CoroutineName]?.name ?: findLane(context.job)?.name, isError = true)
+    }
+
+    /** Лог из обычного (не suspend) кода — например, из обработчика нажатия кнопки. */
+    fun logPlain(text: String, isError: Boolean = false) = addLog(text, null, isError)
+
+    // ---------------------------------------------------------------------------------------------
+    // «Работа» для демонстраций
+    // ---------------------------------------------------------------------------------------------
+
+    /** То же, что `delay(ms)`, но на таймлайне видно состояние «приостановлена» (поток свободен). */
+    suspend fun pause(ms: Long, note: String = "delay($ms)") = suspended(note) { delay(ms) }
+
+    /**
+     * Обернуть любую приостановку (await, join, receive…), чтобы она была видна на таймлайне.
+     * `val user = tracer.suspended("await") { deferred.await() }`
+     */
+    suspend fun <T> suspended(note: String, block: suspend () -> T): T {
+        val job = currentCoroutineContext().job
+        mark(job, SegmentKind.SUSPENDED, note)
+        try {
+            return block()
+        } finally {
+            mark(job, SegmentKind.RUNNING) // продолжили — возможно, уже на другом потоке
+        }
+    }
+
+    /**
+     * Thread.sleep — блокирует поток. Отмена на него НЕ действует.
+     * На таймлайне — оранжевый: поток занят и ничего полезного не делает.
+     */
+    suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") {
+        val job = currentCoroutineContext().job
+        mark(job, SegmentKind.BLOCKED, note)
+        Thread.sleep(ms)
+        mark(job, SegmentKind.RUNNING)
+    }
+
+    /**
+     * Имитация вычислений (CPU): крутит цикл [ms] миллисекунд.
+     * cooperative = true — внутри цикла проверяем отмену (ensureActive) и уступаем поток (yield).
+     */
+    suspend fun cpuWork(ms: Long, cooperative: Boolean = false) {
+        val job = currentCoroutineContext().job
+        markThreadSwitch(job)
+        val end = System.nanoTime() + ms * 1_000_000
+        var x = 0L
+        while (System.nanoTime() < end) {
+            x += System.nanoTime() % 7
+            if (cooperative) {
+                currentCoroutineContext().ensureActive()
+                yield()
+            }
+        }
+        sink = x // чтобы JIT не выкинул «бесполезный» цикл
+    }
+
+    @Volatile
+    private var sink = 0L
+
+    /** Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). */
+    suspend fun bodyFinished() {
+        mark(currentCoroutineContext().job, SegmentKind.SUSPENDED, "ждёт детей")
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Внутренности
+    // ---------------------------------------------------------------------------------------------
+
+    /** Ищем ближайшую «наблюдаемую» корутину, поднимаясь по родителям. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun findLane(job: Job?): Lane? {
+        val lanes = _snapshot.value.lanes
+        var current = job
+        while (current != null) {
+            lanes.firstOrNull { it.job === current }?.let { return it }
+            current = current.parent
+        }
+        return null
+    }
+
+    private fun markThreadSwitch(job: Job) {
+        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val last = lane.segments.lastOrNull() ?: return
+        if (last.endMs == null && last.thread != currentThreadName()) mark(job, last.kind, last.note)
+    }
+
+    private fun mark(job: Job, kind: SegmentKind, note: String? = null) {
+        val time = now()
+        val thread = currentThreadName()
+        _snapshot.update { snapshot ->
+            snapshot.copy(lanes = snapshot.lanes.map { lane ->
+                if (lane.job !== job || lane.status != LaneStatus.ACTIVE) lane
+                else lane.copy(segments = lane.segments.closeLast(time) + Segment(kind, thread, time, note = note))
+            })
+        }
+    }
+
+    private fun finish(job: Job, cause: Throwable?) {
+        val time = now()
+        val status = when (cause) {
+            null -> LaneStatus.COMPLETED
+            is CancellationException -> LaneStatus.CANCELLED
+            else -> LaneStatus.FAILED
+        }
+        _snapshot.update { snapshot ->
+            snapshot.copy(lanes = snapshot.lanes.map { lane ->
+                if (lane.job !== job) lane
+                else lane.copy(
+                    segments = lane.segments.closeLast(time),
+                    status = status,
+                    endMs = time,
+                    cause = cause?.let { "${it::class.simpleName}: ${it.message}" },
+                )
+            })
+        }
+    }
+
+    private fun addLog(text: String, lane: String?, isError: Boolean) {
+        val line = LogLine(now(), currentThreadName(), lane, text, isError)
+        _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
+    }
+
+    private fun List<Segment>.closeLast(time: Long): List<Segment> {
+        val last = lastOrNull() ?: return this
+        return if (last.endMs == null) dropLast(1) + last.copy(endMs = time) else this
+    }
+
+    private companion object {
+        const val MAX_LOG = 500
+    }
+}
+
+/**
+ * Короткое имя потока. В debug-режиме корутин к имени потока дописывается " @имя#id" — убираем.
+ * Dispatchers.Default и Dispatchers.IO используют ОДИН общий пул потоков "DefaultDispatcher-worker-N".
+ */
+fun currentThreadName(): String = Thread.currentThread().name
+    .substringBefore(" @")
+    .replace("DefaultDispatcher-worker-", "worker-")
+    .replace("kotlinx.coroutines.DefaultExecutor", "DefaultExecutor")

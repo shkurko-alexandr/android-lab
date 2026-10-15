@@ -1,0 +1,45 @@
+package shkurko.lab.coroutines.lessons
+
+import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.lessons.l01_suspend.SuspendLesson
+import shkurko.lab.coroutines.lessons.l02_builders.BuildersLesson
+import shkurko.lab.coroutines.lessons.l03_context.ContextLesson
+import shkurko.lab.coroutines.lessons.l04_dispatchers.DispatchersLesson
+import shkurko.lab.coroutines.lessons.l05_structured.StructuredLesson
+
+/** Готовые уроки — в порядке изучения. */
+val allLessons: List<Lesson> = listOf(
+    SuspendLesson,
+    BuildersLesson,
+    ContextLesson,
+    DispatchersLesson,
+    StructuredLesson,
+)
+
+/** Урок, который ещё в работе (см. docs/ROADMAP.md). */
+data class PlannedLesson(val number: Int, val title: String)
+
+/** Что будет дальше — в порядке изучения. */
+val plannedLessons: List<PlannedLesson> = listOf(
+    PlannedLesson(6, "Отмена: все нюансы"),
+    PlannedLesson(7, "Исключения и supervisor"),
+    PlannedLesson(8, "Параллельные задачи и лимиты"),
+    PlannedLesson(9, "Общее состояние: Mutex, atomic"),
+    PlannedLesson(10, "Channels и select"),
+    PlannedLesson(11, "Flow: холодные потоки"),
+    PlannedLesson(12, "Flow: backpressure"),
+    PlannedLesson(13, "Flow: комбинирование"),
+    PlannedLesson(14, "Flow: ошибки и retry"),
+    PlannedLesson(15, "StateFlow и SharedFlow"),
+    PlannedLesson(16, "callbackFlow и channelFlow"),
+    PlannedLesson(17, "ViewModel и жизненный цикл"),
+    PlannedLesson(18, "Мини-фича «поиск»"),
+    PlannedLesson(19, "WorkManager: CoroutineWorker"),
+    PlannedLesson(20, "Тестирование корутин и Flow"),
+    PlannedLesson(21, "Корутины без многопоточности"),
+)
+
+/** Название урока по номеру — готового или запланированного. */
+fun lessonTitle(number: Int): String? =
+    allLessons.firstOrNull { it.number == number }?.title
+        ?: plannedLessons.firstOrNull { it.number == number }?.title
