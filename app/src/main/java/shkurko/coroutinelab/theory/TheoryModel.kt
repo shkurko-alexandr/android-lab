@@ -10,25 +10,31 @@ import shkurko.coroutinelab.theory.content.threadsTopic
 /**
  * Карточка теории: одно понятие на один экран.
  *
- * Правила содержимого (их проверяет TheoryContentTest, чтобы карточка влезала в экран без прокрутки):
- * - [term] — англоязычный термин, как его пишут в документации и коде;
- * - [translation] — принятый русский перевод (или null, если его нет и все говорят по-английски);
- * - [definition] — суть в 2–4 предложениях;
+ * Правила содержимого (объём проверяет TheoryContentTest — карточка должна влезать в экран без прокрутки):
+ * - [title] — термин на английском, как его пишут в документации и коде (Race condition, Job).
+ *   Если карточка не про термин, а про идею («Зачем корутины») — можно по-русски;
+ * - [subtitle] — у термина: принятый перевод; у идеи: короткое пояснение, о чём карточка;
+ * - [definition] — суть. Абзацы разделяются "\n", пункты списка начинаются с "• " или "1. ";
  * - [analogy] — бытовая аналогия, есть у каждой карточки;
- * - [code] — короткий пример (до 7 строк);
- * - [lessons] — номера уроков, где понятие видно вживую.
+ * - [code] — короткий пример на Kotlin (до 7 строк);
+ * - [lessons] — где понятие видно вживую и на что там смотреть.
  */
 data class TheoryCard(
-    val term: String,
-    val translation: String?,
+    val title: String,
+    val subtitle: String?,
     val definition: String,
     val analogy: String,
     val code: String? = null,
-    val lessons: List<Int> = emptyList(),
+    val lessons: List<LessonLink> = emptyList(),
 ) {
-    /** Ключ для статуса «прочитано». Термины уникальны во всей теории. */
-    val id: String get() = term
+    /** Ключ для статуса «прочитано». Заголовки уникальны во всей теории. */
+    val id: String get() = title
 }
+
+/** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
+data class LessonLink(val number: Int, val focus: String)
+
+fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 
 /** Тема = набор карточек, которые читают по порядку. */
 class TheoryTopic(

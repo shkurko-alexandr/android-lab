@@ -2,6 +2,7 @@ package shkurko.coroutinelab.theory.content
 
 import shkurko.coroutinelab.theory.TheoryCard
 import shkurko.coroutinelab.theory.TheoryTopic
+import shkurko.coroutinelab.theory.lesson
 
 /*
  * Порядок: как запустить тест (runTest) → как управлять временем → как управлять очередью корутин →
@@ -12,11 +13,11 @@ val testingTopic = TheoryTopic(
     subtitle = "runTest, виртуальное время, тестовые диспетчеры, Turbine",
     cards = listOf(
         TheoryCard(
-            term = "runTest",
-            translation = "запуск теста с корутинами",
-            definition = "Запускает тест с корутинами. Все delay пропускаются мгновенно (виртуальное время), а тест " +
-                "падает, если после него остались незавершённые корутины. Тесты к урокам этого проекта " +
-                "написаны так.",
+            title = "runTest",
+            subtitle = "запуск теста с корутинами",
+            definition = "Запускает тест с корутинами:\n" +
+                "• все delay пропускаются мгновенно — виртуальное время;\n" +
+                "• тест падает, если после него остались незавершённые корутины.",
             analogy = "Перемотка фильма: сюжет тот же, но смотришь его за секунды.",
             code = """
                 @Test fun loadsUser() = runTest {
@@ -24,12 +25,15 @@ val testingTopic = TheoryTopic(
                     assertEquals("Ann", user.name)
                 }
             """.trimIndent(),
-            lessons = listOf(1, 20),
+            lessons = listOf(
+                lesson(1, "SuspendLessonTest — самые простые примеры runTest"),
+                lesson(20, "Сводный гайд по тестированию корутин и Flow"),
+            ),
         ),
         TheoryCard(
-            term = "Virtual time",
-            translation = "виртуальное время",
-            definition = "В runTest delay(10_000) выполняется мгновенно, а часы currentTime показывают 10 000. " +
+            title = "Virtual time",
+            subtitle = "виртуальное время",
+            definition = "В runTest delay(10_000) выполняется мгновенно, а часы currentTime показывают 10 000.\n" +
                 "Временем управляют вручную: advanceTimeBy, runCurrent, advanceUntilIdle.",
             analogy = "Машина времени для теста: сказал «прошло 10 секунд» — и они прошли.",
             code = """
@@ -39,14 +43,17 @@ val testingTopic = TheoryTopic(
                 advanceTimeBy(1); runCurrent()
                 assertTrue(done)
             """.trimIndent(),
-            lessons = listOf(2, 20),
+            lessons = listOf(
+                lesson(2, "BuildersLessonTest: «параллельно = 1 с» проверяется через currentTime"),
+                lesson(20, "advanceTimeBy, runCurrent и advanceUntilIdle на примерах"),
+            ),
         ),
         TheoryCard(
-            term = "StandardTestDispatcher / UnconfinedTestDispatcher",
-            translation = "тестовые диспетчеры",
-            definition = "Standard ставит новые корутины в очередь: они выполнятся, когда тест «продвинет» время " +
-                "или вызовет runCurrent. Unconfined запускает их сразу — проще, но порядок менее похож " +
-                "на настоящий.",
+            title = "StandardTestDispatcher / UnconfinedTestDispatcher",
+            subtitle = "тестовые диспетчеры",
+            definition = "• Standard ставит корутины в очередь: они выполнятся после runCurrent или " +
+                "продвижения времени.\n" +
+                "• Unconfined запускает их сразу — проще, но порядок не как в жизни.",
             analogy = "Очередь по талонам и «проходите сразу, без очереди».",
             code = """
                 runTest {  // Standard по умолчанию
@@ -55,12 +62,15 @@ val testingTopic = TheoryTopic(
                     runCurrent()         // теперь A
                 }          // порядок: B, A
             """.trimIndent(),
-            lessons = listOf(4, 20),
+            lessons = listOf(
+                lesson(4, "DispatchersLessonTest: подмена на StandardTestDispatcher"),
+                lesson(20, "когда какой выбирать"),
+            ),
         ),
         TheoryCard(
-            term = "Dispatchers.setMain",
-            translation = "подмена главного диспетчера",
-            definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт. " +
+            title = "Dispatchers.setMain",
+            subtitle = "подмена главного диспетчера",
+            definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт.\n" +
                 "Dispatchers.setMain(testDispatcher) подменяет Main на тестовый. Удобно оформить это " +
                 "JUnit-правилом MainDispatcherRule.",
             analogy = "Дублёр на репетиции вместо звезды.",
@@ -71,13 +81,15 @@ val testingTopic = TheoryTopic(
                     vm.refresh(); advanceUntilIdle()
                 }
             """.trimIndent(),
-            lessons = listOf(20),
+            lessons = listOf(
+                lesson(20, "MainDispatcherRule из testutil и тест ViewModel"),
+            ),
         ),
         TheoryCard(
-            term = "Dispatcher injection",
-            translation = "внедрение диспетчеров",
-            definition = "Не пиши Dispatchers.IO прямо внутри класса — передай диспетчер через конструктор. В тесте " +
-                "подставишь StandardTestDispatcher, и код будет работать в виртуальном времени.",
+            title = "Dispatcher injection",
+            subtitle = "внедрение диспетчеров",
+            definition = "Не пиши Dispatchers.IO прямо внутри класса — передай диспетчер через конструктор.\n" +
+                "В тесте подставишь StandardTestDispatcher, и код будет работать в виртуальном времени.",
             analogy = "Сменная насадка: в работе — сверло, на тренировке — заглушка.",
             code = """
                 class Repo(
@@ -86,13 +98,16 @@ val testingTopic = TheoryTopic(
                 )
                 // в тесте: Repo(io = testDispatcher)
             """.trimIndent(),
-            lessons = listOf(4, 20),
+            lessons = listOf(
+                lesson(4, "ReportGenerator получает диспетчеры через DispatcherProvider"),
+                lesson(20, "Тест репозитория с подменённым IO"),
+            ),
         ),
         TheoryCard(
-            term = "Turbine",
-            translation = "библиотека для тестов Flow",
-            definition = "Проверяет значения Flow по одному через awaitItem(). Ругается на пропущенные и лишние " +
-                "события, ждёт с таймаутом — тест не зависнет навсегда.",
+            title = "Turbine",
+            subtitle = "библиотека для тестов Flow",
+            definition = "Проверяет значения Flow по одному через awaitItem().\n" +
+                "Ругается на пропущенные и лишние события и ждёт с таймаутом — тест не зависнет навсегда.",
             analogy = "Контролёр на конвейере проверяет каждую деталь по порядку.",
             code = """
                 vm.state.test {
@@ -101,7 +116,9 @@ val testingTopic = TheoryTopic(
                     cancelAndIgnoreRemainingEvents()
                 }
             """.trimIndent(),
-            lessons = listOf(20),
+            lessons = listOf(
+                lesson(20, "Тесты StateFlow во ViewModel через Turbine"),
+            ),
         ),
     ),
 )

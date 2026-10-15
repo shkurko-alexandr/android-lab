@@ -2,7 +2,6 @@ package shkurko.coroutinelab.theory
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +14,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,7 +37,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextIndent
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import shkurko.coroutinelab.designsystem.component.Breadcrumbs
 import shkurko.coroutinelab.designsystem.component.CodeBlock
@@ -47,6 +53,7 @@ import shkurko.coroutinelab.designsystem.component.Crumb
 import shkurko.coroutinelab.designsystem.component.LabIcons
 import shkurko.coroutinelab.designsystem.component.LabScaffold
 import shkurko.coroutinelab.designsystem.theme.LabTheme
+import shkurko.coroutinelab.lessons.lessonTitle
 
 /**
  * Карточки одной темы: по одной на экран, листаются свайпом или кнопками.
@@ -158,7 +165,7 @@ fun CardsScreen(
     }
 }
 
-/** Одна карточка: термин → перевод → суть → аналогия → код → уроки. */
+/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код → уроки. */
 @Composable
 private fun TheoryCardView(card: TheoryCard, availableLessons: Set<Int>, onOpenLesson: (Int) -> Unit) {
     Card(
@@ -171,38 +178,52 @@ private fun TheoryCardView(card: TheoryCard, availableLessons: Set<Int>, onOpenL
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         ) {
             Column {
-                Text(card.term, style = MaterialTheme.typography.headlineSmall)
-                card.translation?.let {
+                Text(card.title, style = MaterialTheme.typography.headlineSmall)
+                card.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
-            Text(card.definition, style = MaterialTheme.typography.bodyLarge)
+            Paragraphs(card.definition)
             Analogy(card.analogy)
             card.code?.let { CodeBlock(it) }
             if (card.lessons.isNotEmpty()) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
-                    verticalArrangement = Arrangement.Center,
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                     Text(
-                        "Вживую:",
+                        "Где посмотреть вживую",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.CenterVertically),
                     )
-                    card.lessons.forEach { lesson ->
-                        val available = lesson in availableLessons
-                        AssistChip(
-                            onClick = { onOpenLesson(lesson) },
-                            enabled = available,
-                            label = { Text(if (available) "Урок $lesson" else "Урок $lesson · скоро") },
-                        )
+                    card.lessons.forEach { link ->
+                        LessonLinkItem(link, available = link.number in availableLessons) { onOpenLesson(link.number) }
                     }
                 }
             }
         }
     }
 }
+
+/**
+ * Текст карточки: каждая строка — отдельный абзац.
+ * Строки «• …» и «1. …» — пункты списка: перенос выравнивается по тексту, а не по маркеру.
+ */
+@Composable
+private fun Paragraphs(text: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        text.lines().forEach { line ->
+            val indent = when {
+                line.startsWith("• ") -> 12.sp
+                listNumber.containsMatchIn(line) -> 16.sp
+                else -> null
+            }
+            Text(
+                line,
+                style = MaterialTheme.typography.bodyLarge.copy(textIndent = indent?.let { TextIndent(restLine = it) }),
+            )
+        }
+    }
+}
+
+private val listNumber = Regex("""^\d+\. """)
 
 @Composable
 private fun Analogy(text: String) {
@@ -219,6 +240,52 @@ private fun Analogy(text: String) {
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(start = LabTheme.spacing.s),
             )
+        }
+    }
+}
+
+/**
+ * Ссылка на урок: «Урок 4 — на что смотреть». Название урока — в подсказке для доступности,
+ * чтобы не тратить на него строку. Неготовый урок показан, но не нажимается.
+ */
+@Composable
+private fun LessonLinkItem(link: LessonLink, available: Boolean, onClick: () -> Unit) {
+    val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val text = buildAnnotatedString {
+        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
+            append("Урок ${link.number}")
+            if (!available) append(" · скоро")
+        }
+        append(" — ")
+        append(link.focus)
+    }
+    Surface(
+        onClick = onClick,
+        enabled = available,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "Урок ${link.number}. ${lessonTitle(link.number).orEmpty()}" },
+    ) {
+        Row(
+            Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (available) {
+                Icon(
+                    LabIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.padding(start = LabTheme.spacing.xs),
+                )
+            }
         }
     }
 }

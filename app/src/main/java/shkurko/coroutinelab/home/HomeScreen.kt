@@ -73,9 +73,9 @@ fun HomeScreen(onOpen: (route: String) -> Unit) {
             }
 
             item { SectionHeader("Скоро") }
-            items(plannedLessons) { title ->
+            items(plannedLessons) { lesson ->
                 ListItem(
-                    headlineContent = { Text(title) },
+                    headlineContent = { Text("${lesson.number}. ${lesson.title}") },
                     leadingContent = { Icon(LabIcons.Schedule, contentDescription = null) },
                     colors = ListItemDefaults.colors(
                         containerColor = Color.Transparent,

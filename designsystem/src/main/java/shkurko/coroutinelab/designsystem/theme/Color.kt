@@ -104,6 +104,19 @@ data class LabColors(
     val onSuccessContainer: Color,
     /** Различимые цвета для режима «цвет по потокам». */
     val threadPalette: List<Color>,
+    /** Подсветка синтаксиса в блоках кода. */
+    val code: CodeColors,
+)
+
+/** Цвета подсветки кода — близко к стандартным темам Android Studio (Light / Darcula). */
+@Immutable
+data class CodeColors(
+    val keyword: Color,
+    val string: Color,
+    val comment: Color,
+    val number: Color,
+    val annotation: Color,
+    val function: Color,
 )
 
 internal val LightLabColors = LabColors(
@@ -120,6 +133,14 @@ internal val LightLabColors = LabColors(
         Color(0xFF6D4C41), Color(0xFFAFB42B), Color(0xFFD81B60), Color(0xFF3949AB),
         Color(0xFF00ACC1), Color(0xFF7CB342),
     ),
+    code = CodeColors(
+        keyword = Color(0xFF0033B3),
+        string = Color(0xFF067D17),
+        comment = Color(0xFF7A7A80),
+        number = Color(0xFF1750EB),
+        annotation = Color(0xFF8A7500),
+        function = Color(0xFF00627A),
+    ),
 )
 
 internal val DarkLabColors = LabColors(
@@ -135,5 +156,13 @@ internal val DarkLabColors = LabColors(
         Color(0xFF64B5F6), Color(0xFFCE93D8), Color(0xFF4DB6AC), Color(0xFFFF8A65),
         Color(0xFFBCAAA4), Color(0xFFDCE775), Color(0xFFF48FB1), Color(0xFF9FA8DA),
         Color(0xFF4DD0E1), Color(0xFFAED581),
+    ),
+    code = CodeColors(
+        keyword = Color(0xFFCF8E6D),
+        string = Color(0xFF6AAB73),
+        comment = Color(0xFF8C8F96),
+        number = Color(0xFF2AACB8),
+        annotation = Color(0xFFB3AE60),
+        function = Color(0xFF56A8F5),
     ),
 )

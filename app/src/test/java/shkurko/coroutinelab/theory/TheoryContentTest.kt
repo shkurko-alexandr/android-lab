@@ -2,52 +2,75 @@ package shkurko.coroutinelab.theory
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import shkurko.coroutinelab.lessons.lessonTitle
 
 /**
- * Проверяет, что каждая карточка влезает в один экран телефона без прокрутки.
- * Лимиты подобраны на эмуляторе (экран ~411 × 914 dp): если тест упал — сократи текст карточки.
+ * Проверяет содержимое теории. Главное — каждая карточка влезает в один экран телефона без прокрутки.
+ *
+ * Высоту карточки оцениваем грубо: сколько строк займёт каждый блок при ширине экрана ~411 dp.
+ * Коэффициенты подобраны по скриншотам эмулятора. Если тест упал — сократи текст карточки.
  */
 class TheoryContentTest {
 
     private val cards = theoryTopics.flatMap { it.cards }
 
     @Test
-    fun `термины уникальны - на них завязан статус прочтения`() {
+    fun `заголовки уникальны - на них завязан статус прочтения`() {
         val duplicates = cards.groupBy { it.id }.filterValues { it.size > 1 }.keys
         assertTrue("Повторяются: $duplicates", duplicates.isEmpty())
     }
 
     @Test
-    fun `тексты укладываются в лимиты`() {
+    fun `карточка влезает в экран`() {
+        val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
+        assertTrue(
+            tooTall.joinToString("\n", prefix = "Выше $MAX_CARD_HEIGHT_DP dp:\n") { "${it.first}: ${it.second}" },
+            tooTall.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `код не шире экрана и не длиннее 7 строк`() {
         val problems = cards.flatMap { card ->
+            val lines = card.code?.lines().orEmpty()
             buildList {
-                if (card.term.length > MAX_TERM) add("term ${card.term.length} > $MAX_TERM")
-                if ((card.translation?.length ?: 0) > MAX_TRANSLATION) add("translation > $MAX_TRANSLATION")
-                if (card.definition.length > MAX_DEFINITION) add("definition ${card.definition.length} > $MAX_DEFINITION")
-                if (card.analogy.length > MAX_ANALOGY) add("analogy ${card.analogy.length} > $MAX_ANALOGY")
-                if (card.analogy.isBlank()) add("нет аналогии")
-                card.code?.lines()?.let { lines ->
-                    if (lines.size > MAX_CODE_LINES) add("code ${lines.size} строк > $MAX_CODE_LINES")
-                    lines.filter { it.length > MAX_CODE_WIDTH }
-                        .forEach { add("code: строка ${it.length} > $MAX_CODE_WIDTH: «$it»") }
-                }
-            }.map { "${card.term}: $it" }
+                if (lines.size > 7) add("${card.title}: ${lines.size} строк")
+                lines.filter { it.length > MAX_CODE_WIDTH }.forEach { add("${card.title}: «$it» (${it.length})") }
+            }
         }
         assertTrue(problems.joinToString("\n", prefix = "\n"), problems.isEmpty())
     }
 
     @Test
-    fun `номера уроков существуют`() {
-        val wrong = cards.filter { card -> card.lessons.any { it !in 1..21 } }.map { it.term }
-        assertTrue("Неверные номера уроков: $wrong", wrong.isEmpty())
+    fun `у каждой карточки есть аналогия, а уроки существуют`() {
+        val problems = cards.flatMap { card ->
+            buildList {
+                if (card.analogy.isBlank()) add("${card.title}: нет аналогии")
+                card.lessons.filter { lessonTitle(it.number) == null }.forEach { add("${card.title}: нет урока ${it.number}") }
+            }
+        }
+        assertTrue(problems.joinToString("\n", prefix = "\n"), problems.isEmpty())
+    }
+
+    /** Сколько строк займёт текст, если в строку влезает [charsPerLine] символов. */
+    private fun lines(text: String, charsPerLine: Int) = (text.length + charsPerLine - 1) / charsPerLine
+
+    private fun estimatedHeightDp(card: TheoryCard): Int {
+        val blocks = buildList {
+            add(lines(card.title, 24) * 32 + (card.subtitle?.let { lines(it, 34) * 24 } ?: 0))
+            add(card.definition.lines().sumOf { lines(it, 34) * 24 + 6 })
+            add(lines(card.analogy, 34) * 20 + 24)
+            card.code?.let { add(it.lines().size * 18 + 16) }
+            if (card.lessons.isNotEmpty()) {
+                add(20 + card.lessons.sumOf { link -> 16 + lines("Урок ${link.number} · скоро — ${link.focus}", 36) * 20 + 8 })
+            }
+        }
+        return blocks.sum() + (blocks.size - 1) * 12
     }
 
     private companion object {
-        const val MAX_TERM = 50
-        const val MAX_TRANSLATION = 50
-        const val MAX_DEFINITION = 300
-        const val MAX_ANALOGY = 110
-        const val MAX_CODE_LINES = 7
-        const val MAX_CODE_WIDTH = 44
+        /** Высота области карточки на телефоне ~411 × 914 dp за вычетом панелей и отступов — с запасом. */
+        const val MAX_CARD_HEIGHT_DP = 640
+        const val MAX_CODE_WIDTH = 43
     }
 }

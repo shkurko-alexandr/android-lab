@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,7 +48,7 @@ fun NumberBadge(
 
 enum class CodeTone { Neutral, Bad, Good }
 
-/** Блок кода с подписью. Длинные строки не переносятся — прокручиваются по горизонтали. */
+/** Блок кода (Kotlin, с подсветкой) с подписью. Длинные строки не переносятся — прокручиваются по горизонтали. */
 @Composable
 fun CodeBlock(code: String, modifier: Modifier = Modifier, label: String? = null, tone: CodeTone = CodeTone.Neutral) {
     val (background, foreground) = when (tone) {
@@ -64,8 +65,9 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier, label: String? = null
         if (label != null) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = foreground)
         }
+        val codeColors = LabTheme.colors.code
         Text(
-            text = code,
+            text = remember(code, codeColors) { highlightKotlin(code, codeColors) },
             style = LabTheme.codeTypography.code,
             color = foreground,
             softWrap = false,

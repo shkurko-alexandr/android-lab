@@ -2,6 +2,7 @@ package shkurko.coroutinelab.theory.content
 
 import shkurko.coroutinelab.theory.TheoryCard
 import shkurko.coroutinelab.theory.TheoryTopic
+import shkurko.coroutinelab.theory.lesson
 
 /*
  * Порядок: что такое Flow и как он запускается (cold, операторы, flowOn) →
@@ -14,10 +15,11 @@ val flowTopic = TheoryTopic(
     subtitle = "Холодные и горячие потоки, операторы, ошибки, StateFlow",
     cards = listOf(
         TheoryCard(
-            term = "Flow",
-            translation = "асинхронный поток значений",
+            title = "Flow",
+            subtitle = "асинхронный поток значений",
             definition = "Последовательность значений, которые приходят со временем: «suspend-функция, которая " +
-                "возвращает много значений». Производитель вызывает emit, потребитель — collect.",
+                "возвращает много значений».\n" +
+                "Производитель вызывает emit, потребитель — collect.",
             analogy = "Кран с водой: значения текут одно за другим.",
             code = """
                 val ticks = flow {
@@ -25,27 +27,31 @@ val flowTopic = TheoryTopic(
                 }
                 ticks.collect { println(it) } // 0 1 2
             """.trimIndent(),
-            lessons = listOf(11),
+            lessons = listOf(
+                lesson(11, "Первый flow { }: когда он стартует и когда заканчивается"),
+            ),
         ),
         TheoryCard(
-            term = "Cold flow",
-            translation = "холодный поток",
-            definition = "Ничего не делает, пока его не собирают. Каждый collect запускает код внутри flow { } " +
-                "заново, с самого начала. Обычный flow { } — холодный.",
+            title = "Cold flow",
+            subtitle = "холодный поток",
+            definition = "Ничего не делает, пока его не собирают.\n" +
+                "Каждый collect запускает код внутри flow { } заново, с самого начала. Обычный flow { } — холодный.",
             analogy = "Видео по запросу: каждый зритель смотрит с начала.",
             code = """
                 val f = flow { println("старт"); emit(1) }
                 f.collect { }  // старт
                 f.collect { }  // старт — ещё раз
             """.trimIndent(),
-            lessons = listOf(11),
+            lessons = listOf(
+                lesson(11, "Два collect одного Flow — два независимых запуска на таймлайне"),
+            ),
         ),
         TheoryCard(
-            term = "Intermediate / Terminal operator",
-            translation = "промежуточный / терминальный оператор",
-            definition = "Промежуточные операторы (map, filter, onEach…) только описывают преобразование и " +
-                "возвращают новый Flow — ничего не запускают. Терминальные (collect, first, toList…) — " +
-                "suspend-функции, которые запускают поток.",
+            title = "Intermediate / Terminal operator",
+            subtitle = "промежуточный / терминальный оператор",
+            definition = "• Промежуточные (map, filter, onEach…) только описывают преобразование и возвращают " +
+                "новый Flow — ничего не запускают.\n" +
+                "• Терминальные (collect, first, toList…) — suspend-функции, которые запускают поток.",
             analogy = "Рецепт и готовка: пока не встал к плите, рецепт можно дописывать.",
             code = """
                 val names = users // пока ничего
@@ -53,14 +59,16 @@ val flowTopic = TheoryTopic(
                     .map { it.name }
                 names.toList()    // а вот тут поехали
             """.trimIndent(),
-            lessons = listOf(11),
+            lessons = listOf(
+                lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
+            ),
         ),
         TheoryCard(
-            term = "flowOn",
-            translation = "сменить контекст источника",
-            definition = "Flow выполняется в контексте того, кто вызвал collect. Чтобы источник работал на другом " +
-                "диспетчере, ставят flowOn — он действует только на операторы выше себя. withContext внутри " +
-                "flow { } запрещён.",
+            title = "flowOn",
+            subtitle = "сменить контекст источника",
+            definition = "Flow выполняется в контексте того, кто вызвал collect.\n" +
+                "Чтобы источник работал на другом диспетчере, ставят flowOn — он действует только на операторы " +
+                "выше себя. withContext внутри flow { } запрещён.",
             analogy = "Заказ на заводе: детали до отметки делают в другом цехе, сборку — у тебя.",
             code = """
                 flow { emit(readFile()) } // на IO
@@ -68,25 +76,30 @@ val flowTopic = TheoryTopic(
                     .flowOn(Dispatchers.IO)
                     .collect { show(it) } // на Main
             """.trimIndent(),
-            lessons = listOf(11),
+            lessons = listOf(
+                lesson(11, "«Цвет по потокам»: источник на IO, сборщик на Main"),
+            ),
         ),
         TheoryCard(
-            term = "Backpressure",
-            translation = "противодавление",
-            definition = "Что делать, если производитель быстрее потребителя. По умолчанию Flow последовательный: " +
-                "emit ждёт, пока collect обработает значение. Варианты: buffer, conflate, collectLatest.",
+            title = "Backpressure",
+            subtitle = "противодавление",
+            definition = "Что делать, если производитель быстрее потребителя.\n" +
+                "По умолчанию Flow последовательный: emit ждёт, пока collect обработает значение. Варианты: " +
+                "buffer, conflate, collectLatest.",
             analogy = "Конвейер: если упаковщик не успевает, ленту притормаживают.",
             code = """
                 fast.buffer(64)        // копить в очереди
                 fast.conflate()        // брать последнее
                 fast.collectLatest { } // бросать старое
             """.trimIndent(),
-            lessons = listOf(12),
+            lessons = listOf(
+                lesson(12, "Один быстрый источник и четыре стратегии: сравни, сколько значений дошло"),
+            ),
         ),
         TheoryCard(
-            term = "Conflation",
-            translation = "слияние, «только свежее»",
-            definition = "Медленный потребитель получает только самое свежее значение, промежуточные выбрасываются. " +
+            title = "Conflation",
+            subtitle = "слияние, «только свежее»",
+            definition = "Медленный потребитель получает только самое свежее значение, промежуточные выбрасываются.\n" +
                 "Подходит для состояния (прогресс, координаты), но не для событий. StateFlow работает так всегда.",
             analogy = "Читать только последнюю сводку погоды, а не все за день.",
             code = """
@@ -95,13 +108,16 @@ val flowTopic = TheoryTopic(
                     .collect { delay(500); show(it) }
                 // покажет, например: 1, 37, 82, 100
             """.trimIndent(),
-            lessons = listOf(12, 15),
+            lessons = listOf(
+                lesson(12, "conflate: какие значения пропали по дороге"),
+                lesson(15, "StateFlow: почему он отдаёт не каждое значение"),
+            ),
         ),
         TheoryCard(
-            term = "debounce",
-            translation = "антидребезг",
-            definition = "Пропускает значение, только если после него была пауза нужной длины. Классический " +
-                "пример — поиск: запрос уходит, когда пользователь перестал печатать.",
+            title = "debounce",
+            subtitle = "антидребезг",
+            definition = "Пропускает значение, только если после него была пауза нужной длины.\n" +
+                "Классический пример — поиск: запрос уходит, когда пользователь перестал печатать.",
             analogy = "Лифт ждёт пару секунд после последнего вошедшего и только потом закрывает двери.",
             code = """
                 queries
@@ -109,13 +125,16 @@ val flowTopic = TheoryTopic(
                     .filter { it.length >= 2 }
                     .collect { search(it) }
             """.trimIndent(),
-            lessons = listOf(12, 18),
+            lessons = listOf(
+                lesson(12, "debounce и sample на потоке «нажатий»"),
+                lesson(18, "Поиск: сколько запросов уходит при быстром наборе"),
+            ),
         ),
         TheoryCard(
-            term = "flatMapLatest",
-            translation = "переключиться на последний",
-            definition = "Для каждого значения запускает новый Flow, а предыдущий отменяет. Поиск: пришёл новый " +
-                "запрос — ответ на старый больше не нужен.",
+            title = "flatMapLatest",
+            subtitle = "переключиться на последний",
+            definition = "Для каждого значения запускает новый Flow, а предыдущий отменяет.\n" +
+                "Поиск: пришёл новый запрос — ответ на старый больше не нужен.",
             analogy = "Переключил канал ТВ — старый канал перестал показываться.",
             code = """
                 queries
@@ -123,26 +142,33 @@ val flowTopic = TheoryTopic(
                     .flatMapLatest { q -> repo.search(q) }
                     .collect { show(it) }
             """.trimIndent(),
-            lessons = listOf(13, 18),
+            lessons = listOf(
+                lesson(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
+                lesson(18, "Отмена устаревшего запроса видна на таймлайне"),
+            ),
         ),
         TheoryCard(
-            term = "combine",
-            translation = "объединить последние значения",
-            definition = "Объединяет несколько Flow: когда меняется любой, берёт последние значения всех и " +
-                "пересчитывает результат. Так собирают состояние экрана из нескольких источников.",
+            title = "combine",
+            subtitle = "объединить последние значения",
+            definition = "Объединяет несколько Flow: когда меняется любой, берёт последние значения всех " +
+                "и пересчитывает результат.\n" +
+                "Так собирают состояние экрана из нескольких источников.",
             analogy = "Итог в чеке: изменилось число товаров или скидка — сумма пересчитывается.",
             code = """
                 combine(cart, promo) { items, discount ->
                     items.sumOf { it.price } - discount
                 }
             """.trimIndent(),
-            lessons = listOf(13),
+            lessons = listOf(
+                lesson(13, "combine и zip: в чём разница"),
+                lesson(18, "UiState экрана поиска собирается через combine"),
+            ),
         ),
         TheoryCard(
-            term = "Exception transparency",
-            translation = "прозрачность исключений",
-            definition = "Правило Flow: внутри flow { } нельзя ловить и глотать ошибки, пришедшие снизу, из collect. " +
-                "Ошибки обрабатывают оператором catch, и он ловит только то, что выше него по цепочке.",
+            title = "Exception transparency",
+            subtitle = "прозрачность исключений",
+            definition = "Правило Flow: внутри flow { } нельзя ловить и глотать ошибки, пришедшие снизу, из collect.\n" +
+                "Ошибки обрабатывают оператором catch — он ловит только то, что выше него по цепочке.",
             analogy = "Фильтр в водопроводе ловит грязь из труб до себя, а не из твоего стакана.",
             code = """
                 repo.items()
@@ -150,13 +176,16 @@ val flowTopic = TheoryTopic(
                     .catch { emit(emptyList()) } // ↑ ловит
                     .collect { show(it) }        // ↓ нет
             """.trimIndent(),
-            lessons = listOf(14),
+            lessons = listOf(
+                lesson(14, "catch выше и ниже места ошибки"),
+            ),
         ),
         TheoryCard(
-            term = "retry / retryWhen",
-            translation = "повтор при ошибке",
-            definition = "Перезапускает Flow с начала, если он упал. В условии решают, стоит ли повторять: по типу " +
-                "ошибки и номеру попытки. Можно добавить паузу между попытками.",
+            title = "retry / retryWhen",
+            subtitle = "повтор при ошибке",
+            definition = "Перезапускает Flow с начала, если он упал.\n" +
+                "В условии решают, стоит ли повторять: по типу ошибки и номеру попытки. Между попытками " +
+                "можно сделать паузу.",
             analogy = "Перезвонить, если звонок сорвался, — но не больше трёх раз.",
             code = """
                 api.updates()
@@ -165,26 +194,33 @@ val flowTopic = TheoryTopic(
                         e is IOException // повторять?
                     }
             """.trimIndent(),
-            lessons = listOf(14),
+            lessons = listOf(
+                lesson(14, "retry с паузой на «нестабильной сети»"),
+            ),
         ),
         TheoryCard(
-            term = "Hot flow",
-            translation = "горячий поток",
-            definition = "Существует и выдаёт значения независимо от подписчиков. Подписчик «подключается к эфиру» " +
-                "и видит только то, что происходит сейчас. StateFlow и SharedFlow — горячие.",
+            title = "Hot flow",
+            subtitle = "горячий поток",
+            definition = "Существует и выдаёт значения независимо от подписчиков.\n" +
+                "Подписчик «подключается к эфиру» и видит только то, что происходит сейчас. StateFlow " +
+                "и SharedFlow — горячие.",
             analogy = "Прямой эфир: включил телевизор — смотришь с текущего момента.",
             code = """
                 val bus = MutableSharedFlow<String>()
                 bus.emit("A") // никто не слушает — пропало
                 launch { bus.collect { println(it) } }
             """.trimIndent(),
-            lessons = listOf(15),
+            lessons = listOf(
+                lesson(15, "Подписчик, пришедший поздно: горячий поток против холодного"),
+            ),
         ),
         TheoryCard(
-            term = "StateFlow",
-            translation = "поток состояния",
-            definition = "Горячий Flow с одним текущим значением value. Новый подписчик сразу получает последнее " +
-                "значение, одинаковые подряд значения пропускаются. Идеален для состояния экрана.",
+            title = "StateFlow",
+            subtitle = "поток состояния",
+            definition = "Горячий Flow с одним текущим значением value.\n" +
+                "• Новый подписчик сразу получает последнее значение.\n" +
+                "• Одинаковые подряд значения пропускаются.\n" +
+                "Идеален для состояния экрана.",
             analogy = "Табло со счётом матча: пришёл в любой момент — сразу видишь текущий счёт.",
             code = """
                 val counter = MutableStateFlow(0)
@@ -192,13 +228,16 @@ val flowTopic = TheoryTopic(
                 counter.update { it + 1 } // атомарно
                 counter.collect { println(it) } // 2 …
             """.trimIndent(),
-            lessons = listOf(15),
+            lessons = listOf(
+                lesson(15, "Новый подписчик сразу получает значение, одинаковые значения не повторяются"),
+            ),
         ),
         TheoryCard(
-            term = "SharedFlow",
-            translation = "общий поток событий",
-            definition = "Горячий Flow для рассылки значений многим подписчикам. Настраивается: сколько последних " +
-                "значений повторить новым подписчикам (replay), размер буфера и что делать при переполнении.",
+            title = "SharedFlow",
+            subtitle = "общий поток событий",
+            definition = "Горячий Flow для рассылки значений многим подписчикам. Настраивается:\n" +
+                "• replay — сколько последних значений получит новый подписчик;\n" +
+                "• размер буфера и что делать при переполнении.",
             analogy = "Telegram-канал: новый подписчик видит только несколько последних постов.",
             code = """
                 val events = MutableSharedFlow<Event>(
@@ -206,13 +245,16 @@ val flowTopic = TheoryTopic(
                     extraBufferCapacity = 16,
                 )
             """.trimIndent(),
-            lessons = listOf(15),
+            lessons = listOf(
+                lesson(15, "replay и переполнение буфера"),
+            ),
         ),
         TheoryCard(
-            term = "stateIn / shareIn",
-            translation = "сделать поток общим",
+            title = "stateIn / shareIn",
+            subtitle = "сделать поток общим",
             definition = "Превращают холодный Flow в горячий, общий для всех подписчиков: источник запускается " +
-                "один раз. SharingStarted решает, когда его запускать и останавливать.",
+                "один раз.\n" +
+                "SharingStarted решает, когда его запускать и останавливать.",
             analogy = "Одна антенна на весь дом вместо антенны в каждой квартире.",
             code = """
                 val items = repo.items().stateIn(
@@ -221,13 +263,16 @@ val flowTopic = TheoryTopic(
                     initialValue = emptyList(),
                 )
             """.trimIndent(),
-            lessons = listOf(15, 17),
+            lessons = listOf(
+                lesson(15, "WhileSubscribed: источник останавливается, когда подписчиков нет"),
+                lesson(17, "stateIn во ViewModel переживает поворот экрана"),
+            ),
         ),
         TheoryCard(
-            term = "callbackFlow",
-            translation = "Flow из колбэков",
-            definition = "Мост от API со слушателями (локация, сенсоры, BroadcastReceiver) к Flow. Блок awaitClose { } " +
-                "обязателен: в нём отписываются, когда сборщик ушёл.",
+            title = "callbackFlow",
+            subtitle = "Flow из колбэков",
+            definition = "Мост от API со слушателями (локация, сенсоры, BroadcastReceiver) к Flow.\n" +
+                "Блок awaitClose { } обязателен: в нём отписываются, когда сборщик ушёл.",
             analogy = "Переходник между старой розеткой и новой вилкой.",
             code = """
                 fun locations() = callbackFlow {
@@ -236,7 +281,9 @@ val flowTopic = TheoryTopic(
                     awaitClose { client.unregister(l) }
                 }
             """.trimIndent(),
-            lessons = listOf(16),
+            lessons = listOf(
+                lesson(16, "Подписка и отписка слушателя видны на таймлайне"),
+            ),
         ),
     ),
 )

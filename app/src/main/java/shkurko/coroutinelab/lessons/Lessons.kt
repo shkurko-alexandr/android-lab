@@ -16,22 +16,30 @@ val allLessons: List<Lesson> = listOf(
     StructuredLesson,
 )
 
-/** Что будет дальше (см. docs/ROADMAP.md). */
-val plannedLessons: List<String> = listOf(
-    "6. Отмена: все нюансы",
-    "7. Исключения и supervisor",
-    "8. Параллельные задачи и лимиты",
-    "9. Общее состояние: Mutex, atomic",
-    "10. Channels и select",
-    "11. Flow: холодные потоки",
-    "12. Flow: backpressure",
-    "13. Flow: комбинирование",
-    "14. Flow: ошибки и retry",
-    "15. StateFlow и SharedFlow",
-    "16. callbackFlow и channelFlow",
-    "17. ViewModel и жизненный цикл",
-    "18. Мини-фича «поиск»",
-    "19. WorkManager: CoroutineWorker",
-    "20. Тестирование корутин и Flow",
-    "21. Корутины без многопоточности",
+/** Урок, который ещё в работе (см. docs/ROADMAP.md). */
+data class PlannedLesson(val number: Int, val title: String)
+
+/** Что будет дальше — в порядке изучения. */
+val plannedLessons: List<PlannedLesson> = listOf(
+    PlannedLesson(6, "Отмена: все нюансы"),
+    PlannedLesson(7, "Исключения и supervisor"),
+    PlannedLesson(8, "Параллельные задачи и лимиты"),
+    PlannedLesson(9, "Общее состояние: Mutex, atomic"),
+    PlannedLesson(10, "Channels и select"),
+    PlannedLesson(11, "Flow: холодные потоки"),
+    PlannedLesson(12, "Flow: backpressure"),
+    PlannedLesson(13, "Flow: комбинирование"),
+    PlannedLesson(14, "Flow: ошибки и retry"),
+    PlannedLesson(15, "StateFlow и SharedFlow"),
+    PlannedLesson(16, "callbackFlow и channelFlow"),
+    PlannedLesson(17, "ViewModel и жизненный цикл"),
+    PlannedLesson(18, "Мини-фича «поиск»"),
+    PlannedLesson(19, "WorkManager: CoroutineWorker"),
+    PlannedLesson(20, "Тестирование корутин и Flow"),
+    PlannedLesson(21, "Корутины без многопоточности"),
 )
+
+/** Название урока по номеру — готового или запланированного. */
+fun lessonTitle(number: Int): String? =
+    allLessons.firstOrNull { it.number == number }?.title
+        ?: plannedLessons.firstOrNull { it.number == number }?.title
