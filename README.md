@@ -13,17 +13,18 @@
 ```bash
 export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:installDebug                 # собрать и установить приложение
-./gradlew :app:testDebugUnitTest            # тесты ко всем урокам
+./gradlew :lessons:testDebugUnitTest        # тесты к урокам
+./gradlew testDebugUnitTest                 # все тесты проекта
 ./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt   # консольный пример урока 2
 ```
 
 ## Как устроен урок
 
 ```
-app/src/main/java/shkurko/coroutinelab/lessons/l02_builders/
+modules/lessons/src/main/java/shkurko/coroutinelab/lessons/l02_builders/
     BuildersLesson.kt   ← сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана
     README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
-app/src/test/java/shkurko/coroutinelab/lessons/l02_builders/
+modules/lessons/src/test/java/shkurko/coroutinelab/lessons/l02_builders/
     BuildersLessonTest.kt
 playground/src/main/kotlin/playground/l02/
     L02_Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
@@ -44,29 +45,34 @@ playground/src/main/kotlin/playground/l02/
   - оранжевая — поток **заблокирован** (`Thread.sleep`);
   - переключатель «Цвет по потокам» — полоса красится в цвет потока, видно переключения.
   - значки: `●` работает, `⊘` отменяется, `✓` завершилась, `✕` отменена, `💥` упала.
-- **Лог**: `время_мс [поток] корутина: сообщение`.
-- **Индикатор «main жив?»** в углу — анимация на главном потоке. Замерла — main заблокирован.
+- **Лог** — выдвижная панель снизу: в свёрнутом виде видна последняя строка, потяни вверх — весь лог.
+  Формат: `время_мс [поток] корутина: сообщение`.
+- **Индикатор «main»** в углу — анимация на главном потоке. Замерла — main заблокирован.
 
-Всё это рисует `core/trace/Tracer`. Его изучать не обязательно: в коде уроков он выглядит как
+Всё это рисует движок из модуля `:core-engine` (`Tracer` и экраны). Его изучать не обязательно: в коде уроков он выглядит как
 `tracer.watch()` (показать корутину на таймлайне), `tracer.log(...)`, `tracer.pause(ms)` (это просто `delay`).
 
 ## Структура проекта
 
 ```
-app/
-  core/trace/      Tracer — запись событий для визуализации
-  core/ui/         таймлайн, лог, общий экран урока
-  core/lesson/     модель урока и LessonRunner (scope экрана)
-  core/demo/       фейковые API с задержками (без сети)
-  lessons/lNN_*/   уроки
-  theory/          экран «Теория»: темы и карточки (тексты — в theory/content/*Topic.kt),
-                   статус прочтения (ReadProgress)
-  reference/       экран «Best practices» (данные — в BestPracticesData.kt)
-designsystem/      тема Material 3: цвета (светлая/тёмная), шрифты, отступы, иконки,
-                   общие компоненты (LabScaffold, CodeBlock…) — только внешний вид
-playground/        консольные примеры к урокам
-docs/ROADMAP.md    план, порядок изучения, чек-лист
+modules/
+  lessons/                 :lessons — УРОКИ, главное, что здесь изучать
+    lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
+  theory/                  :theory — экраны «Теория» и «Best practices»
+    theory/content/          тексты карточек (*Topic.kt), ReadProgress — статус прочтения
+    reference/               Best practices (BestPracticesData.kt)
+  core/
+    core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
+                             trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
+                             экран урока), demo/ (фейковые API с задержками)
+    core-design-system/    :core-design-system — тема Material 3 и общие UI-компоненты
+app/                       :app — Application, MainActivity (навигация), главный экран
+playground/                консольные примеры к урокам (обычная JVM, без эмулятора)
+docs/ROADMAP.md            план, порядок изучения, чек-лист
 ```
+
+Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`.
+Теория не зависит от уроков: названия уроков и прогресс чтения передаёт ей `app`.
 
 ## Стек
 

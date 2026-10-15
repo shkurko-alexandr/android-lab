@@ -26,12 +26,12 @@ import shkurko.coroutinelab.designsystem.theme.LabTheme
 import shkurko.coroutinelab.lessons.allLessons
 import shkurko.coroutinelab.lessons.plannedLessons
 import shkurko.coroutinelab.theory.readCount
-import shkurko.coroutinelab.theory.readProgress
+import shkurko.coroutinelab.theory.ReadProgress
 import shkurko.coroutinelab.theory.theoryTopics
 
 @Composable
-fun HomeScreen(onOpen: (route: String) -> Unit) {
-    val readIds by readProgress().readIds.collectAsStateWithLifecycle()
+fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
+    val readIds by progress.readIds.collectAsStateWithLifecycle()
     val totalCards = theoryTopics.sumOf { it.cards.size }
     val readCount = theoryTopics.sumOf { it.readCount(readIds) }
 

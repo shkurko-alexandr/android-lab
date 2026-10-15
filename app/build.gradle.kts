@@ -24,23 +24,17 @@ android {
     buildFeatures {
         compose = true
     }
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-    }
 }
 
 dependencies {
-    implementation(project(":designsystem")) // тема Material 3 + Compose (через api)
+    implementation(project(":core-design-system")) // тема Material 3 + Compose (через api)
+    implementation(project(":core-engine"))        // экран урока
+    implementation(project(":lessons"))
+    implementation(project(":theory"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.coroutines.android)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -20,6 +20,17 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "CoroutineLab"
-include(":app")          // Android-приложение с визуализацией
-include(":designsystem") // тема и общие UI-компоненты (Material 3)
-include(":playground")   // консольные примеры: запускаются без эмулятора
+include(":app")        // Android-приложение: главный экран и навигация
+include(":playground") // консольные примеры: запускаются без эмулятора
+
+// Модули лежат в modules/, чтобы не разрастался корень проекта.
+// Имя модуля в Gradle — короткое (":lessons"), папка задаётся через projectDir.
+includeModule(":core-design-system", "modules/core/core-design-system") // тема Material 3 и UI-компоненты
+includeModule(":core-engine", "modules/core/core-engine")               // движок визуализации: Tracer, таймлайн, экран урока
+includeModule(":lessons", "modules/lessons")                            // уроки — главное, что здесь изучать
+includeModule(":theory", "modules/theory")                              // теория-карточки и Best practices
+
+fun includeModule(path: String, dir: String) {
+    include(path)
+    project(path).projectDir = file(dir)
+}

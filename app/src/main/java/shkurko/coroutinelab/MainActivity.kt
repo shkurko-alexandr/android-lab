@@ -15,6 +15,7 @@ import shkurko.coroutinelab.core.ui.LessonScreen
 import shkurko.coroutinelab.designsystem.theme.CoroutineLabTheme
 import shkurko.coroutinelab.home.HomeScreen
 import shkurko.coroutinelab.lessons.allLessons
+import shkurko.coroutinelab.lessons.lessonTitle
 import shkurko.coroutinelab.reference.BestPracticesScreen
 import shkurko.coroutinelab.theory.CardsScreen
 import shkurko.coroutinelab.theory.TopicsScreen
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
             // Тема — из модуля :designsystem. Каждый экран сам рисует свой Scaffold
             // (верхнюю панель и отступы от системных баров).
             CoroutineLabTheme {
+                val progress = (application as CoroutineLabApp).readProgress
                 val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf("home") }
                 val route = backStack.last()
                 val open: (String) -> Unit = { backStack.add(it) }
@@ -44,9 +46,11 @@ class MainActivity : ComponentActivity() {
                 val stateHolder = rememberSaveableStateHolder()
                 stateHolder.SaveableStateProvider(route) {
                     when {
-                        route == "theory" -> TopicsScreen(onBack = back, onOpenTopic = { open("theory/$it") })
+                        route == "theory" -> TopicsScreen(progress, onBack = back, onOpenTopic = { open("theory/$it") })
                         route.startsWith("theory/") -> CardsScreen(
                             topic = theoryTopics[route.removePrefix("theory/").toInt()],
+                            progress = progress,
+                            lessonTitle = ::lessonTitle,
                             availableLessons = allLessons.map { it.number }.toSet(),
                             onBack = back,
                             onOpenLesson = { open("lesson/$it") },
@@ -56,7 +60,7 @@ class MainActivity : ComponentActivity() {
                             val number = route.removePrefix("lesson/").toInt()
                             LessonScreen(allLessons.first { it.number == number }, onBack = back)
                         }
-                        else -> HomeScreen(onOpen = open)
+                        else -> HomeScreen(progress, onOpen = open)
                     }
                 }
             }
