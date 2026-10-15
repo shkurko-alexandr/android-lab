@@ -177,7 +177,7 @@ val threadsTopic = TheoryTopic(
                 // 100 000 корутин — ок, потоков — нет
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Playground L01: 100 000 корутин запускаются за доли секунды"),
+                lesson(1, "«1000 потоков» и «1000 корутин»: сравни в логе число потоков и память"),
             ),
         ),
         TheoryCard(

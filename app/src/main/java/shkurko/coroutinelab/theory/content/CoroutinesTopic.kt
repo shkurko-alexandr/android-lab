@@ -27,7 +27,7 @@ val coroutinesTopic = TheoryTopic(
                 } // ок: это не 100 000 потоков
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«delay не блокирует»: три корутины на одном потоке"),
+                lesson(1, "«delay не блокирует»: три корутины на одном потоке; «10 000 корутин» — потоков не прибавилось"),
             ),
         ),
         TheoryCard(

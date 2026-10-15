@@ -97,4 +97,24 @@ class SuspendLessonTest {
 
         assertFalse("никто больше не ждёт", doorbell.ring("Почтальон"))
     }
+
+    @Test
+    fun `10 000 корутин с delay(1000) заканчиваются за 1 секунду и не создают потоков`() = runTest {
+        val report = spawnCoroutines(count = 10_000, waitMs = 1000)
+
+        assertEquals(10_000, report.count)
+        // все ждали ОДНОВРЕМЕННО: виртуальное время — 1 с, а не 10 000 с
+        assertEquals(1000, currentTime)
+        // runTest работает на одном потоке теста — новых потоков не появилось
+        assertEquals(report.threadsBefore, report.threadsPeak)
+    }
+
+    @Test
+    fun `каждый поток — это настоящий новый поток в процессе`() {
+        // Обычный тест без runTest: тут реальные потоки и реальное время.
+        val report = spawnThreads(count = 50, waitMs = 300)
+
+        assertTrue("потоков стало больше: $report", report.threadsPeak > report.threadsBefore)
+        assertTrue("ждали параллельно, а не 50 × 300 мс: $report", report.totalMs < 50 * 300)
+    }
 }

@@ -3,12 +3,16 @@ package shkurko.coroutinelab.lessons.l01_suspend
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import shkurko.coroutinelab.core.lesson.Lesson
 import shkurko.coroutinelab.core.lesson.Scenario
 import shkurko.coroutinelab.core.trace.Tracer
+import java.io.File
 import kotlin.concurrent.thread
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.resume
@@ -87,6 +91,60 @@ class ThreadWeatherApi(
         }
         return Call { worker.interrupt() }
     }
+}
+
+/**
+ * Замер «N задач, каждая ждёт [waitMs]»: потоками или корутинами.
+ * threads* — сколько потоков было в процессе до старта и сразу после него;
+ * memory* — физическая память процесса в МБ (null, если система её не сообщает, например на macOS).
+ */
+data class SpawnReport(
+    val count: Int,
+    val startMs: Long,
+    val totalMs: Long,
+    val threadsBefore: Int,
+    val threadsPeak: Int,
+    val memoryBeforeMb: Long?,
+    val memoryPeakMb: Long?,
+)
+
+/** Сколько потоков сейчас живёт в процессе (включая системные). */
+fun liveThreadCount(): Int = Thread.getAllStackTraces().size
+
+/**
+ * Физическая память процесса — RSS (VmRSS из /proc/self/status, Linux и Android).
+ * Виртуальную (VmSize) не берём: потоки резервируют в ней гигабайты адресов, но это не реальная память.
+ */
+fun residentMemoryMb(): Long? = runCatching {
+    File("/proc/self/status").readLines()
+        .first { it.startsWith("VmRSS:") }
+        .filter(Char::isDigit).toLong() / 1024
+}.getOrNull()
+
+/**
+ * [count] настоящих потоков, каждый спит [waitMs].
+ * БЛОКИРУЮЩАЯ функция (join ждёт потоки) — вызывать только не на main, например в withContext(IO).
+ */
+fun spawnThreads(count: Int, waitMs: Long): SpawnReport =
+    measureSpawn(count, start = { List(count) { thread { Thread.sleep(waitMs) } } }, await = { it.forEach(Thread::join) })
+
+/** [count] корутин, каждая делает delay([waitMs]). Работают на диспетчере вызывающего. */
+suspend fun spawnCoroutines(count: Int, waitMs: Long): SpawnReport = coroutineScope {
+    measureSpawn(count, start = { List(count) { launch { delay(waitMs) } } }, await = { it.joinAll() })
+}
+
+/** Общая часть замера: запустить задачи, снять показатели на пике, дождаться окончания. */
+private inline fun <T> measureSpawn(count: Int, start: () -> T, await: (T) -> Unit): SpawnReport {
+    val threadsBefore = liveThreadCount()
+    val memoryBefore = residentMemoryMb()
+    val startedAt = System.nanoTime()
+    val tasks = start()
+    val startMs = (System.nanoTime() - startedAt) / 1_000_000
+    val threadsPeak = liveThreadCount()
+    val memoryPeak = residentMemoryMb()
+    await(tasks)
+    val totalMs = (System.nanoTime() - startedAt) / 1_000_000
+    return SpawnReport(count, startMs, totalMs, threadsBefore, threadsPeak, memoryBefore, memoryPeak)
 }
 
 // =================================================================================================
@@ -227,7 +285,68 @@ object SuspendLesson : Lesson(
                     job.cancel()
                 }
             },
+
+            Scenario(
+                title = "1000 потоков",
+                description = "Создаём 1000 настоящих потоков, каждый спит 1 с (на Dispatchers.IO, чтобы не морозить экран). " +
+                    "Смотри в логе:\n" +
+                    "• потоки: сколько их стало в процессе;\n" +
+                    "• память: реально занятая (RSS) — у каждого потока свой стек и служебные структуры;\n" +
+                    "• запуск: сколько ушло только на создание.\n" +
+                    "Потом сравни с «1000 корутин».",
+            ) {
+                scope.launch(CoroutineName("1000 потоков")) {
+                    tracer.watch()
+                    tracer.log("создаю 1000 потоков…")
+                    val report = tracer.suspended("withContext(IO): ждём потоки") {
+                        withContext(Dispatchers.IO) { spawnThreads(count = 1000, waitMs = 1000) }
+                    }
+                    logReport(tracer, report)
+                }
+            },
+
+            Scenario(
+                title = "1000 корутин",
+                description = "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
+                    "Сравни с «1000 потоков»: число потоков и память почти не растут — все корутины обслуживает " +
+                    "небольшой пул.\n" +
+                    "Время запуска в debug-сборке на эмуляторе не показательно: код почти не оптимизирован. " +
+                    "Главное здесь — потоки и память.",
+            ) {
+                scope.launch(CoroutineName("1000 корутин")) {
+                    tracer.watch()
+                    tracer.log("запускаю 1000 корутин…")
+                    val report = tracer.suspended("ждём корутины") {
+                        withContext(Dispatchers.Default) { spawnCoroutines(count = 1000, waitMs = 1000) }
+                    }
+                    logReport(tracer, report)
+                }
+            },
+
+            Scenario(
+                title = "10 000 корутин",
+                description = "Корутин в 10 раз больше, чем было потоков, — а потоков в процессе столько же. " +
+                    "10 000 потоков — это сотни мегабайт памяти, и телефон может их просто не создать.\n" +
+                    "В playground L01 (обычная JVM) 100 000 корутин с delay(1000) укладываются примерно в 1.3 с.",
+            ) {
+                scope.launch(CoroutineName("10 000 корутин")) {
+                    tracer.watch()
+                    tracer.log("запускаю 10 000 корутин…")
+                    val report = tracer.suspended("ждём корутины") {
+                        withContext(Dispatchers.Default) { spawnCoroutines(count = 10_000, waitMs = 1000) }
+                    }
+                    logReport(tracer, report)
+                }
+            },
         )
+    }
+
+    private suspend fun logReport(tracer: Tracer, report: SpawnReport) {
+        tracer.log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
+        if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
+            tracer.log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
+        }
+        tracer.log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
     }
 
     /** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */
