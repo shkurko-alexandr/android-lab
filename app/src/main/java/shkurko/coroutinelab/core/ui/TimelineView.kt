@@ -1,5 +1,10 @@
 package shkurko.coroutinelab.core.ui
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +43,12 @@ import shkurko.coroutinelab.core.trace.SegmentKind
 import shkurko.coroutinelab.core.trace.TraceSnapshot
 import shkurko.coroutinelab.core.trace.Tracer
 import shkurko.coroutinelab.designsystem.theme.LabTheme
+
+/** Дорожка с подписью в две строки (имя + поток). */
+private val FullRowHeight = 42.dp
+
+/** Самая компактная дорожка: подпись в одну строку, полоса потоньше. */
+private val MinRowHeight = 18.dp
 
 /**
  * Таймлайн: каждая строка — корутина, по горизонтали — время.
@@ -82,9 +93,14 @@ fun TimelineView(
                 )
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(lanes, key = { it.id }) { lane ->
-                    LaneRow(lane, now, windowMs, colorByThread, threadColor)
+            // Высота дорожки подстраивается под их число: пока места хватает — подпись в две строки,
+            // когда тесно — в одну. Если не влезают и компактные — список прокручивается.
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val rowHeight = (maxHeight / lanes.size).coerceIn(MinRowHeight, FullRowHeight)
+                LazyColumn(Modifier.fillMaxSize()) {
+                    items(lanes, key = { it.id }) { lane ->
+                        LaneRow(lane, now, windowMs, colorByThread, threadColor, rowHeight)
+                    }
                 }
             }
         }
@@ -98,8 +114,10 @@ private fun LaneRow(
     windowMs: Long,
     colorByThread: Boolean,
     threadColor: (String) -> Color,
+    rowHeight: Dp,
 ) {
     val colors = LabTheme.colors
+    val compact = rowHeight < FullRowHeight
     val (icon, labelColor) = when {
         lane.isCancelling -> "⊘" to colors.blocked
         lane.status == LaneStatus.ACTIVE -> "●" to colors.running
@@ -107,26 +125,42 @@ private fun LaneRow(
         lane.status == LaneStatus.CANCELLED -> "✕" to MaterialTheme.colorScheme.onSurfaceVariant
         else -> "💥" to colors.failed
     }
-    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+    val title = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}"
+    val detail = lane.cause ?: lane.segments.lastOrNull()?.thread.orEmpty()
+    val detailColor = if (lane.status == LaneStatus.FAILED) colors.failed else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(124.dp).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
-            Text(
-                text = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}",
-                style = MaterialTheme.typography.labelLarge,
-                color = labelColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = lane.cause ?: lane.segments.lastOrNull()?.thread.orEmpty(),
-                style = MaterialTheme.typography.labelSmall,
-                color = if (lane.status == LaneStatus.FAILED) colors.failed else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (compact) {
+                // одна строка: «✓ C1 · worker-3»
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = labelColor)) { append(title) }
+                        if (detail.isNotEmpty()) withStyle(SpanStyle(color = detailColor)) { append(" · $detail") }
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = labelColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = detail,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = detailColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         val gridColor = MaterialTheme.colorScheme.outlineVariant
         val cancelMarkColor = MaterialTheme.colorScheme.onSurfaceVariant
-        Canvas(Modifier.weight(1f).height(24.dp)) {
+        Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp))) {
             val pxPerMs = size.width / windowMs
             for (second in 0..windowMs / 1000) {
                 val x = second * 1000 * pxPerMs
