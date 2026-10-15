@@ -212,7 +212,7 @@ val bestPractices: List<PracticeSection> = listOf(
             Practice(
                 "runTest + один TestDispatcher на тест",
                 "Все тестовые диспетчеры должны делить один testScheduler, иначе виртуальное время разъедется.",
-                good = "@get:Rule val mainRule = MainDispatcherRule()\n\n@Test fun x() = runTest {\n" +
+                good = "@JvmField @RegisterExtension\nval main = MainDispatcherExtension()\n\n@Test fun x() = runTest {\n" +
                     "    val repo = Repo(io = StandardTestDispatcher(testScheduler))\n}",
                 lesson = "20",
             ),

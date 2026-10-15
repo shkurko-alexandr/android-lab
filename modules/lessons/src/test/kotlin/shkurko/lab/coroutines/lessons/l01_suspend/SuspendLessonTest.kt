@@ -6,11 +6,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Первое знакомство с runTest:
@@ -95,7 +95,7 @@ class SuspendLessonTest {
         runCurrent() // resume() поставил продолжение в очередь тестового диспетчера — выполняем
         assertEquals("Курьер", guest)
 
-        assertFalse("никто больше не ждёт", doorbell.ring("Почтальон"))
+        assertFalse(doorbell.ring("Почтальон"), "никто больше не ждёт")
     }
 
     @Test
@@ -114,7 +114,7 @@ class SuspendLessonTest {
         // Обычный тест без runTest: тут реальные потоки и реальное время.
         val report = spawnThreads(count = 50, waitMs = 300)
 
-        assertTrue("потоков стало больше: $report", report.threadsPeak > report.threadsBefore)
-        assertTrue("ждали параллельно, а не 50 × 300 мс: $report", report.totalMs < 50 * 300)
+        assertTrue(report.threadsPeak > report.threadsBefore, "потоков стало больше: $report")
+        assertTrue(report.totalMs < 50 * 300, "ждали параллельно, а не 50 × 300 мс: $report")
     }
 }

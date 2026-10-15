@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.theory
 
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * Проверяет содержимое теории. Главное — каждая карточка влезает в один экран телефона без прокрутки.
@@ -16,15 +16,15 @@ class TheoryContentTest {
     @Test
     fun `заголовки уникальны - на них завязан статус прочтения`() {
         val duplicates = cards.groupBy { it.id }.filterValues { it.size > 1 }.keys
-        assertTrue("Повторяются: $duplicates", duplicates.isEmpty())
+        assertTrue(duplicates.isEmpty(), "Повторяются: $duplicates")
     }
 
     @Test
     fun `карточка влезает в экран`() {
         val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
         assertTrue(
-            tooTall.joinToString("\n", prefix = "Выше $MAX_CARD_HEIGHT_DP dp:\n") { "${it.first}: ${it.second}" },
             tooTall.isEmpty(),
+            tooTall.joinToString("\n", prefix = "Выше $MAX_CARD_HEIGHT_DP dp:\n") { "${it.first}: ${it.second}" },
         )
     }
 
@@ -37,7 +37,7 @@ class TheoryContentTest {
                 lines.filter { it.length > MAX_CODE_WIDTH }.forEach { add("${card.title}: «$it» (${it.length})") }
             }
         }
-        assertTrue(problems.joinToString("\n", prefix = "\n"), problems.isEmpty())
+        assertTrue(problems.isEmpty(), problems.joinToString("\n", prefix = "\n"))
     }
 
     @Test
@@ -49,7 +49,7 @@ class TheoryContentTest {
                 card.lessons.filter { it.number !in 1..LAST_LESSON }.forEach { add("${card.title}: нет урока ${it.number}") }
             }
         }
-        assertTrue(problems.joinToString("\n", prefix = "\n"), problems.isEmpty())
+        assertTrue(problems.isEmpty(), problems.joinToString("\n", prefix = "\n"))
     }
 
     /** Сколько строк займёт текст, если в строку влезает [charsPerLine] символов. */

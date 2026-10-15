@@ -32,6 +32,13 @@ dependencies {
     api(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    testImplementation(libs.junit)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// JUnit 5: запускать тесты через JUnit Platform
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

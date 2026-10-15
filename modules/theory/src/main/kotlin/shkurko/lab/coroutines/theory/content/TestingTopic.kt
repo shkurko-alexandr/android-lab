@@ -72,17 +72,18 @@ val testingTopic = TheoryTopic(
             subtitle = "подмена главного диспетчера",
             definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт.\n" +
                 "Dispatchers.setMain(testDispatcher) подменяет Main на тестовый. Удобно оформить это " +
-                "JUnit-правилом MainDispatcherRule.",
+                "расширением JUnit 5 — MainDispatcherExtension.",
             analogy = "Дублёр на репетиции вместо звезды.",
             code = """
-                @get:Rule val main = MainDispatcherRule()
+                @JvmField @RegisterExtension
+                val main = MainDispatcherExtension()
 
                 @Test fun refresh() = runTest {
                     vm.refresh(); advanceUntilIdle()
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(20, "MainDispatcherRule из testutil и тест ViewModel"),
+                lesson(20, "MainDispatcherExtension из testutil и тест ViewModel"),
             ),
         ),
         TheoryCard(

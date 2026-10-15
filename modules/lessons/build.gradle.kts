@@ -27,7 +27,14 @@ android {
 dependencies {
     api(project(":core-engine"))
 
-    testImplementation(libs.junit)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+}
+
+// JUnit 5: запускать тесты через JUnit Platform
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }

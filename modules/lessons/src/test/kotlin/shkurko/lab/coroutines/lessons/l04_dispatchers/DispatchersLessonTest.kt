@@ -4,9 +4,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.DispatcherProvider
 import shkurko.lab.coroutines.testutil.TestDispatchers
 
@@ -35,7 +35,7 @@ class DispatchersLessonTest {
             "x"
         }
 
-        assertTrue(readThread, readThread.startsWith("DefaultDispatcher-worker"))
+        assertTrue(readThread.startsWith("DefaultDispatcher-worker"), readThread)
     }
 
     // Тесты ниже используют реальные потоки и реальное время (Thread.sleep) — поэтому runBlocking.
@@ -56,6 +56,6 @@ class DispatchersLessonTest {
     fun `на Default одновременно не больше, чем ядер`() = runBlocking {
         val cores = Runtime.getRuntime().availableProcessors()
         val max = measureMaxParallelism(Dispatchers.Default, tasks = cores * 2, blockMs = 100)
-        assertTrue("max=$max, cores=$cores", max <= maxOf(cores, 2))
+        assertTrue(max <= maxOf(cores, 2), "max=$max, cores=$cores")
     }
 }

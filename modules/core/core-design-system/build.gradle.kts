@@ -33,5 +33,12 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    testImplementation(libs.junit)
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// JUnit 5: запускать тесты через JUnit Platform
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
