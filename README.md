@@ -21,10 +21,10 @@ export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Ho
 ## Как устроен урок
 
 ```
-modules/lessons/src/main/java/shkurko/coroutinelab/lessons/l02_builders/
+modules/lessons/src/main/kotlin/shkurko/coroutinelab/lessons/l02_builders/
     BuildersLesson.kt   ← сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана
     README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
-modules/lessons/src/test/java/shkurko/coroutinelab/lessons/l02_builders/
+modules/lessons/src/test/kotlin/shkurko/coroutinelab/lessons/l02_builders/
     BuildersLessonTest.kt
 playground/src/main/kotlin/playground/l02/
     L02_Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
