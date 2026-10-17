@@ -44,6 +44,8 @@ JDK — из Android Studio (системной Java нет):
 ```bash
 export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew testDebugUnitTest              # все тесты
+./gradlew spotlessApply                  # отформатировать код (ktlint, правила — .editorconfig)
+./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
 ./gradlew :app:assembleDebug
 ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 ./gradlew :playground:run -Pmain=playground.l01.L01_ContinuationKt
@@ -57,3 +59,4 @@ ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 - Каждый логический шаг — отдельный коммит с понятным русским сообщением.
 - Пушить в `origin` (github.com/shkurko-alexandr/coroutine-lab, приватный) **только когда владелец попросит**.
 - Перед крупной переделкой (структура, модули, массовые переименования) — коротко показать план.
+- Комитить только с подтверждением для возможности провести ревью изменений.
