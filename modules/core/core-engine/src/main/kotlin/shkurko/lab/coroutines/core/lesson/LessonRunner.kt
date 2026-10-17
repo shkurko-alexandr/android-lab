@@ -26,7 +26,10 @@ class LessonRunner {
      * (в уроке 7 разберём, когда он срабатывает, а когда — нет).
      */
     private val crashHandler = CoroutineExceptionHandler { context, error ->
-        tracer.logPlain("💥 CoroutineExceptionHandler поймал в «${context[CoroutineName]?.name}»: $error", isError = true)
+        tracer.logPlain(
+            "💥 CoroutineExceptionHandler поймал в «${context[CoroutineName]?.name}»: $error",
+            isError = true,
+        )
     }
 
     /**

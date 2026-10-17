@@ -1,8 +1,6 @@
 package playground.l02
 
-import playground.log
-import playground.section
-
+import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +11,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlin.system.measureTimeMillis
+import playground.log
+import playground.section
 
 /** Урок 2 в консоли: ./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt */
 fun main(): Unit = runBlocking {
@@ -63,7 +62,12 @@ suspend fun sequentialVsParallel() = coroutineScope {
 
     // Список задач → awaitAll
     val many = measureTimeMillis {
-        val results = (1..5).map { id -> async { delay(1000); "item-$id" } }.awaitAll()
+        val results = (1..5).map { id ->
+            async {
+                delay(1000)
+                "item-$id"
+            }
+        }.awaitAll()
         log("awaitAll: $results")
     }
     log("5 задач через awaitAll: $many мс")

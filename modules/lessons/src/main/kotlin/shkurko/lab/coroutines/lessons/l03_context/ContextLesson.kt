@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.l03_context
 
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -12,8 +14,6 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
-import kotlin.coroutines.AbstractCoroutineContextElement
-import kotlin.coroutines.CoroutineContext
 
 // =================================================================================================
 // ЛОГИКА (тесты: ContextLessonTest.kt)
@@ -35,8 +35,7 @@ class RequestId(val value: String) : AbstractCoroutineContextElement(Key) {
 suspend fun currentRequestId(): String? = currentCoroutineContext()[RequestId]?.value
 
 /** Человекочитаемый список элементов контекста. fold — обход всех элементов. */
-fun CoroutineContext.describe(): List<String> =
-    fold(emptyList()) { acc, element -> acc + element.toString() }
+fun CoroutineContext.describe(): List<String> = fold(emptyList()) { acc, element -> acc + element.toString() }
 
 /** Обычный ThreadLocal — привязан к ПОТОКУ, а корутина может менять потоки. */
 val currentUser = ThreadLocal<String?>()

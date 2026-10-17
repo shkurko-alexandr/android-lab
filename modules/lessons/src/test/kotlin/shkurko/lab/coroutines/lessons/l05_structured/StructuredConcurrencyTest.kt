@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l05_structured
 
+import java.io.IOException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -14,7 +15,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.io.IOException
 
 /**
  * «Тесты-исследования»: они проверяют не наш код, а ПРАВИЛА библиотеки.

@@ -37,11 +37,7 @@ data class LessonLink(val number: Int, val focus: String)
 fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 
 /** Тема = набор карточек, которые читают по порядку. */
-class TheoryTopic(
-    val title: String,
-    val subtitle: String,
-    val cards: List<TheoryCard>,
-)
+class TheoryTopic(val title: String, val subtitle: String, val cards: List<TheoryCard>)
 
 /** Темы в порядке изучения: зачем → основы многопоточности → корутины → Flow → Android → тесты. */
 val theoryTopics: List<TheoryTopic> = listOf(

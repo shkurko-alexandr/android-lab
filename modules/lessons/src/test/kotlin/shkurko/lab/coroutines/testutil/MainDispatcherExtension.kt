@@ -19,9 +19,9 @@ import org.junit.jupiter.api.extension.ExtensionContext
  *   val main = MainDispatcherExtension()
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherExtension(
-    val dispatcher: TestDispatcher = UnconfinedTestDispatcher(),
-) : BeforeEachCallback, AfterEachCallback {
+class MainDispatcherExtension(val dispatcher: TestDispatcher = UnconfinedTestDispatcher()) :
+    BeforeEachCallback,
+    AfterEachCallback {
     override fun beforeEach(context: ExtensionContext) = Dispatchers.setMain(dispatcher)
     override fun afterEach(context: ExtensionContext) = Dispatchers.resetMain()
 }

@@ -1,8 +1,7 @@
 package playground.l03
 
-import playground.log
-import playground.section
-
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
@@ -14,8 +13,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.AbstractCoroutineContextElement
-import kotlin.coroutines.CoroutineContext
+import playground.log
+import playground.section
 
 /** Урок 3 в консоли: ./gradlew :playground:run -Pmain=playground.l03.L03_ContextKt */
 fun main(): Unit = runBlocking {
@@ -43,9 +42,9 @@ fun plusAndKeys() {
     val context: CoroutineContext = Dispatchers.IO + CoroutineName("a") + handler + CoroutineName("b")
 
     log("context = $context")
-    log("context[CoroutineName] = ${context[CoroutineName]}")       // b — правый перезаписал левый
+    log("context[CoroutineName] = ${context[CoroutineName]}") // b — правый перезаписал левый
     log("context[CoroutineDispatcher] = ${context[CoroutineDispatcher]}")
-    log("context[Job] = ${context[Job]}")                           // null — Job появится при запуске
+    log("context[Job] = ${context[Job]}") // null — Job появится при запуске
     log("minusKey(CoroutineName) = ${context.minusKey(CoroutineName)}")
 }
 

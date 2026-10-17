@@ -28,7 +28,7 @@ android {
 
 dependencies {
     implementation(project(":core-design-system")) // тема Material 3 + Compose (через api)
-    implementation(project(":core-engine"))        // экран урока
+    implementation(project(":core-engine")) // экран урока
     implementation(project(":lessons"))
     implementation(project(":theory"))
     implementation(libs.androidx.activity.compose)

@@ -84,7 +84,10 @@ fun TopicsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenTopic: (index
             title = { Text("Сбросить прогресс?") },
             text = { Text("Все карточки снова станут непрочитанными.") },
             confirmButton = {
-                TextButton(onClick = { progress.resetAll(); confirmReset = false }) { Text("Сбросить") }
+                TextButton(onClick = {
+                    progress.resetAll()
+                    confirmReset = false
+                }) { Text("Сбросить") }
             },
             dismissButton = {
                 TextButton(onClick = { confirmReset = false }) { Text("Отмена") }

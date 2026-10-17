@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l04_dispatchers
 
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -11,7 +12,6 @@ import shkurko.lab.coroutines.core.DispatcherProvider
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
-import java.util.concurrent.atomic.AtomicInteger
 
 // =================================================================================================
 // ЛОГИКА (тесты: DispatchersLessonTest.kt)
@@ -27,7 +27,8 @@ class ReportGenerator(private val dispatchers: DispatcherProvider) {
 
     suspend fun generate(fileContent: () -> String): String {
         val raw = withContext(dispatchers.io) { fileContent() } // блокирующее чтение — на IO
-        return withContext(dispatchers.default) {               // вычисления — на Default
+        return withContext(dispatchers.default) {
+            // вычисления — на Default
             raw.lines().filter { it.isNotBlank() }.joinToString(" | ") { it.trim().uppercase() }
         }
     }

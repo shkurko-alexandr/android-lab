@@ -1,12 +1,5 @@
 package playground.l01
 
-import playground.log
-import playground.section
-
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -17,6 +10,12 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.startCoroutine
 import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import playground.log
+import playground.section
 
 /**
  * Урок 1 в консоли. Запуск: зелёная стрелка у main() или
@@ -33,7 +32,8 @@ fun main() {
 // 1. Приостановка vs блокировка на ОДНОМ потоке
 // -------------------------------------------------------------------------------------------------
 
-fun suspendVsBlock() = runBlocking { // runBlocking — однопоточный «event loop» на текущем потоке
+fun suspendVsBlock() = runBlocking {
+    // runBlocking — однопоточный «event loop» на текущем потоке
     section("1. delay vs Thread.sleep на одном потоке")
 
     val withDelay = measureTimeMillis {
@@ -63,8 +63,8 @@ suspend fun fetchB(a: Int): Int {
 
 /** Так мы пишем. */
 suspend fun sumAB(): Int {
-    val a = fetchA()   // точка приостановки №1
-    val b = fetchB(a)  // точка приостановки №2
+    val a = fetchA() // точка приостановки №1
+    val b = fetchB(a) // точка приостановки №2
     return a + b
 }
 
@@ -107,6 +107,7 @@ class SumABStateMachine(private val completion: Continuation<Int>) : Continuatio
                         return COROUTINE_SUSPENDED
                     }
                 }
+
                 1 -> {
                     a = value as Int
                     log("  [label=1] разбудили с a=$a, вызываю fetchB(a)")
@@ -114,11 +115,13 @@ class SumABStateMachine(private val completion: Continuation<Int>) : Continuatio
                     value = (suspend { fetchB(a) }).startCoroutineUninterceptedOrReturn(this)
                     if (value === COROUTINE_SUSPENDED) return COROUTINE_SUSPENDED
                 }
+
                 2 -> {
                     val b = value as Int
                     log("  [label=2] разбудили с b=$b, возвращаю a + b")
                     return a + b
                 }
+
                 else -> error("невозможный label")
             }
         }
@@ -152,9 +155,11 @@ fun lowLevelStart() {
         log("  внутри suspend-лямбды")
         "результат"
     }
-    block.startCoroutine(Continuation(EmptyCoroutineContext) { result ->
-        log("  completion получил: $result")
-    })
+    block.startCoroutine(
+        Continuation(EmptyCoroutineContext) { result ->
+            log("  completion получил: $result")
+        },
+    )
 }
 
 // -------------------------------------------------------------------------------------------------

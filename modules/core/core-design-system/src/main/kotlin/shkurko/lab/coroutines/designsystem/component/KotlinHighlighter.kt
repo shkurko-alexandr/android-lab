@@ -38,19 +38,24 @@ fun tokenizeKotlin(code: String): List<Token> = tokenRegex.findAll(code).mapNotN
     val range = match.range
     val kind = when {
         groups["comment"] != null -> TokenKind.Comment
+
         groups["string"] != null -> TokenKind.String
+
         groups["annotation"] != null -> TokenKind.Annotation
+
         groups["number"] != null -> TokenKind.Number
+
         match.value in keywords -> TokenKind.Keyword
+
         // вызов функции: слово с маленькой буквы, за которым идёт ( или {  — launch { }, delay(1000)
         match.value[0].isLowerCase() && code.nextNonSpace(range.last + 1) in "({" -> TokenKind.Function
+
         else -> null
     }
     kind?.let { Token(range.first, range.last + 1, it) }
 }.toList()
 
-private fun String.nextNonSpace(from: Int): Char =
-    drop(from).firstOrNull { it != ' ' } ?: ' '
+private fun String.nextNonSpace(from: Int): Char = drop(from).firstOrNull { it != ' ' } ?: ' '
 
 /** Код → AnnotatedString с цветами из темы. */
 fun highlightKotlin(code: String, colors: CodeColors): AnnotatedString = buildAnnotatedString {

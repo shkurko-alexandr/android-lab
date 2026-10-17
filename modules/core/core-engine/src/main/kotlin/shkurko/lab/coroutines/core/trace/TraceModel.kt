@@ -47,7 +47,4 @@ data class LogLine(
     val isError: Boolean,
 )
 
-data class TraceSnapshot(
-    val lanes: List<Lane> = emptyList(),
-    val log: List<LogLine> = emptyList(),
-)
+data class TraceSnapshot(val lanes: List<Lane> = emptyList(), val log: List<LogLine> = emptyList())

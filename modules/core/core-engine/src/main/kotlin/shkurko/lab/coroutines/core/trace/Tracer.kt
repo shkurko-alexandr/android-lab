@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.core.trace
 
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -12,8 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.yield
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Tracer — «осциллограф» для корутин. Он ничего не меняет в логике уроков,
@@ -183,10 +183,15 @@ class Tracer {
         val time = now()
         val thread = currentThreadName()
         _snapshot.update { snapshot ->
-            snapshot.copy(lanes = snapshot.lanes.map { lane ->
-                if (lane.job !== job || lane.status != LaneStatus.ACTIVE) lane
-                else lane.copy(segments = lane.segments.closeLast(time) + Segment(kind, thread, time, note = note))
-            })
+            snapshot.copy(
+                lanes = snapshot.lanes.map { lane ->
+                    if (lane.job !== job || lane.status != LaneStatus.ACTIVE) {
+                        lane
+                    } else {
+                        lane.copy(segments = lane.segments.closeLast(time) + Segment(kind, thread, time, note = note))
+                    }
+                },
+            )
         }
     }
 
@@ -198,15 +203,20 @@ class Tracer {
             else -> LaneStatus.FAILED
         }
         _snapshot.update { snapshot ->
-            snapshot.copy(lanes = snapshot.lanes.map { lane ->
-                if (lane.job !== job) lane
-                else lane.copy(
-                    segments = lane.segments.closeLast(time),
-                    status = status,
-                    endMs = time,
-                    cause = cause?.let { "${it::class.simpleName}: ${it.message}" },
-                )
-            })
+            snapshot.copy(
+                lanes = snapshot.lanes.map { lane ->
+                    if (lane.job !== job) {
+                        lane
+                    } else {
+                        lane.copy(
+                            segments = lane.segments.closeLast(time),
+                            status = status,
+                            endMs = time,
+                            cause = cause?.let { "${it::class.simpleName}: ${it.message}" },
+                        )
+                    }
+                },
+            )
         }
     }
 

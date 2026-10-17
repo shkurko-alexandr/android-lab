@@ -60,8 +60,14 @@ object BuildersLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("parent")) {
                     tracer.watch()
-                    val a = launch(CoroutineName("child A")) { tracer.watch(); tracer.pause(800) }
-                    val b = launch(CoroutineName("child B")) { tracer.watch(); tracer.pause(1600) }
+                    val a = launch(CoroutineName("child A")) {
+                        tracer.watch()
+                        tracer.pause(800)
+                    }
+                    val b = launch(CoroutineName("child B")) {
+                        tracer.watch()
+                        tracer.pause(1600)
+                    }
                     tracer.log("дети запущены. a.isActive=${a.isActive}")
                     tracer.suspended("a.join()") { a.join() }
                     tracer.log("A готов. a.isCompleted=${a.isCompleted}, b.isActive=${b.isActive}")
@@ -121,8 +127,14 @@ object BuildersLesson : Lesson(
                     tracer.watch()
                     tracer.log("до coroutineScope")
                     coroutineScope {
-                        launch(CoroutineName("sync contacts")) { tracer.watch(); tracer.pause(1500) }
-                        launch(CoroutineName("sync photos")) { tracer.watch(); tracer.pause(1000) }
+                        launch(CoroutineName("sync contacts")) {
+                            tracer.watch()
+                            tracer.pause(1500)
+                        }
+                        launch(CoroutineName("sync photos")) {
+                            tracer.watch()
+                            tracer.pause(1000)
+                        }
                         tracer.log("тело coroutineScope закончилось, но дети ещё работают")
                         tracer.bodyFinished()
                     }

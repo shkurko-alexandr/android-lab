@@ -40,6 +40,5 @@ val plannedLessons: List<PlannedLesson> = listOf(
 )
 
 /** Название урока по номеру — готового или запланированного. */
-fun lessonTitle(number: Int): String? =
-    allLessons.firstOrNull { it.number == number }?.title
-        ?: plannedLessons.firstOrNull { it.number == number }?.title
+fun lessonTitle(number: Int): String? = allLessons.firstOrNull { it.number == number }?.title
+    ?: plannedLessons.firstOrNull { it.number == number }?.title

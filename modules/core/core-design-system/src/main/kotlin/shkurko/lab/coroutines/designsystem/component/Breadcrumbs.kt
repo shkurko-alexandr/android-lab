@@ -37,7 +37,7 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
             }
             Text(
                 text = crumb.label,
-                color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = with(MaterialTheme.colorScheme) { if (current) onSurface else onSurfaceVariant },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier

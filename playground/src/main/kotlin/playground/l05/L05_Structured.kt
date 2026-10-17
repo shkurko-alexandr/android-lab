@@ -1,15 +1,14 @@
 package playground.l05
 
-import playground.log
-import playground.section
-
+import java.io.IOException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import java.io.IOException
+import playground.log
+import playground.section
 
 /** Урок 5 в консоли: ./gradlew :playground:run -Pmain=playground.l05.L05_StructuredKt */
 fun main(): Unit = runBlocking {

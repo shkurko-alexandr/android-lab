@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
                 stateHolder.SaveableStateProvider(route) {
                     when {
                         route == "theory" -> TopicsScreen(progress, onBack = back, onOpenTopic = { open("theory/$it") })
+
                         route.startsWith("theory/") -> CardsScreen(
                             topic = theoryTopics[route.removePrefix("theory/").toInt()],
                             progress = progress,
@@ -55,11 +56,14 @@ class MainActivity : ComponentActivity() {
                             onBack = back,
                             onOpenLesson = { open("lesson/$it") },
                         )
+
                         route == "practices" -> BestPracticesScreen(onBack = back)
+
                         route.startsWith("lesson/") -> {
                             val number = route.removePrefix("lesson/").toInt()
                             LessonScreen(allLessons.first { it.number == number }, onBack = back)
                         }
+
                         else -> HomeScreen(progress, onOpen = open)
                     }
                 }

@@ -46,7 +46,9 @@ class TheoryContentTest {
             buildList {
                 if (card.analogy.isBlank()) add("${card.title}: нет аналогии")
                 // список уроков живёт в :lessons; здесь проверяем только, что номер из плана (docs/ROADMAP.md)
-                card.lessons.filter { it.number !in 1..LAST_LESSON }.forEach { add("${card.title}: нет урока ${it.number}") }
+                card.lessons.filter {
+                    it.number !in 1..LAST_LESSON
+                }.forEach { add("${card.title}: нет урока ${it.number}") }
             }
         }
         assertTrue(problems.isEmpty(), problems.joinToString("\n", prefix = "\n"))
@@ -62,7 +64,13 @@ class TheoryContentTest {
             add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }
             if (card.lessons.isNotEmpty()) {
-                add(20 + card.lessons.sumOf { link -> 16 + lines("Урок ${link.number} · скоро — ${link.focus}", 36) * 20 + 8 })
+                add(
+                    20 +
+                        card.lessons.sumOf { link ->
+                            16 + lines("Урок ${link.number} · скоро — ${link.focus}", 36) * 20 +
+                                8
+                        },
+                )
             }
         }
         return blocks.sum() + (blocks.size - 1) * 12

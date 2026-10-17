@@ -13,7 +13,8 @@ data class PracticeSection(val title: String, val practices: List<Practice>)
 
 val bestPractices: List<PracticeSection> = listOf(
     PracticeSection(
-        "Scope и структура", listOf(
+        "Scope и структура",
+        listOf(
             Practice(
                 "Не используй GlobalScope",
                 "Корутина в GlobalScope ни к чему не привязана: её никто не отменит, она утечёт вместе со " +
@@ -56,7 +57,8 @@ val bestPractices: List<PracticeSection> = listOf(
         ),
     ),
     PracticeSection(
-        "Диспетчеры и потоки", listOf(
+        "Диспетчеры и потоки",
+        listOf(
             Practice(
                 "Делай suspend-функции main-safe",
                 "Переключение потока — ответственность того, кто знает про блокирующую работу (репозиторий, " +
@@ -69,7 +71,8 @@ val bestPractices: List<PracticeSection> = listOf(
                 "Не хардкодь Dispatchers.IO — передавай снаружи",
                 "Диспетчер в конструкторе позволяет подставить TestDispatcher и управлять временем в тестах.",
                 bad = "class Repo { suspend fun load() = withContext(Dispatchers.IO) { … } }",
-                good = "class Repo(private val io: CoroutineDispatcher) {\n    suspend fun load() = withContext(io) { … }\n}",
+                good = "class Repo(private val io: CoroutineDispatcher) {\n" +
+                    "    suspend fun load() = withContext(io) { … }\n}",
                 lesson = "4, 20",
             ),
             Practice(
@@ -86,19 +89,22 @@ val bestPractices: List<PracticeSection> = listOf(
             ),
             Practice(
                 "delay, а не Thread.sleep",
-                "delay приостанавливает корутину и отпускает поток. Thread.sleep держит поток и не реагирует на отмену.",
+                "delay приостанавливает корутину и отпускает поток. " +
+                    "Thread.sleep держит поток и не реагирует на отмену.",
                 lesson = "1",
             ),
         ),
     ),
     PracticeSection(
-        "Отмена", listOf(
+        "Отмена",
+        listOf(
             Practice(
                 "Не глотай CancellationException",
                 "catch (e: Exception) и runCatching ловят и CancellationException. Корутина «забывает», " +
                     "что её отменили, и продолжает работать. Перебрасывай его или лови конкретные типы.",
                 bad = "try { api.load() } catch (e: Exception) { showError(e) }",
-                good = "try { api.load() }\ncatch (e: CancellationException) { throw e }\ncatch (e: IOException) { showError(e) }",
+                good = "try { api.load() }\ncatch (e: CancellationException) { throw e }\n" +
+                    "catch (e: IOException) { showError(e) }",
                 lesson = "6",
             ),
             Practice(
@@ -130,7 +136,8 @@ val bestPractices: List<PracticeSection> = listOf(
         ),
     ),
     PracticeSection(
-        "Исключения", listOf(
+        "Исключения",
+        listOf(
             Practice(
                 "Оборачивай в try/catch coroutineScope, а не async",
                 "Ошибка в async сразу отменяет родителя, даже если await обёрнут в try. " +
@@ -147,11 +154,13 @@ val bestPractices: List<PracticeSection> = listOf(
         ),
     ),
     PracticeSection(
-        "Flow", listOf(
+        "Flow",
+        listOf(
             Practice(
                 "Наружу — read-only",
                 "Изменять состояние должен только владелец. Наружу отдай StateFlow, внутри держи MutableStateFlow.",
-                good = "private val _state = MutableStateFlow(UiState())\nval state: StateFlow<UiState> = _state.asStateFlow()",
+                good = "private val _state = MutableStateFlow(UiState())\n" +
+                    "val state: StateFlow<UiState> = _state.asStateFlow()",
                 lesson = "15",
             ),
             Practice(
@@ -165,7 +174,8 @@ val bestPractices: List<PracticeSection> = listOf(
                 "UI-состояние — stateIn(WhileSubscribed(5000))",
                 "Источник останавливается через 5 с после ухода подписчиков (экран в фоне), но переживает поворот " +
                     "экрана без перезапуска.",
-                good = "val state = repo.items()\n    .map(::toUi)\n    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)",
+                good = "val state = repo.items()\n    .map(::toUi)\n" +
+                    "    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState.Loading)",
                 lesson = "15",
             ),
             Practice(
@@ -184,13 +194,15 @@ val bestPractices: List<PracticeSection> = listOf(
         ),
     ),
     PracticeSection(
-        "Android", listOf(
+        "Android",
+        listOf(
             Practice(
                 "Собирай Flow с учётом жизненного цикла",
                 "lifecycleScope.launch { flow.collect {} } продолжит работать, когда приложение в фоне.",
                 bad = "lifecycleScope.launch { vm.state.collect(::render) }",
                 good = "// Compose\nval state by vm.state.collectAsStateWithLifecycle()\n// View\n" +
-                    "lifecycleScope.launch {\n    repeatOnLifecycle(Lifecycle.State.STARTED) { vm.state.collect(::render) }\n}",
+                    "lifecycleScope.launch {\n" +
+                    "    repeatOnLifecycle(Lifecycle.State.STARTED) { vm.state.collect(::render) }\n}",
                 lesson = "17",
             ),
             Practice(
@@ -208,18 +220,21 @@ val bestPractices: List<PracticeSection> = listOf(
         ),
     ),
     PracticeSection(
-        "Тесты и отладка", listOf(
+        "Тесты и отладка",
+        listOf(
             Practice(
                 "runTest + один TestDispatcher на тест",
                 "Все тестовые диспетчеры должны делить один testScheduler, иначе виртуальное время разъедется.",
-                good = "@JvmField @RegisterExtension\nval main = MainDispatcherExtension()\n\n@Test fun x() = runTest {\n" +
+                good = "@JvmField @RegisterExtension\nval main = MainDispatcherExtension()\n\n" +
+                    "@Test fun x() = runTest {\n" +
                     "    val repo = Repo(io = StandardTestDispatcher(testScheduler))\n}",
                 lesson = "20",
             ),
             Practice(
                 "Flow тестируй через Turbine",
                 "Проверяет значения по одному и ловит лишние события.",
-                good = "vm.state.test {\n    assertEquals(Loading, awaitItem())\n    assertEquals(Data(…), awaitItem())\n}",
+                good = "vm.state.test {\n    assertEquals(Loading, awaitItem())\n" +
+                    "    assertEquals(Data(…), awaitItem())\n}",
                 lesson = "20",
             ),
             Practice(

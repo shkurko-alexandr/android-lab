@@ -25,8 +25,8 @@ import shkurko.lab.coroutines.designsystem.component.SectionHeader
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.plannedLessons
-import shkurko.lab.coroutines.theory.readCount
 import shkurko.lab.coroutines.theory.ReadProgress
+import shkurko.lab.coroutines.theory.readCount
 import shkurko.lab.coroutines.theory.theoryTopics
 
 @Composable
@@ -52,14 +52,18 @@ fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
                     title = "Теория",
                     subtitle = "Карточки с понятиями: зачем всё это, многопоточность, корутины, Flow, Android. " +
                         "Прочитано $readCount из $totalCards",
-                    leading = { Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                    leading = {
+                        Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    },
                 ) { onOpen("theory") }
             }
             item {
                 MenuCard(
                     title = "Best practices",
                     subtitle = "Идиомы, лайфхаки и антипаттерны с примерами «плохо / хорошо»",
-                    leading = { Icon(LabIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                    leading = {
+                        Icon(LabIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    },
                 ) { onOpen("practices") }
             }
 
@@ -90,12 +94,7 @@ fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
 
 /** Пункт меню: карточка с ListItem внутри (M3: «list item» = иконка + заголовок + подпись + шеврон). */
 @Composable
-private fun MenuCard(
-    title: String,
-    subtitle: String,
-    leading: @Composable () -> Unit,
-    onClick: () -> Unit,
-) {
+private fun MenuCard(title: String, subtitle: String, leading: @Composable () -> Unit, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

@@ -1,8 +1,7 @@
 package playground.l04
 
-import playground.log
-import playground.section
-
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
@@ -10,8 +9,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import playground.log
+import playground.section
 
 /** Урок 4 в консоли: ./gradlew :playground:run -Pmain=playground.l04.L04_DispatchersKt */
 fun main(): Unit = runBlocking {

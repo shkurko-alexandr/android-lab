@@ -1,14 +1,10 @@
 package shkurko.lab.coroutines.core.ui
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +31,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
@@ -55,12 +55,7 @@ private val MinRowHeight = 18.dp
  * Толстая полоса — корутина выполняется на потоке, тонкая — приостановлена (поток свободен).
  */
 @Composable
-fun TimelineView(
-    tracer: Tracer,
-    snapshot: TraceSnapshot,
-    colorByThread: Boolean,
-    modifier: Modifier = Modifier,
-) {
+fun TimelineView(tracer: Tracer, snapshot: TraceSnapshot, colorByThread: Boolean, modifier: Modifier = Modifier) {
     // Каждый кадр узнаём «текущее время», чтобы полосы активных корутин росли.
     var now by remember { mutableLongStateOf(0L) }
     LaunchedEffect(tracer) {
@@ -127,7 +122,13 @@ private fun LaneRow(
     }
     val title = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}"
     val detail = lane.cause ?: lane.segments.lastOrNull()?.thread.orEmpty()
-    val detailColor = if (lane.status == LaneStatus.FAILED) colors.failed else MaterialTheme.colorScheme.onSurfaceVariant
+    val detailColor = if (lane.status ==
+        LaneStatus.FAILED
+    ) {
+        colors.failed
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(124.dp).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
             if (compact) {
@@ -208,7 +209,12 @@ private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (
 @Composable
 private fun LegendItem(color: Color, label: String, thin: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 14.dp, height = if (thin) 3.dp else 10.dp).background(color, MaterialTheme.shapes.extraSmall))
+        Box(
+            Modifier.size(
+                width = 14.dp,
+                height = if (thin) 3.dp else 10.dp,
+            ).background(color, MaterialTheme.shapes.extraSmall),
+        )
         Spacer(Modifier.width(LabTheme.spacing.xs))
         Text(label, style = MaterialTheme.typography.labelMedium)
     }

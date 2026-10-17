@@ -9,10 +9,7 @@ import shkurko.lab.coroutines.core.trace.Tracer
  *
  * Каждый вызов делает tracer.watch() — корутина, которая его вызвала, сразу появится на таймлайне.
  */
-class FakeShopApi(
-    private val tracer: Tracer,
-    private val latencyMs: Long = 1000,
-) {
+class FakeShopApi(private val tracer: Tracer, private val latencyMs: Long = 1000) {
     suspend fun user(): String = call("getUser", "Алиса")
 
     suspend fun orders(): List<String> = call("getOrders", listOf("#101", "#102"))

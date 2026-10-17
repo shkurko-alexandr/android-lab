@@ -6,8 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,7 +30,9 @@ fun CoroutineLabTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> DarkColors
+
         else -> LightColors
     }
     CompositionLocalProvider(
@@ -56,10 +58,12 @@ fun CoroutineLabTheme(
  */
 object LabTheme {
     val colors: LabColors
-        @Composable @ReadOnlyComposable get() = LocalLabColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalLabColors.current
 
     val codeTypography: CodeTypography
-        @Composable @ReadOnlyComposable get() = LocalCodeTypography.current
+        @Composable @ReadOnlyComposable
+        get() = LocalCodeTypography.current
 
     val spacing: Spacing get() = Spacing
 }

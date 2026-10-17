@@ -1,5 +1,11 @@
 package shkurko.lab.coroutines.lessons.l01_suspend
 
+import java.io.File
+import kotlin.concurrent.thread
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,12 +18,6 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
-import java.io.File
-import kotlin.concurrent.thread
-import kotlin.coroutines.Continuation
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
 
 // =================================================================================================
 // ЛОГИКА (её же проверяют тесты: modules/lessons/src/test/.../l01_suspend/SuspendLessonTest.kt)
@@ -64,21 +64,17 @@ interface LegacyWeatherApi {
  *  - корутина отменяется сразу, не дожидаясь колбэка;
  *  - через invokeOnCancellation можно отменить сам запрос.
  */
-suspend fun LegacyWeatherApi.loadAwait(city: String): String =
-    suspendCancellableCoroutine { continuation ->
-        val call = load(
-            city = city,
-            onSuccess = { weather -> continuation.resume(weather) },
-            onError = { error -> continuation.resumeWithException(error) },
-        )
-        continuation.invokeOnCancellation { call.cancel() }
-    }
+suspend fun LegacyWeatherApi.loadAwait(city: String): String = suspendCancellableCoroutine { continuation ->
+    val call = load(
+        city = city,
+        onSuccess = { weather -> continuation.resume(weather) },
+        onError = { error -> continuation.resumeWithException(error) },
+    )
+    continuation.invokeOnCancellation { call.cancel() }
+}
 
 /** Реализация «старого» API: отвечает из отдельного потока через [delayMs]. */
-class ThreadWeatherApi(
-    private val delayMs: Long,
-    private val log: (String) -> Unit = {},
-) : LegacyWeatherApi {
+class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> Unit = {}) : LegacyWeatherApi {
     override fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call {
         val worker = thread(name = "legacy-api") {
             try {
@@ -125,8 +121,11 @@ fun residentMemoryMb(): Long? = runCatching {
  * [count] настоящих потоков, каждый спит [waitMs].
  * БЛОКИРУЮЩАЯ функция (join ждёт потоки) — вызывать только не на main, например в withContext(IO).
  */
-fun spawnThreads(count: Int, waitMs: Long): SpawnReport =
-    measureSpawn(count, start = { List(count) { thread { Thread.sleep(waitMs) } } }, await = { it.forEach(Thread::join) })
+fun spawnThreads(count: Int, waitMs: Long): SpawnReport = measureSpawn(
+    count,
+    start = { List(count) { thread { Thread.sleep(waitMs) } } },
+    await = { it.forEach(Thread::join) },
+)
 
 /** [count] корутин, каждая делает delay([waitMs]). Работают на диспетчере вызывающего. */
 suspend fun spawnCoroutines(count: Int, waitMs: Long): SpawnReport = coroutineScope {
@@ -240,11 +239,12 @@ object SuspendLesson : Lesson(
             Scenario(
                 title = "Позвонить (resume)",
                 clearTrace = false,
-                description = "Вызываем continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
-                    "ПРЯМО ВНУТРИ вызова resume (мы уже на main, а Main.immediate не откладывает выполнение), " +
-                    "и только на ближайшей приостановке управление возвращается к нам.\n" +
-                    "Попробуй ещё: запусти «ждём звонка», нажми «Отменить всё» — корутина застрянет в ⊘ " +
-                    "(suspendCoroutine не умеет отменяться!). Потом позвони — она очнётся и тут же отменится.",
+                description =
+                    "Вызываем continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
+                        "ПРЯМО ВНУТРИ вызова resume (мы уже на main, а Main.immediate не откладывает выполнение), " +
+                        "и только на ближайшей приостановке управление возвращается к нам.\n" +
+                        "Попробуй ещё: запусти «ждём звонка», нажми «Отменить всё» — корутина застрянет в ⊘ " +
+                        "(suspendCoroutine не умеет отменяться!). Потом позвони — она очнётся и тут же отменится.",
             ) {
                 tracer.logPlain("ring(): до resume")
                 val someoneWaited = doorbell.ring("Курьер")
@@ -288,12 +288,13 @@ object SuspendLesson : Lesson(
 
             Scenario(
                 title = "1000 потоков",
-                description = "Создаём 1000 настоящих потоков, каждый спит 1 с (на Dispatchers.IO, чтобы не морозить экран). " +
-                    "Смотри в логе:\n" +
-                    "• потоки: сколько их стало в процессе;\n" +
-                    "• память: реально занятая (RSS) — у каждого потока свой стек и служебные структуры;\n" +
-                    "• запуск: сколько ушло только на создание.\n" +
-                    "Потом сравни с «1000 корутин».",
+                description =
+                    "Создаём 1000 настоящих потоков, каждый спит 1 с (на Dispatchers.IO, чтобы не морозить экран). " +
+                        "Смотри в логе:\n" +
+                        "• потоки: сколько их стало в процессе;\n" +
+                        "• память: реально занятая (RSS) — у каждого потока свой стек и служебные структуры;\n" +
+                        "• запуск: сколько ушло только на создание.\n" +
+                        "Потом сравни с «1000 корутин».",
             ) {
                 scope.launch(CoroutineName("1000 потоков")) {
                     tracer.watch()
@@ -307,11 +308,12 @@ object SuspendLesson : Lesson(
 
             Scenario(
                 title = "1000 корутин",
-                description = "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
-                    "Сравни с «1000 потоков»: число потоков и память почти не растут — все корутины обслуживает " +
-                    "небольшой пул.\n" +
-                    "Время запуска в debug-сборке на эмуляторе не показательно: код почти не оптимизирован. " +
-                    "Главное здесь — потоки и память.",
+                description =
+                    "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
+                        "Сравни с «1000 потоков»: число потоков и память почти не растут — все корутины обслуживает " +
+                        "небольшой пул.\n" +
+                        "Время запуска в debug-сборке на эмуляторе не показательно: код почти не оптимизирован. " +
+                        "Главное здесь — потоки и память.",
             ) {
                 scope.launch(CoroutineName("1000 корутин")) {
                     tracer.watch()
