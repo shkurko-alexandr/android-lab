@@ -1,0 +1,23 @@
+# Общие правила форматирования: их читают Android Studio и ktlint (через Spotless).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+max_line_length = 120
+ktlint_code_style = android_studio
+# @Composable-функции называются с заглавной буквы — это норма Compose
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# отключённые правила ktlint — в build.gradle.kts (spotless { … })
+# висячая запятая в списках аргументов и параметров — как уже принято в проекте
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+
+[*.md]
+trim_trailing_whitespace = false
