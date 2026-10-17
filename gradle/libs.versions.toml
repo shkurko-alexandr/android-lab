@@ -1,4 +1,6 @@
 [versions]
+spotless = "8.10.4"
+ktlint = "1.8.0"
 agp = "9.4.1"
 kotlin = "2.2.10"
 coroutines = "1.11.0"
@@ -33,3 +35,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
