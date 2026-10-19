@@ -14,7 +14,7 @@ val cancellationTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "structured-concurrency",
-            title = "Structured concurrency",
+            title = "Structured Concurrency",
             subtitle = "структурная конкурентность",
             definition = "Корутины живут в дереве:\n" +
                 "• ребёнок не переживёт родителя;\n" +
@@ -54,7 +54,7 @@ val cancellationTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "cooperative-cancellation",
-            title = "Cooperative cancellation",
+            title = "Cooperative Cancellation",
             subtitle = "isActive / ensureActive / yield",
             definition = "Код без `suspend`-вызовов отмену не замечает — проверять её должен он сам:\n" +
                 "• `isActive` — флаг для условия цикла;\n" +
@@ -147,7 +147,7 @@ val cancellationTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "exception-propagation",
-            title = "Exception propagation",
+            title = "Exception Propagation",
             subtitle = "распространение ошибок",
             definition = "Необработанная ошибка в `launch` поднимается к родителю: он отменяет остальных детей " +
                 "и падает сам.\n" +

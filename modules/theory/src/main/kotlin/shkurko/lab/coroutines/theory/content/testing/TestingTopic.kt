@@ -34,7 +34,7 @@ val testingTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "virtual-time",
-            title = "Virtual time",
+            title = "Virtual Time",
             subtitle = "виртуальное время",
             definition =
                 "В `runTest` `delay(10_000)` выполняется мгновенно, а часы `currentTime` показывают 10 000.\n" +
@@ -74,7 +74,7 @@ val testingTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "dispatcher-injection",
-            title = "Dispatcher injection",
+            title = "Dispatcher Injection",
             subtitle = "внедрение диспетчеров",
             definition = "Не пиши `Dispatchers.IO` прямо внутри класса — передай диспетчер через конструктор.\n" +
                 "В тесте подставишь StandardTestDispatcher, и код будет работать в виртуальном времени.",

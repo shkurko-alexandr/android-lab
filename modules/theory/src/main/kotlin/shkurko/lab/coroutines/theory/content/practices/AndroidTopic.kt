@@ -51,7 +51,7 @@ val androidTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "configuration-change",
-            title = "Configuration change",
+            title = "Configuration Change",
             subtitle = "смена конфигурации",
             definition = "Поворот экрана, смена темы или языка пересоздают Activity: её поля и `lifecycleScope` " +
                 "пропадают.\n" +
@@ -69,7 +69,7 @@ val androidTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "lifecycle-aware-collection",
-            title = "Lifecycle-aware collection",
+            title = "Lifecycle-Aware Collection",
             subtitle = "сбор с учётом жизненного цикла",
             definition = "Собирать Flow, только пока экран виден (STARTED), и останавливать в фоне: экономит " +
                 "батарею и не обновляет невидимый UI.\n" +
@@ -107,7 +107,7 @@ val androidTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "ui-state-udf",
-            title = "UI state / UDF",
+            title = "UI State / UDF",
             subtitle = "однонаправленный поток данных",
             definition = "ViewModel хранит состояние экрана в одном StateFlow<UiState>.\n" +
                 "• Данные идут вниз: UI только рисует состояние.\n" +
@@ -182,7 +182,7 @@ val androidTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "one-off-events",
-            title = "One-off events",
+            title = "One-Off Events",
             subtitle = "одноразовые события",
             definition = "Snackbar или переход на экран — это не состояние, а событие.\n" +
                 "• Надёжно: держать событие в UiState и сбрасывать после показа.\n" +

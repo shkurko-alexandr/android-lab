@@ -35,7 +35,7 @@ val flowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "cold-flow",
-            title = "Cold flow",
+            title = "Cold Flow",
             subtitle = "холодный поток",
             definition = "Ничего не делает, пока его не собирают.\n" +
                 "Каждый `collect` запускает код внутри `flow { }` заново, с самого начала. Обычный `flow { }` — холодный.",
@@ -51,7 +51,7 @@ val flowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "intermediate-terminal-operator",
-            title = "Intermediate / Terminal operator",
+            title = "Intermediate / Terminal Operator",
             subtitle = "промежуточный / терминальный оператор",
             definition = "• Промежуточные (`map`, `filter`, `onEach`…) только описывают преобразование и возвращают " +
                 "новый Flow — ничего не запускают.\n" +
@@ -69,7 +69,7 @@ val flowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "terminal-operators",
-            title = "Terminal operators",
+            title = "Terminal Operators",
             subtitle = "чем запустить поток",
             definition = "• `collect { }` — обработать каждое значение;\n" +
                 "• `first()` — взять первое и отменить поток;\n" +
@@ -229,7 +229,7 @@ val flowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "exception-transparency",
-            title = "Exception transparency",
+            title = "Exception Transparency",
             subtitle = "прозрачность исключений",
             definition =
                 "Правило Flow: внутри flow { } нельзя ловить и глотать ошибки, пришедшие снизу, из collect.\n" +
@@ -266,7 +266,7 @@ val flowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "hot-flow",
-            title = "Hot flow",
+            title = "Hot Flow",
             subtitle = "горячий поток",
             definition = "Существует и выдаёт значения независимо от подписчиков.\n" +
                 "Подписчик \"подключается к эфиру\" и видит только то, что происходит сейчас. StateFlow " +

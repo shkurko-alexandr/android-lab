@@ -15,7 +15,7 @@ val coroutinesInsideTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "suspension-point",
-            title = "Suspension point",
+            title = "Suspension Point",
             subtitle = "точка приостановки",
             definition =
                 "Вызов `suspend`-функции, на котором корутина может \"уснуть\": `delay`, `await`, `withContext`…\n" +
@@ -55,7 +55,7 @@ val coroutinesInsideTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "cps-state-machine",
-            title = "CPS / State machine",
+            title = "CPS / State Machine",
             subtitle = "передача продолжений / конечный автомат",
             definition = "Компилятор добавляет каждой `suspend`-функции скрытый параметр Continuation " +
                 "(continuation-passing style) и режет тело на шаги по точкам приостановки.\n" +
@@ -109,7 +109,7 @@ val coroutinesInsideTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "cooperative-scheduling",
-            title = "Cooperative scheduling",
+            title = "Cooperative Scheduling",
             subtitle = "кооперативная многозадачность",
             definition = "Потоки вытесняет ОС по таймеру. Корутины — нет: корутина держит поток, " +
                 "пока сама не приостановится.\n" +

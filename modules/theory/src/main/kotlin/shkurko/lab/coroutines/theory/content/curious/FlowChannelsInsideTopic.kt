@@ -15,7 +15,7 @@ val flowChannelsInsideTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "channel-types",
-            title = "Channel types",
+            title = "Channel Types",
             subtitle = "rendezvous, buffered, conflated, unlimited",
             definition = "`Channel(capacity)`:\n" +
                 "• RENDEZVOUS (0) — `send` ждёт `receive`;\n" +

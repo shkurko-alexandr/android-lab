@@ -90,7 +90,7 @@ val flowInsideTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "context-preservation",
-            title = "Context preservation",
+            title = "Context Preservation",
             subtitle = "сохранение контекста",
             definition = "`collect` выполняется в контексте того, кто его вызвал. Поэтому `emit` из `withContext` " +
                 "или `launch` внутри `flow { }` запрещён — IllegalStateException.\n" +
@@ -109,7 +109,7 @@ val flowInsideTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "stateflow-equality-conflation",
-            title = "StateFlow: equality conflation",
+            title = "StateFlow: Equality Conflation",
             subtitle = "одинаковое значение не придёт",
             definition = "StateFlow хранит одно значение и сравнивает новое со старым через equals: " +
                 "равное не придёт. Медленный подписчик видит только последнее.\n" +

@@ -39,14 +39,17 @@ val coroutinesTopic = TheoryTopic(
             id = "suspend-function",
             title = "suspend function",
             subtitle = "приостанавливаемая функция",
-            definition = "Функция, которая может приостановиться. Вызывать её можно только из корутины или другой " +
-                "`suspend`-функции.\n" +
-                "Сам модификатор `suspend` не переносит код в фон и не делает его асинхронным.",
-            analogy = "Пометка в рецепте \"здесь можно отойти\": сама по себе она плиту не включает.",
+            definition = "Функция, которая может приостановиться: на время ожидания она отпускает поток, " +
+                "а потом продолжает с того же места.\n" +
+                "Вызывать её можно только из корутины или другой `suspend`-функции. " +
+                "Сам модификатор `suspend` не переносит код в фон.",
+            analogy = "Звонок с опцией \"перезвоним\": кладёшь трубку и занимаешься делами, " +
+                "а разговор потом продолжается с того же места.",
             code = """
-                suspend fun loadUser(id: Int): User {
-                    delay(300) // точка приостановки
-                    return User(id)
+                suspend fun profile(id: Int): Profile {
+                    val user = api.user(id) // ждём
+                    val stats = api.stats(id)
+                    return Profile(user, stats)
                 }
             """.trimIndent(),
             lessons = listOf(
@@ -55,13 +58,14 @@ val coroutinesTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "coroutine-builder",
-            title = "Coroutine builder",
+            title = "Coroutine Builder",
             subtitle = "построитель корутин",
             definition = "Функция, которая запускает корутину:\n" +
                 "• `launch` — \"запусти и забудь\", возвращает Job;\n" +
                 "• `async` — с результатом, возвращает Deferred;\n" +
                 "• `runBlocking` — блокирует поток до конца, нужен для `main()` и тестов.",
-            analogy = "Бланки заказа: \"без ответа\", \"с квитанцией\" и \"жду у стойки\".",
+            analogy = "Поручения: \"сделай\" (launch), \"сделай и принеси результат\" (async), " +
+                "\"сделай, а я подожду рядом\" (runBlocking).",
             code = """
                 val job = scope.launch { save() }
                 val deferred = scope.async { load() }
@@ -75,13 +79,30 @@ val coroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "launch-vs-async",
+            title = "launch vs async",
+            subtitle = "когда что выбирать",
+            definition = "• `launch` — работа без результата: сохранить, отправить. Ждать — `join()`.\n" +
+                "• `async` — нужен результат, часто несколько параллельно. Забрать — `await()`.\n" +
+                "Ошибка в обоих случаях сразу отменяет родителя; `await()` ещё и бросит её.",
+            analogy = "Отправить письмо или заказать справку: справку потом придётся забрать.",
+            code = """
+                val a = async { api.prices() }
+                val b = async { api.stock() }
+                show(a.await(), b.await())
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(2, "\"launch → Job\" и \"Параллельно через async\""),
+                lesson(7, "launch и async: где на самом деле ловить ошибки"),
+            ),
+        ),
+        TheoryCard(
             id = "job",
             title = "Job",
-            subtitle = "задача",
-            definition =
-                "\"Ручка\" запущенной корутины: её состояние (active, completed, cancelled), а также cancel() " +
-                    "и join().\n" +
-                    "Job'ы образуют дерево \"родитель → дети\".",
+            subtitle = "джоб, задача",
+            definition = "\"Ручка\" запущенной корутины: по ней видно состояние (`isActive`, `isCompleted`, " +
+                "`isCancelled`), её можно отменить (`cancel()`) или дождаться (`join()`).\n" +
+                "Job'ы образуют дерево \"родитель → дети\".",
             analogy = "Номер заказа: по нему узнаёшь статус или отменяешь заказ.",
             code = """
                 val job = launch { work() }
@@ -113,29 +134,11 @@ val coroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "launch-vs-async",
-            title = "launch vs async",
-            subtitle = "когда что выбирать",
-            definition = "• `launch` — работа без результата: сохранить, отправить. Ждать — `join()`.\n" +
-                "• `async` — нужен результат, часто несколько параллельно. Забрать — `await()`.\n" +
-                "Ошибка в обоих случаях сразу отменяет родителя; `await()` ещё и бросит её.",
-            analogy = "Отправить письмо или заказать справку: справку потом придётся забрать.",
-            code = """
-                val a = async { api.prices() }
-                val b = async { api.stock() }
-                show(a.await(), b.await())
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"launch → Job\" и \"Параллельно через async\""),
-                lesson(7, "launch и async: где на самом деле ловить ошибки"),
-            ),
-        ),
-        TheoryCard(
             id = "coroutinescope",
             title = "CoroutineScope",
-            subtitle = "область корутин",
-            definition = "\"Хозяин\" корутин: в нём их запускают, и его отмена отменяет их все. По сути это обёртка " +
-                "над CoroutineContext.\n" +
+            subtitle = "скоуп, область корутин",
+            definition = "Область, в которой живут корутины: в ней их запускают, и её отмена отменяет их все. " +
+                "По сути это обёртка над CoroutineContext.\n" +
                 "В Android готовые scope — `viewModelScope` и `lifecycleScope`.",
             analogy = "Начальник смены: может разом распустить всю бригаду.",
             code = """
@@ -176,7 +179,7 @@ val coroutinesTopic = TheoryTopic(
             definition = "Решает, на каком потоке выполняется корутина:\n" +
                 "• Main — UI-поток;\n" +
                 "• Default — вычисления, потоков столько, сколько ядер;\n" +
-                "• IO — блокирующие вызовы, до 64 потоков;\n" +
+                "• IO — задачи, которые подолгу ждут: сеть, диск, база (до 64 потоков);\n" +
                 "• Unconfined — \"где разбудили\".",
             analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
             code = """
@@ -225,8 +228,8 @@ val coroutinesTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "main-safety",
-            title = "Main-safety",
-            subtitle = "безопасность для главного потока",
+            title = "Main-Safety",
+            subtitle = "main-safe функцию можно звать с главного потока",
             definition = "Main-safe функцию можно смело вызывать с главного потока: она сама уходит на нужный " +
                 "диспетчер.\n" +
                 "Правило для репозиториев и use case'ов: вызывающий не думает о потоках.",

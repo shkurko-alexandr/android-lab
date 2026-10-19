@@ -42,7 +42,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "main-thread",
-            title = "Main thread",
+            title = "Main Thread",
             subtitle = "главный поток, UI-поток",
             definition = "Единственный поток, который рисует интерфейс и обрабатывает касания.\n" +
                 "Он работает как очередь задач: кадр, касание, кадр… Менять UI можно только с него.",
@@ -61,7 +61,7 @@ val threadsTopic = TheoryTopic(
         TheoryCard(
             id = "jank-anr",
             title = "Jank / ANR",
-            subtitle = "подтормаживание / \"приложение не отвечает\"",
+            subtitle = "подтормаживание / зависание",
             definition = "• Главный поток занят дольше ~16 мс — кадр пропущен, анимация дёргается (jank).\n" +
                 "• Занят ~5 секунд — система показывает диалог ANR (Application Not Responding) и предлагает " +
                 "закрыть приложение.",
@@ -95,7 +95,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "blocking-non-blocking",
-            title = "Blocking / Non-blocking",
+            title = "Blocking / Non-Blocking",
             subtitle = "блокирующий / неблокирующий вызов",
             definition =
                 "• Блокирующий вызов держит поток всё время ожидания: `Thread.sleep`, обычное чтение файла.\n" +
@@ -163,7 +163,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "thread-pool",
-            title = "Thread pool",
+            title = "Thread Pool",
             subtitle = "пул потоков",
             definition = "Набор заранее созданных потоков, которые берут задачи из общей очереди. Это дешевле, " +
                 "чем создавать поток на каждую задачу.\n" +
@@ -180,7 +180,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "context-switch",
-            title = "Context switch",
+            title = "Context Switch",
             subtitle = "переключение контекста",
             definition = "Операционная система переводит ядро с одного потока на другой: сохраняет состояние одного " +
                 "и загружает другое.\n" +
@@ -198,7 +198,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "shared-mutable-state",
-            title = "Shared mutable state",
+            title = "Shared Mutable State",
             subtitle = "общее изменяемое состояние",
             definition = "Данные, которые меняют несколько потоков: счётчик, список, кеш. Главный источник багов " +
                 "в многопоточности.\n" +
@@ -215,7 +215,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "race-condition",
-            title = "Race condition",
+            title = "Race Condition",
             subtitle = "состояние гонки",
             definition = "Результат зависит от того, какой поток \"успел\" первым.\n" +
                 "count++ — это три шага: прочитать, прибавить, записать. Два потока могут прочитать одно " +
@@ -262,7 +262,7 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "lock-critical-section",
-            title = "Lock / Critical section",
+            title = "Lock / Critical Section",
             subtitle = "блокировка / критическая секция",
             definition = "Критическая секция — участок кода, который в один момент выполняет только один поток.\n" +
                 "Её защищают блокировкой: `synchronized` или ReentrantLock. Остальные потоки ждут и при этом " +
@@ -314,19 +314,18 @@ val threadsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "thread-safety",
-            title = "Thread safety",
+            title = "Thread Safety",
             subtitle = "потокобезопасность",
             definition = "Класс потокобезопасен, если с ним можно работать из нескольких потоков без гонок. " +
                 "Простые способы:\n" +
-                "• неизменяемые данные;\n" +
-                "• доступ только из одного потока (thread confinement).",
+                "• неизменяемые данные (immutable): их не испортить, только заменить новыми;\n" +
+                "• доступ только из одного потока (thread confinement);\n" +
+                "• иначе — замки и атомарные операции.",
             analogy = "Книга в библиотеке: читать её могут все, а вносить правки — только библиотекарь.",
             code = """
                 data class State(val items: List<Item>)
                 // не меняем — создаём новое
-                state = state.copy(
-                    items = state.items + item,
-                )
+                state = State(state.items + item)
             """.trimIndent(),
             lessons = listOf(
                 lesson(9, "Сравнение способов: Mutex, atomic, один поток"),

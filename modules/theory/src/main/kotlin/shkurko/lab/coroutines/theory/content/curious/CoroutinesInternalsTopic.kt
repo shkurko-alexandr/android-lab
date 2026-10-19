@@ -75,7 +75,7 @@ val coroutinesInternalsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "job-lifecycle",
-            title = "Job lifecycle",
+            title = "Job Lifecycle",
             subtitle = "шесть состояний Job",
             definition = "New → Active → Completing → Completed; при отмене или ошибке — " +
                 "Cancelling → Cancelled.\n" +

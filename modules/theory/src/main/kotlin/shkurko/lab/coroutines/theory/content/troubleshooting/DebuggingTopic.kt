@@ -16,7 +16,7 @@ val debuggingTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "debug-mode",
-            title = "Debug mode",
+            title = "Debug Mode",
             subtitle = "имя корутины в имени потока",
             definition = "Свойство `kotlinx.coroutines.debug` добавляет к имени потока имя и номер корутины: " +
                 "в логах сразу видно, какая корутина что делает. Заодно включается stacktrace recovery.\n" +
@@ -52,7 +52,7 @@ val debuggingTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "stacktrace-recovery",
-            title = "Stacktrace recovery",
+            title = "Stacktrace Recovery",
             subtitle = "восстановление стека",
             definition = "После приостановки стек обрезан: видно только, где упало, но не кто вызвал.\n" +
                 "В debug-режиме исключение, прошедшее через `await` или `withContext`, получает куски стека " +
