@@ -50,6 +50,41 @@ val cancellationTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "Cooperative cancellation",
+            subtitle = "isActive / ensureActive / yield",
+            definition = "Код без suspend-вызовов отмену не замечает — проверять её должен он сам:\n" +
+                "• isActive — флаг для условия цикла;\n" +
+                "• ensureActive() — бросит CancellationException, если отменили;\n" +
+                "• yield() — проверит отмену и уступит поток другим корутинам.",
+            analogy = "Длинная работа с остановками: на каждой глядишь в телефон — не отменили ли.",
+            code = """
+                for (frame in frames) {
+                    ensureActive()
+                    render(frame)
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(6, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
+            ),
+        ),
+        TheoryCard(
+            title = "runInterruptible",
+            subtitle = "отменяемый блокирующий вызов",
+            definition = "Блокирующий вызов (старый SDK, Thread.sleep, socket.read) отмену не видит.\n" +
+                "runInterruptible выполняет его так, что при отмене поток получает interrupt — " +
+                "и вызов прерывается, если умеет реагировать на прерывание.",
+            analogy = "Не ждать, пока собеседник договорит, а тронуть его за плечо.",
+            code = """
+                val bytes =
+                    runInterruptible(Dispatchers.IO) {
+                        legacyClient.download(url)
+                    }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(6, "Блокирующий вызов: отмена с runInterruptible и без"),
+            ),
+        ),
+        TheoryCard(
             title = "CancellationException",
             subtitle = "исключение отмены",
             definition = "Исключение, которым корутина выходит при отмене. Это нормальное завершение, а не ошибка.\n" +
@@ -65,6 +100,41 @@ val cancellationTopic = TheoryTopic(
             lessons = listOf(
                 lesson(5, "У отменённых дорожек в подписи видна причина — JobCancellationException"),
                 lesson(6, "Сценарий, где catch проглатывает отмену, и корутина не останавливается"),
+            ),
+        ),
+        TheoryCard(
+            title = "NonCancellable",
+            subtitle = "очистка, которую не прервать",
+            definition = "В finally отменённой корутины любой suspend-вызов сразу бросит CancellationException.\n" +
+                "Если очистке нужно приостановиться (записать в БД, отправить «отбой»), " +
+                "оберни её в withContext(NonCancellable). Только для коротких действий.",
+            analogy = "Пожарная тревога: всех выводят, но кран на кухне выключить успеешь.",
+            code = """
+                try { upload() }
+                finally {
+                    withContext(NonCancellable) {
+                        db.markAborted()
+                    }
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(6, "Очистка в finally с NonCancellable и без"),
+            ),
+        ),
+        TheoryCard(
+            title = "withTimeout / withTimeoutOrNull",
+            subtitle = "ограничение по времени",
+            definition = "• withTimeout(5_000) { … } — не успели: отмена блока и TimeoutCancellationException.\n" +
+                "• withTimeoutOrNull — вместо исключения вернёт null. Удобнее, если таймаут — обычный исход.\n" +
+                "Блок отменяется кооперативно — как любая отмена.",
+            analogy = "Ждать автобус до 9:00, а потом идти пешком.",
+            code = """
+                val user = withTimeoutOrNull(3_000) {
+                    api.loadUser()
+                } ?: cachedUser
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(6, "withTimeout и withTimeoutOrNull на таймлайне"),
             ),
         ),
         TheoryCard(

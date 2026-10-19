@@ -103,6 +103,23 @@ val coroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "launch vs async",
+            subtitle = "когда что выбирать",
+            definition = "• launch — работа без результата: сохранить, отправить. Ждать — join().\n" +
+                "• async — нужен результат, часто несколько параллельно. Забрать — await().\n" +
+                "Ошибка в обоих случаях сразу отменяет родителя; await() ещё и бросит её.",
+            analogy = "Отправить письмо или заказать справку: справку потом придётся забрать.",
+            code = """
+                val a = async { api.prices() }
+                val b = async { api.stock() }
+                show(a.await(), b.await())
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(2, "«launch → Job» и «Параллельно через async»"),
+                lesson(7, "launch и async: где на самом деле ловить ошибки"),
+            ),
+        ),
+        TheoryCard(
             title = "CoroutineScope",
             subtitle = "область корутин",
             definition = "«Хозяин» корутин: в нём их запускают, и его отмена отменяет их все. По сути это обёртка " +

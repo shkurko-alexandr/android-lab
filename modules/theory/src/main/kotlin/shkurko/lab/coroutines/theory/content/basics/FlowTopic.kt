@@ -64,6 +64,24 @@ val flowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "Terminal operators",
+            subtitle = "чем запустить поток",
+            definition = "• collect { } — обработать каждое значение;\n" +
+                "• first() — взять первое и отменить поток;\n" +
+                "• toList() — собрать всё (только для конечных Flow);\n" +
+                "• launchIn(scope) — то же, что scope.launch { collect() }, вернёт Job.",
+            analogy = "Кран с водой: можно пить, набрать стакан или поставить ведро.",
+            code = """
+                val first = prices.first()
+                events
+                    .onEach { log(it) }
+                    .launchIn(viewModelScope)
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
+            ),
+        ),
+        TheoryCard(
             title = "flowOn",
             subtitle = "сменить контекст источника",
             definition = "Flow выполняется в контексте того, кто вызвал collect.\n" +
@@ -131,6 +149,22 @@ val flowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "flatMapConcat / flatMapMerge",
+            subtitle = "Flow из каждого значения",
+            definition = "Когда на каждое значение нужен свой Flow (запрос, загрузка), есть три стратегии:\n" +
+                "• Concat — по очереди, следующий ждёт предыдущий;\n" +
+                "• Merge — все параллельно, результаты вперемешку;\n" +
+                "• Latest — новый отменяет старый (следующая карточка).",
+            analogy = "Очередь к одной кассе, все кассы сразу или «следующий — без очереди».",
+            code = """
+                ids.flatMapConcat { load(it) } // 1, 2, 3
+                ids.flatMapMerge { load(it) }  // 2, 1, 3
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
+            ),
+        ),
+        TheoryCard(
             title = "flatMapLatest",
             subtitle = "переключиться на последний",
             definition = "Для каждого значения запускает новый Flow, а предыдущий отменяет.\n" +
@@ -162,6 +196,22 @@ val flowTopic = TheoryTopic(
             lessons = listOf(
                 lesson(13, "combine и zip: в чём разница"),
                 lesson(18, "UiState экрана поиска собирается через combine"),
+            ),
+        ),
+        TheoryCard(
+            title = "zip",
+            subtitle = "собрать пары",
+            definition = "Берёт по одному значению из каждого Flow и склеивает их в пару: первое с первым, " +
+                "второе со вторым.\n" +
+                "В отличие от combine, ждёт новое значение от обоих потоков.",
+            analogy = "Танцы парами: каждый ждёт партнёра, без пары не выходит никто.",
+            code = """
+                names.zip(ages) { n, a -> n to a }
+                // combine — пересчёт на любое
+                // изменение; zip — строго пары
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(13, "combine и zip: в чём разница"),
             ),
         ),
         TheoryCard(
