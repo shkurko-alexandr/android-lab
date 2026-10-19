@@ -36,6 +36,7 @@ import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryPart
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.TopicsScreen
+import shkurko.lab.coroutines.theory.asText
 import shkurko.lab.coroutines.theory.part
 import shkurko.lab.coroutines.theory.theoryParts
 import shkurko.lab.coroutines.theory.theoryTopics
@@ -168,6 +169,7 @@ class MainActivity : ComponentActivity() {
                                 cardId = card.id,
                                 rating = rating,
                                 comment = comment,
+                                cardText = card.asText(),
                             )
                             // в scope приложения: экран можно закрыть, отправка продолжится
                             app.appScope.launch { app.feedback.submit(feedback) }

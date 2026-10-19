@@ -55,6 +55,16 @@ data class TheoryCard(
     val lessons: List<LessonLink> = emptyList(),
 )
 
+/** Карточка обычным текстом — для снимка в отзыве: заголовок, суть, аналогия и код. */
+fun TheoryCard.asText(): String = listOfNotNull(
+    listOfNotNull(title, subtitle).joinToString(" — "),
+    definition,
+    "Аналогия: $analogy",
+    code,
+    bad?.let { "Плохо:\n$it" },
+    good?.let { "Так лучше:\n$it" },
+).joinToString("\n\n")
+
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
 data class LessonLink(val number: Int, val focus: String)
 

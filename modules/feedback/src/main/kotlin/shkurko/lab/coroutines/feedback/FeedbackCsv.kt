@@ -16,7 +16,8 @@ object FeedbackCsv {
 
     /** Разбирает файл, записанный [document] или построчно через [row]. Заголовок пропускает. */
     fun parse(text: String): List<Feedback> = records(text)
-        .filter { it != Feedback.COLUMNS && it.any(String::isNotEmpty) }
+        // заголовок пропускаем, даже если в нём меньше колонок (файл прошлой версии)
+        .filter { it.firstOrNull() != Feedback.COLUMNS.first() && it.any(String::isNotEmpty) }
         .map(Feedback::fromValues)
 
     private fun row(values: List<String>) = values.joinToString(",") { escape(it) }

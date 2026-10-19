@@ -2,7 +2,7 @@ import java.util.Properties
 
 // Версия приложения — semver 0.MINOR.PATCH, история изменений — CHANGELOG.md.
 // MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
-val appVersion = "0.11.2"
+val appVersion = "0.12.0"
 
 // Секреты — в local.properties (не в git). providers.fileContents — чтобы configuration cache замечал изменения.
 val localProperties: Properties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))

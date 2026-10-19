@@ -26,7 +26,7 @@
 ```js
 // Колонки — в том же порядке, что Feedback.COLUMNS в приложении.
 const COLUMNS = ['timestamp', 'appVersion', 'user', 'installId', 'device', 'android',
-                 'part', 'topic', 'cardId', 'rating', 'comment'];
+                 'part', 'topic', 'cardId', 'rating', 'comment', 'cardText'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock(); // два отзыва одновременно не перепишут одну строку
@@ -69,6 +69,7 @@ function doPost(e) {
 | part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия |
 | rating | 1 «непонятно» … 5 «отлично» |
 | comment | комментарий |
+| cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте |
 
 Проверить без приложения:
 ```bash
