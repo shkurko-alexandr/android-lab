@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -23,6 +24,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import shkurko.lab.coroutines.designsystem.component.NumberBadge
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 
 /** Оценки от 1 до 5 с подписями — чтобы цифра значила одно и то же у всех. */
@@ -30,12 +37,19 @@ private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 t
 
 /**
  * Нижняя панель отзыва о карточке: оценка (обязательно) и комментарий (по желанию).
+ * [previous] — прошлый отзыв на эту карточку: панель открывается с ним, чтобы его можно было поправить.
+ * Исправленный отзыв уходит новой строкой — в таблице видна вся история.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeedbackSheet(cardTitle: String, onSubmit: (rating: Int, comment: String) -> Unit, onDismiss: () -> Unit) {
-    var rating by rememberSaveable { mutableIntStateOf(0) }
-    var comment by rememberSaveable { mutableStateOf("") }
+fun FeedbackSheet(
+    cardTitle: String,
+    previous: Feedback?,
+    onSubmit: (rating: Int, comment: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var rating by rememberSaveable { mutableIntStateOf(previous?.rating ?: 0) }
+    var comment by rememberSaveable { mutableStateOf(previous?.comment.orEmpty()) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -49,13 +63,18 @@ fun FeedbackSheet(cardTitle: String, onSubmit: (rating: Int, comment: String) ->
         ) {
             Text("Как вам карточка?", style = MaterialTheme.typography.titleLarge)
             Text(cardTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            Row(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                ratings.forEach { (value, _) ->
-                    FilterChip(
-                        selected = rating == value,
-                        onClick = { rating = value },
-                        label = { Text(value.toString()) },
-                        modifier = Modifier.weight(1f),
+            // Оценки — кружки с цифрой, как номера разделов; выбранный залит акцентным цветом
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                ratings.forEach { (value, label) ->
+                    val selected = rating == value
+                    NumberBadge(
+                        number = value,
+                        container = with(MaterialTheme.colorScheme) { if (selected) primary else primaryContainer },
+                        content = with(MaterialTheme.colorScheme) { if (selected) onPrimary else onPrimaryContainer },
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .selectable(selected = selected, role = Role.RadioButton) { rating = value }
+                            .semantics { contentDescription = "Оценка " + value + ", " + label },
                     )
                 }
             }
@@ -63,6 +82,8 @@ fun FeedbackSheet(cardTitle: String, onSubmit: (rating: Int, comment: String) ->
                 ratings.firstOrNull { it.first == rating }?.second ?: "1 — непонятно … 5 — отлично",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = comment,

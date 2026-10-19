@@ -151,6 +151,7 @@ class MainActivity : ComponentActivity() {
                 feedbackCard?.let { card ->
                     FeedbackSheet(
                         cardTitle = card.title,
+                        previous = feedbackHistory.lastOrNull { it.cardId == card.id },
                         onDismiss = { feedbackCard = null },
                         onSubmit = { rating, comment ->
                             val topic = theoryTopics.first { card in it.cards }
