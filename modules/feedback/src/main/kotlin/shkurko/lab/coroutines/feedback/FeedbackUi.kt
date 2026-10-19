@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +19,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -51,14 +54,20 @@ fun FeedbackSheet(
     var rating by rememberSaveable { mutableIntStateOf(previous?.rating ?: 0) }
     var comment by rememberSaveable { mutableStateOf(previous?.comment.orEmpty()) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Шторка сразу раскрыта целиком, а её содержимое прокручивается и поднимается над клавиатурой —
+    // иначе длинный комментарий уезжал под клавиатуру
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = LabTheme.spacing.screen)
                 .padding(bottom = LabTheme.spacing.l)
-                .navigationBarsPadding()
-                .imePadding(),
+                .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         ) {
             Text("Как вам карточка?", style = MaterialTheme.typography.titleLarge)

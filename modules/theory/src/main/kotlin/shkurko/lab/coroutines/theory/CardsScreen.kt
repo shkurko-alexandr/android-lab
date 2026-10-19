@@ -1,17 +1,22 @@
 package shkurko.lab.coroutines.theory
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -35,13 +40,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
@@ -113,18 +123,38 @@ fun CardsScreen(
             }
         },
     ) { padding ->
+        val toPage: (Int) -> Unit = { page ->
+            if (page in topic.cards.indices) scope.launch { pager.animateScrollToPage(page) }
+        }
         Column(Modifier.padding(padding).fillMaxSize()) {
-            LinearProgressIndicator(
-                progress = { (pager.currentPage + 1f) / topic.cards.size },
-                strokeCap = StrokeCap.Round,
-                drawStopIndicator = {},
-                modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
-            )
+            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopicSteps(current = pager.currentPage, total = topic.cards.size, modifier = Modifier.weight(1f))
+                Text(
+                    "${pager.currentPage + 1} / ${topic.cards.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = LabTheme.spacing.s),
+                )
+            }
+            // Листание как в читалке: свайп выключен, тап по левому или правому краю карточки — назад/вперёд.
+            // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
             HorizontalPager(
                 state = pager,
+                userScrollEnabled = false,
                 contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
                 pageSpacing = LabTheme.spacing.s,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).pointerInput(topic) {
+                    detectTapGestures { tap ->
+                        when {
+                            tap.x < size.width * 0.25f -> toPage(pager.currentPage - 1)
+                            tap.x > size.width * 0.75f -> toPage(pager.currentPage + 1)
+                        }
+                    }
+                },
             ) { page ->
                 TheoryCardView(topic.cards[page], lessonTitle, availableLessons, onOpenLesson)
             }
@@ -152,7 +182,7 @@ fun CardsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(
-                    onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
+                    onClick = { toPage(pager.currentPage - 1) },
                     enabled = pager.currentPage > 0,
                     contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
                 ) {
@@ -160,8 +190,9 @@ fun CardsScreen(
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text("Назад")
                 }
+                // сколько в теме уже прочитано
                 Text(
-                    "${pager.currentPage + 1} / ${topic.cards.size}",
+                    "${topic.readCount(readIds) * 100 / topic.cards.size} %",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -172,7 +203,7 @@ fun CardsScreen(
                         when {
                             next != null -> onOpenTopic(next)
                             last -> onBack()
-                            else -> scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                            else -> toPage(pager.currentPage + 1)
                         }
                     },
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
@@ -275,13 +306,47 @@ private fun Paragraphs(text: String) {
             }
             Text(
                 withCode(line),
-                style = MaterialTheme.typography.bodyLarge.copy(textIndent = indent?.let { TextIndent(restLine = it) }),
+                // по ширине + переносы слов: без переносов между словами остаются дыры
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    textIndent = indent?.let { TextIndent(restLine = it) },
+                    hyphens = Hyphens.Auto,
+                    localeList = LocaleList("ru"), // русские правила переносов при любом языке телефона
+                    lineBreak = LineBreak.Paragraph,
+                ),
+                textAlign = TextAlign.Justify,
             )
         }
     }
 }
 
 private val listNumber = Regex("""^\d+\. """)
+
+/** Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса. */
+@Composable
+private fun TopicSteps(current: Int, total: Int, modifier: Modifier = Modifier) {
+    if (total > 20) {
+        LinearProgressIndicator(
+            progress = { (current + 1f) / total },
+            strokeCap = StrokeCap.Round,
+            drawStopIndicator = {},
+            modifier = modifier,
+        )
+        return
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        repeat(total) { i ->
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(
+                        with(MaterialTheme.colorScheme) { if (i <= current) primary else surfaceContainerHighest },
+                    ),
+            )
+        }
+    }
+}
 
 /** `обратные кавычки` в тексте карточки — код: моноширинный шрифт акцентного цвета, сами кавычки не видны. */
 @Composable
@@ -303,7 +368,7 @@ private fun Analogy(text: String) {
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(LabTheme.spacing.m)) {
+        Row(Modifier.padding(LabTheme.spacing.m), verticalAlignment = Alignment.CenterVertically) {
             Icon(LabIcons.Lightbulb, contentDescription = "Аналогия", modifier = Modifier.size(20.dp))
             Text(
                 text,

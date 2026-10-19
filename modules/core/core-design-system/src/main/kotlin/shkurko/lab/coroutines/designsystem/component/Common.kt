@@ -70,8 +70,8 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier, label: String? = null
             text = remember(code, codeColors) { highlightKotlin(code, codeColors) },
             style = LabTheme.codeTypography.code,
             color = foreground,
-            softWrap = false,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            // без горизонтальной прокрутки: она спорила бы с листанием карточек.
+            // Строки примеров ≤ 40 символов (TheoryContentTest), а если не влезло — перенос.
         )
     }
 }
