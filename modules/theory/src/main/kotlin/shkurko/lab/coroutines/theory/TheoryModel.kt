@@ -5,6 +5,7 @@ import shkurko.lab.coroutines.theory.content.basics.coroutinesTopic
 import shkurko.lab.coroutines.theory.content.basics.flowTopic
 import shkurko.lab.coroutines.theory.content.basics.introTopic
 import shkurko.lab.coroutines.theory.content.basics.threadsTopic
+import shkurko.lab.coroutines.theory.content.curious.coroutinesInternalsTopic
 import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.flowInsideTopic
@@ -105,7 +106,7 @@ val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
         title = "Для любопытных",
         subtitle = "детали реализации",
-        topics = listOf(flowChannelsInsideTopic),
+        topics = listOf(coroutinesInternalsTopic, flowChannelsInsideTopic),
         optional = true,
     ),
 )
