@@ -31,6 +31,13 @@ class TheoryContentTest {
     }
 
     @Test
+    fun `названия разделов и тем влезают в заголовок`() {
+        val long = theoryParts.map { it.title }.filter { it.length > 18 } +
+            theoryTopics.map { it.title }.filter { it.length > 16 }
+        assertTrue(long.isEmpty(), "Слишком длинные названия (раздел ≤ 18, тема ≤ 16): $long")
+    }
+
+    @Test
     fun `карточка влезает в экран`() {
         val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
         assertTrue(

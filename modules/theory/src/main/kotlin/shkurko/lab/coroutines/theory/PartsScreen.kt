@@ -90,6 +90,13 @@ fun PartsScreen(
                         Stat("Разделы", partsDone, theoryParts.size, partColor, Modifier.weight(1f))
                         Stat("Темы", topicsDone, theoryTopics.size, partColor, Modifier.weight(1f))
                     }
+                    Stat(
+                        "Карточки",
+                        read,
+                        theoryParts.sumOf { it.cardCount },
+                        partColor,
+                        Modifier.padding(top = LabTheme.spacing.m),
+                    )
                 }
             }
             itemsIndexed(theoryParts, key = { _, part -> part.title }) { index, part ->

@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val coroutinesInternalsTopic = TheoryTopic(
     id = "curious-coroutines",
-    title = "Корутины изнутри",
+    title = "Корутины",
     subtitle = "COROUTINE_SUSPENDED, перехватчик, пулы, состояния Job",
     cards = listOf(
         TheoryCard(

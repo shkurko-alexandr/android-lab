@@ -5,14 +5,14 @@ import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Порядок повторяет уроки: 1 suspend → 2 builders, Job, Deferred → 3 scope, context → 4 dispatchers →
- * 8 Semaphore → 9 Mutex → 10 Channel. Отмена и ошибки (5–7) — в CancellationTopic,
- * механика suspend (Continuation, CPS) — в deep/, select — в curious/.
+ * Порядок повторяет уроки: 1 suspend → 2 builders, Job, Deferred → 3 scope, context → 4 dispatchers.
+ * Отмена и ошибки (5–7) — в CancellationTopic, механика suspend — в deep/,
+ * Mutex, Semaphore, Channel (8–10) — в troubleshooting/, select — в curious/.
  */
 val coroutinesTopic = TheoryTopic(
     id = "coroutines",
     title = "Корутины",
-    subtitle = "suspend, Job, scope, контекст, диспетчеры, синхронизация",
+    subtitle = "suspend, Job, scope, контекст, диспетчеры",
     cards = listOf(
         TheoryCard(
             title = "Coroutine",
@@ -224,59 +224,6 @@ val coroutinesTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "Класс ReportGenerator в коде урока — образец main-safe класса"),
-            ),
-        ),
-        TheoryCard(
-            title = "Semaphore",
-            subtitle = "семафор",
-            definition = "Пропускает не больше N корутин одновременно, остальные ждут приостановленными.\n" +
-                "Удобно, чтобы ограничить число параллельных загрузок или запросов к слабому серверу.",
-            analogy = "Охранник у клуба: внутри не больше 50 человек, остальные ждут у входа.",
-            code = """
-                val permits = Semaphore(3)
-                urls.map { url ->
-                    async {
-                        permits.withPermit { load(url) }
-                    }
-                }.awaitAll()
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(8, "Загрузки «не больше 3 одновременно»: полосы идут тройками"),
-            ),
-        ),
-        TheoryCard(
-            title = "Mutex",
-            subtitle = "взаимное исключение",
-            definition = "Замок для корутин: внутри withLock в один момент только одна корутина. Ждущие не " +
-                "блокируют поток, а приостанавливаются.\n" +
-                "Mutex не реентерабельный: повторный lock() из той же корутины зависнет навсегда.",
-            analogy = "Та же очередь в примерочную, но ждёшь не у двери, а в кафе: тебя позовут.",
-            code = """
-                val mutex = Mutex()
-                suspend fun add(x: Int) = mutex.withLock {
-                    total += x
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Починка гонки через Mutex: ждущие корутины серые, а не оранжевые"),
-            ),
-        ),
-        TheoryCard(
-            title = "Channel",
-            subtitle = "канал",
-            definition = "Труба между корутинами: одна отправляет (send), другая получает (receive).\n" +
-                "Каждое значение получает ровно один получатель. send приостанавливается, если буфер полон.",
-            analogy = "Конвейерная лента между цехами.",
-            code = """
-                val channel = Channel<Int>()
-                launch {
-                    repeat(3) { channel.send(it) }
-                    channel.close()
-                }
-                for (x in channel) println(x) // 0 1 2
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(10, "Типы буферов и конвейер «производитель → потребитель»"),
             ),
         ),
     ),

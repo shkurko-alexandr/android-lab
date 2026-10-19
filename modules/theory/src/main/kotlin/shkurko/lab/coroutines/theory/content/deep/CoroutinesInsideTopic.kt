@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val coroutinesInsideTopic = TheoryTopic(
     id = "coroutines-inside",
-    title = "Как устроены корутины",
+    title = "Корутины",
     subtitle = "приостановка, цена, возврат в поток, отмена и ошибки",
     cards = listOf(
         TheoryCard(

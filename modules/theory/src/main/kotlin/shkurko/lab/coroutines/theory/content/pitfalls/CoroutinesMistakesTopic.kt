@@ -10,8 +10,8 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val coroutinesMistakesTopic = TheoryTopic(
     id = "mistakes-coroutines",
-    title = "Ошибки: корутины",
-    subtitle = "отмена, исключения, структура, блокировки, гонки",
+    title = "Корутины",
+    subtitle = "отмена, исключения, структура, блокировки",
     cards = listOf(
         TheoryCard(
             title = "Проглоченная отмена",
@@ -158,46 +158,6 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            title = "Лок через приостановку",
-            subtitle = "ReentrantLock и synchronized",
-            definition = "suspend внутри synchronized компилятор не пустит, а lock() вручную держит " +
-                "поток и лок всё время сна — и после resume может оказаться в другом потоке. " +
-                "Для корутин — Mutex.",
-            analogy = "Держать ключ от переговорки, уйдя на обед.",
-            bad = """
-                lock.lock()
-                delay(100) // лок держится
-                lock.unlock()
-            """.trimIndent(),
-            good = """
-                mutex.withLock {
-                    delay(100) // поток свободен
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Mutex вместо synchronized"),
-            ),
-        ),
-        TheoryCard(
-            title = "Повторный вход в Mutex",
-            subtitle = "Mutex не реентерабельный",
-            definition = "Корутина, уже владеющая Mutex, на втором withLock будет ждать сама себя " +
-                "вечно — deadlock. synchronized так умеет, Mutex — нет.",
-            analogy = "Запереться изнутри и ждать, пока кто-нибудь откроет.",
-            bad = """
-                mutex.withLock {
-                    save() // внутри тоже withLock
-                }
-            """.trimIndent(),
-            good = """
-                mutex.withLock { saveLocked() }
-                // saveLocked — без своего лока
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Повторный withLock зависает"),
-            ),
-        ),
-        TheoryCard(
             title = "CoroutineScope без отмены",
             subtitle = "утечка корутин",
             definition = "CoroutineScope(…) в поле класса никто не отменит: корутины переживут " +
@@ -216,28 +176,6 @@ val coroutinesMistakesTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(5, "Утечки: корутина переживает свой экран"),
-            ),
-        ),
-        TheoryCard(
-            title = "Гонка на Default",
-            subtitle = "корутины ≠ потокобезопасность",
-            definition = "Корутины на Default выполняются в разных потоках одновременно. " +
-                "count++ из тысячи корутин даст меньше тысячи.",
-            analogy = "Двое одновременно пишут на одной доске — цифры наезжают.",
-            bad = """
-                var count = 0
-                repeat(1_000) {
-                    launch(Default) { count++ }
-                }
-            """.trimIndent(),
-            good = """
-                val count = AtomicInteger()
-                repeat(1_000) {
-                    launch(Default) { count.addAndGet(1) }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Гонка за общий счётчик и три способа её починить"),
             ),
         ),
     ),

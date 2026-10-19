@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val flowInsideTopic = TheoryTopic(
     id = "flow-inside",
-    title = "Как устроен Flow",
+    title = "Flow",
     subtitle = "collect и emit, операторы, буферы, контекст",
     cards = listOf(
         TheoryCard(

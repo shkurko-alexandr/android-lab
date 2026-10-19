@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val flowMistakesTopic = TheoryTopic(
     id = "mistakes-flow",
-    title = "Ошибки: Flow",
+    title = "Flow",
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
     cards = listOf(
         TheoryCard(

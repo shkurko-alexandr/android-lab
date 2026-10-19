@@ -12,7 +12,7 @@ import shkurko.lab.coroutines.theory.lesson
 val coroutinesPracticesTopic = TheoryTopic(
     id = "practices-coroutines",
     title = "Корутины",
-    subtitle = "scope, suspend-функции, параллельность, потоки, внешний мир",
+    subtitle = "scope, suspend-функции, потоки, внешний мир",
     cards = listOf(
         TheoryCard(
             title = "Scope с жизненным циклом",
@@ -68,24 +68,6 @@ val coroutinesPracticesTopic = TheoryTopic(
             lessons = listOf(
                 lesson(2, "«Параллельно через async»: 1 с вместо 2"),
                 lesson(8, "fan-out / fan-in и awaitAll"),
-            ),
-        ),
-        TheoryCard(
-            title = "Ограничивай параллельность",
-            subtitle = "Semaphore и limitedParallelism",
-            definition = "10 000 корутин — нормально, 10 000 одновременных запросов к серверу — нет.\n" +
-                "• Semaphore(n) — не больше n одновременных вызовов;\n" +
-                "• dispatcher.limitedParallelism(n) — не больше n потоков под задачу.",
-            analogy = "Турникет: проходят все, но не больше трёх за раз.",
-            code = """
-                val gate = Semaphore(3)
-                urls.map { url ->
-                    async { gate.withPermit { get(url) } }
-                }.awaitAll()
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(8, "Semaphore: не больше трёх загрузок одновременно"),
-                lesson(4, "limitedParallelism"),
             ),
         ),
         TheoryCard(
@@ -180,24 +162,6 @@ val coroutinesPracticesTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(14, "retryWhen с задержкой для Flow"),
-            ),
-        ),
-        TheoryCard(
-            title = "Один запрос на всех",
-            subtitle = "single-flight",
-            definition = "Пять экранов одновременно просят токен — запрос должен уйти один.\n" +
-                "Первый вызов запускает async и запоминает Deferred, остальные ждут его же await().\n" +
-                "Доступ к общему полю — под Mutex.",
-            analogy = "Один человек идёт за пиццей на весь офис.",
-            code = """
-                private var job: Deferred<Token>? = null
-                suspend fun token() = mutex.withLock {
-                    job ?: scope.async { api.token() }
-                        .also { job = it }
-                }.await()
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Mutex вокруг общего состояния"),
             ),
         ),
     ),

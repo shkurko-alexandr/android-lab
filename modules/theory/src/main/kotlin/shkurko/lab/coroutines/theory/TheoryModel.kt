@@ -20,8 +20,11 @@ import shkurko.lab.coroutines.theory.content.pitfalls.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.practices.androidTopic
 import shkurko.lab.coroutines.theory.content.practices.coroutinesPracticesTopic
 import shkurko.lab.coroutines.theory.content.practices.flowPracticesTopic
-import shkurko.lab.coroutines.theory.content.testing.debuggingTopic
+import shkurko.lab.coroutines.theory.content.testing.testingFlowTopic
 import shkurko.lab.coroutines.theory.content.testing.testingTopic
+import shkurko.lab.coroutines.theory.content.troubleshooting.debuggingTopic
+import shkurko.lab.coroutines.theory.content.troubleshooting.limitsTopic
+import shkurko.lab.coroutines.theory.content.troubleshooting.syncTopic
 
 /**
  * Карточка теории: одно понятие на один экран.
@@ -104,9 +107,15 @@ val theoryParts: List<TheoryPart> = listOf(
     ),
     TheoryPart(
         id = "testing",
-        title = "Тестирование и отладка",
-        subtitle = "проверка кодом и вручную",
-        topics = listOf(testingTopic, debuggingTopic),
+        title = "Тестирование",
+        subtitle = "проверка кодом",
+        topics = listOf(testingTopic, testingFlowTopic),
+    ),
+    TheoryPart(
+        id = "troubleshooting",
+        title = "Решение проблем",
+        subtitle = "гонки, перегрузка, отладка",
+        topics = listOf(syncTopic, limitsTopic, debuggingTopic),
     ),
     TheoryPart(
         id = "migration",
@@ -116,7 +125,7 @@ val theoryParts: List<TheoryPart> = listOf(
     ),
     TheoryPart(
         id = "curious",
-        title = "Для любопытных",
+        title = "Для любознательных",
         subtitle = "детали реализации",
         topics = listOf(coroutinesInternalsTopic, flowChannelsInsideTopic),
         optional = true,

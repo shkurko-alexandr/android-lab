@@ -10,8 +10,8 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val testingTopic = TheoryTopic(
     id = "testing",
-    title = "Тестирование",
-    subtitle = "runTest, виртуальное время, тестовые диспетчеры, Turbine",
+    title = "Основы тестов",
+    subtitle = "runTest, виртуальное время, тестовые диспетчеры",
     cards = listOf(
         TheoryCard(
             title = "runTest",
@@ -84,23 +84,6 @@ val testingTopic = TheoryTopic(
             lessons = listOf(
                 lesson(4, "ReportGenerator получает диспетчеры через DispatcherProvider"),
                 lesson(20, "Тест репозитория с подменённым IO"),
-            ),
-        ),
-        TheoryCard(
-            title = "Turbine",
-            subtitle = "библиотека для тестов Flow",
-            definition = "Проверяет значения Flow по одному через awaitItem().\n" +
-                "Ругается на пропущенные и лишние события и ждёт с таймаутом — тест не зависнет навсегда.",
-            analogy = "Контролёр на конвейере проверяет каждую деталь по порядку.",
-            code = """
-                vm.state.test {
-                    assertEquals(Loading, awaitItem())
-                    assertEquals(Data(items), awaitItem())
-                    cancelAndIgnoreRemainingEvents()
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "Тесты StateFlow во ViewModel через Turbine"),
             ),
         ),
         TheoryCard(

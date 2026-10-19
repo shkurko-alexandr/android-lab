@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.theory.content.testing
+package shkurko.lab.coroutines.theory.content.troubleshooting
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic

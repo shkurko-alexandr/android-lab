@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val bridgesTopic = TheoryTopic(
     id = "migration-bridges",
-    title = "Мосты со старым кодом",
+    title = "Мосты",
     subtitle = "RxJava, LiveData, колбэки, Future, Java",
     cards = listOf(
         TheoryCard(

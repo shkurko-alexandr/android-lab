@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val flowChannelsInsideTopic = TheoryTopic(
     id = "curious-flow",
-    title = "Flow и каналы изнутри",
+    title = "Flow и каналы",
     subtitle = "типы каналов, produce, select, буфер SharedFlow, прерывание Flow",
     cards = listOf(
         TheoryCard(

@@ -36,11 +36,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.designsystem.component.Breadcrumbs
 import shkurko.lab.coroutines.designsystem.component.Crumb
 import shkurko.lab.coroutines.designsystem.component.LabIcons
 import shkurko.lab.coroutines.designsystem.component.LabScaffold
 import shkurko.lab.coroutines.designsystem.component.NumberBadge
+import shkurko.lab.coroutines.designsystem.component.PathTitle
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 
 /** Темы одного раздела с прогрессом чтения. */
@@ -57,7 +57,7 @@ fun TopicsScreen(
     val read = part.readCount(readIds)
 
     LabScaffold(
-        titleContent = { Breadcrumbs(listOf(Crumb("Теория", onBack), Crumb(part.title))) },
+        titleContent = { PathTitle(listOf(Crumb("Теория", onBack)), part.title) },
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }, enabled = read > 0) {

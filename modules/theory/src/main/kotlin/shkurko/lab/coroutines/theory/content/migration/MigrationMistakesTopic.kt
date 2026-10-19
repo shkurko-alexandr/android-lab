@@ -8,7 +8,7 @@ import shkurko.lab.coroutines.theory.TheoryTopic
  */
 val migrationMistakesTopic = TheoryTopic(
     id = "migration-mistakes",
-    title = "Ошибки миграции",
+    title = "Ошибки",
     subtitle = "блокирующие мосты, потоки, отмена, null, тесты",
     cards = listOf(
         TheoryCard(
