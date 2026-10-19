@@ -1,11 +1,14 @@
 package shkurko.lab.coroutines.theory
 
-import shkurko.lab.coroutines.theory.content.androidTopic
-import shkurko.lab.coroutines.theory.content.coroutinesTopic
-import shkurko.lab.coroutines.theory.content.flowTopic
-import shkurko.lab.coroutines.theory.content.introTopic
-import shkurko.lab.coroutines.theory.content.testingTopic
-import shkurko.lab.coroutines.theory.content.threadsTopic
+import shkurko.lab.coroutines.theory.content.basics.cancellationTopic
+import shkurko.lab.coroutines.theory.content.basics.coroutinesTopic
+import shkurko.lab.coroutines.theory.content.basics.flowTopic
+import shkurko.lab.coroutines.theory.content.basics.introTopic
+import shkurko.lab.coroutines.theory.content.basics.threadsTopic
+import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
+import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
+import shkurko.lab.coroutines.theory.content.practices.androidTopic
+import shkurko.lab.coroutines.theory.content.testing.testingTopic
 
 /**
  * Карточка теории: одно понятие на один экран.
@@ -43,19 +46,45 @@ fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 class TheoryTopic(val title: String, val subtitle: String, val cards: List<TheoryCard>)
 
 /**
- * Часть теории = несколько тем на один уровень глубины (Основы, Под капотом, …).
- * [optional] — необязательная часть, её можно пропустить без ущерба для понимания.
+ * Раздел теории = несколько тем на один уровень глубины (Основы, Под капотом, …).
+ * [optional] — необязательный раздел, его можно пропустить без ущерба для понимания.
  */
-class TheoryPart(val title: String, val subtitle: String, val topics: List<TheoryTopic>, val optional: Boolean = false)
+class TheoryPart(
+    val title: String,
+    val subtitle: String,
+    val topics: List<TheoryTopic>,
+    val optional: Boolean = false,
+)
 
-/** Части в порядке изучения: от простого к сложному. План — docs/THEORY_PLAN.md. */
+/** Разделы в порядке изучения: от простого к сложному. План — docs/THEORY_PLAN.md. */
 val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
         title = "Основы",
         subtitle = "что это такое",
-        topics = listOf(introTopic, threadsTopic, coroutinesTopic, flowTopic, androidTopic, testingTopic),
+        topics = listOf(introTopic, threadsTopic, coroutinesTopic, cancellationTopic, flowTopic),
+    ),
+    TheoryPart(
+        title = "Под капотом",
+        subtitle = "почему работает именно так",
+        topics = listOf(coroutinesInsideTopic),
+    ),
+    TheoryPart(
+        title = "Лучшие практики",
+        subtitle = "как применять",
+        topics = listOf(androidTopic),
+    ),
+    TheoryPart(
+        title = "Тестирование и отладка",
+        subtitle = "проверка кодом и вручную",
+        topics = listOf(testingTopic),
+    ),
+    TheoryPart(
+        title = "Для любопытных",
+        subtitle = "детали реализации",
+        topics = listOf(flowChannelsInsideTopic),
+        optional = true,
     ),
 )
 
-/** Все темы подряд: сквозной номер темы — индекс в этом списке (по нему идёт навигация). */
+/** Все темы подряд: индекс в этом списке — адрес темы в навигации («theory/topic/5»). */
 val theoryTopics: List<TheoryTopic> = theoryParts.flatMap { it.topics }

@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.theory.content
+package shkurko.lab.coroutines.theory.content.testing
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
@@ -68,25 +68,6 @@ val testingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            title = "Dispatchers.setMain",
-            subtitle = "подмена главного диспетчера",
-            definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт.\n" +
-                "Dispatchers.setMain(testDispatcher) подменяет Main на тестовый. Удобно оформить это " +
-                "расширением JUnit 5 — MainDispatcherExtension.",
-            analogy = "Дублёр на репетиции вместо звезды.",
-            code = """
-                @JvmField @RegisterExtension
-                val main = MainDispatcherExtension()
-
-                @Test fun refresh() = runTest {
-                    vm.refresh(); advanceUntilIdle()
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "MainDispatcherExtension из testutil и тест ViewModel"),
-            ),
-        ),
-        TheoryCard(
             title = "Dispatcher injection",
             subtitle = "внедрение диспетчеров",
             definition = "Не пиши Dispatchers.IO прямо внутри класса — передай диспетчер через конструктор.\n" +
@@ -119,6 +100,25 @@ val testingTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(20, "Тесты StateFlow во ViewModel через Turbine"),
+            ),
+        ),
+        TheoryCard(
+            title = "Dispatchers.setMain",
+            subtitle = "Android · подмена главного диспетчера",
+            definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт.\n" +
+                "Dispatchers.setMain(testDispatcher) подменяет Main на тестовый. Удобно оформить это " +
+                "расширением JUnit 5 — MainDispatcherExtension.",
+            analogy = "Дублёр на репетиции вместо звезды.",
+            code = """
+                @JvmField @RegisterExtension
+                val main = MainDispatcherExtension()
+
+                @Test fun refresh() = runTest {
+                    vm.refresh(); advanceUntilIdle()
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(20, "MainDispatcherExtension из testutil и тест ViewModel"),
             ),
         ),
     ),
