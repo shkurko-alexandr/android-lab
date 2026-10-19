@@ -66,6 +66,8 @@ export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Ho
 ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 ./gradlew :playground:run -Pmain=playground.l01.L01_ContinuationKt
 ```
+- **На устройства сам не ставить**: владелец вызывает `/to-device` (телефон) или `/to-device emulator`, когда нужно.
+  Для проверки UI скриншотом — ставить только на эмулятор.
 - Устройства: эмулятор `Medium_Phone_API_37.0` (1 ядро — не показателен для параллелизма) и телефон Xiaomi.
 - На Xiaomi установка требует подтверждения на экране телефона (таймер). При ошибке `INSTALL_FAILED_USER_RESTRICTED`
   попросить владельца нажать «Установить». Не удалять старую версию приложения, пока новая не установлена.
