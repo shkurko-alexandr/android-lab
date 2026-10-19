@@ -28,7 +28,8 @@ include(":playground") // консольные примеры: запускаю�
 includeModule(":core-design-system", "modules/core/core-design-system") // тема Material 3 и UI-компоненты
 includeModule(":core-engine", "modules/core/core-engine") // движок визуализации: Tracer, таймлайн, экран урока
 includeModule(":lessons", "modules/lessons") // уроки — главное, что здесь изучать
-includeModule(":theory", "modules/theory") // теория-карточки и Best practices
+includeModule(":theory", "modules/theory") // теория: разделы, темы, карточки
+includeModule(":feedback", "modules/feedback") // отзывы по карточкам: очередь, отправка, CSV
 
 fun includeModule(path: String, dir: String) {
     include(path)
