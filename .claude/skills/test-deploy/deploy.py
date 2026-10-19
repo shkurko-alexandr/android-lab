@@ -3,7 +3,10 @@
 
   python3 deploy.py              # собрать, проверить, загрузить
   python3 deploy.py --dry-run    # собрать и подготовить файлы в build/deploy, без загрузки
-  python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями
+  python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями (без git-тега)
+
+После выкладки ставит на текущий коммит git-тег vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его:
+по тегам в истории видно, что вошло в каждую версию (git log v0.11.2..v0.12.0).
 """
 import argparse
 import base64
@@ -88,6 +91,10 @@ def main():
     dirty = bool(git("status", "--porcelain"))
     if dirty and not args.allow_dirty:
         sys.exit("Есть незакоммиченные изменения — закоммить или запусти с --allow-dirty")
+    tag = f"v{version}"
+    tagged = subprocess.run(["git", "rev-list", "-n", "1", tag], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    if tagged and tagged != git("rev-parse", "HEAD"):
+        sys.exit(f"Тег {tag} уже стоит на другом коммите — подними appVersion и допиши CHANGELOG")
     url = local_properties().get("deploy.url")
     if not url and not args.dry_run:
         sys.exit("Нет deploy.url в local.properties — см. docs/DEPLOY.md")
@@ -123,6 +130,12 @@ def main():
     for f in result["files"]:
         print(f"  {f['name']}: {f['url']}")
     print(f"Версия {version} ({commit}) выложена.")
+    if dirty:
+        print(f"Тег {tag} не ставлю: есть незакоммиченные изменения.")
+    elif not tagged:
+        git("tag", "-a", tag, "-m", f"Coroutines Lab {version}\n\n{notes}")
+        git("push", "origin", tag)
+        print(f"Поставлен и запушен тег {tag}.")
 
 
 if __name__ == "__main__":

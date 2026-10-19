@@ -8,6 +8,8 @@
 - `coroutines-lab-latest.apk` — последняя версия (прежняя уходит в корзину Диска);
 - `coroutines-lab-latest.md` — версия, дата, коммит и изменения из `CHANGELOG.md`.
 
+В git после деплоя появляется тег `vX.Y.Z` на выложенном коммите: `git log v0.11.2..v0.12.0` — что вошло в версию.
+
 ## Настройка (один раз)
 
 1. Открой https://script.google.com → **Новый проект**, назови «Coroutines Lab — deploy».
