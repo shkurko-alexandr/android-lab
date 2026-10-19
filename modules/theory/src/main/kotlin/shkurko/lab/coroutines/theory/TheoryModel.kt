@@ -8,6 +8,10 @@ import shkurko.lab.coroutines.theory.content.basics.threadsTopic
 import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.flowInsideTopic
+import shkurko.lab.coroutines.theory.content.migration.bridgesTopic
+import shkurko.lab.coroutines.theory.content.migration.layersTopic
+import shkurko.lab.coroutines.theory.content.migration.migrationMistakesTopic
+import shkurko.lab.coroutines.theory.content.migration.strategyTopic
 import shkurko.lab.coroutines.theory.content.pitfalls.androidMistakesTopic
 import shkurko.lab.coroutines.theory.content.pitfalls.coroutinesMistakesTopic
 import shkurko.lab.coroutines.theory.content.pitfalls.downsidesTopic
@@ -92,6 +96,11 @@ val theoryParts: List<TheoryPart> = listOf(
         title = "Тестирование и отладка",
         subtitle = "проверка кодом и вручную",
         topics = listOf(testingTopic, debuggingTopic),
+    ),
+    TheoryPart(
+        title = "Миграция",
+        subtitle = "внедрение в существующий проект",
+        topics = listOf(strategyTopic, bridgesTopic, layersTopic, migrationMistakesTopic),
     ),
     TheoryPart(
         title = "Для любопытных",
