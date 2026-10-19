@@ -19,6 +19,8 @@ import shkurko.lab.coroutines.lessons.lessonTitle
 import shkurko.lab.coroutines.theory.CardsScreen
 import shkurko.lab.coroutines.theory.PartsScreen
 import shkurko.lab.coroutines.theory.SearchScreen
+import shkurko.lab.coroutines.theory.TheoryPart
+import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.TopicsScreen
 import shkurko.lab.coroutines.theory.part
 import shkurko.lab.coroutines.theory.theoryParts
@@ -45,6 +47,18 @@ class MainActivity : ComponentActivity() {
                 val open: (String) -> Unit = { backStack.add(it) }
                 val back: () -> Unit = { backStack.removeAt(backStack.lastIndex) }
                 val backTo: (String) -> Unit = { target -> while (backStack.last() != target) back() }
+                val partRoute: (TheoryPart) -> String = { "theory/part/${theoryParts.indexOf(it)}" }
+                // Переход «дальше» без лишних экранов в стеке: под темой всегда лежит список тем её раздела,
+                // поэтому «назад» из следующей темы ведёт к её разделу.
+                val showPart: (TheoryPart) -> Unit = { part ->
+                    backTo("theory")
+                    open(partRoute(part))
+                }
+                val showNextTopic: (TheoryTopic) -> Unit = { topic ->
+                    val part = partRoute(topic.part())
+                    if (part in backStack) backTo(part) else showPart(topic.part())
+                    open("theory/topic/${theoryTopics.indexOf(topic)}")
+                }
                 BackHandler(enabled = backStack.size > 1, onBack = back)
 
                 // Сохраняет состояние экранов в стеке (например, открытую карточку темы),
@@ -69,6 +83,7 @@ class MainActivity : ComponentActivity() {
                             progress = progress,
                             onBack = back,
                             onOpenTopic = { open("theory/topic/${theoryTopics.indexOf(it)}") },
+                            onOpenPart = showPart,
                         )
 
                         route.startsWith("theory/topic/") -> {
@@ -86,6 +101,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = back,
                                 onBackToTheory = { backTo("theory") },
                                 onOpenLesson = { open("lesson/$it") },
+                                onOpenTopic = showNextTopic,
                             )
                         }
 

@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.designsystem.component.CodeBlock
 import shkurko.lab.coroutines.designsystem.component.CodeTone
@@ -60,6 +61,7 @@ import shkurko.lab.coroutines.designsystem.theme.LabTheme
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска).
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
+ * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
@@ -76,7 +78,9 @@ fun CardsScreen(
     onOpenLesson: (Int) -> Unit,
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
+    onOpenTopic: (TheoryTopic) -> Unit = {},
 ) {
+    val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Открываем тему на карточке из поиска, иначе — на первой непрочитанной (или на первой, если прочитано всё).
     val pager = rememberPagerState(
         initialPage = initialCard ?: topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0),
@@ -119,6 +123,8 @@ fun CardsScreen(
             }
 
             val last = pager.currentPage == topic.cards.lastIndex
+            // на последней карточке — сразу к следующей непройденной теме; всё прочитано — к списку тем
+            val next = if (last) nextUnreadTopic(topic, readIds) else null
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
@@ -141,14 +147,24 @@ fun CardsScreen(
                 )
                 Button(
                     onClick = {
-                        if (last) onBack() else scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                        when {
+                            next != null -> onOpenTopic(next)
+                            last -> onBack()
+                            else -> scope.launch { pager.animateScrollToPage(pager.currentPage + 1) }
+                        }
                     },
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
-                    Text(if (last) "К темам" else "Далее")
+                    Text(
+                        when {
+                            next != null -> "Следующая тема"
+                            last -> "К темам"
+                            else -> "Далее"
+                        },
+                    )
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Icon(
-                        if (last) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                        if (last && next == null) LabIcons.CheckCircle else LabIcons.ChevronRight,
                         contentDescription = null,
                         modifier = Modifier.size(ButtonDefaults.IconSize),
                     )

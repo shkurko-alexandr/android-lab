@@ -4,12 +4,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -28,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.designsystem.component.Breadcrumbs
@@ -44,6 +50,7 @@ fun TopicsScreen(
     progress: ReadProgress,
     onBack: () -> Unit,
     onOpenTopic: (topic: TheoryTopic) -> Unit,
+    onOpenPart: (part: TheoryPart) -> Unit,
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
@@ -79,6 +86,32 @@ fun TopicsScreen(
             }
             itemsIndexed(part.topics, key = { _, topic -> topic.title }) { index, topic ->
                 TopicCard(index + 1, topic, topic.readCount(readIds)) { onOpenTopic(topic) }
+            }
+            // Кнопка «дальше»: первая непройденная тема раздела, а если раздел пройден — следующий раздел
+            val nextTopic = part.firstUnreadTopic(readIds)
+            val nextPart = if (nextTopic == null) nextUnreadPart(part, readIds) else null
+            if (nextTopic != null || nextPart != null) {
+                item {
+                    Button(
+                        onClick = { if (nextTopic != null) onOpenTopic(nextTopic) else nextPart?.let(onOpenPart) },
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
+                    ) {
+                        Text(
+                            if (nextTopic !=
+                                null
+                            ) {
+                                "Продолжить: ${nextTopic.title}"
+                            } else {
+                                "Следующий раздел: ${nextPart?.title}"
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                        Icon(LabIcons.ChevronRight, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    }
+                }
             }
         }
     }
