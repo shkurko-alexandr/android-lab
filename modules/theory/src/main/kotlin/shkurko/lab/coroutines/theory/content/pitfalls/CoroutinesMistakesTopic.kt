@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Каждая карточка — «плохо → так лучше».
  */
 val coroutinesMistakesTopic = TheoryTopic(
+    id = "mistakes-coroutines",
     title = "Ошибки: корутины",
     subtitle = "отмена, исключения, структура, блокировки, гонки",
     cards = listOf(

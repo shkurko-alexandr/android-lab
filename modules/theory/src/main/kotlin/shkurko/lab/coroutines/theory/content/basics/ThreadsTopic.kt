@@ -11,6 +11,7 @@ import shkurko.lab.coroutines.theory.lesson
  * чем чинят и что ломается у починки (lock → deadlock, starvation) → итог: thread safety.
  */
 val threadsTopic = TheoryTopic(
+    id = "threads",
     title = "Многопоточность",
     subtitle = "Потоки, конкурентность и параллелизм, гонки и блокировки",
     cards = listOf(

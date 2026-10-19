@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * почему это дёшево, как корутина попадает обратно в поток и как по дереву идут отмена и ошибки.
  */
 val coroutinesInsideTopic = TheoryTopic(
+    id = "coroutines-inside",
     title = "Как устроены корутины",
     subtitle = "приостановка, цена, возврат в поток, отмена и ошибки",
     cards = listOf(

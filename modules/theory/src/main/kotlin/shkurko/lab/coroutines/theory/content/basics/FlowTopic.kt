@@ -11,6 +11,7 @@ import shkurko.lab.coroutines.theory.lesson
  * горячие потоки (hot, StateFlow, SharedFlow, stateIn) → мост от колбэков (callbackFlow).
  */
 val flowTopic = TheoryTopic(
+    id = "flow",
     title = "Flow",
     subtitle = "Холодные и горячие потоки, операторы, ошибки, StateFlow",
     cards = listOf(

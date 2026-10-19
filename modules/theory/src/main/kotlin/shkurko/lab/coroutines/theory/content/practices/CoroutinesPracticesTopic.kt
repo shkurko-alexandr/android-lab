@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Ошибки («так не делай») — в разделе «Подводные камни», здесь — как делать.
  */
 val coroutinesPracticesTopic = TheoryTopic(
+    id = "practices-coroutines",
     title = "Корутины",
     subtitle = "scope, suspend-функции, параллельность, потоки, внешний мир",
     cards = listOf(

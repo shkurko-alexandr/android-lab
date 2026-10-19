@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * как buffer / flowOn это меняют → правило контекста → чем StateFlow отличается от обычного Flow.
  */
 val flowInsideTopic = TheoryTopic(
+    id = "flow-inside",
     title = "Как устроен Flow",
     subtitle = "collect и emit, операторы, буферы, контекст",
     cards = listOf(

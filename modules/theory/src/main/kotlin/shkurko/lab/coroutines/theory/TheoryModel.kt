@@ -55,14 +55,19 @@ data class LessonLink(val number: Int, val focus: String)
 
 fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 
-/** Тема = набор карточек, которые читают по порядку. */
-class TheoryTopic(val title: String, val subtitle: String, val cards: List<TheoryCard>)
+/**
+ * Тема = набор карточек, которые читают по порядку.
+ * [id] — постоянный код латиницей (`cancellation`): уходит в отзывы, не меняется при переименовании темы.
+ */
+class TheoryTopic(val id: String, val title: String, val subtitle: String, val cards: List<TheoryCard>)
 
 /**
  * Раздел теории = несколько тем на один уровень глубины (Основы, Под капотом, …).
+ * [id] — постоянный код, как папка раздела в content/ (`basics`), — уходит в отзывы.
  * [optional] — необязательный раздел, его можно пропустить без ущерба для понимания.
  */
 class TheoryPart(
+    val id: String,
     val title: String,
     val subtitle: String,
     val topics: List<TheoryTopic>,
@@ -74,36 +79,43 @@ class TheoryPart(
 /** Разделы в порядке изучения: от простого к сложному. План — docs/THEORY_PLAN.md. */
 val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
+        id = "basics",
         title = "Основы",
         subtitle = "что это такое",
         topics = listOf(introTopic, threadsTopic, coroutinesTopic, cancellationTopic, flowTopic),
     ),
     TheoryPart(
+        id = "deep",
         title = "Под капотом",
         subtitle = "почему работает именно так",
         topics = listOf(coroutinesInsideTopic, flowInsideTopic),
     ),
     TheoryPart(
+        id = "practices",
         title = "Лучшие практики",
         subtitle = "как применять",
         topics = listOf(coroutinesPracticesTopic, flowPracticesTopic, androidTopic),
     ),
     TheoryPart(
+        id = "pitfalls",
         title = "Подводные камни",
         subtitle = "минусы и частые ошибки",
         topics = listOf(downsidesTopic, coroutinesMistakesTopic, flowMistakesTopic, androidMistakesTopic),
     ),
     TheoryPart(
+        id = "testing",
         title = "Тестирование и отладка",
         subtitle = "проверка кодом и вручную",
         topics = listOf(testingTopic, debuggingTopic),
     ),
     TheoryPart(
+        id = "migration",
         title = "Миграция",
         subtitle = "внедрение в существующий проект",
         topics = listOf(strategyTopic, bridgesTopic, layersTopic, migrationMistakesTopic),
     ),
     TheoryPart(
+        id = "curious",
         title = "Для любопытных",
         subtitle = "детали реализации",
         topics = listOf(coroutinesInternalsTopic, flowChannelsInsideTopic),

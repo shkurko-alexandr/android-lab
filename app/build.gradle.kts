@@ -2,7 +2,7 @@ import java.util.Properties
 
 // Версия приложения — semver 0.MINOR.PATCH, история изменений — CHANGELOG.md.
 // MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
-val appVersion = "0.11.0"
+val appVersion = "0.11.1"
 
 // Адрес таблицы для отзывов — в local.properties (не в git): feedback.url=https://script.google.com/…/exec.
 // Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.

@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  * уже показаны в «Лучших практиках».
  */
 val flowMistakesTopic = TheoryTopic(
+    id = "mistakes-flow",
     title = "Ошибки: Flow",
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
     cards = listOf(

@@ -162,8 +162,8 @@ class MainActivity : ComponentActivity() {
                                 installId = user.installId,
                                 device = user.device,
                                 android = user.android,
-                                part = topic.part().title,
-                                topic = topic.title,
+                                part = topic.part().id, // коды, а не названия: переименование не рвёт историю
+                                topic = topic.id,
                                 cardId = card.id,
                                 rating = rating,
                                 comment = comment,

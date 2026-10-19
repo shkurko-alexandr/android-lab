@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».
  */
 val debuggingTopic = TheoryTopic(
+    id = "debugging",
     title = "Отладка",
     subtitle = "debug-режим, имена, стек, логи, зависшие корутины",
     cards = listOf(

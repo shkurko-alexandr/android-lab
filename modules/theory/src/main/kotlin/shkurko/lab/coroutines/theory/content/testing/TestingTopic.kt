@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * как подменить диспетчеры (Main, внедрение) → как проверять Flow (Turbine).
  */
 val testingTopic = TheoryTopic(
+    id = "testing",
     title = "Тестирование",
     subtitle = "runTest, виртуальное время, тестовые диспетчеры, Turbine",
     cards = listOf(

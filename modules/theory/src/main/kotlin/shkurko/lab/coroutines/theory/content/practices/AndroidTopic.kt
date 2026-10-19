@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * как собирать (lifecycle-aware) → что хранить (UI state, события) → работа вне экрана (WorkManager).
  */
 val androidTopic = TheoryTopic(
+    id = "practices-android",
     title = "Android",
     subtitle = "ViewModel, жизненный цикл, состояние экрана, фоновая работа",
     cards = listOf(

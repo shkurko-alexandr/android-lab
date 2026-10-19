@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * главный поток → утечки.
  */
 val androidMistakesTopic = TheoryTopic(
+    id = "mistakes-android",
     title = "Ошибки: Android",
     subtitle = "жизненный цикл, события, главный поток, утечки",
     cards = listOf(

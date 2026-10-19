@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Порядок: каналы (типы, produce, select) → буфер SharedFlow → как Flow прерывается → callbackFlow.
  */
 val flowChannelsInsideTopic = TheoryTopic(
+    id = "curious-flow",
     title = "Flow и каналы изнутри",
     subtitle = "типы каналов, produce, select, буфер SharedFlow, прерывание Flow",
     cards = listOf(

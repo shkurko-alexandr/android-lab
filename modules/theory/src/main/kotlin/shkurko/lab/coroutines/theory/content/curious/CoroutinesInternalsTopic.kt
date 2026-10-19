@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Порядок: приостановка → диспетчеризация → пулы → состояния Job → редкие режимы запуска и контекста.
  */
 val coroutinesInternalsTopic = TheoryTopic(
+    id = "curious-coroutines",
     title = "Корутины изнутри",
     subtitle = "COROUTINE_SUSPENDED, перехватчик, пулы, состояния Job",
     cards = listOf(

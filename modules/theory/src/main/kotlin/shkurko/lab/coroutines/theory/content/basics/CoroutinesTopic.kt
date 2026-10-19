@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  * механика suspend (Continuation, CPS) — в deep/, select — в curious/.
  */
 val coroutinesTopic = TheoryTopic(
+    id = "coroutines",
     title = "Корутины",
     subtitle = "suspend, Job, scope, контекст, диспетчеры, синхронизация",
     cards = listOf(

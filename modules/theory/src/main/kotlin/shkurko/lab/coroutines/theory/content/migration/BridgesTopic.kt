@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Порядок: RxJava → LiveData → колбэки → Future → Java-клиенты → свои потоки → отмена через мост.
  */
 val bridgesTopic = TheoryTopic(
+    id = "migration-bridges",
     title = "Мосты со старым кодом",
     subtitle = "RxJava, LiveData, колбэки, Future, Java",
     cards = listOf(

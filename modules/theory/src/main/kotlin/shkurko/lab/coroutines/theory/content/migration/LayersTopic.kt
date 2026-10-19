@@ -7,6 +7,7 @@ import shkurko.lab.coroutines.theory.TheoryTopic
  * Что меняется в каждом слое: data (сеть, база, настройки) → domain (типы, операторы, Subjects) → UI.
  */
 val layersTopic = TheoryTopic(
+    id = "migration-layers",
     title = "По слоям",
     subtitle = "data, domain и UI: что на что меняется",
     cards = listOf(

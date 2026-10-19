@@ -8,6 +8,7 @@ import shkurko.lab.coroutines.theory.TheoryTopic
  * Порядок: почему не разом → в каком порядке → как резать работу → правила команды → страховка → где остановиться.
  */
 val strategyTopic = TheoryTopic(
+    id = "migration-strategy",
     title = "Стратегия",
     subtitle = "по шагам, снизу вверх, через мосты",
     cards = listOf(

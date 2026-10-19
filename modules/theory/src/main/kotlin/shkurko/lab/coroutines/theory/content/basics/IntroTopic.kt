@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  * какие инструменты Kotlin это решают (корутины, Flow).
  */
 val introTopic = TheoryTopic(
+    id = "intro",
     title = "Введение",
     subtitle = "О приложении и зачем разработчику асинхронность",
     cards = listOf(

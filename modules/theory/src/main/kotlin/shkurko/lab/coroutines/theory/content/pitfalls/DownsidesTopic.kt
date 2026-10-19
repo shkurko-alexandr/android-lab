@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Конкретные ошибки — в следующих темах раздела.
  */
 val downsidesTopic = TheoryTopic(
+    id = "downsides",
     title = "Минусы и цена",
     subtitle = "что приходится принять, выбирая корутины и Flow",
     cards = listOf(

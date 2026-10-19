@@ -8,6 +8,7 @@ import shkurko.lab.coroutines.theory.lesson
  * Порядок повторяет уроки: 5 structured concurrency → 6 отмена → 7 ошибки.
  */
 val cancellationTopic = TheoryTopic(
+    id = "cancellation",
     title = "Отмена и ошибки",
     subtitle = "structured concurrency, отмена, исключения, supervisor",
     cards = listOf(

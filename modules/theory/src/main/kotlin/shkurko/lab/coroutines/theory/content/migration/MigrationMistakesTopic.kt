@@ -7,6 +7,7 @@ import shkurko.lab.coroutines.theory.TheoryTopic
  * Ошибки на стыке старого и нового кода. Каждая карточка — «плохо → так лучше».
  */
 val migrationMistakesTopic = TheoryTopic(
+    id = "migration-mistakes",
     title = "Ошибки миграции",
     subtitle = "блокирующие мосты, потоки, отмена, null, тесты",
     cards = listOf(

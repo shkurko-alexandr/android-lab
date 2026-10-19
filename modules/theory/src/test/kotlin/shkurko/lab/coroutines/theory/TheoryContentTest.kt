@@ -20,6 +20,17 @@ class TheoryContentTest {
     }
 
     @Test
+    fun `коды разделов и тем уникальны и латиницей - на них завязаны отзывы`() {
+        // разделы и темы — разные колонки таблицы, поэтому уникальность проверяем внутри каждого списка
+        val lists = listOf(theoryParts.map { it.id }, theoryTopics.map { it.id })
+        val problems = lists.flatMap { ids ->
+            ids.filterNot { it.matches(Regex("[a-z]+(-[a-z]+)*")) } +
+                ids.groupBy { it }.filterValues { it.size > 1 }.keys
+        }
+        assertTrue(problems.isEmpty(), "Плохие или повторяющиеся коды: $problems")
+    }
+
+    @Test
     fun `карточка влезает в экран`() {
         val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
         assertTrue(

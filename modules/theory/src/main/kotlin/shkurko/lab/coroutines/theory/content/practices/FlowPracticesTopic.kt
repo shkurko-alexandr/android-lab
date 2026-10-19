@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.theory.lesson
  * типовые сценарии (поиск, прогресс, состояние из нескольких источников) → один горячий поток на всех.
  */
 val flowPracticesTopic = TheoryTopic(
+    id = "practices-flow",
     title = "Flow",
     subtitle = "read-only наружу, flowOn, свежие данные, типовые сценарии",
     cards = listOf(
