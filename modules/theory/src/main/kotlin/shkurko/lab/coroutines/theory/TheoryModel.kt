@@ -8,6 +8,10 @@ import shkurko.lab.coroutines.theory.content.basics.threadsTopic
 import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.flowInsideTopic
+import shkurko.lab.coroutines.theory.content.pitfalls.androidMistakesTopic
+import shkurko.lab.coroutines.theory.content.pitfalls.coroutinesMistakesTopic
+import shkurko.lab.coroutines.theory.content.pitfalls.downsidesTopic
+import shkurko.lab.coroutines.theory.content.pitfalls.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.practices.androidTopic
 import shkurko.lab.coroutines.theory.content.practices.coroutinesPracticesTopic
 import shkurko.lab.coroutines.theory.content.practices.flowPracticesTopic
@@ -77,6 +81,11 @@ val theoryParts: List<TheoryPart> = listOf(
         title = "Лучшие практики",
         subtitle = "как применять",
         topics = listOf(coroutinesPracticesTopic, flowPracticesTopic, androidTopic),
+    ),
+    TheoryPart(
+        title = "Подводные камни",
+        subtitle = "минусы и частые ошибки",
+        topics = listOf(downsidesTopic, coroutinesMistakesTopic, flowMistakesTopic, androidMistakesTopic),
     ),
     TheoryPart(
         title = "Тестирование и отладка",
