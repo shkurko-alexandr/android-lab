@@ -25,4 +25,5 @@ object LabIcons {
     val Code: Painter @Composable get() = painterResource(R.drawable.ic_code)
     val Lightbulb: Painter @Composable get() = painterResource(R.drawable.ic_lightbulb)
     val Restart: Painter @Composable get() = painterResource(R.drawable.ic_restart)
+    val Star: Painter @Composable get() = painterResource(R.drawable.ic_star)
 }

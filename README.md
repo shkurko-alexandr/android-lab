@@ -62,6 +62,7 @@ modules/
                              ReadProgress — статус прочтения
     theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, deep, practices,
                              pitfalls, testing, migration, curious
+  feedback/                :feedback — отзывы о карточках: очередь, отправка в Google-таблицу, CSV (docs/FEEDBACK.md)
   core/
     core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
                              trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
@@ -73,7 +74,8 @@ docs/ROADMAP.md            план уроков, порядок изучени�
 docs/THEORY_PLAN.md        план раздела «Теория»
 ```
 
-Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`.
+Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`,
+`app → feedback → core-design-system`.
 Теория не зависит от уроков: названия уроков и прогресс чтения передаёт ей `app`.
 
 ## Стек

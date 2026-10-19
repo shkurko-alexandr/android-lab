@@ -15,12 +15,14 @@
 app/                               :app — Application, MainActivity (навигация-стек), главный экран
 modules/lessons/                   :lessons — уроки (главное, что изучается)
 modules/theory/                    :theory — Теория: разделы → темы → карточки; НЕ зависит от :lessons
+modules/feedback/                  :feedback — отзывы: очередь (CSV в файлах), отправка в Google Sheets, экспорт
 modules/core/core-engine/          :core-engine — Tracer, Lesson/LessonRunner, таймлайн, лог, экран урока
 modules/core/core-design-system/   :core-design-system — тема Material 3, компоненты, иконки, подсветка кода
 playground/                        консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
-- Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`.
+- Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`,
+  `app → feedback → core-design-system`. Адрес таблицы отзывов — `feedback.url` в `local.properties` (docs/FEEDBACK.md).
 
 ## Урок = 4 части
 1. `modules/lessons/.../lessons/lNN_*/XxxLesson.kt` — сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана.

@@ -1,6 +1,16 @@
+import java.util.Properties
+
 // Версия приложения — semver 0.MINOR.PATCH, история изменений — CHANGELOG.md.
 // MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
-val appVersion = "0.10.2"
+val appVersion = "0.11.0"
+
+// Адрес таблицы для отзывов — в local.properties (не в git): feedback.url=https://script.google.com/…/exec.
+// Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.
+// providers.fileContents — чтобы configuration cache замечал изменения файла
+val feedbackUrl: String = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .map { text -> Properties().apply { load(text.reader()) }.getProperty("feedback.url", "") }
+    .getOrElse("")
 
 plugins {
     alias(libs.plugins.android.application)
@@ -22,6 +32,7 @@ android {
             major * 10_000 + minor * 100 + patch
         }
         versionName = appVersion
+        buildConfigField("String", "FEEDBACK_URL", "\"$feedbackUrl\"")
     }
 
     compileOptions {
@@ -39,6 +50,7 @@ dependencies {
     implementation(project(":core-engine")) // экран урока
     implementation(project(":lessons"))
     implementation(project(":theory"))
+    implementation(project(":feedback"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

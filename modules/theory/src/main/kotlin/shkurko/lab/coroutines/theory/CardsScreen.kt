@@ -62,6 +62,8 @@ import shkurko.lab.coroutines.designsystem.theme.LabTheme
  * @param initialCard с какой карточки открыть тему (переход из поиска).
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
+ * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
+ * @param ratings последняя оценка по id карточки — кнопка под карточкой её показывает.
  * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
@@ -79,6 +81,8 @@ fun CardsScreen(
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
+    onFeedback: ((TheoryCard) -> Unit)? = null,
+    ratings: Map<String, Int> = emptyMap(),
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Открываем тему на карточке из поиска, иначе — на первой непрочитанной (или на первой, если прочитано всё).
@@ -122,6 +126,21 @@ fun CardsScreen(
                 modifier = Modifier.weight(1f),
             ) { page ->
                 TheoryCardView(topic.cards[page], lessonTitle, availableLessons, onOpenLesson)
+            }
+
+            // Отзыв — под карточкой, на виду, а не иконкой в углу
+            if (onFeedback != null) {
+                val card = topic.cards[pager.currentPage]
+                val rating = ratings[card.id]
+                TextButton(
+                    onClick = { onFeedback(card) },
+                    contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                ) {
+                    Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                    Text(if (rating == null) "Оценить карточку" else "Ваша оценка: $rating · оценить ещё")
+                }
             }
 
             val last = pager.currentPage == topic.cards.lastIndex

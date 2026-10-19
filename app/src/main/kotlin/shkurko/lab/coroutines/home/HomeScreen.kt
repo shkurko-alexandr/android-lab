@@ -32,7 +32,7 @@ import shkurko.lab.coroutines.theory.readCount
 import shkurko.lab.coroutines.theory.theoryTopics
 
 @Composable
-fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
+fun HomeScreen(progress: ReadProgress, userName: String, onEditName: () -> Unit, onOpen: (route: String) -> Unit) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     val totalCards = theoryTopics.sumOf { it.cards.size }
     val readCount = theoryTopics.sumOf { it.readCount(readIds) }
@@ -71,6 +71,16 @@ fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                 ) { onOpen("theory") }
+            }
+            item {
+                MenuCard(
+                    title = "Имя для отзывов",
+                    subtitle = userName.ifBlank { "Не указано — отзывы анонимные" },
+                    leading = {
+                        Icon(LabIcons.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    },
+                    onClick = onEditName,
+                )
             }
 
             item { SectionHeader("Часть I. Основы корутин") }
