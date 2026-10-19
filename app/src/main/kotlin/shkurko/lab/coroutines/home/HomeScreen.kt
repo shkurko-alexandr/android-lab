@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.coroutines.BuildConfig
 import shkurko.lab.coroutines.designsystem.component.LabIcons
 import shkurko.lab.coroutines.designsystem.component.LabScaffold
 import shkurko.lab.coroutines.designsystem.component.NumberBadge
@@ -35,7 +37,20 @@ fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
     val totalCards = theoryTopics.sumOf { it.cards.size }
     val readCount = theoryTopics.sumOf { it.readCount(readIds) }
 
-    LabScaffold(title = "Coroutine Lab", large = true) { padding ->
+    LabScaffold(
+        titleContent = {
+            // Версия рядом с названием — сразу видно, обновилось ли приложение на телефоне
+            Column {
+                Text("Coroutines Lab")
+                Text(
+                    BuildConfig.VERSION_NAME,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+        large = true,
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

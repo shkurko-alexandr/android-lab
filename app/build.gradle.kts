@@ -1,3 +1,7 @@
+// Версия приложения — semver 0.MINOR.PATCH, история изменений — CHANGELOG.md.
+// MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
+val appVersion = "0.10.2"
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -13,8 +17,11 @@ android {
         applicationId = "shkurko.lab.coroutines"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode растёт вместе с версией: 0.10.2 → 1002
+        versionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+            major * 10_000 + minor * 100 + patch
+        }
+        versionName = appVersion
     }
 
     compileOptions {
@@ -23,6 +30,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true // BuildConfig.VERSION_NAME — версия на главном экране
     }
 }
 

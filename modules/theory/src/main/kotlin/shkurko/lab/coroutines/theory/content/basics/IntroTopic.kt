@@ -14,7 +14,7 @@ val introTopic = TheoryTopic(
     subtitle = "О приложении и зачем разработчику асинхронность",
     cards = listOf(
         TheoryCard(
-            title = "Coroutine Lab",
+            title = "Coroutines Lab",
             subtitle = "что здесь есть и как этим пользоваться",
             definition = "Лаборатория, где работу корутин видно глазами.\n" +
                 "• Теория — карточки: суть, аналогия, код.\n" +
