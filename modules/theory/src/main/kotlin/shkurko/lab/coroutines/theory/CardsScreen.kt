@@ -47,17 +47,18 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.designsystem.component.Breadcrumbs
 import shkurko.lab.coroutines.designsystem.component.CodeBlock
 import shkurko.lab.coroutines.designsystem.component.CodeTone
 import shkurko.lab.coroutines.designsystem.component.Crumb
 import shkurko.lab.coroutines.designsystem.component.LabIcons
 import shkurko.lab.coroutines.designsystem.component.LabScaffold
+import shkurko.lab.coroutines.designsystem.component.PathTitle
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 
 /**
  * Карточки одной темы: по одной на экран, листаются свайпом или кнопками.
  *
+ * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
  *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
@@ -69,6 +70,7 @@ fun CardsScreen(
     lessonTitle: (Int) -> String?,
     availableLessons: Set<Int>,
     onBack: () -> Unit,
+    onBackToTheory: () -> Unit,
     onOpenLesson: (Int) -> Unit,
 ) {
     // Открываем тему на первой непрочитанной карточке (или на первой, если прочитано всё).
@@ -86,7 +88,9 @@ fun CardsScreen(
     }
 
     LabScaffold(
-        titleContent = { Breadcrumbs(listOf(Crumb("Теория", onBack), Crumb(topic.title))) },
+        titleContent = {
+            PathTitle(listOf(Crumb("Теория", onBackToTheory), Crumb(topic.part().title, onBack)), topic.title)
+        },
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }) {

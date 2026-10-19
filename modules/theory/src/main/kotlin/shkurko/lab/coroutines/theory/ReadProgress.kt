@@ -27,8 +27,12 @@ class ReadProgress(context: Context) {
         save()
     }
 
-    fun reset(topic: TheoryTopic) {
-        _readIds.update { ids -> ids - topic.cards.map { it.id }.toSet() }
+    fun reset(topic: TheoryTopic) = reset(topic.cards)
+
+    fun reset(part: TheoryPart) = reset(part.topics.flatMap { it.cards })
+
+    private fun reset(cards: List<TheoryCard>) {
+        _readIds.update { ids -> ids - cards.map { it.id }.toSet() }
         save()
     }
 
@@ -45,3 +49,5 @@ class ReadProgress(context: Context) {
 }
 
 fun TheoryTopic.readCount(readIds: Set<String>): Int = cards.count { it.id in readIds }
+
+fun TheoryPart.readCount(readIds: Set<String>): Int = topics.sumOf { it.readCount(readIds) }

@@ -54,7 +54,9 @@ class TheoryPart(
     val subtitle: String,
     val topics: List<TheoryTopic>,
     val optional: Boolean = false,
-)
+) {
+    val cardCount: Int get() = topics.sumOf { it.cards.size }
+}
 
 /** Разделы в порядке изучения: от простого к сложному. План — docs/THEORY_PLAN.md. */
 val theoryParts: List<TheoryPart> = listOf(
@@ -88,3 +90,6 @@ val theoryParts: List<TheoryPart> = listOf(
 
 /** Все темы подряд: индекс в этом списке — адрес темы в навигации («theory/topic/5»). */
 val theoryTopics: List<TheoryTopic> = theoryParts.flatMap { it.topics }
+
+/** Раздел, в котором лежит тема. */
+fun TheoryTopic.part(): TheoryPart = theoryParts.first { this in it.topics }
