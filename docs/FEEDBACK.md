@@ -34,11 +34,9 @@ function doPost(e) {
   try {
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     if (sheet.getLastRow() === 0) sheet.appendRow(COLUMNS);
-    // «'» в начале — чтобы текст вроде «=СУММ(…)» не стал формулой
-    const row = COLUMNS.map(c => {
-      const v = String(e.parameter[c] || '');
-      return /^[=+\-@]/.test(v) ? "'" + v : v;
-    });
+    // «'» в начале — всё как обычный текст: иначе таблица превратит версию «0.11.1»
+    // в дату, а комментарий «=СУММ(…)» — в формулу
+    const row = COLUMNS.map(c => "'" + String(e.parameter[c] || ''));
     sheet.appendRow(row);
     return ContentService.createTextOutput('ok');
   } finally {
@@ -46,6 +44,19 @@ function doPost(e) {
   }
 }
 ```
+
+## Чтение отзывов (для Claude, skill `read-feedback`)
+
+Таблица открыта по ссылке на чтение — так Claude скачивает её CSV-выгрузкой, без изменений в скрипте.
+
+1. В таблице: **Настройки доступа → Все, у кого есть ссылка → Читатель**.
+2. Ссылку на таблицу добавь в `local.properties`:
+   ```
+   feedback.sheetUrl=https://docs.google.com/spreadsheets/d/…/edit
+   ```
+3. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py`.
+
+Ссылку на таблицу знает только тот, кому ты её дал: в приложении зашит адрес скрипта, а не таблицы.
 
 ## Что в таблице
 
@@ -55,7 +66,7 @@ function doPost(e) {
 | appVersion | версия приложения |
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
-| part, topic, cardId | раздел, тема и заголовок карточки |
+| part, topic, cardId | код раздела (`basics`), код темы (`cancellation`), заголовок карточки; до 0.11.1 — названия |
 | rating | 1 «непонятно» … 5 «отлично» |
 | comment | комментарий |
 
