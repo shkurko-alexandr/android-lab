@@ -58,6 +58,8 @@ import shkurko.lab.coroutines.designsystem.theme.LabTheme
 /**
  * Карточки одной темы: по одной на экран, листаются свайпом или кнопками.
  *
+ * @param initialCard с какой карточки открыть тему (переход из поиска).
+ * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
@@ -72,10 +74,12 @@ fun CardsScreen(
     onBack: () -> Unit,
     onBackToTheory: () -> Unit,
     onOpenLesson: (Int) -> Unit,
+    initialCard: Int? = null,
+    onOpenPart: () -> Unit = onBack,
 ) {
-    // Открываем тему на первой непрочитанной карточке (или на первой, если прочитано всё).
+    // Открываем тему на карточке из поиска, иначе — на первой непрочитанной (или на первой, если прочитано всё).
     val pager = rememberPagerState(
-        initialPage = topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0),
+        initialPage = initialCard ?: topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0),
         pageCount = { topic.cards.size },
     )
     val scope = rememberCoroutineScope()
@@ -89,7 +93,7 @@ fun CardsScreen(
 
     LabScaffold(
         titleContent = {
-            PathTitle(listOf(Crumb("Теория", onBackToTheory), Crumb(topic.part().title, onBack)), topic.title)
+            PathTitle(listOf(Crumb("Теория", onBackToTheory), Crumb(topic.part().title, onOpenPart)), topic.title)
         },
         onBack = onBack,
         actions = {

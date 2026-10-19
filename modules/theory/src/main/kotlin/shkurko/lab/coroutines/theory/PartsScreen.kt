@@ -35,7 +35,7 @@ import shkurko.lab.coroutines.designsystem.theme.LabTheme
  * Акцент экрана разделов — tertiary, чтобы не путать его с экраном тем (там primary).
  */
 @Composable
-fun PartsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenPart: (index: Int) -> Unit) {
+fun PartsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenPart: (index: Int) -> Unit, onSearch: () -> Unit) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -49,6 +49,9 @@ fun PartsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenPart: (index: 
         title = "Теория",
         onBack = onBack,
         actions = {
+            IconButton(onClick = onSearch) {
+                Icon(LabIcons.Search, contentDescription = "Поиск по карточкам")
+            }
             IconButton(onClick = { confirmReset = true }, enabled = read > 0) {
                 Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
             }

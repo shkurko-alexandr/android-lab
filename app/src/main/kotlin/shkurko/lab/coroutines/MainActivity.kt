@@ -18,13 +18,16 @@ import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
 import shkurko.lab.coroutines.theory.CardsScreen
 import shkurko.lab.coroutines.theory.PartsScreen
+import shkurko.lab.coroutines.theory.SearchScreen
 import shkurko.lab.coroutines.theory.TopicsScreen
+import shkurko.lab.coroutines.theory.part
 import shkurko.lab.coroutines.theory.theoryParts
 import shkurko.lab.coroutines.theory.theoryTopics
 
 /**
  * Навигация намеренно простая: стек строк-маршрутов.
  * «home» → «theory» (разделы) → «theory/part/1» (темы раздела) → «theory/topic/5» (карточки) → «lesson/4».
+ * Поиск: «theory/search» → «theory/topic/5/2» (тема 5, сразу карточка 2).
  * «Назад» снимает верхний маршрут.
  * (Navigation Compose здесь только отвлекал бы от корутин.)
  */
@@ -49,9 +52,17 @@ class MainActivity : ComponentActivity() {
                 val stateHolder = rememberSaveableStateHolder()
                 stateHolder.SaveableStateProvider(route) {
                     when {
-                        route == "theory" -> PartsScreen(progress, onBack = back, onOpenPart = {
-                            open("theory/part/$it")
-                        })
+                        route == "theory" -> PartsScreen(
+                            progress = progress,
+                            onBack = back,
+                            onOpenPart = { open("theory/part/$it") },
+                            onSearch = { open("theory/search") },
+                        )
+
+                        route == "theory/search" -> SearchScreen(
+                            onBack = back,
+                            onOpenCard = { topic, card -> open("theory/topic/${theoryTopics.indexOf(topic)}/$card") },
+                        )
 
                         route.startsWith("theory/part/") -> TopicsScreen(
                             part = theoryParts[route.removePrefix("theory/part/").toInt()],
@@ -60,15 +71,23 @@ class MainActivity : ComponentActivity() {
                             onOpenTopic = { open("theory/topic/${theoryTopics.indexOf(it)}") },
                         )
 
-                        route.startsWith("theory/topic/") -> CardsScreen(
-                            topic = theoryTopics[route.removePrefix("theory/topic/").toInt()],
-                            progress = progress,
-                            lessonTitle = ::lessonTitle,
-                            availableLessons = allLessons.map { it.number }.toSet(),
-                            onBack = back,
-                            onBackToTheory = { backTo("theory") },
-                            onOpenLesson = { open("lesson/$it") },
-                        )
+                        route.startsWith("theory/topic/") -> {
+                            // «theory/topic/5» или «theory/topic/5/2» — из поиска, сразу на карточку 2
+                            val ids = route.removePrefix("theory/topic/").split("/").map { it.toInt() }
+                            val topic = theoryTopics[ids[0]]
+                            val partRoute = "theory/part/${theoryParts.indexOf(topic.part())}"
+                            CardsScreen(
+                                topic = topic,
+                                initialCard = ids.getOrNull(1),
+                                onOpenPart = { if (partRoute in backStack) backTo(partRoute) else open(partRoute) },
+                                progress = progress,
+                                lessonTitle = ::lessonTitle,
+                                availableLessons = allLessons.map { it.number }.toSet(),
+                                onBack = back,
+                                onBackToTheory = { backTo("theory") },
+                                onOpenLesson = { open("lesson/$it") },
+                            )
+                        }
 
                         route.startsWith("lesson/") -> {
                             val number = route.removePrefix("lesson/").toInt()

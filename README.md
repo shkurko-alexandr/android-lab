@@ -58,7 +58,8 @@ playground/src/main/kotlin/playground/l02/
 modules/
   lessons/                 :lessons — УРОКИ, главное, что здесь изучать
     lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
-  theory/                  :theory — «Теория»: разделы → темы → карточки, ReadProgress — статус прочтения
+  theory/                  :theory — «Теория»: разделы → темы → карточки, поиск (TheorySearch),
+                             ReadProgress — статус прочтения
     theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, deep, practices,
                              pitfalls, testing, migration, curious
   core/
