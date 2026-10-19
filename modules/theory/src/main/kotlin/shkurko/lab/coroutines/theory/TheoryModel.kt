@@ -17,6 +17,7 @@ import shkurko.lab.coroutines.theory.content.threadsTopic
  * - [definition] — суть. Абзацы разделяются "\n", пункты списка начинаются с "• " или "1. ";
  * - [analogy] — бытовая аналогия, есть у каждой карточки;
  * - [code] — короткий пример на Kotlin (до 7 строк);
+ * - [bad] / [good] — пара «Плохо» / «Так лучше» для карточек про ошибки (по 5 строк, только вместе);
  * - [lessons] — где понятие видно вживую и на что там смотреть.
  */
 data class TheoryCard(
@@ -25,6 +26,8 @@ data class TheoryCard(
     val definition: String,
     val analogy: String,
     val code: String? = null,
+    val bad: String? = null,
+    val good: String? = null,
     val lessons: List<LessonLink> = emptyList(),
 ) {
     /** Ключ для статуса «прочитано». Заголовки уникальны во всей теории. */
@@ -39,12 +42,20 @@ fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 /** Тема = набор карточек, которые читают по порядку. */
 class TheoryTopic(val title: String, val subtitle: String, val cards: List<TheoryCard>)
 
-/** Темы в порядке изучения: зачем → основы многопоточности → корутины → Flow → Android → тесты. */
-val theoryTopics: List<TheoryTopic> = listOf(
-    introTopic,
-    threadsTopic,
-    coroutinesTopic,
-    flowTopic,
-    androidTopic,
-    testingTopic,
+/**
+ * Часть теории = несколько тем на один уровень глубины (Основы, Под капотом, …).
+ * [optional] — необязательная часть, её можно пропустить без ущерба для понимания.
+ */
+class TheoryPart(val title: String, val subtitle: String, val topics: List<TheoryTopic>, val optional: Boolean = false)
+
+/** Части в порядке изучения: от простого к сложному. План — docs/THEORY_PLAN.md. */
+val theoryParts: List<TheoryPart> = listOf(
+    TheoryPart(
+        title = "Основы",
+        subtitle = "что это такое",
+        topics = listOf(introTopic, threadsTopic, coroutinesTopic, flowTopic, androidTopic, testingTopic),
+    ),
 )
+
+/** Все темы подряд: сквозной номер темы — индекс в этом списке (по нему идёт навигация). */
+val theoryTopics: List<TheoryTopic> = theoryParts.flatMap { it.topics }

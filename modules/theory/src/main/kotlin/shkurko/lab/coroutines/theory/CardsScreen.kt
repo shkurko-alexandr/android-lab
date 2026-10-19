@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.designsystem.component.Breadcrumbs
 import shkurko.lab.coroutines.designsystem.component.CodeBlock
+import shkurko.lab.coroutines.designsystem.component.CodeTone
 import shkurko.lab.coroutines.designsystem.component.Crumb
 import shkurko.lab.coroutines.designsystem.component.LabIcons
 import shkurko.lab.coroutines.designsystem.component.LabScaffold
@@ -167,7 +168,7 @@ fun CardsScreen(
     }
 }
 
-/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код → уроки. */
+/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки. */
 @Composable
 private fun TheoryCardView(
     card: TheoryCard,
@@ -193,6 +194,8 @@ private fun TheoryCardView(
             Paragraphs(card.definition)
             Analogy(card.analogy)
             card.code?.let { CodeBlock(it) }
+            card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
+            card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
             if (card.lessons.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                     Text(

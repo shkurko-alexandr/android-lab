@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,9 +32,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.designsystem.component.LabIcons
 import shkurko.lab.coroutines.designsystem.component.LabScaffold
 import shkurko.lab.coroutines.designsystem.component.NumberBadge
+import shkurko.lab.coroutines.designsystem.component.SectionHeader
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 
-/** Список тем теории с прогрессом чтения. */
+/** Список тем теории по частям, с прогрессом чтения. Номер темы — сквозной. */
 @Composable
 fun TopicsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenTopic: (index: Int) -> Unit) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
@@ -72,8 +73,12 @@ fun TopicsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenTopic: (index
                     ProgressLine(read, total, Modifier.padding(top = LabTheme.spacing.m))
                 }
             }
-            itemsIndexed(theoryTopics) { index, topic ->
-                TopicCard(index + 1, topic, topic.readCount(readIds)) { onOpenTopic(index) }
+            theoryParts.forEach { part ->
+                item(key = part.title) { PartHeader(part) }
+                items(part.topics, key = { it.title }) { topic ->
+                    val index = theoryTopics.indexOf(topic)
+                    TopicCard(index + 1, topic, topic.readCount(readIds)) { onOpenTopic(index) }
+                }
             }
         }
     }
@@ -94,6 +99,13 @@ fun TopicsScreen(progress: ReadProgress, onBack: () -> Unit, onOpenTopic: (index
             },
         )
     }
+}
+
+/** Заголовок части: «Основы · что это такое», у необязательной — пометка. */
+@Composable
+private fun PartHeader(part: TheoryPart) {
+    val note = if (part.optional) " · необязательно" else ""
+    SectionHeader("${part.title} · ${part.subtitle}$note")
 }
 
 @Composable

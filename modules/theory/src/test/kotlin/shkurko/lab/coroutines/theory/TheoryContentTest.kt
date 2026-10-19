@@ -29,15 +29,24 @@ class TheoryContentTest {
     }
 
     @Test
-    fun `код не шире экрана и не длиннее 7 строк`() {
+    fun `код не шире экрана, пример до 7 строк, «плохо» и «так лучше» до 5`() {
         val problems = cards.flatMap { card ->
-            val lines = card.code?.lines().orEmpty()
+            val blocks = listOf(card.code to 7, card.bad to 5, card.good to 5)
             buildList {
-                if (lines.size > 7) add("${card.title}: ${lines.size} строк")
-                lines.filter { it.length > MAX_CODE_WIDTH }.forEach { add("${card.title}: «$it» (${it.length})") }
+                blocks.forEach { (code, maxLines) ->
+                    val lines = code?.lines().orEmpty()
+                    if (lines.size > maxLines) add("${card.title}: ${lines.size} строк (можно $maxLines)")
+                    lines.filter { it.length > MAX_CODE_WIDTH }.forEach { add("${card.title}: «$it» (${it.length})") }
+                }
             }
         }
         assertTrue(problems.isEmpty(), problems.joinToString("\n", prefix = "\n"))
+    }
+
+    @Test
+    fun `«плохо» и «так лучше» идут парой`() {
+        val broken = cards.filter { (it.bad == null) != (it.good == null) }.map { it.title }
+        assertTrue(broken.isEmpty(), "Нет пары bad/good: $broken")
     }
 
     @Test
@@ -63,6 +72,8 @@ class TheoryContentTest {
             add(card.definition.lines().sumOf { lines(it, 34) * 24 + 6 })
             add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }
+            // у «плохо» / «так лучше» есть ещё строка-подпись
+            listOfNotNull(card.bad, card.good).forEach { add(it.lines().size * 18 + 16 + 18) }
             if (card.lessons.isNotEmpty()) {
                 add(
                     20 +
