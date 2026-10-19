@@ -76,6 +76,13 @@ ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 - MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
 - Каждое заметное для пользователя изменение — поднять версию и добавить строку в `CHANGELOG.md`.
 
+## Отзывы и тестовая раздача
+- Skill `read-feedback` — читать отзывы из Google-таблицы (docs/FEEDBACK.md).
+- Skill `test-deploy` — release APK + описание версии в папку Google Диска (docs/DEPLOY.md).
+  Деплой только по явной просьбе владельца, после поднятия версии и записи в CHANGELOG.
+- Секреты — только в `local.properties` (не в git): `feedback.url`, `feedback.sheetUrl`, `deploy.url`, `release.*`.
+  Ключ подписи — `~/.android/coroutines-lab-release.jks`, вне репозитория.
+
 ## Git
 - Каждый логический шаг — отдельный коммит с понятным русским сообщением.
 - Пушить в `origin` (github.com/shkurko-alexandr/coroutines-lab, приватный) **только когда владелец попросит**.

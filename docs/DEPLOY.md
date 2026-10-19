@@ -1,0 +1,46 @@
+# Тестовая раздача: APK в Google Диск
+
+Релизный APK и файл с описанием версии кладутся в общую папку Google Диска — знакомые скачивают оттуда.
+Загружает отдельный маленький Apps Script: он работает от имени владельца, поэтому входить в Google из терминала
+не нужно. Запускает всё skill `test-deploy` (`.claude/skills/test-deploy/deploy.py`).
+
+В папке после деплоя:
+- `coroutines-lab-latest.apk` — последняя версия (прежняя уходит в корзину Диска);
+- `coroutines-lab-latest.md` — версия, дата, коммит и изменения из `CHANGELOG.md`.
+
+## Настройка (один раз)
+
+1. Открой https://script.google.com → **Новый проект**, назови «Coroutines Lab — deploy».
+2. Вставь код ниже, в `FOLDER_ID` — id папки (часть ссылки после `/folders/`), сохрани.
+3. **Начать развёртывание → Новое развёртывание → Веб-приложение**: выполнять от имени **меня**, доступ — **Все**.
+   Разреши доступ к Диску («непроверенное приложение» → «Дополнительно» → «Перейти»).
+4. URL `…/exec` добавь в `local.properties`: `deploy.url=https://script.google.com/macros/s/…/exec`.
+
+Адрес этого скрипта знает только этот Mac (`local.properties` не в git, в приложение он не попадает),
+поэтому подменить APK в папке никто другой не сможет. Не путать со скриптом отзывов — у того адрес зашит в APK.
+
+```js
+const FOLDER_ID = 'ID_ПАПКИ';
+
+// POST {files: [{name, mimeType, base64}]} → файлы в папке; одноимённые прежние — в корзину
+function doPost(e) {
+  const files = JSON.parse(e.postData.contents).files;
+  const folder = DriveApp.getFolderById(FOLDER_ID);
+  const saved = files.map(f => {
+    const old = folder.getFilesByName(f.name);
+    while (old.hasNext()) old.next().setTrashed(true);
+    const blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType, f.name);
+    return { name: f.name, url: folder.createFile(blob).getUrl() };
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, files: saved }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+## Подпись
+
+Release-сборка подписана ключом `~/.android/coroutines-lab-release.jks` (пароли — `release.*` в `local.properties`).
+**Сохрани копию ключа и паролей**: без них новые версии не встанут поверх уже установленных у знакомых.
+
+APK с другой подписью (например, debug-сборка из Android Studio) поверх релизной не установится —
+сначала удалить приложение (прогресс чтения при этом пропадёт).

@@ -4,13 +4,15 @@ import java.util.Properties
 // MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
 val appVersion = "0.11.1"
 
-// Адрес таблицы для отзывов — в local.properties (не в git): feedback.url=https://script.google.com/…/exec.
-// Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.
-// providers.fileContents — чтобы configuration cache замечал изменения файла
-val feedbackUrl: String = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+// Секреты — в local.properties (не в git). providers.fileContents — чтобы configuration cache замечал изменения.
+val localProperties: Properties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
     .asText
-    .map { text -> Properties().apply { load(text.reader()) }.getProperty("feedback.url", "") }
-    .getOrElse("")
+    .map { text -> Properties().apply { load(text.reader()) } }
+    .getOrElse(Properties())
+
+// Адрес таблицы для отзывов: feedback.url=https://script.google.com/…/exec.
+// Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.
+val feedbackUrl: String = localProperties.getProperty("feedback.url", "")
 
 plugins {
     alias(libs.plugins.android.application)
@@ -33,6 +35,26 @@ android {
         }
         versionName = appVersion
         buildConfigField("String", "FEEDBACK_URL", "\"$feedbackUrl\"")
+    }
+
+    // Релизная подпись для тестовой раздачи (docs/DEPLOY.md): ключ лежит вне репозитория,
+    // путь и пароли — release.* в local.properties. Нет их — release-сборка без подписи.
+    val releaseStore = localProperties.getProperty("release.storeFile")
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = localProperties.getProperty("release.storePassword")
+                keyAlias = localProperties.getProperty("release.keyAlias")
+                keyPassword = localProperties.getProperty("release.keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false // учебный проект: без R8, чтобы стеки в логах оставались читаемыми
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     compileOptions {
