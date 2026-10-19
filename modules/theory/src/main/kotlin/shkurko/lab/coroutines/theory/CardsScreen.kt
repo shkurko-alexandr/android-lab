@@ -90,9 +90,11 @@ fun CardsScreen(
     var confirmReset by remember { mutableStateOf(false) }
 
     // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
-    // Каждый раз, когда пейджер остановился на странице, отмечаем карточку прочитанной.
+    // Каждый раз, когда на экране новая карточка, отмечаем её прочитанной.
+    // currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не останавливается
+    // на промежуточных карточках, и settledPage их бы пропустил.
     LaunchedEffect(pager, topic) {
-        snapshotFlow { pager.settledPage }.collect { page -> progress.markRead(topic.cards[page]) }
+        snapshotFlow { pager.currentPage }.collect { page -> progress.markRead(topic.cards[page]) }
     }
 
     LabScaffold(

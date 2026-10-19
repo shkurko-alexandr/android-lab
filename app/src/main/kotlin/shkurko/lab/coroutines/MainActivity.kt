@@ -44,8 +44,16 @@ class MainActivity : ComponentActivity() {
                 val progress = (application as CoroutineLabApp).readProgress
                 val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf("home") }
                 val route = backStack.last()
+                // Сохраняет состояние экранов в стеке (например, открытую карточку темы),
+                // пока поверх открыт другой экран.
+                val stateHolder = rememberSaveableStateHolder()
                 val open: (String) -> Unit = { backStack.add(it) }
-                val back: () -> Unit = { backStack.removeAt(backStack.lastIndex) }
+                val back: () -> Unit = {
+                    val closed = backStack.removeAt(backStack.lastIndex)
+                    // Экран закрыт насовсем — забываем его состояние, иначе тема при следующем открытии
+                    // вернётся на старую карточку, а не на первую непрочитанную.
+                    if (closed !in backStack) stateHolder.removeState(closed)
+                }
                 val backTo: (String) -> Unit = { target -> while (backStack.last() != target) back() }
                 val partRoute: (TheoryPart) -> String = { "theory/part/${theoryParts.indexOf(it)}" }
                 // Переход «дальше» без лишних экранов в стеке: под темой всегда лежит список тем её раздела,
@@ -61,9 +69,6 @@ class MainActivity : ComponentActivity() {
                 }
                 BackHandler(enabled = backStack.size > 1, onBack = back)
 
-                // Сохраняет состояние экранов в стеке (например, открытую карточку темы),
-                // пока поверх открыт другой экран.
-                val stateHolder = rememberSaveableStateHolder()
                 stateHolder.SaveableStateProvider(route) {
                     when {
                         route == "theory" -> PartsScreen(
