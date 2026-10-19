@@ -17,3 +17,6 @@ local.properties
 
 # личные настройки Claude Code (общие — в .claude/settings.json)
 .claude/settings.local.json
+
+# кэш Python от tools/*.py
+__pycache__/

@@ -1,0 +1,32 @@
+#!/bin/bash
+# Открыть карточку теории и снять скриншот (уменьшенная копия — рядом, *_s.png):
+#   tools/emulator/goto.sh "Основы" "Введение" "Coroutines Lab" /tmp/shot.png
+# Аргументы: раздел, тема, заголовок карточки, файл. Сначала поставь сборку: /to-device emulator.
+ADB=~/Library/Android/sdk/platform-tools/adb
+SERIAL=${ANDROID_SERIAL:-emulator-5554}
+A() { "$ADB" -s "$SERIAL" "$@"; }
+D=$(dirname "$0")
+"$D/wait-idle.sh" >/dev/null
+A shell am force-stop shkurko.lab.coroutines; sleep 1
+A shell am start -W -n shkurko.lab.coroutines/.MainActivity >/dev/null; sleep 4
+"$D/tap.sh" "Теория" >/dev/null; sleep 3
+"$D/tap.sh" "$1" >/dev/null; sleep 3
+# тема может быть ниже экрана
+for i in 1 2 3; do
+  A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  A shell cat /sdcard/ui.xml | grep -q "text=\"$2\"" && break
+  A shell input swipe 540 1800 540 700 300; sleep 1
+done
+"$D/tap.sh" "$2" >/dev/null; sleep 3
+# тема открывается на первой непрочитанной карточке: сначала к началу (тап по левому краю), потом вперёд
+for i in $(seq 30); do A shell input tap 80 1100; done; sleep 1
+# листаем тапом по правому краю карточки, пока не найдём нужную
+for i in $(seq 40); do
+  A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  A shell cat /sdcard/ui.xml | grep -q "text=\"$3\"" && break
+  A shell input tap 1000 1100; sleep 1
+done
+sleep 1
+A exec-out screencap -p > "$4"
+sips -Z 900 "$4" --out "${4%.png}_s.png" >/dev/null
+echo "shot $3 → ${4%.png}_s.png"
