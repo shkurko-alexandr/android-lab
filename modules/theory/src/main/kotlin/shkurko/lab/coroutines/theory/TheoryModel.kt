@@ -15,6 +15,7 @@ import shkurko.lab.coroutines.theory.content.pitfalls.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.practices.androidTopic
 import shkurko.lab.coroutines.theory.content.practices.coroutinesPracticesTopic
 import shkurko.lab.coroutines.theory.content.practices.flowPracticesTopic
+import shkurko.lab.coroutines.theory.content.testing.debuggingTopic
 import shkurko.lab.coroutines.theory.content.testing.testingTopic
 
 /**
@@ -90,7 +91,7 @@ val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
         title = "Тестирование и отладка",
         subtitle = "проверка кодом и вручную",
-        topics = listOf(testingTopic),
+        topics = listOf(testingTopic, debuggingTopic),
     ),
     TheoryPart(
         title = "Для любопытных",

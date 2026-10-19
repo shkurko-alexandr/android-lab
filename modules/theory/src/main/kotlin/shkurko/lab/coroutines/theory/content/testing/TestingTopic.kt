@@ -103,6 +103,28 @@ val testingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "Один TestScheduler на тест",
+            subtitle = "общие виртуальные часы",
+            definition = "runTest создаёт TestScheduler — виртуальные часы. Тестовые диспетчеры должны " +
+                "делить их, иначе advanceTimeBy двигает не те часы.",
+            analogy = "Все участники забега сверяют часы по одному судье.",
+            bad = """
+                runTest {
+                    Repo(StandardTestDispatcher())
+                        .load() // свои часы
+                }
+            """.trimIndent(),
+            good = """
+                runTest {
+                    Repo(StandardTestDispatcher(
+                        testScheduler)).load()
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(20, "Тест репозитория с подменённым IO"),
+            ),
+        ),
+        TheoryCard(
             title = "Dispatchers.setMain",
             subtitle = "Android · подмена главного диспетчера",
             definition = "В unit-тестах нет Android main-потока, и код с viewModelScope упадёт.\n" +
