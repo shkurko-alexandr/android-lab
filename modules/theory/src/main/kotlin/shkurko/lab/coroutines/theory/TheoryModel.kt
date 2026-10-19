@@ -9,6 +9,8 @@ import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
 import shkurko.lab.coroutines.theory.content.deep.flowInsideTopic
 import shkurko.lab.coroutines.theory.content.practices.androidTopic
+import shkurko.lab.coroutines.theory.content.practices.coroutinesPracticesTopic
+import shkurko.lab.coroutines.theory.content.practices.flowPracticesTopic
 import shkurko.lab.coroutines.theory.content.testing.testingTopic
 
 /**
@@ -74,7 +76,7 @@ val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
         title = "Лучшие практики",
         subtitle = "как применять",
-        topics = listOf(androidTopic),
+        topics = listOf(coroutinesPracticesTopic, flowPracticesTopic, androidTopic),
     ),
     TheoryPart(
         title = "Тестирование и отладка",

@@ -16,7 +16,6 @@ import shkurko.lab.coroutines.designsystem.theme.CoroutineLabTheme
 import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
-import shkurko.lab.coroutines.reference.BestPracticesScreen
 import shkurko.lab.coroutines.theory.CardsScreen
 import shkurko.lab.coroutines.theory.PartsScreen
 import shkurko.lab.coroutines.theory.TopicsScreen
@@ -70,8 +69,6 @@ class MainActivity : ComponentActivity() {
                             onBackToTheory = { backTo("theory") },
                             onOpenLesson = { open("lesson/$it") },
                         )
-
-                        route == "practices" -> BestPracticesScreen(onBack = back)
 
                         route.startsWith("lesson/") -> {
                             val number = route.removePrefix("lesson/").toInt()

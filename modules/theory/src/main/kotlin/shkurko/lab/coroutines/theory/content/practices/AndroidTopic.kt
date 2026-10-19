@@ -10,7 +10,7 @@ import shkurko.lab.coroutines.theory.lesson
  */
 val androidTopic = TheoryTopic(
     title = "Android",
-    subtitle = "ViewModel, жизненный цикл, состояние экрана, WorkManager",
+    subtitle = "ViewModel, жизненный цикл, состояние экрана, фоновая работа",
     cards = listOf(
         TheoryCard(
             title = "viewModelScope",
@@ -83,6 +83,23 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            title = "stateIn(WhileSubscribed(5000))",
+            subtitle = "UI-состояние во ViewModel",
+            definition = "Источник работает, пока есть подписчики, и засыпает через 5 с после ухода " +
+                "последнего: в фоне батарея цела, а поворот экрана не перезапускает загрузку.",
+            analogy = "Свет в коридоре с датчиком: гаснет не сразу, а если долго никого нет.",
+            code = """
+                val state = repo.items()
+                    .map(::toUi)
+                    .stateIn(viewModelScope,
+                        WhileSubscribed(5_000), Loading)
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(15, "WhileSubscribed: источник засыпает после ухода подписчиков"),
+                lesson(17, "Поворот экрана не перезапускает загрузку"),
+            ),
+        ),
+        TheoryCard(
             title = "UI state / UDF",
             subtitle = "однонаправленный поток данных",
             definition = "ViewModel хранит состояние экрана в одном StateFlow<UiState>.\n" +
@@ -99,6 +116,58 @@ val androidTopic = TheoryTopic(
             lessons = listOf(
                 lesson(17, "один UiState вместо разрозненных полей"),
                 lesson(18, "экран поиска целиком на UDF"),
+            ),
+        ),
+        TheoryCard(
+            title = "StateFlow vs LiveData",
+            subtitle = "что выбрать в новом коде",
+            definition = "Оба хранят последнее значение для UI. StateFlow:\n" +
+                "• чистый Kotlin — живёт в domain и data, тестируется без Android;\n" +
+                "• все операторы Flow; значение есть всегда.\n" +
+                "Жизненный цикл учитывает collectAsStateWithLifecycle.",
+            analogy = "LiveData — розетка только для Android, StateFlow — стандартная вилка для всех.",
+            code = """
+                // LiveData → StateFlow
+                val state: StateFlow<UiState> =
+                    _state.asStateFlow()
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(17, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
+            ),
+        ),
+        TheoryCard(
+            title = "Кто запускает корутины",
+            subtitle = "ViewModel запускает, данные отдают suspend и Flow",
+            definition = "• Репозиторий и use case — suspend-функции и Flow, без своих scope.\n" +
+                "• ViewModel решает, когда запускать и отменять: viewModelScope.\n" +
+                "Тогда отмена работает сама: закрыли экран — остановилось всё.",
+            analogy = "Кухня готовит по заказу, а заказывает официант — когда гость за столом.",
+            code = """
+                class Repo { suspend fun load(): User }
+                // ViewModel
+                viewModelScope.launch {
+                    _state.value = repo.load().toUi()
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(17, "ViewModel и репозиторий: кто запускает, кто отменяет"),
+            ),
+        ),
+        TheoryCard(
+            title = "Библиотеки уже main-safe",
+            subtitle = "Room, Retrofit, DataStore",
+            definition = "suspend-функции Room, Retrofit и DataStore сами уходят с main-потока.\n" +
+                "Оборачивать их в withContext(IO) не нужно — это лишнее переключение потоков.\n" +
+                "Свой блокирующий код (файлы, старые SDK) — оборачивай.",
+            analogy = "Посуда уже из посудомойки — второй раз мыть не надо.",
+            bad = """
+                withContext(IO) { dao.getUser(id) }
+            """.trimIndent(),
+            good = """
+                dao.getUser(id) // suspend, main-safe
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(4, "Main-safety: кто отвечает за переключение потока"),
             ),
         ),
         TheoryCard(
@@ -136,6 +205,24 @@ val androidTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(19, "Прогресс и отмена фоновой работы"),
+            ),
+        ),
+        TheoryCard(
+            title = "applicationScope",
+            subtitle = "работа дольше экрана, но не дольше процесса",
+            definition = "Короткая работа, которая должна закончиться, даже если экран закрыли " +
+                "(сохранить черновик, отправить аналитику).\n" +
+                "Scope из Application (SupervisorJob + Default) внедряют туда, где нужен. " +
+                "Должна пережить и закрытие приложения — WorkManager.",
+            analogy = "Дежурный в офисе: доделает, когда все ушли, но не после закрытия здания.",
+            code = """
+                val appScope = CoroutineScope(
+                    SupervisorJob() + Dispatchers.Default
+                )
+                appScope.launch { drafts.save(text) }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(19, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
     ),

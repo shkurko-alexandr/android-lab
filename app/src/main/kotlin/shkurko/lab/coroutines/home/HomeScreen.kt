@@ -50,21 +50,12 @@ fun HomeScreen(progress: ReadProgress, onOpen: (route: String) -> Unit) {
             item {
                 MenuCard(
                     title = "Теория",
-                    subtitle = "Карточки с понятиями: зачем всё это, многопоточность, корутины, Flow, Android. " +
+                    subtitle = "Карточки: основы, как устроено, лучшие практики, подводные камни, тесты. " +
                         "Прочитано $readCount из $totalCards",
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                 ) { onOpen("theory") }
-            }
-            item {
-                MenuCard(
-                    title = "Best practices",
-                    subtitle = "Идиомы, лайфхаки и антипаттерны с примерами «плохо / хорошо»",
-                    leading = {
-                        Icon(LabIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    },
-                ) { onOpen("practices") }
             }
 
             item { SectionHeader("Часть I. Основы корутин") }
