@@ -58,9 +58,9 @@ playground/src/main/kotlin/playground/l02/
 modules/
   lessons/                 :lessons — УРОКИ, главное, что здесь изучать
     lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
-  theory/                  :theory — экраны «Теория» и «Best practices»
-    theory/content/          тексты карточек (*Topic.kt), ReadProgress — статус прочтения
-    reference/               Best practices (BestPracticesData.kt)
+  theory/                  :theory — «Теория»: разделы → темы → карточки, ReadProgress — статус прочтения
+    theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, deep, practices,
+                             pitfalls, testing, migration, curious
   core/
     core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
                              trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
@@ -68,7 +68,8 @@ modules/
     core-design-system/    :core-design-system — тема Material 3 и общие UI-компоненты
 app/                       :app — Application, MainActivity (навигация), главный экран
 playground/                консольные примеры к урокам (обычная JVM, без эмулятора)
-docs/ROADMAP.md            план, порядок изучения, чек-лист
+docs/ROADMAP.md            план уроков, порядок изучения, чек-лист
+docs/THEORY_PLAN.md        план раздела «Теория»
 ```
 
 Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`.
