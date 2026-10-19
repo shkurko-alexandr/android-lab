@@ -99,7 +99,7 @@ fun PartsScreen(
                     )
                 }
             }
-            itemsIndexed(theoryParts, key = { _, part -> part.title }) { index, part ->
+            itemsIndexed(theoryParts, key = { _, part -> part.id }) { index, part ->
                 PartCard(index + 1, part, part.readCount(readIds)) { onOpenPart(index) }
             }
             // Запасной канал отзывов: если до Google-таблицы не достучаться — отправить файлом

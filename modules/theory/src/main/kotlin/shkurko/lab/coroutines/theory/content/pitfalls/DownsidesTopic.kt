@@ -14,10 +14,11 @@ val downsidesTopic = TheoryTopic(
     subtitle = "что приходится принять, выбирая корутины и Flow",
     cards = listOf(
         TheoryCard(
-            title = "suspend «заражает» код",
+            id = "suspend-zarazhaet-kod",
+            title = "suspend \"заражает\" код",
             subtitle = "цветные функции",
-            definition = "suspend-функцию можно вызвать только из корутины или другой suspend-функции.\n" +
-                "Сделал suspend функцию внизу — менять приходится всю цепочку вызовов вверх. " +
+            definition = "`suspend`-функцию можно вызвать только из корутины или другой `suspend`-функции.\n" +
+                "Сделал `suspend` функцию внизу — менять приходится всю цепочку вызовов вверх. " +
                 "Особенно больно при миграции старого кода.",
             analogy = "Новый формат розетки: менять приходится все вилки в доме.",
             code = """
@@ -31,11 +32,12 @@ val downsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "obrezannye-stack-traces",
             title = "Обрезанные stack traces",
             subtitle = "не видно, кто вызвал",
             definition = "После приостановки корутина продолжается из очереди диспетчера: " +
                 "в стеке нет кода, который её запустил.\n" +
-                "Помогают debug-режим, stacktrace recovery и CoroutineName — см. «Отладку».",
+                "Помогают debug-режим, stacktrace recovery и CoroutineName — см. \"Отладку\".",
             analogy = "Записка без обратного адреса: что случилось — видно, кто прислал — нет.",
             code = """
                 at Repo.load(Repo.kt:12)
@@ -44,22 +46,24 @@ val downsidesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
+            id = "otmena-tolko-kooperativnaya",
             title = "Отмена только кооперативная",
-            subtitle = "корутину нельзя «убить»",
+            subtitle = "корутину нельзя \"убить\"",
             definition = "Корутина остановится, только если сама проверит отмену: " +
-                "в точке приостановки или через ensureActive.\n" +
-                "Сторонний блокирующий код после cancel() может работать до конца.",
+                "в точке приостановки или через `ensureActive`.\n" +
+                "Сторонний блокирующий код после `cancel()` может работать до конца.",
             analogy = "Гостя можно попросить уйти, но не вынести силой.",
             lessons = listOf(
                 lesson(6, "CPU-цикл без проверок не останавливается"),
             ),
         ),
         TheoryCard(
+            id = "nevidimye-pereklyucheniya-potokov",
             title = "Невидимые переключения потоков",
             subtitle = "код один, потоки разные",
             definition = "Код читается как последовательный, но после каждой точки приостановки " +
                 "поток может смениться.\n" +
-                "Всё, что привязано к потоку (ThreadLocal, synchronized, Looper), ломается незаметно.",
+                "Всё, что привязано к потоку (ThreadLocal, `synchronized`, Looper), ломается незаметно.",
             analogy = "Эстафета: дистанция одна, а бегуны разные.",
             code = """
                 log(threadName) // worker-1
@@ -71,10 +75,11 @@ val downsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "holodnost-flow-ne-vidna",
             title = "Холодность Flow не видна",
             subtitle = "сколько раз выполнится источник?",
             definition = "По типу Flow<T> не понять, холодный он или горячий.\n" +
-                "Холодный выполняется заново для каждого collect, горячий — один на всех. " +
+                "Холодный выполняется заново для каждого `collect`, горячий — один на всех. " +
                 "Ошибёшься — получишь двойные запросы или потерянные события.",
             analogy = "Кино по запросу или прямой эфир: по афише не различить.",
             lessons = listOf(
@@ -82,11 +87,12 @@ val downsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "korutiny-ne-dayut-potokobezopasnosti",
             title = "Корутины не дают потокобезопасности",
             subtitle = "параллельность никуда не делась",
             definition = "Корутины на Default и IO выполняются в разных потоках одновременно.\n" +
                 "Общие изменяемые данные по-прежнему требуют Mutex, атомиков или одного потока " +
-                "(limitedParallelism(1)).",
+                "(`limitedParallelism(1)`).",
             analogy = "Удобный календарь не мешает двум людям записаться на одно время.",
             lessons = listOf(
                 lesson(9, "Гонка за общий счётчик и три способа её починить"),

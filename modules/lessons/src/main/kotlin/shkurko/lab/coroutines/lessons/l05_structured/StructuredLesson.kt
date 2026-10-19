@@ -20,7 +20,7 @@ object StructuredLesson : Lesson(
     number = 5,
     title = "Structured concurrency и Job",
     summary = "Корутины образуют дерево. Родитель ждёт детей, отмена идёт вниз, ошибка — вверх. " +
-        "Благодаря этому корутины не «теряются» и не утекают.",
+        "Благодаря этому корутины не \"теряются\" и не утекают.",
     sourcePath = "modules/lessons · l05_structured/",
 ) {
     @OptIn(DelicateCoroutinesApi::class)
@@ -32,7 +32,7 @@ object StructuredLesson : Lesson(
             Scenario(
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
-                    "все дети (тонкая полоса «ждёт детей» — состояние Completing). Никаких join() не нужно.",
+                    "все дети (тонкая полоса \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
             ) {
                 scope.launch(CoroutineName("parent")) {
                     tracer.watch()
@@ -84,9 +84,9 @@ object StructuredLesson : Lesson(
 
             Scenario(
                 title = "Ошибка идёт вверх",
-                description = "Через 1 с «child B» бросает исключение. Он сообщает родителю → родитель отменяет " +
+                description = "Через 1 с \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
                     "остальных детей → сам завершается с ошибкой → ошибка уходит в CoroutineExceptionHandler " +
-                    "scope экрана (красная строка в логе). Принцип: «один за всех».",
+                    "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
             ) {
                 scope.launch(CoroutineName("parent")) {
                     tracer.watch()
@@ -110,7 +110,7 @@ object StructuredLesson : Lesson(
 
             Scenario(
                 title = "Отмена ребёнка не трогает родителя",
-                description = "Отменяем только «child B». Отмена (в отличие от ошибки) НЕ идёт вверх: " +
+                description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
                     "родитель и брат продолжают работу.",
             ) {
                 scope.launch(CoroutineName("parent")) {
@@ -160,7 +160,7 @@ object StructuredLesson : Lesson(
 
             Scenario(
                 title = "launch(Job()) ломает дерево",
-                description = "Передав в launch новый Job(), мы разрываем связь с родителем: «orphan» больше не " +
+                description = "Передав в launch новый Job(), мы разрываем связь с родителем: \"orphan\" больше не " +
                     "ребёнок (смотри — он не вложен). Родителя отменяют через 1 с, а сирота работает дальше. " +
                     "Так появляются утечки. Не передавай Job()/SupervisorJob() в launch/async.",
             ) {
@@ -187,7 +187,7 @@ object StructuredLesson : Lesson(
             Scenario(
                 title = "GlobalScope — утечка",
                 description =
-                    "Корутина в GlobalScope ни к кому не привязана. Нажми «Отменить всё» или уйди с экрана — " +
+                    "Корутина в GlobalScope ни к кому не привязана. Нажми \"Отменить всё\" или уйди с экрана — " +
                         "она продолжит работать 8 с (вернись — увидишь записи в Logcat по тегу System.out). " +
                         "Поэтому GlobalScope помечен @DelicateCoroutinesApi.",
             ) {
@@ -204,7 +204,7 @@ object StructuredLesson : Lesson(
             Scenario(
                 title = "SupervisorJob: дети независимы",
                 description =
-                    "Тот же «child B» падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
+                    "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
                         "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",
             ) {
                 val supervisor = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))

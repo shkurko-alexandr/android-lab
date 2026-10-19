@@ -14,10 +14,12 @@ val flowInsideTopic = TheoryTopic(
     subtitle = "collect и emit, операторы, буферы, контекст",
     cards = listOf(
         TheoryCard(
+            id = "flow-eto-odna-funktsiya",
             title = "Flow — это одна функция",
             subtitle = "collect и emit — обычные вызовы",
-            definition = "У Flow всего один метод: suspend fun collect(collector).\n" +
-                "flow { } сохраняет блок. collect запускает его, а emit(x) — прямой вызов лямбды из collect.\n" +
+            definition = "У Flow всего один метод: `suspend fun collect(collector)`.\n" +
+                "`flow { }` сохраняет блок. `collect` запускает его, а `emit(x)` — " +
+                "прямой вызов лямбды из `collect`.\n" +
                 "Ни потоков, ни очередей, ни подписок: один стек и одна корутина.",
             analogy = "Разговор по телефону: каждое слово слышно сразу, посредника нет.",
             code = """
@@ -31,11 +33,12 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "operator-obyortka",
             title = "Оператор — обёртка",
             subtitle = "как устроен map",
-            definition = "map создаёт новый Flow. Его collect собирает исходный и для каждого значения " +
-                "вызывает emit(transform(it)).\n" +
-                "Цепочка операторов — матрёшка: внешний collect запускает внутренние по очереди. " +
+            definition = "`map` создаёт новый Flow. Его `collect` собирает исходный и для каждого значения " +
+                "вызывает emit(`transform(it)`).\n" +
+                "Цепочка операторов — матрёшка: внешний `collect` запускает внутренние по очереди. " +
                 "Без терминального оператора ничего не выполняется.",
             analogy = "Матрёшка: открыл внешнюю — внутри следующая.",
             code = """
@@ -50,12 +53,13 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "flow-posledovatelnyy",
             title = "Flow последовательный",
             subtitle = "emit ждёт коллектора",
-            definition = "emit — прямой вызов, поэтому источник не пойдёт дальше, " +
+            definition = "`emit` — прямой вызов, поэтому источник не пойдёт дальше, " +
                 "пока коллектор не обработал значение.\n" +
-                "Медленный collect тормозит и источник — это естественное backpressure.\n" +
-                "Развести их по разным корутинам можно через buffer или flowOn.",
+                "Медленный `collect` тормозит и источник — это естественное backpressure.\n" +
+                "Развести их по разным корутинам можно через `buffer` или `flowOn`.",
             analogy = "Конвейер без склада: новую деталь не делают, пока не забрали прежнюю.",
             code = """
                 flow { emit(1); emit(2) }
@@ -67,11 +71,12 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "buffer-i-flowon-iznutri",
             title = "buffer и flowOn изнутри",
             subtitle = "Channel и вторая корутина",
-            definition = "buffer() запускает источник в отдельной корутине: emit кладёт значения в Channel, " +
-                "collect берёт их оттуда. Источник и коллектор работают одновременно.\n" +
-                "flowOn делает то же, только корутина источника — на другом диспетчере.",
+            definition = "`buffer()` запускает источник в отдельной корутине: `emit` кладёт значения в Channel, " +
+                "`collect` берёт их оттуда. Источник и коллектор работают одновременно.\n" +
+                "`flowOn` делает то же, только корутина источника — на другом диспетчере.",
             analogy = "Склад между цехами: первый цех производит, не дожидаясь сборки.",
             code = """
                 flow { emit(read()) } // корутина 1
@@ -84,11 +89,12 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "context-preservation",
             title = "Context preservation",
             subtitle = "сохранение контекста",
-            definition = "collect выполняется в контексте того, кто его вызвал. Поэтому emit из withContext " +
-                "или launch внутри flow { } запрещён — IllegalStateException.\n" +
-                "Сменить контекст источника — flowOn, слать из нескольких корутин — channelFlow.",
+            definition = "`collect` выполняется в контексте того, кто его вызвал. Поэтому `emit` из `withContext` " +
+                "или `launch` внутри `flow { }` запрещён — IllegalStateException.\n" +
+                "Сменить контекст источника — `flowOn`, слать из нескольких корутин — `channelFlow`.",
             analogy = "Посылка с адресом: курьер не может отдать её по другому адресу.",
             code = """
                 channelFlow {
@@ -102,6 +108,7 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "stateflow-equality-conflation",
             title = "StateFlow: equality conflation",
             subtitle = "одинаковое значение не придёт",
             definition = "StateFlow хранит одно значение и сравнивает новое со старым через equals: " +

@@ -89,7 +89,7 @@ object DispatchersLesson : Lesson(
             title = "Блокировка в Default — плохо",
             description = "12 задач, каждая делает Thread.sleep(1000) (имитация блокирующего I/O) на Default. " +
                 "Потоки Default спят вместо работы, задачи идут пачками по $cores. " +
-                "Так можно «уронить» производительность всего приложения: Default общий для всех.",
+                "Так можно \"уронить\" производительность всего приложения: Default общий для всех.",
         ) {
             repeat(12) { i ->
                 scope.launch(Dispatchers.Default + CoroutineName("io-$i")) {
@@ -114,7 +114,7 @@ object DispatchersLesson : Lesson(
 
         Scenario(
             title = "limitedParallelism(2)",
-            description = "Dispatchers.IO.limitedParallelism(2) — «окно» не больше 2 потоков. " +
+            description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
                 "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
                 "или к слабому серверу.",
         ) {
@@ -131,7 +131,7 @@ object DispatchersLesson : Lesson(
             title = "Main vs Main.immediate",
             description = "Мы на main-потоке. launch(Dispatchers.Main) ставит корутину в очередь — она начнётся " +
                 "после текущего кода. Main.immediate видит, что мы уже на main, и выполняет корутину сразу. " +
-                "Поэтому viewModelScope использует Main.immediate: меньше лишних «прыжков».",
+                "Поэтому viewModelScope использует Main.immediate: меньше лишних \"прыжков\".",
         ) {
             tracer.logPlain("A: перед launch(Main)")
             scope.launch(Dispatchers.Main + CoroutineName("main")) { tracer.log("C: внутри launch(Main)") }
@@ -144,7 +144,7 @@ object DispatchersLesson : Lesson(
         },
 
         Scenario(
-            title = "Unconfined — «где проснулся, там и живу»",
+            title = "Unconfined — \"где проснулся, там и живу\"",
             description = "Dispatchers.Unconfined стартует на текущем потоке (main), а после delay продолжает на " +
                 "том потоке, который его разбудил (DefaultExecutor). Поток непредсказуем, поэтому в обычном коде " +
                 "Unconfined не используют.",
@@ -182,7 +182,7 @@ object DispatchersLesson : Lesson(
         Scenario(
             title = "Default и IO — общий пул",
             description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
-                "withContext(IO) часто вообще не меняет поток — переключение «дешёвое». Сравни имена потоков в логе.",
+                "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена потоков в логе.",
         ) {
             scope.launch(Dispatchers.Default + CoroutineName("worker")) {
                 tracer.watch()

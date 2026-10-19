@@ -14,9 +14,10 @@ val coroutinesMistakesTopic = TheoryTopic(
     subtitle = "отмена, исключения, структура, блокировки",
     cards = listOf(
         TheoryCard(
+            id = "proglochennaya-otmena",
             title = "Проглоченная отмена",
             subtitle = "catch (e: Exception) и runCatching",
-            definition = "Они ловят и CancellationException. Корутина «забывает», что её отменили, " +
+            definition = "Они ловят и CancellationException. Корутина \"забывает\", что её отменили, " +
                 "и работает дальше.",
             analogy = "Не услышать свисток судьи и продолжать играть.",
             bad = """
@@ -34,10 +35,11 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "try-catch-vokrug-launch",
             title = "try/catch вокруг launch",
             subtitle = "ошибку не поймает",
-            definition = "launch возвращается сразу, а ошибка случится позже — внутри корутины. " +
-                "Внешний try её не увидит: она уйдёт к родителю.",
+            definition = "`launch` возвращается сразу, а ошибка случится позже — внутри корутины. " +
+                "Внешний `try` её не увидит: она уйдёт к родителю.",
             analogy = "Подстраховать гимнаста, пока он ещё за кулисами.",
             bad = """
                 try {
@@ -55,9 +57,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "try-vokrug-await",
             title = "try вокруг await",
             subtitle = "родитель уже отменён",
-            definition = "Упавший async сразу отменяет родителя — ещё до await. try вокруг await " +
+            definition = "Упавший `async` сразу отменяет родителя — ещё до `await`. `try` вокруг `await` " +
                 "поймает исключение, но scope уже рушится. Ловить нужно на границе scope.",
             analogy = "Ловить упавшую вазу, когда полка уже рухнула.",
             bad = """
@@ -74,9 +77,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "job-v-launch",
             title = "Job() в launch",
             subtitle = "связь с родителем разорвана",
-            definition = "launch(Job()) и launch(SupervisorJob()) делают новый Job родителем корутины. " +
+            definition = "launch(`Job()`) и launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
                 "Отмена scope её не остановит, а supervisor не действует на её детей.",
             analogy = "Ребёнка записали в другую семью: родители уехали, а он остался.",
             bad = """
@@ -94,10 +98,11 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "blokiruyuschiy-vyzov-v-korutine",
             title = "Блокирующий вызов в корутине",
             subtitle = "Thread.sleep, execute(), File",
             definition = "Блокирующий вызов держит поток: на Main — фриз, на Default — отнимает поток " +
-                "у вычислений. Нужны delay, suspend-API или withContext(IO).",
+                "у вычислений. Нужны `delay`, `suspend`-API или `withContext(IO)`.",
             analogy = "Занять кассу и звонить другу: очередь стоит.",
             bad = """
                 launch(Main) {
@@ -116,9 +121,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "tsikl-bez-proverki-otmeny",
             title = "Цикл без проверки отмены",
-            subtitle = "отмена «не работает»",
-            definition = "Цикл без suspend-вызовов отмену не замечает: cancel() вызван, " +
+            subtitle = "отмена \"не работает\"",
+            definition = "Цикл без `suspend`-вызовов отмену не замечает: `cancel()` вызван, " +
                 "а работа идёт до конца и тратит батарею.",
             analogy = "Выключили свет, а ты дочитываешь книгу с фонариком.",
             bad = """
@@ -138,9 +144,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "suspend-vyzov-v-finally",
             title = "suspend-вызов в finally",
             subtitle = "очистка не выполнится",
-            definition = "В finally отменённой корутины первый же suspend-вызов бросит " +
+            definition = "В `finally` отменённой корутины первый же `suspend`-вызов бросит " +
                 "CancellationException — очистка оборвётся на полпути.",
             analogy = "Начать уборку после закрытия — охрана уже выключила свет.",
             bad = """
@@ -158,9 +165,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "coroutinescope-bez-otmeny",
             title = "CoroutineScope без отмены",
             subtitle = "утечка корутин",
-            definition = "CoroutineScope(…) в поле класса никто не отменит: корутины переживут " +
+            definition = "`CoroutineScope(…)` в поле класса никто не отменит: корутины переживут " +
                 "и экран, и сам объект. Отменяй scope в конце жизни объекта.",
             analogy = "Нанять работника и забыть уволить: зарплата идёт.",
             bad = """

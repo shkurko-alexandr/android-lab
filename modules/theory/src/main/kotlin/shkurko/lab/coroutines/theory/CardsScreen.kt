@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -198,7 +199,7 @@ fun CardsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Сбросить прогресс темы?") },
-            text = { Text("Карточки темы «${topic.title}» снова станут непрочитанными.") },
+            text = { Text("Карточки темы \"${topic.title}\" снова станут непрочитанными.") },
             confirmButton = {
                 TextButton(onClick = {
                     progress.reset(topic)
@@ -273,7 +274,7 @@ private fun Paragraphs(text: String) {
                 else -> null
             }
             Text(
-                line,
+                withCode(line),
                 style = MaterialTheme.typography.bodyLarge.copy(textIndent = indent?.let { TextIndent(restLine = it) }),
             )
         }
@@ -281,6 +282,18 @@ private fun Paragraphs(text: String) {
 }
 
 private val listNumber = Regex("""^\d+\. """)
+
+/** `обратные кавычки` в тексте карточки — код: моноширинный шрифт акцентного цвета, сами кавычки не видны. */
+@Composable
+private fun withCode(text: String): AnnotatedString {
+    val code = SpanStyle(
+        fontFamily = LabTheme.codeTypography.code.fontFamily,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    return buildAnnotatedString {
+        text.split('`').forEachIndexed { i, part -> if (i % 2 == 1) withStyle(code) { append(part) } else append(part) }
+    }
+}
 
 @Composable
 private fun Analogy(text: String) {

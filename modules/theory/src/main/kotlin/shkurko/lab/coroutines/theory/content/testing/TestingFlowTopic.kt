@@ -14,15 +14,16 @@ val testingFlowTopic = TheoryTopic(
     subtitle = "Turbine, backgroundScope, StateFlow",
     cards = listOf(
         TheoryCard(
+            id = "turbine",
             title = "Turbine",
             subtitle = "библиотека для тестов Flow",
-            definition = "Проверяет значения Flow по одному через awaitItem().\n" +
+            definition = "Проверяет значения Flow по одному через `awaitItem()`.\n" +
                 "Ругается на пропущенные и лишние события и ждёт с таймаутом — тест не зависнет навсегда.",
             analogy = "Контролёр на конвейере проверяет каждую деталь по порядку.",
             code = """
                 vm.state.test {
                     assertEquals(Loading, awaitItem())
-                    assertEquals(Data(items), awaitItem())
+                    assertEquals(Data(xs), awaitItem())
                     cancelAndIgnoreRemainingEvents()
                 }
             """.trimIndent(),
@@ -31,10 +32,11 @@ val testingFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "backgroundscope",
             title = "backgroundScope",
             subtitle = "фоновые корутины теста",
-            definition = "Бесконечный collect (StateFlow, SharedFlow) внутри runTest не даст тесту закончиться.\n" +
-                "backgroundScope — scope теста, который сам отменяется в конце: в нём и собирают такие потоки.",
+            definition = "Бесконечный `collect` (StateFlow, SharedFlow) внутри `runTest` не даст тесту закончиться.\n" +
+                "`backgroundScope` — scope теста, который сам отменяется в конце: в нём и собирают такие потоки.",
             analogy = "Фоновая музыка на репетиции: выключится сама, когда репетиция закончится.",
             code = """
                 runTest {
@@ -50,11 +52,12 @@ val testingFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "test-stateflow",
             title = "Тест StateFlow",
             subtitle = "stateIn и WhileSubscribed в тесте",
-            definition = "stateIn(WhileSubscribed) запускает источник, только пока есть подписчик: " +
-                "без collect value так и останется начальным.\n" +
-                "В тесте сначала подпишись (Turbine или backgroundScope), потом меняй данные и проверяй.",
+            definition = "`stateIn(WhileSubscribed)` запускает источник, только пока есть подписчик: " +
+                "без `collect` value так и останется начальным.\n" +
+                "В тесте сначала подпишись (Turbine или `backgroundScope`), потом меняй данные и проверяй.",
             analogy = "Табло, которое включается, только когда на него смотрят.",
             code = """
                 vm.state.test {

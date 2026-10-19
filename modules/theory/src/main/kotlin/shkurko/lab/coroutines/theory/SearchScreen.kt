@@ -86,7 +86,7 @@ fun SearchScreen(onBack: () -> Unit, onOpenCard: (topic: TheoryTopic, cardIndex:
 private fun Results(hits: List<SearchHit>, query: String, onOpenCard: (TheoryTopic, Int) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = LabTheme.spacing.xl)) {
         hits.groupBy { it.part }.forEach { (part, partHits) ->
-            item(key = "part:" + part.title) {
+            item(key = "part:" + part.id) {
                 Text(
                     part.title,
                     style = MaterialTheme.typography.titleSmall,

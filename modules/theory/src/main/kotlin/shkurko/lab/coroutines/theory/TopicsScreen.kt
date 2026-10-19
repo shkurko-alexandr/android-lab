@@ -84,7 +84,7 @@ fun TopicsScreen(
                     ProgressLine(read, part.cardCount, Modifier.padding(top = LabTheme.spacing.m))
                 }
             }
-            itemsIndexed(part.topics, key = { _, topic -> topic.title }) { index, topic ->
+            itemsIndexed(part.topics, key = { _, topic -> topic.id }) { index, topic ->
                 TopicCard(index + 1, topic, topic.readCount(readIds)) { onOpenTopic(topic) }
             }
             // Кнопка «дальше»: первая непройденная тема раздела, а если раздел пройден — следующий раздел
@@ -120,7 +120,7 @@ fun TopicsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Сбросить прогресс раздела?") },
-            text = { Text("Карточки раздела «${part.title}» снова станут непрочитанными.") },
+            text = { Text("Карточки раздела \"${part.title}\" снова станут непрочитанными.") },
             confirmButton = {
                 TextButton(onClick = {
                     progress.reset(part)

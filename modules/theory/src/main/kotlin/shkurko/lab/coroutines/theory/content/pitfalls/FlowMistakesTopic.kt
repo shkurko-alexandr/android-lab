@@ -15,10 +15,11 @@ val flowMistakesTopic = TheoryTopic(
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
     cards = listOf(
         TheoryCard(
+            id = "kod-posle-collect",
             title = "Код после collect",
             subtitle = "никогда не выполнится",
-            definition = "collect у StateFlow и SharedFlow не завершается: поток бесконечный. " +
-                "Следующий collect в той же корутине не начнётся никогда.",
+            definition = "`collect` у StateFlow и SharedFlow не завершается: поток бесконечный. " +
+                "Следующий `collect` в той же корутине не начнётся никогда.",
             analogy = "Ждать конца радиоэфира, чтобы включить телевизор.",
             bad = """
                 launch {
@@ -35,9 +36,10 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "izmenili-obekt-vnutri-stateflow",
             title = "Изменили объект внутри StateFlow",
             subtitle = "UI не обновляется",
-            definition = "Список поменяли на месте и положили тот же объект: equals говорит «равно», " +
+            definition = "Список поменяли на месте и положили тот же объект: equals говорит \"равно\", " +
                 "подписчики ничего не получат.",
             analogy = "Исправить цифру в табло ручкой: система не знает, что расписание сменилось.",
             bad = """
@@ -54,10 +56,11 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "holodnyy-flow-sobran-dvazhdy",
             title = "Холодный Flow собран дважды",
             subtitle = "два запроса вместо одного",
-            definition = "Каждый collect холодного Flow заново выполняет его блок: " +
-                "два подписчика — два запроса в сеть. Один источник на всех — shareIn или stateIn.",
+            definition = "Каждый `collect` холодного Flow заново выполняет его блок: " +
+                "два подписчика — два запроса в сеть. Один источник на всех — `shareIn` или `stateIn`.",
             analogy = "Два гостя заказали одно блюдо — повар готовит дважды.",
             bad = """
                 val news = repo.news() // холодный
@@ -73,10 +76,11 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "catch-stoit-ne-tam",
             title = "catch стоит не там",
             subtitle = "ловит только то, что выше",
-            definition = "catch перехватывает ошибки операторов выше себя. Ошибку внутри collect " +
-                "он не увидит. Перенеси обработку в onEach перед catch.",
+            definition = "`catch` перехватывает ошибки операторов выше себя. Ошибку внутри `collect` " +
+                "он не увидит. Перенеси обработку в `onEach` перед `catch`.",
             analogy = "Сетка натянута над ареной, а гимнаст падает за её краем.",
             bad = """
                 flow.catch { showError(it) }
@@ -92,10 +96,11 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "try-catch-vokrug-emit",
             title = "try/catch вокруг emit",
             subtitle = "нарушение прозрачности исключений",
-            definition = "try вокруг emit ловит и ошибки коллектора — а Flow после этого " +
-                "продолжает эмитить. Так нельзя: IllegalStateException. Используй оператор catch.",
+            definition = "`try` вокруг `emit` ловит и ошибки коллектора — а Flow после этого " +
+                "продолжает эмитить. Так нельзя: IllegalStateException. Используй оператор `catch`.",
             analogy = "Курьер прячет жалобу клиента и несёт следующую посылку.",
             bad = """
                 flow {
@@ -112,9 +117,10 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "oshibka-zavershaet-flow",
             title = "Ошибка завершает Flow",
             subtitle = "поиск перестаёт работать",
-            definition = "После ошибки Flow завершён навсегда, даже если catch её обработал. " +
+            definition = "После ошибки Flow завершён навсегда, даже если `catch` её обработал. " +
                 "Если поток должен жить дальше (поиск), ловить ошибку нужно во внутреннем Flow.",
             analogy = "Один сбой — и весь конвейер остановлен, а не одна деталь отбракована.",
             bad = """

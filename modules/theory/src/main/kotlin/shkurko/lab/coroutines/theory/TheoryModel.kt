@@ -37,9 +37,14 @@ import shkurko.lab.coroutines.theory.content.troubleshooting.syncTopic
  * - [analogy] — бытовая аналогия, есть у каждой карточки;
  * - [code] — короткий пример на Kotlin (до 7 строк);
  * - [bad] / [good] — пара «Плохо» / «Так лучше» для карточек про ошибки (по 5 строк, только вместе);
- * - [lessons] — где понятие видно вживую и на что там смотреть.
+ * - [lessons] — где понятие видно вживую и на что там смотреть;
+ * - [id] — постоянный код латиницей (`launch-vs-async`): ключ статуса «прочитано» и отзывов в таблице.
+ *   Заголовок можно переписывать, код — нет.
+ *
+ * В тексте `обратные кавычки` выделяют код: такие слова рисуются моноширинным шрифтом.
  */
 data class TheoryCard(
+    val id: String,
     val title: String,
     val subtitle: String?,
     val definition: String,
@@ -48,10 +53,7 @@ data class TheoryCard(
     val bad: String? = null,
     val good: String? = null,
     val lessons: List<LessonLink> = emptyList(),
-) {
-    /** Ключ для статуса «прочитано». Заголовки уникальны во всей теории. */
-    val id: String get() = title
-}
+)
 
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
 data class LessonLink(val number: Int, val focus: String)

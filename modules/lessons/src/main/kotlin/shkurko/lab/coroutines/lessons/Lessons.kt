@@ -33,7 +33,7 @@ val plannedLessons: List<PlannedLesson> = listOf(
     PlannedLesson(15, "StateFlow и SharedFlow"),
     PlannedLesson(16, "callbackFlow и channelFlow"),
     PlannedLesson(17, "ViewModel и жизненный цикл"),
-    PlannedLesson(18, "Мини-фича «поиск»"),
+    PlannedLesson(18, "Мини-фича \"поиск\""),
     PlannedLesson(19, "WorkManager: CoroutineWorker"),
     PlannedLesson(20, "Тестирование корутин и Flow"),
     PlannedLesson(21, "Корутины без многопоточности"),

@@ -14,15 +14,16 @@ val androidTopic = TheoryTopic(
     subtitle = "ViewModel, жизненный цикл, состояние экрана, фоновая работа",
     cards = listOf(
         TheoryCard(
+            id = "viewmodelscope",
             title = "viewModelScope",
             subtitle = "scope ViewModel",
-            definition = "Scope ViewModel: SupervisorJob + Dispatchers.Main.immediate.\n" +
-                "Отменяется в onCleared() — когда экран закрыт насовсем, но не при повороте. " +
+            definition = "Scope ViewModel: SupervisorJob + `Dispatchers.Main.immediate`.\n" +
+                "Отменяется в `onCleared()` — когда экран закрыт насовсем, но не при повороте. " +
                 "Главное место для корутин экрана.",
             analogy = "Сотрудник на постоянном контракте: переживает ремонт офиса и уходит, когда закрывают отдел.",
             code = """
-                class MyVm(val repo: Repo) : ViewModel() {
-                    fun refresh() = viewModelScope.launch {
+                class Vm(val repo: Repo) : ViewModel() {
+                    fun sync() = viewModelScope.launch {
                         repo.sync()
                     }
                 }
@@ -32,9 +33,10 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "lifecyclescope",
             title = "lifecycleScope",
             subtitle = "scope жизненного цикла",
-            definition = "Scope Activity или Fragment. Отменяется в onDestroy — в том числе при повороте экрана.\n" +
+            definition = "Scope Activity или Fragment. Отменяется в `onDestroy` — в том числе при повороте экрана.\n" +
                 "Подходит для работы, привязанной к самому UI: анимации, подсказки, диалоги.",
             analogy = "Работник на одну смену: смена закончилась — ушёл, даже если дело не доделал.",
             code = """
@@ -48,14 +50,15 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "configuration-change",
             title = "Configuration change",
             subtitle = "смена конфигурации",
-            definition = "Поворот экрана, смена темы или языка пересоздают Activity: её поля и lifecycleScope " +
+            definition = "Поворот экрана, смена темы или языка пересоздают Activity: её поля и `lifecycleScope` " +
                 "пропадают.\n" +
                 "Поэтому загрузку держат во ViewModel, а UI только подписывается на её состояние.",
             analogy = "Переезд в новый кабинет: документы из сейфа (ViewModel) едут с тобой, бумажки со стола — нет.",
             code = """
-                // Activity пересоздана → подписались снова
+                // новая Activity → подписались снова
                 // и сразу получили последнее состояние,
                 // без повторной загрузки
                 vm.state.collectAsStateWithLifecycle()
@@ -65,11 +68,12 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "lifecycle-aware-collection",
             title = "Lifecycle-aware collection",
             subtitle = "сбор с учётом жизненного цикла",
             definition = "Собирать Flow, только пока экран виден (STARTED), и останавливать в фоне: экономит " +
                 "батарею и не обновляет невидимый UI.\n" +
-                "Простой launch { collect } в lifecycleScope продолжает собирать и в фоне.",
+                "Простой `launch` { `collect` } в `lifecycleScope` продолжает собирать и в фоне.",
             analogy = "Свет с датчиком движения: горит, только пока ты в комнате.",
             code = """
                 lifecycleScope.launch {
@@ -77,13 +81,14 @@ val androidTopic = TheoryTopic(
                         vm.state.collect { render(it) }
                     }
                 }
-                // в Compose: collectAsStateWithLifecycle()
+                // или collectAsStateWithLifecycle()
             """.trimIndent(),
             lessons = listOf(
                 lesson(17, "Сверни приложение: какой сбор остановился, а какой нет"),
             ),
         ),
         TheoryCard(
+            id = "statein-whilesubscribed-5000",
             title = "stateIn(WhileSubscribed(5000))",
             subtitle = "UI-состояние во ViewModel",
             definition = "Источник работает, пока есть подписчики, и засыпает через 5 с после ухода " +
@@ -101,6 +106,7 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "ui-state-udf",
             title = "UI state / UDF",
             subtitle = "однонаправленный поток данных",
             definition = "ViewModel хранит состояние экрана в одном StateFlow<UiState>.\n" +
@@ -120,12 +126,13 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "stateflow-vs-livedata",
             title = "StateFlow vs LiveData",
             subtitle = "что выбрать в новом коде",
             definition = "Оба хранят последнее значение для UI. StateFlow:\n" +
                 "• чистый Kotlin — живёт в domain и data, тестируется без Android;\n" +
                 "• все операторы Flow; значение есть всегда.\n" +
-                "Жизненный цикл учитывает collectAsStateWithLifecycle.",
+                "Жизненный цикл учитывает `collectAsStateWithLifecycle`.",
             analogy = "LiveData — розетка только для Android, StateFlow — стандартная вилка для всех.",
             code = """
                 // LiveData → StateFlow
@@ -137,10 +144,11 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "kto-zapuskaet-korutiny",
             title = "Кто запускает корутины",
             subtitle = "ViewModel запускает, данные отдают suspend и Flow",
-            definition = "• Репозиторий и use case — suspend-функции и Flow, без своих scope.\n" +
-                "• ViewModel решает, когда запускать и отменять: viewModelScope.\n" +
+            definition = "• Репозиторий и use case — `suspend`-функции и Flow, без своих scope.\n" +
+                "• ViewModel решает, когда запускать и отменять: `viewModelScope`.\n" +
                 "Тогда отмена работает сама: закрыли экран — остановилось всё.",
             analogy = "Кухня готовит по заказу, а заказывает официант — когда гость за столом.",
             code = """
@@ -155,10 +163,11 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "biblioteki-uzhe-main-safe",
             title = "Библиотеки уже main-safe",
             subtitle = "Room, Retrofit, DataStore",
-            definition = "suspend-функции Room, Retrofit и DataStore сами уходят с main-потока.\n" +
-                "Оборачивать их в withContext(IO) не нужно — это лишнее переключение потоков.\n" +
+            definition = "`suspend`-функции Room, Retrofit и DataStore сами уходят с main-потока.\n" +
+                "Оборачивать их в `withContext(IO)` не нужно — это лишнее переключение потоков.\n" +
                 "Свой блокирующий код (файлы, старые SDK) — оборачивай.",
             analogy = "Посуда уже из посудомойки — второй раз мыть не надо.",
             bad = """
@@ -172,6 +181,7 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "one-off-events",
             title = "One-off events",
             subtitle = "одноразовые события",
             definition = "Snackbar или переход на экран — это не состояние, а событие.\n" +
@@ -190,18 +200,18 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "workmanager-coroutineworker",
             title = "WorkManager / CoroutineWorker",
             subtitle = "фоновая работа с гарантией",
             definition = "Для работы, которая должна выполниться, даже если приложение закрыли: синхронизация, " +
                 "отправка файлов.\n" +
-                "CoroutineWorker — Worker с suspend-функцией doWork(). При сбое система сама перезапустит работу.",
+                "CoroutineWorker — Worker с `suspend`-функцией `doWork()`. При сбое система сама перезапустит работу.",
             analogy = "Курьерская служба: отдал посылку — её доставят, даже если ты ушёл домой.",
             code = """
-                class SyncWorker(…) : CoroutineWorker(…) {
-                    override suspend fun doWork(): Result {
-                        repo.sync()
-                        return Result.success()
-                    }
+                // class Sync(…) : CoroutineWorker(…)
+                override suspend fun doWork(): Result {
+                    repo.sync()
+                    return Result.success()
                 }
             """.trimIndent(),
             lessons = listOf(
@@ -209,6 +219,7 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "applicationscope",
             title = "applicationScope",
             subtitle = "работа дольше экрана, но не дольше процесса",
             definition = "Короткая работа, которая должна закончиться, даже если экран закрыли " +
@@ -218,7 +229,7 @@ val androidTopic = TheoryTopic(
             analogy = "Дежурный в офисе: доделает, когда все ушли, но не после закрытия здания.",
             code = """
                 val appScope = CoroutineScope(
-                    SupervisorJob() + Dispatchers.Default
+                    SupervisorJob() + Default
                 )
                 appScope.launch { drafts.save(text) }
             """.trimIndent(),

@@ -66,7 +66,7 @@ function doPost(e) {
 | appVersion | версия приложения |
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
-| part, topic, cardId | код раздела (`basics`), код темы (`cancellation`), заголовок карточки; до 0.11.1 — названия |
+| part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия |
 | rating | 1 «непонятно» … 5 «отлично» |
 | comment | комментарий |
 

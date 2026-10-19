@@ -16,6 +16,7 @@ val threadsTopic = TheoryTopic(
     subtitle = "Потоки, конкурентность и параллелизм, гонки и блокировки",
     cards = listOf(
         TheoryCard(
+            id = "process",
             title = "Process",
             subtitle = "процесс",
             definition = "Запущенная программа со своей изолированной памятью — другие процессы в неё не залезут.\n" +
@@ -23,6 +24,7 @@ val threadsTopic = TheoryTopic(
             analogy = "Отдельная квартира со своими вещами.",
         ),
         TheoryCard(
+            id = "thread",
             title = "Thread",
             subtitle = "поток",
             definition = "Исполнитель кода внутри процесса. Потоки одного процесса делят общую память.\n" +
@@ -35,10 +37,11 @@ val threadsTopic = TheoryTopic(
                 }  // Thread-1
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "Включи «Цвет по потокам»: видно, на каком потоке работает каждая корутина"),
+                lesson(4, "Включи \"Цвет по потокам\": видно, на каком потоке работает каждая корутина"),
             ),
         ),
         TheoryCard(
+            id = "main-thread",
             title = "Main thread",
             subtitle = "главный поток, UI-поток",
             definition = "Единственный поток, который рисует интерфейс и обрабатывает касания.\n" +
@@ -47,17 +50,18 @@ val threadsTopic = TheoryTopic(
             code = """
                 // главный поток = очередь сообщений
                 Handler(Looper.getMainLooper()).post {
-                    label.text = "Готово" // только на main
+                    label.text = "Готово" // на main
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Индикатор «main» в углу каждого урока — это пульс главного потока"),
-                lesson(4, "«Main vs Main.immediate»: как задачи встают в очередь главного потока"),
+                lesson(1, "Индикатор \"main\" в углу каждого урока — это пульс главного потока"),
+                lesson(4, "\"Main vs Main.immediate\": как задачи встают в очередь главного потока"),
             ),
         ),
         TheoryCard(
+            id = "jank-anr",
             title = "Jank / ANR",
-            subtitle = "подтормаживание / «приложение не отвечает»",
+            subtitle = "подтормаживание / \"приложение не отвечает\"",
             definition = "• Главный поток занят дольше ~16 мс — кадр пропущен, анимация дёргается (jank).\n" +
                 "• Занят ~5 секунд — система показывает диалог ANR (Application Not Responding) и предлагает " +
                 "закрыть приложение.",
@@ -68,11 +72,12 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«Thread.sleep блокирует»: интерфейс замирает на 4.5 с"),
-                lesson(2, "«runBlocking на main»: тот же эффект из-за неверного билдера"),
+                lesson(1, "\"Thread.sleep блокирует\": интерфейс замирает на 4.5 с"),
+                lesson(2, "\"runBlocking на main\": тот же эффект из-за неверного билдера"),
             ),
         ),
         TheoryCard(
+            id = "synchronous-asynchronous",
             title = "Synchronous / Asynchronous",
             subtitle = "синхронно / асинхронно",
             definition = "• Синхронно: вызвал и ждёшь результат на месте.\n" +
@@ -85,30 +90,33 @@ val threadsTopic = TheoryTopic(
                 println("идём дальше сразу")
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«Колбэк → suspend»: асинхронный API, который читается как синхронный"),
+                lesson(1, "\"Колбэк → suspend\": асинхронный API, который читается как синхронный"),
             ),
         ),
         TheoryCard(
+            id = "blocking-non-blocking",
             title = "Blocking / Non-blocking",
             subtitle = "блокирующий / неблокирующий вызов",
-            definition = "• Блокирующий вызов держит поток всё время ожидания: Thread.sleep, обычное чтение файла.\n" +
-                "• Неблокирующий отпускает поток, и тот успевает сделать другую работу: delay в корутине.",
+            definition =
+                "• Блокирующий вызов держит поток всё время ожидания: `Thread.sleep`, обычное чтение файла.\n" +
+                    "• Неблокирующий отпускает поток, и тот успевает сделать другую работу: `delay` в корутине.",
             analogy = "Стоять у микроволновки 3 минуты или поставить таймер и пока нарезать салат.",
             code = """
-                Thread.sleep(1000) // поток спит без дела
+                Thread.sleep(1000) // поток спит
                 delay(1000)        // поток свободен
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Сравни «delay не блокирует» и «Thread.sleep блокирует»: серая полоса против оранжевой"),
+                lesson(1, "Сравни \"delay не блокирует\" и \"Thread.sleep блокирует\": серая полоса против оранжевой"),
             ),
         ),
         TheoryCard(
+            id = "callback",
             title = "Callback",
             subtitle = "колбэк, обратный вызов",
-            definition = "Функция, которую передают, чтобы её вызвали «когда будет готово». Классический способ " +
+            definition = "Функция, которую передают, чтобы её вызвали \"когда будет готово\". Классический способ " +
                 "асинхронности.\n" +
                 "Вложенные колбэки (callback hell) трудно читать, в них сложно обрабатывать ошибки и отмену.",
-            analogy = "Оставить номер телефона: «перезвоните, когда будет готово».",
+            analogy = "Оставить номер телефона: \"перезвоните, когда будет готово\".",
             code = """
                 api.user { user ->
                     api.orders(user) { orders ->
@@ -117,13 +125,14 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«Колбэк → suspend» и «Отмена во время ожидания колбэка»"),
+                lesson(1, "\"Колбэк → suspend\" и \"Отмена во время ожидания колбэка\""),
             ),
         ),
         TheoryCard(
+            id = "concurrency",
             title = "Concurrency",
             subtitle = "конкурентность",
-            definition = "Несколько задач находятся «в процессе» одновременно и чередуются.\n" +
+            definition = "Несколько задач находятся \"в процессе\" одновременно и чередуются.\n" +
                 "Это про устройство программы, а не про число ядер: конкурентность возможна даже на одном потоке.",
             analogy = "Один повар варит суп, жарит котлеты и режет салат, переключаясь между ними.",
             code = """
@@ -132,10 +141,11 @@ val threadsTopic = TheoryTopic(
                 // все три закончат через ~1 с
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«delay не блокирует»: три корутины на одном потоке ждут одновременно"),
+                lesson(1, "\"delay не блокирует\": три корутины на одном потоке ждут одновременно"),
             ),
         ),
         TheoryCard(
+            id = "parallelism",
             title = "Parallelism",
             subtitle = "параллелизм",
             definition = "Задачи выполняются физически в один момент на разных ядрах процессора.\n" +
@@ -144,29 +154,32 @@ val threadsTopic = TheoryTopic(
             analogy = "Три повара у трёх плит.",
             code = """
                 repeat(4) {
-                    launch(Dispatchers.Default) { work() }
+                    launch(Default) { work() }
                 } // 4 ядра → 4 задачи одновременно
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "«Default: вычисления»: зелёные полосы идут одновременно на разных потоках"),
+                lesson(4, "\"Default: вычисления\": зелёные полосы идут одновременно на разных потоках"),
             ),
         ),
         TheoryCard(
+            id = "thread-pool",
             title = "Thread pool",
             subtitle = "пул потоков",
             definition = "Набор заранее созданных потоков, которые берут задачи из общей очереди. Это дешевле, " +
                 "чем создавать поток на каждую задачу.\n" +
-                "Dispatchers.Default и Dispatchers.IO — это пулы.",
+                "`Dispatchers.Default` и `Dispatchers.IO` — это пулы.",
             analogy = "Бригада рабочих и доска с заданиями: освободился — взял следующее.",
             code = """
-                val pool = Executors.newFixedThreadPool(4)
+                val pool =
+                    Executors.newFixedThreadPool(4)
                 pool.submit { work() }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "«Default и IO — общий пул»: у обоих потоки с именами worker-N"),
+                lesson(4, "\"Default и IO — общий пул\": у обоих потоки с именами worker-N"),
             ),
         ),
         TheoryCard(
+            id = "context-switch",
             title = "Context switch",
             subtitle = "переключение контекста",
             definition = "Операционная система переводит ядро с одного потока на другой: сохраняет состояние одного " +
@@ -174,14 +187,17 @@ val threadsTopic = TheoryTopic(
                 "Это микросекунды, но на тысячах потоков они складываются. Переключение корутин намного дешевле.",
             analogy = "Переключаться между книгами: найти закладку, вспомнить, кто есть кто, и только потом читать.",
             code = """
-                repeat(100_000) { launch { delay(1000) } }
+                repeat(100_000) {
+                    launch { delay(1000) }
+                }
                 // 100 000 корутин — ок, потоков — нет
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "«1000 потоков» и «1000 корутин»: сравни в логе число потоков и память"),
+                lesson(1, "\"1000 потоков\" и \"1000 корутин\": сравни в логе число потоков и память"),
             ),
         ),
         TheoryCard(
+            id = "shared-mutable-state",
             title = "Shared mutable state",
             subtitle = "общее изменяемое состояние",
             definition = "Данные, которые меняют несколько потоков: счётчик, список, кеш. Главный источник багов " +
@@ -190,7 +206,7 @@ val threadsTopic = TheoryTopic(
             analogy = "Общий холодильник в коммуналке: никто точно не знает, чей это йогурт.",
             code = """
                 val cache = mutableMapOf<String, User>()
-                // ↑ опасно, если пишут из разных потоков
+                // ↑ опасно: пишут из разных потоков
                 // безопаснее: val, List, copy()
             """.trimIndent(),
             lessons = listOf(
@@ -198,9 +214,10 @@ val threadsTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "race-condition",
             title = "Race condition",
             subtitle = "состояние гонки",
-            definition = "Результат зависит от того, какой поток «успел» первым.\n" +
+            definition = "Результат зависит от того, какой поток \"успел\" первым.\n" +
                 "count++ — это три шага: прочитать, прибавить, записать. Два потока могут прочитать одно " +
                 "и то же значение, и одно прибавление потеряется.",
             analogy = "Двое одновременно берут последний йогурт, и каждый уверен, что он его.",
@@ -214,11 +231,12 @@ val threadsTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "atomicity",
             title = "Atomicity",
             subtitle = "атомарность",
-            definition = "Операция атомарна, если её нельзя «разрезать» посередине: другие потоки видят либо " +
-                "состояние «до», либо «после».\n" +
-                "AtomicInteger.incrementAndGet() атомарен, а count++ — нет.",
+            definition = "Операция атомарна, если её нельзя \"разрезать\" посередине: другие потоки видят либо " +
+                "состояние \"до\", либо \"после\".\n" +
+                "`AtomicInteger.incrementAndGet()` атомарен, а count++ — нет.",
             analogy = "Банковский перевод: деньги не могут списаться со счёта без зачисления на другой.",
             code = """
                 val count = AtomicInteger()
@@ -229,10 +247,11 @@ val threadsTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "visibility",
             title = "Visibility",
             subtitle = "видимость изменений",
             definition = "Поток может не увидеть запись другого потока: значения кешируются в ядрах процессора.\n" +
-                "@Volatile, synchronized, Atomic* и Mutex гарантируют, что изменения станут видны.",
+                "@Volatile, `synchronized`, Atomic* и Mutex гарантируют, что изменения станут видны.",
             analogy = "Коллега правит свою копию документа, а ты всё ещё смотришь в старую.",
             code = """
                 @Volatile var running = true
@@ -242,15 +261,16 @@ val threadsTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
+            id = "lock-critical-section",
             title = "Lock / Critical section",
             subtitle = "блокировка / критическая секция",
             definition = "Критическая секция — участок кода, который в один момент выполняет только один поток.\n" +
-                "Её защищают блокировкой: synchronized или ReentrantLock. Остальные потоки ждут и при этом " +
+                "Её защищают блокировкой: `synchronized` или ReentrantLock. Остальные потоки ждут и при этом " +
                 "заблокированы.",
-            analogy = "Туалет в самолёте с табличкой «занято»: остальные ждут в проходе.",
+            analogy = "Туалет в самолёте с табличкой \"занято\": остальные ждут в проходе.",
             code = """
                 synchronized(lock) {
-                    balance -= amount // один поток за раз
+                    balance -= amount // по одному
                 }
             """.trimIndent(),
             lessons = listOf(
@@ -258,39 +278,42 @@ val threadsTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "deadlock",
             title = "Deadlock",
             subtitle = "взаимная блокировка",
             definition = "Двое ждут друг друга вечно: A держит замок 1 и ждёт 2, B держит 2 и ждёт 1.\n" +
-                "В корутинах классика — runBlocking на главном потоке ждёт корутину, которой нужен главный поток.",
+                "В корутинах классика — `runBlocking` на главном потоке ждёт корутину, которой нужен главный поток.",
             analogy = "Двое в узком коридоре вежливо ждут, пока пройдёт другой.",
             code = """
                 // вызвано на main-потоке:
                 runBlocking {
-                    withContext(Dispatchers.Main) { } // ∞
+                    withContext(Main) { } // ∞
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "«runBlocking на main — НЕ делай так»: почему этот билдер опасен на главном потоке"),
+                lesson(2, "\"runBlocking на main — НЕ делай так\": почему этот билдер опасен на главном потоке"),
             ),
         ),
         TheoryCard(
+            id = "starvation",
             title = "Starvation",
             subtitle = "голодание",
             definition = "Задача долго не получает ресурс, потому что его заняли другие.\n" +
-                "Пример: блокирующие вызовы заняли все потоки Dispatchers.Default, и вычисления стоят в очереди.",
+                "Пример: блокирующие вызовы заняли все потоки `Dispatchers.Default`, и вычисления стоят в очереди.",
             analogy = "В столовой все места заняли те, кто просто сидит в телефоне, а с подносами стоят в проходе.",
             code = """
                 repeat(100) {
                     launch(Dispatchers.Default) {
-                        Thread.sleep(5_000) // занял поток
+                        Thread.sleep(5_000) // занят
                     }
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "«Блокировка в Default — плохо»: задачи ждут, пока освободится поток"),
+                lesson(4, "\"Блокировка в Default — плохо\": задачи ждут, пока освободится поток"),
             ),
         ),
         TheoryCard(
+            id = "thread-safety",
             title = "Thread safety",
             subtitle = "потокобезопасность",
             definition = "Класс потокобезопасен, если с ним можно работать из нескольких потоков без гонок. " +

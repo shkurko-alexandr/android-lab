@@ -14,6 +14,7 @@ val syncTopic = TheoryTopic(
     subtitle = "гонки, Mutex, atomic, один поток, неизменяемость",
     cards = listOf(
         TheoryCard(
+            id = "gonka-na-default",
             title = "Гонка на Default",
             subtitle = "корутины ≠ потокобезопасность",
             definition = "Корутины на Default выполняются в разных потоках одновременно. " +
@@ -26,9 +27,9 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             good = """
-                val count = AtomicInteger()
+                val n = AtomicInteger()
                 repeat(1_000) {
-                    launch(Default) { count.addAndGet(1) }
+                    launch(Default) { n.addAndGet(1) }
                 }
             """.trimIndent(),
             lessons = listOf(
@@ -36,23 +37,26 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "mutex",
             title = "Mutex",
             subtitle = "взаимное исключение",
-            definition = "Замок для корутин: внутри withLock в один момент только одна корутина. Ждущие не " +
+            definition = "Замок для корутин: внутри `withLock` в один момент только одна корутина. Ждущие не " +
                 "блокируют поток, а приостанавливаются.\n" +
-                "Mutex не реентерабельный: повторный lock() из той же корутины зависнет навсегда.",
+                "Mutex не реентерабельный: повторный `lock()` из той же корутины зависнет навсегда.",
             analogy = "Та же очередь в примерочную, но ждёшь не у двери, а в кафе: тебя позовут.",
             code = """
                 val mutex = Mutex()
-                suspend fun add(x: Int) = mutex.withLock {
-                    total += x
-                }
+                suspend fun add(x: Int) =
+                    mutex.withLock {
+                        total += x
+                    }
             """.trimIndent(),
             lessons = listOf(
                 lesson(9, "Починка гонки через Mutex: ждущие корутины серые, а не оранжевые"),
             ),
         ),
         TheoryCard(
+            id = "atomic",
             title = "Atomic",
             subtitle = "атомарные переменные",
             definition = "AtomicInteger, AtomicReference и похожие меняют значение одной неделимой операцией — " +
@@ -72,6 +76,7 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "thread-confinement",
             title = "Thread Confinement",
             subtitle = "данные — в одном потоке",
             definition =
@@ -90,11 +95,12 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "neizmenyaemye-dannye",
             title = "Неизменяемые данные",
             subtitle = "immutable + update",
             definition = "Неизменяемые данные не испортит никакая гонка: новое значение — это новый объект.\n" +
-                "Для состояния — data class из val и MutableStateFlow.update { it.copy(…) }: " +
-                "update пересчитывает значение атомарно, даже если его меняют из разных корутин.",
+                "Для состояния — data class из `val` и `MutableStateFlow.update { it.copy(…) }`: " +
+                "`update` пересчитывает значение атомарно, даже если его меняют из разных корутин.",
             analogy = "Новая версия документа вместо правок поверх старой: прежнюю никто не испортит.",
             code = """
                 data class Cart(val items: List<Item>)
@@ -107,10 +113,11 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "odin-zapros-na-vseh",
             title = "Один запрос на всех",
             subtitle = "single-flight",
             definition = "Пять экранов одновременно просят токен — запрос должен уйти один.\n" +
-                "Первый вызов запускает async и запоминает Deferred, остальные ждут его же await().\n" +
+                "Первый вызов запускает `async` и запоминает Deferred, остальные ждут его же `await()`.\n" +
                 "Доступ к общему полю — под Mutex.",
             analogy = "Один человек идёт за пиццей на весь офис.",
             code = """
@@ -125,10 +132,11 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "lok-cherez-priostanovku",
             title = "Лок через приостановку",
             subtitle = "ReentrantLock и synchronized",
-            definition = "suspend внутри synchronized компилятор не пустит, а lock() вручную держит " +
-                "поток и лок всё время сна — и после resume может оказаться в другом потоке. " +
+            definition = "`suspend` внутри `synchronized` компилятор не пустит, а `lock()` вручную держит " +
+                "поток и лок всё время сна — и после `resume` может оказаться в другом потоке. " +
                 "Для корутин — Mutex.",
             analogy = "Держать ключ от переговорки, уйдя на обед.",
             bad = """
@@ -146,10 +154,11 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "povtornyy-vhod-v-mutex",
             title = "Повторный вход в Mutex",
             subtitle = "Mutex не реентерабельный",
-            definition = "Корутина, уже владеющая Mutex, на втором withLock будет ждать сама себя " +
-                "вечно — deadlock. synchronized так умеет, Mutex — нет.",
+            definition = "Корутина, уже владеющая Mutex, на втором `withLock` будет ждать сама себя " +
+                "вечно — deadlock. `synchronized` так умеет, Mutex — нет.",
             analogy = "Запереться изнутри и ждать, пока кто-нибудь откроет.",
             bad = """
                 mutex.withLock {

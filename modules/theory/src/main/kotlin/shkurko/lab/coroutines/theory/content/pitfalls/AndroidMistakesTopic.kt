@@ -14,9 +14,10 @@ val androidMistakesTopic = TheoryTopic(
     subtitle = "жизненный цикл, события, главный поток, утечки",
     cards = listOf(
         TheoryCard(
+            id = "collect-bez-repeatonlifecycle",
             title = "collect без repeatOnLifecycle",
             subtitle = "Flow собирается в фоне",
-            definition = "launch { collect } в lifecycleScope работает до onDestroy — и в фоне тоже: " +
+            definition = "`launch` { `collect` } в `lifecycleScope` работает до `onDestroy` — и в фоне тоже: " +
                 "тратит батарею и обновляет невидимый UI.",
             analogy = "Телевизор, который работает в пустой комнате.",
             bad = """
@@ -36,6 +37,7 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "sobytiya-cherez-stateflow-ili-sharedflow",
             title = "События через StateFlow или SharedFlow",
             subtitle = "повтор после поворота или потеря",
             definition = "StateFlow хранит последнее: после поворота Snackbar покажется снова. " +
@@ -55,9 +57,10 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "vazhnaya-rabota-v-viewmodelscope",
             title = "Важная работа в viewModelScope",
             subtitle = "отменится при закрытии экрана",
-            definition = "viewModelScope отменяется в onCleared. Отправка файла или оплата, запущенная " +
+            definition = "`viewModelScope` отменяется в `onCleared`. Отправка файла или оплата, запущенная " +
                 "в нём, оборвётся, если пользователь ушёл с экрана.",
             analogy = "Отправить письмо, но уйти с почты до того, как его приняли.",
             bad = """
@@ -75,9 +78,10 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "runblocking-na-main",
             title = "runBlocking на main",
             subtitle = "фриз, ANR или deadlock",
-            definition = "runBlocking блокирует главный поток до конца корутины: долгая работа — ANR, " +
+            definition = "`runBlocking` блокирует главный поток до конца корутины: долгая работа — ANR, " +
                 "а если внутри нужен Main — deadlock.",
             analogy = "Остановить весь конвейер, чтобы подождать одну деталь.",
             bad = """
@@ -93,6 +97,7 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "ssylka-na-view-v-dolgoy-korutine",
             title = "Ссылка на View в долгой корутине",
             subtitle = "утечка Activity",
             definition = "Корутина в долгоживущем scope держит лямбду, а лямбда — View или Activity. " +
@@ -113,15 +118,16 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "collect-v-onresume",
             title = "collect в onResume",
             subtitle = "подписчики копятся",
-            definition = "Каждый onResume запускает ещё один collect, а прежние продолжают работать: " +
+            definition = "Каждый `onResume` запускает ещё один `collect`, а прежние продолжают работать: " +
                 "события обрабатываются по нескольку раз.",
             analogy = "Каждый раз, заходя домой, включать ещё одно радио.",
             bad = """
                 override fun onResume() {
                     super.onResume()
-                    lifecycleScope.launch { … collect … }
+                    lifecycleScope.launch { collect() }
                 }
             """.trimIndent(),
             good = """

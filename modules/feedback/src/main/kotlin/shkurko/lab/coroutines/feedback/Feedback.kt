@@ -8,7 +8,7 @@ package shkurko.lab.coroutines.feedback
  * @param installId случайный id установки — отличает анонимных пользователей друг от друга.
  * @param part код раздела теории (`basics`), с 0.11.1; раньше — название.
  * @param topic код темы (`cancellation`), с 0.11.1; раньше — название.
- * @param cardId заголовок карточки — он же её id в прогрессе чтения.
+ * @param cardId код карточки (`launch-vs-async`), с 0.12.0; раньше — заголовок.
  * @param rating 1 — «непонятно» … 5 — «отлично».
  */
 data class Feedback(

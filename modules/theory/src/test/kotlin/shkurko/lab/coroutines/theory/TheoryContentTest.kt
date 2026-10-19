@@ -14,9 +14,10 @@ class TheoryContentTest {
     private val cards = theoryTopics.flatMap { it.cards }
 
     @Test
-    fun `заголовки уникальны - на них завязан статус прочтения`() {
+    fun `коды карточек уникальны и латиницей - на них статус прочтения и отзывы`() {
         val duplicates = cards.groupBy { it.id }.filterValues { it.size > 1 }.keys
-        assertTrue(duplicates.isEmpty(), "Повторяются: $duplicates")
+        val bad = cards.map { it.id }.filterNot { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) }
+        assertTrue(duplicates.isEmpty() && bad.isEmpty(), "Повторяются: $duplicates, плохой формат: $bad")
     }
 
     @Test
@@ -62,6 +63,12 @@ class TheoryContentTest {
     }
 
     @Test
+    fun `обратные кавычки кода закрыты`() {
+        val broken = cards.filter { it.definition.count { c -> c == '`' } % 2 != 0 }.map { it.title }
+        assertTrue(broken.isEmpty(), "Непарная ` в тексте: $broken")
+    }
+
+    @Test
     fun `«плохо» и «так лучше» идут парой`() {
         val broken = cards.filter { (it.bad == null) != (it.good == null) }.map { it.title }
         assertTrue(broken.isEmpty(), "Нет пары bad/good: $broken")
@@ -87,7 +94,7 @@ class TheoryContentTest {
     private fun estimatedHeightDp(card: TheoryCard): Int {
         val blocks = buildList {
             add(lines(card.title, 24) * 32 + (card.subtitle?.let { lines(it, 34) * 24 } ?: 0))
-            add(card.definition.lines().sumOf { lines(it, 34) * 24 + 6 })
+            add(card.definition.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 })
             add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }
             // у «плохо» / «так лучше» есть ещё строка-подпись
@@ -108,7 +115,9 @@ class TheoryContentTest {
     private companion object {
         /** Высота области карточки на телефоне ~411 × 914 dp за вычетом панелей и отступов — с запасом. */
         const val MAX_CARD_HEIGHT_DP = 640
-        const val MAX_CODE_WIDTH = 43
+
+        /** Столько моноширинных символов помещается на телефоне ~393 dp (Xiaomi из отзывов). */
+        const val MAX_CODE_WIDTH = 40
         const val LAST_LESSON = 21
     }
 }

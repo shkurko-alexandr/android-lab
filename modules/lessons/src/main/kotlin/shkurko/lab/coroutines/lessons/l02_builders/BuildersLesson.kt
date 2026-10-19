@@ -55,7 +55,7 @@ object BuildersLesson : Lesson(
         return listOf(
             Scenario(
                 title = "launch → Job",
-                description = "launch запускает корутину «и забывает»: результата нет, возвращается Job — " +
+                description = "launch запускает корутину \"и забывает\": результата нет, возвращается Job — " +
                     "ручка, чтобы ждать (join) или отменить (cancel). Родитель запускает двух детей и ждёт их через join().",
             ) {
                 scope.launch(CoroutineName("parent")) {
@@ -93,7 +93,7 @@ object BuildersLesson : Lesson(
                 title = "Параллельно через async (1 с)",
                 description = "async запускает дочернюю корутину и сразу возвращает Deferred (обещание результата). " +
                     "Оба запроса идут одновременно, await() ждёт результат. Итого ~1 с. " +
-                    "Обрати внимание: дети вложены под «screen».",
+                    "Обрати внимание: дети вложены под \"screen\".",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     tracer.watch()
@@ -121,7 +121,7 @@ object BuildersLesson : Lesson(
             Scenario(
                 title = "coroutineScope ждёт детей",
                 description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
-                    "корутины, запущенные внутри. Строка «после coroutineScope» появится только через 1.5 с.",
+                    "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5 с.",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     tracer.watch()
@@ -143,9 +143,9 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "withContext: «сходить» на другой поток",
+                title = "withContext: \"сходить\" на другой поток",
                 description = "withContext не создаёт параллельную задачу: он переключает контекст (обычно поток), " +
-                    "выполняет блок и ВОЗВРАЩАЕТ результат. Включи «Цвет по потокам» — полоса меняет цвет.",
+                    "выполняет блок и ВОЗВРАЩАЕТ результат. Включи \"Цвет по потокам\" — полоса меняет цвет.",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     tracer.watch()
@@ -173,9 +173,9 @@ object BuildersLesson : Lesson(
             Scenario(
                 title = "Порядок старта: DEFAULT vs UNDISPATCHED",
                 description = "launch(Dispatchers.Main) кладёт корутину в очередь main-потока: сначала " +
-                    "доделается текущий код («2»), потом начнётся корутина («3»). " +
+                    "доделается текущий код (\"2\"), потом начнётся корутина (\"3\"). " +
                     "Тот же Dispatchers.Main, но start = UNDISPATCHED: корутина выполняется сразу, " +
-                    "до первой приостановки («4» перед «5»).",
+                    "до первой приостановки (\"4\" перед \"5\").",
             ) {
                 scope.launch(CoroutineName("parent"), start = CoroutineStart.UNDISPATCHED) {
                     tracer.watch()

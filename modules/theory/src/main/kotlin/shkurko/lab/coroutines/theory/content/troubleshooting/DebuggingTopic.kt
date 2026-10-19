@@ -15,11 +15,12 @@ val debuggingTopic = TheoryTopic(
     subtitle = "debug-режим, имена, стек, логи, зависшие корутины",
     cards = listOf(
         TheoryCard(
+            id = "debug-mode",
             title = "Debug mode",
             subtitle = "имя корутины в имени потока",
-            definition = "Свойство kotlinx.coroutines.debug добавляет к имени потока имя и номер корутины: " +
+            definition = "Свойство `kotlinx.coroutines.debug` добавляет к имени потока имя и номер корутины: " +
                 "в логах сразу видно, какая корутина что делает. Заодно включается stacktrace recovery.\n" +
-                "В Android — System.setProperty в Application, только для debug-сборки. " +
+                "В Android — `System.setProperty` в Application, только для debug-сборки. " +
                 "Так сделано в CoroutineLabApp.",
             analogy = "Бейджи на конференции: сразу видно, кто есть кто.",
             code = """
@@ -33,10 +34,11 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "coroutinename",
             title = "CoroutineName",
             subtitle = "имя для логов и отладчика",
             definition = "CoroutineName в контексте — и в логах, дампах и отладчике видно " +
-                "не «coroutine#47», а понятное имя.\n" +
+                "не \"coroutine#47\", а понятное имя.\n" +
                 "Дёшево: стоит давать имена всем важным корутинам.",
             analogy = "Подписанная коробка при переезде: не нужно открывать, чтобы понять, что внутри.",
             code = """
@@ -49,11 +51,12 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "stacktrace-recovery",
             title = "Stacktrace recovery",
             subtitle = "восстановление стека",
             definition = "После приостановки стек обрезан: видно только, где упало, но не кто вызвал.\n" +
-                "В debug-режиме исключение, прошедшее через await или withContext, получает куски стека " +
-                "вызывающей стороны. Граница отмечена строкой «Coroutine boundary».",
+                "В debug-режиме исключение, прошедшее через `await` или `withContext`, получает куски стека " +
+                "вызывающей стороны. Граница отмечена строкой \"Coroutine boundary\".",
             analogy = "Склеенная плёнка: два куска записи, место склейки помечено.",
             code = """
                 at Repo.load(Repo.kt:12)
@@ -62,10 +65,11 @@ val debuggingTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
+            id = "logi-s-potokom",
             title = "Логи с потоком",
             subtitle = "простой приём, который работает всегда",
             definition = "Хелпер, который печатает имя потока рядом с сообщением, отвечает на вопросы " +
-                "«где выполнилось?» и «в каком порядке?».\n" +
+                "\"где выполнилось?\" и \"в каком порядке?\".\n" +
                 "С debug-режимом в имени потока будет и имя корутины. Так устроен Tracer в уроках.",
             analogy = "Отметка времени и места на каждой фотографии.",
             code = """
@@ -80,11 +84,12 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "otladka-flow",
             title = "Отладка Flow",
             subtitle = "onStart, onEach, onCompletion",
             definition = "Вставь логирующие операторы в цепочку: видно, когда поток подписался, " +
                 "что прошло через каждый шаг и чем он закончился.\n" +
-                "onCompletion получает причину: null — нормально, иначе ошибка или отмена.",
+                "`onCompletion` получает причину: `null` — нормально, иначе ошибка или отмена.",
             analogy = "Датчики на каждом участке трубы.",
             code = """
                 repo.items()
@@ -97,10 +102,11 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "debugprobes",
             title = "DebugProbes",
             subtitle = "дамп всех корутин",
-            definition = "Модуль kotlinx-coroutines-debug. После DebugProbes.install() вызов " +
-                "dumpCoroutines() печатает все живые корутины: состояние и где каждая приостановлена.\n" +
+            definition = "Модуль kotlinx-coroutines-debug. После `DebugProbes.install()` вызов " +
+                "`dumpCoroutines()` печатает все живые корутины: состояние и где каждая приостановлена.\n" +
                 "Так ищут зависшие и утёкшие корутины. Для JVM: тесты и отладка.",
             analogy = "Рентген: видно всё, что внутри, не разбирая.",
             code = """
@@ -110,6 +116,7 @@ val debuggingTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
+            id = "otladchik-android-studio",
             title = "Отладчик Android Studio",
             subtitle = "Android · вкладка Coroutines",
             definition = "На точке останова вкладка Coroutines показывает все корутины: состояние " +
@@ -118,11 +125,12 @@ val debuggingTopic = TheoryTopic(
             analogy = "Пауза в игре с картой, где видны все персонажи.",
         ),
         TheoryCard(
+            id = "strictmode",
             title = "StrictMode",
             subtitle = "Android · ловить блокировки main",
             definition = "В debug-сборке StrictMode сообщает о работе с диском и сетью на главном потоке: " +
                 "пишет в лог или роняет приложение.\n" +
-                "Быстро находит забытый withContext(IO).",
+                "Быстро находит забытый `withContext(IO)`.",
             analogy = "Датчик дыма: сработает раньше, чем запахнет гарью.",
             code = """
                 StrictMode.setThreadPolicy(

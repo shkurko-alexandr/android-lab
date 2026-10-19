@@ -79,7 +79,7 @@ class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> U
         val worker = thread(name = "legacy-api") {
             try {
                 Thread.sleep(delayMs)
-                log("колбэк вызван на потоке «${Thread.currentThread().name}»")
+                log("колбэк вызван на потоке \"${Thread.currentThread().name}\"")
                 if (city.isBlank()) onError(IllegalArgumentException("пустой город")) else onSuccess("$city: +18°")
             } catch (_: InterruptedException) {
                 log("legacy-api: запрос прерван (call.cancel())")
@@ -153,7 +153,7 @@ private inline fun <T> measureSpawn(count: Int, start: () -> T, await: (T) -> Un
 object SuspendLesson : Lesson(
     number = 1,
     title = "suspend и Continuation",
-    summary = "Приостановка ≠ блокировка. Continuation — «закладка», с которой корутина продолжит работу. " +
+    summary = "Приостановка ≠ блокировка. Continuation — \"закладка\", с которой корутина продолжит работу. " +
         "Как превратить колбэк в suspend-функцию.",
     sourcePath = "modules/lessons · l01_suspend/",
 ) {
@@ -164,7 +164,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 title = "delay не блокирует",
                 description = "Три корутины запускаются на ОДНОМ main-потоке, каждая делает delay(1500). " +
-                    "Они «спят» одновременно, всё займёт ~1.5 с, а индикатор main в углу продолжает крутиться. " +
+                    "Они \"спят\" одновременно, всё займёт ~1.5 с, а индикатор main в углу продолжает крутиться. " +
                     "Пока корутина приостановлена, поток свободен.",
             ) {
                 repeat(3) { i ->
@@ -224,7 +224,7 @@ object SuspendLesson : Lesson(
                 title = "Continuation: ждём звонка",
                 description = "Корутина вызывает suspendCoroutine и отдаёт нам своё продолжение (Continuation). " +
                     "Она висит в приостановке сколько угодно, поток при этом свободен. " +
-                    "Теперь выбери сценарий «Позвонить (resume)».",
+                    "Теперь выбери сценарий \"Позвонить (resume)\".",
             ) {
                 scope.launch(CoroutineName("guest-waiter")) {
                     tracer.watch()
@@ -243,7 +243,7 @@ object SuspendLesson : Lesson(
                     "Вызываем continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
                         "ПРЯМО ВНУТРИ вызова resume (мы уже на main, а Main.immediate не откладывает выполнение), " +
                         "и только на ближайшей приостановке управление возвращается к нам.\n" +
-                        "Попробуй ещё: запусти «ждём звонка», нажми «Отменить всё» — корутина застрянет в ⊘ " +
+                        "Попробуй ещё: запусти \"ждём звонка\", нажми \"Отменить всё\" — корутина застрянет в ⊘ " +
                         "(suspendCoroutine не умеет отменяться!). Потом позвони — она очнётся и тут же отменится.",
             ) {
                 tracer.logPlain("ring(): до resume")
@@ -253,23 +253,23 @@ object SuspendLesson : Lesson(
 
             Scenario(
                 title = "Колбэк → suspend",
-                description = "Старый API отвечает через 2 с в колбэке на своём потоке «legacy-api». " +
+                description = "Старый API отвечает через 2 с в колбэке на своём потоке \"legacy-api\". " +
                     "Обёртка loadAwait() на suspendCancellableCoroutine превращает это в обычный вызов " +
-                    "val weather = api.loadAwait(…). Корутина продолжает работу на main, а не на «legacy-api».",
+                    "val weather = api.loadAwait(…). Корутина продолжает работу на main, а не на \"legacy-api\".",
             ) {
                 val api = ThreadWeatherApi(delayMs = 2000, log = tracer::logPlain)
                 scope.launch(CoroutineName("weather")) {
                     tracer.watch()
                     tracer.log("запрашиваю погоду")
                     val weather = tracer.suspended("loadAwait") { api.loadAwait("Томск") }
-                    tracer.log("получил «$weather» — и я снова на main")
+                    tracer.log("получил \"$weather\" — и я снова на main")
                 }
             },
 
             Scenario(
                 title = "Отмена во время ожидания колбэка",
                 description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
-                    "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог «запрос прерван»).",
+                    "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
             ) {
                 val api = ThreadWeatherApi(delayMs = 3000, log = tracer::logPlain)
                 val job = scope.launch(CoroutineName("weather")) {
@@ -294,7 +294,7 @@ object SuspendLesson : Lesson(
                         "• потоки: сколько их стало в процессе;\n" +
                         "• память: реально занятая (RSS) — у каждого потока свой стек и служебные структуры;\n" +
                         "• запуск: сколько ушло только на создание.\n" +
-                        "Потом сравни с «1000 корутин».",
+                        "Потом сравни с \"1000 корутин\".",
             ) {
                 scope.launch(CoroutineName("1000 потоков")) {
                     tracer.watch()
@@ -310,8 +310,8 @@ object SuspendLesson : Lesson(
                 title = "1000 корутин",
                 description =
                     "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
-                        "Сравни с «1000 потоков»: число потоков и память почти не растут — все корутины обслуживает " +
-                        "небольшой пул.\n" +
+                        "Сравни с \"1000 потоков\": число потоков и память почти не растут — " +
+                        "все корутины обслуживает небольшой пул.\n" +
                         "Время запуска в debug-сборке на эмуляторе не показательно: код почти не оптимизирован. " +
                         "Главное здесь — потоки и память.",
             ) {

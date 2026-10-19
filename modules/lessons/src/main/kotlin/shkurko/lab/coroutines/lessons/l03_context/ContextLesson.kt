@@ -47,7 +47,7 @@ val currentUser = ThreadLocal<String?>()
 object ContextLesson : Lesson(
     number = 3,
     title = "CoroutineContext",
-    summary = "Контекст — «паспорт» корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
+    summary = "Контекст — \"паспорт\" корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
         "Как он складывается (+), наследуется и временно меняется.",
     sourcePath = "modules/lessons · l03_context/",
 ) {
@@ -67,8 +67,8 @@ object ContextLesson : Lesson(
 
         Scenario(
             title = "Сложение через +",
-            description = "Контекст — это «map» по ключам. При + элемент справа ЗАМЕНЯЕТ элемент с тем же ключом. " +
-                "Имя «first» перезапишется на «second». minusKey убирает элемент.",
+            description = "Контекст — это \"map\" по ключам. При + элемент справа ЗАМЕНЯЕТ элемент с тем же ключом. " +
+                "Имя \"first\" перезапишется на \"second\". minusKey убирает элемент.",
         ) {
             val context = Dispatchers.IO + CoroutineName("first") + CoroutineName("second")
             tracer.logPlain("IO + Name(first) + Name(second) = ${context.describe()}")

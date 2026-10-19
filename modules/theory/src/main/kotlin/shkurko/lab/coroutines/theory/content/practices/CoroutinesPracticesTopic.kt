@@ -15,10 +15,11 @@ val coroutinesPracticesTopic = TheoryTopic(
     subtitle = "scope, suspend-функции, потоки, внешний мир",
     cards = listOf(
         TheoryCard(
+            id = "scope-s-zhiznennym-tsiklom",
             title = "Scope с жизненным циклом",
             subtitle = "вместо GlobalScope",
-            definition = "Корутину запускают в scope, который кто-то отменит: viewModelScope, lifecycleScope, " +
-                "coroutineScope внутри функции.\n" +
+            definition = "Корутину запускают в scope, который кто-то отменит: `viewModelScope`, `lifecycleScope`, " +
+                "`coroutineScope` внутри функции.\n" +
                 "GlobalScope ни к чему не привязан: корутина живёт дольше экрана и держит ссылки на него.",
             analogy = "Шарик на нитке: когда уходишь, забираешь его с собой.",
             bad = """
@@ -32,9 +33,10 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            title = "suspend-функция без «хвостов»",
+            id = "suspend-funktsiya-bez-hvostov",
+            title = "suspend-функция без \"хвостов\"",
             subtitle = "вернулась — значит всё сделала",
-            definition = "Вернулась — значит работа закончена. Параллельные задачи — в coroutineScope: " +
+            definition = "Вернулась — значит работа закончена. Параллельные задачи — в `coroutineScope`: " +
                 "функция дождётся всех.",
             analogy = "Уходя с кухни, выключи плиту — или скажи, кто за ней следит.",
             bad = """
@@ -53,10 +55,11 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "parallelno-yavno",
             title = "Параллельно — явно",
             subtitle = "async + awaitAll",
             definition = "Код в корутине последовательный — и это хорошо: его легко читать.\n" +
-                "Нужна параллельность — скажи об этом явно: coroutineScope + async, потом await или awaitAll.",
+                "Нужна параллельность — скажи об этом явно: `coroutineScope` + `async`, потом `await` или `awaitAll`.",
             analogy = "Поручить двум людям разные дела и дождаться обоих.",
             code = """
                 val (user, orders) = coroutineScope {
@@ -66,15 +69,16 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "«Параллельно через async»: 1 с вместо 2"),
+                lesson(2, "\"Параллельно через async\": 1 с вместо 2"),
                 lesson(8, "fan-out / fan-in и awaitAll"),
             ),
         ),
         TheoryCard(
+            id = "suspend-funktsii-main-safe",
             title = "suspend-функции — main-safe",
             subtitle = "поток переключает тот, кто блокирует",
             definition = "На IO переключает тот, кто блокирует: репозиторий или DAO.\n" +
-                "Тогда suspend-функцию можно звать с main без withContext.",
+                "Тогда `suspend`-функцию можно звать с main без `withContext`.",
             analogy = "Кухня сама решает, на какой плите готовить; официант просто приносит заказ.",
             bad = """
                 // во ViewModel
@@ -90,6 +94,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "dispetchery-cherez-konstruktor",
             title = "Диспетчеры — через конструктор",
             subtitle = "не хардкодь Dispatchers.IO",
             definition = "Диспетчер, переданный снаружи, в тесте заменяется на StandardTestDispatcher — " +
@@ -97,7 +102,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             analogy = "Сменная насадка: в работе — сверло, на тренировке — заглушка.",
             code = """
                 class Repo(
-                    private val io: CoroutineDispatcher =
+                    val io: CoroutineDispatcher =
                         Dispatchers.IO,
                 ) {
                     suspend fun load() =
@@ -110,16 +115,17 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "kolbek-suspend",
             title = "Колбэк → suspend",
             subtitle = "suspendCancellableCoroutine",
-            definition = "Старое API с колбэком оборачивают в suspend-функцию один раз — дальше " +
+            definition = "Старое API с колбэком оборачивают в `suspend`-функцию один раз — дальше " +
                 "вызывают как обычную.\n" +
                 "Именно Cancellable: при отмене корутины отменяется и сам запрос.",
             analogy = "Переходник с европейской вилки: розетка старая, а пользоваться удобно.",
             code = """
-                suspend fun Api.await(id: Int) =
+                suspend fun Api.await(i: Int) =
                     suspendCancellableCoroutine { c ->
-                        val r = load(id) { c.resume(it) }
+                        val r = load(i) { c.resume(it) }
                         c.invokeOnCancellation {
                             r.cancel()
                         }
@@ -130,10 +136,11 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "taymaut-na-vneshnie-vyzovy",
             title = "Таймаут на внешние вызовы",
             subtitle = "сеть может не ответить никогда",
             definition = "Запрос к серверу, датчику, другому процессу может зависнуть.\n" +
-                "Оборачивай такие вызовы в withTimeout(OrNull): пользователь увидит ошибку, " +
+                "Оборачивай такие вызовы в `withTimeout(OrNull)`: пользователь увидит ошибку, " +
                 "а не вечную загрузку.",
             analogy = "Ждать звонка не весь день, а до обеда — потом перезвонить самому.",
             code = """
@@ -146,6 +153,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
+            id = "povtor-s-pauzoy",
             title = "Повтор с паузой",
             subtitle = "retry с экспоненциальной задержкой",
             definition = "Сетевой сбой часто временный — стоит повторить.\n" +
