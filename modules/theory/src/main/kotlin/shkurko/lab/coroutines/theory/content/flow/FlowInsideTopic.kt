@@ -16,10 +16,9 @@ val flowInsideTopic = TheoryTopic(
             id = "flow-is-one-function",
             title = "Flow — это одна функция",
             subtitle = "collect и emit — обычные вызовы",
-            definition = "У Flow всего один метод: `suspend fun collect(collector)`.\n" +
-                "`flow { }` сохраняет блок. `collect` запускает его, а `emit(x)` — " +
-                "прямой вызов лямбды из `collect`.\n" +
-                "Ни потоков, ни очередей, ни подписок: один стек и одна корутина.",
+            definition = "Flow — это не очередь и не подписка, а одна функция `collect`.\n" +
+                "`collect` запускает блок `flow { }`, а каждый `emit(x)` сразу вызывает твою лямбду с x — в той " +
+                "же корутине, без посредников.",
             analogy = "Разговор по телефону: каждое слово слышно сразу, посредника нет.",
             code = """
                 val f = flow { emit(1); emit(2) }

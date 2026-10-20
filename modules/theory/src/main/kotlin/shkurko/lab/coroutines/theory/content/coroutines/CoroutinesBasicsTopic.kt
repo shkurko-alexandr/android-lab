@@ -40,9 +40,11 @@ val coroutinesBasicsTopic = TheoryTopic(
                 "а не мегабайт.",
             analogy = "Закладка в книге: отложил, почитал другую и вернулся на ту же страницу.",
             code = """
-                repeat(100_000) {
-                    launch { delay(1000) }
-                } // ок: это не 100 000 потоков
+                launch {
+                    val user = api.user()     // пауза 1
+                    val feed = api.feed(user) // пауза 2
+                    show(feed)
+                } // во время пауз поток свободен
             """.trimIndent(),
             lessons = listOf(
                 lesson(
@@ -55,10 +57,10 @@ val coroutinesBasicsTopic = TheoryTopic(
             id = "suspend-function",
             title = "suspend function",
             subtitle = "приостанавливаемая функция",
-            definition = "Функция, которая может приостановиться: на время ожидания она отпускает поток, " +
-                "а потом продолжает с того же места.\n" +
-                "Вызывать её можно только из корутины или другой `suspend`-функции. " +
-                "Сам модификатор `suspend` не переносит код в фон.",
+            definition = "Функция, которая может приостановиться: на время ожидания она отпускает поток, а потом " +
+                "продолжает с того же места.\n" +
+                "Вызывать её можно только из корутины или другой `suspend`-функции. **Сам модификатор `suspend` " +
+                "не переносит код в фон.**",
             analogy = "Звонок с опцией \"перезвоним\": кладёшь трубку и занимаешься делами, " +
                 "а разговор потом продолжается с того же места.",
             code = """
@@ -133,13 +135,15 @@ val coroutinesBasicsTopic = TheoryTopic(
             id = "coroutinecontext",
             title = "CoroutineContext",
             subtitle = "контекст корутины",
-            definition = "Набор настроек корутины, похожий на Map по ключам: Job, Dispatcher, CoroutineName, " +
-                "CoroutineExceptionHandler и свои элементы.\n" +
-                "Контексты складываются через +, дети наследуют контекст родителя.",
-            analogy = "Паспорт корутины: имя, место работы и кому звонить, если что-то случилось.",
+            definition = "Настройки корутины, как Map по ключам:\n" +
+                "• Job — жизнь и отмена;\n" +
+                "• Dispatcher — на каком потоке;\n" +
+                "• CoroutineName — имя для логов;\n" +
+                "• CoroutineExceptionHandler — непойманные ошибки.\n" +
+                "Складываются через +, дети наследуют контекст родителя.",
+            analogy = "Паспорт корутины: имя, работа и кому звонить.",
             code = """
-                val ctx = Dispatchers.IO +
-                    CoroutineName("sync")
+                val ctx = IO + CoroutineName("sync")
                 launch(ctx) {
                     log(coroutineContext[CoroutineName])
                 }
@@ -152,11 +156,11 @@ val coroutinesBasicsTopic = TheoryTopic(
             id = "dispatcher",
             title = "Dispatcher",
             subtitle = "диспетчер",
-            definition = "Решает, на каком потоке выполняется корутина:\n" +
-                "• Main — UI-поток;\n" +
-                "• Default — вычисления, потоков столько, сколько ядер;\n" +
-                "• IO — задачи, которые подолгу ждут: сеть, диск, база (до 64 потоков);\n" +
-                "• Unconfined — \"где разбудили\".",
+            definition = "Решает, на каком потоке продолжится корутина. В точке приостановки она отпускает поток, " +
+                "а при возобновлении диспетчер ставит продолжение в очередь своих потоков:\n" +
+                "• Main — UI-поток, его очередь — event loop (Looper);\n" +
+                "• Default — вычисления, потоков по числу ядер;\n" +
+                "• IO — ожидание: сеть, диск, база (до 64 задач).",
             analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
             code = """
                 launch(Default) { parse(json) }
@@ -186,8 +190,8 @@ val coroutinesBasicsTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "main-safety",
-            title = "Main-Safety",
-            subtitle = "main-safe функцию можно звать с главного потока",
+            title = "Main-Safe Function",
+            subtitle = "можно звать с главного потока",
             definition = "Main-safe функцию можно смело вызывать с главного потока: она сама уходит на нужный " +
                 "диспетчер.\n" +
                 "Переключает тот, кто блокирует: репозиторий или DAO. Тогда ViewModel и use case " +
@@ -207,12 +211,13 @@ val coroutinesBasicsTopic = TheoryTopic(
         TheoryCard(
             id = "coroutinestart",
             title = "CoroutineStart",
-            subtitle = "LAZY, UNDISPATCHED, ATOMIC",
-            definition = "Параметр start у `launch` и `async`:\n" +
-                "• DEFAULT — поставить в очередь диспетчера;\n" +
-                "• LAZY — не запускать до `start()`, `join()` или `await()`;\n" +
-                "• UNDISPATCHED — сразу в текущем потоке до первой приостановки;\n" +
-                "• ATOMIC — нельзя отменить до старта (редко).",
+            subtitle = "когда запускать корутину",
+            definition = "Параметр `start` у `launch` и `async`:\n" +
+                "• LAZY — запустится только по `start()`, `join()` или `await()`: для дорогой работы, которая " +
+                "может не понадобиться;\n" +
+                "• UNDISPATCHED — сразу в текущем потоке до первой приостановки: подписаться без задержки, не " +
+                "пропустив первое событие;\n" +
+                "• DEFAULT — обычно: в очередь диспетчера.",
             analogy = "Заказ: \"готовьте сейчас\", \"по звонку\" или \"прямо при мне\".",
             code = """
                 val d = async(start = LAZY) { load() }

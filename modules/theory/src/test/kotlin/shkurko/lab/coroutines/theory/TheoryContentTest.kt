@@ -83,9 +83,11 @@ class TheoryContentTest {
     @Test
     fun `обратные кавычки кода закрыты`() {
         val broken = cards.filter { card ->
-            listOfNotNull(card.definition, card.question).any { it.count { c -> c == '`' } % 2 != 0 }
+            listOfNotNull(card.definition, card.question).any {
+                it.count { c -> c == '`' } % 2 != 0 || it.split("**").size % 2 == 0
+            }
         }.map { it.title }
-        assertTrue(broken.isEmpty(), "Непарная ` в тексте: $broken")
+        assertTrue(broken.isEmpty(), "Непарная ` или ** в тексте: $broken")
     }
 
     @Test
@@ -116,7 +118,7 @@ class TheoryContentTest {
             add(lines(card.title, 24) * 32 + (card.subtitle?.let { lines(it, 34) * 24 } ?: 0))
             // у вопроса считаем раскрытую карточку: вопрос + ответ
             card.question?.let { q -> add(q.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 }) }
-            add(card.definition.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 })
+            add(card.definition.replace("`", "").replace("**", "").lines().sumOf { lines(it, 34) * 24 + 6 })
             add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }
             // у «плохо» / «так лучше» есть ещё строка-подпись

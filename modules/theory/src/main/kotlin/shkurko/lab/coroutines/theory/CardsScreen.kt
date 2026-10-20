@@ -373,15 +373,26 @@ private fun TopicSteps(current: Int, total: Int, modifier: Modifier = Modifier) 
     }
 }
 
-/** `обратные кавычки` в тексте карточки — код: моноширинный шрифт акцентного цвета, сами кавычки не видны. */
+/**
+ * Разметка текста карточки, сами знаки не видны:
+ * - `обратные кавычки` — код: моноширинный шрифт акцентного цвета;
+ * - **двойные звёздочки** — главная мысль жирным (редко, чтобы не перегружать).
+ */
 @Composable
 private fun withCode(text: String): AnnotatedString {
     val code = SpanStyle(
         fontFamily = LabTheme.codeTypography.code.fontFamily,
         color = MaterialTheme.colorScheme.primary,
     )
+    val bold = SpanStyle(fontWeight = FontWeight.SemiBold)
     return buildAnnotatedString {
-        text.split('`').forEachIndexed { i, part -> if (i % 2 == 1) withStyle(code) { append(part) } else append(part) }
+        text.split("**").forEachIndexed { b, chunk ->
+            if (b % 2 == 1) pushStyle(bold)
+            chunk.split('`').forEachIndexed { i, part ->
+                if (i % 2 == 1) withStyle(code) { append(part) } else append(part)
+            }
+            if (b % 2 == 1) pop()
+        }
     }
 }
 

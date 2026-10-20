@@ -146,8 +146,9 @@ val coroutinesMistakesTopic = TheoryTopic(
             id = "suspend-call-in-finally",
             title = "suspend-вызов в finally",
             subtitle = "очистка не выполнится",
-            definition = "В `finally` отменённой корутины первый же `suspend`-вызов бросит " +
-                "CancellationException — очистка оборвётся на полпути.",
+            definition = "В `finally` отменённой корутины первый же `suspend`-вызов бросит CancellationException " +
+                "— очистка оборвётся на полпути.\n" +
+                "Короткую очистку (записать в базу, отправить \"отбой\") оборачивай в `withContext(NonCancellable)`.",
             analogy = "Начать уборку после закрытия — охрана уже выключила свет.",
             bad = """
                 finally { db.markAborted() }

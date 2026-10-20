@@ -53,10 +53,11 @@ val cancellationTopic = TheoryTopic(
         TheoryCard(
             id = "runinterruptible",
             title = "runInterruptible",
-            subtitle = "отменяемый блокирующий вызов",
-            definition = "Блокирующий вызов (старый SDK, `Thread.sleep`, `socket.read`) отмену не видит.\n" +
-                "`runInterruptible` выполняет его так, что при отмене поток получает interrupt — " +
-                "и вызов прерывается, если умеет реагировать на прерывание.",
+            subtitle = "отмена старого блокирующего кода",
+            definition = "Старый SDK качает файл блокирующим вызовом. Пользователь ушёл с экрана, корутину " +
+                "отменили, а загрузка идёт: блокирующий код отмену не видит.\n" +
+                "`runInterruptible` при отмене прерывает поток (interrupt) — и вызов останавливается, если умеет " +
+                "реагировать на прерывание: `Thread.sleep`, `BlockingQueue.take`, NIO-каналы.",
             analogy = "Не ждать, пока собеседник договорит, а тронуть его за плечо.",
             code = """
                 val bytes =
@@ -85,26 +86,6 @@ val cancellationTopic = TheoryTopic(
             lessons = listOf(
                 lesson(5, "У отменённых дорожек в подписи видна причина — JobCancellationException"),
                 lesson(6, "Сценарий, где catch проглатывает отмену, и корутина не останавливается"),
-            ),
-        ),
-        TheoryCard(
-            id = "noncancellable",
-            title = "NonCancellable",
-            subtitle = "очистка, которую не прервать",
-            definition = "В `finally` отменённой корутины любой `suspend`-вызов сразу бросит CancellationException.\n" +
-                "Если очистке нужно приостановиться (записать в БД, отправить \"отбой\"), " +
-                "оберни её в `withContext(NonCancellable)`. Только для коротких действий.",
-            analogy = "Пожарная тревога: всех выводят, но кран на кухне выключить успеешь.",
-            code = """
-                try { upload() }
-                finally {
-                    withContext(NonCancellable) {
-                        db.markAborted()
-                    }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(6, "Очистка в finally с NonCancellable и без"),
             ),
         ),
         TheoryCard(

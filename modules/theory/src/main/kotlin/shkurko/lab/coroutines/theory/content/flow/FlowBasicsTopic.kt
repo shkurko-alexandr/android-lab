@@ -52,7 +52,8 @@ val flowBasicsTopic = TheoryTopic(
             title = "Cold Flow",
             subtitle = "холодный поток",
             definition = "Ничего не делает, пока его не собирают.\n" +
-                "Каждый `collect` запускает код внутри `flow { }` заново, с самого начала. Обычный `flow { }` — холодный.",
+                "Каждый `collect` запускает код внутри `flow { }` заново, с самого начала. Обычный `flow { }` — " +
+                "холодный.",
             analogy = "Видео по запросу: каждый зритель смотрит с начала.",
             code = """
                 val f = flow { log("старт"); emit(1) }
@@ -103,9 +104,8 @@ val flowBasicsTopic = TheoryTopic(
             id = "exception-transparency",
             title = "Exception Transparency",
             subtitle = "прозрачность исключений",
-            definition =
-                "Правило Flow: внутри flow { } нельзя ловить и глотать ошибки, пришедшие снизу, из collect.\n" +
-                    "Ошибки обрабатывают оператором catch — он ловит только то, что выше него по цепочке.",
+            definition = "Правило Flow: ошибки ловят оператором `catch`, а не `try` внутри `flow { }`.\n" +
+                "`catch` ловит только то, что выше него по цепочке. Ошибка в `collect` до него не дойдёт.",
             analogy = "Фильтр в водопроводе ловит грязь из труб до себя, а не из твоего стакана.",
             code = """
                 repo.items()
@@ -140,8 +140,10 @@ val flowBasicsTopic = TheoryTopic(
             id = "callbackflow",
             title = "callbackFlow",
             subtitle = "Flow из колбэков",
-            definition = "Мост от API со слушателями (локация, сенсоры, BroadcastReceiver) к Flow.\n" +
-                "Блок `awaitClose { }` обязателен: в нём отписываются, когда сборщик ушёл.",
+            definition = "Нужен, когда у API есть слушатель (локация, сенсоры, BroadcastReceiver), а хочется Flow:\n" +
+                "1. колбэк отправляет значения через `trySend`;\n" +
+                "2. подписываемся на API;\n" +
+                "3. в `awaitClose { }` отписываемся — он сработает, когда сборщик ушёл.",
             analogy = "Переходник между старой розеткой и новой вилкой.",
             code = """
                 fun locations() = callbackFlow {
