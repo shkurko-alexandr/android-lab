@@ -73,7 +73,7 @@ val testingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "odin-testscheduler-na-test",
+            id = "one-testscheduler-per-test",
             title = "Один TestScheduler на тест",
             subtitle = "общие виртуальные часы",
             definition = "`runTest` создаёт TestScheduler — виртуальные часы. Тестовые диспетчеры должны " +

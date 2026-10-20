@@ -13,7 +13,7 @@ val androidMistakesTopic = TheoryTopic(
     subtitle = "жизненный цикл, долгая работа, утечки",
     cards = listOf(
         TheoryCard(
-            id = "collect-bez-repeatonlifecycle",
+            id = "collect-without-repeatonlifecycle",
             title = "collect без repeatOnLifecycle",
             subtitle = "Flow собирается в фоне",
             definition = "`launch` { `collect` } в `lifecycleScope` работает и в фоне: тратит батарею " +
@@ -37,7 +37,7 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "vazhnaya-rabota-v-viewmodelscope",
+            id = "important-work-in-viewmodelscope",
             title = "Важная работа в viewModelScope",
             subtitle = "отменится при закрытии экрана",
             definition = "`viewModelScope` отменяется в `onCleared`. Отправка файла или оплата, запущенная " +
@@ -58,7 +58,7 @@ val androidMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "ssylka-na-view-v-dolgoy-korutine",
+            id = "view-reference-in-long-coroutine",
             title = "Ссылка на View в долгой корутине",
             subtitle = "утечка Activity",
             definition = "Корутина в долгоживущем scope держит лямбду, а лямбда — View или Activity. " +

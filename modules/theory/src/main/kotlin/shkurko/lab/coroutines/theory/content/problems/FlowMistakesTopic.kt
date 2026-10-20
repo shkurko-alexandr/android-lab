@@ -13,7 +13,7 @@ val flowMistakesTopic = TheoryTopic(
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
     cards = listOf(
         TheoryCard(
-            id = "kod-posle-collect",
+            id = "code-after-collect",
             title = "Код после collect",
             subtitle = "никогда не выполнится",
             definition = "`collect` у StateFlow и SharedFlow не завершается: поток бесконечный. " +
@@ -34,7 +34,7 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "izmenili-obekt-vnutri-stateflow",
+            id = "mutated-object-in-stateflow",
             title = "Изменили объект внутри StateFlow",
             subtitle = "UI не обновляется",
             definition = "Список поменяли на месте и положили тот же объект: equals говорит \"равно\", " +
@@ -54,7 +54,7 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "holodnyy-flow-sobran-dvazhdy",
+            id = "cold-flow-collected-twice",
             title = "Холодный Flow собран дважды",
             subtitle = "два запроса вместо одного",
             definition = "Каждый `collect` холодного Flow заново выполняет его блок: " +
@@ -74,7 +74,7 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "catch-stoit-ne-tam",
+            id = "catch-in-wrong-place",
             title = "catch стоит не там",
             subtitle = "ловит только то, что выше",
             definition = "`catch` перехватывает ошибки операторов выше себя. Ошибку внутри `collect` " +
@@ -94,7 +94,7 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "try-catch-vokrug-emit",
+            id = "try-catch-around-emit",
             title = "try/catch вокруг emit",
             subtitle = "нарушение прозрачности исключений",
             definition = "`try` вокруг `emit` ловит и ошибки коллектора — а Flow после этого " +
@@ -115,7 +115,7 @@ val flowMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "oshibka-zavershaet-flow",
+            id = "error-completes-flow",
             title = "Ошибка завершает Flow",
             subtitle = "поиск перестаёт работать",
             definition = "После ошибки Flow завершён навсегда, даже если `catch` её обработал. " +

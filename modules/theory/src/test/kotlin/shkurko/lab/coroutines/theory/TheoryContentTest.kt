@@ -21,6 +21,15 @@ class TheoryContentTest {
     }
 
     @Test
+    fun `коды карточек по-английски, а не транслитом`() {
+        // проверка грубая: русские служебные слова и частые окончания транслита
+        val translit =
+            Regex("(^|-)(v|na|ne|bez|cherez|kak|pochemu|zachem|s|iz|po|i|ili|eto|dlya)(-|$)|(yy|iy|aya|oe)(-|$)")
+        val bad = cards.map { it.id }.filter { translit.containsMatchIn(it) }
+        assertTrue(bad.isEmpty(), "Похоже на транслит: $bad")
+    }
+
+    @Test
     fun `коды разделов и тем уникальны и латиницей - на них завязаны отзывы`() {
         // разделы и темы — разные колонки таблицы, поэтому уникальность проверяем внутри каждого списка
         val lists = listOf(theoryParts.map { it.id }, theoryTopics.map { it.id })

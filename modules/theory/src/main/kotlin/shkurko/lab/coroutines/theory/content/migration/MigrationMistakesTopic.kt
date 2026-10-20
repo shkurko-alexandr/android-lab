@@ -12,7 +12,7 @@ val migrationMistakesTopic = TheoryTopic(
     subtitle = "блокирующие мосты, потоки, отмена, null, тесты",
     cards = listOf(
         TheoryCard(
-            id = "blockingget-na-styke",
+            id = "blockingget-at-boundary",
             title = "blockingGet на стыке",
             subtitle = "фриз и deadlock",
             definition = "`blockingGet()` и `runBlocking` на стыке блокируют поток. На main — фриз и ANR; " +
@@ -26,7 +26,7 @@ val migrationMistakesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "dvoynoe-pereklyuchenie-potokov",
+            id = "double-thread-switch",
             title = "Двойное переключение потоков",
             subtitle = "subscribeOn плюс withContext",
             definition = "Rx-цепочка уже уходит на io, а сверху ещё `withContext(IO)` — лишний переход. " +
@@ -44,7 +44,7 @@ val migrationMistakesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "most-teryaet-otmenu",
+            id = "bridge-loses-cancellation",
             title = "Мост теряет отмену",
             subtitle = "запрос живёт после закрытия экрана",
             definition = "`suspendCoroutine` не знает об отмене: корутину отменили, а сетевой запрос " +
@@ -63,7 +63,7 @@ val migrationMistakesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "null-i-oshibki-po-raznomu",
+            id = "null-and-errors-differ",
             title = "null и ошибки по-разному",
             subtitle = "Maybe, Completable, onError",
             definition = "В Rx нет `null`: \"пусто\" — это Maybe, ошибка — `onError`. В корутинах пусто — `null`, " +
@@ -79,7 +79,7 @@ val migrationMistakesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "subject-flow-ne-togo-tipa",
+            id = "subject-to-wrong-flow",
             title = "Subject → Flow не того типа",
             subtitle = "события теряются или повторяются",
             definition = "PublishSubject даёт только новые значения, BehaviorSubject — ещё и последнее. " +
@@ -96,7 +96,7 @@ val migrationMistakesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "rx-vremya-v-testah-korutin",
+            id = "rx-time-in-coroutine-tests",
             title = "Rx-время в тестах корутин",
             subtitle = "двое часов",
             definition = "В смешанном коде задержки Rx (timer, `delay`) не подчиняются `advanceTimeBy` из `runTest`. " +

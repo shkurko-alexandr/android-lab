@@ -13,7 +13,7 @@ val coroutinesMistakesTopic = TheoryTopic(
     subtitle = "отмена, исключения, структура, блокировки",
     cards = listOf(
         TheoryCard(
-            id = "proglochennaya-otmena",
+            id = "swallowed-cancellation",
             title = "Проглоченная отмена",
             subtitle = "catch (e: Exception) и runCatching",
             definition = "Они ловят и CancellationException. Корутина \"забывает\", что её отменили, " +
@@ -34,7 +34,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "try-catch-vokrug-launch",
+            id = "try-catch-around-launch",
             title = "try/catch вокруг launch",
             subtitle = "ошибку не поймает",
             definition = "`launch` возвращается сразу, а ошибка случится позже — внутри корутины. " +
@@ -56,7 +56,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "try-vokrug-await",
+            id = "try-around-await",
             title = "try вокруг await",
             subtitle = "родитель уже отменён",
             definition = "Упавший `async` сразу отменяет родителя — ещё до `await`. `try` вокруг `await` " +
@@ -76,7 +76,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "job-v-launch",
+            id = "job-in-launch",
             title = "Job() в launch",
             subtitle = "связь с родителем разорвана",
             definition = "launch(`Job()`) и launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
@@ -97,7 +97,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "blokiruyuschiy-vyzov-v-korutine",
+            id = "blocking-call-in-coroutine",
             title = "Блокирующий вызов в корутине",
             subtitle = "Thread.sleep, execute(), File",
             definition = "Блокирующий вызов держит поток: на Main — фриз, на Default — отнимает поток " +
@@ -120,7 +120,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "tsikl-bez-proverki-otmeny",
+            id = "loop-without-cancel-check",
             title = "Цикл без проверки отмены",
             subtitle = "отмена \"не работает\"",
             definition = "Цикл без `suspend`-вызовов отмену не замечает: `cancel()` вызван, " +
@@ -143,7 +143,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "suspend-vyzov-v-finally",
+            id = "suspend-call-in-finally",
             title = "suspend-вызов в finally",
             subtitle = "очистка не выполнится",
             definition = "В `finally` отменённой корутины первый же `suspend`-вызов бросит " +
@@ -164,7 +164,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "coroutinescope-bez-otmeny",
+            id = "coroutinescope-without-cancel",
             title = "CoroutineScope без отмены",
             subtitle = "утечка корутин",
             definition = "`CoroutineScope(…)` в поле класса никто не отменит: корутины переживут " +

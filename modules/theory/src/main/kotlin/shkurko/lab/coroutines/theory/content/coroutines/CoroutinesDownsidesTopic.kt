@@ -13,7 +13,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
     subtitle = "что приходится принять, выбирая корутины",
     cards = listOf(
         TheoryCard(
-            id = "korutiny-ne-dayut-potokobezopasnosti",
+            id = "coroutines-not-thread-safe",
             title = "Корутины не дают потокобезопасности",
             subtitle = "параллельность никуда не делась",
             definition = "Корутины на Default и IO выполняются в разных потоках одновременно.\n" +
@@ -25,7 +25,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "suspend-zarazhaet-kod",
+            id = "suspend-is-contagious",
             title = "suspend \"заражает\" код",
             subtitle = "цветные функции",
             definition = "`suspend`-функцию можно вызвать только из корутины или другой `suspend`-функции.\n" +
@@ -43,7 +43,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "nevidimye-pereklyucheniya-potokov",
+            id = "invisible-thread-switches",
             title = "Невидимые переключения потоков",
             subtitle = "код один, потоки разные",
             definition = "Код читается как последовательный, но после каждой точки приостановки " +
@@ -60,7 +60,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "obrezannye-stack-traces",
+            id = "truncated-stack-traces",
             title = "Обрезанные stack traces",
             subtitle = "не видно, кто вызвал",
             definition = "После приостановки корутина продолжается из очереди диспетчера: " +

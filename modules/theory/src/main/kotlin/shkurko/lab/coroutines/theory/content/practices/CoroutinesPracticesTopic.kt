@@ -15,7 +15,7 @@ val coroutinesPracticesTopic = TheoryTopic(
     subtitle = "scope, suspend-функции, потоки, внешний мир",
     cards = listOf(
         TheoryCard(
-            id = "scope-s-zhiznennym-tsiklom",
+            id = "scope-with-lifecycle",
             title = "Scope с жизненным циклом",
             subtitle = "вместо GlobalScope",
             definition = "Корутину запускают в scope, который кто-то отменит: `viewModelScope`, `lifecycleScope`, " +
@@ -33,7 +33,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "suspend-funktsiya-bez-hvostov",
+            id = "suspend-without-leftovers",
             title = "suspend-функция без \"хвостов\"",
             subtitle = "вернулась — значит всё сделала",
             definition = "Вернулась — значит работа закончена. Параллельные задачи — в `coroutineScope`: " +
@@ -55,7 +55,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "parallelno-yavno",
+            id = "explicit-parallelism",
             title = "Параллельно — явно",
             subtitle = "async + awaitAll",
             definition = "Код в корутине последовательный — и это хорошо: его легко читать.\n" +
@@ -74,7 +74,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "dispetchery-cherez-konstruktor",
+            id = "inject-dispatchers",
             title = "Диспетчеры — через конструктор",
             subtitle = "не хардкодь Dispatchers.IO",
             definition = "Диспетчер, переданный снаружи, в тесте заменяется на StandardTestDispatcher — " +
@@ -95,7 +95,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kolbek-suspend",
+            id = "callback-to-suspend",
             title = "Колбэк → suspend",
             subtitle = "suspendCancellableCoroutine",
             definition = "Старое API с колбэком оборачивают в `suspend`-функцию один раз — дальше " +
@@ -116,7 +116,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "taymaut-na-vneshnie-vyzovy",
+            id = "timeout-external-calls",
             title = "Таймаут на внешние вызовы",
             subtitle = "сеть может не ответить никогда",
             definition = "Запрос к серверу, датчику, другому процессу может зависнуть.\n" +
@@ -133,7 +133,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "povtor-s-pauzoy",
+            id = "retry-with-backoff",
             title = "Повтор с паузой",
             subtitle = "retry с экспоненциальной задержкой",
             definition = "Сетевой сбой часто временный — стоит повторить.\n" +

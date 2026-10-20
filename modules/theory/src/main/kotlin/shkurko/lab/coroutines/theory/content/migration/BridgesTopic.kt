@@ -73,7 +73,7 @@ val bridgesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "suspend-iz-java",
+            id = "suspend-from-java",
             title = "suspend из Java",
             subtitle = "Java не умеет ждать корутину",
             definition = "Из Java `suspend`-функцию нормально не вызвать: у неё скрытый параметр Continuation.\n" +
@@ -86,7 +86,7 @@ val bridgesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "executor-i-handler",
+            id = "executor-and-handler",
             title = "Executor и Handler",
             subtitle = "старые потоки → диспетчеры",
             definition = "• Свой пул — `executor.asCoroutineDispatcher()`: корутины пойдут в те же потоки, " +

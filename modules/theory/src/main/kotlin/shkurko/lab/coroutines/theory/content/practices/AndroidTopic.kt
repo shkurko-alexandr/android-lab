@@ -144,7 +144,7 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kto-zapuskaet-korutiny",
+            id = "who-launches-coroutines",
             title = "Кто запускает корутины",
             subtitle = "ViewModel запускает, данные отдают suspend и Flow",
             definition = "• Репозиторий и use case — `suspend`-функции и Flow, без своих scope.\n" +
@@ -163,7 +163,7 @@ val androidTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "biblioteki-uzhe-main-safe",
+            id = "libraries-already-main-safe",
             title = "Библиотеки уже main-safe",
             subtitle = "Room, Retrofit, DataStore",
             definition = "`suspend`-функции Room, Retrofit и DataStore сами уходят с main-потока.\n" +

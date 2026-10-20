@@ -52,7 +52,7 @@ val coroutinesInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "pochemu-korutina-deshyovaya",
+            id = "why-coroutine-is-cheap",
             title = "Почему корутина дешёвая",
             subtitle = "объект в куче вместо стека потока",
             definition = "Поток — объект ОС: свой стек (около 1 МБ), создание и переключение через ядро.\n" +
@@ -70,7 +70,7 @@ val coroutinesInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kak-korutina-vozvraschaetsya-v-potok",
+            id = "how-coroutine-returns-to-thread",
             title = "Как корутина возвращается в поток",
             subtitle = "dispatch: очередь диспетчера",
             definition = "`resume()` не выполняет продолжение сразу: диспетчер ставит его задачей в очередь.\n" +
@@ -110,7 +110,7 @@ val coroutinesInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kak-otmena-prohodit-po-derevu",
+            id = "how-cancellation-spreads",
             title = "Как отмена проходит по дереву",
             subtitle = "сверху вниз, до точки приостановки",
             definition = "1. `cancel()` помечает Job \"отменяется\" и отменяет всех детей.\n" +
@@ -128,7 +128,7 @@ val coroutinesInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kak-oshibka-idyot-vverh",
+            id = "how-error-propagates",
             title = "Как ошибка идёт вверх",
             subtitle = "ребёнок → родитель → братья",
             definition = "1. Ребёнок упал и сообщает родителю.\n" +

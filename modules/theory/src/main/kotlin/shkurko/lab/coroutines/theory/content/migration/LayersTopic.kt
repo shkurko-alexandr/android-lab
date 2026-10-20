@@ -12,7 +12,7 @@ val layersTopic = TheoryTopic(
     subtitle = "data, domain и UI: что на что меняется",
     cards = listOf(
         TheoryCard(
-            id = "data-set-i-baza",
+            id = "data-network-and-database",
             title = "Data: сеть и база",
             subtitle = "Retrofit и Room",
             definition = "• Retrofit: Call и Single → `suspend fun`.\n" +
@@ -27,7 +27,7 @@ val layersTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "data-nastroyki-i-sdk",
+            id = "data-settings-and-sdk",
             title = "Data: настройки и SDK",
             subtitle = "SharedPreferences → DataStore, колбэки",
             definition = "• SharedPreferences → DataStore: чтение через Flow, main не блокируется.\n" +
@@ -39,7 +39,7 @@ val layersTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "domain-tipy-rx-korutiny",
+            id = "domain-rx-types-to-coroutines",
             title = "Domain: типы Rx → корутины",
             subtitle = "Single, Maybe, Completable, Observable",
             definition = "• `Single<T>` → `suspend fun(): T`\n" +
@@ -56,7 +56,7 @@ val layersTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "domain-operatory-rx-flow",
+            id = "domain-rx-operators-to-flow",
             title = "Domain: операторы Rx → Flow",
             subtitle = "шпаргалка",
             definition = "• `map`, `filter` — так же\n" +
@@ -69,7 +69,7 @@ val layersTopic = TheoryTopic(
             analogy = "Словарик туриста: самые нужные фразы на одной странице.",
         ),
         TheoryCard(
-            id = "domain-subjects-i-schedulers",
+            id = "domain-subjects-and-schedulers",
             title = "Domain: Subjects и Schedulers",
             subtitle = "горячие источники и потоки",
             definition = "• BehaviorSubject → MutableStateFlow\n" +
@@ -94,7 +94,7 @@ val layersTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "ui-podpiski-i-sobytiya",
+            id = "ui-subscriptions-and-events",
             title = "UI: подписки и события",
             subtitle = "CompositeDisposable, SingleLiveEvent",
             definition = "• CompositeDisposable и `dispose()` в `onCleared` → `viewModelScope`: отменится сам.\n" +

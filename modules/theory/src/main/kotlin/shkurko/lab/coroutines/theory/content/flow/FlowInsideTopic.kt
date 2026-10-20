@@ -13,7 +13,7 @@ val flowInsideTopic = TheoryTopic(
     subtitle = "collect и emit, буферы, контекст",
     cards = listOf(
         TheoryCard(
-            id = "flow-eto-odna-funktsiya",
+            id = "flow-is-one-function",
             title = "Flow — это одна функция",
             subtitle = "collect и emit — обычные вызовы",
             definition = "У Flow всего один метод: `suspend fun collect(collector)`.\n" +
@@ -32,7 +32,7 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "flow-posledovatelnyy",
+            id = "flow-is-sequential",
             title = "Flow последовательный",
             subtitle = "emit ждёт коллектора",
             definition = "`emit` — прямой вызов, поэтому источник не пойдёт дальше, " +
@@ -50,7 +50,7 @@ val flowInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "buffer-i-flowon-iznutri",
+            id = "buffer-and-flowon-inside",
             title = "buffer и flowOn изнутри",
             subtitle = "Channel и вторая корутина",
             definition = "`buffer()` запускает источник в отдельной корутине: `emit` кладёт значения в Channel, " +

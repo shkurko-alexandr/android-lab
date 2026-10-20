@@ -13,7 +13,7 @@ val strategyTopic = TheoryTopic(
     subtitle = "по шагам, снизу вверх, через мосты",
     cards = listOf(
         TheoryCard(
-            id = "ne-perepisyvat-razom",
+            id = "no-big-bang-rewrite",
             title = "Не переписывать разом",
             subtitle = "почему big-bang миграция опасна",
             definition = "`suspend` \"заражает\" вызывающих: перевёл один репозиторий — меняй всех его клиентов.\n" +
@@ -22,7 +22,7 @@ val strategyTopic = TheoryTopic(
             analogy = "Ремонт по комнатам, продолжая жить в квартире.",
         ),
         TheoryCard(
-            id = "snizu-vverh-cherez-mosty",
+            id = "bottom-up-via-bridges",
             title = "Снизу вверх через мосты",
             subtitle = "data → domain → UI",
             definition = "1. Data-слой переходит на `suspend` и Flow.\n" +
@@ -38,7 +38,7 @@ val strategyTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "vertikalnyy-srez",
+            id = "vertical-slice",
             title = "Вертикальный срез",
             subtitle = "одна фича целиком",
             definition = "Переводи одну фичу через все слои — экран, ViewModel, use case, репозиторий — " +
@@ -47,7 +47,7 @@ val strategyTopic = TheoryTopic(
             analogy = "Доделать одну комнату целиком, а не красить стены во всех сразу.",
         ),
         TheoryCard(
-            id = "novyy-kod-srazu-na-korutinah",
+            id = "new-code-on-coroutines",
             title = "Новый код — сразу на корутинах",
             subtitle = "правило бойскаута",
             definition = "Договорись с командой: новый код — на корутинах и Flow, старый переводим, " +
@@ -56,7 +56,7 @@ val strategyTopic = TheoryTopic(
             analogy = "Уходя с поляны, оставь её чище, чем было.",
         ),
         TheoryCard(
-            id = "snachala-testy",
+            id = "tests-first",
             title = "Сначала тесты",
             subtitle = "зафиксировать поведение",
             definition = "Перед переводом класса — тест на текущее поведение (для Rx — TestObserver).\n" +
@@ -65,7 +65,7 @@ val strategyTopic = TheoryTopic(
             analogy = "Сфотографировать провода, прежде чем разбирать щиток.",
         ),
         TheoryCard(
-            id = "kogda-ostanovitsya",
+            id = "when-to-stop",
             title = "Когда остановиться",
             subtitle = "не всё нужно переводить",
             definition = "Стабильный Rx-код, который никто не трогает и который покрыт тестами, можно оставить: " +

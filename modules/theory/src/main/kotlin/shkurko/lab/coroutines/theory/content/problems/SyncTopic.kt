@@ -71,7 +71,7 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "neizmenyaemye-dannye",
+            id = "immutable-data",
             title = "Неизменяемые данные",
             subtitle = "immutable + update",
             definition = "Неизменяемые данные не испортит никакая гонка: новое значение — это новый объект.\n" +
@@ -89,7 +89,7 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "odin-zapros-na-vseh",
+            id = "single-flight",
             title = "Один запрос на всех",
             subtitle = "single-flight",
             definition = "Пять экранов одновременно просят токен — запрос должен уйти один.\n" +
@@ -108,7 +108,7 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "lok-cherez-priostanovku",
+            id = "lock-across-suspension",
             title = "Лок через приостановку",
             subtitle = "ReentrantLock и synchronized",
             definition = "`suspend` внутри `synchronized` компилятор не пустит, а `lock()` вручную держит " +
@@ -130,7 +130,7 @@ val syncTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "povtornyy-vhod-v-mutex",
+            id = "mutex-reentry",
             title = "Повторный вход в Mutex",
             subtitle = "Mutex не реентерабельный",
             definition = "Корутина, уже владеющая Mutex, на втором `withLock` будет ждать сама себя " +

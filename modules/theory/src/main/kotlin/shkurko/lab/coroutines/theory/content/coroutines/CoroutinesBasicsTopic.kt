@@ -13,7 +13,7 @@ val coroutinesBasicsTopic = TheoryTopic(
     subtitle = "suspend, launch и async, Job, scope, контекст, диспетчеры",
     cards = listOf(
         TheoryCard(
-            id = "zachem-korutiny",
+            id = "why-coroutines",
             title = "Сила корутин",
             subtitle = "что дают и почему это эффективно",
             definition = "• Код сверху вниз: обычные `try`/`catch` и циклы, без колбэков.\n" +

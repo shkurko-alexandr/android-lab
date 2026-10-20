@@ -13,7 +13,7 @@ val flowBasicsTopic = TheoryTopic(
     subtitle = "Flow, холодный поток, операторы, ошибки",
     cards = listOf(
         TheoryCard(
-            id = "zachem-flow",
+            id = "why-flow",
             title = "Сила Flow",
             subtitle = "много значений так же просто, как одно",
             definition = "Многое в приложении — поток значений: ввод в поиске, изменения в базе, состояние экрана.\n" +

@@ -32,7 +32,7 @@ val trickyFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "bufer-sharedflow",
+            id = "sharedflow-buffer",
             title = "Буфер SharedFlow",
             subtitle = "replay, extraBufferCapacity, onBufferOverflow",
             definition = "• replay — сколько последних значений получит новый подписчик;\n" +
@@ -52,7 +52,7 @@ val trickyFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kak-first-i-take-preryvayut-istochnik",
+            id = "how-first-and-take-stop-source",
             title = "Как first и take прерывают источник",
             subtitle = "исключение-сигнал",
             definition = "`emit` — вызов функции, поэтому остановить источник можно только исключением. " +
@@ -71,7 +71,7 @@ val trickyFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "operator-obyortka",
+            id = "operator-is-wrapper",
             title = "Оператор — обёртка",
             subtitle = "как устроен map",
             definition = "`map` создаёт новый Flow. Его `collect` собирает исходный и для каждого значения " +
@@ -91,7 +91,7 @@ val trickyFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "callbackflow-iznutri",
+            id = "callbackflow-inside",
             title = "callbackFlow изнутри",
             subtitle = "channel + awaitClose",
             definition = "Колбэк кладёт значения в канал через `trySend`, коллектор читает из канала.\n" +

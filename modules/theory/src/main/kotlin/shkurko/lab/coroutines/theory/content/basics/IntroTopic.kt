@@ -26,7 +26,7 @@ val introTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "otzyvchivyy-interfeys",
+            id = "responsive-ui",
             title = "Отзывчивый интерфейс",
             subtitle = "зачем асинхронность в Android",
             definition = "Интерфейс должен отвечать на касания всегда.\n" +
@@ -44,7 +44,7 @@ val introTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "i-o-bound-work",
+            id = "io-bound-work",
             title = "I/O-Bound Work",
             subtitle = "задачи, которые в основном ждут",
             definition =
@@ -82,7 +82,7 @@ val introTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "pochemu-eto-slozhno",
+            id = "multithreading-is-hard",
             title = "Почему многопоточность сложна",
             subtitle = "что ломается, когда задач несколько",
             definition = "Как только задач несколько, появляются вопросы:\n" +

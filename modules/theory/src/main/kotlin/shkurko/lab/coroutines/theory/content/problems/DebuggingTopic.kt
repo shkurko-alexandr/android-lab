@@ -51,7 +51,7 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "logi-s-potokom",
+            id = "logs-with-thread",
             title = "Логи с потоком",
             subtitle = "простой приём, который работает всегда",
             definition = "Хелпер, который печатает имя потока рядом с сообщением, отвечает на вопросы " +
@@ -70,7 +70,7 @@ val debuggingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "otladka-flow",
+            id = "debugging-flow",
             title = "Отладка Flow",
             subtitle = "onStart, onEach, onCompletion",
             definition = "Вставь логирующие операторы в цепочку: видно, когда поток подписался, " +
@@ -102,7 +102,7 @@ val debuggingTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "otladchik-android-studio",
+            id = "android-studio-debugger",
             title = "Отладчик Android Studio",
             subtitle = "Android · вкладка Coroutines",
             definition = "На точке останова вкладка Coroutines показывает все корутины: состояние " +

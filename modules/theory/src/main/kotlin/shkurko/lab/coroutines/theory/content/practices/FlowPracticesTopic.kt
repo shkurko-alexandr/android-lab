@@ -14,7 +14,7 @@ val flowPracticesTopic = TheoryTopic(
     subtitle = "read-only наружу, flowOn, свежие данные, типовые сценарии",
     cards = listOf(
         TheoryCard(
-            id = "naruzhu-read-only",
+            id = "expose-read-only",
             title = "Наружу — read-only",
             subtitle = "менять состояние может только владелец",
             definition = "Внутри класса — MutableStateFlow, наружу — StateFlow.\n" +
@@ -32,7 +32,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "kontekst-cherez-flowon",
+            id = "context-via-flowon",
             title = "Контекст — через flowOn",
             subtitle = "источник сам на IO, сбор — где вызвали",
             definition = "`flowOn(io)` переносит на IO всё, что выше него: чтение, парсинг.\n" +
@@ -53,7 +53,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "obrabatyvat-tolko-svezhee",
+            id = "process-only-latest",
             title = "Обрабатывать только свежее",
             subtitle = "collectLatest и conflate",
             definition = "Если новое значение делает старое ненужным (перерисовка, расчёт):\n" +
@@ -71,7 +71,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "poisk-pri-vvode",
+            id = "search-as-you-type",
             title = "Поиск при вводе",
             subtitle = "debounce + distinctUntilChanged + flatMapLatest",
             definition = "1. `debounce(300)` — ждём паузу в наборе.\n" +
@@ -88,7 +88,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "progress-cherez-flow",
+            id = "progress-via-flow",
             title = "Прогресс через Flow",
             subtitle = "долгая операция сообщает о ходе",
             definition = "Загрузка или импорт отдают Flow<Progress>: сначала проценты, в конце результат.\n" +
@@ -106,7 +106,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "sostoyanie-iz-neskolkih-istochnikov",
+            id = "state-from-many-sources",
             title = "Состояние из нескольких источников",
             subtitle = "combine + stateIn",
             definition = "Данные, фильтр и статус сети — три Flow. `combine` собирает из них один UiState, " +
@@ -124,7 +124,7 @@ val flowPracticesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "odin-goryachiy-flow-na-vseh",
+            id = "one-hot-flow-for-all",
             title = "Один горячий Flow на всех",
             subtitle = "shareIn / stateIn — в свойстве",
             definition = "`shareIn` и `stateIn` внутри функции создают новый горячий поток при каждом вызове: " +

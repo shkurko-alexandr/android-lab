@@ -106,7 +106,7 @@ val hotFlowTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "holodnost-flow-ne-vidna",
+            id = "coldness-not-visible",
             title = "Холодность Flow не видна",
             subtitle = "сколько раз выполнится источник?",
             definition = "По типу Flow<T> не понять, холодный он или горячий.\n" +

@@ -52,7 +52,7 @@ val trickyCoroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "pul-default-i-io",
+            id = "default-and-io-pool",
             title = "Пул Default и IO",
             subtitle = "один пул, work stealing, лимит 64",
             definition = "Default и IO делят один пул потоков:\n" +
@@ -144,7 +144,7 @@ val trickyCoroutinesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "threadlocal-i-ascontextelement",
+            id = "threadlocal-and-ascontextelement",
             title = "ThreadLocal и asContextElement",
             subtitle = "перенести ThreadLocal через приостановку",
             definition = "ThreadLocal привязан к потоку, а корутина меняет потоки: значение теряется " +
