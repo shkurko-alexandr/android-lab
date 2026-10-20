@@ -71,6 +71,9 @@ function doPost(e) {
 | comment | комментарий |
 | cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте |
 
+Строка с `user = review` и `comment = last review` — не отзыв, а отметка Claude «разобрано до сюда»
+(`read_feedback.py --mark`). Следующий разбор берёт только строки ниже неё.
+
 Проверить без приложения:
 ```bash
 curl -L -d "cardId=test&rating=5&comment=hello" "https://script.google.com/macros/s/…/exec"

@@ -2,23 +2,30 @@
 """Сводка отзывов о карточках из Google-таблицы (docs/FEEDBACK.md).
 
 Таблица открыта по ссылке на чтение; ссылка — feedback.sheetUrl в local.properties.
-  python3 read_feedback.py              # сводка
-  python3 read_feedback.py --since 2026-10-20   # только новые
+  python3 read_feedback.py              # сводка новых: ниже последней отметки «разобрано»
+  python3 read_feedback.py --all        # все отзывы
+  python3 read_feedback.py --since 2026-10-20   # с этой даты
+  python3 read_feedback.py --mark       # дописать отметку «разобрано» — после разбора
   python3 read_feedback.py --raw        # все строки как есть
   python3 read_feedback.py --csv file.csv       # из файла («Отправить отзывы файлом»)
 """
 import argparse
 import csv
+import datetime
 import io
 import pathlib
 import re
 import statistics
 import sys
+import urllib.parse
 import urllib.request
 from collections import defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 TEST_USERS = {"Claude"}  # тестовые строки проверки, в сводку не берём
+# Строка-отметка «разобрано до сюда»: её дописывает --mark, новые отзывы — те, что ниже последней такой строки.
+# Считаем по положению строки, а не по времени: отзыв из офлайн-очереди придёт позже со старым timestamp.
+REVIEW_USER = "review"
 
 
 def local_properties():
@@ -46,15 +53,39 @@ def fetch_csv():
     return text
 
 
+def mark():
+    """Дописать строку-отметку через тот же Apps Script, что принимает отзывы (feedback.url)."""
+    url = local_properties().get("feedback.url")
+    if not url:
+        sys.exit("Нет feedback.url (адрес скрипта) в local.properties — см. docs/FEEDBACK.md")
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body = urllib.parse.urlencode({"timestamp": now, "user": REVIEW_USER, "comment": "last review"})
+    with urllib.request.urlopen(url, data=body.encode(), timeout=30) as resp:
+        print(f"Отметка {now}: {resp.read().decode().strip()}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--since", help="только отзывы с этой даты, YYYY-MM-DD")
+    parser.add_argument("--all", action="store_true", help="все отзывы, а не только ниже последней отметки")
+    parser.add_argument("--mark", action="store_true", help="дописать отметку «разобрано» и выйти")
     parser.add_argument("--raw", action="store_true", help="все строки без сводки")
     parser.add_argument("--csv", help="читать из CSV-файла вместо таблицы")
     args = parser.parse_args()
+    if args.mark:
+        mark()
+        return
 
     text = pathlib.Path(args.csv).read_text() if args.csv else fetch_csv()
-    rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("user") not in TEST_USERS]
+    rows = list(csv.DictReader(io.StringIO(text)))
+    marks = [i for i, r in enumerate(rows) if r.get("user") == REVIEW_USER]
+    if marks:
+        print(f"Последняя отметка «разобрано»: {rows[marks[-1]]['timestamp'][:16]}" + (" (--all: показаны все)" if args.all else ""))
+        if not args.all:
+            rows = rows[marks[-1] + 1 :]
+    else:
+        print("Отметок «разобрано» ещё нет — показаны все.")
+    rows = [r for r in rows if r.get("user") not in TEST_USERS | {REVIEW_USER}]
     if args.since:
         rows = [r for r in rows if r.get("timestamp", "") >= args.since]
 

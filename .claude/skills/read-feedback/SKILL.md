@@ -11,12 +11,16 @@ description: Прочитать и разобрать отзывы о карто
 ## Как читать
 
 ```bash
-python3 .claude/skills/read-feedback/read_feedback.py              # сводка по карточкам
-python3 .claude/skills/read-feedback/read_feedback.py --since 2026-10-20   # только новые
+python3 .claude/skills/read-feedback/read_feedback.py              # сводка новых отзывов
+python3 .claude/skills/read-feedback/read_feedback.py --all        # все отзывы
+python3 .claude/skills/read-feedback/read_feedback.py --since 2026-10-20   # с этой даты
+python3 .claude/skills/read-feedback/read_feedback.py --mark       # отметка «разобрано» — после разбора
 python3 .claude/skills/read-feedback/read_feedback.py --raw        # все строки
 python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       # файл из «Отправить отзывы файлом»
 ```
 
+Новые — строки ниже последней отметки «разобрано» (строка с `user = review`, `comment = last review`);
+её дописывает `--mark` через тот же Apps Script, что принимает отзывы. Отметок нет — показываются все.
 Строки с `user = Claude` — тестовые, скрипт их пропускает.
 Если скрипт пишет про страницу входа — таблица закрыта: подсказать шаги из «Чтение отзывов» в `docs/FEEDBACK.md`.
 
@@ -33,6 +37,9 @@ python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       #
      (влезает в экран, аналогия обязательна, код ≤ 43 символов в строке).
 3. Общие закономерности: одна тема или раздел проседает, жалобы на одно и то же, разница между людьми.
 4. Хорошие отзывы — коротко, что нравится (чтобы не сломать при правках).
+
+5. Когда владелец увидел разбор — поставить отметку: `read_feedback.py --mark`.
+   Следующий запуск покажет только то, что пришло после неё.
 
 Правки в карточки **не вносить без согласия владельца** — сначала показать список предложений.
 Отзыв относится к версии `appVersion`: если карточку уже меняли после этой версии, отметить это.
