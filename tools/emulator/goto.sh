@@ -10,14 +10,16 @@ D=$(dirname "$0")
 A shell am force-stop shkurko.lab.coroutines; sleep 1
 A shell am start -W -n shkurko.lab.coroutines/.MainActivity >/dev/null; sleep 4
 "$D/tap.sh" "Теория" >/dev/null; sleep 3
-"$D/tap.sh" "$1" >/dev/null; sleep 3
-# тема может быть ниже экрана
-for i in 1 2 3; do
-  A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  A shell cat /sdcard/ui.xml | grep -q "text=\"$2\"" && break
-  A shell input swipe 540 1800 540 700 300; sleep 1
-done
-"$D/tap.sh" "$2" >/dev/null; sleep 3
+# раздел и тема могут быть ниже экрана — листаем, пока не увидим
+scroll_to() {
+  for i in 1 2 3 4; do
+    A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    A shell cat /sdcard/ui.xml | grep -q "text=\"$1\"" && return
+    A shell input swipe 540 1800 540 700 300; sleep 1
+  done
+}
+scroll_to "$1"; "$D/tap.sh" "$1" >/dev/null; sleep 3
+scroll_to "$2"; "$D/tap.sh" "$2" >/dev/null; sleep 3
 # тема открывается на первой непрочитанной карточке: сначала к началу (тап по левому краю), потом вперёд
 for i in $(seq 30); do A shell input tap 80 1100; done; sleep 1
 # листаем тапом по правому краю карточки, пока не найдём нужную

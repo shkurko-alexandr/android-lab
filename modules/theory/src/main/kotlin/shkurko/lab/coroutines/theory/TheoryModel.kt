@@ -25,6 +25,7 @@ import shkurko.lab.coroutines.theory.content.problems.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.problems.syncTopic
 import shkurko.lab.coroutines.theory.content.testing.testingFlowTopic
 import shkurko.lab.coroutines.theory.content.testing.testingTopic
+import shkurko.lab.coroutines.theory.content.tricky.trickyAndroidTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyCoroutinesTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyFlowTopic
 
@@ -39,6 +40,8 @@ import shkurko.lab.coroutines.theory.content.tricky.trickyFlowTopic
  * - [analogy] — бытовая аналогия, есть у каждой карточки;
  * - [code] — короткий пример на Kotlin (до 7 строк);
  * - [bad] / [good] — пара «Плохо» / «Так лучше» для карточек про ошибки (по 5 строк, только вместе);
+ * - [question] — только в «Каверзных вопросах»: вопрос, а [definition] и [analogy] — ответ, свёрнутый
+ *   до нажатия; [title] тогда — краткая подсказка темы, [code] относится к вопросу;
  * - [lessons] — где понятие видно вживую и на что там смотреть;
  * - [id] — постоянный код латиницей (`launch-vs-async`): ключ статуса «прочитано» и отзывов в таблице.
  *   Заголовок можно переписывать, код — нет.
@@ -54,12 +57,14 @@ data class TheoryCard(
     val code: String? = null,
     val bad: String? = null,
     val good: String? = null,
+    val question: String? = null,
     val lessons: List<LessonLink> = emptyList(),
 )
 
 /** Карточка обычным текстом — для снимка в отзыве: заголовок, суть, аналогия и код. */
 fun TheoryCard.asText(): String = listOfNotNull(
     listOfNotNull(title, subtitle).joinToString(" — "),
+    question?.let { "Вопрос: $it" },
     definition,
     "Аналогия: $analogy",
     code,
@@ -141,7 +146,7 @@ val theoryParts: List<TheoryPart> = listOf(
         id = "tricky",
         title = "Каверзные вопросы",
         subtitle = "тонкие детали — необязательно",
-        topics = listOf(trickyCoroutinesTopic, trickyFlowTopic),
+        topics = listOf(trickyCoroutinesTopic, trickyFlowTopic, trickyAndroidTopic),
         optional = true,
     ),
 )

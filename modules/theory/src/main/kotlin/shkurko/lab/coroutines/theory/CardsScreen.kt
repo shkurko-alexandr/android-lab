@@ -24,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -37,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -267,9 +269,19 @@ private fun TheoryCardView(
                     Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
             }
+            // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
+            var answerShown by rememberSaveable(card.id) { mutableStateOf(card.question == null) }
+            card.question?.let { Paragraphs(it) }
+            if (card.question != null) card.code?.let { CodeBlock(it) }
+            if (!answerShown) {
+                FilledTonalButton(onClick = { answerShown = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Показать ответ")
+                }
+                return@Column
+            }
             Paragraphs(card.definition)
             Analogy(card.analogy)
-            card.code?.let { CodeBlock(it) }
+            if (card.question == null) card.code?.let { CodeBlock(it) }
             card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
             card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
             if (card.lessons.isNotEmpty()) {

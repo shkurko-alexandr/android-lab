@@ -33,7 +33,7 @@ private fun TheoryCard.rank(q: String): Int? {
         title.startsWith(q) -> 0
         q in title -> 1
         q in subtitle.orEmpty().normalized() -> 2
-        listOfNotNull(definition, analogy, code, bad, good).any { q in it.normalized() } -> 3
+        listOfNotNull(question, definition, analogy, code, bad, good).any { q in it.normalized() } -> 3
         else -> null
     }
 }

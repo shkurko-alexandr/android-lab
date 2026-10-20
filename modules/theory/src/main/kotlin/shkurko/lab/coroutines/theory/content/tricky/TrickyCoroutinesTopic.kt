@@ -6,6 +6,7 @@ import shkurko.lab.coroutines.theory.lesson
 
 /*
  * Необязательно: тонкие детали, о которых спрашивают на собеседованиях.
+ * Каждая карточка — вопрос; ответ свёрнут, чтобы сначала подумать самому.
  */
 val trickyCoroutinesTopic = TheoryTopic(
     id = "tricky-coroutines",
@@ -15,17 +16,16 @@ val trickyCoroutinesTopic = TheoryTopic(
         TheoryCard(
             id = "coroutine-suspended",
             title = "COROUTINE_SUSPENDED",
-            subtitle = "как функция говорит \"я уснула\"",
-            definition = "Скомпилированная `suspend`-функция возвращает Any?: либо результат, " +
-                "либо маркер COROUTINE_SUSPENDED.\n" +
-                "Получив маркер, вызывающий тоже возвращает его — и так до низа стека: поток свободен. " +
-                "Продолжит тот, кто вызовет `resume`.",
-            analogy = "Табличка \"скоро вернусь\": каждый, кто её видит, тоже уходит по своим делам.",
+            subtitle = "что возвращает suspend-функция",
+            question = "Что на самом деле возвращает `suspend`-функция после компиляции?",
+            definition = "`Any?`: либо готовый результат, либо маркер COROUTINE_SUSPENDED — \"я уснула\".\n" +
+                "Получив маркер, вызывающая функция тоже возвращает его — и так до самого низа стека. " +
+                "Поток свободен, а продолжит тот, кто позже вызовет `resume()`.",
+            analogy = "Табличка \"перерыв\" на окошке: очередь расходится, а окошко откроется, когда позовут.",
             code = """
-                val r = fetch(cont) // после компиляции
-                if (r === COROUTINE_SUSPENDED)
-                    return COROUTINE_SUSPENDED
-                // иначе r — готовый результат
+                suspend fun load(): User
+                // после компиляции:
+                fun load(c: Continuation<User>): Any?
             """.trimIndent(),
             lessons = listOf(
                 lesson(1, "Playground L01: машина состояний, написанная вручную"),
@@ -33,38 +33,33 @@ val trickyCoroutinesTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "continuationinterceptor",
-            title = "ContinuationInterceptor",
-            subtitle = "как диспетчер перехватывает resume",
-            definition = "Диспетчер — элемент контекста с ключом ContinuationInterceptor. " +
-                "Он оборачивает Continuation корутины: `resume()` не выполняет код, а ставит задачу " +
-                "в очередь через `dispatch()`.\n" +
-                "Если `isDispatchNeeded()` = `false` (Unconfined, `Main.immediate` на main), продолжение идёт сразу.",
+            title = "Диспетчер и resume",
+            subtitle = "ContinuationInterceptor",
+            question = "Корутину разбудили вызовом `resume()`. Почему её код не выполняется прямо внутри этого вызова?",
+            definition = "Диспетчер лежит в контексте под ключом ContinuationInterceptor и оборачивает " +
+                "Continuation корутины. `resume()` попадает к нему, и он ставит продолжение в очередь своего " +
+                "потока через `dispatch()`.\n" +
+                "Исключение — когда `isDispatchNeeded()` = `false` (Unconfined, `Main.immediate` уже на main): " +
+                "тогда продолжение идёт сразу.",
             analogy = "Секретарь: звонок не идёт прямо к директору, а записывается в очередь.",
-            code = """
-                // упрощённо
-                fun resumeWith(r: Result<T>) =
-                    if (d.isDispatchNeeded(ctx))
-                        d.dispatch(ctx, task)
-                    else cont.resumeWith(r)
-            """.trimIndent(),
             lessons = listOf(
                 lesson(4, "Main и Main.immediate: когда продолжение выполняется сразу"),
             ),
         ),
         TheoryCard(
             id = "default-and-io-pool",
-            title = "Пул Default и IO",
-            subtitle = "один пул, work stealing, лимит 64",
-            definition = "Default и IO делят один пул потоков:\n" +
-                "• Default — по числу ядер (минимум 2);\n" +
-                "• IO — тот же пул, но до 64 задач одновременно;\n" +
-                "• свободный поток \"ворует\" задачи из чужих очередей.",
-            analogy = "Одна бригада: часть людей на тяжёлой работе, часть ждёт поставки.",
+            title = "Default и IO",
+            subtitle = "один пул на двоих",
+            question = "Корутина на Default переходит в `withContext(IO)`. Сменится ли поток?",
+            definition = "Обычно нет: Default и IO делят один пул потоков. У Default лимит — по числу ядер, " +
+                "у IO — до 64 задач разом.\n" +
+                "Переход Default → IO меняет лимит, а не поток.",
+            analogy = "Одна бригада и два лимита: сколько людей на тяжёлой работе и сколько — в ожидании.",
             code = """
-                withContext(Default) {
-                    log(threadName) // worker-2
-                    withContext(IO) {
-                        log(threadName) // worker-2
+                launch(Dispatchers.Default) {
+                    log(Thread.currentThread().name)
+                    withContext(Dispatchers.IO) {
+                        log(Thread.currentThread().name)
                     }
                 }
             """.trimIndent(),
@@ -74,18 +69,18 @@ val trickyCoroutinesTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "job-lifecycle",
-            title = "Job Lifecycle",
-            subtitle = "шесть состояний Job",
-            definition = "New → Active → Completing → Completed; при отмене или ошибке — " +
-                "Cancelling → Cancelled.\n" +
-                "• New — только у start = LAZY;\n" +
-                "• Completing — тело закончилось, ждём детей;\n" +
+            title = "Состояния Job",
+            subtitle = "Active, Completing, Cancelling",
+            question = "Тело `launch` уже закончилось, а `job.isActive` всё ещё `true`. Почему?",
+            definition = "Job ждёт своих детей — это состояние Completing.\n" +
+                "Путь: New → Active → Completing → Completed; при отмене или ошибке — Cancelling → Cancelled.\n" +
                 "• `isActive` = `true` в Active и Completing.",
-            analogy = "Заказ: оформлен, в работе, ждём доставку, выполнен — или отменяется, отменён.",
+            analogy = "Родитель доел ужин, но из-за стола не встаёт, пока не доедят дети.",
             code = """
-                val job = launch(start = LAZY) { … }
-                job.isActive // false — New
-                job.start()  // Active
+                val job = launch {
+                    launch { delay(1000) }
+                } // тело кончилось сразу
+                println(job.isActive) // ?
             """.trimIndent(),
             lessons = listOf(
                 lesson(5, "\"Состояния Job\": как меняются isActive, isCompleted, isCancelled"),
@@ -95,16 +90,16 @@ val trickyCoroutinesTopic = TheoryTopic(
             id = "dispatchers-unconfined",
             title = "Dispatchers.Unconfined",
             subtitle = "без своего потока",
-            definition = "Начинает корутину в текущем потоке, а после приостановки продолжает в потоке " +
-                "того, кто вызвал `resume`.\n" +
-                "Поток непредсказуем, поэтому в прикладном коде его не используют. " +
-                "Встречается в тестах (UnconfinedTestDispatcher).",
-            analogy = "Пассажир без маршрута: садится в любую машину, которая остановилась.",
+            question = "На каком потоке выполнится строка после `delay`?",
+            definition = "На том, который разбудил корутину: для `delay` это служебный поток таймера.\n" +
+                "Unconfined начинает в текущем потоке, а после приостановки продолжает там, где вызвали " +
+                "`resume`. Поток непредсказуем, поэтому в прикладном коде Unconfined не используют.",
+            analogy = "Такси без диспетчера: едешь, куда повёз первый попавшийся водитель.",
             code = """
                 launch(Dispatchers.Unconfined) {
-                    log(threadName) // main
-                    delay(10)
-                    log(threadName) // DefaultExecutor
+                    log("до")    // поток вызова
+                    delay(100)
+                    log("после") // ?
                 }
             """.trimIndent(),
             lessons = listOf(
@@ -113,17 +108,19 @@ val trickyCoroutinesTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "dispatchers-main-immediate",
-            title = "Dispatchers.Main.immediate",
-            subtitle = "немедленный Main",
-            definition = "Вариант Main, который не ставит код в очередь, если мы уже на главном потоке, " +
-                "а выполняет его сразу.\n" +
-                "Его используют `viewModelScope` и `lifecycleScope`: меньше задержек, и UI обновляется в том же кадре.",
+            title = "Main.immediate",
+            subtitle = "порядок на главном потоке",
+            question = "Код уже на главном потоке. В каком порядке буквы появятся в логе?",
+            definition = "B, C, A.\n" +
+                "`Main` ставит корутину в очередь главного потока — она выполнится после текущего кода. " +
+                "`Main.immediate` видит, что мы уже на main, и выполняет сразу.\n" +
+                "На нём работают `viewModelScope` и `lifecycleScope`: UI обновляется в том же кадре.",
             analogy = "Ты уже стоишь у кассы — платишь сразу, а не идёшь в конец очереди.",
             code = """
-                // уже на main; Main = Dispatchers.Main
+                // Main = Dispatchers.Main
                 launch(Main) { log("A") }
                 launch(Main.immediate) { log("B") }
-                log("C")  // порядок: B, C, A
+                log("C")
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "\"Main vs Main.immediate\": порядок букв A…F в логе"),
@@ -133,30 +130,35 @@ val trickyCoroutinesTopic = TheoryTopic(
             id = "visibility",
             title = "Visibility",
             subtitle = "видимость изменений",
-            definition = "Поток может не увидеть запись другого потока: значения кешируются в ядрах процессора.\n" +
-                "@Volatile, `synchronized`, Atomic* и Mutex гарантируют, что изменения станут видны.",
+            question = "Флаг `running` сбросили из другого потока. Почему цикл может не остановиться никогда?",
+            definition = "Поток может не увидеть чужую запись: значение кешируется в ядре процессора, " +
+                "а компилятор вправе прочитать его один раз до цикла.\n" +
+                "Видимость гарантируют `@Volatile`, `synchronized`, Atomic* и Mutex. В корутинах свой флаг " +
+                "не нужен: для остановки есть отмена и `isActive`.",
             analogy = "Коллега правит свою копию документа, а ты всё ещё смотришь в старую.",
             code = """
-                @Volatile var running = true
-                // без @Volatile цикл в другом потоке
-                // может не заметить running = false
+                var running = true
+                // поток A:
                 while (running) { work() }
+                // поток B:
+                running = false
             """.trimIndent(),
         ),
         TheoryCard(
             id = "threadlocal-and-ascontextelement",
-            title = "ThreadLocal и asContextElement",
-            subtitle = "перенести ThreadLocal через приостановку",
-            definition = "ThreadLocal привязан к потоку, а корутина меняет потоки: значение теряется " +
-                "или попадает в чужую корутину.\n" +
-                "`asContextElement` кладёт значение в контекст: оно ставится при каждом возобновлении " +
-                "и снимается при приостановке.",
+            title = "ThreadLocal",
+            subtitle = "значение потока в корутине",
+            question = "Что напечатает `user.get()` после `delay`?",
+            definition = "Что угодно: `null` или чужое значение. После `delay` поток мог смениться, " +
+                "а ThreadLocal привязан к потоку. Так теряются MDC в логах и trace-id.\n" +
+                "Решение — `user.asContextElement(\"ann\")` в контексте корутины.",
             analogy = "Бейдж, который переносят с куртки на куртку при каждой смене.",
             code = """
                 val user = ThreadLocal<String>()
-                launch(user.asContextElement("ann")) {
+                launch(Dispatchers.Default) {
+                    user.set("ann")
                     delay(10)
-                    user.get() // "ann" в любом потоке
+                    println(user.get()) // ?
                 }
             """.trimIndent(),
             lessons = listOf(

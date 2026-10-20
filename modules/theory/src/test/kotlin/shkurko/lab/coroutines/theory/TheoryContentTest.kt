@@ -21,6 +21,15 @@ class TheoryContentTest {
     }
 
     @Test
+    fun `вопросы — только в «Каверзных вопросах», и там все карточки — вопросы`() {
+        val wrong = theoryParts.flatMap { part ->
+            part.topics.flatMap { it.cards }.filter { (it.question != null) != (part.id == "tricky") }
+                .map { "${part.id}: ${it.title}" }
+        }
+        assertTrue(wrong.isEmpty(), "Не там: $wrong")
+    }
+
+    @Test
     fun `коды карточек по-английски, а не транслитом`() {
         // проверка грубая: русские служебные слова и частые окончания транслита
         val translit =
@@ -73,7 +82,9 @@ class TheoryContentTest {
 
     @Test
     fun `обратные кавычки кода закрыты`() {
-        val broken = cards.filter { it.definition.count { c -> c == '`' } % 2 != 0 }.map { it.title }
+        val broken = cards.filter { card ->
+            listOfNotNull(card.definition, card.question).any { it.count { c -> c == '`' } % 2 != 0 }
+        }.map { it.title }
         assertTrue(broken.isEmpty(), "Непарная ` в тексте: $broken")
     }
 
@@ -103,6 +114,8 @@ class TheoryContentTest {
     private fun estimatedHeightDp(card: TheoryCard): Int {
         val blocks = buildList {
             add(lines(card.title, 24) * 32 + (card.subtitle?.let { lines(it, 34) * 24 } ?: 0))
+            // у вопроса считаем раскрытую карточку: вопрос + ответ
+            card.question?.let { q -> add(q.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 }) }
             add(card.definition.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 })
             add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }

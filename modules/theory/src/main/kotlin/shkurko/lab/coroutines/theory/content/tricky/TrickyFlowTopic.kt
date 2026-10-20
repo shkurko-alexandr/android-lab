@@ -5,7 +5,7 @@ import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Необязательно: тонкие детали Flow и каналов.
+ * Необязательно: тонкие детали Flow и каналов. Каждая карточка — вопрос со свёрнутым ответом.
  */
 val trickyFlowTopic = TheoryTopic(
     id = "tricky-flow",
@@ -14,18 +14,17 @@ val trickyFlowTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "channel-types",
-            title = "Channel Types",
-            subtitle = "rendezvous, buffered, conflated, unlimited",
-            definition = "`Channel(capacity)`:\n" +
-                "• RENDEZVOUS (0) — `send` ждёт `receive`;\n" +
-                "• BUFFERED (64) — копит, `send` ждёт при полном буфере;\n" +
-                "• CONFLATED — хранит только последнее;\n" +
+            title = "Ёмкость Channel",
+            subtitle = "сколько копит канал",
+            question = "Никто не читает канал. Сколько `send` успеют завершиться?",
+            definition = "Ни одного: по умолчанию канал RENDEZVOUS (ёмкость 0) — `send` ждёт получателя.\n" +
+                "• BUFFERED — копит 64;\n" +
+                "• CONFLATED — хранит только последнее, `send` не ждёт;\n" +
                 "• UNLIMITED — копит без предела, риск OutOfMemoryError.",
-            analogy = "Из рук в руки, полка, доска с одним листком, бездонный склад.",
+            analogy = "Из рук в руки, полка, одна ячейка или бездонный склад.",
             code = """
-                val ch = Channel<Int>(Channel.CONFLATED)
-                ch.send(1); ch.send(2)
-                ch.receive() // 2
+                val ch = Channel<Int>()
+                launch { repeat(5) { ch.send(it) } }
             """.trimIndent(),
             lessons = listOf(
                 lesson(10, "Типы буферов каналов на таймлайне"),
@@ -34,18 +33,16 @@ val trickyFlowTopic = TheoryTopic(
         TheoryCard(
             id = "sharedflow-buffer",
             title = "Буфер SharedFlow",
-            subtitle = "replay, extraBufferCapacity, onBufferOverflow",
-            definition = "• replay — сколько последних значений получит новый подписчик;\n" +
-                "• `extraBufferCapacity` — запас, чтобы `emit` не ждал медленных;\n" +
-                "• `onBufferOverflow` — SUSPEND, DROP_OLDEST или DROP_LATEST.\n" +
-                "Без подписчиков `emit` не ждёт: значения сверх replay теряются.",
-            analogy = "Автоответчик: сколько сообщений помнит и что делать, когда кассета полна.",
+            subtitle = "replay и переполнение",
+            question = "Подписчиков ещё нет, а в SharedFlow отправили 1. Что увидит подписчик?",
+            definition = "Ничего: без подписчиков `emit` не ждёт, а хранится только replay — по умолчанию 0.\n" +
+                "• `replay` — сколько последних значений получит новый подписчик;\n" +
+                "• `extraBufferCapacity` и `onBufferOverflow` — запас и что делать при переполнении.",
+            analogy = "Радиоэфир: что сказали до включения приёмника, уже не услышишь.",
             code = """
-                MutableSharedFlow<Event>(
-                    replay = 0,
-                    extraBufferCapacity = 16,
-                    onBufferOverflow = DROP_OLDEST,
-                )
+                val events = MutableSharedFlow<Int>()
+                events.emit(1)
+                events.collect { println(it) } // ?
             """.trimIndent(),
             lessons = listOf(
                 lesson(15, "replay, буфер и переполнение SharedFlow"),
@@ -53,18 +50,19 @@ val trickyFlowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "how-first-and-take-stop-source",
-            title = "Как first и take прерывают источник",
-            subtitle = "исключение-сигнал",
-            definition = "`emit` — вызов функции, поэтому остановить источник можно только исключением. " +
-                "`first()` и `take()` бросают внутреннее AbortFlowException: оно раскручивает блок `flow` " +
-                "до `collect`, где его и ловят.\n" +
-                "Поэтому нельзя ловить все исключения вокруг `emit`.",
-            analogy = "Стоп-кран: поезд останавливают не просьбой, а рычагом.",
+            title = "first() и take()",
+            subtitle = "как остановить источник",
+            question = "Напечатается ли строка между двумя `emit`?",
+            definition = "Нет. `emit` — обычный вызов функции, и остановить источник можно только исключением.\n" +
+                "`first()` бросает внутреннее AbortFlowException и сам его ловит. Поэтому нельзя " +
+                "глотать все исключения вокруг `emit`.",
+            analogy = "Докладчику можно только выключить микрофон.",
             code = """
                 flow {
                     emit(1)
-                    emit(2) // сюда не дойдём
-                }.first() // 1
+                    println("дойдём сюда?")
+                    emit(2)
+                }.first()
             """.trimIndent(),
             lessons = listOf(
                 lesson(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
@@ -72,19 +70,18 @@ val trickyFlowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "operator-is-wrapper",
-            title = "Оператор — обёртка",
-            subtitle = "как устроен map",
-            definition = "`map` создаёт новый Flow. Его `collect` собирает исходный и для каждого значения " +
-                "вызывает emit(`transform(it)`).\n" +
-                "Цепочка операторов — матрёшка: внешний `collect` запускает внутренние по очереди. " +
-                "Без терминального оператора ничего не выполняется.",
-            analogy = "Матрёшка: открыл внешнюю — внутри следующая.",
+            title = "Что делает map внутри",
+            subtitle = "оператор — обёртка",
+            question = "Цепочку из `map` и `filter` создали, но не собрали. Что будет в логе?",
+            definition = "Ничего. `map` и `filter` только заворачивают исходный Flow в новый.\n" +
+                "Когда вызвали `collect`, внешний Flow собирает внутренний и для каждого значения вызывает " +
+                "`emit(transform(it))`. Цепочка — матрёшка: без терминального оператора ничего не выполняется.",
+            analogy = "Матрёшка: пока не открыл внешнюю, до внутренних не добраться.",
             code = """
-                fun <T, R> Flow<T>.map(
-                    f: suspend (T) -> R,
-                ) = flow {
-                    collect { emit(f(it)) }
-                }
+                val f = flow {
+                    println("старт"); emit(1)
+                }.map { it * 2 }.filter { it > 0 }
+                // collect не вызывали
             """.trimIndent(),
             lessons = listOf(
                 lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
@@ -92,17 +89,18 @@ val trickyFlowTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "callbackflow-inside",
-            title = "callbackFlow изнутри",
-            subtitle = "channel + awaitClose",
-            definition = "Колбэк кладёт значения в канал через `trySend`, коллектор читает из канала.\n" +
-                "`awaitClose` держит корутину-источник, пока идёт сбор, и выполняет отписку. " +
-                "Без него блок закончился бы сразу — поэтому его отсутствие считается ошибкой.",
-            analogy = "Почтовый ящик: письма копятся, пока хозяин не заберёт; съехал — ящик сняли.",
+            title = "Зачем awaitClose",
+            subtitle = "callbackFlow изнутри",
+            question = "Почему `callbackFlow` без `awaitClose` падает с ошибкой?",
+            definition = "Блок `callbackFlow` — корутина-источник: зарегистрировала слушателя и закончилась бы " +
+                "сразу, закрыв канал.\n" +
+                "`awaitClose` держит её, пока идёт сбор, а когда сборщик ушёл — выполняет отписку. " +
+                "Без него отписаться негде, поэтому библиотека бросает IllegalStateException.",
+            analogy = "Повесить трубку сразу после \"алло\": разговора не будет.",
             code = """
                 callbackFlow {
-                    val l = Listener { trySend(it) }
-                    api.register(l)
-                    awaitClose { api.unregister(l) }
+                    client.register { trySend(it) }
+                    // awaitClose забыли
                 }
             """.trimIndent(),
             lessons = listOf(
