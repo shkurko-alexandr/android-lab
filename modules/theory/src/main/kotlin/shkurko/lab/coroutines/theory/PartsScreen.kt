@@ -33,7 +33,7 @@ import shkurko.lab.coroutines.designsystem.component.NumberBadge
 import shkurko.lab.coroutines.designsystem.theme.LabTheme
 
 /**
- * Корень теории: список разделов (Основы, Под капотом, …) с объёмом и прогрессом.
+ * Корень теории: список разделов (Основы, Корутины, …) с объёмом и прогрессом.
  * Акцент экрана разделов — tertiary, чтобы не путать его с экраном тем (там primary).
  */
 @Composable

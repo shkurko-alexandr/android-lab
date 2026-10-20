@@ -1,17 +1,15 @@
-package shkurko.lab.coroutines.theory.content.pitfalls
+package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Топ ошибок с Flow: бесконечный collect → StateFlow и изменяемые данные → холодность →
- * обработка ошибок. Ошибки с контекстом (withContext внутри flow) и stateIn в функции
- * уже показаны в «Лучших практиках».
+ * Топ ошибок с Flow: бесконечный collect → StateFlow и изменяемые данные → холодность → обработка ошибок. Ошибки с контекстом (withContext внутри flow) и stateIn в функции уже показаны в «Лучших практиках».
  */
 val flowMistakesTopic = TheoryTopic(
     id = "mistakes-flow",
-    title = "Flow",
+    title = "Ошибки: Flow",
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
     cards = listOf(
         TheoryCard(

@@ -1,17 +1,16 @@
-package shkurko.lab.coroutines.theory.content.deep
+package shkurko.lab.coroutines.theory.content.flow
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Порядок: что такое Flow на самом деле → как устроены операторы → почему всё последовательно →
- * как buffer / flowOn это меняют → правило контекста → чем StateFlow отличается от обычного Flow.
+ * collect и emit — вызовы функций → отсюда последовательность → буферы → правило контекста.
  */
 val flowInsideTopic = TheoryTopic(
     id = "flow-inside",
-    title = "Flow",
-    subtitle = "collect и emit, операторы, буферы, контекст",
+    title = "Под капотом",
+    subtitle = "collect и emit, буферы, контекст",
     cards = listOf(
         TheoryCard(
             id = "flow-eto-odna-funktsiya",
@@ -30,26 +29,6 @@ val flowInsideTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(11, "emit и collect на одной дорожке таймлайна — это одна корутина"),
-            ),
-        ),
-        TheoryCard(
-            id = "operator-obyortka",
-            title = "Оператор — обёртка",
-            subtitle = "как устроен map",
-            definition = "`map` создаёт новый Flow. Его `collect` собирает исходный и для каждого значения " +
-                "вызывает emit(`transform(it)`).\n" +
-                "Цепочка операторов — матрёшка: внешний `collect` запускает внутренние по очереди. " +
-                "Без терминального оператора ничего не выполняется.",
-            analogy = "Матрёшка: открыл внешнюю — внутри следующая.",
-            code = """
-                fun <T, R> Flow<T>.map(
-                    f: suspend (T) -> R,
-                ) = flow {
-                    collect { emit(f(it)) }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
             ),
         ),
         TheoryCard(
@@ -105,23 +84,6 @@ val flowInsideTopic = TheoryTopic(
             lessons = listOf(
                 lesson(11, "emit из withContext падает, flowOn — работает"),
                 lesson(16, "channelFlow: несколько корутин отправляют в один поток"),
-            ),
-        ),
-        TheoryCard(
-            id = "stateflow-equality-conflation",
-            title = "StateFlow: Equality Conflation",
-            subtitle = "одинаковое значение не придёт",
-            definition = "StateFlow хранит одно значение и сравнивает новое со старым через equals: " +
-                "равное не придёт. Медленный подписчик видит только последнее.\n" +
-                "Поэтому состояние — неизменяемый data class: новое значение = новый объект.",
-            analogy = "Табло на вокзале: показывает текущее и не мигает, если ничего не поменялось.",
-            code = """
-                state.value = UiState(loading = true)
-                state.value = UiState(loading = true)
-                // подписчик получит одно значение
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "StateFlow пропускает одинаковые и промежуточные значения"),
             ),
         ),
     ),

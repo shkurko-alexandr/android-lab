@@ -60,8 +60,8 @@ modules/
     lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
   theory/                  :theory — «Теория»: разделы → темы → карточки, поиск (TheorySearch),
                              ReadProgress — статус прочтения
-    theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, deep, practices,
-                             pitfalls, testing, migration, curious
+    theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, coroutines, flow,
+                             practices, problems, testing, migration, tricky
   feedback/                :feedback — отзывы о карточках: очередь, отправка в Google-таблицу, CSV (docs/FEEDBACK.md)
   core/
     core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:

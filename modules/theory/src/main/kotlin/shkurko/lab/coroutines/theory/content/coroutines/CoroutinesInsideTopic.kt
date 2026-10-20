@@ -1,16 +1,15 @@
-package shkurko.lab.coroutines.theory.content.deep
+package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Механика корутин без деталей реализации: как функция приостанавливается и продолжается,
- * почему это дёшево, как корутина попадает обратно в поток и как по дереву идут отмена и ошибки.
+ * Как корутина засыпает и просыпается → почему это дёшево → как отмена и ошибки идут по дереву.
  */
 val coroutinesInsideTopic = TheoryTopic(
     id = "coroutines-inside",
-    title = "Корутины",
+    title = "Под капотом",
     subtitle = "приостановка, цена, возврат в поток, отмена и ошибки",
     cards = listOf(
         TheoryCard(
@@ -35,32 +34,14 @@ val coroutinesInsideTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "continuation",
-            title = "Continuation",
-            subtitle = "продолжение",
-            definition = "Объект \"что делать дальше\": номер шага и локальные переменные.\n" +
-                "При приостановке корутина отдаёт свою Continuation тому, кто её разбудит вызовом `resume()`.",
+            id = "continuation-state-machine",
+            title = "Continuation / State Machine",
+            subtitle = "продолжение и конечный автомат",
+            definition = "Компилятор режет `suspend`-функцию на шаги по точкам приостановки — " +
+                "получается конечный автомат.\n" +
+                "Continuation — \"что делать дальше\": номер шага и переменные. Уснув, корутина отдаёт " +
+                "его тому, кто разбудит её через `resume()`.",
             analogy = "Закладка плюс записка \"на чём остановился и что было в руках\".",
-            code = """
-                suspend fun awaitClick() =
-                    suspendCancellableCoroutine { c ->
-                        button.setOnClickListener {
-                            c.resume(Unit)
-                        }
-                    }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"Continuation: ждём звонка\", затем \"Позвонить (resume)\": ты сам будишь корутину"),
-            ),
-        ),
-        TheoryCard(
-            id = "cps-state-machine",
-            title = "CPS / State Machine",
-            subtitle = "передача продолжений / конечный автомат",
-            definition = "Компилятор добавляет каждой `suspend`-функции скрытый параметр Continuation " +
-                "(continuation-passing style) и режет тело на шаги по точкам приостановки.\n" +
-                "JVM ничего не знает о корутинах — всё делает компилятор Kotlin.",
-            analogy = "Рецепт с пронумерованными шагами: вернулся на кухню, глянул номер и продолжил.",
             code = """
                 // suspend fun f(): Int  превращается в
                 fun f(cont: Continuation<Int>): Any?

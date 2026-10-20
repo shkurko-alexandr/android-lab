@@ -1,41 +1,17 @@
-package shkurko.lab.coroutines.theory.content.troubleshooting
+package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Как не дать корутинам испортить общие данные: сначала проблема (гонка),
- * потом инструменты (Mutex, atomic, один поток, неизменяемость) и ловушки с замками.
+ * Замки → атомики → один поток → неизменяемость → типовые задачи → ловушки → ограничение нагрузки.
  */
 val syncTopic = TheoryTopic(
     id = "sync",
     title = "Синхронизация",
-    subtitle = "гонки, Mutex, atomic, один поток, неизменяемость",
+    subtitle = "Mutex, atomic, один поток, лимиты",
     cards = listOf(
-        TheoryCard(
-            id = "gonka-na-default",
-            title = "Гонка на Default",
-            subtitle = "корутины ≠ потокобезопасность",
-            definition = "Корутины на Default выполняются в разных потоках одновременно. " +
-                "count++ из тысячи корутин даст меньше тысячи.",
-            analogy = "Двое одновременно пишут на одной доске — цифры наезжают.",
-            bad = """
-                var count = 0
-                repeat(1_000) {
-                    launch(Default) { count++ }
-                }
-            """.trimIndent(),
-            good = """
-                val n = AtomicInteger()
-                repeat(1_000) {
-                    launch(Default) { n.addAndGet(1) }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Гонка за общий счётчик и три способа её починить"),
-            ),
-        ),
         TheoryCard(
             id = "mutex",
             title = "Mutex",
@@ -171,6 +147,43 @@ val syncTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(9, "Повторный withLock зависает"),
+            ),
+        ),
+        TheoryCard(
+            id = "semaphore",
+            title = "Semaphore",
+            subtitle = "семафор",
+            definition = "Пропускает не больше N корутин одновременно, остальные ждут приостановленными.\n" +
+                "Удобно, чтобы ограничить число параллельных загрузок или запросов к слабому серверу.",
+            analogy = "Охранник у клуба: внутри не больше 50 человек, остальные ждут у входа.",
+            code = """
+                val permits = Semaphore(3)
+                urls.map { url ->
+                    async {
+                        permits.withPermit { load(url) }
+                    }
+                }.awaitAll()
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(8, "Загрузки \"не больше 3 одновременно\": полосы идут тройками"),
+            ),
+        ),
+        TheoryCard(
+            id = "limitedparallelism",
+            title = "limitedParallelism",
+            subtitle = "свой лимит поверх общего пула",
+            definition = "`dispatcher.limitedParallelism(n)` — диспетчер, где одновременно идёт не больше n задач. " +
+                "Новых потоков он не создаёт, а берёт их из общего пула.\n" +
+                "Так база данных получает не больше 4 запросов разом и не занимает весь IO.",
+            analogy = "Отдельные 4 окна для одной услуги в общем зале банка.",
+            code = """
+                val db = Dispatchers.IO
+                    .limitedParallelism(4)
+                suspend fun load(id: Int) =
+                    withContext(db) { dao.get(id) }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(4, "limitedParallelism: свой лимит потоков"),
             ),
         ),
     ),

@@ -20,7 +20,7 @@
 
 ## Как изучать
 
-1. Теория: Thread pool, Parallelism, Starvation (тема «Многопоточность»); Dispatcher, Dispatchers.Main.immediate, Main-safety (тема «Корутины»).
+1. Теория: Thread Pool, Concurrency / Parallelism («Основы › Потоки»), Starvation («Основы › Проблемы потоков»); Dispatcher, Main-Safety («Корутины › Основы»); Dispatchers.Main.immediate («Каверзные вопросы»).
 2. Приложение (таймлайн красит отрезки по потокам):
    - «Default: вычисления» — сколько задач идёт одновременно? Сравни с числом ядер в логе.
    - «Блокировка в Default» и «…а на IO»: одни и те же задачи, разное время.

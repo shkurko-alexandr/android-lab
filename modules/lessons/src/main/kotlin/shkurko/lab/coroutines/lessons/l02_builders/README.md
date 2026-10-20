@@ -19,7 +19,7 @@
 
 ## Как изучать
 
-1. Теория, тема «Корутины»: Coroutine builder, Job, Deferred, CoroutineScope, withContext.
+1. Теория, «Корутины › Основы»: launch vs async, Job, CoroutineScope, withContext.
 2. `BuildersLesson.kt`: функции `loadDashboardSequential` / `loadDashboardParallel` — главный пример урока.
 3. Приложение:
    - «Последовательно» и «Параллельно» — сравни длину полос и вложенность дорожек.

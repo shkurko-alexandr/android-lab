@@ -58,25 +58,6 @@ val bridgesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "kolbeki-suspend-i-flow",
-            title = "Колбэки → suspend и Flow",
-            subtitle = "один ответ или поток событий",
-            definition = "• Один ответ (запрос, диалог) → `suspendCancellableCoroutine`.\n" +
-                "• Много событий (локация, датчик) → `callbackFlow`, а в `awaitClose` — отписка.",
-            analogy = "Разовый звонок или подписка на рассылку.",
-            code = """
-                fun locations() = callbackFlow {
-                    val l = Listener { trySend(it) }
-                    client.add(l)
-                    awaitClose { client.remove(l) }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "LegacyWeatherApi.loadAwait: колбэк превращается в suspend"),
-                lesson(16, "callbackFlow и awaitClose"),
-            ),
-        ),
-        TheoryCard(
             id = "future-suspend",
             title = "Future → suspend",
             subtitle = "ListenableFuture и CompletableFuture",
@@ -117,15 +98,6 @@ val bridgesTopic = TheoryTopic(
                 val db = dbPool.asCoroutineDispatcher()
                 withContext(db) { dao.insert(item) }
             """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "otmena-cherez-most",
-            title = "Отмена через мост",
-            subtitle = "проверь, что она проходит",
-            definition = "Мост должен передавать отмену: закрыли экран → отменили корутину → отписались " +
-                "от Rx или отменили запрос.\n" +
-                "Готовые адаптеры это делают. В самописных — проверь `invokeOnCancellation` или `awaitClose`.",
-            analogy = "Переходник должен пропускать и ток, и заземление.",
         ),
     ),
 )

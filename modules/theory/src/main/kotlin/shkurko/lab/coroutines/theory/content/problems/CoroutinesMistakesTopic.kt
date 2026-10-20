@@ -1,16 +1,15 @@
-package shkurko.lab.coroutines.theory.content.pitfalls
+package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Топ ошибок с корутинами: отмена → ошибки → структура → потоки и блокировки → общее состояние.
- * Каждая карточка — «плохо → так лучше».
+ * Топ ошибок с корутинами: отмена → ошибки → структура → потоки и блокировки → общее состояние. Каждая карточка — «плохо → так лучше».
  */
 val coroutinesMistakesTopic = TheoryTopic(
     id = "mistakes-coroutines",
-    title = "Корутины",
+    title = "Ошибки: корутины",
     subtitle = "отмена, исключения, структура, блокировки",
     cards = listOf(
         TheoryCard(

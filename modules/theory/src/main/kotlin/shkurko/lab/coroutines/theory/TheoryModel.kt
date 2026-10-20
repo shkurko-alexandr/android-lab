@@ -1,30 +1,32 @@
 package shkurko.lab.coroutines.theory
 
-import shkurko.lab.coroutines.theory.content.basics.cancellationTopic
-import shkurko.lab.coroutines.theory.content.basics.coroutinesTopic
-import shkurko.lab.coroutines.theory.content.basics.flowTopic
 import shkurko.lab.coroutines.theory.content.basics.introTopic
+import shkurko.lab.coroutines.theory.content.basics.threadProblemsTopic
 import shkurko.lab.coroutines.theory.content.basics.threadsTopic
-import shkurko.lab.coroutines.theory.content.curious.coroutinesInternalsTopic
-import shkurko.lab.coroutines.theory.content.curious.flowChannelsInsideTopic
-import shkurko.lab.coroutines.theory.content.deep.coroutinesInsideTopic
-import shkurko.lab.coroutines.theory.content.deep.flowInsideTopic
+import shkurko.lab.coroutines.theory.content.coroutines.cancellationTopic
+import shkurko.lab.coroutines.theory.content.coroutines.coroutinesBasicsTopic
+import shkurko.lab.coroutines.theory.content.coroutines.coroutinesDownsidesTopic
+import shkurko.lab.coroutines.theory.content.coroutines.coroutinesInsideTopic
+import shkurko.lab.coroutines.theory.content.flow.flowBasicsTopic
+import shkurko.lab.coroutines.theory.content.flow.flowInsideTopic
+import shkurko.lab.coroutines.theory.content.flow.flowOperatorsTopic
+import shkurko.lab.coroutines.theory.content.flow.hotFlowTopic
 import shkurko.lab.coroutines.theory.content.migration.bridgesTopic
 import shkurko.lab.coroutines.theory.content.migration.layersTopic
 import shkurko.lab.coroutines.theory.content.migration.migrationMistakesTopic
 import shkurko.lab.coroutines.theory.content.migration.strategyTopic
-import shkurko.lab.coroutines.theory.content.pitfalls.androidMistakesTopic
-import shkurko.lab.coroutines.theory.content.pitfalls.coroutinesMistakesTopic
-import shkurko.lab.coroutines.theory.content.pitfalls.downsidesTopic
-import shkurko.lab.coroutines.theory.content.pitfalls.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.practices.androidTopic
 import shkurko.lab.coroutines.theory.content.practices.coroutinesPracticesTopic
 import shkurko.lab.coroutines.theory.content.practices.flowPracticesTopic
+import shkurko.lab.coroutines.theory.content.problems.androidMistakesTopic
+import shkurko.lab.coroutines.theory.content.problems.coroutinesMistakesTopic
+import shkurko.lab.coroutines.theory.content.problems.debuggingTopic
+import shkurko.lab.coroutines.theory.content.problems.flowMistakesTopic
+import shkurko.lab.coroutines.theory.content.problems.syncTopic
 import shkurko.lab.coroutines.theory.content.testing.testingFlowTopic
 import shkurko.lab.coroutines.theory.content.testing.testingTopic
-import shkurko.lab.coroutines.theory.content.troubleshooting.debuggingTopic
-import shkurko.lab.coroutines.theory.content.troubleshooting.limitsTopic
-import shkurko.lab.coroutines.theory.content.troubleshooting.syncTopic
+import shkurko.lab.coroutines.theory.content.tricky.trickyCoroutinesTopic
+import shkurko.lab.coroutines.theory.content.tricky.trickyFlowTopic
 
 /**
  * Карточка теории: одно понятие на один экран.
@@ -77,7 +79,7 @@ fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 class TheoryTopic(val id: String, val title: String, val subtitle: String, val cards: List<TheoryCard>)
 
 /**
- * Раздел теории = несколько тем на один уровень глубины (Основы, Под капотом, …).
+ * Раздел теории = несколько тем об одном предмете (Основы, Корутины, Flow, …).
  * [id] — постоянный код, как папка раздела в content/ (`basics`), — уходит в отзывы.
  * [optional] — необязательный раздел, его можно пропустить без ущерба для понимания.
  */
@@ -96,14 +98,20 @@ val theoryParts: List<TheoryPart> = listOf(
     TheoryPart(
         id = "basics",
         title = "Основы",
-        subtitle = "что это такое",
-        topics = listOf(introTopic, threadsTopic, coroutinesTopic, cancellationTopic, flowTopic),
+        subtitle = "многопоточность: ликбез",
+        topics = listOf(introTopic, threadsTopic, threadProblemsTopic),
     ),
     TheoryPart(
-        id = "deep",
-        title = "Под капотом",
-        subtitle = "почему работает именно так",
-        topics = listOf(coroutinesInsideTopic, flowInsideTopic),
+        id = "coroutines",
+        title = "Корутины",
+        subtitle = "suspend, scope, отмена, ошибки",
+        topics = listOf(coroutinesBasicsTopic, cancellationTopic, coroutinesInsideTopic, coroutinesDownsidesTopic),
+    ),
+    TheoryPart(
+        id = "flow",
+        title = "Flow",
+        subtitle = "потоки значений",
+        topics = listOf(flowBasicsTopic, flowOperatorsTopic, hotFlowTopic, flowInsideTopic),
     ),
     TheoryPart(
         id = "practices",
@@ -112,10 +120,10 @@ val theoryParts: List<TheoryPart> = listOf(
         topics = listOf(coroutinesPracticesTopic, flowPracticesTopic, androidTopic),
     ),
     TheoryPart(
-        id = "pitfalls",
-        title = "Подводные камни",
-        subtitle = "минусы и частые ошибки",
-        topics = listOf(downsidesTopic, coroutinesMistakesTopic, flowMistakesTopic, androidMistakesTopic),
+        id = "problems",
+        title = "Устранение проблем",
+        subtitle = "частые ошибки, гонки, отладка",
+        topics = listOf(coroutinesMistakesTopic, flowMistakesTopic, androidMistakesTopic, syncTopic, debuggingTopic),
     ),
     TheoryPart(
         id = "testing",
@@ -124,22 +132,16 @@ val theoryParts: List<TheoryPart> = listOf(
         topics = listOf(testingTopic, testingFlowTopic),
     ),
     TheoryPart(
-        id = "troubleshooting",
-        title = "Решение проблем",
-        subtitle = "гонки, перегрузка, отладка",
-        topics = listOf(syncTopic, limitsTopic, debuggingTopic),
-    ),
-    TheoryPart(
         id = "migration",
         title = "Миграция",
         subtitle = "внедрение в существующий проект",
         topics = listOf(strategyTopic, bridgesTopic, layersTopic, migrationMistakesTopic),
     ),
     TheoryPart(
-        id = "curious",
-        title = "Для любознательных",
-        subtitle = "детали реализации",
-        topics = listOf(coroutinesInternalsTopic, flowChannelsInsideTopic),
+        id = "tricky",
+        title = "Каверзные вопросы",
+        subtitle = "тонкие детали — необязательно",
+        topics = listOf(trickyCoroutinesTopic, trickyFlowTopic),
         optional = true,
     ),
 )

@@ -1,11 +1,11 @@
-package shkurko.lab.coroutines.theory.content.basics
+package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Порядок повторяет уроки: 5 structured concurrency → 6 отмена → 7 ошибки.
+ * Дерево корутин → отмена и её границы → ошибки и как их изолировать.
  */
 val cancellationTopic = TheoryTopic(
     id = "cancellation",
@@ -36,38 +36,17 @@ val cancellationTopic = TheoryTopic(
             id = "cancellation",
             title = "Cancellation",
             subtitle = "отмена",
-            definition = "Просьба остановиться. Кооперативная: корутина заметит её только\n" +
-                "• в точке приостановки;\n" +
-                "• при явной проверке: `isActive`, `ensureActive()`, `yield()`.\n" +
-                "Цикл с вычислениями без проверок отмену не услышит.",
+            definition = "Просьба остановиться, а не приказ: корутину нельзя \"убить\". Она заметит отмену\n" +
+                "• в точке приостановки: `delay`, `await`;\n" +
+                "• при проверке: `isActive`, `ensureActive()`, `yield()` — без неё цикл вычислений не остановится.",
             analogy = "Попросить человека остановиться: он остановится, когда услышит.",
             code = """
                 while (isActive) {   // проверяем отмену
                     processNextChunk()
                 }
-                // или ensureActive() внутри цикла
             """.trimIndent(),
             lessons = listOf(
                 lesson(5, "\"Отмена идёт вниз\": все дети получили ✕"),
-                lesson(6, "CPU-цикл без проверок, NonCancellable, таймауты"),
-            ),
-        ),
-        TheoryCard(
-            id = "cooperative-cancellation",
-            title = "Cooperative Cancellation",
-            subtitle = "isActive / ensureActive / yield",
-            definition = "Код без `suspend`-вызовов отмену не замечает — проверять её должен он сам:\n" +
-                "• `isActive` — флаг для условия цикла;\n" +
-                "• `ensureActive()` — бросит CancellationException, если отменили;\n" +
-                "• `yield()` — проверит отмену и уступит поток другим корутинам.",
-            analogy = "Длинная работа с остановками: на каждой глядишь в телефон — не отменили ли.",
-            code = """
-                for (frame in frames) {
-                    ensureActive()
-                    render(frame)
-                }
-            """.trimIndent(),
-            lessons = listOf(
                 lesson(6, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
             ),
         ),

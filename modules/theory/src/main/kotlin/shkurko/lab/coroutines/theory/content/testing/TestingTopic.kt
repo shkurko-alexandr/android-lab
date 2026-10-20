@@ -73,25 +73,6 @@ val testingTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "dispatcher-injection",
-            title = "Dispatcher Injection",
-            subtitle = "внедрение диспетчеров",
-            definition = "Не пиши `Dispatchers.IO` прямо внутри класса — передай диспетчер через конструктор.\n" +
-                "В тесте подставишь StandardTestDispatcher, и код будет работать в виртуальном времени.",
-            analogy = "Сменная насадка: в работе — сверло, на тренировке — заглушка.",
-            code = """
-                class Repo(
-                    val io: CoroutineDispatcher =
-                        Dispatchers.IO,
-                )
-                // в тесте: Repo(io = testDispatcher)
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "ReportGenerator получает диспетчеры через DispatcherProvider"),
-                lesson(20, "Тест репозитория с подменённым IO"),
-            ),
-        ),
-        TheoryCard(
             id = "odin-testscheduler-na-test",
             title = "Один TestScheduler на тест",
             subtitle = "общие виртуальные часы",

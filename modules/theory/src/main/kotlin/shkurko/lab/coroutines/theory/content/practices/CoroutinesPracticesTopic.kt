@@ -7,7 +7,7 @@ import shkurko.lab.coroutines.theory.lesson
 /*
  * Порядок: где запускать → как устроить suspend-функцию → параллельность и её пределы →
  * потоки (main-safety, внедрение диспетчеров) → работа с внешним миром (колбэки, таймауты, повторы, дубли).
- * Ошибки («так не делай») — в разделе «Подводные камни», здесь — как делать.
+ * Ошибки («так не делай») — в разделе «Устранение проблем», здесь — как делать.
  */
 val coroutinesPracticesTopic = TheoryTopic(
     id = "practices-coroutines",
@@ -71,26 +71,6 @@ val coroutinesPracticesTopic = TheoryTopic(
             lessons = listOf(
                 lesson(2, "\"Параллельно через async\": 1 с вместо 2"),
                 lesson(8, "fan-out / fan-in и awaitAll"),
-            ),
-        ),
-        TheoryCard(
-            id = "suspend-funktsii-main-safe",
-            title = "suspend-функции — main-safe",
-            subtitle = "поток переключает тот, кто блокирует",
-            definition = "На IO переключает тот, кто блокирует: репозиторий или DAO.\n" +
-                "Тогда `suspend`-функцию можно звать с main без `withContext`.",
-            analogy = "Кухня сама решает, на какой плите готовить; официант просто приносит заказ.",
-            bad = """
-                // во ViewModel
-                withContext(IO) { repo.readFile() }
-            """.trimIndent(),
-            good = """
-                // в репозитории
-                suspend fun readFile() =
-                    withContext(io) { file.readText() }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "Main-safety: ReportGenerator сам уходит на нужный диспетчер"),
             ),
         ),
         TheoryCard(

@@ -1,17 +1,16 @@
-package shkurko.lab.coroutines.theory.content.curious
+package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Необязательные детали реализации: для тех, кому интересно, как это сделано.
- * Порядок: приостановка → диспетчеризация → пулы → состояния Job → редкие режимы запуска и контекста.
+ * Необязательно: тонкие детали, о которых спрашивают на собеседованиях.
  */
-val coroutinesInternalsTopic = TheoryTopic(
-    id = "curious-coroutines",
+val trickyCoroutinesTopic = TheoryTopic(
+    id = "tricky-coroutines",
     title = "Корутины",
-    subtitle = "COROUTINE_SUSPENDED, перехватчик, пулы, состояния Job",
+    subtitle = "приостановка, диспетчеры, пулы, Job",
     cards = listOf(
         TheoryCard(
             id = "coroutine-suspended",
@@ -113,22 +112,36 @@ val coroutinesInternalsTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "coroutinestart",
-            title = "CoroutineStart",
-            subtitle = "LAZY, UNDISPATCHED, ATOMIC",
-            definition = "Параметр start у `launch` и `async`:\n" +
-                "• DEFAULT — поставить в очередь диспетчера;\n" +
-                "• LAZY — не запускать до `start()`, `join()` или `await()`;\n" +
-                "• UNDISPATCHED — сразу в текущем потоке до первой приостановки;\n" +
-                "• ATOMIC — нельзя отменить до старта (редко).",
-            analogy = "Заказ: \"готовьте сейчас\", \"по звонку\" или \"прямо при мне\".",
+            id = "dispatchers-main-immediate",
+            title = "Dispatchers.Main.immediate",
+            subtitle = "немедленный Main",
+            definition = "Вариант Main, который не ставит код в очередь, если мы уже на главном потоке, " +
+                "а выполняет его сразу.\n" +
+                "Его используют `viewModelScope` и `lifecycleScope`: меньше задержек, и UI обновляется в том же кадре.",
+            analogy = "Ты уже стоишь у кассы — платишь сразу, а не идёшь в конец очереди.",
             code = """
-                val d = async(start = LAZY) { load() }
-                if (needed) d.await() // только тут
+                // уже на main; Main = Dispatchers.Main
+                launch(Main) { log("A") }
+                launch(Main.immediate) { log("B") }
+                log("C")  // порядок: B, C, A
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"async(start = LAZY)\""),
+                lesson(4, "\"Main vs Main.immediate\": порядок букв A…F в логе"),
             ),
+        ),
+        TheoryCard(
+            id = "visibility",
+            title = "Visibility",
+            subtitle = "видимость изменений",
+            definition = "Поток может не увидеть запись другого потока: значения кешируются в ядрах процессора.\n" +
+                "@Volatile, `synchronized`, Atomic* и Mutex гарантируют, что изменения станут видны.",
+            analogy = "Коллега правит свою копию документа, а ты всё ещё смотришь в старую.",
+            code = """
+                @Volatile var running = true
+                // без @Volatile цикл в другом потоке
+                // может не заметить running = false
+                while (running) { work() }
+            """.trimIndent(),
         ),
         TheoryCard(
             id = "threadlocal-i-ascontextelement",

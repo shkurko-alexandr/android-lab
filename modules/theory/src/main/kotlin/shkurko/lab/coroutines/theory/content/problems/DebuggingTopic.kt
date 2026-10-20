@@ -1,33 +1,33 @@
-package shkurko.lab.coroutines.theory.content.troubleshooting
+package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Отладка — проверка вручную, когда что-то пошло не так.
- * Порядок: сделать корутины видимыми (debug-режим, имена, стек) → логи → Flow → зависания.
- * Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».
+ * Отладка — проверка вручную, когда что-то пошло не так. Порядок: сделать корутины видимыми (debug-режим, имена, стек) → логи → Flow → зависания. Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».
  */
 val debuggingTopic = TheoryTopic(
     id = "debugging",
     title = "Отладка",
-    subtitle = "debug-режим, имена, стек, логи, зависшие корутины",
+    subtitle = "debug-режим, имена, логи, зависшие корутины",
     cards = listOf(
         TheoryCard(
             id = "debug-mode",
             title = "Debug Mode",
-            subtitle = "имя корутины в имени потока",
-            definition = "Свойство `kotlinx.coroutines.debug` добавляет к имени потока имя и номер корутины: " +
-                "в логах сразу видно, какая корутина что делает. Заодно включается stacktrace recovery.\n" +
-                "В Android — `System.setProperty` в Application, только для debug-сборки. " +
-                "Так сделано в CoroutineLabApp.",
+            subtitle = "имена корутин и полный стек",
+            definition = "Свойство `kotlinx.coroutines.debug` — в Android через `System.setProperty` " +
+                "в Application, только для debug-сборки:\n" +
+                "• к имени потока добавляется имя корутины: в логах видно, кто что делает;\n" +
+                "• в стеке ошибки после `await` или `withContext` видна и вызывающая сторона — " +
+                "за строкой \"Coroutine boundary\".",
             analogy = "Бейджи на конференции: сразу видно, кто есть кто.",
             code = """
                 System.setProperty(
                     "kotlinx.coroutines.debug", "on"
                 )
                 // поток: "main @load#12"
+                // at (Coroutine boundary)
             """.trimIndent(),
             lessons = listOf(
                 lesson(3, "Имена корутин в логе и на таймлайне"),
@@ -49,20 +49,6 @@ val debuggingTopic = TheoryTopic(
             lessons = listOf(
                 lesson(3, "CoroutineName — элемент контекста"),
             ),
-        ),
-        TheoryCard(
-            id = "stacktrace-recovery",
-            title = "Stacktrace Recovery",
-            subtitle = "восстановление стека",
-            definition = "После приостановки стек обрезан: видно только, где упало, но не кто вызвал.\n" +
-                "В debug-режиме исключение, прошедшее через `await` или `withContext`, получает куски стека " +
-                "вызывающей стороны. Граница отмечена строкой \"Coroutine boundary\".",
-            analogy = "Склеенная плёнка: два куска записи, место склейки помечено.",
-            code = """
-                at Repo.load(Repo.kt:12)
-                at (Coroutine boundary)
-                at MainVm.refresh(MainVm.kt:30)
-            """.trimIndent(),
         ),
         TheoryCard(
             id = "logi-s-potokom",

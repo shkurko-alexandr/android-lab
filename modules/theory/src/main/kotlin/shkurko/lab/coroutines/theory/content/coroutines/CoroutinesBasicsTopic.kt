@@ -1,19 +1,35 @@
-package shkurko.lab.coroutines.theory.content.basics
+package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Порядок повторяет уроки: 1 suspend → 2 builders, Job, Deferred → 3 scope, context → 4 dispatchers.
- * Отмена и ошибки (5–7) — в CancellationTopic, механика suspend — в deep/,
- * Mutex, Semaphore, Channel (8–10) — в troubleshooting/, select — в curious/.
+ * Зачем корутины → что это → как запустить → чем управлять → где выполняется.
  */
-val coroutinesTopic = TheoryTopic(
-    id = "coroutines",
-    title = "Корутины",
-    subtitle = "suspend, Job, scope, контекст, диспетчеры",
+val coroutinesBasicsTopic = TheoryTopic(
+    id = "coroutines-basics",
+    title = "Основы",
+    subtitle = "suspend, launch и async, Job, scope, контекст, диспетчеры",
     cards = listOf(
+        TheoryCard(
+            id = "zachem-korutiny",
+            title = "Сила корутин",
+            subtitle = "что дают и почему это эффективно",
+            definition = "• Код сверху вниз: обычные `try`/`catch` и циклы, без колбэков.\n" +
+                "• Дёшево: тысячи корутин на паре потоков, ожидание поток не занимает.\n" +
+                "• Отмена встроена: закрыл экран — работа остановилась.",
+            analogy = "Колбэк — записка \"закончишь — сделай X\". Корутина — рецепт, где \"подожди\" не держит повара.",
+            code = """
+                // колбэки
+                api.user { api.orders(it) { show(it) } }
+                // корутины
+                show(api.orders(api.user()))
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(1, "\"1000 потоков\" и \"1000 корутин\": сравни потоки и память"),
+            ),
+        ),
         TheoryCard(
             id = "coroutine",
             title = "Coroutine",
@@ -57,43 +73,21 @@ val coroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "coroutine-builder",
-            title = "Coroutine Builder",
-            subtitle = "построитель корутин",
-            definition = "Функция, которая запускает корутину:\n" +
-                "• `launch` — \"запусти и забудь\", возвращает Job;\n" +
-                "• `async` — с результатом, возвращает Deferred;\n" +
-                "• `runBlocking` — блокирует поток до конца, нужен для `main()` и тестов.",
-            analogy = "Поручения: \"сделай\" (launch), \"сделай и принеси результат\" (async), " +
-                "\"сделай, а я подожду рядом\" (runBlocking).",
-            code = """
-                val job = scope.launch { save() }
-                val deferred = scope.async { load() }
-                val data = deferred.await()
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(
-                    2,
-                    "\"launch → Job\", \"Параллельно через async\", \"runBlocking на main\" — три билдера подряд",
-                ),
-            ),
-        ),
-        TheoryCard(
             id = "launch-vs-async",
             title = "launch vs async",
-            subtitle = "когда что выбирать",
-            definition = "• `launch` — работа без результата: сохранить, отправить. Ждать — `join()`.\n" +
-                "• `async` — нужен результат, часто несколько параллельно. Забрать — `await()`.\n" +
-                "Ошибка в обоих случаях сразу отменяет родителя; `await()` ещё и бросит её.",
+            subtitle = "чем запустить корутину",
+            definition =
+                "• `launch` — работа без результата: сохранить, отправить. Вернёт Job, дождаться — `join()`.\n" +
+                    "• `async` — нужен результат. Вернёт Deferred, забрать — `await()`.\n" +
+                    "• `runBlocking` — блокирует поток: только для `main()` и тестов.",
             analogy = "Отправить письмо или заказать справку: справку потом придётся забрать.",
             code = """
-                val a = async { api.prices() }
-                val b = async { api.stock() }
-                show(a.await(), b.await())
+                launch { analytics.send(event) }
+                val user = async { api.user() }
+                show(user.await())
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"launch → Job\" и \"Параллельно через async\""),
-                lesson(7, "launch и async: где на самом деле ловить ошибки"),
+                lesson(2, "\"launch → Job\", \"Параллельно через async\", \"runBlocking на main\""),
             ),
         ),
         TheoryCard(
@@ -113,24 +107,6 @@ val coroutinesTopic = TheoryTopic(
             lessons = listOf(
                 lesson(2, "\"launch → Job\": что можно сделать с Job"),
                 lesson(5, "\"Состояния Job\": как меняются isActive, isCompleted и isCancelled"),
-            ),
-        ),
-        TheoryCard(
-            id = "deferred",
-            title = "Deferred",
-            subtitle = "отложенный результат",
-            definition = "Job с результатом — то, что возвращает `async`.\n" +
-                "Значение получают через `await()`: он приостанавливает корутину, пока результат не готов. " +
-                "Если `async` упал, `await()` бросит то же исключение.",
-            analogy = "Квитанция из химчистки: по ней потом заберёшь вещь.",
-            code = """
-                val user = async { api.user() }
-                val news = async { api.news() }
-                show(user.await(), news.await())
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"Параллельно через async\" и \"async(start = LAZY)\""),
-                lesson(8, "Много async сразу и сбор результатов через awaitAll"),
             ),
         ),
         TheoryCard(
@@ -191,24 +167,6 @@ val coroutinesTopic = TheoryTopic(
             ),
         ),
         TheoryCard(
-            id = "dispatchers-main-immediate",
-            title = "Dispatchers.Main.immediate",
-            subtitle = "немедленный Main",
-            definition = "Вариант Main, который не ставит код в очередь, если мы уже на главном потоке, " +
-                "а выполняет его сразу.\n" +
-                "Его используют `viewModelScope` и `lifecycleScope`: меньше задержек, и UI обновляется в том же кадре.",
-            analogy = "Ты уже стоишь у кассы — платишь сразу, а не идёшь в конец очереди.",
-            code = """
-                // уже на main; Main = Dispatchers.Main
-                launch(Main) { log("A") }
-                launch(Main.immediate) { log("B") }
-                log("C")  // порядок: B, C, A
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "\"Main vs Main.immediate\": порядок букв A…F в логе"),
-            ),
-        ),
-        TheoryCard(
             id = "withcontext",
             title = "withContext",
             subtitle = "выполнить в другом контексте",
@@ -232,7 +190,8 @@ val coroutinesTopic = TheoryTopic(
             subtitle = "main-safe функцию можно звать с главного потока",
             definition = "Main-safe функцию можно смело вызывать с главного потока: она сама уходит на нужный " +
                 "диспетчер.\n" +
-                "Правило для репозиториев и use case'ов: вызывающий не думает о потоках.",
+                "Переключает тот, кто блокирует: репозиторий или DAO. Тогда ViewModel и use case " +
+                "не думают о потоках и не пишут `withContext`.",
             analogy = "Курьер сам выбирает маршрут: тебе нужно только дождаться посылку.",
             code = """
                 suspend fun readConfig(): String =
@@ -243,6 +202,24 @@ val coroutinesTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "Класс ReportGenerator в коде урока — образец main-safe класса"),
+            ),
+        ),
+        TheoryCard(
+            id = "coroutinestart",
+            title = "CoroutineStart",
+            subtitle = "LAZY, UNDISPATCHED, ATOMIC",
+            definition = "Параметр start у `launch` и `async`:\n" +
+                "• DEFAULT — поставить в очередь диспетчера;\n" +
+                "• LAZY — не запускать до `start()`, `join()` или `await()`;\n" +
+                "• UNDISPATCHED — сразу в текущем потоке до первой приостановки;\n" +
+                "• ATOMIC — нельзя отменить до старта (редко).",
+            analogy = "Заказ: \"готовьте сейчас\", \"по звонку\" или \"прямо при мне\".",
+            code = """
+                val d = async(start = LAZY) { load() }
+                if (needed) d.await() // только тут
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(2, "\"async(start = LAZY)\""),
             ),
         ),
     ),

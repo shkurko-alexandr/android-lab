@@ -1,17 +1,16 @@
-package shkurko.lab.coroutines.theory.content.curious
+package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.coroutines.theory.TheoryCard
 import shkurko.lab.coroutines.theory.TheoryTopic
 import shkurko.lab.coroutines.theory.lesson
 
 /*
- * Необязательные подробности про каналы и Flow — для тех, кому интересно глубже.
- * Порядок: каналы (типы, produce, select) → буфер SharedFlow → как Flow прерывается → callbackFlow.
+ * Необязательно: тонкие детали Flow и каналов.
  */
-val flowChannelsInsideTopic = TheoryTopic(
-    id = "curious-flow",
-    title = "Flow и каналы",
-    subtitle = "типы каналов, produce, select, буфер SharedFlow, прерывание Flow",
+val trickyFlowTopic = TheoryTopic(
+    id = "tricky-flow",
+    title = "Flow",
+    subtitle = "каналы, буферы, как устроены операторы",
     cards = listOf(
         TheoryCard(
             id = "channel-types",
@@ -30,44 +29,6 @@ val flowChannelsInsideTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(10, "Типы буферов каналов на таймлайне"),
-            ),
-        ),
-        TheoryCard(
-            id = "produce",
-            title = "produce",
-            subtitle = "корутина-источник с каналом",
-            definition = "`produce { }` запускает корутину и отдаёт ReceiveChannel: внутри `send`, снаружи — " +
-                "for (x in channel). Канал закроется, когда корутина закончит.\n" +
-                "Сегодня чаще берут Flow; `produce` полезен для fan-out — несколько потребителей делят элементы.",
-            analogy = "Раздача на кухне: повар ставит тарелки, официанты разбирают.",
-            code = """
-                val jobs = produce {
-                    urls.forEach { send(it) }
-                }
-                repeat(3) {
-                    launch { for (u in jobs) load(u) }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(10, "produce и fan-out: три потребителя делят работу"),
-            ),
-        ),
-        TheoryCard(
-            id = "select",
-            title = "select",
-            subtitle = "выбор первого события",
-            definition = "Ждёт сразу несколько событий и берёт то, что случится первым: ответ одного из серверов " +
-                "или сообщение из одного из каналов.",
-            analogy = "Вызвал такси в двух приложениях — садишься в ту машину, что приехала первой.",
-            code = """
-                val fastest = select {
-                    mirrorA.onAwait { it }
-                    mirrorB.onAwait { it }
-                }
-            """.trimIndent(),
-            lessons = listOf(
-                lesson(8, "\"Первый ответ\" из нескольких зеркал, остальные запросы отменяются"),
-                lesson(10, "select по нескольким каналам"),
             ),
         ),
         TheoryCard(
@@ -107,6 +68,26 @@ val flowChannelsInsideTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
+            ),
+        ),
+        TheoryCard(
+            id = "operator-obyortka",
+            title = "Оператор — обёртка",
+            subtitle = "как устроен map",
+            definition = "`map` создаёт новый Flow. Его `collect` собирает исходный и для каждого значения " +
+                "вызывает emit(`transform(it)`).\n" +
+                "Цепочка операторов — матрёшка: внешний `collect` запускает внутренние по очереди. " +
+                "Без терминального оператора ничего не выполняется.",
+            analogy = "Матрёшка: открыл внешнюю — внутри следующая.",
+            code = """
+                fun <T, R> Flow<T>.map(
+                    f: suspend (T) -> R,
+                ) = flow {
+                    collect { emit(f(it)) }
+                }
+            """.trimIndent(),
+            lessons = listOf(
+                lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
             ),
         ),
         TheoryCard(

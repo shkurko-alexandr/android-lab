@@ -13,7 +13,7 @@
 
 ## Как изучать
 
-1. **Теория** в приложении: темы «Введение» и «Многопоточность» (Thread, Main thread, Blocking / Non-blocking, Concurrency), затем в теме «Корутины» — Coroutine, suspend function; в разделе «Под капотом» — Suspension point, Continuation, CPS / State machine, «Почему корутина дешёвая».
+1. **Теория** в приложении: раздел «Основы» — темы «Введение» и «Потоки» (Thread, Main Thread, Sync / Async и Blocking, Concurrency / Parallelism); раздел «Корутины» — тема «Основы» (Coroutine, suspend function) и «Под капотом» (Suspension Point, Continuation / State Machine, «Почему корутина дешёвая»).
 2. Открой `SuspendLesson.kt`. Сначала блок **ЛОГИКА** (`Doorbell`, `loadAwait`), потом **СЦЕНАРИИ**.
 3. В приложении по каждому сценарию: прочитай описание → **предскажи**, что будет на таймлайне → запусти → сравни.
    - Сценарии 1 и 2: сравни общее время и индикатор «main жив?» в углу.

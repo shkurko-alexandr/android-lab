@@ -7,10 +7,10 @@ import org.junit.jupiter.api.Test
 class TheorySearchTest {
 
     @Test
-    fun `CoroutineContext находится первым в Основах`() {
+    fun `CoroutineContext находится первым в Корутинах`() {
         val hits = searchTheory("coroutinecontext")
         val first = hits.first()
-        assertEquals("Основы", first.part.title)
+        assertEquals("Корутины", first.part.title)
         assertEquals("CoroutineContext", first.card.title)
     }
 
