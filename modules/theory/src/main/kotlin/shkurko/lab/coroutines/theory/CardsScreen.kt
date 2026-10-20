@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -53,10 +54,8 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.designsystem.component.CodeBlock
@@ -293,33 +292,47 @@ private fun TheoryCardView(
 
 /**
  * Текст карточки: каждая строка — отдельный абзац.
- * Строки «• …» и «1. …» — пункты списка: перенос выравнивается по тексту, а не по маркеру.
+ * Строки «• …» и «1. …» — пункты списка: маркер стоит отдельно, текст пункта — колонкой справа от него.
+ * Иначе выравнивание по ширине растягивает и пробел после маркера.
  */
 @Composable
 private fun Paragraphs(text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         text.lines().forEach { line ->
-            val indent = when {
-                line.startsWith("• ") -> 12.sp
-                listNumber.containsMatchIn(line) -> 16.sp
-                else -> null
+            val marker = listMarker.find(line)?.value
+            if (marker == null) {
+                ParagraphText(line)
+            } else {
+                Row {
+                    Text(
+                        marker.trimEnd(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.width(markerWidth),
+                    )
+                    ParagraphText(line.removePrefix(marker), Modifier.weight(1f))
+                }
             }
-            Text(
-                withCode(line),
-                // по ширине + переносы слов: без переносов между словами остаются дыры
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    textIndent = indent?.let { TextIndent(restLine = it) },
-                    hyphens = Hyphens.Auto,
-                    localeList = LocaleList("ru"), // русские правила переносов при любом языке телефона
-                    lineBreak = LineBreak.Paragraph,
-                ),
-                textAlign = TextAlign.Justify,
-            )
         }
     }
 }
 
-private val listNumber = Regex("""^\d+\. """)
+@Composable
+private fun ParagraphText(text: String, modifier: Modifier = Modifier) {
+    Text(
+        withCode(text),
+        // по ширине + переносы слов: без переносов между словами остаются дыры
+        style = MaterialTheme.typography.bodyLarge.copy(
+            hyphens = Hyphens.Auto,
+            localeList = LocaleList("ru"), // русские правила переносов при любом языке телефона
+            lineBreak = LineBreak.Paragraph,
+        ),
+        textAlign = TextAlign.Justify,
+        modifier = modifier,
+    )
+}
+
+private val listMarker = Regex("""^(• |\d+\. )""")
+private val markerWidth = 18.dp
 
 /** Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса. */
 @Composable
