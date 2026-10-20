@@ -71,8 +71,9 @@ val flowInsideTopic = TheoryTopic(
             title = "Context Preservation",
             subtitle = "сохранение контекста",
             definition = "`collect` выполняется в контексте того, кто его вызвал. Поэтому `emit` из `withContext` " +
-                "или `launch` внутри `flow { }` запрещён — IllegalStateException.\n" +
-                "Сменить контекст источника — `flowOn`, слать из нескольких корутин — `channelFlow`.",
+                "или `launch` внутри `flow { }` запрещён.\n" +
+                "Увидел IllegalStateException \"Flow invariant is violated\" — ищи такой `emit`. Сменить поток " +
+                "источника — `flowOn`, слать из нескольких корутин — `channelFlow`.",
             analogy = "Посылка с адресом: курьер не может отдать её по другому адресу.",
             code = """
                 channelFlow {
