@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
@@ -184,8 +184,11 @@ fun ProgressLine(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
-            // фиксированная ширина — чтобы полоски во всех карточках были одной длины
-            modifier = Modifier.padding(start = LabTheme.spacing.s).width(52.dp),
+            maxLines = 1,
+            softWrap = false,
+            // минимальная ширина — чтобы полоски во всех карточках были одной длины;
+            // длинное число («144 / 203») раздвигает место, а не переносится
+            modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 52.dp),
         )
     }
 }
