@@ -79,7 +79,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             id = "job-in-launch",
             title = "Job() в launch",
             subtitle = "связь с родителем разорвана",
-            definition = "launch(`Job()`) и launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
+            definition = "launch(`Job()`) или launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
                 "Отмена scope её не остановит, а supervisor не действует на её детей.",
             analogy = "Ребёнка записали в другую семью: родители уехали, а он остался.",
             bad = """

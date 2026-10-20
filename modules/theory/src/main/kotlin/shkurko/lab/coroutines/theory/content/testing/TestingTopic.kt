@@ -36,9 +36,9 @@ val testingTopic = TheoryTopic(
             id = "virtual-time",
             title = "Virtual Time",
             subtitle = "виртуальное время",
-            definition =
-                "В `runTest` `delay(10_000)` выполняется мгновенно, а часы `currentTime` показывают 10 000.\n" +
-                    "Временем управляют вручную: `advanceTimeBy`, `runCurrent`, `advanceUntilIdle`.",
+            definition = "В `runTest` `delay(10_000)` выполняется мгновенно, а часы `currentTime` показывают 10 " +
+                "000.\n" +
+                "Время двигают вручную: `advanceTimeBy`, `runCurrent`, `advanceUntilIdle`.",
             analogy = "Машина времени для теста: сказал \"прошло 10 секунд\" — и они прошли.",
             code = """
                 launch { delay(1_000); done = true }
@@ -76,20 +76,19 @@ val testingTopic = TheoryTopic(
             id = "one-testscheduler-per-test",
             title = "Один TestScheduler на тест",
             subtitle = "общие виртуальные часы",
-            definition = "`runTest` создаёт TestScheduler — виртуальные часы. Тестовые диспетчеры должны " +
-                "делить их, иначе `advanceTimeBy` двигает не те часы.",
+            definition = "`StandardTestDispatcher()` без аргумента заводит свои часы: `advanceTimeBy` из " +
+                "`runTest` их не двигает, и задержки в коде не пройдут. Передавай `testScheduler`.",
             analogy = "Все участники забега сверяют часы по одному судье.",
             bad = """
-                runTest {
-                    Repo(StandardTestDispatcher())
-                        .load() // свои часы
-                }
+                // внутри runTest
+                val io = StandardTestDispatcher()
+                Repo(io).load() // свои часы
             """.trimIndent(),
             good = """
-                runTest {
-                    Repo(StandardTestDispatcher(
-                        testScheduler)).load()
-                }
+                val io = StandardTestDispatcher(
+                    testScheduler,
+                )
+                Repo(io).load()
             """.trimIndent(),
             lessons = listOf(
                 lesson(20, "Тест репозитория с подменённым IO"),
@@ -100,16 +99,14 @@ val testingTopic = TheoryTopic(
             title = "Dispatchers.setMain",
             subtitle = "Android · подмена главного диспетчера",
             definition = "В unit-тестах нет Android main-потока, и код с `viewModelScope` упадёт.\n" +
-                "`Dispatchers.setMain(testDispatcher)` подменяет Main на тестовый. Удобно оформить это " +
-                "расширением JUnit 5 — MainDispatcherExtension.",
+                "`Dispatchers.setMain(test)` подменяет Main на тестовый, `resetMain()` возвращает. " +
+                "MainDispatcherExtension делает это сам до и после каждого теста.",
             analogy = "Дублёр на репетиции вместо звезды.",
             code = """
+                // до теста: Dispatchers.setMain(test)
+                // после: Dispatchers.resetMain()
                 @JvmField @RegisterExtension
                 val main = MainDispatcherExtension()
-
-                @Test fun refresh() = runTest {
-                    vm.refresh(); advanceUntilIdle()
-                }
             """.trimIndent(),
             lessons = listOf(
                 lesson(20, "MainDispatcherExtension из testutil и тест ViewModel"),

@@ -89,7 +89,7 @@ val androidTopic = TheoryTopic(
         ),
         TheoryCard(
             id = "statein-whilesubscribed-5000",
-            title = "stateIn(WhileSubscribed(5000))",
+            title = "stateIn + WhileSubscribed",
             subtitle = "UI-состояние во ViewModel",
             definition = "Источник работает, пока есть подписчики, и засыпает через 5 с после ухода " +
                 "последнего: в фоне батарея цела, а поворот экрана не перезапускает загрузку.",
@@ -147,13 +147,13 @@ val androidTopic = TheoryTopic(
             id = "who-launches-coroutines",
             title = "Кто запускает корутины",
             subtitle = "ViewModel запускает, данные отдают suspend и Flow",
-            definition = "• Репозиторий и use case — `suspend`-функции и Flow, без своих scope.\n" +
-                "• ViewModel решает, когда запускать и отменять: `viewModelScope`.\n" +
-                "Тогда отмена работает сама: закрыли экран — остановилось всё.",
+            definition = "Репозиторий и use case сами корутины не запускают — они отдают `suspend`-функции и Flow.\n" +
+                "Запускает ViewModel в `viewModelScope`: закрыли экран — отменилось всё, что для него делалось.",
             analogy = "Кухня готовит по заказу, а заказывает официант — когда гость за столом.",
             code = """
-                class Repo { suspend fun load(): User }
-                // ViewModel
+                // Repo: только suspend и Flow
+                suspend fun load(): User
+                // ViewModel решает, когда:
                 viewModelScope.launch {
                     _state.value = repo.load().toUi()
                 }
@@ -171,10 +171,10 @@ val androidTopic = TheoryTopic(
                 "Свой блокирующий код (файлы, старые SDK) — оборачивай.",
             analogy = "Посуда уже из посудомойки — второй раз мыть не надо.",
             bad = """
-                withContext(IO) { dao.getUser(id) }
+                withContext(IO) { api.user(id) }
             """.trimIndent(),
             good = """
-                dao.getUser(id) // suspend, main-safe
+                api.user(id) // Retrofit, main-safe
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "Main-safety: кто отвечает за переключение потока"),

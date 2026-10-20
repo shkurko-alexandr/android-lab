@@ -21,7 +21,7 @@ val testingFlowTopic = TheoryTopic(
                 "Ругается на пропущенные и лишние события и ждёт с таймаутом — тест не зависнет навсегда.",
             analogy = "Контролёр на конвейере проверяет каждую деталь по порядку.",
             code = """
-                vm.state.test {
+                vm.state.test { // test — из Turbine
                     assertEquals(Loading, awaitItem())
                     assertEquals(Data(xs), awaitItem())
                     cancelAndIgnoreRemainingEvents()
@@ -55,7 +55,7 @@ val testingFlowTopic = TheoryTopic(
             id = "test-stateflow",
             title = "Тест StateFlow",
             subtitle = "stateIn и WhileSubscribed в тесте",
-            definition = "`stateIn(WhileSubscribed)` запускает источник, только пока есть подписчик: " +
+            definition = "`stateIn(WhileSubscribed)` запускает источник, только пока у StateFlow есть подписчик: " +
                 "без `collect` value так и останется начальным.\n" +
                 "В тесте сначала подпишись (Turbine или `backgroundScope`), потом меняй данные и проверяй.",
             analogy = "Табло, которое включается, только когда на него смотрят.",

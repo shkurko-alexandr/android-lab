@@ -17,8 +17,7 @@ val syncTopic = TheoryTopic(
             title = "Mutex",
             subtitle = "взаимное исключение",
             definition = "Замок для корутин: внутри `withLock` в один момент только одна корутина. Ждущие не " +
-                "блокируют поток, а приостанавливаются.\n" +
-                "Mutex не реентерабельный: повторный `lock()` из той же корутины зависнет навсегда.",
+                "блокируют поток, а приостанавливаются.",
             analogy = "Та же очередь в примерочную, но ждёшь не у двери, а в кафе: тебя позовут.",
             code = """
                 val mutex = Mutex()
@@ -35,16 +34,15 @@ val syncTopic = TheoryTopic(
             id = "atomic",
             title = "Atomic",
             subtitle = "атомарные переменные",
-            definition = "AtomicInteger, AtomicReference и похожие меняют значение одной неделимой операцией — " +
-                "без замков и без приостановки.\n" +
+            definition = "AtomicInteger, AtomicBoolean, AtomicReference меняют значение одной неделимой операцией " +
+                "— без замков и без приостановки.\n" +
                 "Подходят для счётчика или флага. Меняется несколько полей сразу — нужен Mutex.",
-            analogy = "Турникет в метро считает проходы сам: двое одновременно не собьют счёт.",
+            analogy = "Турникет: пропускает ровно одного, вдвоём не проскочить.",
             code = """
-                val count = AtomicInteger()
-                repeat(1_000) {
-                    launch(Dispatchers.Default) {
-                        count.incrementAndGet()
-                    }
+                val started = AtomicBoolean()
+                fun start() {
+                    if (started.getAndSet(true)) return
+                    scope.launch { sync() } // один раз
                 }
             """.trimIndent(),
             lessons = listOf(

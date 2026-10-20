@@ -37,12 +37,13 @@ val flowMistakesTopic = TheoryTopic(
             id = "mutated-object-in-stateflow",
             title = "Изменили объект внутри StateFlow",
             subtitle = "UI не обновляется",
-            definition = "Список поменяли на месте и положили тот же объект: equals говорит \"равно\", " +
-                "подписчики ничего не получат.",
+            definition = "StateFlow сравнивает новое значение со старым через `equals`. Положили тот же объект, " +
+                "изменённый на месте, — \"ничего не изменилось\", UI не обновится.",
             analogy = "Исправить цифру в табло ручкой: система не знает, что расписание сменилось.",
             bad = """
-                _state.value.items.add(item)
-                _state.value = _state.value
+                val s = _state.value
+                s.items.add(item)  // тот же список
+                _state.value = s   // равно — пропуск
             """.trimIndent(),
             good = """
                 _state.update {
@@ -68,6 +69,7 @@ val flowMistakesTopic = TheoryTopic(
             good = """
                 val news = repo.news()
                     .shareIn(scope, WhileSubscribed())
+                // один запрос на обоих подписчиков
             """.trimIndent(),
             lessons = listOf(
                 lesson(15, "Холодный и горячий источник с двумя подписчиками"),
