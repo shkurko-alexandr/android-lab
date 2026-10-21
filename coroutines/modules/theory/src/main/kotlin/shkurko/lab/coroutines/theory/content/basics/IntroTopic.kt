@@ -55,9 +55,7 @@ val introTopic = TheoryTopic(
                 // по очереди: 300 + 300 мс
                 val user = api.user()
                 val news = api.news()
-                // одновременно: ~300 мс
-                val u = async { api.user() }
-                val n = async { api.news() }
+                // поток всё это время просто ждёт
             """.trimIndent(),
             lessons = listOf(
                 lesson(2, "\"Последовательно\" и \"Параллельно через async\": 2 с против 1 с на тех же запросах"),
@@ -72,10 +70,10 @@ val introTopic = TheoryTopic(
                 "Ускорить можно, только раздав работу нескольким ядрам. И главное — не на главном потоке.",
             analogy = "Почистить мешок картошки: быстрее выйдет, только если позвать ещё людей.",
             code = """
-                val bitmap =
-                    withContext(Dispatchers.Default) {
-                        applyFilter(photo) // ~500 мс
-                    }
+                // на main экран замрёт на полсекунды
+                val bitmap = applyFilter(photo)
+                // в отдельном потоке — нет
+                thread { applyFilter(photo) }
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "\"Default: вычисления\": сколько задач идёт одновременно и сколько ядер у устройства"),

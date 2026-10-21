@@ -53,13 +53,14 @@ val threadProblemsTopic = TheoryTopic(
             title = "Deadlock",
             subtitle = "взаимная блокировка",
             definition = "Двое ждут друг друга вечно: A держит замок 1 и ждёт 2, B держит 2 и ждёт 1.\n" +
-                "В корутинах классика — `runBlocking` на главном потоке ждёт корутину, которой нужен главный поток.",
+                "Лечится одинаковым порядком: все берут замки в одной и той же последовательности.\n" +
+                "В корутинах так зависает `runBlocking` на главном потоке — это урок 2.",
             analogy = "Двое в узком коридоре вежливо ждут, пока пройдёт другой.",
             code = """
-                // вызвано на main-потоке:
-                runBlocking {
-                    withContext(Main) { } // ∞
-                }
+                // поток A: держит a, ждёт b
+                synchronized(a) { synchronized(b) { } }
+                // поток B: держит b, ждёт a
+                synchronized(b) { synchronized(a) { } }
             """.trimIndent(),
             lessons = listOf(
                 lesson(2, "\"runBlocking на main — НЕ делай так\": почему этот билдер опасен на главном потоке"),
@@ -70,14 +71,13 @@ val threadProblemsTopic = TheoryTopic(
             title = "Starvation",
             subtitle = "голодание",
             definition = "Задача долго не получает ресурс, потому что его заняли другие.\n" +
-                "Пример: блокирующие вызовы заняли все потоки `Dispatchers.Default`, и вычисления стоят в очереди.",
+                "Пример: блокирующие вызовы заняли все потоки пула, и вычисления стоят в очереди.",
             analogy = "В столовой все места заняли те, кто просто сидит в телефоне, а с подносами стоят в проходе.",
             code = """
+                val pool = newFixedThreadPool(4)
                 repeat(100) {
-                    launch(Dispatchers.Default) {
-                        Thread.sleep(5_000) // занят
-                    }
-                }
+                    pool.submit { Thread.sleep(5_000) }
+                } // остальные задачи ждут в очереди
             """.trimIndent(),
             lessons = listOf(
                 lesson(4, "\"Блокировка в Default — плохо\": задачи ждут, пока освободится поток"),
