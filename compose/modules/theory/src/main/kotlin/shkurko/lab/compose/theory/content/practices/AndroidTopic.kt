@@ -15,11 +15,12 @@ val androidTopic = TheoryTopic(
             id = "edge-to-edge",
             title = "Edge-to-edge и insets",
             subtitle = "контент под системными панелями",
-            definition = "С Android 15 приложение рисует на весь экран: под статус-баром и панелью навигации. " +
-                "Отступы от них — insets.\n" +
-                "• `Scaffold` и Material-компоненты учитывают их сами.\n" +
-                "• Свой экран — `windowInsetsPadding(WindowInsets.safeDrawing)`.\n" +
-                "Фон — до краёв, кнопки и текст — внутри отступов.",
+            definition =
+                "С Android 15 (targetSdk 35) приложение рисует на весь экран: под статус-баром и панелью навигации. " +
+                    "Отступы от них — insets.\n" +
+                    "• `Scaffold` и Material-компоненты учитывают их сами.\n" +
+                    "• Свой экран — `windowInsetsPadding(WindowInsets.safeDrawing)`.\n" +
+                    "Фон — до краёв, кнопки и текст — внутри отступов.",
             analogy = "Фото на весь экран: картинка до краёв, а важное — не под вырезом камеры.",
             code = """
                 Box(

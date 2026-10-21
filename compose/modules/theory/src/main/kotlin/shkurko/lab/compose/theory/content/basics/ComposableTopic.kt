@@ -110,10 +110,11 @@ val composableTopic = TheoryTopic(
             analogy = "Зеркало только отражает: если бы оно ещё и звонило кому-то при каждом взгляде, " +
                 "в ванную было бы страшно заходить.",
             code = """
+                var renders = 0 // глобальная
+
                 @Composable
                 fun Profile(id: String) {
-                    analytics.log("open") // при каждом
-                    // вызове — лишний лог
+                    renders++ // сколько раз? неизвестно
                     ProfileContent(id)
                 }
             """.trimIndent(),
