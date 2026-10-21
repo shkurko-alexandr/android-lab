@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.problems
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Отладка — проверка вручную, когда что-то пошло не так. Порядок: сделать корутины видимыми (debug-режим, имена, стек) → логи → Flow → зависания. Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».

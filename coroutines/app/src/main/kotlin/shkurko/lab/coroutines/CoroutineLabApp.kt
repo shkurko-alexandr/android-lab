@@ -8,11 +8,11 @@ import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.feedback.FeedbackOutbox
-import shkurko.lab.coroutines.feedback.FeedbackStore
-import shkurko.lab.coroutines.feedback.FeedbackUser
-import shkurko.lab.coroutines.feedback.SheetsFeedbackSender
-import shkurko.lab.coroutines.theory.ReadProgress
+import shkurko.lab.kit.feedback.FeedbackOutbox
+import shkurko.lab.kit.feedback.FeedbackStore
+import shkurko.lab.kit.feedback.FeedbackUser
+import shkurko.lab.kit.feedback.SheetsFeedbackSender
+import shkurko.lab.kit.theory.ReadProgress
 
 class CoroutineLabApp : Application() {
     /** Статус прочтения карточек теории — один на всё приложение. */

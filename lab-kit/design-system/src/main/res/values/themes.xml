@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Тема окна (до того, как отрисуется Compose): только фон, чтобы не было «вспышки» при запуске.
+        Всё остальное оформление — в Compose: shkurko.lab.kit.designsystem.theme.LabAppTheme.
+    -->
+    <style name="Theme.Lab" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lab_window_background</item>
+    </style>
+</resources>

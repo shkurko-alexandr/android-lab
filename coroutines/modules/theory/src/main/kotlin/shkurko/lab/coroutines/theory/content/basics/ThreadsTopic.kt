@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.basics
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Из чего состоит программа → главный поток и его бюджет → как ждать → как задачи делят время и ядра.

@@ -13,7 +13,7 @@ android {
 
 dependencies {
     // api: уроки используют и тему, и корутины напрямую
-    api(project(":core-design-system"))
+    api("shkurko.lab:design-system")
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.runtime.compose)

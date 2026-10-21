@@ -3,6 +3,10 @@ package shkurko.lab.coroutines.theory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.firstUnreadTopic
+import shkurko.lab.kit.theory.nextUnreadPart
+import shkurko.lab.kit.theory.nextUnreadTopic
 
 /** Куда ведут кнопки «Следующая тема» и «Продолжить». */
 class NextTopicTest {
@@ -11,25 +15,33 @@ class NextTopicTest {
 
     @Test
     fun `следующая тема — ближайшая непройденная после текущей`() {
-        val (first, second, third) = theoryTopics
-        assertEquals(third, nextUnreadTopic(first, readAll(second)))
+        val (first, second, third) = coroutinesTheory.topics
+        assertEquals(third, coroutinesTheory.nextUnreadTopic(first, readAll(second)))
     }
 
     @Test
     fun `после последней темы поиск идёт с начала`() {
-        assertEquals(theoryTopics.first(), nextUnreadTopic(theoryTopics.last(), emptySet()))
+        assertEquals(
+            coroutinesTheory.topics.first(),
+            coroutinesTheory.nextUnreadTopic(coroutinesTheory.topics.last(), emptySet()),
+        )
     }
 
     @Test
     fun `всё прочитано — следующей темы нет`() {
-        assertNull(nextUnreadTopic(theoryTopics.first(), readAll(*theoryTopics.toTypedArray())))
+        assertNull(
+            coroutinesTheory.nextUnreadTopic(
+                coroutinesTheory.topics.first(),
+                readAll(*coroutinesTheory.topics.toTypedArray()),
+            ),
+        )
     }
 
     @Test
     fun `раздел пройден — предлагается следующий раздел`() {
-        val first = theoryParts.first()
+        val first = coroutinesTheory.parts.first()
         val read = readAll(*first.topics.toTypedArray())
         assertNull(first.firstUnreadTopic(read))
-        assertEquals(theoryParts[1], nextUnreadPart(first, read))
+        assertEquals(coroutinesTheory.parts[1], coroutinesTheory.nextUnreadPart(first, read))
     }
 }

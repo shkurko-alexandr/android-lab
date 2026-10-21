@@ -8,4 +8,8 @@
 | compose/ | Compose Lab — Jetpack Compose | в работе |
 
 Каждый курс — своя Gradle-сборка: в Android Studio открывай папку курса, команды `./gradlew` — оттуда же.
-Общий каркас (дизайн-система, теория, отзывы) переезжает в `lab-kit/`.
+Общий каркас — `lab-kit/` (дизайн-система, теория, отзывы) и `build-logic/` (настройка Gradle-модулей):
+курсы подключают их через composite build, без публикации. Один каталог версий — `gradle/libs.versions.toml`.
+
+Первый запуск: в `<курс>/local.properties` и `lab-kit/local.properties` — `sdk.dir=…` (Android Studio
+создаёт его сам при открытии курса; для `lab-kit` — скопировать строку).

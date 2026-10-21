@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.practices
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Порядок: где запускать (viewModelScope, lifecycleScope) → почему именно там (configuration change) →

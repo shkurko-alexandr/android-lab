@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.trace.LogLine
-import shkurko.lab.coroutines.designsystem.component.LabIcons
-import shkurko.lab.coroutines.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Лог: «время мс [поток] корутина: текст». Автоматически прокручивается вниз. */
 @Composable

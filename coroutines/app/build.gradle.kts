@@ -19,11 +19,11 @@ android {
 }
 
 dependencies {
-    implementation(project(":core-design-system")) // тема Material 3 + Compose (через api)
+    implementation("shkurko.lab:design-system") // тема Material 3 + Compose (через api)
     implementation(project(":core-engine")) // экран урока
     implementation(project(":lessons"))
-    implementation(project(":theory"))
-    implementation(project(":feedback"))
+    implementation(project(":theory-content")) // тексты карточек; механика — shkurko.lab:theory через api
+    implementation("shkurko.lab:feedback")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

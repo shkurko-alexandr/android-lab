@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import shkurko.lab.coroutines.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * «Пульс» главного потока. Анимация рисуется на main-потоке:

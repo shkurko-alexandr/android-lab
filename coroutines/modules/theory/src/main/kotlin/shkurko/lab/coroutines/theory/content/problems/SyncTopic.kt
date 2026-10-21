@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.problems
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Замки → атомики → один поток → неизменяемость → типовые задачи → ловушки → ограничение нагрузки.

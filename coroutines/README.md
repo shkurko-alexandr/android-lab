@@ -58,16 +58,15 @@ playground/src/main/kotlin/playground/l02/
 modules/
   lessons/                 :lessons — УРОКИ, главное, что здесь изучать
     lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
-  theory/                  :theory — «Теория»: разделы → темы → карточки, поиск (TheorySearch),
-                             ReadProgress — статус прочтения
-    theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, coroutines, flow,
-                             practices, problems, testing, migration, tricky
-  feedback/                :feedback — отзывы о карточках: очередь, отправка в Google-таблицу, CSV (docs/FEEDBACK.md)
+  theory/                  :theory-content — тексты карточек (content/*Topic.kt, по папке на раздел: basics,
+                             coroutines, flow, practices, problems, testing, migration, tricky)
+                             и список разделов CoroutinesTheory.kt
   core/
     core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
                              trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
                              экран урока), demo/ (фейковые API с задержками)
-    core-design-system/    :core-design-system — тема Material 3 и общие UI-компоненты
+../lab-kit/                общие библиотеки всех курсов: design-system (тема M3), theory (экраны, поиск,
+                             прогресс), theory-testing, feedback (отзывы, docs/FEEDBACK.md)
 app/                       :app — Application, MainActivity (навигация), главный экран
 playground/                консольные примеры к урокам (обычная JVM, без эмулятора)
 docs/ROADMAP.md            план уроков, порядок изучения, чек-лист

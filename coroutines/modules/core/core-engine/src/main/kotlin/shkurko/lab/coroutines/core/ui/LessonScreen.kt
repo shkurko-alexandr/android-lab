@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.LessonRunner
-import shkurko.lab.coroutines.designsystem.component.LabIcons
-import shkurko.lab.coroutines.designsystem.component.LabScaffold
-import shkurko.lab.coroutines.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Общий экран для всех уроков:

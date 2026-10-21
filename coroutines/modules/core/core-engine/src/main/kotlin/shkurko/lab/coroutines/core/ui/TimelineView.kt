@@ -42,7 +42,7 @@ import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
-import shkurko.lab.coroutines.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Дорожка с подписью в две строки (имя + поток). */
 private val FullRowHeight = 42.dp

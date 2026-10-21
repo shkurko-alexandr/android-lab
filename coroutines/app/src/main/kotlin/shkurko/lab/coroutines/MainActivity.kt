@@ -21,25 +21,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.ui.LessonScreen
-import shkurko.lab.coroutines.designsystem.theme.CoroutineLabTheme
-import shkurko.lab.coroutines.feedback.Feedback
-import shkurko.lab.coroutines.feedback.FeedbackSheet
-import shkurko.lab.coroutines.feedback.UserNameDialog
-import shkurko.lab.coroutines.feedback.shareFeedbackCsv
 import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
-import shkurko.lab.coroutines.theory.CardsScreen
-import shkurko.lab.coroutines.theory.PartsScreen
-import shkurko.lab.coroutines.theory.SearchScreen
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryPart
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.TopicsScreen
-import shkurko.lab.coroutines.theory.asText
-import shkurko.lab.coroutines.theory.part
-import shkurko.lab.coroutines.theory.theoryParts
-import shkurko.lab.coroutines.theory.theoryTopics
+import shkurko.lab.coroutines.theory.coroutinesTheory as theory
+import shkurko.lab.kit.designsystem.theme.LabAppTheme
+import shkurko.lab.kit.feedback.Feedback
+import shkurko.lab.kit.feedback.FeedbackSheet
+import shkurko.lab.kit.feedback.UserNameDialog
+import shkurko.lab.kit.feedback.shareFeedbackCsv
+import shkurko.lab.kit.theory.CardsScreen
+import shkurko.lab.kit.theory.PartsScreen
+import shkurko.lab.kit.theory.SearchScreen
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryPart
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.TopicsScreen
+import shkurko.lab.kit.theory.asText
 
 /**
  * Навигация намеренно простая: стек строк-маршрутов.
@@ -55,7 +53,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Тема — из модуля :designsystem. Каждый экран сам рисует свой Scaffold
             // (верхнюю панель и отступы от системных баров).
-            CoroutineLabTheme {
+            LabAppTheme {
                 val app = application as CoroutineLabApp
                 val progress = app.readProgress
                 val context = LocalContext.current
@@ -81,7 +79,7 @@ class MainActivity : ComponentActivity() {
                     if (closed !in backStack) stateHolder.removeState(closed)
                 }
                 val backTo: (String) -> Unit = { target -> while (backStack.last() != target) back() }
-                val partRoute: (TheoryPart) -> String = { "theory/part/${theoryParts.indexOf(it)}" }
+                val partRoute: (TheoryPart) -> String = { "theory/part/${theory.parts.indexOf(it)}" }
                 // Переход «дальше» без лишних экранов в стеке: под темой всегда лежит список тем её раздела,
                 // поэтому «назад» из следующей темы ведёт к её разделу.
                 val showPart: (TheoryPart) -> Unit = { part ->
@@ -89,15 +87,16 @@ class MainActivity : ComponentActivity() {
                     open(partRoute(part))
                 }
                 val showNextTopic: (TheoryTopic) -> Unit = { topic ->
-                    val part = partRoute(topic.part())
-                    if (part in backStack) backTo(part) else showPart(topic.part())
-                    open("theory/topic/${theoryTopics.indexOf(topic)}")
+                    val part = partRoute(theory.partOf(topic))
+                    if (part in backStack) backTo(part) else showPart(theory.partOf(topic))
+                    open("theory/topic/${theory.topics.indexOf(topic)}")
                 }
                 BackHandler(enabled = backStack.size > 1, onBack = back)
 
                 stateHolder.SaveableStateProvider(route) {
                     when {
                         route == "theory" -> PartsScreen(
+                            theory = theory,
                             progress = progress,
                             onBack = back,
                             onOpenPart = { open("theory/part/$it") },
@@ -107,24 +106,27 @@ class MainActivity : ComponentActivity() {
                         )
 
                         route == "theory/search" -> SearchScreen(
+                            theory = theory,
                             onBack = back,
-                            onOpenCard = { topic, card -> open("theory/topic/${theoryTopics.indexOf(topic)}/$card") },
+                            onOpenCard = { topic, card -> open("theory/topic/${theory.topics.indexOf(topic)}/$card") },
                         )
 
                         route.startsWith("theory/part/") -> TopicsScreen(
-                            part = theoryParts[route.removePrefix("theory/part/").toInt()],
+                            theory = theory,
+                            part = theory.parts[route.removePrefix("theory/part/").toInt()],
                             progress = progress,
                             onBack = back,
-                            onOpenTopic = { open("theory/topic/${theoryTopics.indexOf(it)}") },
+                            onOpenTopic = { open("theory/topic/${theory.topics.indexOf(it)}") },
                             onOpenPart = showPart,
                         )
 
                         route.startsWith("theory/topic/") -> {
                             // «theory/topic/5» или «theory/topic/5/2» — из поиска, сразу на карточку 2
                             val ids = route.removePrefix("theory/topic/").split("/").map { it.toInt() }
-                            val topic = theoryTopics[ids[0]]
-                            val partRoute = "theory/part/${theoryParts.indexOf(topic.part())}"
+                            val topic = theory.topics[ids[0]]
+                            val partRoute = "theory/part/${theory.parts.indexOf(theory.partOf(topic))}"
                             CardsScreen(
+                                theory = theory,
                                 topic = topic,
                                 initialCard = ids.getOrNull(1),
                                 onOpenPart = { if (partRoute in backStack) backTo(partRoute) else open(partRoute) },
@@ -155,7 +157,7 @@ class MainActivity : ComponentActivity() {
                         previous = feedbackHistory.lastOrNull { it.cardId == card.id },
                         onDismiss = { feedbackCard = null },
                         onSubmit = { rating, comment ->
-                            val topic = theoryTopics.first { card in it.cards }
+                            val topic = theory.topics.first { card in it.cards }
                             val user = app.feedbackUser
                             val feedback = Feedback(
                                 timestamp = Instant.now().toString(),
@@ -164,7 +166,7 @@ class MainActivity : ComponentActivity() {
                                 installId = user.installId,
                                 device = user.device,
                                 android = user.android,
-                                part = topic.part().id, // коды, а не названия: переименование не рвёт историю
+                                part = theory.partOf(topic).id, // коды, а не названия: переименование не рвёт историю
                                 topic = topic.id,
                                 cardId = card.id,
                                 rating = rating,

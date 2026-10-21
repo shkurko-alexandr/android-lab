@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.problems
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Топ ошибок с Flow: бесконечный collect → StateFlow и изменяемые данные → холодность → обработка ошибок. Ошибки с контекстом (withContext внутри flow) и stateIn в функции уже показаны в «Лучших практиках».

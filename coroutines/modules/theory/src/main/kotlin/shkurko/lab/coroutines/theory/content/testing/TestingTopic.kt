@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.theory.content.testing
 
-import shkurko.lab.coroutines.theory.TheoryCard
-import shkurko.lab.coroutines.theory.TheoryTopic
-import shkurko.lab.coroutines.theory.lesson
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.lesson
 
 /*
  * Порядок: как запустить тест (runTest) → как управлять временем → как управлять очередью корутин →

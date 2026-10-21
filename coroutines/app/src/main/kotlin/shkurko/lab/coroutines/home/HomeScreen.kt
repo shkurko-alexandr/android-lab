@@ -20,22 +20,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.BuildConfig
-import shkurko.lab.coroutines.designsystem.component.LabIcons
-import shkurko.lab.coroutines.designsystem.component.LabScaffold
-import shkurko.lab.coroutines.designsystem.component.NumberBadge
-import shkurko.lab.coroutines.designsystem.component.SectionHeader
-import shkurko.lab.coroutines.designsystem.theme.LabTheme
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.plannedLessons
-import shkurko.lab.coroutines.theory.ReadProgress
-import shkurko.lab.coroutines.theory.readCount
-import shkurko.lab.coroutines.theory.theoryTopics
+import shkurko.lab.coroutines.theory.coroutinesTheory
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.SectionHeader
+import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.theory.ReadProgress
+import shkurko.lab.kit.theory.readCount
 
 @Composable
 fun HomeScreen(progress: ReadProgress, userName: String, onEditName: () -> Unit, onOpen: (route: String) -> Unit) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
-    val totalCards = theoryTopics.sumOf { it.cards.size }
-    val readCount = theoryTopics.sumOf { it.readCount(readIds) }
+    val totalCards = coroutinesTheory.topics.sumOf { it.cards.size }
+    val readCount = coroutinesTheory.topics.sumOf { it.readCount(readIds) }
 
     LabScaffold(
         titleContent = {
@@ -65,7 +65,7 @@ fun HomeScreen(progress: ReadProgress, userName: String, onEditName: () -> Unit,
             item {
                 MenuCard(
                     title = "Теория",
-                    subtitle = "Карточки: основы, как устроено, лучшие практики, подводные камни, тесты. " +
+                    subtitle = "Карточки: многопоточность, корутины, Flow, практики, ошибки, тесты. " +
                         "Прочитано $readCount из $totalCards",
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
