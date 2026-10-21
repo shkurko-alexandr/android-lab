@@ -5,10 +5,10 @@
 | Папка | Курс | Статус |
 |---|---|---|
 | [coroutines/](coroutines/README.md) | Coroutines Lab — Kotlin Coroutines и Flow | 0.13.0 |
-| compose/ | Compose Lab — Jetpack Compose | в работе |
+| [compose/](compose/README.md) | Compose Lab — Jetpack Compose | 0.1.0, каркас |
 
 Каждый курс — своя Gradle-сборка: в Android Studio открывай папку курса, команды `./gradlew` — оттуда же.
-Общий каркас — `lab-kit/` (дизайн-система, теория, отзывы) и `build-logic/` (настройка Gradle-модулей):
+Общий каркас — `lab-kit/` (дизайн-система, теория, отзывы, каркас приложения `shell`) и `build-logic/` (настройка Gradle-модулей):
 курсы подключают их через composite build, без публикации. Один каталог версий — `gradle/libs.versions.toml`.
 
 Первый запуск: в `<курс>/local.properties` и `lab-kit/local.properties` — `sdk.dir=…` (Android Studio

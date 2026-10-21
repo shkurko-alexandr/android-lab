@@ -7,9 +7,10 @@ production-архитектура. Правила конкретного кур�
 ## Структура
 ```
 coroutines/      Coroutines Lab — Kotlin Coroutines и Flow (своя Gradle-сборка)
-compose/         Compose Lab — Jetpack Compose (будет)
-build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.spotless
-lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback
+compose/         Compose Lab — Jetpack Compose (своя Gradle-сборка)
+build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.course, lab.spotless
+lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :shell
+                 (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран)
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
 docs/            FEEDBACK.md, DEPLOY.md — таблицы отзывов и тестовая раздача, общие для курсов
