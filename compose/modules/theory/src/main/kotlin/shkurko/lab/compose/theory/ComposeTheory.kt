@@ -51,7 +51,7 @@ val composeTheory = Theory(
         TheoryPart(
             id = "layout",
             title = "Компоновка",
-            subtitle = "контейнеры, Modifier, списки",
+            subtitle = "Modifier, контейнеры, списки",
             about = "Как разложить элементы на экране: Modifier, контейнеры, списки и как Compose измеряет и рисует.",
             topics = listOf(modifierTopic, layoutsTopic, listsTopic, layoutInsideTopic),
         ),

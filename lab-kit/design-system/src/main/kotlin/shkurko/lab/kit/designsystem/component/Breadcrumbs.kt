@@ -54,9 +54,10 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
 /**
  * Заголовок с путём для глубоких экранов: сверху мелкая строка «Теория › Основы» (звенья кликабельны),
  * под ней — название экрана целиком. Три уровня крошек в одну строку на телефоне не помещаются.
+ * [percent] — сколько пройдено, рисуется рядом с названием.
  */
 @Composable
-fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier) {
+fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier, percent: Int? = null) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             path.forEachIndexed { index, crumb ->
@@ -81,6 +82,23 @@ fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier) {
                 )
             }
         }
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ProgressTitle(title, percent)
+    }
+}
+
+/** Название экрана и рядом приглушённо — сколько пройдено: «Компоновка  40 %». */
+@Composable
+fun ProgressTitle(title: String, percent: Int?, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (percent != null) {
+            Text(
+                "$percent %",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
     }
 }

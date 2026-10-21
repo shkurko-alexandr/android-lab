@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -56,7 +57,7 @@ fun PartsScreen(
     val partColor = MaterialTheme.colorScheme.tertiary
 
     LabScaffold(
-        title = "Теория",
+        titleContent = { ProgressTitle("Теория", read * 100 / theory.cardCount.coerceAtLeast(1)) },
         onBack = onBack,
         actions = {
             IconButton(onClick = onSearch) {

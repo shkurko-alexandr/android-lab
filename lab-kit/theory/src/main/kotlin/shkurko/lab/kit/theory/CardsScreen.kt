@@ -1,5 +1,7 @@
 package shkurko.lab.kit.theory
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -61,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.CodeBlock
 import shkurko.lab.kit.designsystem.component.CodeTone
@@ -74,12 +77,11 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * Карточки одной темы: по одной на экран, листаются тапом по краю или кнопками.
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
- * @param initialCard с какой карточки открыть тему (переход из поиска).
+ * @param initialCard с какой карточки открыть тему (переход из поиска); [INTRO] — со стартового экрана.
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
- * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
  *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
@@ -92,7 +94,6 @@ fun CardsScreen(
     lessonTitle: (Int) -> String?,
     availableLessons: Set<Int>,
     onBack: () -> Unit,
-    onBackToTheory: () -> Unit,
     onOpenLesson: (Int) -> Unit,
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
@@ -103,7 +104,8 @@ fun CardsScreen(
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы
     val firstUnread = topic.cards.indexOfFirst { it.id !in progress.readIds.value }
-    // Из поиска — сразу на карточку; начатая тема — на первую непрочитанную; новая или пройденная — на старт.
+    // Из поиска — сразу на карточку; переход «Следующая тема» — на старт (INTRO = -1 → страница 0);
+    // начатая тема — на первую непрочитанную; новая или пройденная — на старт.
     val pager = rememberPagerState(
         initialPage = when {
             initialCard != null -> initialCard + 1
@@ -114,6 +116,8 @@ fun CardsScreen(
     )
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
+    // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
+    var finishing by remember { mutableStateOf(false) }
 
     // Прочитана — та карточка, с которой ушли вперёд: тогда тема откроется там, где остановился.
     // Вопрос из «Каверзных» засчитывается только по «Показать ответ» (см. TheoryCardView).
@@ -132,9 +136,11 @@ fun CardsScreen(
 
     LabScaffold(
         titleContent = {
+            // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
             PathTitle(
-                listOf(Crumb("Теория", onBackToTheory), Crumb(theory.partOf(topic).title, onOpenPart)),
+                listOf(Crumb(theory.partOf(topic).title, onOpenPart)),
                 topic.title,
+                percent = topic.readCount(readIds) * 100 / topic.cards.size,
             )
         },
         onBack = onBack,
@@ -148,17 +154,38 @@ fun CardsScreen(
             if (page in 0..topic.cards.size) scope.launch { pager.animateScrollToPage(page) }
         }
         // со стартового экрана — к первой непрочитанной карточке, а если всё прочитано — к первой
+        // жест ниже запоминает лямбды один раз на тему — поэтому прогресс берём свежий, а не readIds
         val start: () -> Unit = {
-            toPage(topic.cards.indexOfFirst { it.id !in readIds }.coerceAtLeast(0) + 1)
+            toPage(topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0) + 1)
         }
         val intro = pager.currentPage == 0
+        val last = pager.currentPage == topic.cards.size
+        // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
+        val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
+        val finish: () -> Unit = {
+            if (!finishing) {
+                finishing = true
+                // последняя карточка: дальше страницы нет — засчитываем при выходе из темы
+                markRead(topic.cards.last())
+                scope.launch {
+                    delay(FINISH_FLASH_MS)
+                    // следующую тему считаем заново: последняя карточка только что стала прочитанной
+                    theory.nextUnreadTopic(topic, progress.readIds.value)?.let(onOpenTopic) ?: onBack()
+                }
+            }
+        }
         Column(Modifier.padding(padding).fillMaxSize()) {
             // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TopicSteps(current = pager.currentPage - 1, total = topic.cards.size, modifier = Modifier.weight(1f))
+                TopicSteps(
+                    current = pager.currentPage - 1,
+                    total = topic.cards.size,
+                    done = finishing,
+                    modifier = Modifier.weight(1f),
+                )
                 Text(
                     "${pager.currentPage} / ${topic.cards.size}",
                     style = MaterialTheme.typography.labelMedium,
@@ -178,8 +205,11 @@ fun CardsScreen(
                     detectTapGestures { tap ->
                         when {
                             tap.x < size.width * 0.25f -> toPage(pager.currentPage - 1)
+
                             pager.currentPage == 0 -> start()
-                            tap.x > size.width * 0.75f -> toPage(pager.currentPage + 1)
+
+                            tap.x > size.width * 0.75f ->
+                                if (pager.currentPage == topic.cards.size) finish() else toPage(pager.currentPage + 1)
                         }
                     }
                 },
@@ -221,9 +251,6 @@ fun CardsScreen(
                 }
             }
 
-            val last = pager.currentPage == topic.cards.size
-            // на последней карточке — сразу к следующей непройденной теме; всё прочитано — к списку тем
-            val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
@@ -237,22 +264,12 @@ fun CardsScreen(
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text(if (intro) "К темам" else "Назад")
                 }
-                // сколько в теме уже прочитано
-                Text(
-                    "${topic.readCount(readIds) * 100 / topic.cards.size} %",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
+                Spacer(Modifier.weight(1f))
                 Button(
                     onClick = {
-                        // последняя карточка: дальше страницы нет — засчитываем при выходе из темы
-                        if (last) markRead(topic.cards.last())
                         when {
                             intro -> start()
-                            next != null -> onOpenTopic(next)
-                            last -> onBack()
+                            last -> finish()
                             else -> toPage(pager.currentPage + 1)
                         }
                     },
@@ -501,15 +518,30 @@ private fun ParagraphText(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** [CardsScreen] с `initialCard = INTRO` открывает тему со стартового экрана. */
+const val INTRO = -1
+
+/** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
+private const val FINISH_FLASH_MS = 600L
+
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp
 
-/** Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса. */
+/**
+ * Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса.
+ * [done] — тема закончена: всё заполняется цветом «готово».
+ */
 @Composable
-private fun TopicSteps(current: Int, total: Int, modifier: Modifier = Modifier) {
+private fun TopicSteps(current: Int, total: Int, done: Boolean, modifier: Modifier = Modifier) {
+    val fill by animateColorAsState(
+        if (done) LabTheme.colors.running else MaterialTheme.colorScheme.primary,
+        animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),
+        label = "steps",
+    )
     if (total > 20) {
         LinearProgressIndicator(
-            progress = { (current + 1f) / total },
+            progress = { if (done) 1f else (current + 1f) / total },
+            color = fill,
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {},
             modifier = modifier,
@@ -524,7 +556,7 @@ private fun TopicSteps(current: Int, total: Int, modifier: Modifier = Modifier) 
                     .height(4.dp)
                     .clip(CircleShape)
                     .background(
-                        with(MaterialTheme.colorScheme) { if (i <= current) primary else surfaceContainerHighest },
+                        if (done || i <= current) fill else MaterialTheme.colorScheme.surfaceContainerHighest,
                     ),
             )
         }

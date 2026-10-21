@@ -58,7 +58,14 @@ fun TopicsScreen(
     val read = part.readCount(readIds)
 
     LabScaffold(
-        titleContent = { PathTitle(listOf(Crumb("Теория", onBack)), part.title) },
+        titleContent = {
+            PathTitle(
+                listOf(Crumb("Теория", onBack)),
+                part.title,
+                percent =
+                    read * 100 / part.cardCount.coerceAtLeast(1),
+            )
+        },
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }, enabled = read > 0) {
