@@ -13,6 +13,10 @@ import shkurko.lab.compose.theory.content.layout.modifierTopic
 import shkurko.lab.compose.theory.content.state.hoistingTopic
 import shkurko.lab.compose.theory.content.state.stateBasicsTopic
 import shkurko.lab.compose.theory.content.state.stateInsideTopic
+import shkurko.lab.compose.theory.content.styling.animationTopic
+import shkurko.lab.compose.theory.content.styling.compositionLocalTopic
+import shkurko.lab.compose.theory.content.styling.gesturesCanvasTopic
+import shkurko.lab.compose.theory.content.styling.themeTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
@@ -42,6 +46,12 @@ val composeTheory = Theory(
             title = "Побочные эффекты",
             subtitle = "эффекты, корутины, жизненный цикл",
             topics = listOf(effectApiTopic, effectCoroutinesTopic, composableLifecycleTopic),
+        ),
+        TheoryPart(
+            id = "styling",
+            title = "Оформление",
+            subtitle = "тема, анимации, жесты",
+            topics = listOf(themeTopic, compositionLocalTopic, animationTopic, gesturesCanvasTopic),
         ),
     ),
 )
