@@ -21,13 +21,13 @@ val stateMistakesTopic = TheoryTopic(
             analogy = "Надпись на запотевшем стекле: через минуту её нет.",
             bad = """
                 var n by mutableStateOf(0)
-                Button({ n++ }) { Text("+" + n) }
+                Button({ n++ }) { Text("+${'$'}n") }
             """.trimIndent(),
             good = """
                 var n by remember {
                     mutableStateOf(0)
                 }
-                Button({ n++ }) { Text("+" + n) }
+                Button({ n++ }) { Text("+${'$'}n") }
             """.trimIndent(),
         ),
         TheoryCard(

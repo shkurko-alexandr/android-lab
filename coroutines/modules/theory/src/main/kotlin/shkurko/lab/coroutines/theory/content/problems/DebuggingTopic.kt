@@ -61,7 +61,7 @@ val debuggingTopic = TheoryTopic(
             code = """
                 fun log(msg: String) {
                     val thread = Thread.currentThread()
-                    println(thread.name + ": " + msg)
+                    println("${'$'}{thread.name}: ${'$'}msg")
                 }
                 // main @load#12: user loaded
             """.trimIndent(),
@@ -80,8 +80,8 @@ val debuggingTopic = TheoryTopic(
             code = """
                 repo.items()
                     .onStart { log("start") }
-                    .onEach { log("item " + it) }
-                    .onCompletion { log("end " + it) }
+                    .onEach { log("item ${'$'}it") }
+                    .onCompletion { log("end ${'$'}it") }
             """.trimIndent(),
             lessons = listOf(
                 lesson(14, "onCompletion: нормальное завершение, ошибка и отмена"),
