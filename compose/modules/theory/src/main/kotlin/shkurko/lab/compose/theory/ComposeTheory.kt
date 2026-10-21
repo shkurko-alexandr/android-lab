@@ -10,6 +10,10 @@ import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
 import shkurko.lab.compose.theory.content.layout.layoutsTopic
 import shkurko.lab.compose.theory.content.layout.listsTopic
 import shkurko.lab.compose.theory.content.layout.modifierTopic
+import shkurko.lab.compose.theory.content.practices.androidTopic
+import shkurko.lab.compose.theory.content.practices.componentApiTopic
+import shkurko.lab.compose.theory.content.practices.performanceTopic
+import shkurko.lab.compose.theory.content.practices.statePracticesTopic
 import shkurko.lab.compose.theory.content.screen.navigationTopic
 import shkurko.lab.compose.theory.content.screen.screenStructureTopic
 import shkurko.lab.compose.theory.content.state.hoistingTopic
@@ -60,6 +64,12 @@ val composeTheory = Theory(
             title = "Экран и навигация",
             subtitle = "ViewModel, UiState, Navigation 3",
             topics = listOf(screenStructureTopic, navigationTopic),
+        ),
+        TheoryPart(
+            id = "practices",
+            title = "Лучшие практики",
+            subtitle = "как применять",
+            topics = listOf(statePracticesTopic, performanceTopic, componentApiTopic, androidTopic),
         ),
     ),
 )

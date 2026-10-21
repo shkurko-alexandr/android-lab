@@ -91,10 +91,11 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 
 **7. Лучшие практики**
 - Состояние: `hoist-to-common-parent` Поднимай до общего родителя · `immutable-state` Неизменяемое состояние ·
-  `pass-lambdas-not-viewmodel` Лямбды вместо ViewModel · `remember-heavy-calc` Тяжёлое — в remember.
-- Performance: `defer-state-reads` Читай состояние позже · `lambda-modifiers` Лямбда-модификаторы ·
-  `derived-for-frequent` derivedStateOf для частых изменений · `stable-params` Стабильные параметры ·
-  `baseline-profiles` Baseline Profiles · `measure-release` Замеряй release.
+  `expose-read-only-state` Наружу — только чтение.
+- Performance: `lambda-modifiers` Лямбда-модификаторы · `derived-only-when-rarer` derivedStateOf — не всегда ·
+  `stable-params` Стабильные параметры · `light-list-items` Лёгкие элементы списка · `baseline-profiles` Baseline Profiles.
+  (Убраны дубли: лямбды вместо ViewModel — в «События — лямбдами», тяжёлое в remember — в `remember(key)`,
+  derivedStateOf для частых изменений — в «Состоянии», замеры в release — в «Отладке».)
 - API компонентов: `modifier-parameter` Параметр modifier · `slot-api` Slot API · `defaults-object` Объект Defaults ·
   `small-composables` Мелкие функции.
 - Android: `edge-to-edge` Edge-to-edge и insets · `config-changes` Смена конфигурации ·
@@ -132,7 +133,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 - [x] 5. Побочные эффекты
 - [x] 6. Оформление
 - [x] 7. Экран и навигация
-- [ ] 8. Лучшие практики
+- [x] 8. Лучшие практики
 - [ ] 9. Устранение проблем
 - [ ] 10. Тестирование и Миграция
 - [ ] 11. Каверзные вопросы
