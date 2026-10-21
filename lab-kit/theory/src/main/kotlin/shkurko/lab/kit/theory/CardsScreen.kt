@@ -37,11 +37,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -82,6 +84,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
+ * @param draftIds карточки с сохранённым, но ещё не отправленным отзывом.
+ * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
  *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
@@ -100,6 +104,8 @@ fun CardsScreen(
     onOpenTopic: (TheoryTopic) -> Unit = {},
     onFeedback: ((TheoryCard) -> Unit)? = null,
     ratings: Map<String, Double> = emptyMap(),
+    draftIds: Set<String> = emptySet(),
+    onLeaveCard: (TheoryCard) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы
@@ -119,6 +125,8 @@ fun CardsScreen(
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
     var finishing by remember { mutableStateOf(false) }
 
+    // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
+    val leaveCard by rememberUpdatedState(onLeaveCard)
     // Прочитана — та карточка, с которой ушли вперёд: тогда тема откроется там, где остановился.
     // Вопрос из «Каверзных» засчитывается только по «Показать ответ» (см. TheoryCardView).
     val markRead: (TheoryCard) -> Unit = { if (it.question == null) progress.markRead(it) }
@@ -130,8 +138,13 @@ fun CardsScreen(
         snapshotFlow { pager.currentPage }.collect { page ->
             // со стартового экрана (страница 0) прочитанных карточек не прибавляется
             if (page > previous) topic.cards.subList((previous - 1).coerceAtLeast(0), page - 1).forEach(markRead)
+            if (page != previous && previous > 0) leaveCard(topic.cards[previous - 1])
             previous = page
         }
+    }
+    // ушли с экрана темы — тоже уход с карточки
+    DisposableEffect(topic) {
+        onDispose { if (pager.currentPage > 0) leaveCard(topic.cards[pager.currentPage - 1]) }
     }
 
     LabScaffold(
@@ -240,6 +253,8 @@ fun CardsScreen(
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text(
                         when {
+                            card.id in draftIds -> "Отзыв сохранён · изменить"
+
                             rating == null -> "Оценить карточку"
 
                             rating == 0.0 -> "Отзыв отправлен · оценить ещё"

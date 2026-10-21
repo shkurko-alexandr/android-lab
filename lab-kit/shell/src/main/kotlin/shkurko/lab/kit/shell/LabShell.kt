@@ -4,17 +4,22 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.Feedback
+import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackSheet
+import shkurko.lab.kit.feedback.PartRatings
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
 import shkurko.lab.kit.theory.CardsScreen
@@ -64,6 +69,39 @@ fun LabShell(
         }
         val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
         var feedbackCard by remember { mutableStateOf<TheoryCard?>(null) }
+        // Черновики отзывов по id карточки: шторка их сохраняет, уходят они при уходе с карточки
+        val drafts = remember { mutableStateMapOf<String, FeedbackDraft>() }
+        val sendDraft: (cardId: String) -> Boolean = { cardId ->
+            val draft = drafts.remove(cardId)
+            val topic = theory.topics.firstOrNull { t -> t.cards.any { it.id == cardId } }
+            if (draft != null && topic != null) {
+                val card = topic.cards.first { it.id == cardId }
+                val user = services.feedbackUser
+                val feedback = Feedback(
+                    timestamp = Instant.now().toString(),
+                    appVersion = appVersion,
+                    user = user.name.value,
+                    installId = user.installId,
+                    device = user.device,
+                    android = user.android,
+                    part = theory.partOf(topic).id, // коды, а не названия: переименование не рвёт историю
+                    topic = topic.id,
+                    cardId = card.id,
+                    comment = draft.comment.trim(),
+                    cardText = card.asText(),
+                    parts = draft.parts,
+                )
+                // в scope приложения: экран можно закрыть, отправка продолжится
+                services.appScope.launch { services.feedback.submit(feedback) }
+            }
+            draft != null
+        }
+        // Ушли с карточки — её черновик отправляется
+        val onLeaveCard: (TheoryCard) -> Unit = { card ->
+            if (sendDraft(card.id)) Toast.makeText(context, "Спасибо за отзыв!", Toast.LENGTH_SHORT).show()
+        }
+        // Приложение ушло в фон — отправляем всё: процесс могут выгрузить, а черновики живут в памяти
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { drafts.keys.toList().forEach { sendDraft(it) } }
         // Имя спрашиваем один раз — при первом запуске
         var askName by rememberSaveable { mutableStateOf(!services.feedbackUser.nameAsked) }
         val scope = remember(nav, services) { LabShellScope(nav, services, editUserName = { askName = true }) }
@@ -130,6 +168,8 @@ fun LabShell(
                         onOpenTopic = showNextTopic,
                         onFeedback = { feedbackCard = it },
                         ratings = ratings,
+                        draftIds = drafts.keys,
+                        onLeaveCard = onLeaveCard,
                     )
                 }
 
@@ -138,32 +178,21 @@ fun LabShell(
         }
 
         feedbackCard?.let { card ->
+            // черновик, а если его нет — прошлые оценки без прошлого комментария: дописывать его не нужно
+            val initial = drafts[card.id]
+                ?: FeedbackDraft(feedbackHistory.lastOrNull { it.cardId == card.id }?.parts ?: PartRatings())
             FeedbackSheet(
                 cardTitle = card.title,
                 hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
-                previous = feedbackHistory.lastOrNull { it.cardId == card.id },
-                onDismiss = { feedbackCard = null },
-                onSubmit = { parts, comment ->
-                    val topic = theory.topics.first { card in it.cards }
-                    val user = services.feedbackUser
-                    val feedback = Feedback(
-                        timestamp = Instant.now().toString(),
-                        appVersion = appVersion,
-                        user = user.name.value,
-                        installId = user.installId,
-                        device = user.device,
-                        android = user.android,
-                        part = theory.partOf(topic).id, // коды, а не названия: переименование не рвёт историю
-                        topic = topic.id,
-                        cardId = card.id,
-                        comment = comment,
-                        cardText = card.asText(),
-                        parts = parts,
-                    )
-                    // в scope приложения: экран можно закрыть, отправка продолжится
-                    services.appScope.launch { services.feedback.submit(feedback) }
+                initial = initial,
+                onClose = { draft ->
+                    // ничего не поменяли — черновик не нужен (иначе прошлые оценки ушли бы ещё раз)
+                    when {
+                        draft == initial -> Unit
+                        draft.isEmpty -> drafts.remove(card.id)
+                        else -> drafts[card.id] = draft
+                    }
                     feedbackCard = null
-                    Toast.makeText(context, "Спасибо за отзыв!", Toast.LENGTH_SHORT).show()
                 },
             )
         }

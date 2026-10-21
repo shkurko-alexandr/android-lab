@@ -39,36 +39,38 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 /** Оценки от 1 до 5 с подписями — чтобы цифра значила одно и то же у всех. */
 private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 to "нормально", 4 to "хорошо", 5 to "отлично")
 
+/** Черновик отзыва: шторка его сохраняет, а отправляется он, когда читатель уходит с карточки. */
+data class FeedbackDraft(val parts: PartRatings = PartRatings(), val comment: String = "") {
+    val isEmpty: Boolean get() = parts.isEmpty && comment.isBlank()
+}
+
 /**
- * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию,
- * но хоть что-то одно. [hasCode] — есть ли у карточки код: нет — строки «Код» нет.
- * [previous] — прошлый отзыв на эту карточку: панель открывается с ним, чтобы его можно было поправить.
- * Исправленный отзыв уходит новой строкой — в таблице видна вся история.
+ * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
+ * [hasCode] — есть ли у карточки код: нет — строки «Код» нет.
+ * [initial] — с чем открыть: черновик или прошлые оценки (комментарий прошлого отзыва не повторяем).
+ * «Сохранить», смахивание и «назад» одинаково отдают набранное в [onClose] — ничего не теряется.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeedbackSheet(
-    cardTitle: String,
-    hasCode: Boolean,
-    previous: Feedback?,
-    onSubmit: (parts: PartRatings, comment: String) -> Unit,
-    onDismiss: () -> Unit,
-) {
+fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, onClose: (FeedbackDraft) -> Unit) {
     // 0 — часть не оценена
-    var textRating by rememberSaveable { mutableIntStateOf(previous?.parts?.text ?: 0) }
-    var analogyRating by rememberSaveable { mutableIntStateOf(previous?.parts?.analogy ?: 0) }
-    var codeRating by rememberSaveable { mutableIntStateOf(previous?.parts?.code ?: 0) }
-    var comment by rememberSaveable { mutableStateOf(previous?.comment.orEmpty()) }
-    val parts = PartRatings(
-        text = textRating.takeIf { it > 0 },
-        analogy = analogyRating.takeIf { it > 0 },
-        code = codeRating.takeIf { it > 0 && hasCode },
+    var textRating by rememberSaveable { mutableIntStateOf(initial.parts.text ?: 0) }
+    var analogyRating by rememberSaveable { mutableIntStateOf(initial.parts.analogy ?: 0) }
+    var codeRating by rememberSaveable { mutableIntStateOf(initial.parts.code ?: 0) }
+    var comment by rememberSaveable { mutableStateOf(initial.comment) }
+    val draft = FeedbackDraft(
+        PartRatings(
+            text = textRating.takeIf { it > 0 },
+            analogy = analogyRating.takeIf { it > 0 },
+            code = codeRating.takeIf { it > 0 && hasCode },
+        ),
+        comment,
     )
 
     // Шторка сразу раскрыта целиком, а её содержимое прокручивается и поднимается над клавиатурой —
     // иначе длинный комментарий уезжал под клавиатуру
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { onClose(draft) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
@@ -101,11 +103,14 @@ fun FeedbackSheet(
                 maxLines = 5,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(
-                onClick = { onSubmit(parts, comment.trim()) },
-                enabled = !parts.isEmpty || comment.isNotBlank(),
+            Button(onClick = { onClose(draft) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
+            Text(
+                "Отзыв уйдёт, когда перейдёшь к другой карточке.",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Отправить") }
+            )
         }
     }
 }
