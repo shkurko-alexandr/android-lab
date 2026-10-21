@@ -4,7 +4,7 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
 
 /*
- * Порядок: запустить UI в тесте → найти узел → нажать и проверить → метка для поиска →
+ * Порядок: запустить UI в тесте → найти узел, нажать и проверить → метка для поиска →
  * что на самом деле видит тест → время и анимации.
  */
 val testingBasicsTopic = TheoryTopic(
@@ -31,37 +31,21 @@ val testingBasicsTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
-            id = "finders",
-            title = "Поиск узлов",
-            subtitle = "по тексту, описанию или метке",
-            definition = "Узлы ищут так, как их видит пользователь:\n" +
-                "• `onNodeWithText` — по тексту;\n" +
-                "• `onNodeWithContentDescription` — по описанию иконки;\n" +
-                "• `onNodeWithTag` — когда текста нет.\n" +
+            id = "find-act-assert",
+            title = "Найти, сделать, проверить",
+            subtitle = "onNode, perform, assert",
+            definition = "Тест повторяет пользователя:\n" +
+                "1. Найти узел, как его видит человек: `onNodeWithText`, `onNodeWithContentDescription`.\n" +
+                "2. Сделать: `performClick()`, `performTextInput()`.\n" +
+                "3. Проверить экран: `assertIsDisplayed()`, `assertIsEnabled()`.\n" +
                 "Не нашёл узел или нашёл два — тест упадёт с понятной ошибкой.",
-            analogy = "Искать человека в толпе по имени на бейдже, а не по координатам.",
+            analogy = "Тест-драйв: найти педаль, нажать на газ и посмотреть, поехала ли машина.",
             code = """
-                rule.onNodeWithText("Сохранить")
-                rule.onNodeWithTag("mail-list")
-                rule.onAllNodesWithText("Новое")
-                    .assertCountEquals(3)
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "actions-assertions",
-            title = "Действия и проверки",
-            subtitle = "perform и assert",
-            definition = "С найденным узлом делай то же, что пользователь: " +
-                "`performClick()`, `performTextInput()`, `performScrollToIndex()`.\n" +
-                "Потом проверяй: `assertIsDisplayed()`, `assertIsEnabled()`, `assertTextEquals()`. " +
-                "Проверяй то, что на экране, а не внутренние переменные.",
-            analogy = "Тест-драйв: нажать на газ и посмотреть, поехала ли машина.",
-            code = """
-                rule.onNodeWithTag("email")
-                    .performTextInput("a@b.c")
                 rule.onNodeWithText("Войти")
                     .assertIsEnabled()
                     .performClick()
+                rule.onNodeWithText("Привет!")
+                    .assertIsDisplayed()
             """.trimIndent(),
         ),
         TheoryCard(

@@ -4,8 +4,7 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
 
 /*
- * Порядок: тема как источник стиля → цвета по ролям → шрифты по ролям →
- * тёмная тема и цвета из обоев → свои значения сверх Material.
+ * Порядок: тема и роли цветов и шрифтов → тёмная тема и цвета из обоев → свои значения сверх Material.
  */
 val themeTopic = TheoryTopic(
     id = "theme",
@@ -15,51 +14,18 @@ val themeTopic = TheoryTopic(
         TheoryCard(
             id = "material-theme",
             title = "MaterialTheme",
-            subtitle = "единый источник стиля",
-            definition = "`MaterialTheme` оборачивает приложение и раздаёт цвета, шрифты и формы всем компонентам.\n" +
-                "В экранах бери значения из темы: `MaterialTheme.colorScheme.primary`, а не `Color(0xFF…)`. " +
+            subtitle = "цвета и шрифты по ролям",
+            definition = "`MaterialTheme` раздаёт цвета, шрифты и формы всем компонентам. Значения — по ролям:\n" +
+                "• цвета: `primary`, `surface`, `error` и пары `on…` для текста поверх них;\n" +
+                "• шрифты: `titleMedium`, `bodyLarge`, `labelSmall`.\n" +
+                "В экранах — только роли из темы, без `Color(0xFF…)` и `18.sp`. " +
                 "Поменял тему — поменялось всё приложение, включая тёмный режим.",
             analogy = "Фирменный стиль: цвета меняют в брендбуке, а не на каждой визитке отдельно.",
             code = """
-                MaterialTheme(
-                    colorScheme = colors,
-                    typography = AppTypography,
-                ) {
-                    AppNavHost()
-                }
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "color-scheme",
-            title = "ColorScheme",
-            subtitle = "цвета по ролям",
-            definition = "В Material 3 цвет задаётся ролью, а не оттенком: `primary`, `surface`, `error`. " +
-                "У каждой роли есть пара `on…` — цвет текста и иконок поверх неё.\n" +
-                "Бери роли парами: `errorContainer` и `onErrorContainer`. " +
-                "Тогда контраст будет правильным и в светлой, и в тёмной теме.",
-            analogy = "Роли в спектакле: актёры меняются от состава к составу, а роль \"злодей\" остаётся.",
-            code = """
-                Surface(
-                    color = colorScheme.errorContainer,
-                    contentColor =
-                        colorScheme.onErrorContainer,
-                ) { Text("Нет сети") }
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "typography",
-            title = "Typography",
-            subtitle = "шрифты по ролям",
-            definition = "Шрифты тоже по ролям: `titleMedium`, `bodyLarge`, `labelSmall`. " +
-                "Размер, вес и межстрочный интервал задаются в теме один раз.\n" +
-                "В экранах — `style = MaterialTheme.typography.titleMedium`, без `fontSize = 18.sp`. " +
-                "Так все заголовки одинаковы, а дизайн меняется в одном месте.",
-            analogy = "Стили в Word: поменял \"Заголовок 1\" — обновились все заголовки документа.",
-            code = """
                 Text(
-                    "Входящие",
-                    style = MaterialTheme.typography
-                        .titleMedium,
+                    "Готово",
+                    color = colorScheme.onPrimary,
+                    style = typography.titleMedium,
                 )
             """.trimIndent(),
         ),

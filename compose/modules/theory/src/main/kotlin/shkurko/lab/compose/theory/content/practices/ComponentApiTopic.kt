@@ -4,7 +4,7 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
 
 /*
- * Порядок: обязательный modifier → слоты → значения по умолчанию → деление на мелкие функции.
+ * Порядок: обязательный modifier → слоты → значения по умолчанию.
  */
 val componentApiTopic = TheoryTopic(
     id = "component-api",
@@ -61,24 +61,6 @@ val componentApiTopic = TheoryTopic(
                     fun colors() = ChipColors(
                         colorScheme.secondaryContainer,
                     )
-                }
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "small-composables",
-            title = "Мелкие функции",
-            subtitle = "экран из понятных кусков",
-            definition = "Функцию на 200 строк дели на маленькие с понятными именами: `MailHeader`, `MailBody`.\n" +
-                "• Код читается как оглавление.\n" +
-                "• У каждого куска своё Preview.\n" +
-                "• Recomposition задевает кусок поменьше.",
-            analogy = "Книгу с главами читать легче, чем один абзац на сто страниц.",
-            code = """
-                @Composable
-                fun MailScreen(mail: MailUi) = Column {
-                    MailHeader(mail.from, mail.date)
-                    MailBody(mail.text)
-                    AttachmentList(mail.files)
                 }
             """.trimIndent(),
         ),

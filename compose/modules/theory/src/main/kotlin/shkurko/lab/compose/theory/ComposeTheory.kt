@@ -51,7 +51,7 @@ val composeTheory = Theory(
             id = "layout",
             title = "Компоновка",
             subtitle = "контейнеры, Modifier, списки",
-            topics = listOf(layoutsTopic, modifierTopic, listsTopic, layoutInsideTopic),
+            topics = listOf(modifierTopic, layoutsTopic, listsTopic, layoutInsideTopic),
         ),
         TheoryPart(
             id = "state",

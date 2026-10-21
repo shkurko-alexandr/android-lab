@@ -4,7 +4,7 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
 
 /*
- * Порядок: экран до краёв → пересоздание Activity → доступность → зона нажатия → тексты в ресурсах.
+ * Порядок: экран до краёв → пересоздание Activity → доступность.
  */
 val androidTopic = TheoryTopic(
     id = "android",
@@ -62,38 +62,6 @@ val androidTopic = TheoryTopic(
                     contentDescription = "Удалить",
                 )
                 Image(bg, contentDescription = null)
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "touch-target",
-            title = "Зона нажатия 48 dp",
-            subtitle = "маленькая иконка — большая зона",
-            definition = "Зона нажатия должна быть не меньше 48×48 dp, даже если иконка 24 dp. " +
-                "`IconButton`, `Checkbox`, `Switch` уже это соблюдают.\n" +
-                "Свой мелкий кликабельный элемент расширь через `minimumInteractiveComponentSize()`.",
-            analogy = "Дверную ручку делают под ладонь, а не под кончик пальца.",
-            code = """
-                // иконка 24 dp, зона нажатия 48 dp
-                IconButton(onClose) {
-                    Icon(Icons.Default.Close, "Закрыть")
-                }
-            """.trimIndent(),
-        ),
-        TheoryCard(
-            id = "string-resources",
-            title = "stringResource",
-            subtitle = "тексты — в ресурсах",
-            definition = "Тексты в UI бери из ресурсов: `stringResource(R.string.inbox)`. " +
-                "Так работают переводы, и текст правится в одном месте.\n" +
-                "Для \"1 письмо, 5 писем\" — `pluralStringResource`.",
-            analogy = "Разговорник: фразу ищут по смыслу, а нужный язык подставится сам.",
-            code = """
-                Text(stringResource(R.string.inbox))
-                Text(
-                    pluralStringResource(
-                        R.plurals.mails, count, count,
-                    ),
-                )
             """.trimIndent(),
         ),
     ),

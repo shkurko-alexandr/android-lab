@@ -7,15 +7,17 @@
 - **практический фокус**: каждая карточка помогает писать, читать или чинить UI на Compose;
 - **простой, но точный язык**: читатель может быть junior;
 - «Под капотом» — внутри предметных разделов: механика, без которой не понять рекомпозиции и ошибки;
-- одна ошибка — в одном месте; узкое и «для собеседования» — в «Каверзных вопросах».
+- одна ошибка — в одном месте; узкое и «для собеседования» — в «Каверзных вопросах»;
+- **только своё для Compose** (по отзывам 0.1.0): знакомое по View и понятное из названия не разжёвываем.
+  Карточка-понятие + главные параметры одной строкой, а не карточка на каждый параметр.
 
-Объём — около 160 карточек.
+Объём — 145 карточек.
 
 ## Структура: 11 разделов
 | # | Раздел (`id`) | Темы (`id`) |
 |---|---|---|
 | 1 | **Основы** (`basics`) | Введение (`about`) · Декларативный UI (`declarative`) · Composable (`composable`) |
-| 2 | **Компоновка** (`layout`) | Layouts (`layouts`) · Modifier (`modifier`) · Списки (`lists`) · Под капотом (`layout-inside`) |
+| 2 | **Компоновка** (`layout`) | Modifier (`modifier`) · Layouts (`layouts`) · Списки (`lists`) · Под капотом (`layout-inside`) |
 | 3 | **Состояние** (`state`) | Основы (`state-basics`) · Hoisting (`hoisting`) · Под капотом (`state-inside`) |
 | 4 | **Побочные эффекты** (`effects`) | Effect API (`effect-api`) · Корутины и Flow (`effect-coroutines`) · Жизненный цикл (`composable-lifecycle`) |
 | 5 | **Оформление** (`styling`) | Тема (`theme`) · CompositionLocal (`composition-local`) · Анимации (`animation`) · Жесты и Canvas (`gestures-canvas`) |
@@ -46,12 +48,11 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `preview` @Preview.
 
 **2. Компоновка**
-- Layouts: `column-row-box` Column, Row, Box · `arrangement-alignment` Arrangement и Alignment · `weight` weight ·
-  `scaffold` Scaffold · `adaptive-layout` Адаптивная вёрстка.
-- Modifier: `modifier-chain` Цепочка Modifier · `modifier-order` Порядок важен · `size-modifiers` Размеры ·
-  `padding-no-margin` padding без margin · `clickable` clickable · `conditional-modifier` Условный Modifier.
-- Списки: `lazy-column` LazyColumn · `item-key` key · `content-type` contentType · `lazy-grid` LazyVerticalGrid ·
-  `lazy-list-state` LazyListState · `pager` HorizontalPager.
+- Modifier (идёт первым: встречается в коде раньше контейнеров): `modifier-chain` Цепочка Modifier
+  (с главными звеньями) · `modifier-order` Порядок важен (и «нет margin») · `conditional-modifier` Условный Modifier.
+- Layouts: `column-row-box` Column, Row, Box (с Arrangement, Alignment и weight) · `scaffold` Scaffold.
+- Списки: `lazy-column` LazyColumn (сетка и Pager — строкой) · `item-key` key · `content-type` contentType ·
+  `lazy-list-state` LazyListState.
 - Под капотом: `three-phases` Composition, Layout, Drawing · `constraints` Constraints · `single-measure` Один замер ·
   `custom-layout` Свой Layout · `intrinsics` Intrinsic Measurements · `subcompose-layout` SubcomposeLayout.
 
@@ -73,7 +74,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `lifecycle-event-effect` LifecycleEventEffect (Android).
 
 **5. Оформление**
-- Тема: `material-theme` MaterialTheme · `color-scheme` ColorScheme · `typography` Typography ·
+- Тема: `material-theme` MaterialTheme (роли цветов и шрифтов) ·
   `dark-dynamic-color` Тёмная тема и Dynamic Color · `custom-tokens` Свои токены.
 - CompositionLocal: `composition-local` CompositionLocal · `provide-local` CompositionLocalProvider ·
   `static-vs-dynamic-local` static или обычный.
@@ -96,10 +97,9 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `stable-params` Стабильные параметры · `light-list-items` Лёгкие элементы списка · `baseline-profiles` Baseline Profiles.
   (Убраны дубли: лямбды вместо ViewModel — в «События — лямбдами», тяжёлое в remember — в `remember(key)`,
   derivedStateOf для частых изменений — в «Состоянии», замеры в release — в «Отладке».)
-- API компонентов: `modifier-parameter` Параметр modifier · `slot-api` Slot API · `defaults-object` Объект Defaults ·
-  `small-composables` Мелкие функции.
+- API компонентов: `modifier-parameter` Параметр modifier · `slot-api` Slot API · `defaults-object` Объект Defaults.
 - Android: `edge-to-edge` Edge-to-edge и insets · `config-changes` Смена конфигурации ·
-  `accessibility-semantics` Accessibility · `touch-target` Зона нажатия 48 dp · `string-resources` stringResource.
+  `accessibility-semantics` Accessibility.
 
 **8. Устранение проблем** (пары «Плохо» / «Так лучше»)
 - Ошибки: State: `state-without-remember` · `mutable-list-not-observed` · `backwards-write` · `stale-remember`.
@@ -110,7 +110,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `composition-tracing` Composition Tracing · `debug-build-slow` Debug медленнее.
 
 **9. Тестирование**
-- Основы тестов: `compose-test-rule` createComposeRule · `finders` Поиск узлов · `actions-assertions` Действия и проверки ·
+- Основы тестов: `compose-test-rule` createComposeRule · `find-act-assert` Найти, сделать, проверить ·
   `test-tag` testTag · `semantics-tree` Semantics Tree · `test-synchronization` Синхронизация и mainClock.
 - Подходы: `test-state-holder` Логика без UI · `screenshot-tests` Скриншот-тесты · `robolectric` Robolectric.
 
@@ -138,3 +138,8 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 - [x] 10. Тестирование и Миграция
 - [x] 11. Каверзные вопросы
 - [x] 12. Проход на практичность и простоту
+
+По отзывам 0.1.0 (2026-10-22): Recomposition переехала в «Composable», Modifier — первая тема «Компоновки»;
+убрано знакомое по View: Arrangement, weight, Адаптивная вёрстка, Размеры, padding без margin, clickable,
+LazyVerticalGrid, HorizontalPager, ColorScheme, Typography, Зона нажатия, stringResource, Мелкие функции;
+«Поиск узлов» и «Действия и проверки» слиты.
