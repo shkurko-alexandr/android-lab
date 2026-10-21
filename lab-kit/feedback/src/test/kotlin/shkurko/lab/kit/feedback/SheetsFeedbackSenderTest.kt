@@ -17,7 +17,10 @@ class SheetsFeedbackSenderTest {
     private val received = mutableListOf<Map<String, String>>()
 
     private val feedback = Feedback(
-        "2026-10-19T12:00:00Z", "0.11.0", "Аня", "abc", "Pixel", "15", "Основы", "Корутины", "Job", 4,
+        "2026-10-19T12:00:00Z", "0.11.0", "Аня", "abc", "Pixel", "15", "Основы", "Корутины", "Job",
+        PartRatings(
+            text = 4,
+        ),
         "Пример бы & побольше = лучше",
     )
 
@@ -45,8 +48,10 @@ class SheetsFeedbackSenderTest {
         assertTrue(sender.send(feedback))
         assertEquals(1, received.size) // по редиректу не пошли — запрос один
         assertEquals("Пример бы & побольше = лучше", received[0]["comment"])
-        assertEquals("4", received[0]["rating"])
-        assertEquals(Feedback.COLUMNS.toSet(), received[0].keys)
+        assertEquals("4", received[0]["textRating"])
+        assertEquals(Feedback.COLUMNS.toSet() + "_columns", received[0].keys)
+        // порядок колонок для заголовков нового листа
+        assertEquals(Feedback.COLUMNS.joinToString(","), received[0]["_columns"])
     }
 
     @Test

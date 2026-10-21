@@ -57,8 +57,10 @@ fun LabShell(
         // Отзывы: какие карточки уже оценены и сколько отзывов ждут отправки
         val feedbackHistory by services.feedback.history.collectAsStateWithLifecycle()
         val feedbackPending by services.feedback.outbox.collectAsStateWithLifecycle()
-        // последняя оценка каждой карточки — её показывает кнопка под карточкой
-        val ratings = remember(feedbackHistory) { feedbackHistory.associate { it.cardId to it.rating } }
+        // последний отзыв на каждую карточку — средняя по частям (0 — только комментарий), её показывает кнопка
+        val ratings = remember(feedbackHistory) {
+            feedbackHistory.associate { it.cardId to (it.parts.average() ?: 0.0) }
+        }
         val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
         var feedbackCard by remember { mutableStateOf<TheoryCard?>(null) }
         // Имя спрашиваем один раз — при первом запуске
@@ -136,9 +138,10 @@ fun LabShell(
         feedbackCard?.let { card ->
             FeedbackSheet(
                 cardTitle = card.title,
+                hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
                 previous = feedbackHistory.lastOrNull { it.cardId == card.id },
                 onDismiss = { feedbackCard = null },
-                onSubmit = { rating, comment ->
+                onSubmit = { parts, comment ->
                     val topic = theory.topics.first { card in it.cards }
                     val user = services.feedbackUser
                     val feedback = Feedback(
@@ -151,9 +154,9 @@ fun LabShell(
                         part = theory.partOf(topic).id, // коды, а не названия: переименование не рвёт историю
                         topic = topic.id,
                         cardId = card.id,
-                        rating = rating,
                         comment = comment,
                         cardText = card.asText(),
+                        parts = parts,
                     )
                     // в scope приложения: экран можно закрыть, отправка продолжится
                     services.appScope.launch { services.feedback.submit(feedback) }

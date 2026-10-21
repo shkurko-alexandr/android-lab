@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -37,9 +38,10 @@ fun NumberBadge(
     modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.primaryContainer,
     content: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    size: Dp = 40.dp,
 ) {
     Box(
-        modifier = modifier.size(40.dp).background(container, CircleShape),
+        modifier = modifier.size(size).background(container, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(number.toString(), style = MaterialTheme.typography.titleMedium, color = content)

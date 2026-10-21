@@ -27,27 +27,45 @@
 
 ## Код Apps Script
 
-```js
-// Колонки — в том же порядке, что Feedback.COLUMNS в приложении.
-const COLUMNS = ['timestamp', 'appVersion', 'user', 'installId', 'device', 'android',
-                 'part', 'topic', 'cardId', 'rating', 'comment', 'cardText'];
+Отзывы пишутся **на лист минорной версии**: `0.14.0`, `0.14.1`… → лист `0.14.X`. Листа нет — скрипт создаёт его
+с заголовками из полей отзыва. Новая версия приложения с другим набором колонок начинает новый лист и не портит
+старые данные. Внутри листа значения пишутся по заголовкам, а не по порядку; поле без столбца скрипт добавит справа.
 
+```js
 function doPost(e) {
   const lock = LockService.getScriptLock(); // два отзыва одновременно не перепишут одну строку
   lock.waitLock(10000);
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
-    if (sheet.getLastRow() === 0) sheet.appendRow(COLUMNS);
-    // «'» в начале — всё как обычный текст: иначе таблица превратит версию «0.11.1»
-    // в дату, а комментарий «=СУММ(…)» — в формулу
-    const row = COLUMNS.map(c => "'" + String(e.parameter[c] || ''));
-    sheet.appendRow(row);
+    const p = e.parameter;
+    // 0.14.2 → лист «0.14.X»: все патчи минорной версии — вместе
+    const version = String(p.appVersion || '').split('.');
+    const name = version.length >= 2 ? version[0] + '.' + version[1] + '.X' : 'без версии';
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = book.getSheetByName(name) || book.insertSheet(name, 0);
+
+    let header = sheet.getLastColumn() > 0
+      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String)
+      : [];
+    // порядок колонок присылает приложение (_columns): в e.parameter порядок полей теряется
+    const order = String(p._columns || '').split(',').filter(k => k);
+    const fields = order.concat(Object.keys(p).filter(k => order.indexOf(k) < 0 && k !== '_columns'));
+    // полей, которых нет в заголовке (новый лист или новая колонка), — дописать справа
+    const missing = fields.filter(k => header.indexOf(k) < 0);
+    if (missing.length) {
+      sheet.getRange(1, header.length + 1, 1, missing.length).setValues([missing]);
+      header = header.concat(missing);
+    }
+    // «'» в начале — всё как обычный текст: версия «0.11.1» не станет датой, «=СУММ(…)» — формулой
+    sheet.appendRow(header.map(h => p[h] === undefined ? '' : "'" + String(p[h])));
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
   }
 }
 ```
+
+Новый лист ставится первым (`insertSheet(name, 0)`) — свежие отзывы видны сразу при открытии таблицы.
+Порядок колонок на новом листе — `Feedback.COLUMNS`: приложение присылает его служебным полем `_columns`.
 
 ## Чтение отзывов (для Claude, skill `read-feedback`)
 
@@ -58,7 +76,8 @@ function doPost(e) {
    ```
    feedback.sheetUrl=https://docs.google.com/spreadsheets/d/…/edit
    ```
-3. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py`.
+3. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py` — читает лист текущей версии курса,
+   другой лист — `--sheet 0.13.X`.
 
 Ссылку на таблицу знает только тот, кому ты её дал: в приложении зашит адрес скрипта, а не таблицы.
 
@@ -71,14 +90,14 @@ function doPost(e) {
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
 | part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия |
-| rating | 1 «непонятно» … 5 «отлично» |
 | comment | комментарий |
 | cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте |
+| textRating, analogyRating, codeRating | оценки 1–5 текста, аналогии и кода, каждая по желанию; пусто — не оценили или кода нет |
 
 Строка с `user = review` и `comment = last review` — не отзыв, а отметка Claude «разобрано до сюда»
 (`read_feedback.py --mark`). Следующий разбор берёт только строки ниже неё.
 
 Проверить без приложения:
 ```bash
-curl -L -d "cardId=test&rating=5&comment=hello" "https://script.google.com/macros/s/…/exec"
+curl -L -d "user=Claude&cardId=test&textRating=5&comment=hello" "https://script.google.com/macros/s/…/exec"
 ```

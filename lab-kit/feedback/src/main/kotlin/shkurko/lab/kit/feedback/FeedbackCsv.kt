@@ -14,11 +14,12 @@ object FeedbackCsv {
     fun document(items: List<Feedback>): String =
         (listOf(header()) + items.map(::row)).joinToString("\n", postfix = "\n")
 
-    /** Разбирает файл, записанный [document] или построчно через [row]. Заголовок пропускает. */
-    fun parse(text: String): List<Feedback> = records(text)
-        // заголовок пропускаем, даже если в нём меньше колонок (файл прошлой версии)
-        .filter { it.firstOrNull() != Feedback.COLUMNS.first() && it.any(String::isNotEmpty) }
-        .map(Feedback::fromValues)
+    /** Разбирает файл, записанный [document]: первая строка — заголовок, по нему поля и находятся. */
+    fun parse(text: String): List<Feedback> {
+        val records = records(text).filter { it.any(String::isNotEmpty) }
+        val header = records.firstOrNull() ?: return emptyList()
+        return records.drop(1).map { values -> Feedback.fromColumns(header.zip(values).toMap()) }
+    }
 
     private fun row(values: List<String>) = values.joinToString(",") { escape(it) }
 

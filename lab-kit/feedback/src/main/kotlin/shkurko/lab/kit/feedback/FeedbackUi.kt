@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -39,7 +40,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 to "нормально", 4 to "хорошо", 5 to "отлично")
 
 /**
- * Нижняя панель отзыва о карточке: оценка (обязательно) и комментарий (по желанию).
+ * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию,
+ * но хоть что-то одно. [hasCode] — есть ли у карточки код: нет — строки «Код» нет.
  * [previous] — прошлый отзыв на эту карточку: панель открывается с ним, чтобы его можно было поправить.
  * Исправленный отзыв уходит новой строкой — в таблице видна вся история.
  */
@@ -47,12 +49,21 @@ private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 t
 @Composable
 fun FeedbackSheet(
     cardTitle: String,
+    hasCode: Boolean,
     previous: Feedback?,
-    onSubmit: (rating: Int, comment: String) -> Unit,
+    onSubmit: (parts: PartRatings, comment: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var rating by rememberSaveable { mutableIntStateOf(previous?.rating ?: 0) }
+    // 0 — часть не оценена
+    var textRating by rememberSaveable { mutableIntStateOf(previous?.parts?.text ?: 0) }
+    var analogyRating by rememberSaveable { mutableIntStateOf(previous?.parts?.analogy ?: 0) }
+    var codeRating by rememberSaveable { mutableIntStateOf(previous?.parts?.code ?: 0) }
     var comment by rememberSaveable { mutableStateOf(previous?.comment.orEmpty()) }
+    val parts = PartRatings(
+        text = textRating.takeIf { it > 0 },
+        analogy = analogyRating.takeIf { it > 0 },
+        code = codeRating.takeIf { it > 0 && hasCode },
+    )
 
     // Шторка сразу раскрыта целиком, а её содержимое прокручивается и поднимается над клавиатурой —
     // иначе длинный комментарий уезжал под клавиатуру
@@ -72,28 +83,16 @@ fun FeedbackSheet(
         ) {
             Text("Как вам карточка?", style = MaterialTheme.typography.titleLarge)
             Text(cardTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            // Оценки — кружки с цифрой, как номера разделов; выбранный залит акцентным цветом
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                ratings.forEach { (value, label) ->
-                    val selected = rating == value
-                    NumberBadge(
-                        number = value,
-                        container = with(MaterialTheme.colorScheme) { if (selected) primary else primaryContainer },
-                        content = with(MaterialTheme.colorScheme) { if (selected) onPrimary else onPrimaryContainer },
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .selectable(selected = selected, role = Role.RadioButton) { rating = value }
-                            .semantics { contentDescription = "Оценка " + value + ", " + label },
-                    )
-                }
-            }
+            // Подпись шкалы — одна на все строки: цифра значит одно и то же у всех
             Text(
-                ratings.firstOrNull { it.first == rating }?.second ?: "1 — непонятно … 5 — отлично",
-                style = MaterialTheme.typography.labelLarge,
+                ratings.joinToString(" · ") { (value, label) -> "$value — $label" },
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
             )
+            // Каждая часть — по желанию: повторный тап снимает оценку
+            PartRating("Текст", textRating) { textRating = it }
+            PartRating("Аналогия", analogyRating) { analogyRating = it }
+            if (hasCode) PartRating("Код", codeRating) { codeRating = it }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },
@@ -103,10 +102,35 @@ fun FeedbackSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
-                onClick = { onSubmit(rating, comment.trim()) },
-                enabled = rating > 0,
+                onClick = { onSubmit(parts, comment.trim()) },
+                enabled = !parts.isEmpty || comment.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Отправить") }
+        }
+    }
+}
+
+/** Строка оценки части карточки: подпись слева, маленькие кружки 1–5 справа. 0 — не оценено. */
+@Composable
+private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Row(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
+            ratings.forEach { (number, text) ->
+                val selected = value == number
+                NumberBadge(
+                    number = number,
+                    size = LabTheme.spacing.xl + LabTheme.spacing.s, // 32 dp: строк три, кружки поменьше
+                    container = with(MaterialTheme.colorScheme) { if (selected) primary else surfaceContainerHigh },
+                    content = with(MaterialTheme.colorScheme) { if (selected) onPrimary else onSurfaceVariant },
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .selectable(selected = selected, role = Role.RadioButton) {
+                            onChange(if (selected) 0 else number)
+                        }
+                        .semantics { contentDescription = label + ": " + number + ", " + text },
+                )
+            }
         }
     }
 }

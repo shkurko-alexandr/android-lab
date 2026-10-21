@@ -76,7 +76,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
- * @param ratings последняя оценка по id карточки — кнопка под карточкой её показывает.
+ * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
  * @param onBackToTheory переход по крошке «Теория» — сразу к списку разделов.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
@@ -96,7 +96,7 @@ fun CardsScreen(
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
     onFeedback: ((TheoryCard) -> Unit)? = null,
-    ratings: Map<String, Int> = emptyMap(),
+    ratings: Map<String, Double> = emptyMap(),
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Открываем тему на карточке из поиска, иначе — на первой непрочитанной (или на первой, если прочитано всё).
@@ -182,7 +182,16 @@ fun CardsScreen(
                 ) {
                     Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(if (rating == null) "Оценить карточку" else "Ваша оценка: $rating · оценить ещё")
+                    Text(
+                        when {
+                            rating == null -> "Оценить карточку"
+
+                            rating == 0.0 -> "Отзыв отправлен · оценить ещё"
+
+                            else -> "Ваша оценка: " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0") +
+                                " · оценить ещё"
+                        },
+                    )
                 }
             }
 
