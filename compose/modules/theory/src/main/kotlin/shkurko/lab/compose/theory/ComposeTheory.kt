@@ -7,6 +7,9 @@ import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
 import shkurko.lab.compose.theory.content.layout.layoutsTopic
 import shkurko.lab.compose.theory.content.layout.listsTopic
 import shkurko.lab.compose.theory.content.layout.modifierTopic
+import shkurko.lab.compose.theory.content.state.hoistingTopic
+import shkurko.lab.compose.theory.content.state.stateBasicsTopic
+import shkurko.lab.compose.theory.content.state.stateInsideTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
@@ -24,6 +27,12 @@ val composeTheory = Theory(
             title = "Компоновка",
             subtitle = "контейнеры, Modifier, списки",
             topics = listOf(layoutsTopic, modifierTopic, listsTopic, layoutInsideTopic),
+        ),
+        TheoryPart(
+            id = "state",
+            title = "Состояние",
+            subtitle = "remember, hoisting, recomposition",
+            topics = listOf(stateBasicsTopic, hoistingTopic, stateInsideTopic),
         ),
     ),
 )
