@@ -34,4 +34,4 @@ python3 .claude/skills/test-deploy/deploy.py --dry-run  # только собр�
 ## Если что-то не так
 - «нет deploy.url» / «не JSON» — шаги из `docs/DEPLOY.md` (доступ «Все», новая версия развёртывания).
 - APK не ставится поверх старого — у старого другая подпись (debug-сборка): удалить приложение и поставить заново.
-- Ключ подписи — `~/.android/coroutines-lab-release.jks`; потерять его нельзя (см. `docs/DEPLOY.md`).
+- Ключ подписи — `~/.android/android-lab-release.jks`; потерять его нельзя (см. `docs/DEPLOY.md`).
