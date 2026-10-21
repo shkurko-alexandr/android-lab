@@ -243,7 +243,7 @@ fun CardsScreen(
                 },
             ) { page ->
                 if (page == 0) {
-                    TopicIntro(theory, topic, readIds, startAction, onStart = start, onOpenCard = { jumpTo(it + 1) })
+                    TopicIntro(theory, topic, readIds, startAction)
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
@@ -341,19 +341,10 @@ fun CardsScreen(
 
 /**
  * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,
- * чтобы при входе в новый раздел было видно, куда попал. Любой тап, и по списку тоже, — «Продолжить»:
- * строки во всю ширину ловили случайные тапы и уводили не туда. Долгое нажатие на строку открывает
- * эту карточку (так её открывает и tools/emulator/goto.sh).
+ * чтобы при входе в новый раздел было видно, куда попал. Любой тап по экрану (кроме левого края) — [startAction].
  */
 @Composable
-private fun TopicIntro(
-    theory: Theory,
-    topic: TheoryTopic,
-    readIds: Set<String>,
-    startAction: String,
-    onStart: () -> Unit,
-    onOpenCard: (Int) -> Unit,
-) {
+private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>, startAction: String) {
     val part = theory.partOf(topic)
     // свой фон — чтобы стартовый экран сразу отличался от карточек
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -401,16 +392,10 @@ private fun TopicIntro(
                         style = MaterialTheme.typography.labelLarge,
                         color = muted,
                     )
-                    topic.cards.forEachIndexed { index, card ->
+                    topic.cards.forEach { card ->
                         val read = card.id in readIds
                         Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(MaterialTheme.shapes.small)
-                                .pointerInput(index) {
-                                    detectTapGestures(onTap = { onStart() }, onLongPress = { onOpenCard(index) })
-                                }
-                                .padding(vertical = LabTheme.spacing.xs),
+                            Modifier.padding(vertical = LabTheme.spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
