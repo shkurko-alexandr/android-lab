@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[3] / "coroutines"
 TEST_USERS = {"Claude"}  # тестовые строки проверки, в сводку не берём
 # Строка-отметка «разобрано до сюда»: её дописывает --mark, новые отзывы — те, что ниже последней такой строки.
 # Считаем по положению строки, а не по времени: отзыв из офлайн-очереди придёт позже со старым timestamp.

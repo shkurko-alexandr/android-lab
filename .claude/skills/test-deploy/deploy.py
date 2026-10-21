@@ -19,7 +19,7 @@ import subprocess
 import sys
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = pathlib.Path(__file__).resolve().parents[3] / "coroutines"
 APK = ROOT / "app/build/outputs/apk/release/app-release.apk"
 OUT = ROOT / "build/deploy"
 JAVA_HOME = pathlib.Path.home() / "Applications/Android Studio.app/Contents/jbr/Contents/Home"

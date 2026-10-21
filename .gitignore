@@ -5,7 +5,7 @@ build/
 
 # Android Studio
 *.iml
-/.idea/
+.idea/
 /captures
 .externalNativeBuild
 .cxx

@@ -1,0 +1,84 @@
+# Coroutines Lab
+
+Учебный проект для практического изучения **Kotlin Coroutines** и **Flow** в Android.
+Каждый урок — экран с кнопками-сценариями и **живой визуализацией**: видно, какие корутины работают, на каких потоках, когда они приостановлены, отменены или упали.
+
+## Быстрый старт
+
+1. Открой папку проекта в Android Studio и дождись Gradle Sync.
+2. Запусти конфигурацию `app` на эмуляторе или телефоне (minSdk 26).
+3. Начни с экрана **Теория** (раздел «Основы» — ликбез по многопоточности), потом **урок 1**. Порядок и чек-лист — в [docs/ROADMAP.md](docs/ROADMAP.md).
+
+Из терминала (используется JDK из Android Studio):
+```bash
+export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+./gradlew :app:installDebug                 # собрать и установить приложение
+./gradlew :lessons:testDebugUnitTest        # тесты к урокам
+./gradlew testDebugUnitTest                 # все тесты проекта
+./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt   # консольный пример урока 2
+```
+
+## Как устроен урок
+
+```
+modules/lessons/src/main/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
+    BuildersLesson.kt   ← сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана
+    README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
+modules/lessons/src/test/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
+    BuildersLessonTest.kt
+playground/src/main/kotlin/playground/l02/
+    L02_Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
+```
+
+Рекомендуемый цикл на каждый урок:
+1. **Прочитай** README урока и карточки из Теории, которые он упоминает.
+2. **Предскажи**, что будет, по описанию сценария → **запусти** → **сравни** с таймлайном и логом.
+3. **Прочитай код** сценария (он короткий) и логику.
+4. **Запусти тесты** урока, поменяй ожидания и посмотри, как они падают.
+5. **Сделай задания** из README и ответь на вопросы для самопроверки.
+
+## Как читать экран урока
+
+- **Таймлайн**: одна строка — одна корутина. Вложенность (`└`) повторяет дерево Job'ов.
+  - толстая зелёная полоса — корутина выполняется и занимает поток;
+  - тонкая серая — приостановлена (`delay`, `await`…), **поток свободен**;
+  - оранжевая — поток **заблокирован** (`Thread.sleep`);
+  - переключатель «Цвет по потокам» — полоса красится в цвет потока, видно переключения.
+  - значки: `●` работает, `⊘` отменяется, `✓` завершилась, `✕` отменена, `💥` упала.
+- **Лог** — выдвижная панель снизу: в свёрнутом виде видна последняя строка, потяни вверх — весь лог.
+  Формат: `время_мс [поток] корутина: сообщение`.
+- **Индикатор «main»** в углу — анимация на главном потоке. Замерла — main заблокирован.
+
+Всё это рисует движок из модуля `:core-engine` (`Tracer` и экраны). Его изучать не обязательно: в коде уроков он выглядит как
+`tracer.watch()` (показать корутину на таймлайне), `tracer.log(...)`, `tracer.pause(ms)` (это просто `delay`).
+
+## Структура проекта
+
+```
+modules/
+  lessons/                 :lessons — УРОКИ, главное, что здесь изучать
+    lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
+  theory/                  :theory — «Теория»: разделы → темы → карточки, поиск (TheorySearch),
+                             ReadProgress — статус прочтения
+    theory/content/          тексты карточек (*Topic.kt), по папке на раздел: basics, coroutines, flow,
+                             practices, problems, testing, migration, tricky
+  feedback/                :feedback — отзывы о карточках: очередь, отправка в Google-таблицу, CSV (docs/FEEDBACK.md)
+  core/
+    core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
+                             trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
+                             экран урока), demo/ (фейковые API с задержками)
+    core-design-system/    :core-design-system — тема Material 3 и общие UI-компоненты
+app/                       :app — Application, MainActivity (навигация), главный экран
+playground/                консольные примеры к урокам (обычная JVM, без эмулятора)
+docs/ROADMAP.md            план уроков, порядок изучения, чек-лист
+docs/THEORY_PLAN.md        план раздела «Теория»
+```
+
+Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`,
+`app → feedback → core-design-system`.
+Теория не зависит от уроков: названия уроков и прогресс чтения передаёт ей `app`.
+
+## Стек
+
+Kotlin 2.2, kotlinx-coroutines 1.11, Jetpack Compose + Material 3 (используется минимально, только для UI-обвязки),
+Lifecycle 2.11, тесты: JUnit 5 + kotlinx-coroutines-test + [Turbine](https://github.com/cashapp/turbine).

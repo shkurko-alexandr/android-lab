@@ -2,7 +2,7 @@
 # Собрать debug-сборку и поставить на устройство. По умолчанию — телефон (Xiaomi), иначе:
 #   install.sh emulator | phone | <serial>
 set -e
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)/coroutines"
 ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 PHONE=3964b9eb
