@@ -32,6 +32,9 @@ import shkurko.lab.compose.theory.content.styling.gesturesCanvasTopic
 import shkurko.lab.compose.theory.content.styling.themeTopic
 import shkurko.lab.compose.theory.content.testing.testingApproachesTopic
 import shkurko.lab.compose.theory.content.testing.testingBasicsTopic
+import shkurko.lab.compose.theory.content.tricky.trickyAndroidTopic
+import shkurko.lab.compose.theory.content.tricky.trickyRecompositionTopic
+import shkurko.lab.compose.theory.content.tricky.trickyStateTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
@@ -103,6 +106,13 @@ val composeTheory = Theory(
             title = "Миграция",
             subtitle = "переход с View на Compose",
             topics = listOf(strategyTopic, interopTopic),
+        ),
+        TheoryPart(
+            id = "tricky",
+            title = "Каверзные вопросы",
+            subtitle = "тонкие детали — необязательно",
+            topics = listOf(trickyRecompositionTopic, trickyStateTopic, trickyAndroidTopic),
+            optional = true,
         ),
     ),
 )

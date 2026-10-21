@@ -121,7 +121,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `android-view` AndroidView · `interop-state` Состояние на стыке.
 
 **11. Каверзные вопросы** (поле `question`, ответ свёрнут)
-- Recomposition: `composition-order` · `skipped-lambda` · `inline-column-scope` · `remember-in-loop`.
+- Recomposition: `composition-order` · `skipped-lambda` · `inline-column-scope` · `remember-in-if`.
 - State: `state-from-background` · `derived-vs-remember-key` · `equals-and-skipping`.
 - Android: `saveable-size-limit` · `recreate-vs-recomposition` · `dialog-own-window`.
 
@@ -136,5 +136,5 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 - [x] 8. Лучшие практики
 - [x] 9. Устранение проблем
 - [x] 10. Тестирование и Миграция
-- [ ] 11. Каверзные вопросы
+- [x] 11. Каверзные вопросы
 - [ ] 12. Проход на практичность и простоту
