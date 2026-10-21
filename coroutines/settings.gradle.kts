@@ -1,4 +1,6 @@
 pluginManagement {
+    // convention-плагины lab.* — общая настройка модулей (../build-logic)
+    includeBuild("../build-logic")
     repositories {
         google {
             content {
@@ -16,6 +18,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+    }
+    // один каталог версий на все курсы — в корне репозитория
+    versionCatalogs {
+        create("libs") { from(files("../gradle/libs.versions.toml")) }
     }
 }
 

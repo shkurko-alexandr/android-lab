@@ -1,0 +1,28 @@
+// Форматирование: ./gradlew spotlessApply — поправить, ./gradlew spotlessCheck — проверить.
+// Подключается в корневом build.gradle.kts курса; правила — в .editorconfig в корне репозитория.
+plugins {
+    id("com.diffplug.spotless")
+}
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+val ktlintVersion = libs.findVersion("ktlint").get().requiredVersion
+val editorConfig = rootProject.file("../.editorconfig")
+// Номера уроков в пакетах и файлах (l01_suspend, L01_Continuation.kt) — соглашение проекта.
+// Отключаем здесь: «ktlint_standard_* = disabled» из .editorconfig Spotless не применяет.
+val disabledRules = mapOf(
+    "ktlint_standard_package-name" to "disabled",
+    "ktlint_standard_filename" to "disabled",
+)
+
+spotless {
+    kotlin {
+        target("**/src/**/*.kt")
+        targetExclude("**/build/**")
+        ktlint(ktlintVersion).setEditorConfigPath(editorConfig).editorConfigOverride(disabledRules)
+    }
+    kotlinGradle {
+        target("*.gradle.kts", "**/*.gradle.kts")
+        targetExclude("**/build/**")
+        ktlint(ktlintVersion).setEditorConfigPath(editorConfig).editorConfigOverride(disabledRules)
+    }
+}

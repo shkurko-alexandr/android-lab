@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    kotlin("jvm") // версия — из ../build-logic (Kotlin Gradle Plugin уже на classpath)
     application
 }
 

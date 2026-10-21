@@ -1,0 +1,57 @@
+import java.util.Properties
+
+// Android-приложение курса: SDK, Compose, BuildConfig, адрес отзывов и релизная подпись из local.properties.
+// В app/build.gradle.kts остаются namespace, applicationId, версия и зависимости.
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Секреты — в local.properties курса (не в git). providers.fileContents — чтобы configuration cache замечал изменения.
+val localProperties: Properties = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .map { text -> Properties().apply { load(text.reader()) } }
+    .getOrElse(Properties())
+
+android {
+    compileSdk {
+        version = release(LabConfig.COMPILE_SDK)
+    }
+    defaultConfig {
+        minSdk = LabConfig.MIN_SDK
+        targetSdk = LabConfig.TARGET_SDK
+        // Адрес таблицы для отзывов: feedback.url=https://script.google.com/…/exec.
+        // Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.
+        buildConfigField("String", "FEEDBACK_URL", "\"${localProperties.getProperty("feedback.url", "")}\"")
+    }
+
+    // Релизная подпись для тестовой раздачи (docs/DEPLOY.md): ключ лежит вне репозитория,
+    // путь и пароли — release.* в local.properties. Нет их — release-сборка без подписи.
+    val releaseStore = localProperties.getProperty("release.storeFile")
+    signingConfigs {
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = localProperties.getProperty("release.storePassword")
+                keyAlias = localProperties.getProperty("release.keyAlias")
+                keyPassword = localProperties.getProperty("release.keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false // учебный проект: без R8, чтобы стеки в логах оставались читаемыми
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = LabConfig.JAVA
+        targetCompatibility = LabConfig.JAVA
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true // BuildConfig.VERSION_NAME — версия на главном экране
+    }
+}
+

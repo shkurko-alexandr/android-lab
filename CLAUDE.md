@@ -8,9 +8,11 @@ production-архитектура. Правила конкретного кур�
 ```
 coroutines/      Coroutines Lab — Kotlin Coroutines и Flow (своя Gradle-сборка)
 compose/         Compose Lab — Jetpack Compose (будет)
-build-logic/     convention-плагины Gradle (будет)
+build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.spotless
 lab-kit/         общие библиотеки: дизайн-система, теория, отзывы (будет)
 .claude/         общие skills и хуки
+gradle/          libs.versions.toml — один каталог версий на все сборки
+.editorconfig    правила ktlint для всех сборок
 ```
 - Каждый курс — своя Gradle-сборка: команды `./gradlew …` запускать из папки курса, в Android Studio открывать её же.
 - Общий код — в `lab-kit/`, подключается composite build (`includeBuild`), без публикации. Курс-специфичное
