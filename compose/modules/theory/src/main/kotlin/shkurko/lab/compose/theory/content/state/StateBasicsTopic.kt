@@ -11,6 +11,7 @@ val stateBasicsTopic = TheoryTopic(
     id = "state-basics",
     title = "Основы",
     subtitle = "MutableState, remember и их родня",
+    about = "Как хранить данные, которые меняют экран, и пережить recomposition, поворот и выгрузку процесса.",
     cards = listOf(
         TheoryCard(
             id = "mutable-state",

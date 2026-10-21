@@ -11,6 +11,7 @@ val hoistingTopic = TheoryTopic(
     id = "hoisting",
     title = "Hoisting",
     subtitle = "кто владеет состоянием",
+    about = "Кто владеет состоянием: как поднять его наверх и сделать компоненты простыми и переиспользуемыми.",
     cards = listOf(
         TheoryCard(
             id = "state-hoisting",

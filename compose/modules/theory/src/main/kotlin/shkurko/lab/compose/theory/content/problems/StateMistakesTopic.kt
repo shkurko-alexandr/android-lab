@@ -10,6 +10,7 @@ val stateMistakesTopic = TheoryTopic(
     id = "state-mistakes",
     title = "Ошибки: State",
     subtitle = "сброс, незамеченные изменения, циклы",
+    about = "Частые ошибки со State: состояние сбрасывается, изменения не видны, recomposition зацикливается.",
     cards = listOf(
         TheoryCard(
             id = "state-without-remember",

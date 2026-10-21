@@ -10,6 +10,7 @@ val interopTopic = TheoryTopic(
     id = "interop",
     title = "Interop",
     subtitle = "View и Compose в одном экране",
+    about = "Как View и Compose живут в одном экране и делят состояние.",
     cards = listOf(
         TheoryCard(
             id = "compose-view",

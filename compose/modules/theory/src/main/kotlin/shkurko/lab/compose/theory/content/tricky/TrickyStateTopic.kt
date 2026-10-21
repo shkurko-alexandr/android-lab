@@ -10,6 +10,7 @@ val trickyStateTopic = TheoryTopic(
     id = "tricky-state",
     title = "State",
     subtitle = "потоки, derivedStateOf, equals",
+    about = "Тонкости State: потоки, derivedStateOf и equals.",
     cards = listOf(
         TheoryCard(
             id = "state-from-background",

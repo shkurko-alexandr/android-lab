@@ -11,6 +11,8 @@ val effectApiTopic = TheoryTopic(
     id = "effect-api",
     title = "Effect API",
     subtitle = "действия вне описания UI",
+    about = "Как сделать действие вне описания UI — запрос, подписку, лог — и не повторять " +
+        "его при каждой recomposition.",
     cards = listOf(
         TheoryCard(
             id = "side-effect",

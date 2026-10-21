@@ -2,6 +2,7 @@
 # Открыть карточку теории и снять скриншот (уменьшенная копия — рядом, *_s.png):
 #   tools/emulator/goto.sh "Основы" "Введение" "Coroutines Lab" /tmp/shot.png
 # Аргументы: раздел, тема, заголовок карточки, файл. Сначала поставь сборку: /to-device emulator.
+# Заголовок "" — снять стартовый экран темы.
 ADB=~/Library/Android/sdk/platform-tools/adb
 SERIAL=${ANDROID_SERIAL:-emulator-5554}
 A() { "$ADB" -s "$SERIAL" "$@"; }
@@ -21,14 +22,17 @@ scroll_to() {
 }
 scroll_to "$1"; "$D/tap.sh" "$1" >/dev/null; sleep 3
 scroll_to "$2"; "$D/tap.sh" "$2" >/dev/null; sleep 3
-# тема открывается на первой непрочитанной карточке: сначала к началу (тап по левому краю), потом вперёд
+# тема может открыться на карточке: тапами по левому краю — назад, к стартовому экрану темы,
+# а там тап по заголовку карточки в списке открывает её
 for i in $(seq 30); do A shell input tap 80 1100; done; sleep 1
-# листаем тапом по правому краю карточки, пока не найдём нужную
-for i in $(seq 40); do
-  A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  A shell cat /sdcard/ui.xml | grep -q "text=\"$3\"" && break
-  A shell input tap 1000 1100; sleep 1
-done
+# длинный список карточек прокручивается: не нашли заголовок — листаем вниз
+if [ -n "$3" ]; then
+  for i in 1 2 3; do
+    "$D/tap.sh" "$3" >/dev/null && break
+    A shell input swipe 540 1600 540 800 300; sleep 1
+  done
+  sleep 2
+fi
 sleep 1
 A exec-out screencap -p > "$4"
 sips -Z 900 "$4" --out "${4%.png}_s.png" >/dev/null

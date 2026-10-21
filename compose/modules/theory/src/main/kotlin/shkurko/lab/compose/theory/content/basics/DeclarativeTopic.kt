@@ -11,6 +11,7 @@ val declarativeTopic = TheoryTopic(
     id = "declarative",
     title = "Декларативный UI",
     subtitle = "экран описывают, а не собирают командами",
+    about = "Главная идея Compose: экран описывают по данным, а не меняют командами. Отсюда всё остальное в курсе.",
     cards = listOf(
         TheoryCard(
             id = "imperative-vs-declarative",

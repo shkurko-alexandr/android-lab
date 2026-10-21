@@ -10,6 +10,7 @@ val trickyRecompositionTopic = TheoryTopic(
     id = "tricky-recomposition",
     title = "Recomposition",
     subtitle = "порядок, лямбды, границы",
+    about = "Тонкости recomposition, которые спрашивают на собеседованиях.",
     cards = listOf(
         TheoryCard(
             id = "composition-order",

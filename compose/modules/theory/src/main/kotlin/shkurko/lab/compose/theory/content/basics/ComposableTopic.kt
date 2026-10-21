@@ -12,6 +12,8 @@ val composableTopic = TheoryTopic(
     id = "composable",
     title = "Composable",
     subtitle = "функции, из которых строится экран",
+    about = "Из чего строится экран: composable-функции, дерево UI и почему функция может " +
+        "вызываться сколько угодно раз.",
     cards = listOf(
         TheoryCard(
             id = "composable-function",

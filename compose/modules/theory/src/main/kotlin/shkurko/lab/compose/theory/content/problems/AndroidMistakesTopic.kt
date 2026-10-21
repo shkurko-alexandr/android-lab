@@ -10,6 +10,7 @@ val androidMistakesTopic = TheoryTopic(
     id = "android-mistakes",
     title = "Ошибки: Android",
     subtitle = "фон, выгрузка процесса, утечки",
+    about = "Ошибки на стыке с Android: работа в фоне, потеря ввода, утечки Activity, скрытые зависимости.",
     cards = listOf(
         TheoryCard(
             id = "collect-without-lifecycle",

@@ -10,6 +10,7 @@ val aboutTopic = TheoryTopic(
     id = "about",
     title = "О курсе",
     subtitle = "что здесь будет и как читать карточки",
+    about = "Что за курс и как читать карточки.",
     cards = listOf(
         TheoryCard(
             id = "compose-lab",

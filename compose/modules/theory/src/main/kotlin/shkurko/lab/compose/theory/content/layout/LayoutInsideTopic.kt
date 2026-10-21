@@ -11,6 +11,7 @@ val layoutInsideTopic = TheoryTopic(
     id = "layout-inside",
     title = "Под капотом",
     subtitle = "как Compose измеряет и рисует",
+    about = "Как Compose измеряет и рисует кадр. Нужно, чтобы понимать производительность и писать свои layout.",
     cards = listOf(
         TheoryCard(
             id = "three-phases",

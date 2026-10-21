@@ -10,6 +10,7 @@ val strategyTopic = TheoryTopic(
     id = "strategy",
     title = "Стратегия",
     subtitle = "переход с View по шагам",
+    about = "Как переводить приложение с View на Compose по шагам, не переписывая всё сразу.",
     cards = listOf(
         TheoryCard(
             id = "new-screens-first",

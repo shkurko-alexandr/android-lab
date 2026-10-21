@@ -10,6 +10,7 @@ val statePracticesTopic = TheoryTopic(
     id = "state-practices",
     title = "Состояние",
     subtitle = "где хранить и как отдавать",
+    about = "Рецепты для состояния: куда его поднимать и как отдавать наружу, чтобы его не сломали.",
     cards = listOf(
         TheoryCard(
             id = "hoist-to-common-parent",

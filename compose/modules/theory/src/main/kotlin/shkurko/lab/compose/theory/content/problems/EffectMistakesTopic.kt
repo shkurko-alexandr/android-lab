@@ -10,6 +10,7 @@ val effectMistakesTopic = TheoryTopic(
     id = "effect-mistakes",
     title = "Ошибки: эффекты",
     subtitle = "лишние запуски и устаревшие данные",
+    about = "Эффекты, которые запускаются лишний раз, видят старые данные или переживают экран.",
     cards = listOf(
         TheoryCard(
             id = "work-in-composition",

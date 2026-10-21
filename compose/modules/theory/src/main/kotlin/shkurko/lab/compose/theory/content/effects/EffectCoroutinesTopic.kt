@@ -10,6 +10,7 @@ val effectCoroutinesTopic = TheoryTopic(
     id = "effect-coroutines",
     title = "Корутины и Flow",
     subtitle = "асинхронная работа рядом с UI",
+    about = "Корутины и Flow рядом с UI: запуск по нажатию, сбор Flow в State и обратно.",
     cards = listOf(
         TheoryCard(
             id = "remember-coroutine-scope",

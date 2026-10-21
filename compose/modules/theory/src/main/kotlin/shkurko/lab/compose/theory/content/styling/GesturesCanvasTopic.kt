@@ -10,6 +10,7 @@ val gesturesCanvasTopic = TheoryTopic(
     id = "gestures-canvas",
     title = "Жесты и Canvas",
     subtitle = "свои жесты и рисование",
+    about = "Когда готовых компонентов мало: свои жесты и рисование на Canvas.",
     cards = listOf(
         TheoryCard(
             id = "pointer-input",

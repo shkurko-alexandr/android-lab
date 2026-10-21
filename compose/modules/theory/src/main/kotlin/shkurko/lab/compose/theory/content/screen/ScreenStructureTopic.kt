@@ -11,6 +11,7 @@ val screenStructureTopic = TheoryTopic(
     id = "screen-structure",
     title = "Экран",
     subtitle = "ViewModel, UiState и события",
+    about = "Как устроен экран: ViewModel отдельно от UI, всё состояние — одним UiState, события — лямбдами.",
     cards = listOf(
         TheoryCard(
             id = "route-and-screen",

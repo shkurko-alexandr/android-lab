@@ -11,6 +11,7 @@ val modifierTopic = TheoryTopic(
     id = "modifier",
     title = "Modifier",
     subtitle = "размер, отступы, фон и клики",
+    about = "Modifier настраивает любой элемент: размер, отступы, фон, клики. Главное — порядок звеньев.",
     cards = listOf(
         TheoryCard(
             id = "modifier-chain",

@@ -11,6 +11,7 @@ val performanceTopic = TheoryTopic(
     id = "performance",
     title = "Performance",
     subtitle = "плавный UI без лишней работы",
+    about = "Как не делать лишней работы: поздно читать State, держать параметры стабильными, ускорить запуск.",
     cards = listOf(
         TheoryCard(
             id = "lambda-modifiers",

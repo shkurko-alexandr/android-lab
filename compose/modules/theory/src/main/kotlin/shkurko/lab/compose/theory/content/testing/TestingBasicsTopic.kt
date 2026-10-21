@@ -11,6 +11,7 @@ val testingBasicsTopic = TheoryTopic(
     id = "testing-basics",
     title = "Основы тестов",
     subtitle = "UI-тесты на Compose",
+    about = "UI-тесты на Compose: найти элемент, нажать, проверить, и как тест ждёт UI.",
     cards = listOf(
         TheoryCard(
             id = "compose-test-rule",

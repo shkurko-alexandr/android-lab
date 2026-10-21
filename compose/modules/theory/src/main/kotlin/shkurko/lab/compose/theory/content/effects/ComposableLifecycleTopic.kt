@@ -10,6 +10,7 @@ val composableLifecycleTopic = TheoryTopic(
     id = "composable-lifecycle",
     title = "Жизненный цикл",
     subtitle = "от входа на экран до ухода",
+    about = "Когда функция появляется на экране и уходит с него и в какой момент запускаются эффекты.",
     cards = listOf(
         TheoryCard(
             id = "enter-recompose-leave",

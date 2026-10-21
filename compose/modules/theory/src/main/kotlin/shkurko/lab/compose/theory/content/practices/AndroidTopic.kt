@@ -10,6 +10,7 @@ val androidTopic = TheoryTopic(
     id = "android",
     title = "Android",
     subtitle = "Compose на стыке с платформой",
+    about = "Compose на стыке с платформой: экран до краёв, смена конфигурации, доступность.",
     cards = listOf(
         TheoryCard(
             id = "edge-to-edge",

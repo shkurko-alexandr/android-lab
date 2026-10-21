@@ -10,6 +10,7 @@ val listMistakesTopic = TheoryTopic(
     id = "list-mistakes",
     title = "Ошибки: списки",
     subtitle = "ключи, вложенная прокрутка, Column",
+    about = "Ошибки в списках: состояние уезжает к соседу, падение от вложенной прокрутки, медленный Column.",
     cards = listOf(
         TheoryCard(
             id = "index-as-key",

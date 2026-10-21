@@ -10,6 +10,7 @@ val testingApproachesTopic = TheoryTopic(
     id = "testing-approaches",
     title = "Подходы",
     subtitle = "что и чем проверять",
+    about = "Что проверять тестами UI, что — без UI, и когда нужны скриншот-тесты.",
     cards = listOf(
         TheoryCard(
             id = "test-state-holder",

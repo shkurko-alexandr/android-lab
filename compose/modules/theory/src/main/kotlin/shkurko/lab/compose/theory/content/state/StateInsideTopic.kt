@@ -11,6 +11,7 @@ val stateInsideTopic = TheoryTopic(
     id = "state-inside",
     title = "Под капотом",
     subtitle = "как Compose решает, что перерисовать",
+    about = "Как Compose узнаёт об изменениях и решает, какие функции вызвать снова, а какие пропустить.",
     cards = listOf(
         TheoryCard(
             id = "snapshot-system",

@@ -1,6 +1,7 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,7 +71,8 @@ import shkurko.lab.kit.designsystem.component.PathTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Карточки одной темы: по одной на экран, листаются свайпом или кнопками.
+ * Карточки одной темы: по одной на экран, листаются тапом по краю или кнопками.
+ * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска).
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
@@ -99,10 +101,16 @@ fun CardsScreen(
     ratings: Map<String, Double> = emptyMap(),
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
-    // Открываем тему на карточке из поиска, иначе — на первой непрочитанной (или на первой, если прочитано всё).
+    // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы
+    val firstUnread = topic.cards.indexOfFirst { it.id !in progress.readIds.value }
+    // Из поиска — сразу на карточку; начатая тема — на первую непрочитанную; новая или пройденная — на старт.
     val pager = rememberPagerState(
-        initialPage = initialCard ?: topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0),
-        pageCount = { topic.cards.size },
+        initialPage = when {
+            initialCard != null -> initialCard + 1
+            firstUnread > 0 -> firstUnread + 1
+            else -> 0
+        },
+        pageCount = { topic.cards.size + 1 },
     )
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
@@ -116,7 +124,8 @@ fun CardsScreen(
     LaunchedEffect(pager, topic) {
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
-            if (page > previous) topic.cards.subList(previous, page).forEach(markRead)
+            // со стартового экрана (страница 0) прочитанных карточек не прибавляется
+            if (page > previous) topic.cards.subList((previous - 1).coerceAtLeast(0), page - 1).forEach(markRead)
             previous = page
         }
     }
@@ -136,23 +145,29 @@ fun CardsScreen(
         },
     ) { padding ->
         val toPage: (Int) -> Unit = { page ->
-            if (page in topic.cards.indices) scope.launch { pager.animateScrollToPage(page) }
+            if (page in 0..topic.cards.size) scope.launch { pager.animateScrollToPage(page) }
         }
+        // со стартового экрана — к первой непрочитанной карточке, а если всё прочитано — к первой
+        val start: () -> Unit = {
+            toPage(topic.cards.indexOfFirst { it.id !in readIds }.coerceAtLeast(0) + 1)
+        }
+        val intro = pager.currentPage == 0
         Column(Modifier.padding(padding).fillMaxSize()) {
             // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TopicSteps(current = pager.currentPage, total = topic.cards.size, modifier = Modifier.weight(1f))
+                TopicSteps(current = pager.currentPage - 1, total = topic.cards.size, modifier = Modifier.weight(1f))
                 Text(
-                    "${pager.currentPage + 1} / ${topic.cards.size}",
+                    "${pager.currentPage} / ${topic.cards.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
             }
             // Листание как в читалке: свайп выключен, тап по левому или правому краю карточки — назад/вперёд.
+            // На стартовом экране тап где угодно, кроме левого края, открывает карточки.
             // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
             HorizontalPager(
                 state = pager,
@@ -163,17 +178,28 @@ fun CardsScreen(
                     detectTapGestures { tap ->
                         when {
                             tap.x < size.width * 0.25f -> toPage(pager.currentPage - 1)
+                            pager.currentPage == 0 -> start()
                             tap.x > size.width * 0.75f -> toPage(pager.currentPage + 1)
                         }
                     }
                 },
             ) { page ->
-                TheoryCardView(topic.cards[page], lessonTitle, availableLessons, onOpenLesson, progress::markRead)
+                if (page == 0) {
+                    TopicIntro(theory, topic, readIds, onOpenCard = { toPage(it + 1) })
+                } else {
+                    TheoryCardView(
+                        topic.cards[page - 1],
+                        lessonTitle,
+                        availableLessons,
+                        onOpenLesson,
+                        progress::markRead,
+                    )
+                }
             }
 
             // Отзыв — под карточкой, на виду, а не иконкой в углу
-            if (onFeedback != null) {
-                val card = topic.cards[pager.currentPage]
+            if (onFeedback != null && !intro) {
+                val card = topic.cards[pager.currentPage - 1]
                 val rating = ratings[card.id]
                 TextButton(
                     onClick = { onFeedback(card) },
@@ -195,21 +221,21 @@ fun CardsScreen(
                 }
             }
 
-            val last = pager.currentPage == topic.cards.lastIndex
+            val last = pager.currentPage == topic.cards.size
             // на последней карточке — сразу к следующей непройденной теме; всё прочитано — к списку тем
             val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // на стартовом экране — выйти из темы: так можно прервать чтение
                 TextButton(
-                    onClick = { toPage(pager.currentPage - 1) },
-                    enabled = pager.currentPage > 0,
+                    onClick = { if (intro) onOpenPart() else toPage(pager.currentPage - 1) },
                     contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
                 ) {
                     Icon(LabIcons.ChevronLeft, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text("Назад")
+                    Text(if (intro) "К темам" else "Назад")
                 }
                 // сколько в теме уже прочитано
                 Text(
@@ -224,6 +250,7 @@ fun CardsScreen(
                         // последняя карточка: дальше страницы нет — засчитываем при выходе из темы
                         if (last) markRead(topic.cards.last())
                         when {
+                            intro -> start()
                             next != null -> onOpenTopic(next)
                             last -> onBack()
                             else -> toPage(pager.currentPage + 1)
@@ -233,8 +260,18 @@ fun CardsScreen(
                 ) {
                     Text(
                         when {
+                            intro -> if (topic.readCount(readIds) in
+                                1 until topic.cards.size
+                            ) {
+                                "Продолжить"
+                            } else {
+                                "Начать"
+                            }
+
                             next != null -> "Следующая тема"
+
                             last -> "К темам"
+
                             else -> "Далее"
                         },
                     )
@@ -265,6 +302,87 @@ fun CardsScreen(
                 TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
             },
         )
+    }
+}
+
+/**
+ * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,
+ * чтобы при входе в новый раздел было видно, куда попал. Тап по карточке в списке открывает её,
+ * тап в любом другом месте — первую непрочитанную.
+ */
+@Composable
+private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>, onOpenCard: (Int) -> Unit) {
+    val part = theory.partOf(topic)
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+        ) {
+            if (part.topics.first() == topic) {
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                    Text(
+                        "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                HorizontalDivider()
+            }
+            Column {
+                Text(
+                    "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
+            }
+            ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
+            Column {
+                Text(
+                    "Карточки",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                topic.cards.forEachIndexed { index, card ->
+                    val read = card.id in readIds
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable { onOpenCard(index) }
+                            .padding(vertical = LabTheme.spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                            contentDescription = if (read) "Прочитано" else null,
+                            tint = if (read) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            card.title,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = LabTheme.spacing.s),
+                        )
+                    }
+                }
+            }
+            Text(
+                "Нажми, чтобы начать",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

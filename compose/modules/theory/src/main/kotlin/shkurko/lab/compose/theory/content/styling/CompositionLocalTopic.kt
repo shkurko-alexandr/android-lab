@@ -10,6 +10,7 @@ val compositionLocalTopic = TheoryTopic(
     id = "composition-local",
     title = "CompositionLocal",
     subtitle = "значение для всего поддерева",
+    about = "Как передать значение всему поддереву без параметров — так работает сама тема.",
     cards = listOf(
         TheoryCard(
             id = "composition-local",

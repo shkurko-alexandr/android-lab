@@ -10,6 +10,7 @@ val trickyAndroidTopic = TheoryTopic(
     id = "tricky-android",
     title = "Android",
     subtitle = "Bundle, поворот, окна",
+    about = "Тонкости Compose в Android: Bundle, поворот экрана, окна диалогов.",
     cards = listOf(
         TheoryCard(
             id = "saveable-size-limit",

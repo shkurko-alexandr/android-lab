@@ -74,6 +74,14 @@ abstract class TheoryContentRules {
     }
 
     @Test
+    fun `описания разделов и тем короткие`() {
+        val long = (theory.parts.map { it.title to it.about } + theory.topics.map { it.title to it.about })
+            .filter { (_, about) -> about != null && about.length > MAX_ABOUT_LENGTH }
+            .map { it.first }
+        assertTrue(long.isEmpty(), "Описание (about) длиннее $MAX_ABOUT_LENGTH символов: $long")
+    }
+
+    @Test
     fun `карточка влезает в экран`() {
         val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
         assertTrue(
@@ -159,5 +167,8 @@ abstract class TheoryContentRules {
 
         /** Столько моноширинных символов помещается на телефоне ~393 dp (Xiaomi из отзывов). */
         const val MAX_CODE_WIDTH = 40
+
+        /** Описание на стартовом экране темы — 1–2 коротких предложения. */
+        const val MAX_ABOUT_LENGTH = 160
     }
 }

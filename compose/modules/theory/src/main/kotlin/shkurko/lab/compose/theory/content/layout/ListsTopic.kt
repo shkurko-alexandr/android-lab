@@ -10,6 +10,7 @@ val listsTopic = TheoryTopic(
     id = "lists",
     title = "Списки",
     subtitle = "ленивые списки и прокрутка",
+    about = "Длинные списки без RecyclerView: что рисуется, как элементы узнают себя и как управлять прокруткой.",
     cards = listOf(
         TheoryCard(
             id = "lazy-column",

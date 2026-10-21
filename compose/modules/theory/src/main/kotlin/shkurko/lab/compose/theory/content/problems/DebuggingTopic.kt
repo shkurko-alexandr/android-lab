@@ -11,6 +11,7 @@ val debuggingTopic = TheoryTopic(
     id = "debugging",
     title = "Отладка",
     subtitle = "найти лишние recomposition и медленные кадры",
+    about = "Чем искать лишние recomposition и медленные кадры и как не обмануться замерами.",
     cards = listOf(
         TheoryCard(
             id = "layout-inspector-counts",

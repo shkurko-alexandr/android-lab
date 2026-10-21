@@ -11,6 +11,7 @@ val navigationTopic = TheoryTopic(
     id = "navigation",
     title = "Навигация",
     subtitle = "Navigation 3: стек экранов в твоих руках",
+    about = "Навигация между экранами в Navigation 3: стек экранов — обычный список в твоих руках.",
     cards = listOf(
         TheoryCard(
             id = "back-stack",

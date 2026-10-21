@@ -10,6 +10,7 @@ val componentApiTopic = TheoryTopic(
     id = "component-api",
     title = "API компонентов",
     subtitle = "удобные переиспользуемые компоненты",
+    about = "Как сделать свой компонент удобным: параметр modifier, слоты и значения по умолчанию.",
     cards = listOf(
         TheoryCard(
             id = "modifier-parameter",

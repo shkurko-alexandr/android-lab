@@ -51,13 +51,21 @@ fun lesson(number: Int, focus: String) = LessonLink(number, focus)
 /**
  * Тема = набор карточек, которые читают по порядку.
  * [id] — постоянный код латиницей (`cancellation`): уходит в отзывы, не меняется при переименовании темы.
+ * [about] — 1–2 предложения для стартового экрана темы: зачем она и что даст. Нет — там показан [subtitle].
  */
-class TheoryTopic(val id: String, val title: String, val subtitle: String, val cards: List<TheoryCard>)
+class TheoryTopic(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val cards: List<TheoryCard>,
+    val about: String? = null,
+)
 
 /**
  * Раздел теории = несколько тем об одном предмете (Основы, Корутины, Flow, …).
  * [id] — постоянный код, как папка раздела в content/ (`basics`), — уходит в отзывы.
  * [optional] — необязательный раздел, его можно пропустить без ущерба для понимания.
+ * [about] — 1–2 предложения о разделе: их показывает стартовый экран первой темы раздела.
  */
 class TheoryPart(
     val id: String,
@@ -65,6 +73,7 @@ class TheoryPart(
     val subtitle: String,
     val topics: List<TheoryTopic>,
     val optional: Boolean = false,
+    val about: String? = null,
 ) {
     val cardCount: Int get() = topics.sumOf { it.cards.size }
 }

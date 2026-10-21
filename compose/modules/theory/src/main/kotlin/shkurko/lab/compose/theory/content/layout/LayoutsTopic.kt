@@ -10,6 +10,7 @@ val layoutsTopic = TheoryTopic(
     id = "layouts",
     title = "Layouts",
     subtitle = "контейнеры и каркас экрана",
+    about = "Три контейнера, из которых собирается почти любой экран, и каркас Material-экрана.",
     cards = listOf(
         TheoryCard(
             id = "column-row-box",

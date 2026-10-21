@@ -11,6 +11,7 @@ val animationTopic = TheoryTopic(
     id = "animation",
     title = "Анимации",
     subtitle = "плавные переходы между состояниями",
+    about = "Плавные переходы: от одной строки для значения до управляемых анимаций по событию.",
     cards = listOf(
         TheoryCard(
             id = "animate-as-state",

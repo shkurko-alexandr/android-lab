@@ -10,6 +10,7 @@ val themeTopic = TheoryTopic(
     id = "theme",
     title = "Тема",
     subtitle = "цвета, шрифты и формы из одного места",
+    about = "Цвета и шрифты из одного места: тема, тёмный режим, Dynamic Color и свои токены.",
     cards = listOf(
         TheoryCard(
             id = "material-theme",
