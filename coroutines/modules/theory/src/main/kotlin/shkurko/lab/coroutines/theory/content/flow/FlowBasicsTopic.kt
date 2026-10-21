@@ -89,11 +89,11 @@ val flowBasicsTopic = TheoryTopic(
             definition = "Flow выполняется в контексте того, кто вызвал `collect`.\n" +
                 "Чтобы источник работал на другом диспетчере, ставят `flowOn` — он действует только на операторы " +
                 "выше себя. `withContext` внутри `flow { }` запрещён.",
-            analogy = "Заказ на заводе: детали до отметки делают в другом цехе, сборку — у тебя.",
+            analogy = "Конвейер через два цеха: всё, что до `flowOn`, делают в цехе IO, дальше — у тебя.",
             code = """
                 flow { emit(readFile()) } // на IO
                     .map { parse(it) }    // на IO
-                    .flowOn(Dispatchers.IO)
+                    .flowOn(Dispatchers.IO) // граница
                     .collect { show(it) } // на Main
             """.trimIndent(),
             lessons = listOf(
@@ -127,9 +127,11 @@ val flowBasicsTopic = TheoryTopic(
             analogy = "Перезвонить, если звонок сорвался, — но не больше трёх раз.",
             code = """
                 api.updates()
-                    .retry(3) { e ->
-                        delay(1000)
-                        e is IOException // повторять?
+                    .retryWhen { e, attempt ->
+                        val again = e is IOException &&
+                            attempt < 3
+                        if (again) delay(1000)
+                        again
                     }
             """.trimIndent(),
             lessons = listOf(

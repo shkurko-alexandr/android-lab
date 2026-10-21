@@ -36,8 +36,8 @@ val trickyCoroutinesTopic = TheoryTopic(
             title = "Диспетчер и resume",
             subtitle = "ContinuationInterceptor",
             question = "Корутину разбудили вызовом `resume()`. Почему её код не выполняется прямо внутри этого вызова?",
-            definition = "Диспетчер лежит в контексте под ключом ContinuationInterceptor и оборачивает " +
-                "Continuation корутины. `resume()` попадает к нему, и он ставит продолжение в очередь своего " +
+            definition = "Диспетчер лежит в контексте под ключом `ContinuationInterceptor` и оборачивает " +
+                "`Continuation` корутины. `resume()` попадает к нему, и он ставит продолжение в очередь своего " +
                 "потока через `dispatch()`.\n" +
                 "Исключение — когда `isDispatchNeeded()` = `false` (Unconfined, `Main.immediate` уже на main): " +
                 "тогда продолжение идёт сразу.",
@@ -91,9 +91,10 @@ val trickyCoroutinesTopic = TheoryTopic(
             title = "Dispatchers.Unconfined",
             subtitle = "без своего потока",
             question = "На каком потоке выполнится строка после `delay`?",
-            definition = "На том, который разбудил корутину: для `delay` это служебный поток таймера.\n" +
-                "Unconfined начинает в текущем потоке, а после приостановки продолжает там, где вызвали " +
-                "`resume`. Поток непредсказуем, поэтому в прикладном коде Unconfined не используют.",
+            definition = "На том, который разбудил корутину: для `delay` это служебный поток `DefaultExecutor`. " +
+                "Unconfined продолжает там, где вызвали `resume`, — поток непредсказуем.\n" +
+                "Встречается в тестах (`UnconfinedTestDispatcher`). Нужно \"сразу, если уже на потоке\" — " +
+                "`Main.immediate`.",
             analogy = "Такси без диспетчера: едешь, куда повёз первый попавшийся водитель.",
             code = """
                 launch(Dispatchers.Unconfined) {
@@ -131,10 +132,10 @@ val trickyCoroutinesTopic = TheoryTopic(
             title = "Visibility",
             subtitle = "видимость изменений",
             question = "Флаг `running` сбросили из другого потока. Почему цикл может не остановиться никогда?",
-            definition = "Поток может не увидеть чужую запись: значение кешируется в ядре процессора, " +
-                "а компилятор вправе прочитать его один раз до цикла.\n" +
-                "Видимость гарантируют `@Volatile`, `synchronized`, Atomic* и Mutex. В корутинах свой флаг " +
-                "не нужен: для остановки есть отмена и `isActive`.",
+            definition = "Поток может не увидеть чужую запись: значение кешируется в ядре процессора, а " +
+                "компилятор вправе прочитать его один раз до цикла.\n" +
+                "Исправление — `@Volatile var running = true` (или Atomic*). В корутинах свой флаг не нужен: " +
+                "останавливай отменой и проверяй `isActive`.",
             analogy = "Коллега правит свою копию документа, а ты всё ещё смотришь в старую.",
             code = """
                 var running = true

@@ -147,7 +147,8 @@ val androidTopic = TheoryTopic(
             id = "who-launches-coroutines",
             title = "Кто запускает корутины",
             subtitle = "ViewModel запускает, данные отдают suspend и Flow",
-            definition = "Репозиторий и use case сами корутины не запускают — они отдают `suspend`-функции и Flow.\n" +
+            definition = "Репозиторий и use\u00A0case сами корутины не запускают — они отдают `suspend`-функции и " +
+                "Flow.\n" +
                 "Запускает ViewModel в `viewModelScope`: закрыли экран — отменилось всё, что для него делалось.",
             analogy = "Кухня готовит по заказу, а заказывает официант — когда гость за столом.",
             code = """
