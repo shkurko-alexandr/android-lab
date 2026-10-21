@@ -1,4 +1,4 @@
-package shkurko.lab.compose.theory.content.intro
+package shkurko.lab.compose.theory.content.basics
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic

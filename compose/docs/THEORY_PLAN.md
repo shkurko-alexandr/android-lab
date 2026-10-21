@@ -1,12 +1,139 @@
-<!-- План раздела «Теория» Compose Lab. Черновик: согласовать с владельцем перед карточками. -->
+<!-- План раздела «Теория» Compose Lab. Согласован с владельцем 2026-10-21. Статус шагов — в конце файла. -->
 
 # План: теория Compose Lab
 
-Будет согласован отдельно — в том же стиле, что у Coroutines Lab (`../../coroutines/docs/THEORY_PLAN.md`):
-практический фокус, «Под капотом» внутри предметных разделов, Лучшие практики, Устранение проблем,
-Тестирование, Каверзные вопросы.
+## Принципы
+Те же, что в Coroutines Lab (`../../coroutines/docs/THEORY_PLAN.md`):
+- **практический фокус**: каждая карточка помогает писать, читать или чинить UI на Compose;
+- **простой, но точный язык**: читатель может быть junior;
+- «Под капотом» — внутри предметных разделов: механика, без которой не понять рекомпозиции и ошибки;
+- одна ошибка — в одном месте; узкое и «для собеседования» — в «Каверзных вопросах».
+
+Объём — около 160 карточек.
+
+## Структура: 11 разделов
+| # | Раздел (`id`) | Темы (`id`) |
+|---|---|---|
+| 1 | **Основы** (`basics`) | Введение (`about`) · Декларативный UI (`declarative`) · Composable (`composable`) |
+| 2 | **Компоновка** (`layout`) | Layouts (`layouts`) · Modifier (`modifier`) · Списки (`lists`) · Под капотом (`layout-inside`) |
+| 3 | **Состояние** (`state`) | Основы (`state-basics`) · Hoisting (`hoisting`) · Под капотом (`state-inside`) |
+| 4 | **Побочные эффекты** (`effects`) | Effect API (`effect-api`) · Корутины и Flow (`effect-coroutines`) · Жизненный цикл (`composable-lifecycle`) |
+| 5 | **Оформление** (`styling`) | Тема (`theme`) · CompositionLocal (`composition-local`) · Анимации (`animation`) · Жесты и Canvas (`gestures-canvas`) |
+| 6 | **Экран и навигация** (`screen`) | Экран (`screen-structure`) · Навигация (`navigation`) |
+| 7 | **Лучшие практики** (`practices`) | Состояние (`state-practices`) · Performance (`performance`) · API компонентов (`component-api`) · Android (`android`) |
+| 8 | **Устранение проблем** (`problems`) | Ошибки: State (`state-mistakes`) · Ошибки: эффекты (`effect-mistakes`) · Ошибки: списки (`list-mistakes`) · Ошибки: Android (`android-mistakes`) · Отладка (`debugging`) |
+| 9 | **Тестирование** (`testing`) | Основы тестов (`testing-basics`) · Подходы (`testing-approaches`) |
+| 10 | **Миграция** (`migration`) | Стратегия (`strategy`) · Interop (`interop`) |
+| 11 | **Каверзные вопросы** (`tricky`, необязательный) | Recomposition (`tricky-recomposition`) · State (`tricky-state`) · Android (`tricky-android`) |
+
+Папка `content/<id раздела>/`, файл темы — `*Topic.kt`.
+
+**Где что живёт:**
+- понятие и как применять — разделы 1–6;
+- рецепт «как делать» — «Лучшие практики»; ошибка «плохо → так лучше» — «Устранение проблем»;
+- узкое и «для собеседования» — «Каверзные вопросы».
+
+**Android в Compose-курсе** — стык с платформой: lifecycle, смена конфигурации, process death, insets,
+ViewModel, ресурсы, accessibility. Своя тема — в разделах 7, 8 и 11.
+
+## Карточки (код — заголовок)
+**1. Основы**
+- Введение: `compose-lab` Compose Lab · `how-to-read-cards` Как читать карточки.
+- Декларативный UI: `imperative-vs-declarative` Imperative vs Declarative · `ui-as-function-of-state` UI = f(state) ·
+  `unidirectional-data-flow` Unidirectional Data Flow · `compose-vs-views` Compose и View · `recomposition` Recomposition.
+- Composable: `composable-function` @Composable · `composable-naming` Правила имён · `composition-tree` Дерево UI ·
+  `content-lambda` Вложенный контент · `may-run-often` Вызывается часто · `no-side-effects` Без побочных эффектов ·
+  `preview` @Preview.
+
+**2. Компоновка**
+- Layouts: `column-row-box` Column, Row, Box · `arrangement-alignment` Arrangement и Alignment · `weight` weight ·
+  `scaffold` Scaffold · `adaptive-layout` Адаптивная вёрстка.
+- Modifier: `modifier-chain` Цепочка Modifier · `modifier-order` Порядок важен · `size-modifiers` Размеры ·
+  `padding-no-margin` padding без margin · `clickable` clickable · `conditional-modifier` Условный Modifier.
+- Списки: `lazy-column` LazyColumn · `item-key` key · `content-type` contentType · `lazy-grid` LazyVerticalGrid ·
+  `lazy-list-state` LazyListState · `pager` HorizontalPager.
+- Под капотом: `three-phases` Composition, Layout, Drawing · `constraints` Constraints · `single-measure` Один замер ·
+  `custom-layout` Свой Layout · `intrinsics` Intrinsic Measurements · `subcompose-layout` SubcomposeLayout.
+
+**3. Состояние**
+- Основы: `mutable-state` MutableState · `remember` remember · `remember-saveable` rememberSaveable ·
+  `remember-key` remember(key) · `state-collections` mutableStateListOf · `derived-state` derivedStateOf.
+- Hoisting: `state-hoisting` State Hoisting · `stateless-vs-stateful` Stateless и Stateful ·
+  `state-holder-class` State Holder · `where-state-lives` Где хранить состояние ·
+  `single-source-of-truth` Single Source of Truth.
+- Под капотом: `snapshot-system` Snapshot · `read-tracking` Отслеживание чтений · `recompose-scope` Recompose Scope ·
+  `skipping` Skipping · `stability` Stability · `strong-skipping` Strong Skipping · `slot-table` Slot Table.
+
+**4. Побочные эффекты**
+- Effect API: `side-effect` Side Effect · `launched-effect` LaunchedEffect · `effect-keys` Ключи эффекта ·
+  `disposable-effect` DisposableEffect · `side-effect-api` SideEffect · `remember-updated-state` rememberUpdatedState.
+- Корутины и Flow: `remember-coroutine-scope` rememberCoroutineScope ·
+  `collect-as-state-with-lifecycle` collectAsStateWithLifecycle · `produce-state` produceState · `snapshot-flow` snapshotFlow.
+- Жизненный цикл: `enter-recompose-leave` Вход, рекомпозиция, выход · `effects-after-apply` Когда запускаются эффекты ·
+  `lifecycle-event-effect` LifecycleEventEffect (Android).
+
+**5. Оформление**
+- Тема: `material-theme` MaterialTheme · `color-scheme` ColorScheme · `typography` Typography ·
+  `dark-dynamic-color` Тёмная тема и Dynamic Color · `custom-tokens` Свои токены.
+- CompositionLocal: `composition-local` CompositionLocal · `provide-local` CompositionLocalProvider ·
+  `static-vs-dynamic-local` static или обычный.
+- Анимации: `animate-as-state` animate*AsState · `animated-visibility` AnimatedVisibility ·
+  `animated-content` AnimatedContent · `update-transition` updateTransition · `animatable` Animatable ·
+  `animation-spec` spring и tween.
+- Жесты и Canvas: `pointer-input` pointerInput · `draggable` draggable · `canvas` Canvas · `draw-behind` drawBehind.
+
+**6. Экран и навигация**
+- Экран: `route-and-screen` Route и Screen · `ui-state` UiState · `ui-events` События — лямбдами ·
+  `one-off-events` Одноразовые события · `screen-preview` Preview экрана.
+- Навигация: `nav-host` NavHost · `typed-routes` Типизированные маршруты · `nav-arguments` Аргументы ·
+  `back-stack` Back Stack · `nav-viewmodel-scope` ViewModel экрана.
+  Открытый вопрос: Navigation Compose или Navigation 3 — взять рекомендуемую на момент написания, вторую — одной карточкой.
+
+**7. Лучшие практики**
+- Состояние: `hoist-to-common-parent` Поднимай до общего родителя · `immutable-state` Неизменяемое состояние ·
+  `pass-lambdas-not-viewmodel` Лямбды вместо ViewModel · `remember-heavy-calc` Тяжёлое — в remember.
+- Performance: `defer-state-reads` Читай состояние позже · `lambda-modifiers` Лямбда-модификаторы ·
+  `derived-for-frequent` derivedStateOf для частых изменений · `stable-params` Стабильные параметры ·
+  `baseline-profiles` Baseline Profiles · `measure-release` Замеряй release.
+- API компонентов: `modifier-parameter` Параметр modifier · `slot-api` Slot API · `defaults-object` Объект Defaults ·
+  `small-composables` Мелкие функции.
+- Android: `edge-to-edge` Edge-to-edge и insets · `config-changes` Смена конфигурации ·
+  `accessibility-semantics` Accessibility · `touch-target` Зона нажатия 48 dp · `string-resources` stringResource.
+
+**8. Устранение проблем** (пары «Плохо» / «Так лучше»)
+- Ошибки: State: `state-without-remember` · `mutable-list-not-observed` · `backwards-write` · `stale-remember`.
+- Ошибки: эффекты: `work-in-composition` · `launched-effect-stale-key` · `stale-lambda-in-effect` · `effect-restart-loop`.
+- Ошибки: списки: `index-as-key` · `nested-scroll-same-direction` · `column-for-long-list`.
+- Ошибки: Android: `collect-without-lifecycle` · `lost-on-process-death` · `insets-overlap` · `viewmodel-in-child`.
+- Отладка: `layout-inspector-counts` Счётчики рекомпозиций · `compiler-reports` Compiler Reports ·
+  `composition-tracing` Composition Tracing · `debug-build-slow` Debug медленнее.
+
+**9. Тестирование**
+- Основы тестов: `compose-test-rule` createComposeRule · `finders` Поиск узлов · `actions-assertions` Действия и проверки ·
+  `test-tag` testTag · `semantics-tree` Semantics Tree · `test-synchronization` Синхронизация и mainClock.
+- Подходы: `test-state-holder` Логика без UI · `screenshot-tests` Скриншот-тесты · `robolectric` Robolectric.
+
+**10. Миграция**
+- Стратегия: `new-screens-first` Сначала новые экраны · `leaf-components-first` Снизу вверх ·
+  `one-theme-source` Одна тема · `mixed-navigation` Навигация в смешанном приложении.
+- Interop: `compose-view` ComposeView · `view-composition-strategy` ViewCompositionStrategy ·
+  `android-view` AndroidView · `interop-state` Состояние на стыке.
+
+**11. Каверзные вопросы** (поле `question`, ответ свёрнут)
+- Recomposition: `composition-order` · `skipped-lambda` · `inline-column-scope` · `remember-in-loop`.
+- State: `state-from-background` · `derived-vs-remember-key` · `equals-and-skipping`.
+- Android: `saveable-size-limit` · `recreate-vs-recomposition` · `dialog-own-window`.
 
 ## Статус
-- [x] Каркас: раздел «Введение» (2 карточки)
-- [ ] План разделов и тем
-- [ ] Карточки по плану
+- [x] 1. План и каркас: раздел «Введение» → «Основы» (`basics`)
+- [ ] 2. Основы
+- [ ] 3. Компоновка
+- [ ] 4. Состояние
+- [ ] 5. Побочные эффекты
+- [ ] 6. Оформление
+- [ ] 7. Экран и навигация
+- [ ] 8. Лучшие практики
+- [ ] 9. Устранение проблем
+- [ ] 10. Тестирование и Миграция
+- [ ] 11. Каверзные вопросы
+- [ ] 12. Проход на практичность и простоту
