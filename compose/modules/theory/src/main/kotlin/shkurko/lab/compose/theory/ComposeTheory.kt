@@ -14,6 +14,11 @@ import shkurko.lab.compose.theory.content.practices.androidTopic
 import shkurko.lab.compose.theory.content.practices.componentApiTopic
 import shkurko.lab.compose.theory.content.practices.performanceTopic
 import shkurko.lab.compose.theory.content.practices.statePracticesTopic
+import shkurko.lab.compose.theory.content.problems.androidMistakesTopic
+import shkurko.lab.compose.theory.content.problems.debuggingTopic
+import shkurko.lab.compose.theory.content.problems.effectMistakesTopic
+import shkurko.lab.compose.theory.content.problems.listMistakesTopic
+import shkurko.lab.compose.theory.content.problems.stateMistakesTopic
 import shkurko.lab.compose.theory.content.screen.navigationTopic
 import shkurko.lab.compose.theory.content.screen.screenStructureTopic
 import shkurko.lab.compose.theory.content.state.hoistingTopic
@@ -70,6 +75,18 @@ val composeTheory = Theory(
             title = "Лучшие практики",
             subtitle = "как применять",
             topics = listOf(statePracticesTopic, performanceTopic, componentApiTopic, androidTopic),
+        ),
+        TheoryPart(
+            id = "problems",
+            title = "Устранение проблем",
+            subtitle = "частые ошибки и отладка",
+            topics = listOf(
+                stateMistakesTopic,
+                effectMistakesTopic,
+                listMistakesTopic,
+                androidMistakesTopic,
+                debuggingTopic,
+            ),
         ),
     ),
 )

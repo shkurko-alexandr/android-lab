@@ -103,9 +103,9 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 
 **8. Устранение проблем** (пары «Плохо» / «Так лучше»)
 - Ошибки: State: `state-without-remember` · `mutable-list-not-observed` · `backwards-write` · `stale-remember`.
-- Ошибки: эффекты: `work-in-composition` · `launched-effect-stale-key` · `stale-lambda-in-effect` · `effect-restart-loop`.
+- Ошибки: эффекты: `work-in-composition` · `launched-effect-stale-key` · `own-scope-in-composable` · `effect-restart-loop`.
 - Ошибки: списки: `index-as-key` · `nested-scroll-same-direction` · `column-for-long-list`.
-- Ошибки: Android: `collect-without-lifecycle` · `lost-on-process-death` · `insets-overlap` · `viewmodel-in-child`.
+- Ошибки: Android: `collect-without-lifecycle` · `lost-on-process-death` · `context-leak` · `viewmodel-in-child`.
 - Отладка: `layout-inspector-counts` Счётчики рекомпозиций · `compiler-reports` Compiler Reports ·
   `composition-tracing` Composition Tracing · `debug-build-slow` Debug медленнее.
 
@@ -134,7 +134,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 - [x] 6. Оформление
 - [x] 7. Экран и навигация
 - [x] 8. Лучшие практики
-- [ ] 9. Устранение проблем
+- [x] 9. Устранение проблем
 - [ ] 10. Тестирование и Миграция
 - [ ] 11. Каверзные вопросы
 - [ ] 12. Проход на практичность и простоту
