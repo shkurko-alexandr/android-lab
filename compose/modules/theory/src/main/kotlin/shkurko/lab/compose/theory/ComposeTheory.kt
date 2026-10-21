@@ -10,6 +10,8 @@ import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
 import shkurko.lab.compose.theory.content.layout.layoutsTopic
 import shkurko.lab.compose.theory.content.layout.listsTopic
 import shkurko.lab.compose.theory.content.layout.modifierTopic
+import shkurko.lab.compose.theory.content.migration.interopTopic
+import shkurko.lab.compose.theory.content.migration.strategyTopic
 import shkurko.lab.compose.theory.content.practices.androidTopic
 import shkurko.lab.compose.theory.content.practices.componentApiTopic
 import shkurko.lab.compose.theory.content.practices.performanceTopic
@@ -28,6 +30,8 @@ import shkurko.lab.compose.theory.content.styling.animationTopic
 import shkurko.lab.compose.theory.content.styling.compositionLocalTopic
 import shkurko.lab.compose.theory.content.styling.gesturesCanvasTopic
 import shkurko.lab.compose.theory.content.styling.themeTopic
+import shkurko.lab.compose.theory.content.testing.testingApproachesTopic
+import shkurko.lab.compose.theory.content.testing.testingBasicsTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
@@ -87,6 +91,18 @@ val composeTheory = Theory(
                 androidMistakesTopic,
                 debuggingTopic,
             ),
+        ),
+        TheoryPart(
+            id = "testing",
+            title = "Тестирование",
+            subtitle = "UI-тесты и что проверять",
+            topics = listOf(testingBasicsTopic, testingApproachesTopic),
+        ),
+        TheoryPart(
+            id = "migration",
+            title = "Миграция",
+            subtitle = "переход с View на Compose",
+            topics = listOf(strategyTopic, interopTopic),
         ),
     ),
 )
