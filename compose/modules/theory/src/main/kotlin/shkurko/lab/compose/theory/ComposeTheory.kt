@@ -10,6 +10,8 @@ import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
 import shkurko.lab.compose.theory.content.layout.layoutsTopic
 import shkurko.lab.compose.theory.content.layout.listsTopic
 import shkurko.lab.compose.theory.content.layout.modifierTopic
+import shkurko.lab.compose.theory.content.screen.navigationTopic
+import shkurko.lab.compose.theory.content.screen.screenStructureTopic
 import shkurko.lab.compose.theory.content.state.hoistingTopic
 import shkurko.lab.compose.theory.content.state.stateBasicsTopic
 import shkurko.lab.compose.theory.content.state.stateInsideTopic
@@ -52,6 +54,12 @@ val composeTheory = Theory(
             title = "Оформление",
             subtitle = "тема, анимации, жесты",
             topics = listOf(themeTopic, compositionLocalTopic, animationTopic, gesturesCanvasTopic),
+        ),
+        TheoryPart(
+            id = "screen",
+            title = "Экран и навигация",
+            subtitle = "ViewModel, UiState, Navigation 3",
+            topics = listOf(screenStructureTopic, navigationTopic),
         ),
     ),
 )

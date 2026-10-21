@@ -85,9 +85,9 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 **6. Экран и навигация**
 - Экран: `route-and-screen` Route и Screen · `ui-state` UiState · `ui-events` События — лямбдами ·
   `one-off-events` Одноразовые события · `screen-preview` Preview экрана.
-- Навигация: `nav-host` NavHost · `typed-routes` Типизированные маршруты · `nav-arguments` Аргументы ·
-  `back-stack` Back Stack · `nav-viewmodel-scope` ViewModel экрана.
-  Открытый вопрос: Navigation Compose или Navigation 3 — взять рекомендуемую на момент написания, вторую — одной карточкой.
+- Навигация (Navigation 3 — стабильна и рекомендуется для нового кода): `back-stack` Back Stack ·
+  `nav-display` NavDisplay · `nav-keys` Ключи экранов · `nav-viewmodel-scope` ViewModel экрана ·
+  `navigation-compose` Navigation Compose (прежний API).
 
 **7. Лучшие практики**
 - Состояние: `hoist-to-common-parent` Поднимай до общего родителя · `immutable-state` Неизменяемое состояние ·
@@ -131,7 +131,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 - [x] 4. Состояние
 - [x] 5. Побочные эффекты
 - [x] 6. Оформление
-- [ ] 7. Экран и навигация
+- [x] 7. Экран и навигация
 - [ ] 8. Лучшие практики
 - [ ] 9. Устранение проблем
 - [ ] 10. Тестирование и Миграция
