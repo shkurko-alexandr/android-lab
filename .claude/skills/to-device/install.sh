@@ -29,7 +29,9 @@ fi
 
 cd "$ROOT"
 echo "Сборка $COURSE и установка на ${SERIAL}…"
-if ! OUT=$(ANDROID_SERIAL=$SERIAL ./gradlew :app:installDebug 2>&1); then
+install() { ANDROID_SERIAL=$SERIAL ./gradlew :app:installDebug 2>&1; }
+# первая установка на «уснувший» эмулятор иногда падает без причины — один повтор
+if ! OUT=$(install) && { echo "$OUT" | grep -q INSTALL_FAILED || ! OUT=$(install); }; then
   echo "$OUT" | grep -E "INSTALL_|error|FAILED" | head -5
   echo "$OUT" | grep -q INSTALL_FAILED_USER_RESTRICTED && echo "→ На Xiaomi нужно нажать «Установить» на экране телефона и повторить."
   echo "$OUT" | grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE && echo "→ На устройстве сборка с другой подписью (release): удалить приложение вручную и повторить."

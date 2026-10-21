@@ -10,16 +10,16 @@
 
 ## Структура
 ```
-app/                     :app — Application, MainActivity (навигация-стек), главный экран
+app/                     :app — Application (LabServices), MainActivity (LabShell + уроки), главный экран
 modules/lessons/         :lessons — уроки (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — Tracer, Lesson/LessonRunner, таймлайн, лог, экран урока
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
-- Из `../lab-kit`: `shkurko.lab:design-system`, `:theory` (экраны и механика теории), `:feedback`,
-  `:theory-testing` (правила карточек для теста).
+- Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран — LabShell),
+  `:design-system`, `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
-- Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → feedback`.
+- Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → shell`.
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
 ## Урок = 4 части

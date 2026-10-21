@@ -23,7 +23,7 @@ dependencies {
     implementation(project(":core-engine")) // экран урока
     implementation(project(":lessons"))
     implementation(project(":theory-content")) // тексты карточек; механика — shkurko.lab:theory через api
-    implementation("shkurko.lab:feedback")
+    implementation("shkurko.lab:shell") // навигация, экраны теории, отзывы — ../lab-kit
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
