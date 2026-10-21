@@ -133,8 +133,9 @@ fun CardsScreen(
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
             if (page > 0) {
-                // открытая карточка и те, что пролистали по пути к ней
-                val from = if (page > previous) previous.coerceAtLeast(1) else page
+                // открытая карточка и те, что пролистали «Далее» по пути к ней (быстрые нажатия snapshotFlow
+                // может склеить); прыжок со стартового экрана промежуточных не засчитывает
+                val from = if (page > previous && previous >= 1) previous else page
                 topic.cards.subList(from - 1, page).forEach(markRead)
                 progress.setLastCard(topic, topic.cards[page - 1])
             }
@@ -168,12 +169,20 @@ fun CardsScreen(
         val toPage: (Int) -> Unit = { page ->
             if (page in 0..topic.cards.size) scope.launch { pager.animateScrollToPage(page) }
         }
-        // со стартового экрана: тема начата — туда, где остановился; новая или пройденная — на первую карточку.
+        // со стартового экрана — сразу, без прокрутки через промежуточные карточки
+        val jumpTo: (Int) -> Unit = { page -> scope.launch { pager.scrollToPage(page) } }
+        // со стартового экрана: тема начата — туда, где остановился (а если это не запомнено — на первую
+        // непрочитанную); новая или пройденная — на первую карточку.
         // Жест ниже запоминает лямбды один раз на тему — поэтому прогресс берём свежий, а не readIds.
         val start: () -> Unit = {
-            val done = topic.isDone(progress.readIds.value)
+            val read = progress.readIds.value
             val last = topic.cards.indexOfFirst { it.id == progress.lastCard(topic) }
-            toPage(if (done) 1 else last.coerceAtLeast(0) + 1)
+            val target = when {
+                topic.isDone(read) -> 0
+                last >= 0 -> last
+                else -> topic.cards.indexOfFirst { it.id !in read }.coerceAtLeast(0)
+            }
+            jumpTo(target + 1)
         }
         val intro = pager.currentPage == 0
         // действие стартового экрана — и на кнопке, и в подсказке «Нажми, чтобы …»
@@ -235,7 +244,7 @@ fun CardsScreen(
                 },
             ) { page ->
                 if (page == 0) {
-                    TopicIntro(theory, topic, readIds, startAction, onOpenCard = { toPage(it + 1) })
+                    TopicIntro(theory, topic, readIds, startAction, onOpenCard = { jumpTo(it + 1) })
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
