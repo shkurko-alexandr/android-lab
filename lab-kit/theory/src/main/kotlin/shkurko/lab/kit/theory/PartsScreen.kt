@@ -80,7 +80,7 @@ fun PartsScreen(
                 Column(Modifier.padding(bottom = LabTheme.spacing.s)) {
                     Text(
                         "Разделы идут от простого к сложному. Внутри — темы, в темах — карточки по одной. " +
-                            "Карточка считается прочитанной, как только ты её открыл.",
+                            "Карточка считается прочитанной, когда ты перешёл к следующей, вопрос — когда открыл ответ.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

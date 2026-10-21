@@ -25,6 +25,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -106,12 +107,18 @@ fun CardsScreen(
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
 
+    // Прочитана — та карточка, с которой ушли вперёд: тогда тема откроется там, где остановился.
+    // Вопрос из «Каверзных» засчитывается только по «Показать ответ» (см. TheoryCardView).
+    val markRead: (TheoryCard) -> Unit = { if (it.question == null) progress.markRead(it) }
     // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
-    // Каждый раз, когда на экране новая карточка, отмечаем её прочитанной.
     // currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не останавливается
     // на промежуточных карточках, и settledPage их бы пропустил.
     LaunchedEffect(pager, topic) {
-        snapshotFlow { pager.currentPage }.collect { page -> progress.markRead(topic.cards[page]) }
+        var previous = pager.currentPage
+        snapshotFlow { pager.currentPage }.collect { page ->
+            if (page > previous) topic.cards.subList(previous, page).forEach(markRead)
+            previous = page
+        }
     }
 
     LabScaffold(
@@ -161,7 +168,7 @@ fun CardsScreen(
                     }
                 },
             ) { page ->
-                TheoryCardView(topic.cards[page], lessonTitle, availableLessons, onOpenLesson)
+                TheoryCardView(topic.cards[page], lessonTitle, availableLessons, onOpenLesson, progress::markRead)
             }
 
             // Отзыв — под карточкой, на виду, а не иконкой в углу
@@ -205,6 +212,8 @@ fun CardsScreen(
                 )
                 Button(
                     onClick = {
+                        // последняя карточка: дальше страницы нет — засчитываем при выходе из темы
+                        if (last) markRead(topic.cards.last())
                         when {
                             next != null -> onOpenTopic(next)
                             last -> onBack()
@@ -257,6 +266,7 @@ private fun TheoryCardView(
     lessonTitle: (Int) -> String?,
     availableLessons: Set<Int>,
     onOpenLesson: (Int) -> Unit,
+    onAnswerShown: (TheoryCard) -> Unit,
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -278,10 +288,27 @@ private fun TheoryCardView(
             card.question?.let { Paragraphs(it) }
             if (card.question != null) card.code?.let { CodeBlock(it) }
             if (!answerShown) {
-                FilledTonalButton(onClick = { answerShown = true }, modifier = Modifier.fillMaxWidth()) {
+                FilledTonalButton(
+                    onClick = {
+                        answerShown = true
+                        onAnswerShown(card)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Text("Показать ответ")
                 }
                 return@Column
+            }
+            // ответ отделён от вопроса чертой с подписью
+            if (card.question != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                    HorizontalDivider()
+                    Text(
+                        "Ответ",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
             Paragraphs(card.definition)
             Analogy(card.analogy)
