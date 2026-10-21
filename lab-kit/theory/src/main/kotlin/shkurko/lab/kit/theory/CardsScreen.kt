@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -244,7 +243,7 @@ fun CardsScreen(
                 },
             ) { page ->
                 if (page == 0) {
-                    TopicIntro(theory, topic, readIds, startAction, onOpenCard = { jumpTo(it + 1) })
+                    TopicIntro(theory, topic, readIds, startAction, onStart = start, onOpenCard = { jumpTo(it + 1) })
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
@@ -342,8 +341,9 @@ fun CardsScreen(
 
 /**
  * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,
- * чтобы при входе в новый раздел было видно, куда попал. Тап по карточке в списке открывает её,
- * тап в любом другом месте — первую непрочитанную.
+ * чтобы при входе в новый раздел было видно, куда попал. Любой тап, и по списку тоже, — «Продолжить»:
+ * строки во всю ширину ловили случайные тапы и уводили не туда. Долгое нажатие на строку открывает
+ * эту карточку (так её открывает и tools/emulator/goto.sh).
  */
 @Composable
 private fun TopicIntro(
@@ -351,6 +351,7 @@ private fun TopicIntro(
     topic: TheoryTopic,
     readIds: Set<String>,
     startAction: String,
+    onStart: () -> Unit,
     onOpenCard: (Int) -> Unit,
 ) {
     val part = theory.partOf(topic)
@@ -406,7 +407,9 @@ private fun TopicIntro(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(MaterialTheme.shapes.small)
-                                .clickable { onOpenCard(index) }
+                                .pointerInput(index) {
+                                    detectTapGestures(onTap = { onStart() }, onLongPress = { onOpenCard(index) })
+                                }
                                 .padding(vertical = LabTheme.spacing.xs),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
