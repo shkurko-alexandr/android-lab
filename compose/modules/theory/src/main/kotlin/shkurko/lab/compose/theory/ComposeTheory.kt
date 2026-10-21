@@ -3,6 +3,9 @@ package shkurko.lab.compose.theory
 import shkurko.lab.compose.theory.content.basics.aboutTopic
 import shkurko.lab.compose.theory.content.basics.composableTopic
 import shkurko.lab.compose.theory.content.basics.declarativeTopic
+import shkurko.lab.compose.theory.content.effects.composableLifecycleTopic
+import shkurko.lab.compose.theory.content.effects.effectApiTopic
+import shkurko.lab.compose.theory.content.effects.effectCoroutinesTopic
 import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
 import shkurko.lab.compose.theory.content.layout.layoutsTopic
 import shkurko.lab.compose.theory.content.layout.listsTopic
@@ -33,6 +36,12 @@ val composeTheory = Theory(
             title = "Состояние",
             subtitle = "remember, hoisting, recomposition",
             topics = listOf(stateBasicsTopic, hoistingTopic, stateInsideTopic),
+        ),
+        TheoryPart(
+            id = "effects",
+            title = "Побочные эффекты",
+            subtitle = "эффекты, корутины, жизненный цикл",
+            topics = listOf(effectApiTopic, effectCoroutinesTopic, composableLifecycleTopic),
         ),
     ),
 )
