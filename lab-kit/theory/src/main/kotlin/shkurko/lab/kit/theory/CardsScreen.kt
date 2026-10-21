@@ -80,7 +80,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * Карточки одной темы: по одной на экран, листаются тапом по краю или кнопками.
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
- * @param initialCard с какой карточки открыть тему (переход из поиска); [INTRO] — со стартового экрана.
+ * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
@@ -109,18 +109,9 @@ fun CardsScreen(
     onLeaveCard: (TheoryCard) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
-    // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы
-    val firstUnread = topic.cards.indexOfFirst { it.id !in progress.readIds.value }
-    // Из поиска — сразу на карточку; переход «Следующая тема» — на старт (INTRO = -1 → страница 0);
-    // начатая тема — на первую непрочитанную; новая или пройденная — на старт.
-    val pager = rememberPagerState(
-        initialPage = when {
-            initialCard != null -> initialCard + 1
-            firstUnread > 0 -> firstUnread + 1
-            else -> 0
-        },
-        pageCount = { topic.cards.size + 1 },
-    )
+    // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы.
+    // Тема всегда открывается с него — напомнить, о чём она и где ты в ней; из поиска — сразу на карточку.
+    val pager = rememberPagerState(initialPage = initialCard?.plus(1) ?: 0, pageCount = { topic.cards.size + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
@@ -131,7 +122,8 @@ fun CardsScreen(
     val pageCard: (Int) -> TheoryCard = { page -> if (page == 0) introCard else topic.cards[page - 1] }
     // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
     val leaveCard by rememberUpdatedState(onLeaveCard)
-    // Прочитана — та карточка, с которой ушли вперёд: тогда тема откроется там, где остановился.
+    // Прочитана — карточка, которую открыли: одно правило для заголовка, галочек и списков тем.
+    // Где остановился, хранится отдельно (lastCard) — туда ведёт «Продолжить».
     // Вопрос из «Каверзных» засчитывается только по «Показать ответ» (см. TheoryCardView).
     val markRead: (TheoryCard) -> Unit = { if (it.question == null) progress.markRead(it) }
     // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
@@ -140,8 +132,12 @@ fun CardsScreen(
     LaunchedEffect(pager, topic) {
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
-            // со стартового экрана (страница 0) прочитанных карточек не прибавляется
-            if (page > previous) topic.cards.subList((previous - 1).coerceAtLeast(0), page - 1).forEach(markRead)
+            if (page > 0) {
+                // открытая карточка и те, что пролистали по пути к ней
+                val from = if (page > previous) previous.coerceAtLeast(1) else page
+                topic.cards.subList(from - 1, page).forEach(markRead)
+                progress.setLastCard(topic, topic.cards[page - 1])
+            }
             if (page != previous) leaveCard(pageCard(previous))
             previous = page
         }
@@ -154,13 +150,11 @@ fun CardsScreen(
     LabScaffold(
         titleContent = {
             // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
-            // процент — с текущей карточкой: на 5-й из 8 видно 62 %, а не 50 %
-            val seen = topic.cards.filterIndexed { i, card -> card.id in readIds || i < pager.currentPage }.size
             val part = theory.partOf(topic)
             PathTitle(
                 listOf(Crumb(part.title, onOpenPart)),
                 topic.title,
-                percent = seen * 100 / topic.cards.size,
+                percent = topic.readCount(readIds) * 100 / topic.cards.size,
                 pathExtra = { TopicDots(part, topic, readIds, Modifier.padding(start = LabTheme.spacing.s)) },
             )
         },
@@ -174,23 +168,28 @@ fun CardsScreen(
         val toPage: (Int) -> Unit = { page ->
             if (page in 0..topic.cards.size) scope.launch { pager.animateScrollToPage(page) }
         }
-        // со стартового экрана — к первой непрочитанной карточке, а если всё прочитано — к первой
-        // жест ниже запоминает лямбды один раз на тему — поэтому прогресс берём свежий, а не readIds
+        // со стартового экрана: тема начата — туда, где остановился; новая или пройденная — на первую карточку.
+        // Жест ниже запоминает лямбды один раз на тему — поэтому прогресс берём свежий, а не readIds.
         val start: () -> Unit = {
-            toPage(topic.cards.indexOfFirst { it.id !in progress.readIds.value }.coerceAtLeast(0) + 1)
+            val done = topic.isDone(progress.readIds.value)
+            val last = topic.cards.indexOfFirst { it.id == progress.lastCard(topic) }
+            toPage(if (done) 1 else last.coerceAtLeast(0) + 1)
         }
         val intro = pager.currentPage == 0
+        // действие стартового экрана — и на кнопке, и в подсказке «Нажми, чтобы …»
+        val startAction = when {
+            topic.isDone(readIds) -> "Повторить"
+            topic.readCount(readIds) > 0 -> "Продолжить"
+            else -> "Начать"
+        }
         val last = pager.currentPage == topic.cards.size
         // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
         val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
         val finish: () -> Unit = {
             if (!finishing) {
                 finishing = true
-                // последняя карточка: дальше страницы нет — засчитываем при выходе из темы
-                markRead(topic.cards.last())
                 scope.launch {
                     delay(FINISH_FLASH_MS)
-                    // следующую тему считаем заново: последняя карточка только что стала прочитанной
                     theory.nextUnreadTopic(topic, progress.readIds.value)?.let(onOpenTopic) ?: onBack()
                 }
             }
@@ -236,7 +235,7 @@ fun CardsScreen(
                 },
             ) { page ->
                 if (page == 0) {
-                    TopicIntro(theory, topic, readIds, onOpenCard = { toPage(it + 1) })
+                    TopicIntro(theory, topic, readIds, startAction, onOpenCard = { toPage(it + 1) })
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
@@ -296,18 +295,9 @@ fun CardsScreen(
                 ) {
                     Text(
                         when {
-                            intro -> if (topic.readCount(readIds) in
-                                1 until topic.cards.size
-                            ) {
-                                "Продолжить"
-                            } else {
-                                "Начать"
-                            }
-
+                            intro -> startAction
                             next != null -> "Следующая тема"
-
                             last -> "К темам"
-
                             else -> "Далее"
                         },
                     )
@@ -347,7 +337,13 @@ fun CardsScreen(
  * тап в любом другом месте — первую непрочитанную.
  */
 @Composable
-private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>, onOpenCard: (Int) -> Unit) {
+private fun TopicIntro(
+    theory: Theory,
+    topic: TheoryTopic,
+    readIds: Set<String>,
+    startAction: String,
+    onOpenCard: (Int) -> Unit,
+) {
     val part = theory.partOf(topic)
     // свой фон — чтобы стартовый экран сразу отличался от карточек
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -421,7 +417,7 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>,
                 }
             }
             Text(
-                "Нажми, чтобы начать",
+                "Нажми, чтобы " + startAction.lowercase(),
                 style = MaterialTheme.typography.labelLarge,
                 color = muted,
                 textAlign = TextAlign.Center,
@@ -545,9 +541,6 @@ private fun ParagraphText(text: String, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
-
-/** [CardsScreen] с `initialCard = INTRO` открывает тему со стартового экрана. */
-const val INTRO = -1
 
 /** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
 private const val FINISH_FLASH_MS = 600L

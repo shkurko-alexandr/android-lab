@@ -23,7 +23,6 @@ import shkurko.lab.kit.feedback.PartRatings
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
 import shkurko.lab.kit.theory.CardsScreen
-import shkurko.lab.kit.theory.INTRO
 import shkurko.lab.kit.theory.PartsScreen
 import shkurko.lab.kit.theory.SearchScreen
 import shkurko.lab.kit.theory.Theory
@@ -121,8 +120,7 @@ fun LabShell(
         val showNextTopic: (TheoryTopic) -> Unit = { topic ->
             val part = partRoute(theory.partOf(topic))
             if (part in nav) nav.backTo(part) else showPart(theory.partOf(topic))
-            // следующая тема — всегда со стартового экрана: видно, что началась новая
-            nav.open("theory/topic/${theory.topics.indexOf(topic)}/$INTRO")
+            nav.open("theory/topic/${theory.topics.indexOf(topic)}")
         }
         BackHandler(enabled = nav.canGoBack, onBack = nav::back)
 
@@ -155,8 +153,7 @@ fun LabShell(
                 )
 
                 route.startsWith("theory/topic/") -> {
-                    // «theory/topic/5» или «theory/topic/5/2» — из поиска, сразу на карточку 2;
-                    // «theory/topic/5/-1» — со стартового экрана
+                    // «theory/topic/5» — со стартового экрана темы, «theory/topic/5/2» — из поиска, сразу на карточку 2
                     val ids = route.removePrefix("theory/topic/").split("/").map { it.toInt() }
                     val topic = theory.topics[ids[0]]
                     val topicPart = partRoute(theory.partOf(topic))

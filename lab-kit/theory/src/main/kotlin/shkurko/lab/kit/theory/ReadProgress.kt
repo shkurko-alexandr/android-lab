@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Какие карточки теории прочитаны. Хранится в SharedPreferences, наружу отдаётся как StateFlow:
+ * Какие карточки теории прочитаны (открыты) и на какой карточке каждой темы остановился. Хранится в SharedPreferences, наружу отдаётся как StateFlow:
  * экраны подписываются и сами перерисовываются при изменении (StateFlow — урок 15).
  *
  * Один экземпляр на приложение (создаётся в CoroutineLabApp), экраны получают его параметром.
@@ -27,24 +27,31 @@ class ReadProgress(context: Context) {
         save()
     }
 
-    fun reset(topic: TheoryTopic) = reset(topic.cards)
+    /** Последняя открытая карточка темы: «Продолжить» ведёт на неё. Не путать с «прочитано» — это прогресс. */
+    fun lastCard(topic: TheoryTopic): String? = prefs.getString(LAST_CARD + topic.id, null)
 
-    fun reset(part: TheoryPart) = reset(part.topics.flatMap { it.cards })
+    fun setLastCard(topic: TheoryTopic, card: TheoryCard) = prefs.edit { putString(LAST_CARD + topic.id, card.id) }
 
-    private fun reset(cards: List<TheoryCard>) {
-        _readIds.update { ids -> ids - cards.map { it.id }.toSet() }
+    fun reset(topic: TheoryTopic) = reset(listOf(topic))
+
+    fun reset(part: TheoryPart) = reset(part.topics)
+
+    private fun reset(topics: List<TheoryTopic>) {
+        _readIds.update { ids -> ids - topics.flatMap { it.cards }.map { it.id }.toSet() }
         save()
+        prefs.edit { topics.forEach { remove(LAST_CARD + it.id) } }
     }
 
     fun resetAll() {
         _readIds.value = emptySet()
-        save()
+        prefs.edit { clear() }
     }
 
     private fun save() = prefs.edit { putStringSet(KEY, _readIds.value) }
 
     private companion object {
         const val KEY = "read_card_ids"
+        const val LAST_CARD = "last_card_"
     }
 }
 
