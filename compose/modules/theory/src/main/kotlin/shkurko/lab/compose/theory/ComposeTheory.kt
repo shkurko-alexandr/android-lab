@@ -3,6 +3,10 @@ package shkurko.lab.compose.theory
 import shkurko.lab.compose.theory.content.basics.aboutTopic
 import shkurko.lab.compose.theory.content.basics.composableTopic
 import shkurko.lab.compose.theory.content.basics.declarativeTopic
+import shkurko.lab.compose.theory.content.layout.layoutInsideTopic
+import shkurko.lab.compose.theory.content.layout.layoutsTopic
+import shkurko.lab.compose.theory.content.layout.listsTopic
+import shkurko.lab.compose.theory.content.layout.modifierTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
@@ -14,6 +18,12 @@ val composeTheory = Theory(
             title = "Основы",
             subtitle = "декларативный UI и @Composable",
             topics = listOf(aboutTopic, declarativeTopic, composableTopic),
+        ),
+        TheoryPart(
+            id = "layout",
+            title = "Компоновка",
+            subtitle = "контейнеры, Modifier, списки",
+            topics = listOf(layoutsTopic, modifierTopic, listsTopic, layoutInsideTopic),
         ),
     ),
 )
