@@ -46,13 +46,20 @@ data class FeedbackDraft(val parts: PartRatings = PartRatings(), val comment: St
 
 /**
  * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
- * [hasCode] — есть ли у карточки код: нет — строки «Код» нет.
+ * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки.
  * [initial] — с чем открыть: черновик или прошлые оценки (комментарий прошлого отзыва не повторяем).
  * «Сохранить», смахивание и «назад» одинаково отдают набранное в [onClose] — ничего не теряется.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, onClose: (FeedbackDraft) -> Unit) {
+fun FeedbackSheet(
+    cardTitle: String,
+    hasCode: Boolean,
+    initial: FeedbackDraft,
+    onClose: (FeedbackDraft) -> Unit,
+    hasAnalogy: Boolean = true,
+    question: String = "Как вам карточка?",
+) {
     // 0 — часть не оценена
     var textRating by rememberSaveable { mutableIntStateOf(initial.parts.text ?: 0) }
     var analogyRating by rememberSaveable { mutableIntStateOf(initial.parts.analogy ?: 0) }
@@ -61,7 +68,7 @@ fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, o
     val draft = FeedbackDraft(
         PartRatings(
             text = textRating.takeIf { it > 0 },
-            analogy = analogyRating.takeIf { it > 0 },
+            analogy = analogyRating.takeIf { it > 0 && hasAnalogy },
             code = codeRating.takeIf { it > 0 && hasCode },
         ),
         comment,
@@ -83,7 +90,7 @@ fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, o
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         ) {
-            Text("Как вам карточка?", style = MaterialTheme.typography.titleLarge)
+            Text(question, style = MaterialTheme.typography.titleLarge)
             Text(cardTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             // Подпись шкалы — одна на все строки: цифра значит одно и то же у всех
             Text(
@@ -93,7 +100,7 @@ fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, o
             )
             // Каждая часть — по желанию: повторный тап снимает оценку
             PartRating("Текст", textRating) { textRating = it }
-            PartRating("Аналогия", analogyRating) { analogyRating = it }
+            if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
             if (hasCode) PartRating("Код", codeRating) { codeRating = it }
             OutlinedTextField(
                 value = comment,
@@ -105,7 +112,7 @@ fun FeedbackSheet(cardTitle: String, hasCode: Boolean, initial: FeedbackDraft, o
             )
             Button(onClick = { onClose(draft) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
             Text(
-                "Отзыв уйдёт, когда перейдёшь к другой карточке.",
+                "Отзыв уйдёт, когда перелистнёшь дальше.",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

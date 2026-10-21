@@ -32,6 +32,7 @@ import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TopicsScreen
 import shkurko.lab.kit.theory.asText
+import shkurko.lab.kit.theory.introCard
 
 /** То, что курс получает в своих экранах: навигация, сервисы и «поменять имя для отзывов». */
 class LabShellScope internal constructor(
@@ -73,9 +74,13 @@ fun LabShell(
         val drafts = remember { mutableStateMapOf<String, FeedbackDraft>() }
         val sendDraft: (cardId: String) -> Boolean = { cardId ->
             val draft = drafts.remove(cardId)
-            val topic = theory.topics.firstOrNull { t -> t.cards.any { it.id == cardId } }
+            // карточка темы или её стартовый экран (код «intro:<тема>»)
+            val topic = theory.topics.firstOrNull { t ->
+                t.cards.any { it.id == cardId } ||
+                    theory.introCard(t).id == cardId
+            }
             if (draft != null && topic != null) {
-                val card = topic.cards.first { it.id == cardId }
+                val card = topic.cards.firstOrNull { it.id == cardId } ?: theory.introCard(topic)
                 val user = services.feedbackUser
                 val feedback = Feedback(
                     timestamp = Instant.now().toString(),
@@ -184,6 +189,8 @@ fun LabShell(
             FeedbackSheet(
                 cardTitle = card.title,
                 hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
+                hasAnalogy = card.analogy.isNotBlank(),
+                question = if (card.id.startsWith("intro:")) "Как вам тема?" else "Как вам карточка?",
                 initial = initial,
                 onClose = { draft ->
                     // ничего не поменяли — черновик не нужен (иначе прошлые оценки ушли бы ещё раз)

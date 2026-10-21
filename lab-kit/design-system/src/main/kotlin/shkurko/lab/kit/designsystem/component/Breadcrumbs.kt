@@ -54,10 +54,17 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
 /**
  * Заголовок с путём для глубоких экранов: сверху мелкая строка «Теория › Основы» (звенья кликабельны),
  * под ней — название экрана целиком. Три уровня крошек в одну строку на телефоне не помещаются.
- * [percent] — сколько пройдено, рисуется рядом с названием.
+ * [percent] — сколько пройдено, рисуется рядом с названием. [pathExtra] — что показать в строке пути после
+ * крошек (например, прогресс по темам раздела). Крошки — акцентным цветом: так путь отличается от названия.
  */
 @Composable
-fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier, percent: Int? = null) {
+fun PathTitle(
+    path: List<Crumb>,
+    title: String,
+    modifier: Modifier = Modifier,
+    percent: Int? = null,
+    pathExtra: @Composable () -> Unit = {},
+) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             path.forEachIndexed { index, crumb ->
@@ -72,7 +79,7 @@ fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier, p
                 Text(
                     text = crumb.label,
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
@@ -81,12 +88,13 @@ fun PathTitle(path: List<Crumb>, title: String, modifier: Modifier = Modifier, p
                         .padding(horizontal = 2.dp),
                 )
             }
+            pathExtra()
         }
         ProgressTitle(title, percent)
     }
 }
 
-/** Название экрана и рядом приглушённо — сколько пройдено: «Компоновка  40 %». */
+/** Название экрана и рядом тем же шрифтом, но приглушённо — сколько пройдено: «Компоновка  40 %». */
 @Composable
 fun ProgressTitle(title: String, percent: Int?, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -94,7 +102,6 @@ fun ProgressTitle(title: String, percent: Int?, modifier: Modifier = Modifier) {
         if (percent != null) {
             Text(
                 "$percent %",
-                style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 8.dp),

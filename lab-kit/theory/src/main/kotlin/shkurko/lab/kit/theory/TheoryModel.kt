@@ -37,7 +37,7 @@ fun TheoryCard.asText(): String = listOfNotNull(
     listOfNotNull(title, subtitle).joinToString(" — "),
     question?.let { "Вопрос: $it" },
     definition,
-    "Аналогия: $analogy",
+    analogy.takeIf { it.isNotBlank() }?.let { "Аналогия: $it" },
     code,
     bad?.let { "Плохо:\n$it" },
     good?.let { "Так лучше:\n$it" },
@@ -60,6 +60,25 @@ class TheoryTopic(
     val cards: List<TheoryCard>,
     val about: String? = null,
 )
+
+/**
+ * Стартовый экран темы как «карточка» — чтобы на него тоже можно было оставить отзыв.
+ * Код `intro:<тема>`: в таблице видно, что отзыв про тему целиком, а не про её карточку. Аналогии нет.
+ */
+fun Theory.introCard(topic: TheoryTopic): TheoryCard {
+    val part = partOf(topic)
+    return TheoryCard(
+        id = "intro:" + topic.id,
+        title = "Стартовый экран: " + topic.title,
+        subtitle = topic.subtitle,
+        definition = listOfNotNull(
+            part.about?.takeIf { part.topics.first() == topic },
+            topic.about,
+            "Карточки: " + topic.cards.joinToString { it.title },
+        ).joinToString("\n"),
+        analogy = "",
+    )
+}
 
 /**
  * Раздел теории = несколько тем об одном предмете (Основы, Корутины, Flow, …).

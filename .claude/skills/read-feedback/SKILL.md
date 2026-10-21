@@ -30,6 +30,8 @@ python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       #
 
 Колонки `part` и `topic` — коды раздела и темы (`basics`, `cancellation`); найти тему по коду:
 `grep -rn 'id = "<код>"' <курс>/modules/theory/src/main/kotlin`. В ранних отзывах (0.11.0) там ещё названия.
+`cardId = intro:<тема>` — отзыв на стартовый экран темы: про её описание (`about`) и состав карточек,
+оценивается только текст.
 
 ## Как разбирать
 

@@ -3,6 +3,7 @@ package shkurko.lab.kit.theory
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -125,6 +126,9 @@ fun CardsScreen(
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
     var finishing by remember { mutableStateOf(false) }
 
+    // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
+    val introCard = remember(topic) { theory.introCard(topic) }
+    val pageCard: (Int) -> TheoryCard = { page -> if (page == 0) introCard else topic.cards[page - 1] }
     // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
     val leaveCard by rememberUpdatedState(onLeaveCard)
     // Прочитана — та карточка, с которой ушли вперёд: тогда тема откроется там, где остановился.
@@ -138,22 +142,26 @@ fun CardsScreen(
         snapshotFlow { pager.currentPage }.collect { page ->
             // со стартового экрана (страница 0) прочитанных карточек не прибавляется
             if (page > previous) topic.cards.subList((previous - 1).coerceAtLeast(0), page - 1).forEach(markRead)
-            if (page != previous && previous > 0) leaveCard(topic.cards[previous - 1])
+            if (page != previous) leaveCard(pageCard(previous))
             previous = page
         }
     }
     // ушли с экрана темы — тоже уход с карточки
     DisposableEffect(topic) {
-        onDispose { if (pager.currentPage > 0) leaveCard(topic.cards[pager.currentPage - 1]) }
+        onDispose { leaveCard(pageCard(pager.currentPage)) }
     }
 
     LabScaffold(
         titleContent = {
             // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
+            // процент — с текущей карточкой: на 5-й из 8 видно 62 %, а не 50 %
+            val seen = topic.cards.filterIndexed { i, card -> card.id in readIds || i < pager.currentPage }.size
+            val part = theory.partOf(topic)
             PathTitle(
-                listOf(Crumb(theory.partOf(topic).title, onOpenPart)),
+                listOf(Crumb(part.title, onOpenPart)),
                 topic.title,
-                percent = topic.readCount(readIds) * 100 / topic.cards.size,
+                percent = seen * 100 / topic.cards.size,
+                pathExtra = { TopicDots(part, topic, readIds, Modifier.padding(start = LabTheme.spacing.s)) },
             )
         },
         onBack = onBack,
@@ -240,32 +248,6 @@ fun CardsScreen(
                 }
             }
 
-            // Отзыв — под карточкой, на виду, а не иконкой в углу
-            if (onFeedback != null && !intro) {
-                val card = topic.cards[pager.currentPage - 1]
-                val rating = ratings[card.id]
-                TextButton(
-                    onClick = { onFeedback(card) },
-                    contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                ) {
-                    Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Text(
-                        when {
-                            card.id in draftIds -> "Отзыв сохранён · изменить"
-
-                            rating == null -> "Оценить карточку"
-
-                            rating == 0.0 -> "Отзыв отправлен · оценить ещё"
-
-                            else -> "Ваша оценка: " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0") +
-                                " · оценить ещё"
-                        },
-                    )
-                }
-            }
-
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
@@ -279,7 +261,29 @@ fun CardsScreen(
                     Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                     Text(if (intro) "К темам" else "Назад")
                 }
-                Spacer(Modifier.weight(1f))
+                // Отзыв — в нижнем ряду между кнопками: на виду, и карточке остаётся больше места
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (onFeedback != null) {
+                        val card = pageCard(pager.currentPage)
+                        val rating = ratings[card.id]
+                        TextButton(
+                            onClick = { onFeedback(card) },
+                            contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
+                        ) {
+                            Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            Text(
+                                when {
+                                    card.id in draftIds -> "Сохранено"
+                                    rating == null -> "Оценить"
+                                    rating == 0.0 -> "Оценено"
+                                    else -> "Оценка " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0")
+                                },
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
                 Button(
                     onClick = {
                         when {
@@ -345,74 +349,83 @@ fun CardsScreen(
 @Composable
 private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>, onOpenCard: (Int) -> Unit) {
     val part = theory.partOf(topic)
+    // свой фон — чтобы стартовый экран сразу отличался от карточек
+    val content = MaterialTheme.colorScheme.onPrimaryContainer
+    val muted = content.copy(alpha = 0.72f)
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = content,
+        ),
         modifier = Modifier.fillMaxSize(),
     ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-        ) {
-            if (part.topics.first() == topic) {
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+        // содержимое прокручивается, а подсказка «Нажми, чтобы начать» прижата к низу блока
+        Column(Modifier.fillMaxSize().padding(LabTheme.spacing.l + LabTheme.spacing.xs)) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+            ) {
+                if (part.topics.first() == topic) {
+                    Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                        Text(
+                            "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = muted,
+                        )
+                    }
+                    HorizontalDivider(color = content.copy(alpha = 0.2f))
+                }
+                Column {
                     Text(
-                        "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
+                        "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(
-                        (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Text(topic.title, style = MaterialTheme.typography.headlineSmall)
                 }
-                HorizontalDivider()
-            }
-            Column {
-                Text(
-                    "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
-            }
-            ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
-            Column {
-                Text(
-                    "Карточки",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                topic.cards.forEachIndexed { index, card ->
-                    val read = card.id in readIds
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.small)
-                            .clickable { onOpenCard(index) }
-                            .padding(vertical = LabTheme.spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                            contentDescription = if (read) "Прочитано" else null,
-                            tint = if (read) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            card.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = LabTheme.spacing.s),
-                        )
+                ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
+                Column {
+                    Text(
+                        "Карточки",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = muted,
+                    )
+                    topic.cards.forEachIndexed { index, card ->
+                        val read = card.id in readIds
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.small)
+                                .clickable { onOpenCard(index) }
+                                .padding(vertical = LabTheme.spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                                contentDescription = if (read) "Прочитано" else null,
+                                tint = if (read) LabTheme.colors.running else muted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                card.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(start = LabTheme.spacing.s),
+                            )
+                        }
                     }
                 }
             }
             Text(
                 "Нажми, чтобы начать",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = muted,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
             )
         }
     }
@@ -541,6 +554,36 @@ private const val FINISH_FLASH_MS = 600L
 
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp
+
+/**
+ * Где тема в разделе: точка на каждую тему. Пройденные — залиты, текущая — кольцом, остальные — серые.
+ * Видно, сколько осталось до конца раздела.
+ */
+@Composable
+private fun TopicDots(part: TheoryPart, current: TheoryTopic, readIds: Set<String>, modifier: Modifier = Modifier) {
+    val number = part.topics.indexOf(current) + 1
+    Row(
+        modifier.semantics { contentDescription = "Тема " + number + " из " + part.topics.size },
+        horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        part.topics.forEach { topic ->
+            val primary = MaterialTheme.colorScheme.primary
+            Box(
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .then(
+                        when {
+                            topic == current -> Modifier.border(2.dp, primary, CircleShape)
+                            topic.isDone(readIds) -> Modifier.background(primary)
+                            else -> Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        },
+                    ),
+            )
+        }
+    }
+}
 
 /**
  * Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса.
