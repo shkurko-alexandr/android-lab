@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Тестовый деплой: release APK + описание версии → папка Google Диска (docs/DEPLOY.md).
 
-  python3 deploy.py              # собрать, проверить, загрузить
-  python3 deploy.py --dry-run    # собрать и подготовить файлы в build/deploy, без загрузки
+  python3 deploy.py [--course coroutines|compose]   # собрать, проверить, загрузить (по умолчанию coroutines)
+  python3 deploy.py --dry-run    # собрать и подготовить файлы в <курс>/build/deploy, без загрузки
   python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями (без git-тега)
 
-После выкладки ставит на текущий коммит git-тег vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его:
-по тегам в истории видно, что вошло в каждую версию (git log v0.11.2..v0.12.0).
+После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его:
+по тегам видно, что вошло в версию (git log coroutines/v0.14.0..coroutines/v0.15.0; до 0.13.0 — теги vX.Y.Z).
 """
 import argparse
 import base64
@@ -19,11 +19,20 @@ import subprocess
 import sys
 import urllib.request
 
-ROOT = pathlib.Path(__file__).resolve().parents[3] / "coroutines"
-APK = ROOT / "app/build/outputs/apk/release/app-release.apk"
-OUT = ROOT / "build/deploy"
+REPO = pathlib.Path(__file__).resolve().parents[3]
 JAVA_HOME = pathlib.Path.home() / "Applications/Android Studio.app/Contents/jbr/Contents/Home"
-NAME = "coroutines-lab-latest"
+COURSES = {"coroutines": "Coroutines Lab", "compose": "Compose Lab"}
+# задаются в main() по --course
+ROOT = APK = OUT = NAME = TITLE = None
+
+
+def use_course(course):
+    global ROOT, APK, OUT, NAME, TITLE
+    ROOT = REPO / course
+    APK = ROOT / "app/build/outputs/apk/release/app-release.apk"
+    OUT = ROOT / "build/deploy"
+    NAME = f"{course}-lab-latest"
+    TITLE = COURSES[course]
 
 
 def local_properties():
@@ -64,7 +73,7 @@ def metadata(version, notes, commit, dirty):
     history = (ROOT / "CHANGELOG.md").read_text().split("\n## ", 1)
     older = "## " + history[1] if len(history) > 1 else ""
     return (
-        f"# Coroutines Lab {version}\n\n"
+        f"# {TITLE} {version}\n\n"
         f"- Файл: {NAME}.apk ({APK.stat().st_size / 1_000_000:.1f} МБ)\n"
         f"- Собрано: {now}\n"
         f"- Коммит: {commit}{' + незакоммиченные изменения' if dirty else ''}\n\n"
@@ -80,9 +89,11 @@ def metadata(version, notes, commit, dirty):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--course", choices=COURSES, default="coroutines")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--allow-dirty", action="store_true")
     args = parser.parse_args()
+    use_course(args.course)
 
     version = app_version()
     notes = changelog_section(version)
@@ -91,7 +102,7 @@ def main():
     dirty = bool(git("status", "--porcelain"))
     if dirty and not args.allow_dirty:
         sys.exit("Есть незакоммиченные изменения — закоммить или запусти с --allow-dirty")
-    tag = f"v{version}"
+    tag = f"{args.course}/v{version}"
     tagged = subprocess.run(["git", "rev-list", "-n", "1", tag], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if tagged and tagged != git("rev-parse", "HEAD"):
         sys.exit(f"Тег {tag} уже стоит на другом коммите — подними appVersion и допиши CHANGELOG")
@@ -133,7 +144,7 @@ def main():
     if dirty:
         print(f"Тег {tag} не ставлю: есть незакоммиченные изменения.")
     elif not tagged:
-        git("tag", "-a", tag, "-m", f"Coroutines Lab {version}\n\n{notes}")
+        git("tag", "-a", tag, "-m", f"{TITLE} {version}\n\n{notes}")
         git("push", "origin", tag)
         print(f"Поставлен и запушен тег {tag}.")
 

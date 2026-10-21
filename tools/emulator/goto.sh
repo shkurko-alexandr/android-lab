@@ -7,8 +7,9 @@ SERIAL=${ANDROID_SERIAL:-emulator-5554}
 A() { "$ADB" -s "$SERIAL" "$@"; }
 D=$(dirname "$0")
 "$D/wait-idle.sh" >/dev/null
-A shell am force-stop shkurko.lab.coroutines; sleep 1
-A shell am start -W -n shkurko.lab.coroutines/.MainActivity >/dev/null; sleep 4
+APP="shkurko.lab.${LAB_COURSE:-coroutines}" # LAB_COURSE=compose — для Compose Lab
+A shell am force-stop "$APP"; sleep 1
+A shell am start -W -n "$APP/.MainActivity" >/dev/null; sleep 4
 "$D/tap.sh" "Теория" >/dev/null; sleep 3
 # раздел и тема могут быть ниже экрана — листаем, пока не увидим
 scroll_to() {

@@ -1,21 +1,21 @@
 ---
 name: test-deploy
-description: Тестовый деплой Coroutines Lab — собрать подписанный release APK и выложить в папку Google Диска как coroutines-lab-latest.apk вместе с файлом описания версии (coroutines-lab-latest.md из CHANGELOG). Использовать, когда владелец просит «задеплой», «выложи apk», «тестовый деплой», «раздай новую версию».
+description: Тестовый деплой курса (Coroutines Lab или Compose Lab) — собрать подписанный release APK и выложить в папку Google Диска как <курс>-lab-latest.apk вместе с файлом описания версии (<курс>-lab-latest.md из CHANGELOG). Использовать, когда владелец просит «задеплой», «выложи apk», «тестовый деплой», «раздай новую версию».
 ---
 
 # Тестовый деплой
 
-Скрипт собирает `:app:assembleRelease` (подпись — `release.*` в `local.properties`) и через Apps Script
-(`deploy.url` в `local.properties`, настройка — `docs/DEPLOY.md`) кладёт в общую папку Диска:
-- `coroutines-lab-latest.apk`;
-- `coroutines-lab-latest.md` — версия, дата, коммит, «что нового» из `CHANGELOG.md` и вся история.
+Скрипт собирает `:app:assembleRelease` (подпись — `release.*` в `<курс>/local.properties`) и через Apps Script
+(`deploy.url` в `<курс>/local.properties`, настройка — `docs/DEPLOY.md`) кладёт в общую папку Диска:
+- `<курс>-lab-latest.apk` (`coroutines-lab-latest.apk`, `compose-lab-latest.apk`);
+- `<курс>-lab-latest.md` — версия, дата, коммит, «что нового» из `CHANGELOG.md` и вся история.
 
-После выкладки скрипт ставит git-тег `vX.Y.Z` на текущий коммит и пушит его. Если такой тег уже стоит
+После выкладки скрипт ставит git-тег `<курс>/vX.Y.Z` на текущий коммит и пушит его. Если такой тег уже стоит
 на другом коммите — откажется: значит, версию забыли поднять.
 
 ## Перед деплоем — проверить
 
-1. **Версия поднята**: `appVersion` в `app/build.gradle.kts` новее выложенной, а в `CHANGELOG.md` есть раздел `## <версия>`.
+1. **Версия поднята**: `appVersion` в `<курс>/app/build.gradle.kts` новее выложенной, а в `<курс>/CHANGELOG.md` есть раздел `## <версия>`.
    Нет — предложить владельцу номер (PATCH — мелочи, MINOR — новые возможности) и текст для CHANGELOG, дождаться ответа.
 2. **Всё закоммичено** (скрипт без `--allow-dirty` откажется), тесты зелёные:
    `./gradlew spotlessCheck testDebugUnitTest` (JAVA_HOME — см. CLAUDE.md).
@@ -24,7 +24,8 @@ description: Тестовый деплой Coroutines Lab — собрать п�
 ## Запуск
 
 ```bash
-python3 .claude/skills/test-deploy/deploy.py            # собрать и выложить
+python3 .claude/skills/test-deploy/deploy.py            # собрать и выложить Coroutines Lab
+python3 .claude/skills/test-deploy/deploy.py --course compose   # то же для Compose Lab
 python3 .claude/skills/test-deploy/deploy.py --dry-run  # только собрать в build/deploy/, посмотреть .md
 ```
 

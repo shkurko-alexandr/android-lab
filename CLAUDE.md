@@ -10,7 +10,9 @@ coroutines/      Coroutines Lab — Kotlin Coroutines и Flow (своя Gradle-�
 compose/         Compose Lab — Jetpack Compose (будет)
 build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.spotless
 lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback
-.claude/         общие skills и хуки
+.claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки
+tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
+docs/            FEEDBACK.md, DEPLOY.md — таблицы отзывов и тестовая раздача, общие для курсов
 gradle/          libs.versions.toml — один каталог версий на все сборки
 .editorconfig    правила ktlint для всех сборок
 ```

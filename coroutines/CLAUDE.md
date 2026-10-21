@@ -20,7 +20,7 @@ playground/              консольные примеры к урокам (о
   `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
 - Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → feedback`.
-  Адрес таблицы отзывов — `feedback.url` в `local.properties` (docs/FEEDBACK.md).
+  Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
 ## Урок = 4 части
 1. `modules/lessons/.../lessons/lNN_*/XxxLesson.kt` — сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана.
@@ -48,7 +48,7 @@ playground/              консольные примеры к урокам (о
 ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 ./gradlew :playground:run -Pmain=playground.l01.L01_ContinuationKt
 ```
-- Проверка UI на эмуляторе: `tools/emulator/goto.sh "<раздел>" "<тема>" "<заголовок карточки>" shot.png` —
+- Проверка UI на эмуляторе: `../tools/emulator/goto.sh "<раздел>" "<тема>" "<заголовок карточки>" shot.png` —
   открыть карточку и снять скриншот; `tap.sh "<текст>"` — нажать; `wait-idle.sh` — разбудить экран и дождаться,
   пока эмулятор освободится после установки (иначе ANR и пустые скриншоты).
-- Массовые правки карточек — `tools/cards.py` (вставить, перенести, заменить поле по `id`).
+- Массовые правки карточек — `../tools/cards.py` (вставить, перенести, заменить поле по `id`).

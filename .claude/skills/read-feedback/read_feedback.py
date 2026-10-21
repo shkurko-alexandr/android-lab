@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Сводка отзывов о карточках из Google-таблицы (docs/FEEDBACK.md).
 
-Таблица открыта по ссылке на чтение; ссылка — feedback.sheetUrl в local.properties.
+Таблица открыта по ссылке на чтение; ссылка — feedback.sheetUrl в <курс>/local.properties.
+У каждого курса своя таблица: --course coroutines (по умолчанию) или --course compose.
   python3 read_feedback.py              # сводка новых: ниже последней отметки «разобрано»
   python3 read_feedback.py --all        # все отзывы
   python3 read_feedback.py --since 2026-10-20   # с этой даты
@@ -21,7 +22,8 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 
-ROOT = pathlib.Path(__file__).resolve().parents[3] / "coroutines"
+REPO = pathlib.Path(__file__).resolve().parents[3]
+ROOT = REPO / "coroutines"  # меняется по --course
 TEST_USERS = {"Claude"}  # тестовые строки проверки, в сводку не берём
 # Строка-отметка «разобрано до сюда»: её дописывает --mark, новые отзывы — те, что ниже последней такой строки.
 # Считаем по положению строки, а не по времени: отзыв из офлайн-очереди придёт позже со старым timestamp.
@@ -66,12 +68,15 @@ def mark():
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--course", choices=["coroutines", "compose"], default="coroutines")
     parser.add_argument("--since", help="только отзывы с этой даты, YYYY-MM-DD")
     parser.add_argument("--all", action="store_true", help="все отзывы, а не только ниже последней отметки")
     parser.add_argument("--mark", action="store_true", help="дописать отметку «разобрано» и выйти")
     parser.add_argument("--raw", action="store_true", help="все строки без сводки")
     parser.add_argument("--csv", help="читать из CSV-файла вместо таблицы")
     args = parser.parse_args()
+    global ROOT
+    ROOT = REPO / args.course
     if args.mark:
         mark()
         return

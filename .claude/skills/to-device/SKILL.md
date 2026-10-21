@@ -1,8 +1,8 @@
 ---
 name: to-device
-description: Собрать debug-сборку Coroutines Lab и установить на телефон или эмулятор. Вызывается только вручную командой /to-device.
+description: Собрать debug-сборку курса (Coroutines Lab или Compose Lab) и установить на телефон или эмулятор. Вызывается только вручную командой /to-device.
 disable-model-invocation: true
-argument-hint: "[phone|emulator|<serial>]"
+argument-hint: "[phone|emulator|<serial>] [coroutines|compose]"
 ---
 
 # Установка на устройство
@@ -13,7 +13,8 @@ argument-hint: "[phone|emulator|<serial>]"
 .claude/skills/to-device/install.sh $ARGUMENTS
 ```
 
-Без аргумента — телефон владельца (Xiaomi `3964b9eb`), `emulator` — первый запущенный эмулятор, иначе — serial из `adb devices`.
+Устройство: без аргумента — телефон владельца (Xiaomi `3964b9eb`), `emulator` — первый запущенный эмулятор, иначе — serial
+из `adb devices`. Курс: `coroutines` (по умолчанию) или `compose`. Аргументы в любом порядке: `/to-device emulator compose`.
 
 После — коротко сообщить версию и время установки из вывода скрипта.
 Если скрипт попросил нажать «Установить» на телефоне — передать это владельцу и после его ответа запустить ещё раз.
