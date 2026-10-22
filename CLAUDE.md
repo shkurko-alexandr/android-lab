@@ -9,8 +9,9 @@ production-архитектура. Правила конкретного кур�
 coroutines/      Coroutines Lab — Kotlin Coroutines и Flow (своя Gradle-сборка)
 compose/         Compose Lab — Jetpack Compose (своя Gradle-сборка)
 build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.course, lab.spotless
-lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :shell
-                 (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран)
+lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :updater, :shell
+                 (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран;
+                 updater — автообновление с сервера обновлений, docs/DEPLOY.md)
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
 docs/            FEEDBACK.md, DEPLOY.md — таблицы отзывов и тестовая раздача, общие для курсов
@@ -140,6 +141,9 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:theory:connectedDebugAndroidTest
 ## Отзывы и тестовая раздача
 - Skill `read-feedback` — читать отзывы из Google-таблицы курса; skill `test-deploy` — release APK + описание
   версии в папку Google Диска. Деплой только по явной просьбе владельца, после поднятия версии и записи в CHANGELOG.
+- **Работа без кабеля** (телефон не подключён, а правку надо показать): `deploy.py --course <курс> --debug-only` —
+  только debug-сборка, без версии, CHANGELOG и тега; телефон владельца подхватит её при старте (раз в час)
+  или по тапу на плашку версии. Это тоже выкладка наружу — только когда владелец просит обновить/показать.
 - Колонки отзывов — `Feedback.COLUMNS`. Apps Script пишет отзыв на лист минорной версии (`0.14.X`) по заголовкам
   и сам добавляет новые колонки (`docs/FEEDBACK.md`): новое поле — только в приложении, скрипт не трогаем.
   Новая минорная версия — новый лист, старые данные не портятся.
