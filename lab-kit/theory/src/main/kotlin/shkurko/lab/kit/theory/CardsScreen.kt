@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -59,10 +61,12 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -76,7 +80,7 @@ import shkurko.lab.kit.designsystem.component.PathTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Карточки одной темы: по одной на экран, листаются тапом по краю или кнопками.
+ * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад) или кнопками.
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
@@ -113,6 +117,7 @@ fun CardsScreen(
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
+    val textMeasurer = rememberTextMeasurer()
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
     var finishing by remember { mutableStateOf(false) }
 
@@ -210,8 +215,8 @@ fun CardsScreen(
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
             }
-            // Листание как в читалке: свайп выключен, тап по левому или правому краю карточки — назад/вперёд.
-            // На стартовом экране тап где угодно, кроме левого края, открывает карточки.
+            // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
+            // (зоны — в TopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
             // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
             HorizontalPager(
                 state = pager,
@@ -249,25 +254,34 @@ fun CardsScreen(
                     Text(if (intro) "К темам" else "Назад")
                 }
                 // Отзыв — в нижнем ряду между кнопками: на виду, и карточке остаётся больше места
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                // если рядом длинная кнопка («Следующая тема») и подпись не влезает — только звёздочка
+                BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     if (onFeedback != null) {
                         val card = pageCard(pager.currentPage)
                         val rating = ratings[card.id]
-                        TextButton(
-                            onClick = { onFeedback(card) },
-                            contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-                        ) {
-                            Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
-                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                            Text(
-                                when {
-                                    card.id in draftIds -> "Сохранено"
-                                    rating == null -> "Оценить"
-                                    rating == 0.0 -> "Оценено"
-                                    else -> "Оценка " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0")
-                                },
-                                maxLines = 1,
+                        val label = when {
+                            card.id in draftIds -> "Сохранено"
+                            rating == null -> "Оценить"
+                            rating == 0.0 -> "Оценено"
+                            else -> "Оценка " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0")
+                        }
+                        val labelWidth = with(LocalDensity.current) {
+                            textMeasurer.measure(label, MaterialTheme.typography.labelLarge).size.width.toDp()
+                        }
+                        val padding = ButtonDefaults.TextButtonWithIconContentPadding
+                        val showLabel = labelWidth + ButtonDefaults.IconSize + ButtonDefaults.IconSpacing +
+                            padding.calculateLeftPadding(LayoutDirection.Ltr) +
+                            padding.calculateRightPadding(LayoutDirection.Ltr) <= maxWidth
+                        TextButton(onClick = { onFeedback(card) }, contentPadding = padding) {
+                            Icon(
+                                LabIcons.Star,
+                                contentDescription = if (showLabel) null else label,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
                             )
+                            if (showLabel) {
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                                Text(label, maxLines = 1)
+                            }
                         }
                     }
                 }

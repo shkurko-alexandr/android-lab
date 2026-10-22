@@ -102,6 +102,15 @@ class CardsScreenTest {
     }
 
     @Test
+    fun tapInCenterOfCardGoesForward() {
+        // UX 2026-10-22: тап по центру карточки ничего не делал
+        show(initialCard = 1)
+        rule.onNodeWithText("2 / 5").assertExists()
+        tapEdge(0.5f)
+        rule.onNodeWithText("3 / 5").assertExists()
+    }
+
+    @Test
     fun backToStartScreenKeepsPlaceForContinue() {
         // баг 2026-10-22: дошёл до 4-й, вернулся тапами к старту — «Продолжить» вёл на 1-ю
         show()

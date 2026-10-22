@@ -61,23 +61,24 @@ class TopicReader(val topic: TheoryTopic) {
     }
 
     /**
-     * Тап по странице, [x] — доля ширины (0 — левый край, 1 — правый). Листание как в читалке:
-     * левая четверть — назад, правая — вперёд, на последней карточке — конец темы.
-     * На стартовом экране любой тап, кроме левого края, — [TapAction.Start].
+     * Тап по странице, [x] — доля ширины (0 — левый край, 1 — правый). Листание как в читалке и сторис:
+     * левая треть — назад, остальное — вперёд (на последней карточке — конец темы). Мёртвой середины нет:
+     * тап по центру, который ничего не делал, выглядел как зависание.
+     * На стартовом экране левая треть ничего не делает, остальное — [TapAction.Start].
      */
     fun tapAction(x: Float, page: Int): TapAction = when {
-        x < EDGE -> if (page > 0) TapAction.Back else TapAction.None
+        x < BACK_ZONE -> if (page > 0) TapAction.Back else TapAction.None
         page == 0 -> TapAction.Start
-        x > 1 - EDGE -> if (page == lastPage) TapAction.Finish else TapAction.Next
-        else -> TapAction.None
+        page == lastPage -> TapAction.Finish
+        else -> TapAction.Next
     }
 
     /** Сколько темы прочитано, % — одно число для заголовка, галочек и списка тем. */
     fun percent(read: Set<String>): Int = topic.readCount(read) * 100 / topic.cards.size
 
     private companion object {
-        /** Ширина зоны края для листания — доля ширины страницы. */
-        const val EDGE = 0.25f
+        /** Зона «назад» у левого края — доля ширины страницы; правее — «вперёд». */
+        const val BACK_ZONE = 1f / 3
     }
 }
 

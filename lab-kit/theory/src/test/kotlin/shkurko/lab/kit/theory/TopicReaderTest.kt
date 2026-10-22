@@ -115,13 +115,17 @@ class TopicReaderTest {
         assertEquals(TapAction.Start, reader.tapAction(0.5f, page = 0))
         assertEquals(TapAction.Start, reader.tapAction(0.9f, page = 0))
         assertEquals(TapAction.None, reader.tapAction(0.1f, page = 0))
+        assertEquals(TapAction.None, reader.tapAction(0.3f, page = 0))
     }
 
     @Test
-    fun `на карточке левый край — назад, правый — вперёд, середина — ничего`() {
+    fun `на карточке левая треть — назад, остальное — вперёд, мёртвой середины нет`() {
+        // UX 2026-10-22: тап по центру карточки ничего не делал — казалось, что приложение зависло
         assertEquals(TapAction.Back, reader.tapAction(0.1f, page = 2))
+        assertEquals(TapAction.Back, reader.tapAction(0.3f, page = 2))
+        assertEquals(TapAction.Next, reader.tapAction(0.4f, page = 2))
+        assertEquals(TapAction.Next, reader.tapAction(0.5f, page = 2))
         assertEquals(TapAction.Next, reader.tapAction(0.9f, page = 2))
-        assertEquals(TapAction.None, reader.tapAction(0.5f, page = 2))
     }
 
     @Test
@@ -132,6 +136,7 @@ class TopicReaderTest {
     @Test
     fun `правый край на последней карточке — конец темы`() {
         assertEquals(TapAction.Finish, reader.tapAction(0.9f, page = reader.lastPage))
+        assertEquals(TapAction.Finish, reader.tapAction(0.5f, page = reader.lastPage))
     }
 
     // --- процент ---
