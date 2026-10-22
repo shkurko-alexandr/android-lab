@@ -1,6 +1,7 @@
 package shkurko.lab.kit.theory
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,17 +9,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Какие карточки теории прочитаны (открыты) и на какой карточке каждой темы остановился. Хранится в SharedPreferences, наружу отдаётся как StateFlow:
- * экраны подписываются и сами перерисовываются при изменении (StateFlow — урок 15).
+ * Какие карточки теории прочитаны (открыты) и на какой карточке каждой темы остановился.
+ * Наружу отдаётся как StateFlow: экраны подписываются и сами перерисовываются при изменении.
  *
- * Один экземпляр на приложение (создаётся в CoroutineLabApp), экраны получают его параметром.
+ * Один экземпляр на приложение (создаётся в LabServices), экраны получают его параметром.
  * Все вызовы идут с главного потока, поэтому гонок здесь нет.
- * SharedPreferences.apply() пишет на диск в фоне и main не блокирует.
+ * Хранилище — [ProgressStore]: в приложении SharedPreferences, в тестах — память (ReadProgressTest).
  */
-class ReadProgress(context: Context) {
-    private val prefs = context.getSharedPreferences("theory_progress", Context.MODE_PRIVATE)
+class ReadProgress(private val store: ProgressStore) {
+    constructor(context: Context) : this(SharedPreferencesStore(context.getSharedPreferences("theory_progress", 0)))
 
-    private val _readIds = MutableStateFlow(prefs.getStringSet(KEY, null).orEmpty().toSet())
+    private val _readIds = MutableStateFlow(store.getStringSet(KEY))
     val readIds: StateFlow<Set<String>> = _readIds.asStateFlow()
 
     fun markRead(card: TheoryCard) {
@@ -28,9 +29,9 @@ class ReadProgress(context: Context) {
     }
 
     /** Последняя открытая карточка темы: «Продолжить» ведёт на неё. Не путать с «прочитано» — это прогресс. */
-    fun lastCard(topic: TheoryTopic): String? = prefs.getString(LAST_CARD + topic.id, null)
+    fun lastCard(topic: TheoryTopic): String? = store.getString(LAST_CARD + topic.id)
 
-    fun setLastCard(topic: TheoryTopic, card: TheoryCard) = prefs.edit { putString(LAST_CARD + topic.id, card.id) }
+    fun setLastCard(topic: TheoryTopic, card: TheoryCard) = store.putString(LAST_CARD + topic.id, card.id)
 
     fun reset(topic: TheoryTopic) = reset(listOf(topic))
 
@@ -39,15 +40,15 @@ class ReadProgress(context: Context) {
     private fun reset(topics: List<TheoryTopic>) {
         _readIds.update { ids -> ids - topics.flatMap { it.cards }.map { it.id }.toSet() }
         save()
-        prefs.edit { topics.forEach { remove(LAST_CARD + it.id) } }
+        topics.forEach { store.remove(LAST_CARD + it.id) }
     }
 
     fun resetAll() {
         _readIds.value = emptySet()
-        prefs.edit { clear() }
+        store.clear()
     }
 
-    private fun save() = prefs.edit { putStringSet(KEY, _readIds.value) }
+    private fun save() = store.putStringSet(KEY, _readIds.value)
 
     private companion object {
         const val KEY = "read_card_ids"
@@ -76,4 +77,34 @@ fun Theory.nextUnreadPart(current: TheoryPart, readIds: Set<String>): TheoryPart
 private fun <T> List<T>.after(item: T): List<T> {
     val i = indexOf(item)
     return drop(i + 1) + take(i)
+}
+
+/** Где [ReadProgress] хранит данные — ровно то, что ему нужно от SharedPreferences. */
+interface ProgressStore {
+    fun getStringSet(key: String): Set<String>
+
+    fun putStringSet(key: String, value: Set<String>)
+
+    fun getString(key: String): String?
+
+    fun putString(key: String, value: String)
+
+    fun remove(key: String)
+
+    fun clear()
+}
+
+/** SharedPreferences.apply() пишет на диск в фоне и main не блокирует. */
+private class SharedPreferencesStore(private val prefs: SharedPreferences) : ProgressStore {
+    override fun getStringSet(key: String): Set<String> = prefs.getStringSet(key, null).orEmpty().toSet()
+
+    override fun putStringSet(key: String, value: Set<String>) = prefs.edit { putStringSet(key, value) }
+
+    override fun getString(key: String): String? = prefs.getString(key, null)
+
+    override fun putString(key: String, value: String) = prefs.edit { putString(key, value) }
+
+    override fun remove(key: String) = prefs.edit { remove(key) }
+
+    override fun clear() = prefs.edit { clear() }
 }
