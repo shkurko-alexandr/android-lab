@@ -149,7 +149,16 @@ fun CardsScreen(
                 listOf(Crumb(part.title, onOpenPart)),
                 topic.title,
                 percent = reader.percent(readIds),
-                pathExtra = { TopicDots(part, topic, readIds, Modifier.padding(start = LabTheme.spacing.s)) },
+                pathExtra = {
+                    val number = part.topics.indexOf(topic)
+                    StepDots(
+                        count = part.topics.size,
+                        current = number,
+                        isDone = { part.topics[it].isDone(readIds) },
+                        description = "Тема " + (number + 1) + " из " + part.topics.size,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s),
+                    )
+                },
             )
         },
         onBack = onBack,
@@ -523,36 +532,6 @@ private const val FINISH_FLASH_MS = 600L
 
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp
-
-/**
- * Где тема в разделе: точка на каждую тему. Пройденные — залиты, текущая — кольцом, остальные — серые.
- * Видно, сколько осталось до конца раздела.
- */
-@Composable
-private fun TopicDots(part: TheoryPart, current: TheoryTopic, readIds: Set<String>, modifier: Modifier = Modifier) {
-    val number = part.topics.indexOf(current) + 1
-    Row(
-        modifier.semantics { contentDescription = "Тема " + number + " из " + part.topics.size },
-        horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        part.topics.forEach { topic ->
-            val primary = MaterialTheme.colorScheme.primary
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .then(
-                        when {
-                            topic == current -> Modifier.border(2.dp, primary, CircleShape)
-                            topic.isDone(readIds) -> Modifier.background(primary)
-                            else -> Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                        },
-                    ),
-            )
-        }
-    }
-}
 
 /**
  * Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса.

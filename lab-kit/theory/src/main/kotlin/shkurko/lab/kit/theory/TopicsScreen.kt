@@ -64,6 +64,17 @@ fun TopicsScreen(
                 part.title,
                 percent =
                     read * 100 / part.cardCount.coerceAtLeast(1),
+                // разделы теории точками — видно, сколько разделов впереди
+                pathExtra = {
+                    val number = theory.parts.indexOf(part)
+                    StepDots(
+                        count = theory.parts.size,
+                        current = number,
+                        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+                        description = "Раздел " + (number + 1) + " из " + theory.parts.size,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s),
+                    )
+                },
             )
         },
         onBack = onBack,
