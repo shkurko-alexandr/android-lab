@@ -6,9 +6,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /*
- * Цветовые схемы Material 3, построенные от одного «seed»-цвета (индиго #3F51B5)
- * по правилам Material Theme Builder: primary / secondary / tertiary и их «контейнеры»,
- * плюс набор поверхностей surface → surfaceContainerHighest.
+ * Цветовые схемы Material 3 по правилам Material Theme Builder: primary / secondary / tertiary и их
+ * «контейнеры», плюс набор поверхностей surface → surfaceContainerHighest.
+ * Светлая — от индиго (#3F51B5), тёмная — от янтаря (#8B5000): тёмную включают вечером,
+ * а тёплая палитра без синего меньше мешает уснуть (просьба владельца).
  *
  * Правило M3: на цвете X текст и иконки рисуются цветом onX
  * (primary → onPrimary, primaryContainer → onPrimaryContainer, surface → onSurface).
@@ -49,37 +50,37 @@ internal val LightColors = lightColorScheme(
 )
 
 internal val DarkColors = darkColorScheme(
-    primary = Color(0xFFBAC3FF),
-    onPrimary = Color(0xFF08218A),
-    primaryContainer = Color(0xFF293CA0),
-    onPrimaryContainer = Color(0xFFDEE0FF),
-    inversePrimary = Color(0xFF4355B9),
-    secondary = Color(0xFFC3C5DD),
-    onSecondary = Color(0xFF2D2F42),
-    secondaryContainer = Color(0xFF434659),
-    onSecondaryContainer = Color(0xFFE0E1F9),
-    tertiary = Color(0xFFE6BAD7),
-    onTertiary = Color(0xFF44263D),
-    tertiaryContainer = Color(0xFF5D3C55),
-    onTertiaryContainer = Color(0xFFFFD7F1),
-    background = Color(0xFF121318),
-    onBackground = Color(0xFFE4E1E9),
-    surface = Color(0xFF121318),
-    onSurface = Color(0xFFE4E1E9),
-    surfaceVariant = Color(0xFF46464F),
-    onSurfaceVariant = Color(0xFFC7C5D0),
-    surfaceTint = Color(0xFFBAC3FF),
-    inverseSurface = Color(0xFFE4E1E9),
-    inverseOnSurface = Color(0xFF303036),
-    outline = Color(0xFF90909A),
-    outlineVariant = Color(0xFF46464F),
-    surfaceBright = Color(0xFF38393F),
-    surfaceDim = Color(0xFF121318),
-    surfaceContainerLowest = Color(0xFF0D0E13),
-    surfaceContainerLow = Color(0xFF1B1B21),
-    surfaceContainer = Color(0xFF1F1F25),
-    surfaceContainerHigh = Color(0xFF29292F),
-    surfaceContainerHighest = Color(0xFF34343A),
+    primary = Color(0xFFFFB870),
+    onPrimary = Color(0xFF4A2800),
+    primaryContainer = Color(0xFF6A3C00),
+    onPrimaryContainer = Color(0xFFFFDCBE),
+    inversePrimary = Color(0xFF8B5000),
+    secondary = Color(0xFFE2C0A4),
+    onSecondary = Color(0xFF412C19),
+    secondaryContainer = Color(0xFF5A422D),
+    onSecondaryContainer = Color(0xFFFFDCC2),
+    tertiary = Color(0xFFC3CA94),
+    onTertiary = Color(0xFF2D330B),
+    tertiaryContainer = Color(0xFF434A1F),
+    onTertiaryContainer = Color(0xFFDFE6AE),
+    background = Color(0xFF17130F),
+    onBackground = Color(0xFFEDE0D7),
+    surface = Color(0xFF17130F),
+    onSurface = Color(0xFFEDE0D7),
+    surfaceVariant = Color(0xFF52443A),
+    onSurfaceVariant = Color(0xFFD7C3B5),
+    surfaceTint = Color(0xFFFFB870),
+    inverseSurface = Color(0xFFEDE0D7),
+    inverseOnSurface = Color(0xFF362F29),
+    outline = Color(0xFF9F8D81),
+    outlineVariant = Color(0xFF52443A),
+    surfaceBright = Color(0xFF3F3833),
+    surfaceDim = Color(0xFF17130F),
+    surfaceContainerLowest = Color(0xFF120E0A),
+    surfaceContainerLow = Color(0xFF201B16),
+    surfaceContainer = Color(0xFF241F1A),
+    surfaceContainerHigh = Color(0xFF2F2924),
+    surfaceContainerHighest = Color(0xFF3A342E),
 )
 
 /**
