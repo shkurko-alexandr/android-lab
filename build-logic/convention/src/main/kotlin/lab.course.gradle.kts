@@ -10,5 +10,8 @@ listOf("spotlessApply", "spotlessCheck").forEach { name ->
 }
 tasks.register("testDebugUnitTest") {
     description = "Тесты общих библиотек lab-kit; тесты модулей курса Gradle запускает сам по имени задачи."
-    listOf("design-system", "theory", "feedback", "shell").forEach { dependsOn(labKit.task(":$it:testDebugUnitTest")) }
+    // новый модуль lab-kit — добавь сюда, иначе его тесты молча не запускаются
+    listOf("design-system", "theory", "feedback", "shell", "updater").forEach {
+        dependsOn(labKit.task(":$it:testDebugUnitTest"))
+    }
 }
