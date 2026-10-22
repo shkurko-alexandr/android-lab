@@ -361,9 +361,14 @@ private fun TopicTitle(
         if (onIntro) {
             // «Раздел Название» и под ним точки разделов — где мы среди разделов курса
             Column {
-                // шрифт чуть меньше обычного заголовка: «Раздел Устранение проблем» влезает в 393 dp
+                // шрифт чуть меньше обычного заголовка: «Раздел Устранение проблем» влезает в 393 dp.
+                // «Раздел» приглушён — отделён от названия цветом, без лишних символов в узкой строке.
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
                 Text(
-                    "Раздел " + part.title,
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = muted)) { append("Раздел ") }
+                        append(part.title)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
