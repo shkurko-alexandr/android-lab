@@ -154,6 +154,7 @@ fun CardsScreen(
         titleContent = {
             TopicTitle(
                 intro = pager.currentPage == 0,
+                theory = theory,
                 part = theory.partOf(topic),
                 topic = topic,
                 percent = reader.percent(readIds),
@@ -336,13 +337,14 @@ fun CardsScreen(
 }
 
 /**
- * Заголовок экрана темы. На стартовом экране — «Раздел» мелко и название раздела крупно: тема и так на экране,
- * а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
+ * Заголовок экрана темы. На стартовом экране — «Раздел Название» одной строкой и точки разделов над ней:
+ * тема и так на экране, а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
  * Строки сменяются плавно: «Раздел» гаснет, раздел переезжает в крошку, проявляется тема.
  */
 @Composable
 private fun TopicTitle(
     intro: Boolean,
+    theory: Theory,
     part: TheoryPart,
     topic: TheoryTopic,
     percent: Int,
@@ -354,10 +356,14 @@ private fun TopicTitle(
         AnimatedContent(intro, transitionSpec = { fade }, label = "path") { onIntro ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (onIntro) {
-                    Text(
-                        "Раздел",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // на старте вверху — точки разделов: где мы среди разделов курса
+                    val number = theory.parts.indexOf(part)
+                    Text(" ", style = MaterialTheme.typography.labelLarge) // высота строки как у крошки на карточках
+                    StepDots(
+                        count = theory.parts.size,
+                        current = number,
+                        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+                        description = "Раздел " + (number + 1) + " из " + theory.parts.size,
                     )
                 } else {
                     // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
@@ -384,7 +390,7 @@ private fun TopicTitle(
         }
         AnimatedContent(intro, transitionSpec = { fade }, label = "title") { onIntro ->
             if (onIntro) {
-                Text(part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("Раздел " + part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 ProgressTitle(topic.title, percent)
             }
