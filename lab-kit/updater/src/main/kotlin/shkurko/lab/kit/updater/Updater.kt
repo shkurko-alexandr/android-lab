@@ -76,10 +76,10 @@ class Updater(
             val files = DriveFolder.parseListing(String(get(DriveFolder.listingUrl(folder))))
             val metaId = files[UpdatePolicy.metaName(course, debug)] ?: return@runCatching State.UpToDate
             val meta = UpdateMeta.parse(String(get(DriveFolder.downloadUrl(metaId))))
-                ?: return@runCatching State.Failed("Не удалось прочитать описание сборки на Диске")
-            val apkId = files[meta.apk] ?: return@runCatching State.Failed("На Диске нет файла ${meta.apk}")
+                ?: return@runCatching State.Failed("Не удалось прочитать описание сборки на сервере обновлений")
+            val apkId = files[meta.apk] ?: return@runCatching State.Failed("На сервере обновлений нет файла сборки")
             if (UpdatePolicy.isNewer(meta, buildTime)) State.Available(meta, apkId) else State.UpToDate
-        }.getOrElse { State.Failed("Не удалось проверить обновления: нет сети или Диск недоступен") }
+        }.getOrElse { State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен") }
         // на старте молчим, если нечего показать
         _state.value = if (!manual && result !is State.Available) State.Idle else result
     }
@@ -92,7 +92,7 @@ class Updater(
             when {
                 // Диск отдал страницу (предупреждение, вход) вместо файла
                 !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->
-                    State.Failed("Диск отдал не APK, а страницу — попробуй позже")
+                    State.Failed("Сервер вернул не сборку — попробуй позже")
 
                 sha256(bytes) != available.meta.sha256 -> State.Failed("Файл скачался с ошибкой (не совпала сумма)")
 
@@ -103,7 +103,7 @@ class Updater(
                     },
                 )
             }
-        }.getOrElse { State.Failed("Не удалось скачать: нет сети или Диск недоступен") }
+        }.getOrElse { State.Failed("Не удалось скачать: нет сети или сервер недоступен") }
     }
 
     /** Разрешено ли приложению ставить APK; нет — [openInstallPermission]. */

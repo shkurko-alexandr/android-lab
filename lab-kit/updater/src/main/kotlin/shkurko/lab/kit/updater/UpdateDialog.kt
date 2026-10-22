@@ -39,7 +39,7 @@ fun UpdateDialog(
         Updater.State.UpToDate -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Последняя версия") },
-            text = { Text("Новых сборок на Диске нет.") },
+            text = { Text("Новых сборок нет.") },
             confirmButton = ok,
         )
 
