@@ -16,8 +16,8 @@ val layoutsTopic = TheoryTopic(
             id = "column-row-box",
             title = "Column, Row, Box",
             subtitle = "три базовых контейнера",
-            definition = "`Column` ставит детей сверху вниз, `Row` — слева направо, `Box` — слоями друг на друга. " +
-                "Почти любой экран собирается из их вложения. Главное, что стоит знать:\n" +
+            definition = "`Column` — сверху вниз, `Row` — слева направо (в View — `LinearLayout`), " +
+                "`Box` — слоями (`FrameLayout`). Почти любой экран собирается из их вложения.\n" +
                 "• `Arrangement` — как разложить детей вдоль оси: `spacedBy(8.dp)` даёт отступ между ними;\n" +
                 "• `Alignment` — как выровнять поперёк оси;\n" +
                 "• `Modifier.weight(1f)` отдаёт ребёнку всё оставшееся место.",

@@ -44,7 +44,8 @@ val modifierTopic = TheoryTopic(
                 "• `background` перед `padding` — фон и под отступом.\n" +
                 "Так же `clickable` до или после `padding` меняет зону нажатия.\n" +
                 "Отдельного `margin` нет: внешний отступ — это `padding` до фона.",
-            analogy = "Сначала куртка, потом рюкзак — или наоборот: выглядит по-разному.",
+            analogy = "Подарок: бант на коробку, потом бумага — бант спрятан. " +
+                "Сначала бумага, потом бант — бант снаружи.",
             code = """
                 // отступ снаружи фона
                 Modifier.padding(16.dp).background(c)
@@ -56,16 +57,19 @@ val modifierTopic = TheoryTopic(
             id = "conditional-modifier",
             title = "Условный Modifier",
             subtitle = "звено только при условии",
-            definition = "Пустой `Modifier` ничего не меняет. Поэтому звено по условию — это " +
-                "`if (x) Modifier.border(…) else Modifier`, а дальше `then` в цепочку.\n" +
-                "Цепочка остаётся одна — без двух почти одинаковых веток кода.",
+            definition = "Случай: рамка нужна только у выбранной карточки.\n" +
+                "• `then` приклеивает к цепочке ещё звенья.\n" +
+                "• Пустой `Modifier` ничего не добавляет.\n" +
+                "Поэтому: выбрана — приклеиваем рамку, нет — пустой `Modifier`. " +
+                "Цепочка одна — без двух почти одинаковых веток кода.",
             analogy = "Опция в заказе: \"с сыром\" — добавили, без сыра — заказ тот же.",
             code = """
                 val border = if (selected) {
                     Modifier.border(2.dp, accent)
                 } else {
-                    Modifier
+                    Modifier // пустой: ничего не меняет
                 }
+                // then — приклеить звенья к цепочке
                 Card(Modifier.then(border)) { … }
             """.trimIndent(),
         ),

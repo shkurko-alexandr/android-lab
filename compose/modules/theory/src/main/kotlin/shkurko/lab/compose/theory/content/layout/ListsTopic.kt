@@ -52,10 +52,10 @@ val listsTopic = TheoryTopic(
             id = "content-type",
             title = "contentType",
             subtitle = "разные строки в одном списке",
-            definition = "Если в списке строки разного вида (заголовок, письмо, реклама), укажи `contentType`. " +
+            definition = "Если в `LazyColumn` строки разного вида (заголовок, письмо, реклама), укажи `contentType`. " +
                 "Тогда Compose переиспользует элемент только для строки того же вида.\n" +
                 "Меньше работы при прокрутке — меньше подтормаживаний.",
-            analogy = "Посуда в столовой: чистые чашки идут под чай, тарелки — под суп.",
+            analogy = "Посуда в столовой: чашки идут под чай, тарелки — под суп.",
             code = """
                 items(
                     feed,
@@ -74,11 +74,13 @@ val listsTopic = TheoryTopic(
                 "вызываются из корутины.",
             analogy = "Закладка в книге: помнит страницу и умеет открыть нужную.",
             code = """
-                val list = rememberLazyListState()
+                val listState = rememberLazyListState()
                 val scope = rememberCoroutineScope()
-                LazyColumn(state = list) { … }
+                LazyColumn(state = listState) { … }
                 // по кнопке "Наверх":
-                scope.launch { list.scrollToItem(0) }
+                scope.launch {
+                    listState.scrollToItem(0)
+                }
             """.trimIndent(),
         ),
     ),

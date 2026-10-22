@@ -43,9 +43,9 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 **1. Основы**
 - Введение: `compose-lab` Compose Lab · `how-to-read-cards` Как читать карточки.
 - Декларативный UI: `imperative-vs-declarative` Imperative vs Declarative · `ui-as-function-of-state` UI = f(state) ·
-  `unidirectional-data-flow` Unidirectional Data Flow · `compose-vs-views` Compose и View.
+  `unidirectional-data-flow` Unidirectional Data Flow · `compose-vs-views` Чем Compose удобнее View.
 - Composable: `composable-function` @Composable · `composable-naming` Правила имён · `composition-tree` Дерево UI ·
-  `content-lambda` Вложенный контент · `recomposition` Recomposition · `may-run-often` Вызывается часто · `no-side-effects` Без побочных эффектов ·
+  `recomposition` Recomposition · `content-lambda` Вложенный контент · `may-run-often` Вызывается часто · `no-side-effects` Без побочных эффектов ·
   `preview` @Preview.
 
 **2. Компоновка**

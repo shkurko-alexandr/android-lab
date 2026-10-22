@@ -88,17 +88,17 @@ val layoutInsideTopic = TheoryTopic(
             id = "intrinsics",
             title = "Intrinsic Measurements",
             subtitle = "узнать размер до замера",
-            definition = "Иногда родителю нужно знать размер детей до замера. " +
-                "Пример: разделитель в `Row` должен быть высотой с самый высокий текст.\n" +
-                "`height(IntrinsicSize.Min)` спрашивает у детей их минимальную высоту " +
-                "и не нарушает правило одного замера.",
+            definition = "Случай: в `Row` два текста и вертикальная черта между ними. " +
+                "Черта должна быть высотой с самый высокий текст, а при замере эта высота ещё неизвестна.\n" +
+                "`height(IntrinsicSize.Min)` у `Row` решает это: ряд сначала спрашивает детей, " +
+                "какая высота им нужна, и берёт её — черта растягивается на всю высоту.",
             analogy = "Спросить гостей, сколько их придёт, до того как раздвигать стол.",
             code = """
                 Row(
                     Modifier.height(IntrinsicSize.Min),
                 ) {
                     Text(left)
-                    VerticalDivider()
+                    VerticalDivider() // во всю высоту
                     Text(right)
                 }
             """.trimIndent(),
@@ -107,18 +107,18 @@ val layoutInsideTopic = TheoryTopic(
             id = "subcompose-layout",
             title = "SubcomposeLayout",
             subtitle = "что показать, решает размер",
-            definition = "Обычно сначала идёт Composition, потом Layout. " +
-                "`SubcomposeLayout` вызывает composable-функции прямо во время замера — " +
-                "когда что показать, зависит от размера.\n" +
-                "На нём построены `LazyColumn` и `BoxWithConstraints`. " +
+            definition = "Случай: в панели помещаются две кнопки — показываем их, не помещаются — одно меню \"⋯\". " +
+                "Что показать, зависит от ширины, а её знают только при замере.\n" +
+                "`SubcomposeLayout` вызывает composable-функции прямо во время замера. " +
+                "Удобная обёртка — `BoxWithConstraints`; на нём же построен `LazyColumn`. " +
                 "Он дороже обычного Layout — без нужды не бери.",
             analogy = "Меню, которое печатают после того, как узнали число гостей.",
             code = """
                 BoxWithConstraints {
-                    // Composition внутри замера:
-                    // maxWidth уже известен
-                    if (maxWidth > 600.dp) TwoPane()
-                    else OnePane()
+                    // ширина уже известна
+                    if (maxWidth > 360.dp) {
+                        ShareButton(); EditButton()
+                    } else MoreMenu()
                 }
             """.trimIndent(),
         ),
