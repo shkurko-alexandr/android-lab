@@ -36,3 +36,26 @@ class NextTopicTest {
         assertEquals(testTheory.parts[1], testTheory.nextUnreadPart(first, read))
     }
 }
+
+/** «Следующая тема» с последней карточки — следующая по порядку, пройдена она или нет. */
+class NextTopicInOrderTest {
+
+    private val a1 = testTheory.topics[0]
+    private val a2 = testTheory.topics[1]
+    private val b1 = testTheory.topics[2]
+
+    @Test
+    fun `следующая по порядку внутри раздела`() {
+        assertEquals(a2, testTheory.nextTopic(a1))
+    }
+
+    @Test
+    fun `в конце раздела — первая тема следующего`() {
+        assertEquals(b1, testTheory.nextTopic(a2))
+    }
+
+    @Test
+    fun `последняя тема теории — дальше ничего`() {
+        assertNull(testTheory.nextTopic(b1))
+    }
+}

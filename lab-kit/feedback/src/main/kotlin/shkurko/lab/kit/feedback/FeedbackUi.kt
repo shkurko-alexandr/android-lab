@@ -87,9 +87,12 @@ fun FeedbackSheet(
         ) {
             Text(question, style = MaterialTheme.typography.titleLarge)
             Text(cardTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            // Подпись шкалы — одна на все строки: цифра значит одно и то же у всех
+            // Подпись шкалы — одна на все строки: цифра значит одно и то же у всех.
+            // Две ровные строки: 1–3 и 4–5, а не перенос посреди «5 — отлично».
             Text(
-                ratings.joinToString(" · ") { (value, label) -> "$value — $label" },
+                ratings.chunked(3).joinToString("\n") { row ->
+                    row.joinToString(" · ") { (value, label) -> "$value — $label" }
+                },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

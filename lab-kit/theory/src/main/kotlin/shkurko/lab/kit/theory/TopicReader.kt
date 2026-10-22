@@ -82,6 +82,17 @@ class TopicReader(val topic: TheoryTopic) {
     }
 }
 
+/** «1 карточка», «3 карточки», «5 карточек» — по правилам русского языка. */
+fun cardsCount(n: Int): String {
+    val word = when {
+        n % 100 in 11..14 -> "карточек"
+        n % 10 == 1 -> "карточка"
+        n % 10 in 2..4 -> "карточки"
+        else -> "карточек"
+    }
+    return "$n $word"
+}
+
 enum class StartAction(val label: String) {
     Start("Начать"),
     Continue("Продолжить"),

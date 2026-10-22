@@ -112,6 +112,12 @@ class Theory(val parts: List<TheoryPart>) {
         (topic.cards.firstOrNull { it.id == id } ?: introCard(topic).takeIf { it.id == id })?.let { topic to it }
     }
 
+    /**
+     * Следующая тема по порядку — для «Следующая тема» с последней карточки. Пройдена она или нет, неважно:
+     * при повторе темы не уводит в другой раздел. Последняя тема теории — null.
+     */
+    fun nextTopic(current: TheoryTopic): TheoryTopic? = topics.getOrNull(topics.indexOf(current) + 1)
+
     /** Раздел, в котором лежит тема. */
     fun partOf(topic: TheoryTopic): TheoryPart = parts.first { topic in it.topics }
 }

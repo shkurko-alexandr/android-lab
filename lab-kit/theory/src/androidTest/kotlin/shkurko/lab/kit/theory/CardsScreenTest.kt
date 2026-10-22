@@ -30,7 +30,8 @@ class CardsScreenTest {
 
     private val topicA = TheoryTopic("a", "Тема А", "первая", (1..5).map { card("a$it") })
     private val topicB = TheoryTopic("b", "Тема Б", "вторая", (1..2).map { card("b$it") })
-    private val theory = Theory(listOf(TheoryPart("p", "Раздел", "раздел", listOf(topicA, topicB))))
+    private val topicC = TheoryTopic("c", "Тема В", "третья", (1..2).map { card("c$it") })
+    private val theory = Theory(listOf(TheoryPart("p", "Раздел", "раздел", listOf(topicA, topicB, topicC))))
 
     /** Прогресс в памяти — без SharedPreferences. */
     private class MemoryStore : ProgressStore {
@@ -125,6 +126,17 @@ class CardsScreenTest {
     private fun tapEdge(x: Float) {
         rule.onRoot().performTouchInput { click(Offset(width * x, height / 2f)) }
         rule.waitForIdle()
+    }
+
+    @Test
+    fun repeatingTopicGoesToNeighbourEvenIfItIsRead() {
+        // отзыв 0.2.3: повторял тему — «Следующая тема» уводила к непройденной в другом месте
+        topicB.cards.forEach(progress::markRead)
+        show(initialCard = topicA.cards.lastIndex)
+        tapEdge(0.95f)
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitUntil(timeoutMillis = 3_000) { openedTopic != null }
+        assertEquals(topicB, openedTopic)
     }
 
     @Test

@@ -1,9 +1,15 @@
 package shkurko.lab.kit.theory
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,6 +69,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +81,7 @@ import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.PathTitle
+import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -84,7 +93,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
- * @param draftIds карточки с сохранённым, но ещё не отправленным отзывом.
+ * @param draftRatings черновики отзывов, ещё не отправленные: id карточки → средняя оценка (0 — только комментарий).
  * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
@@ -104,7 +113,7 @@ fun CardsScreen(
     onOpenTopic: (TheoryTopic) -> Unit = {},
     onFeedback: ((TheoryCard) -> Unit)? = null,
     ratings: Map<String, Double> = emptyMap(),
-    draftIds: Set<String> = emptySet(),
+    draftRatings: Map<String, Double> = emptyMap(),
     onLeaveCard: (TheoryCard) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
@@ -143,22 +152,13 @@ fun CardsScreen(
 
     LabScaffold(
         titleContent = {
-            // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
-            val part = theory.partOf(topic)
-            PathTitle(
-                listOf(Crumb(part.title, onOpenPart)),
-                topic.title,
+            TopicTitle(
+                intro = pager.currentPage == 0,
+                part = theory.partOf(topic),
+                topic = topic,
                 percent = reader.percent(readIds),
-                pathExtra = {
-                    val number = part.topics.indexOf(topic)
-                    StepDots(
-                        count = part.topics.size,
-                        current = number,
-                        isDone = { part.topics[it].isDone(readIds) },
-                        description = "Тема " + (number + 1) + " из " + part.topics.size,
-                        modifier = Modifier.padding(start = LabTheme.spacing.s),
-                    )
-                },
+                readIds = readIds,
+                onOpenPart = onOpenPart,
             )
         },
         onBack = onBack,
@@ -179,13 +179,13 @@ fun CardsScreen(
         val startAction = reader.startAction(readIds).label
         val last = pager.currentPage == reader.lastPage
         // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
-        val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
+        val next = if (last) theory.nextTopic(topic) else null
         val finish: () -> Unit = {
             if (!finishing) {
                 finishing = true
                 scope.launch {
                     delay(FINISH_FLASH_MS)
-                    theory.nextUnreadTopic(topic, progress.readIds.value)?.let(onOpenTopic) ?: onBack()
+                    theory.nextTopic(topic)?.let(onOpenTopic) ?: onBack()
                 }
             }
         }
@@ -201,9 +201,11 @@ fun CardsScreen(
         // жест создаётся один раз на тему — через rememberUpdatedState он видит свежие readIds и лямбды
         val onTap by rememberUpdatedState(act)
         Column(Modifier.padding(padding).fillMaxSize()) {
-            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа
+            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа.
+            // На стартовом экране прячем (место остаётся, чтобы экран не прыгал при переходе к карточкам).
+            val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TopicSteps(
@@ -258,16 +260,22 @@ fun CardsScreen(
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     if (onFeedback != null) {
                         val card = pageCard(pager.currentPage)
-                        val rating = ratings[card.id]
+                        val draft = draftRatings[card.id]
+                        // черновик с оценкой показываем как оценку, но с контуром звезды — ещё не ушло
+                        val rating = draft ?: ratings[card.id]
                         TextButton(
                             onClick = { onFeedback(card) },
                             contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
                         ) {
-                            Icon(LabIcons.Star, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                            Icon(
+                                if (draft != null) LabIcons.StarOutline else LabIcons.Star,
+                                contentDescription = if (draft != null) "Сохранено, ещё не отправлено" else null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
                             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
                             Text(
                                 when {
-                                    card.id in draftIds -> "Сохранено"
+                                    draft == 0.0 -> "Сохранено"
                                     rating == null -> "Оценить"
                                     rating == 0.0 -> "Оценено"
                                     else -> "Оценка " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0")
@@ -328,6 +336,63 @@ fun CardsScreen(
 }
 
 /**
+ * Заголовок экрана темы. На стартовом экране — «Раздел» мелко и название раздела крупно: тема и так на экране,
+ * а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
+ * Строки сменяются плавно: «Раздел» гаснет, раздел переезжает в крошку, проявляется тема.
+ */
+@Composable
+private fun TopicTitle(
+    intro: Boolean,
+    part: TheoryPart,
+    topic: TheoryTopic,
+    percent: Int,
+    readIds: Set<String>,
+    onOpenPart: () -> Unit,
+) {
+    val fade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(TITLE_FADE_MS))
+    Column {
+        AnimatedContent(intro, transitionSpec = { fade }, label = "path") { onIntro ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onIntro) {
+                    Text(
+                        "Раздел",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
+                    Text(
+                        part.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable(onClick = onOpenPart)
+                            .padding(horizontal = 2.dp),
+                    )
+                    val number = part.topics.indexOf(topic)
+                    StepDots(
+                        count = part.topics.size,
+                        current = number,
+                        isDone = { part.topics[it].isDone(readIds) },
+                        description = "Тема " + (number + 1) + " из " + part.topics.size,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s),
+                    )
+                }
+            }
+        }
+        AnimatedContent(intro, transitionSpec = { fade }, label = "title") { onIntro ->
+            if (onIntro) {
+                Text(part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
+                ProgressTitle(topic.title, percent)
+            }
+        }
+    }
+}
+
+/**
  * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,
  * чтобы при входе в новый раздел было видно, куда попал. Любой тап по экрану (кроме левого края) — [startAction].
  */
@@ -350,21 +415,22 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>,
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
             ) {
-                if (part.topics.first() == topic) {
-                    Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                        Text(
-                            "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                // раздел подписан на каждой теме — чтобы закрепился в голове; описание — только у первой
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                    Text(
+                        "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    if (part.topics.first() == topic) {
                         Text(
                             (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
                             style = MaterialTheme.typography.bodyMedium,
                             color = muted,
                         )
                     }
-                    HorizontalDivider(color = content.copy(alpha = 0.2f))
                 }
+                HorizontalDivider(color = content.copy(alpha = 0.2f))
                 Column {
                     Text(
                         "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
@@ -376,7 +442,7 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>,
                 ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
                 Column {
                     Text(
-                        "Карточки",
+                        cardsCount(topic.cards.size).replaceFirstChar { it.uppercase() },
                         style = MaterialTheme.typography.labelLarge,
                         color = muted,
                     )
@@ -526,6 +592,9 @@ private fun ParagraphText(text: String, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
+
+/** Смена заголовка между стартовым экраном и карточками. */
+private const val TITLE_FADE_MS = 300
 
 /** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
 private const val FINISH_FLASH_MS = 600L

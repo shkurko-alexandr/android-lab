@@ -1,6 +1,5 @@
 package shkurko.lab.kit.shell
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -91,13 +90,8 @@ fun LabShell(
                 services.appScope.launch { services.feedback.submit(feedback) }
             }
         }
-        // Ушли с карточки — её черновик отправляется
-        val onLeaveCard: (TheoryCard) -> Unit = { card ->
-            drafts.take(card.id)?.let { draft ->
-                send(card.id, draft)
-                Toast.makeText(context, "Спасибо за отзыв!", Toast.LENGTH_SHORT).show()
-            }
-        }
+        // Ушли с карточки — её черновик отправляется (без тоста: отправку видно по кнопке «Оценка 4»)
+        val onLeaveCard: (TheoryCard) -> Unit = { card -> drafts.take(card.id)?.let { send(card.id, it) } }
         // Приложение ушло в фон — отправляем всё: процесс могут выгрузить, а черновики живут в памяти
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { drafts.takeAll().forEach { (id, draft) -> send(id, draft) } }
         // Имя спрашиваем один раз — при первом запуске
@@ -157,7 +151,7 @@ fun LabShell(
                         onOpenTopic = showNextTopic,
                         onFeedback = { feedbackCard = it },
                         ratings = ratings,
-                        draftIds = draftMap.keys,
+                        draftRatings = draftMap.mapValues { it.value.parts.average() ?: 0.0 },
                         onLeaveCard = onLeaveCard,
                     )
                 }

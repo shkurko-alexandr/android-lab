@@ -26,4 +26,7 @@ object LabIcons {
     val Lightbulb: Painter @Composable get() = painterResource(R.drawable.ic_lightbulb)
     val Restart: Painter @Composable get() = painterResource(R.drawable.ic_restart)
     val Star: Painter @Composable get() = painterResource(R.drawable.ic_star)
+
+    /** Контур звезды — оценка сохранена, но ещё не отправлена. */
+    val StarOutline: Painter @Composable get() = painterResource(R.drawable.ic_star_outline)
 }
