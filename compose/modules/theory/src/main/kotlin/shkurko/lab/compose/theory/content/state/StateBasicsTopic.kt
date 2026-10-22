@@ -9,7 +9,7 @@ import shkurko.lab.kit.theory.TheoryTopic
  */
 val stateBasicsTopic = TheoryTopic(
     id = "state-basics",
-    title = "Основы",
+    title = "Основы State",
     subtitle = "MutableState, remember и их родня",
     about = "Как хранить данные, которые меняют экран, и пережить recomposition, поворот и выгрузку процесса.",
     cards = listOf(
@@ -89,9 +89,12 @@ val stateBasicsTopic = TheoryTopic(
             id = "state-collections",
             title = "mutableStateListOf",
             subtitle = "список, за которым следит Compose",
-            definition = "`mutableStateListOf()` и `mutableStateMapOf()` сами сообщают Compose " +
-                "о каждом `add`, `remove` и замене элемента.\n" +
-                "Другой путь — неизменяемый `List` в `mutableStateOf` и замена целиком: `items = items + x`.\n" +
+            definition = "Случай: список дел, куда добавляют пункты.\n" +
+                "`mutableStateListOf()` сообщает Compose о каждом изменении:\n" +
+                "• `add` и `remove`;\n" +
+                "• замене элемента по индексу.\n" +
+                "Для словаря — `mutableStateMapOf()`. Другой путь — неизменяемый `List` в `mutableStateOf` " +
+                "и замена целиком: `items = items + x`.\n" +
                 "Почему обычный `MutableList` не работает — в \"Устранении проблем\".",
             analogy = "Список гостей на доске в зале: дописал имя — все сразу видят.",
             code = """
@@ -107,17 +110,19 @@ val stateBasicsTopic = TheoryTopic(
             id = "derived-state",
             title = "derivedStateOf",
             subtitle = "вычислить из другого состояния",
-            definition = "`derivedStateOf { … }` считает значение из других State и сообщает об изменении, " +
-                "только когда меняется результат.\n" +
-                "Пример: позиция списка меняется на каждом пикселе, а кнопке \"Наверх\" важно одно — " +
-                "пролистали или нет. Без `derivedStateOf` экран перестраивался бы на каждый пиксель.",
+            definition = "Случай: кнопка \"Наверх\" в ленте появляется, когда первый пост ушёл за экран.\n" +
+                "Позиция ленты меняется на каждом пикселе, а кнопке важно одно — пролистали или нет. " +
+                "`derivedStateOf { … }` считает это из позиции и сообщает, только когда меняется результат: " +
+                "экран перестраивается два раза, а не на каждый пиксель.",
             analogy = "Шлагбаум у переезда: поезд движется непрерывно, а шлагбаум опускается и поднимается один раз.",
             code = """
                 val showUp by remember {
                     derivedStateOf {
-                        list.firstVisibleItemIndex > 0
-                    }
+                        // индекс меняется постоянно,
+                        state.firstVisibleItemIndex > 0
+                    } // а true/false — один раз
                 }
+                if (showUp) UpButton()
             """.trimIndent(),
         ),
     ),

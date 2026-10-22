@@ -19,7 +19,7 @@
 |---|---|---|
 | 1 | **Основы** (`basics`) | Введение (`about`) · Декларативный UI (`declarative`) · Composable (`composable`) |
 | 2 | **Компоновка** (`layout`) | Modifier (`modifier`) · Layouts (`layouts`) · Списки (`lists`) · Под капотом (`layout-inside`) |
-| 3 | **Состояние** (`state`) | Основы (`state-basics`) · Hoisting (`hoisting`) · Под капотом (`state-inside`) |
+| 3 | **Состояние** (`state`) | Основы State (`state-basics`) · Hoisting (`hoisting`) · Под капотом (`state-inside`) |
 | 4 | **Побочные эффекты** (`effects`) | Effect API (`effect-api`) · Корутины и Flow (`effect-coroutines`) · Жизненный цикл (`composable-lifecycle`) |
 | 5 | **Оформление** (`styling`) | Тема (`theme`) · CompositionLocal (`composition-local`) · Анимации (`animation`) · Жесты и Canvas (`gestures-canvas`) |
 | 6 | **Экран и навигация** (`screen`) | Экран (`screen-structure`) · Навигация (`navigation`) |
@@ -58,7 +58,7 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
   `custom-layout` Свой Layout · `intrinsics` Intrinsic Measurements · `subcompose-layout` SubcomposeLayout.
 
 **3. Состояние**
-- Основы: `mutable-state` MutableState · `remember` remember · `remember-saveable` rememberSaveable ·
+- Основы State: `mutable-state` MutableState · `remember` remember · `remember-saveable` rememberSaveable ·
   `remember-key` remember(key) · `state-collections` mutableStateListOf · `derived-state` derivedStateOf.
 - Hoisting: `state-hoisting` State Hoisting · `stateless-vs-stateful` Stateless и Stateful ·
   `state-holder-class` State Holder · `where-state-lives` Где хранить состояние ·
