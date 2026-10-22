@@ -25,9 +25,9 @@ class MainActivity : ComponentActivity() {
                     appVersion = BuildConfig.VERSION_NAME,
                     theory = composeTheory,
                     theoryHint = "Карточки по Jetpack Compose",
-                    // название зелёной плашкой — отличить Compose Lab от Coroutines Lab с первого взгляда
-                    titleColor = LabTheme.colors.successContainer,
-                    titleContentColor = LabTheme.colors.onSuccessContainer,
+                    // название плашкой цвета курса — отличить Compose Lab от Coroutines Lab с первого взгляда
+                    titleColor = LabTheme.colors.courseBadge,
+                    titleContentColor = LabTheme.colors.onCourseBadge,
                 )
             }
         }
