@@ -11,6 +11,7 @@ val trickyAndroidTopic = TheoryTopic(
     id = "tricky-android",
     title = "Android",
     subtitle = "жизненный цикл, процесс, Compose",
+    about = "Тонкости корутин в Android: жизненный цикл, смерть процесса, Compose.",
     cards = listOf(
         TheoryCard(
             id = "launch-when-started",

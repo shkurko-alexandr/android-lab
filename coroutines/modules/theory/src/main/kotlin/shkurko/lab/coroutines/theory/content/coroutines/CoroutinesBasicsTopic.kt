@@ -9,8 +9,9 @@ import shkurko.lab.kit.theory.lesson
  */
 val coroutinesBasicsTopic = TheoryTopic(
     id = "coroutines-basics",
-    title = "Основы",
+    title = "Основы корутин",
     subtitle = "suspend, launch и async, Job, scope, контекст, диспетчеры",
+    about = "Главные инструменты: suspend-функции, launch и async, Job, scope, контекст и диспетчеры.",
     cards = listOf(
         TheoryCard(
             id = "why-coroutines",

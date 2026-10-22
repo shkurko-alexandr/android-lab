@@ -12,6 +12,7 @@ val trickyCoroutinesTopic = TheoryTopic(
     id = "tricky-coroutines",
     title = "Корутины",
     subtitle = "приостановка, диспетчеры, пулы, Job",
+    about = "Тонкости корутин, которые спрашивают на собеседованиях.",
     cards = listOf(
         TheoryCard(
             id = "coroutine-suspended",

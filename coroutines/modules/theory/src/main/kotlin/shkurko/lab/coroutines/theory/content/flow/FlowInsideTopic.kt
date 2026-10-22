@@ -11,6 +11,7 @@ val flowInsideTopic = TheoryTopic(
     id = "flow-inside",
     title = "Под капотом",
     subtitle = "collect и emit, буферы, контекст",
+    about = "Как collect и emit связаны внутри, зачем буферы и в каком потоке что выполняется.",
     cards = listOf(
         TheoryCard(
             id = "flow-is-one-function",

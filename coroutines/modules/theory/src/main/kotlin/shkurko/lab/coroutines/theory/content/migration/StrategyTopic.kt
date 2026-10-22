@@ -11,6 +11,7 @@ val strategyTopic = TheoryTopic(
     id = "migration-strategy",
     title = "Стратегия",
     subtitle = "по шагам, снизу вверх, через мосты",
+    about = "Как переводить проект на корутины по шагам, не переписывая всё сразу.",
     cards = listOf(
         TheoryCard(
             id = "no-big-bang-rewrite",

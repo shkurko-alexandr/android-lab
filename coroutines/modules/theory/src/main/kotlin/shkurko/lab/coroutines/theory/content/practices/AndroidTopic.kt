@@ -12,6 +12,7 @@ val androidTopic = TheoryTopic(
     id = "practices-android",
     title = "Android",
     subtitle = "ViewModel, жизненный цикл, состояние экрана, фоновая работа",
+    about = "Корутины в Android: ViewModel, жизненный цикл, состояние экрана и фоновая работа.",
     cards = listOf(
         TheoryCard(
             id = "viewmodelscope",

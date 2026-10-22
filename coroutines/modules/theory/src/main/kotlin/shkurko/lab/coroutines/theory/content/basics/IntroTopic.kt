@@ -11,6 +11,7 @@ val introTopic = TheoryTopic(
     id = "intro",
     title = "Введение",
     subtitle = "О приложении и зачем разработчику асинхронность",
+    about = "Что за курс и зачем Android-разработчику асинхронность.",
     cards = listOf(
         TheoryCard(
             id = "coroutines-lab",

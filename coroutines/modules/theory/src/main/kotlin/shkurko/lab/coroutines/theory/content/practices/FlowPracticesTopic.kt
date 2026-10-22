@@ -12,6 +12,7 @@ val flowPracticesTopic = TheoryTopic(
     id = "practices-flow",
     title = "Flow",
     subtitle = "read-only наружу, flowOn, свежие данные, типовые сценарии",
+    about = "Рецепты для Flow: что отдавать наружу, где переключать поток, типовые сценарии экрана.",
     cards = listOf(
         TheoryCard(
             id = "expose-read-only",

@@ -12,6 +12,7 @@ val testingTopic = TheoryTopic(
     id = "testing",
     title = "Основы тестов",
     subtitle = "runTest, виртуальное время, тестовые диспетчеры",
+    about = "Тесты корутин без ожиданий: runTest, виртуальное время, тестовые диспетчеры.",
     cards = listOf(
         TheoryCard(
             id = "runtest",

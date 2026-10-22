@@ -9,8 +9,9 @@ import shkurko.lab.kit.theory.lesson
  */
 val flowBasicsTopic = TheoryTopic(
     id = "flow-basics",
-    title = "Основы",
+    title = "Основы Flow",
     subtitle = "Flow, холодный поток, операторы, ошибки",
+    about = "Flow — поток значений во времени: как его создать, собрать, преобразовать и поймать ошибку.",
     cards = listOf(
         TheoryCard(
             id = "why-flow",

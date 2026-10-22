@@ -11,6 +11,7 @@ val flowOperatorsTopic = TheoryTopic(
     id = "flow-operators",
     title = "Операторы",
     subtitle = "скорость, вложенные потоки, объединение",
+    about = "Операторы для реальных задач: поиск по вводу, вложенные запросы, объединение источников.",
     cards = listOf(
         TheoryCard(
             id = "backpressure",

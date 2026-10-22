@@ -12,6 +12,7 @@ val testingFlowTopic = TheoryTopic(
     id = "testing-flow",
     title = "Flow в тестах",
     subtitle = "Turbine, backgroundScope, StateFlow",
+    about = "Как проверить поток значений: Turbine, backgroundScope и StateFlow в тестах.",
     cards = listOf(
         TheoryCard(
             id = "turbine",

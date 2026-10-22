@@ -11,6 +11,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
     id = "coroutines-downsides",
     title = "Минусы",
     subtitle = "что приходится принять, выбирая корутины",
+    about = "Чем приходится платить за корутины — честно о минусах.",
     cards = listOf(
         TheoryCard(
             id = "coroutines-not-thread-safe",

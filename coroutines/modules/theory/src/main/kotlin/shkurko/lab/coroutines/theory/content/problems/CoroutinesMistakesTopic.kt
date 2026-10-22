@@ -11,6 +11,7 @@ val coroutinesMistakesTopic = TheoryTopic(
     id = "mistakes-coroutines",
     title = "Ошибки: корутины",
     subtitle = "отмена, исключения, структура, блокировки",
+    about = "Частые ошибки с корутинами: сломанная отмена, потерянные исключения, блокировки.",
     cards = listOf(
         TheoryCard(
             id = "swallowed-cancellation",

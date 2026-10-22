@@ -13,6 +13,7 @@ val coroutinesPracticesTopic = TheoryTopic(
     id = "practices-coroutines",
     title = "Корутины",
     subtitle = "scope, suspend-функции, потоки, внешний мир",
+    about = "Рецепты для корутин: какой scope брать, как писать suspend-функции и звать внешний мир.",
     cards = listOf(
         TheoryCard(
             id = "scope-with-lifecycle",

@@ -10,6 +10,7 @@ val migrationMistakesTopic = TheoryTopic(
     id = "migration-mistakes",
     title = "Ошибки",
     subtitle = "блокирующие мосты, потоки, отмена, null, тесты",
+    about = "Ошибки при переходе: блокирующие мосты, не тот поток, потерянная отмена.",
     cards = listOf(
         TheoryCard(
             id = "blockingget-at-boundary",

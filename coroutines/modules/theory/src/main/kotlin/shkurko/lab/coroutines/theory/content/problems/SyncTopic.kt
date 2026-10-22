@@ -11,6 +11,7 @@ val syncTopic = TheoryTopic(
     id = "sync",
     title = "Синхронизация",
     subtitle = "Mutex, atomic, один поток, лимиты",
+    about = "Когда данные общие: Mutex, атомики, один поток и ограничение параллельности.",
     cards = listOf(
         TheoryCard(
             id = "mutex",

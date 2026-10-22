@@ -12,6 +12,7 @@ val bridgesTopic = TheoryTopic(
     id = "migration-bridges",
     title = "Мосты",
     subtitle = "RxJava, LiveData, колбэки, Future, Java",
+    about = "Как подружить корутины со старым кодом: RxJava, LiveData, колбэки, Future и Java.",
     cards = listOf(
         TheoryCard(
             id = "rx-suspend",

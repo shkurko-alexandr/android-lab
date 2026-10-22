@@ -11,6 +11,7 @@ val trickyFlowTopic = TheoryTopic(
     id = "tricky-flow",
     title = "Flow",
     subtitle = "каналы, буферы, как устроены операторы",
+    about = "Тонкости Flow: каналы, буферы и как устроены операторы.",
     cards = listOf(
         TheoryCard(
             id = "channel-types",

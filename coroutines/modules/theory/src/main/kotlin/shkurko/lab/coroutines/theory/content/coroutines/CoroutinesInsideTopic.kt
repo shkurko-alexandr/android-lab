@@ -11,6 +11,7 @@ val coroutinesInsideTopic = TheoryTopic(
     id = "coroutines-inside",
     title = "Под капотом",
     subtitle = "приостановка, цена, возврат в поток, отмена и ошибки",
+    about = "Как устроена приостановка и что она стоит: нужно, чтобы понимать поведение корутин, а не угадывать.",
     cards = listOf(
         TheoryCard(
             id = "suspension-point",

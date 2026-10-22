@@ -11,6 +11,7 @@ val cancellationTopic = TheoryTopic(
     id = "cancellation",
     title = "Отмена и ошибки",
     subtitle = "structured concurrency, отмена, исключения, supervisor",
+    about = "Как корутины отменяются и как в них идут ошибки — то, на чём чаще всего ошибаются.",
     cards = listOf(
         TheoryCard(
             id = "structured-concurrency",

@@ -11,6 +11,7 @@ val threadProblemsTopic = TheoryTopic(
     id = "thread-problems",
     title = "Проблемы потоков",
     subtitle = "гонки, блокировки, голодание",
+    about = "Что ломается, когда потоков несколько: гонки, взаимные блокировки, голодание.",
     cards = listOf(
         TheoryCard(
             id = "race-condition",

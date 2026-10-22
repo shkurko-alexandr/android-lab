@@ -11,6 +11,7 @@ val debuggingTopic = TheoryTopic(
     id = "debugging",
     title = "Отладка",
     subtitle = "debug-режим, имена, логи, зависшие корутины",
+    about = "Как найти, что пошло не так: debug-режим, имена корутин, логи и зависшие корутины.",
     cards = listOf(
         TheoryCard(
             id = "debug-mode",

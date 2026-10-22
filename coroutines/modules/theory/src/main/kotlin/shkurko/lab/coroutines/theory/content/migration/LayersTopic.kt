@@ -10,6 +10,7 @@ val layersTopic = TheoryTopic(
     id = "migration-layers",
     title = "По слоям",
     subtitle = "data, domain и UI: что на что меняется",
+    about = "Что на что меняется в каждом слое: data, domain и UI.",
     cards = listOf(
         TheoryCard(
             id = "data-network-and-database",

@@ -11,6 +11,7 @@ val flowMistakesTopic = TheoryTopic(
     id = "mistakes-flow",
     title = "Ошибки: Flow",
     subtitle = "бесконечный collect, StateFlow, холодность, ошибки",
+    about = "Частые ошибки с Flow: вечный collect, лишние значения StateFlow, холодность там, где ждали горячего.",
     cards = listOf(
         TheoryCard(
             id = "code-after-collect",

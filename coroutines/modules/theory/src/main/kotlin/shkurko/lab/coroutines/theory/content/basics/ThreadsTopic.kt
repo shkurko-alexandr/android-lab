@@ -11,6 +11,7 @@ val threadsTopic = TheoryTopic(
     id = "threads",
     title = "Потоки",
     subtitle = "процесс, поток, главный поток, пул",
+    about = "Процесс, поток и главный поток: на чём держится вся асинхронность и почему нельзя тормозить UI.",
     cards = listOf(
         TheoryCard(
             id = "process",

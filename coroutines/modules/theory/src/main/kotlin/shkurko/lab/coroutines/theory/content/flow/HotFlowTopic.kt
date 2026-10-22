@@ -11,6 +11,7 @@ val hotFlowTopic = TheoryTopic(
     id = "hot-flow",
     title = "Горячие потоки",
     subtitle = "StateFlow, SharedFlow, stateIn, Channel",
+    about = "Потоки, которые живут без подписчиков: StateFlow для состояния экрана, SharedFlow для событий.",
     cards = listOf(
         TheoryCard(
             id = "hot-flow",
