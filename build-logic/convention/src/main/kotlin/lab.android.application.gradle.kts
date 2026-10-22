@@ -28,6 +28,8 @@ android {
         // Время сборки, секунды: передают deploy.py и install.sh (-Plab.buildTime=…), из IDE — 0.
         // Не считаем его в Gradle: значение застряло бы в configuration cache.
         buildConfigField("long", "BUILD_TIME", "${providers.gradleProperty("lab.buildTime").getOrElse("0")}L")
+        // Номер сборки — число коммитов (git rev-list --count HEAD), его показывает главный экран; из IDE — 0.
+        buildConfigField("int", "BUILD_NUMBER", providers.gradleProperty("lab.buildNumber").getOrElse("0"))
     }
 
     // Релизная подпись для тестовой раздачи (docs/DEPLOY.md): ключ лежит вне репозитория,

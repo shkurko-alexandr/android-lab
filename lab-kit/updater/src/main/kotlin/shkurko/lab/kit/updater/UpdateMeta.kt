@@ -8,11 +8,13 @@ import java.security.MessageDigest
  * ```
  * version=0.3.0
  * buildTime=1761134400
+ * buildNumber=126
  * commit=a1b2c3d
  * sha256=…
  * apk=compose-lab-latest-debug.apk
  * ```
  * [buildTime] — секунды с 1970 года: по нему решаем, новее ли сборка ([UpdatePolicy.isNewer]).
+ * [buildNumber] — номер сборки (число коммитов) для показа; в старых файлах его нет — 0.
  */
 data class UpdateMeta(
     val version: String,
@@ -20,6 +22,7 @@ data class UpdateMeta(
     val commit: String,
     val sha256: String,
     val apk: String,
+    val buildNumber: Int = 0,
 ) {
     companion object {
         /** Разобрать текст файла; чего-то не хватает или время не число — null (проверка просто не найдёт обновление). */
@@ -34,6 +37,7 @@ data class UpdateMeta(
                 commit = values["commit"].orEmpty(),
                 sha256 = values["sha256"]?.lowercase() ?: return null,
                 apk = values["apk"] ?: return null,
+                buildNumber = values["buildNumber"]?.toIntOrNull() ?: 0,
             )
         }
     }

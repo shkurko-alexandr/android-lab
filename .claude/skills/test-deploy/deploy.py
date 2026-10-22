@@ -69,20 +69,22 @@ def changelog_section(version):
     return match.group(1).strip() if match else None
 
 
-def build(build_time, debug_only):
-    """Собрать debug и (если не --debug-only) release с одним временем сборки — оно попадёт в BuildConfig."""
+def build(build_time, build_number, debug_only):
+    """Собрать debug и (если не --debug-only) release с одним временем и номером сборки — они попадут в BuildConfig."""
     env = dict(os.environ, JAVA_HOME=str(JAVA_HOME))
     tasks = [":app:assembleDebug"] + ([] if debug_only else [":app:assembleRelease"])
-    result = subprocess.run(["./gradlew", *tasks, f"-Plab.buildTime={build_time}", "-q"], cwd=ROOT, env=env)
+    props = [f"-Plab.buildTime={build_time}", f"-Plab.buildNumber={build_number}"]
+    result = subprocess.run(["./gradlew", *tasks, *props, "-q"], cwd=ROOT, env=env)
     if result.returncode != 0 or not DEBUG_APK.exists() or (not debug_only and not APK.exists()):
         sys.exit("Сборка не удалась")
 
 
-def update_meta(version, build_time, commit, apk_bytes, apk_name):
+def update_meta(version, build_time, build_number, commit, apk_bytes, apk_name):
     """Файл .update рядом с APK: по нему приложение решает, есть ли обновление (lab-kit/updater/UpdateMeta)."""
     return (
         f"version={version}\n"
         f"buildTime={build_time}\n"
+        f"buildNumber={build_number}\n"
         f"commit={commit}\n"
         f"sha256={hashlib.sha256(apk_bytes).hexdigest()}\n"
         f"apk={apk_name}\n"
@@ -156,13 +158,15 @@ def main():
 
     build_time = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
     print(f"Сборка {'debug' if args.debug_only else 'debug и release'} {version}…")
-    build(build_time, args.debug_only)
+    # номер сборки — число коммитов: растёт с каждым изменением, его видно на главном экране
+    build_number = int(git("rev-list", "--count", "HEAD"))
+    build(build_time, build_number, args.debug_only)
     head = git("rev-parse", "--short", "HEAD")
     commit = head + ("+dirty" if dirty else "")
 
     debug_name = f"{NAME}-debug"
     debug_bytes = DEBUG_APK.read_bytes()
-    debug_update = update_meta(version, build_time, commit, debug_bytes, f"{debug_name}.apk")
+    debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk")
     groups = [[
         file_entry(f"{debug_name}.apk", APK_MIME, debug_bytes),
         file_entry(f"{debug_name}.update", "text/plain", debug_update.encode()),
@@ -172,7 +176,7 @@ def main():
     (OUT / f"{debug_name}.update").write_text(debug_update)
     if not args.debug_only:
         release_bytes = APK.read_bytes()
-        release_update = update_meta(version, build_time, commit, release_bytes, f"{NAME}.apk")
+        release_update = update_meta(version, build_time, build_number, commit, release_bytes, f"{NAME}.apk")
         md = metadata(version, notes, head, dirty)
         (OUT / f"{NAME}.apk").write_bytes(release_bytes)
         (OUT / f"{NAME}.update").write_text(release_update)

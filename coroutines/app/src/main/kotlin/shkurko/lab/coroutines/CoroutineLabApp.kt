@@ -15,7 +15,12 @@ class CoroutineLabApp : Application() {
         LabServices(
             this,
             BuildConfig.FEEDBACK_URL,
-            UpdateConfig(BuildConfig.UPDATE_FOLDER, BuildConfig.BUILD_TIME, BuildConfig.DEBUG),
+            UpdateConfig(
+                BuildConfig.UPDATE_FOLDER,
+                BuildConfig.BUILD_TIME,
+                BuildConfig.DEBUG,
+                BuildConfig.BUILD_NUMBER,
+            ),
         )
     }
 

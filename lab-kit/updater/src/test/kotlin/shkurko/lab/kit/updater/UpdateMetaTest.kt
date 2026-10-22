@@ -9,6 +9,7 @@ class UpdateMetaTest {
     private val text = """
         version=0.3.0
         buildTime=1761134400   # 22.10.2026
+        buildNumber=126
         commit=a1b2c3d
         sha256=ABCDEF0123
         apk=compose-lab-latest-debug.apk
@@ -17,7 +18,7 @@ class UpdateMetaTest {
     @Test
     fun `разбирает все поля, комментарии и пробелы не мешают`() {
         assertEquals(
-            UpdateMeta("0.3.0", 1761134400, "a1b2c3d", "abcdef0123", "compose-lab-latest-debug.apk"),
+            UpdateMeta("0.3.0", 1761134400, "a1b2c3d", "abcdef0123", "compose-lab-latest-debug.apk", buildNumber = 126),
             UpdateMeta.parse(text),
         )
     }
@@ -28,6 +29,12 @@ class UpdateMetaTest {
             val broken = text.lines().filterNot { it.startsWith(key) }.joinToString("\n")
             assertNull(UpdateMeta.parse(broken), "без $key")
         }
+    }
+
+    @Test
+    fun `старый файл без номера сборки — номер 0, а не ошибка`() {
+        val old = text.lines().filterNot { it.startsWith("buildNumber") }.joinToString("\n")
+        assertEquals(0, UpdateMeta.parse(old)?.buildNumber)
     }
 
     @Test

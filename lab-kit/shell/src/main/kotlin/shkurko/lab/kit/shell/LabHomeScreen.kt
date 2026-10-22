@@ -1,20 +1,20 @@
 package shkurko.lab.kit.shell
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -24,7 +24,6 @@ import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.readCount
-import shkurko.lab.kit.updater.buildDate
 
 /**
  * Главный экран курса: название с версией, «Справочник» (теория, имя для отзывов) и [more] — разделы курса
@@ -45,21 +44,24 @@ fun LabShellScope.LabHomeScreen(
 
     LabScaffold(
         titleContent = {
-            // Версия и время сборки рядом с названием — сразу видно, обновилось ли приложение.
-            // Тап по версии — проверить обновления на Диске (если папка задана).
+            // Версия и номер сборки — плашкой под названием: сразу видно, обновилось ли приложение,
+            // и понятно, что её можно нажать — проверить обновления на Диске (если папка задана).
             val scope = rememberCoroutineScope()
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
                 Text(title)
-                Text(
-                    appVersion + (if (services.buildTime > 0) " · " + buildDate(services.buildTime) else ""),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .clickable(enabled = services.updater.enabled, onClickLabel = "Проверить обновления") {
-                            scope.launch { services.updater.check(manual = true) }
-                        },
-                )
+                Surface(
+                    onClick = { scope.launch { services.updater.check(manual = true) } },
+                    enabled = services.updater.enabled,
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Text(
+                        appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.xs),
+                    )
+                }
             }
         },
         large = true,

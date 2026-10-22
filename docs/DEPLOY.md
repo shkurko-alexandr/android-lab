@@ -15,7 +15,8 @@
 ## Автообновление
 Приложение само проверяет папку курса (модуль `lab-kit/updater`): при старте — не чаще раза в час,
 вручную — тап по версии на главном экране. Release-сборка следит за `.update` release, debug — за debug.
-- `.update` — строки `version`, `buildTime` (секунды), `commit`, `sha256`, `apk`. Обновление есть, если
+- `.update` — строки `version`, `buildTime` (секунды), `buildNumber` (число коммитов — номер сборки на главном
+  экране), `commit`, `sha256`, `apk`. Обновление есть, если
   `buildTime` в файле больше, чем в установленной сборке (`BuildConfig.BUILD_TIME`, его передают
   `deploy.py` и `install.sh` через `-Plab.buildTime`).
 - Папку приложение читает без ключей: список — `drive.google.com/embeddedfolderview?id=<папка>`, файл —

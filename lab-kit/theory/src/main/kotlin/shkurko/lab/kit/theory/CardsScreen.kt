@@ -361,7 +361,13 @@ private fun TopicTitle(
         if (onIntro) {
             // «Раздел Название» и под ним точки разделов — где мы среди разделов курса
             Column {
-                Text("Раздел " + part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // шрифт чуть меньше обычного заголовка: «Раздел Устранение проблем» влезает в 393 dp
+                Text(
+                    "Раздел " + part.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 val number = theory.parts.indexOf(part)
                 StepDots(
                     count = theory.parts.size,

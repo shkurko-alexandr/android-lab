@@ -13,8 +13,13 @@ import shkurko.lab.kit.feedback.SheetsFeedbackSender
 import shkurko.lab.kit.theory.ReadProgress
 import shkurko.lab.kit.updater.Updater
 
-/** Параметры автообновления из BuildConfig курса: папка Диска, время сборки, debug или release. */
-data class UpdateConfig(val folderId: String = "", val buildTime: Long = 0, val debug: Boolean = false)
+/** Параметры сборки из BuildConfig курса: папка Диска для обновлений, время и номер сборки, debug или release. */
+data class UpdateConfig(
+    val folderId: String = "",
+    val buildTime: Long = 0,
+    val debug: Boolean = false,
+    val buildNumber: Int = 0,
+)
 
 /**
  * Сервисы приложения курса — по одному на процесс: создаёт Application курса.
@@ -22,8 +27,8 @@ data class UpdateConfig(val folderId: String = "", val buildTime: Long = 0, val 
  * [update] — автообновление из папки Диска (BuildConfig.UPDATE_FOLDER, BUILD_TIME, DEBUG).
  */
 class LabServices(app: Application, feedbackUrl: String, update: UpdateConfig = UpdateConfig()) {
-    /** Время сборки установленного приложения — показывает главный экран. */
-    val buildTime: Long = update.buildTime
+    /** Номер сборки установленного приложения (число коммитов) — показывает главный экран; 0 — сборка из IDE. */
+    val buildNumber: Int = update.buildNumber
 
     /** Автообновление: курс — последняя часть applicationId (shkurko.lab.compose → compose). */
     val updater = Updater(app, update.folderId, app.packageName.substringAfterLast('.'), update.debug, update.buildTime)

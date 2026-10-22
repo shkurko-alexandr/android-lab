@@ -46,7 +46,16 @@ fun UpdateDialog(
         is Updater.State.Available -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text("Доступна версия " + state.meta.version) },
-            text = { Text("Сборка от " + buildDate(state.meta.buildTime) + ". Скачать и установить?") },
+            text = {
+                val number = if (state.meta.buildNumber >
+                    0
+                ) {
+                    "Сборка " + state.meta.buildNumber + " от "
+                } else {
+                    "Сборка от "
+                }
+                Text(number + buildDate(state.meta.buildTime) + ". Скачать и установить?")
+            },
             confirmButton = { TextButton(onClick = { onDownload(state) }) { Text("Скачать") } },
             dismissButton = { TextButton(onClick = onDismiss) { Text("Позже") } },
         )
