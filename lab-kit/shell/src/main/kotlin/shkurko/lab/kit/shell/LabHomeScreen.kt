@@ -37,9 +37,9 @@ fun LabShellScope.LabHomeScreen(
     theory: Theory,
     /** Что в теории — коротко, для подписи пункта «Теория». */
     theoryHint: String,
-    /** Фон шапки с названием (из темы курса); по умолчанию — обычный. */
-    headerColor: Color = Color.Unspecified,
-    headerContentColor: Color = Color.Unspecified,
+    /** Название плашкой, как версия: фон и цвет текста из темы курса; не задан — обычный текст. */
+    titleColor: Color = Color.Unspecified,
+    titleContentColor: Color = Color.Unspecified,
     more: LazyListScope.() -> Unit = {},
 ) {
     val readIds by services.readProgress.readIds.collectAsStateWithLifecycle()
@@ -52,7 +52,13 @@ fun LabShellScope.LabHomeScreen(
             // и понятно, что её можно нажать — проверить обновления на Диске (если папка задана).
             val scope = rememberCoroutineScope()
             Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                Text(title)
+                if (titleColor == Color.Unspecified) {
+                    Text(title)
+                } else {
+                    Surface(shape = MaterialTheme.shapes.small, color = titleColor, contentColor = titleContentColor) {
+                        Text(title, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+                    }
+                }
                 Surface(
                     onClick = { scope.launch { services.updater.check(manual = true) } },
                     enabled = services.updater.enabled,
@@ -69,8 +75,6 @@ fun LabShellScope.LabHomeScreen(
             }
         },
         large = true,
-        topBarColor = headerColor,
-        topBarContentColor = headerContentColor,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
