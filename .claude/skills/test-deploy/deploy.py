@@ -97,7 +97,8 @@ def upload(url, files):
         url, data=json.dumps({"files": files}).encode(), headers={"Content-Type": "application/json"}
     )
     # Apps Script отвечает редиректом; urllib сам идёт по нему GET-запросом и получает JSON
-    with urllib.request.urlopen(request, timeout=300) as resp:
+    # APK ~12 МБ в base64 Apps Script принимает долго: 300 с бывало мало (debug-сборка 0.16.2 не дошла)
+    with urllib.request.urlopen(request, timeout=600) as resp:
         body = resp.read().decode()
     try:
         result = json.loads(body)
