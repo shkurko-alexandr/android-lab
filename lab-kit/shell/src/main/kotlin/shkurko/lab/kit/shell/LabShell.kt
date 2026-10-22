@@ -105,16 +105,9 @@ fun LabShell(
         val scope = remember(nav, services) { LabShellScope(nav, services, editUserName = { askName = true }) }
 
         val partRoute: (TheoryPart) -> String = { "theory/part/${theory.parts.indexOf(it)}" }
-        // Переход «дальше» без лишних экранов в стеке: под темой всегда лежит список тем её раздела,
-        // поэтому «назад» из следующей темы ведёт к её разделу.
-        val showPart: (TheoryPart) -> Unit = { part ->
-            nav.backTo("theory")
-            nav.open(partRoute(part))
-        }
+        val showPart: (TheoryPart) -> Unit = { nav.showPart(partRoute(it)) }
         val showNextTopic: (TheoryTopic) -> Unit = { topic ->
-            val part = partRoute(theory.partOf(topic))
-            if (part in nav) nav.backTo(part) else showPart(theory.partOf(topic))
-            nav.open("theory/topic/${theory.topics.indexOf(topic)}")
+            nav.showNextTopic(partRoute(theory.partOf(topic)), "theory/topic/${theory.topics.indexOf(topic)}")
         }
         BackHandler(enabled = nav.canGoBack, onBack = nav::back)
 

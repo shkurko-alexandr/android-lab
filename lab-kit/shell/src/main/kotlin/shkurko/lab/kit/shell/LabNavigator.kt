@@ -35,8 +35,29 @@ class LabNavigator internal constructor(
         if (closed !in backStack) stateHolder.removeState(closed)
     }
 
+    /** Назад до [route]; если его нет в стеке — ничего не делаем (иначе сняли бы всё до пустого стека). */
     fun backTo(route: String) {
+        if (route !in backStack) return
         while (backStack.last() != route) back()
+    }
+
+    /** Открыть раздел так, чтобы под ним был список разделов «theory», без лишних экранов в стеке. */
+    fun showPart(partRoute: String) {
+        backTo(THEORY)
+        open(partRoute)
+    }
+
+    /**
+     * Переход «Следующая тема»: под темой всегда лежит список тем её раздела, поэтому «назад» из следующей
+     * темы ведёт к её разделу, а стек не растёт от темы к теме.
+     */
+    fun showNextTopic(partRoute: String, topicRoute: String) {
+        if (partRoute in backStack) backTo(partRoute) else showPart(partRoute)
+        open(topicRoute)
+    }
+
+    internal companion object {
+        const val THEORY = "theory"
     }
 }
 
