@@ -143,8 +143,8 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:theory:connectedDebugAndroidTest
 - Колонки отзывов — `Feedback.COLUMNS`. Apps Script пишет отзыв на лист минорной версии (`0.14.X`) по заголовкам
   и сам добавляет новые колонки (`docs/FEEDBACK.md`): новое поле — только в приложении, скрипт не трогаем.
   Новая минорная версия — новый лист, старые данные не портятся.
-- Секреты — только в `<курс>/local.properties` (не в git): `feedback.url`, `feedback.sheetUrl`, `deploy.url`,
-  `release.*`. Ключи в файле — группами по первой части имени (`sdk`, `feedback`, `deploy`, `release`),
+- Секреты и адреса — только в `<курс>/local.properties` (не в git): `feedback.url`, `feedback.sheetUrl`, `deploy.url`,
+  `update.folder`, `release.*`. Ключи в файле — группами по первой части имени (`sdk`, `feedback`, `deploy`, `update`, `release`),
   группы разделены пустой строкой. У каждого курса свои `feedback.*` и `deploy.*`, `release.*` — общий.
 - Ключ подписи — `~/.android/android-lab-release.jks` (с 2026-10-21, «Android Lab»), вне репозитория, один на все курсы.
   Прежний ключ Coroutines Lab — `coroutines-lab-release-old.jks`: им подписаны APK до 0.14.0.

@@ -27,6 +27,7 @@ description: Тестовый деплой курса (Coroutines Lab или Com
 python3 .claude/skills/test-deploy/deploy.py            # собрать и выложить Coroutines Lab
 python3 .claude/skills/test-deploy/deploy.py --course compose   # то же для Compose Lab
 python3 .claude/skills/test-deploy/deploy.py --dry-run  # только собрать в build/deploy/, посмотреть .md
+python3 .claude/skills/test-deploy/deploy.py --course compose --debug-only  # только debug для телефона владельца
 ```
 
 После — сообщить владельцу версию, коммит и ссылки на файлы из вывода.
