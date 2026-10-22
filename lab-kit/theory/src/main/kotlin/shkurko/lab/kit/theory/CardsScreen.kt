@@ -108,9 +108,9 @@ fun CardsScreen(
     onLeaveCard: (TheoryCard) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
-    // Карточка `i` — страница `i + 1`: на странице 0 стартовый экран темы.
-    // Тема всегда открывается с него — напомнить, о чём она и где ты в ней; из поиска — сразу на карточку.
-    val pager = rememberPagerState(initialPage = initialCard?.plus(1) ?: 0, pageCount = { topic.cards.size + 1 })
+    // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TopicReader, тут только экран
+    val reader = remember(topic) { TopicReader(topic) }
+    val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
@@ -118,26 +118,17 @@ fun CardsScreen(
 
     // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
     val introCard = remember(topic) { theory.introCard(topic) }
-    val pageCard: (Int) -> TheoryCard = { page -> if (page == 0) introCard else topic.cards[page - 1] }
+    val pageCard: (Int) -> TheoryCard = { page -> reader.card(page) ?: introCard }
     // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
     val leaveCard by rememberUpdatedState(onLeaveCard)
-    // Прочитана — карточка, которую открыли: одно правило для заголовка, галочек и списков тем.
-    // Где остановился, хранится отдельно (lastCard) — туда ведёт «Продолжить».
-    // Вопрос из «Каверзных» засчитывается только по «Показать ответ» (см. TheoryCardView).
-    val markRead: (TheoryCard) -> Unit = { if (it.question == null) progress.markRead(it) }
     // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
     // currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не останавливается
     // на промежуточных карточках, и settledPage их бы пропустил.
     LaunchedEffect(pager, topic) {
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
-            if (page > 0) {
-                // открытая карточка и те, что пролистали «Далее» по пути к ней (быстрые нажатия snapshotFlow
-                // может склеить); прыжок со стартового экрана промежуточных не засчитывает
-                val from = if (page > previous && previous >= 1) previous else page
-                topic.cards.subList(from - 1, page).forEach(markRead)
-                progress.setLastCard(topic, topic.cards[page - 1])
-            }
+            reader.cardsToMark(previous, page).forEach(progress::markRead)
+            reader.card(page)?.let { progress.setLastCard(topic, it) }
             if (page != previous) leaveCard(pageCard(previous))
             previous = page
         }
@@ -154,7 +145,7 @@ fun CardsScreen(
             PathTitle(
                 listOf(Crumb(part.title, onOpenPart)),
                 topic.title,
-                percent = topic.readCount(readIds) * 100 / topic.cards.size,
+                percent = reader.percent(readIds),
                 pathExtra = { TopicDots(part, topic, readIds, Modifier.padding(start = LabTheme.spacing.s)) },
             )
         },
@@ -166,31 +157,15 @@ fun CardsScreen(
         },
     ) { padding ->
         val toPage: (Int) -> Unit = { page ->
-            if (page in 0..topic.cards.size) scope.launch { pager.animateScrollToPage(page) }
+            if (page in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(page) }
         }
         // со стартового экрана — сразу, без прокрутки через промежуточные карточки
-        val jumpTo: (Int) -> Unit = { page -> scope.launch { pager.scrollToPage(page) } }
-        // со стартового экрана: тема начата — туда, где остановился (а если это не запомнено — на первую
-        // непрочитанную); новая или пройденная — на первую карточку.
-        // Жест ниже запоминает лямбды один раз на тему — поэтому прогресс берём свежий, а не readIds.
         val start: () -> Unit = {
-            val read = progress.readIds.value
-            val last = topic.cards.indexOfFirst { it.id == progress.lastCard(topic) }
-            val target = when {
-                topic.isDone(read) -> 0
-                last >= 0 -> last
-                else -> topic.cards.indexOfFirst { it.id !in read }.coerceAtLeast(0)
-            }
-            jumpTo(target + 1)
+            scope.launch { pager.scrollToPage(reader.startPage(readIds, progress.lastCard(topic))) }
         }
         val intro = pager.currentPage == 0
-        // действие стартового экрана — и на кнопке, и в подсказке «Нажми, чтобы …»
-        val startAction = when {
-            topic.isDone(readIds) -> "Повторить"
-            topic.readCount(readIds) > 0 -> "Продолжить"
-            else -> "Начать"
-        }
-        val last = pager.currentPage == topic.cards.size
+        val startAction = reader.startAction(readIds).label
+        val last = pager.currentPage == reader.lastPage
         // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
         val next = if (last) theory.nextUnreadTopic(topic, readIds) else null
         val finish: () -> Unit = {
@@ -202,6 +177,17 @@ fun CardsScreen(
                 }
             }
         }
+        val act: (TapAction) -> Unit = { action ->
+            when (action) {
+                TapAction.Back -> toPage(pager.currentPage - 1)
+                TapAction.Start -> start()
+                TapAction.Next -> toPage(pager.currentPage + 1)
+                TapAction.Finish -> finish()
+                TapAction.None -> Unit
+            }
+        }
+        // жест создаётся один раз на тему — через rememberUpdatedState он видит свежие readIds и лямбды
+        val onTap by rememberUpdatedState(act)
         Column(Modifier.padding(padding).fillMaxSize()) {
             // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа
             Row(
@@ -230,16 +216,7 @@ fun CardsScreen(
                 contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
                 pageSpacing = LabTheme.spacing.s,
                 modifier = Modifier.weight(1f).pointerInput(topic) {
-                    detectTapGestures { tap ->
-                        when {
-                            tap.x < size.width * 0.25f -> toPage(pager.currentPage - 1)
-
-                            pager.currentPage == 0 -> start()
-
-                            tap.x > size.width * 0.75f ->
-                                if (pager.currentPage == topic.cards.size) finish() else toPage(pager.currentPage + 1)
-                        }
-                    }
+                    detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
                 },
             ) { page ->
                 if (page == 0) {
@@ -293,11 +270,13 @@ fun CardsScreen(
                 }
                 Button(
                     onClick = {
-                        when {
-                            intro -> start()
-                            last -> finish()
-                            else -> toPage(pager.currentPage + 1)
-                        }
+                        act(
+                            when {
+                                intro -> TapAction.Start
+                                last -> TapAction.Finish
+                                else -> TapAction.Next
+                            },
+                        )
                     },
                     contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                 ) {
