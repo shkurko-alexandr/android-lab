@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -36,6 +37,9 @@ fun LabShellScope.LabHomeScreen(
     theory: Theory,
     /** Что в теории — коротко, для подписи пункта «Теория». */
     theoryHint: String,
+    /** Фон шапки с названием (из темы курса); по умолчанию — обычный. */
+    headerColor: Color = Color.Unspecified,
+    headerContentColor: Color = Color.Unspecified,
     more: LazyListScope.() -> Unit = {},
 ) {
     val readIds by services.readProgress.readIds.collectAsStateWithLifecycle()
@@ -65,6 +69,8 @@ fun LabShellScope.LabHomeScreen(
             }
         },
         large = true,
+        topBarColor = headerColor,
+        topBarContentColor = headerContentColor,
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),

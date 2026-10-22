@@ -12,6 +12,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -39,7 +40,10 @@ fun LabScaffold(
     content = content,
 )
 
-/** То же, но заголовок — произвольный composable (например, [Breadcrumbs]). */
+/**
+ * То же, но заголовок — произвольный composable (например, [Breadcrumbs]).
+ * [topBarColor] / [topBarContentColor] — свой фон шапки и цвет текста на нём (из темы); по умолчанию — как в Material.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabScaffold(
@@ -48,6 +52,8 @@ fun LabScaffold(
     onBack: (() -> Unit)? = null,
     large: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
+    topBarColor: Color = Color.Unspecified,
+    topBarContentColor: Color = Color.Unspecified,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val navigationIcon: @Composable () -> Unit = {
@@ -68,6 +74,11 @@ fun LabScaffold(
                     navigationIcon = navigationIcon,
                     actions = actions,
                     scrollBehavior = scrollBehavior,
+                    colors = TopAppBarDefaults.largeTopAppBarColors(
+                        containerColor = topBarColor,
+                        scrolledContainerColor = topBarColor,
+                        titleContentColor = topBarContentColor,
+                    ),
                 )
             },
             content = content,
@@ -75,7 +86,18 @@ fun LabScaffold(
     } else {
         Scaffold(
             modifier = modifier,
-            topBar = { TopAppBar(title = titleContent, navigationIcon = navigationIcon, actions = actions) },
+            topBar = {
+                TopAppBar(
+                    title = titleContent,
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = topBarColor,
+                        scrolledContainerColor = topBarColor,
+                        titleContentColor = topBarContentColor,
+                    ),
+                )
+            },
             content = content,
         )
     }
