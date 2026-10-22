@@ -14,15 +14,20 @@ val disabledRules = mapOf(
     "ktlint_standard_filename" to "disabled",
 )
 
+// Файлы — через fileTree: он не заходит в build/ и .gradle/. Glob «**/*.kt» с targetExclude их всё равно
+// обходил и падал, если в это время тесты писали в build/intermediates.
+fun sources(pattern: String) = fileTree(projectDir) {
+    include(pattern)
+    exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+}
+
 spotless {
     kotlin {
-        target("**/src/**/*.kt")
-        targetExclude("**/build/**")
+        target(sources("**/src/**/*.kt"))
         ktlint(ktlintVersion).setEditorConfigPath(editorConfig).editorConfigOverride(disabledRules)
     }
     kotlinGradle {
-        target("*.gradle.kts", "**/*.gradle.kts")
-        targetExclude("**/build/**")
+        target(sources("**/*.gradle.kts"))
         ktlint(ktlintVersion).setEditorConfigPath(editorConfig).editorConfigOverride(disabledRules)
     }
 }

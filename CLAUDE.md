@@ -77,7 +77,18 @@ cd coroutines                            # или compose; lab-kit провер�
 ./gradlew spotlessApply                  # отформатировать код (ktlint, правила — .editorconfig)
 ./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
 ./gradlew :app:assembleDebug
+ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:theory:connectedDebugAndroidTest   # UI-тесты экрана темы
 ```
+- **Правка в `lab-kit/` — проверить оба курса**: `testDebugUnitTest` и `spotlessCheck` в `coroutines/` и `compose/`.
+  Правка экранов теории — ещё и UI-тесты на эмуляторе (команда выше).
+- **Логика — в обычных классах с unit-тестами**, Composable только рисует и передаёт события
+  (как `TopicReader`, `FeedbackDrafts`, `LabNavigator`). Нашёл баг — сначала тест, который его ловит.
+- **`connected…Test` — только с `ANDROID_SERIAL=emulator-5554`**: без него тестовый APK ставится на все устройства,
+  в том числе на телефон владельца.
+- С эмулятора не отправлять отзывы в настоящую таблицу: проверять черновик до отправки (кнопка «Сохранено»),
+  дальше — unit-тесты `FeedbackDraftsTest`.
+- После переименования или переноса папок — `./gradlew clean` в каждом курсе: старые пути в build-кэше
+  ломают `mergeLibDex`.
 - **На устройства сам не ставить**: владелец вызывает `/to-device` (телефон) или `/to-device emulator`, когда нужно.
   Для проверки UI скриншотом — ставить только на эмулятор.
 - Устройства: эмулятор `Medium_Phone_API_37.0` (4 ядра, 8 ГБ) и телефон Xiaomi владельца (`3964b9eb`).
