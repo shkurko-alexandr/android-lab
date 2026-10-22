@@ -38,6 +38,31 @@ class UpdateMetaTest {
     }
 
     @Test
+    fun `после строки --- — что нового, как в CHANGELOG`() {
+        val withNotes = text + "\n---\n### Features\n- Автообновление: при запуске\n  и по тапу на версию.\n"
+        assertEquals(
+            "### Features\n- Автообновление: при запуске\n  и по тапу на версию.",
+            UpdateMeta.parse(withNotes)?.notes,
+        )
+        assertEquals(126, UpdateMeta.parse(withNotes)?.buildNumber)
+    }
+
+    @Test
+    fun `без раздела изменений — пустые заметки`() {
+        assertEquals("", UpdateMeta.parse(text)?.notes)
+    }
+
+    @Test
+    fun `заметки для экрана — без разметки, пункты с точкой, перенос строки склеен`() {
+        assertEquals(
+            "Новое\n• Автообновление: при запуске и по тапу на версию.\n\nИзменения\n• Без тоста.",
+            notesText(
+                "### Features\n- Автообновление: при запуске\n  и по тапу на версию.\n\n### Changes\n- Без тоста.",
+            ),
+        )
+    }
+
+    @Test
     fun `время не число — null`() {
         assertNull(UpdateMeta.parse(text.replace("1761134400", "вчера")))
     }

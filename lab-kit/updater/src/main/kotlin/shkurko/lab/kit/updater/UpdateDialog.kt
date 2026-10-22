@@ -3,12 +3,17 @@ package shkurko.lab.kit.updater
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -47,14 +52,22 @@ fun UpdateDialog(
             onDismissRequest = onDismiss,
             title = { Text("Доступна версия " + state.meta.version) },
             text = {
-                val number = if (state.meta.buildNumber >
-                    0
+                val meta = state.meta
+                val build = (if (meta.buildNumber > 0) "Сборка " + meta.buildNumber + " от " else "Сборка от ") +
+                    buildDate(meta.buildTime)
+                // что нового — раздел CHANGELOG версии; длинный список прокручивается
+                Column(
+                    Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
                 ) {
-                    "Сборка " + state.meta.buildNumber + " от "
-                } else {
-                    "Сборка от "
+                    Text("$build. Скачать и установить?")
+                    if (meta.notes.isNotBlank()) {
+                        Text(
+                            notesText(meta.notes),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
-                Text(number + buildDate(state.meta.buildTime) + ". Скачать и установить?")
             },
             confirmButton = { TextButton(onClick = { onDownload(state) }) { Text("Скачать") } },
             dismissButton = { TextButton(onClick = onDismiss) { Text("Позже") } },

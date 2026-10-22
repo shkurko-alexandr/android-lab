@@ -79,8 +79,9 @@ def build(build_time, build_number, debug_only):
         sys.exit("Сборка не удалась")
 
 
-def update_meta(version, build_time, build_number, commit, apk_bytes, apk_name):
-    """Файл .update рядом с APK: по нему приложение решает, есть ли обновление (lab-kit/updater/UpdateMeta)."""
+def update_meta(version, build_time, build_number, commit, apk_bytes, apk_name, notes):
+    """Файл .update рядом с APK: по нему приложение решает, есть ли обновление (lab-kit/updater/UpdateMeta).
+    После строки --- — что нового (раздел CHANGELOG версии): его показывает диалог обновления."""
     return (
         f"version={version}\n"
         f"buildTime={build_time}\n"
@@ -88,6 +89,7 @@ def update_meta(version, build_time, build_number, commit, apk_bytes, apk_name):
         f"commit={commit}\n"
         f"sha256={hashlib.sha256(apk_bytes).hexdigest()}\n"
         f"apk={apk_name}\n"
+        f"---\n{notes or ''}\n"
     )
 
 
@@ -144,9 +146,10 @@ def main():
     dirty = bool(git("status", "--porcelain"))
     tag = f"{args.course}/v{version}"
     tagged = subprocess.run(["git", "rev-list", "-n", "1", tag], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    # что нового — раздел CHANGELOG текущей версии; для --debug-only его может ещё не быть
+    notes = changelog_section(version)
     if not args.debug_only:
         # релиз для знакомых — только с описанием изменений, закоммиченный и с новой версией
-        notes = changelog_section(version)
         if notes is None:
             sys.exit(f"В CHANGELOG.md нет раздела «## {version}» — сначала опиши изменения")
         if dirty and not args.allow_dirty:
@@ -167,7 +170,7 @@ def main():
 
     debug_name = f"{NAME}-debug"
     debug_bytes = DEBUG_APK.read_bytes()
-    debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk")
+    debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk", notes)
     groups = [[
         file_entry(f"{debug_name}.apk", APK_MIME, debug_bytes),
         file_entry(f"{debug_name}.update", "text/plain", debug_update.encode()),
@@ -177,7 +180,7 @@ def main():
     (OUT / f"{debug_name}.update").write_text(debug_update)
     if not args.debug_only:
         release_bytes = APK.read_bytes()
-        release_update = update_meta(version, build_time, build_number, commit, release_bytes, f"{NAME}.apk")
+        release_update = update_meta(version, build_time, build_number, commit, release_bytes, f"{NAME}.apk", notes)
         md = metadata(version, notes, head, dirty)
         (OUT / f"{NAME}.apk").write_bytes(release_bytes)
         (OUT / f"{NAME}.update").write_text(release_update)
