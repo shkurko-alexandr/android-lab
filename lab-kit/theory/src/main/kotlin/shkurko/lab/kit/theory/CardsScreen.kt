@@ -1,11 +1,14 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -203,24 +206,25 @@ fun CardsScreen(
         val onTap by rememberUpdatedState(act)
         Column(Modifier.padding(padding).fillMaxSize()) {
             // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа.
-            // На стартовом экране прячем (место остаётся, чтобы экран не прыгал при переходе к карточкам).
-            val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TopicSteps(
-                    current = pager.currentPage - 1,
-                    total = topic.cards.size,
-                    done = finishing,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "${pager.currentPage} / ${topic.cards.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
+            // На стартовом экране их нет — и места под заголовком меньше; к карточкам полоса плавно выезжает.
+            AnimatedVisibility(pager.currentPage > 0, enter = expandVertically(), exit = shrinkVertically()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TopicSteps(
+                        current = pager.currentPage - 1,
+                        total = topic.cards.size,
+                        done = finishing,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "${pager.currentPage} / ${topic.cards.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s),
+                    )
+                }
             }
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
             // (зоны — в TopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
@@ -337,9 +341,9 @@ fun CardsScreen(
 }
 
 /**
- * Заголовок экрана темы. На стартовом экране — «Раздел Название» одной строкой и точки разделов над ней:
+ * Заголовок экрана темы. На стартовом экране — «Раздел Название» и под ним точки разделов:
  * тема и так на экране, а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
- * Строки сменяются плавно: «Раздел» гаснет, раздел переезжает в крошку, проявляется тема.
+ * Заголовки сменяются плавно (crossfade).
  */
 @Composable
 private fun TopicTitle(
@@ -352,20 +356,23 @@ private fun TopicTitle(
     onOpenPart: () -> Unit,
 ) {
     val fade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(TITLE_FADE_MS))
-    Column {
-        AnimatedContent(intro, transitionSpec = { fade }, label = "path") { onIntro ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (onIntro) {
-                    // на старте вверху — точки разделов: где мы среди разделов курса
-                    val number = theory.parts.indexOf(part)
-                    Text(" ", style = MaterialTheme.typography.labelLarge) // высота строки как у крошки на карточках
-                    StepDots(
-                        count = theory.parts.size,
-                        current = number,
-                        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
-                        description = "Раздел " + (number + 1) + " из " + theory.parts.size,
-                    )
-                } else {
+    AnimatedContent(intro, transitionSpec = { fade }, label = "title") { onIntro ->
+        if (onIntro) {
+            // «Раздел Название» и под ним точки разделов — где мы среди разделов курса
+            Column {
+                Text("Раздел " + part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val number = theory.parts.indexOf(part)
+                StepDots(
+                    count = theory.parts.size,
+                    current = number,
+                    isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+                    description = "Раздел " + (number + 1) + " из " + theory.parts.size,
+                    modifier = Modifier.padding(top = LabTheme.spacing.xs),
+                )
+            }
+        } else {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
                     Text(
                         part.title,
@@ -386,12 +393,6 @@ private fun TopicTitle(
                         modifier = Modifier.padding(start = LabTheme.spacing.s),
                     )
                 }
-            }
-        }
-        AnimatedContent(intro, transitionSpec = { fade }, label = "title") { onIntro ->
-            if (onIntro) {
-                Text("Раздел " + part.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
                 ProgressTitle(topic.title, percent)
             }
         }
