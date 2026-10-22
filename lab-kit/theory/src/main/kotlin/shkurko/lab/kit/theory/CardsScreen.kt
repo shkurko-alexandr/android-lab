@@ -128,7 +128,10 @@ fun CardsScreen(
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
             reader.cardsToMark(previous, page).forEach(progress::markRead)
-            reader.card(page)?.let { progress.setLastCard(topic, it) }
+            if (page > 0) {
+                val place = reader.placeAfter(progress.lastCard(topic), page)
+                progress.setLastCard(topic, topic.cards.first { it.id == place })
+            }
             if (page != previous) leaveCard(pageCard(previous))
             previous = page
         }

@@ -52,6 +52,20 @@ class TopicReaderTest {
     }
 
     @Test
+    fun `место в теме — дальняя открытая карточка, листание назад его не сдвигает`() {
+        // баг 2026-10-22: дошёл до 4-й, вернулся тапами к старту — «Продолжить» вёл на 1-ю
+        assertEquals("t-4", reader.placeAfter(stored = null, page = 4))
+        assertEquals("t-4", reader.placeAfter(stored = "t-4", page = 3))
+        assertEquals("t-4", reader.placeAfter(stored = "t-4", page = 1))
+        assertEquals("t-5", reader.placeAfter(stored = "t-4", page = 5))
+    }
+
+    @Test
+    fun `место из другой темы заменяется открытой карточкой`() {
+        assertEquals("t-2", reader.placeAfter(stored = "other-9", page = 2))
+    }
+
+    @Test
     fun `действие стартового экрана — начать, продолжить, повторить`() {
         assertEquals(StartAction.Start, reader.startAction(emptySet()))
         assertEquals(StartAction.Continue, reader.startAction(topic.ids(1)))

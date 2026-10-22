@@ -102,6 +102,23 @@ class CardsScreenTest {
     }
 
     @Test
+    fun backToStartScreenKeepsPlaceForContinue() {
+        // баг 2026-10-22: дошёл до 4-й, вернулся тапами к старту — «Продолжить» вёл на 1-ю
+        show()
+        rule.onNodeWithText("Нажми, чтобы начать").performClick()
+        repeat(3) { tapEdge(0.95f) }
+        rule.onNodeWithText("4 / 5").assertExists()
+        repeat(4) { tapEdge(0.05f) }
+        rule.onNodeWithText("Нажми, чтобы продолжить").performClick()
+        rule.onNodeWithText("4 / 5").assertExists()
+    }
+
+    private fun tapEdge(x: Float) {
+        rule.onRoot().performTouchInput { click(Offset(width * x, height / 2f)) }
+        rule.waitForIdle()
+    }
+
+    @Test
     fun rightEdgeOnLastCardOpensNextTopic() {
         show(initialCard = topicA.cards.lastIndex)
         rule.onRoot().performTouchInput { click(Offset(width * 0.95f, height / 2f)) }
