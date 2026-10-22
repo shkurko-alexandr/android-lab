@@ -102,9 +102,14 @@ data class LabColors(
     val onBadContainer: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
-    /** Плашка с названием курса на главном экране — свой цвет курса, а не «ошибка» из схемы M3. */
-    val courseBadge: Color,
-    val onCourseBadge: Color,
+    /**
+     * Плашка с названием курса на главном экране — у каждого курса свой цвет, чтобы приложения
+     * не путались: Compose Lab — красный, Coroutines Lab — фиолетовый Kotlin.
+     */
+    val composeBadge: Color,
+    val onComposeBadge: Color,
+    val coroutinesBadge: Color,
+    val onCoroutinesBadge: Color,
     /** Различимые цвета для режима «цвет по потокам». */
     val threadPalette: List<Color>,
     /** Подсветка синтаксиса в блоках кода. */
@@ -131,8 +136,10 @@ internal val LightLabColors = LabColors(
     onBadContainer = Color(0xFF410002),
     successContainer = Color(0xFFDCF3DC),
     onSuccessContainer = Color(0xFF002106),
-    courseBadge = Color(0xFFB3261E),
-    onCourseBadge = Color(0xFFFFFFFF),
+    composeBadge = Color(0xFFB3261E),
+    onComposeBadge = Color(0xFFFFFFFF),
+    coroutinesBadge = Color(0xFF7F52FF),
+    onCoroutinesBadge = Color(0xFFFFFFFF),
     threadPalette = listOf(
         Color(0xFF1E88E5), Color(0xFF8E24AA), Color(0xFF00897B), Color(0xFFF4511E),
         Color(0xFF6D4C41), Color(0xFFAFB42B), Color(0xFFD81B60), Color(0xFF3949AB),
@@ -157,8 +164,10 @@ internal val DarkLabColors = LabColors(
     onBadContainer = Color(0xFFFFDAD6),
     successContainer = Color(0xFF1F3323),
     onSuccessContainer = Color(0xFFC8F0C9),
-    courseBadge = Color(0xFF93000A),
-    onCourseBadge = Color(0xFFFFDAD6),
+    composeBadge = Color(0xFF93000A),
+    onComposeBadge = Color(0xFFFFDAD6),
+    coroutinesBadge = Color(0xFF5B3BC4),
+    onCoroutinesBadge = Color(0xFFEADDFF),
     threadPalette = listOf(
         Color(0xFF64B5F6), Color(0xFFCE93D8), Color(0xFF4DB6AC), Color(0xFFFF8A65),
         Color(0xFFBCAAA4), Color(0xFFDCE775), Color(0xFFF48FB1), Color(0xFF9FA8DA),

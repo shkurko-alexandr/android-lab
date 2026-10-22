@@ -16,6 +16,7 @@ import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.SectionHeader
+import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
 
@@ -27,6 +28,9 @@ fun LabShellScope.HomeScreen() {
         appVersion = BuildConfig.VERSION_NAME,
         theory = coroutinesTheory,
         theoryHint = "Карточки: многопоточность, корутины, Flow, практики, ошибки, тесты",
+        // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
+        titleColor = LabTheme.colors.coroutinesBadge,
+        titleContentColor = LabTheme.colors.onCoroutinesBadge,
     ) {
         item { SectionHeader("Часть I. Основы корутин") }
         items(allLessons, key = { it.number }) { lesson ->
