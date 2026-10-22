@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
 import shkurko.lab.compose.theory.composeTheory
+import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShell
 
@@ -25,9 +25,9 @@ class MainActivity : ComponentActivity() {
                     appVersion = BuildConfig.VERSION_NAME,
                     theory = composeTheory,
                     theoryHint = "Карточки по Jetpack Compose",
-                    // название красной плашкой — отличить Compose Lab от Coroutines Lab с первого взгляда
-                    titleColor = MaterialTheme.colorScheme.errorContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    // название зелёной плашкой — отличить Compose Lab от Coroutines Lab с первого взгляда
+                    titleColor = LabTheme.colors.successContainer,
+                    titleContentColor = LabTheme.colors.onSuccessContainer,
                 )
             }
         }

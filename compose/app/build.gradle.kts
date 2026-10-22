@@ -1,6 +1,6 @@
 // Версия приложения — semver 0.MINOR.PATCH, история изменений — CHANGELOG.md.
 // MINOR — новая возможность или крупная переделка, PATCH — мелкие правки и исправления.
-val appVersion = "0.3.3"
+val appVersion = "0.3.4"
 
 plugins {
     id("lab.android.application") // SDK, Compose, адрес отзывов, подпись — ../build-logic
