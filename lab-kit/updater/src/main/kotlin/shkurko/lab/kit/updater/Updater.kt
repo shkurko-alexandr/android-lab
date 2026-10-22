@@ -131,6 +131,8 @@ class Updater(
     private suspend fun get(url: String, onProgress: (Int) -> Unit = {}): ByteArray = withContext(Dispatchers.IO) {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = true
+        // без сжатия: со сжатием сервер не сообщает размер, и шкала загрузки стоит на 0 %
+        connection.setRequestProperty("Accept-Encoding", "identity")
         connection.connectTimeout = TIMEOUT_MS
         connection.readTimeout = TIMEOUT_MS
         try {
