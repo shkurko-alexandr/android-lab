@@ -202,6 +202,30 @@ fun CardsScreen(
         // жест создаётся один раз на тему — через rememberUpdatedState он видит свежие readIds и лямбды
         val onTap by rememberUpdatedState(act)
         Column(Modifier.padding(padding).fillMaxSize()) {
+            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа — под заголовком.
+            // На стартовом экране полоса невидима, но место держит: карта не меняет размер и экран не скачет.
+            // (Пробовали над нижними кнопками — неудобно: прогресс ищут глазами вверху.)
+            val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = LabTheme.spacing.screen)
+                    .alpha(stepsAlpha),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TopicSteps(
+                    current = pager.currentPage - 1,
+                    total = topic.cards.size,
+                    done = finishing,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "${pager.currentPage} / ${topic.cards.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = LabTheme.spacing.s),
+                )
+            }
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
             // (зоны — в TopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
             // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
@@ -225,31 +249,6 @@ fun CardsScreen(
                         progress::markRead,
                     )
                 }
-            }
-
-            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа — над нижними кнопками.
-            // На стартовом экране полоса невидима, но место держит: карта не меняет размер и экран не скачет.
-            val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = LabTheme.spacing.screen)
-                    .padding(top = LabTheme.spacing.s)
-                    .alpha(stepsAlpha),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TopicSteps(
-                    current = pager.currentPage - 1,
-                    total = topic.cards.size,
-                    done = finishing,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "${pager.currentPage} / ${topic.cards.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
             }
 
             // Три кнопки в ряд должны влезть в телефон шириной 393 dp рядом с длинной «Следующая тема»:
