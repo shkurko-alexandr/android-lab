@@ -107,6 +107,11 @@ class Theory(val parts: List<TheoryPart>) {
 
     val cardCount: Int get() = parts.sumOf { it.cardCount }
 
+    /** Карточка по коду — и её тема; код «intro:<тема>» — стартовый экран темы. Нет такой — null. */
+    fun findCard(id: String): Pair<TheoryTopic, TheoryCard>? = topics.firstNotNullOfOrNull { topic ->
+        (topic.cards.firstOrNull { it.id == id } ?: introCard(topic).takeIf { it.id == id })?.let { topic to it }
+    }
+
     /** Раздел, в котором лежит тема. */
     fun partOf(topic: TheoryTopic): TheoryPart = parts.first { topic in it.topics }
 }

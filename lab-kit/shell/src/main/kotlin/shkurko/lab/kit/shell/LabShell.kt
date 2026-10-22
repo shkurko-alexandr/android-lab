@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,8 +17,8 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.Feedback
 import shkurko.lab.kit.feedback.FeedbackDraft
+import shkurko.lab.kit.feedback.FeedbackDrafts
 import shkurko.lab.kit.feedback.FeedbackSheet
-import shkurko.lab.kit.feedback.PartRatings
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
 import shkurko.lab.kit.theory.CardsScreen
@@ -31,7 +30,6 @@ import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TopicsScreen
 import shkurko.lab.kit.theory.asText
-import shkurko.lab.kit.theory.introCard
 
 /** То, что курс получает в своих экранах: навигация, сервисы и «поменять имя для отзывов». */
 class LabShellScope internal constructor(
@@ -69,17 +67,11 @@ fun LabShell(
         }
         val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
         var feedbackCard by remember { mutableStateOf<TheoryCard?>(null) }
-        // Черновики отзывов по id карточки: шторка их сохраняет, уходят они при уходе с карточки
-        val drafts = remember { mutableStateMapOf<String, FeedbackDraft>() }
-        val sendDraft: (cardId: String) -> Boolean = { cardId ->
-            val draft = drafts.remove(cardId)
-            // карточка темы или её стартовый экран (код «intro:<тема>»)
-            val topic = theory.topics.firstOrNull { t ->
-                t.cards.any { it.id == cardId } ||
-                    theory.introCard(t).id == cardId
-            }
-            if (draft != null && topic != null) {
-                val card = topic.cards.firstOrNull { it.id == cardId } ?: theory.introCard(topic)
+        // Черновики отзывов: правила — в FeedbackDrafts, здесь только отправка
+        val drafts = remember { FeedbackDrafts() }
+        val draftMap by drafts.drafts.collectAsStateWithLifecycle()
+        val send: (cardId: String, draft: FeedbackDraft) -> Unit = { cardId, draft ->
+            theory.findCard(cardId)?.let { (topic, card) ->
                 val user = services.feedbackUser
                 val feedback = Feedback(
                     timestamp = Instant.now().toString(),
@@ -98,14 +90,16 @@ fun LabShell(
                 // в scope приложения: экран можно закрыть, отправка продолжится
                 services.appScope.launch { services.feedback.submit(feedback) }
             }
-            draft != null
         }
         // Ушли с карточки — её черновик отправляется
         val onLeaveCard: (TheoryCard) -> Unit = { card ->
-            if (sendDraft(card.id)) Toast.makeText(context, "Спасибо за отзыв!", Toast.LENGTH_SHORT).show()
+            drafts.take(card.id)?.let { draft ->
+                send(card.id, draft)
+                Toast.makeText(context, "Спасибо за отзыв!", Toast.LENGTH_SHORT).show()
+            }
         }
         // Приложение ушло в фон — отправляем всё: процесс могут выгрузить, а черновики живут в памяти
-        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { drafts.keys.toList().forEach { sendDraft(it) } }
+        LifecycleEventEffect(Lifecycle.Event.ON_STOP) { drafts.takeAll().forEach { (id, draft) -> send(id, draft) } }
         // Имя спрашиваем один раз — при первом запуске
         var askName by rememberSaveable { mutableStateOf(!services.feedbackUser.nameAsked) }
         val scope = remember(nav, services) { LabShellScope(nav, services, editUserName = { askName = true }) }
@@ -170,7 +164,7 @@ fun LabShell(
                         onOpenTopic = showNextTopic,
                         onFeedback = { feedbackCard = it },
                         ratings = ratings,
-                        draftIds = drafts.keys,
+                        draftIds = draftMap.keys,
                         onLeaveCard = onLeaveCard,
                     )
                 }
@@ -180,9 +174,7 @@ fun LabShell(
         }
 
         feedbackCard?.let { card ->
-            // черновик, а если его нет — прошлые оценки без прошлого комментария: дописывать его не нужно
-            val initial = drafts[card.id]
-                ?: FeedbackDraft(feedbackHistory.lastOrNull { it.cardId == card.id }?.parts ?: PartRatings())
+            val initial = drafts.initialFor(card.id, feedbackHistory)
             FeedbackSheet(
                 cardTitle = card.title,
                 hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
@@ -190,12 +182,7 @@ fun LabShell(
                 question = if (card.id.startsWith("intro:")) "Как вам тема?" else "Как вам карточка?",
                 initial = initial,
                 onClose = { draft ->
-                    // ничего не поменяли — черновик не нужен (иначе прошлые оценки ушли бы ещё раз)
-                    when {
-                        draft == initial -> Unit
-                        draft.isEmpty -> drafts.remove(card.id)
-                        else -> drafts[card.id] = draft
-                    }
+                    drafts.close(card.id, initial, draft)
                     feedbackCard = null
                 },
             )

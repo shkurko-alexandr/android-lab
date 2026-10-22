@@ -39,11 +39,6 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 /** Оценки от 1 до 5 с подписями — чтобы цифра значила одно и то же у всех. */
 private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 to "нормально", 4 to "хорошо", 5 to "отлично")
 
-/** Черновик отзыва: шторка его сохраняет, а отправляется он, когда читатель уходит с карточки. */
-data class FeedbackDraft(val parts: PartRatings = PartRatings(), val comment: String = "") {
-    val isEmpty: Boolean get() = parts.isEmpty && comment.isBlank()
-}
-
 /**
  * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
  * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки.
