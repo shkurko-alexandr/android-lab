@@ -1,5 +1,6 @@
 package shkurko.lab.kit.shell
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,8 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.MenuCard
@@ -20,6 +24,7 @@ import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.readCount
+import shkurko.lab.kit.updater.buildDate
 
 /**
  * Главный экран курса: название с версией, «Справочник» (теория, имя для отзывов) и [more] — разделы курса
@@ -40,10 +45,21 @@ fun LabShellScope.LabHomeScreen(
 
     LabScaffold(
         titleContent = {
-            // Версия рядом с названием — сразу видно, обновилось ли приложение на телефоне
+            // Версия и время сборки рядом с названием — сразу видно, обновилось ли приложение.
+            // Тап по версии — проверить обновления на Диске (если папка задана).
+            val scope = rememberCoroutineScope()
             Column {
                 Text(title)
-                Text(appVersion, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    appVersion + (if (services.buildTime > 0) " · " + buildDate(services.buildTime) else ""),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(enabled = services.updater.enabled, onClickLabel = "Проверить обновления") {
+                            scope.launch { services.updater.check(manual = true) }
+                        },
+                )
             }
         },
         large = true,

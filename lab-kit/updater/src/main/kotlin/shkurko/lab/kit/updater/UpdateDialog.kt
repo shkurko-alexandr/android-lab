@@ -86,6 +86,6 @@ fun UpdateDialog(
 }
 
 /** «22.10, 15:40» — время сборки в часовом поясе телефона. */
-internal fun buildDate(epochSeconds: Long): String = DateTimeFormatter.ofPattern(
+fun buildDate(epochSeconds: Long): String = DateTimeFormatter.ofPattern(
     "dd.MM, HH:mm",
 ).withZone(ZoneId.systemDefault()).format(Instant.ofEpochSecond(epochSeconds))

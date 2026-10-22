@@ -4,13 +4,20 @@ import android.app.Application
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
 import shkurko.lab.kit.shell.LabServices
+import shkurko.lab.kit.shell.UpdateConfig
 
 class CoroutineLabApp : Application() {
     /**
      * Прогресс чтения, отзывы и scope приложения (карточка «applicationScope» в теории) — из ../lab-kit/shell.
      * Адрес таблицы отзывов — из local.properties (docs/FEEDBACK.md).
      */
-    val services: LabServices by lazy { LabServices(this, BuildConfig.FEEDBACK_URL) }
+    val services: LabServices by lazy {
+        LabServices(
+            this,
+            BuildConfig.FEEDBACK_URL,
+            UpdateConfig(BuildConfig.UPDATE_FOLDER, BuildConfig.BUILD_TIME, BuildConfig.DEBUG),
+        )
+    }
 
     override fun onCreate() {
         // Debug-режим корутин: к имени потока дописывается имя корутины ("main @screen#3"),

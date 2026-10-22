@@ -11,12 +11,23 @@ import shkurko.lab.kit.feedback.FeedbackStore
 import shkurko.lab.kit.feedback.FeedbackUser
 import shkurko.lab.kit.feedback.SheetsFeedbackSender
 import shkurko.lab.kit.theory.ReadProgress
+import shkurko.lab.kit.updater.Updater
+
+/** Параметры автообновления из BuildConfig курса: папка Диска, время сборки, debug или release. */
+data class UpdateConfig(val folderId: String = "", val buildTime: Long = 0, val debug: Boolean = false)
 
 /**
  * Сервисы приложения курса — по одному на процесс: создаёт Application курса.
  * [feedbackUrl] — адрес Apps Script таблицы отзывов (BuildConfig.FEEDBACK_URL); пустой — отзывы только копятся.
+ * [update] — автообновление из папки Диска (BuildConfig.UPDATE_FOLDER, BUILD_TIME, DEBUG).
  */
-class LabServices(app: Application, feedbackUrl: String) {
+class LabServices(app: Application, feedbackUrl: String, update: UpdateConfig = UpdateConfig()) {
+    /** Время сборки установленного приложения — показывает главный экран. */
+    val buildTime: Long = update.buildTime
+
+    /** Автообновление: курс — последняя часть applicationId (shkurko.lab.compose → compose). */
+    val updater = Updater(app, update.folderId, app.packageName.substringAfterLast('.'), update.debug, update.buildTime)
+
     /** Статус прочтения карточек теории. */
     val readProgress: ReadProgress by lazy { ReadProgress(app) }
 

@@ -2,6 +2,7 @@ package shkurko.lab.kit.shell
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TopicsScreen
 import shkurko.lab.kit.theory.asText
+import shkurko.lab.kit.updater.UpdateDialog
 
 /** То, что курс получает в своих экранах: навигация, сервисы и «поменять имя для отзывов». */
 class LabShellScope internal constructor(
@@ -105,6 +107,11 @@ fun LabShell(
         }
         BackHandler(enabled = nav.canGoBack, onBack = nav::back)
 
+        // Автообновление: на старте — тихая проверка (не чаще раза в час), вручную — тап по версии на главном
+        val updater = services.updater
+        val updateState by updater.state.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { updater.check(manual = false) }
+
         val route = nav.route
         nav.stateHolder.SaveableStateProvider(route) {
             when {
@@ -174,6 +181,22 @@ fun LabShell(
                 },
             )
         }
+
+        UpdateDialog(
+            state = updateState,
+            // в scope приложения: загрузка переживёт поворот экрана
+            onDownload = { services.appScope.launch { updater.download(it) } },
+            onInstall = { ready ->
+                // без разрешения «Установка из этого источника» — сначала настройка; диалог остаётся, вернуться и нажать снова
+                if (updater.canInstall()) {
+                    updater.install(ready.file)
+                    updater.dismiss()
+                } else {
+                    updater.openInstallPermission()
+                }
+            },
+            onDismiss = updater::dismiss,
+        )
 
         if (askName) {
             UserNameDialog(

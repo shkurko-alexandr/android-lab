@@ -11,6 +11,7 @@ android {
 dependencies {
     api(project(":theory"))
     api(project(":feedback"))
+    api(project(":updater"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.core)

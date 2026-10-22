@@ -34,7 +34,8 @@ install_course() {
   local course=$1
   cd "$REPO/$course"
   echo "Сборка $course и установка на ${SERIAL}…"
-  install() { ANDROID_SERIAL=$SERIAL ./gradlew :app:installDebug 2>&1; }
+  # время сборки — для автообновления: приложение сравнивает его с выложенным на Диск (docs/DEPLOY.md)
+  install() { ANDROID_SERIAL=$SERIAL ./gradlew :app:installDebug -Plab.buildTime="$(date +%s)" 2>&1; }
   # первая установка на «уснувший» эмулятор иногда падает без причины — один повтор
   if ! OUT=$(install) && { echo "$OUT" | grep -q INSTALL_FAILED || ! OUT=$(install); }; then
     echo "$OUT" | grep -E "INSTALL_|error|FAILED" | head -5
