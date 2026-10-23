@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,7 +30,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 /**
  * Выбор ночной темы на главном экране: плитка «луна + название темы» справа от названия приложения,
  * по высоте блока «название + версия» (высоту задаёт [modifier], например `fillMaxHeight()`).
- * Выбор — в выпадающем меню рядом с плиткой, применяется сразу.
+ * Выбор — в выпадающем меню рядом с плиткой, применяется сразу. Показывать только в тёмной теме: у светлой палитр нет.
  */
 @Composable
 fun NightThemeButton(current: NightPalette, onSelect: (NightPalette) -> Unit, modifier: Modifier = Modifier) {
@@ -84,14 +82,6 @@ fun NightPaletteItems(current: NightPalette, onSelect: (NightPalette) -> Unit) {
             } else {
                 null
             },
-        )
-    }
-    HorizontalDivider()
-    Row(Modifier.padding(horizontal = LabTheme.spacing.l, vertical = LabTheme.spacing.s)) {
-        Text(
-            "Видно в тёмной теме телефона",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

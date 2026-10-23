@@ -1,5 +1,6 @@
 package shkurko.lab.kit.shell
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -135,10 +136,13 @@ private fun LabShellScope.HomeHeader(title: String, appVersion: String, titleCol
                 }
             }
         }
-        NightThemeButton(
-            current = night,
-            onSelect = services.themeSettings::setNight,
-            modifier = Modifier.fillMaxHeight(),
-        )
+        // днём выбирать нечего: палитры только у тёмной темы
+        if (isSystemInDarkTheme()) {
+            NightThemeButton(
+                current = night,
+                onSelect = services.themeSettings::setNight,
+                modifier = Modifier.fillMaxHeight(),
+            )
+        }
     }
 }
