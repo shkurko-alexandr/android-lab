@@ -59,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -249,7 +250,8 @@ fun CardsScreen(
                 },
             ) { page ->
                 // углы поверх карточки: луна и домик забирают тап себе — карточка не листается
-                Box(Modifier.fillMaxSize().clip(CardDefaults.shape)) {
+                // обрезка по прямой границе, а не по скруглению: иначе угол карточки срезал бы почти весь домик
+                Box(Modifier.fillMaxSize().clipToBounds()) {
                     if (page == 0) {
                         TopicIntro(theory, topic, readIds, startAction)
                     } else {
@@ -272,7 +274,8 @@ fun CardsScreen(
                             current = nightPalette,
                             onSelect = onNightPalette,
                             tint = tint,
-                            modifier = Modifier.align(Alignment.TopEnd),
+                            // луна — по центру первой строки заголовка и по правому краю текста карточки
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 8.dp),
                         )
                     }
                     // только у текущей: у соседних карточек, видных по краям, домик торчал бы из-под края экрана
@@ -374,21 +377,21 @@ fun CardsScreen(
 }
 
 /**
- * Домик «на главный» выглядывает из-за угла карточки: наполовину срезан её краем, поэтому не спорит с текстом,
- * но его видно с любой карточки — не нужно много раз жать «назад».
+ * Домик «на главный» выглядывает из-за левого края карточки: левая половина спрятана за краем,
+ * низ домика — по низу карточки. Не спорит с текстом, но его видно с любой карточки — не нужно много раз жать «назад».
+ * Значок 24 dp, как луна; нажимается вся видимая часть угла.
  */
 @Composable
 private fun HomeCorner(onHome: () -> Unit, tint: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .offset(x = -HOME_PEEK, y = HOME_PEEK)
-            .size(48.dp)
-            .clip(CircleShape)
+            .size(36.dp, 48.dp)
             .clickable(onClick = onHome)
             .semantics { contentDescription = "На главный" },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.BottomStart,
     ) {
-        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
+        // в значке Material у домика поле 4 dp снизу — сдвигаем, чтобы низ домика лёг на край карточки
+        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.offset(x = -12.dp, y = 4.dp))
     }
 }
 
@@ -491,6 +494,7 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>,
                         "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = CORNER_ICON_ROOM),
                     )
                     if (part.topics.first() == topic) {
                         Text(
@@ -567,7 +571,12 @@ private fun TheoryCardView(
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         ) {
             Column {
-                Text(card.title, style = MaterialTheme.typography.headlineSmall)
+                // справа — место под луну, чтобы длинный заголовок не залез под неё
+                Text(
+                    card.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(end = CORNER_ICON_ROOM),
+                )
                 card.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
@@ -669,8 +678,8 @@ private const val TITLE_FADE_MS = 300
 /** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
 private const val FINISH_FLASH_MS = 600L
 
-/** На сколько домик уходит за край карточки: виден примерно наполовину. */
-private val HOME_PEEK = 12.dp
+/** Отступ справа у первой строки карточки — под луну в углу (значок 24 dp + зазор, минус поле карточки). */
+private val CORNER_ICON_ROOM = 28.dp
 
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp

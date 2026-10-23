@@ -1,6 +1,7 @@
 package shkurko.lab.kit.shell
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,38 +57,40 @@ fun LabShellScope.LabHomeScreen(
             // и понятно, что её можно нажать — проверить обновления на Диске (если папка задана).
             val scope = rememberCoroutineScope()
             val night by services.themeSettings.night.collectAsStateWithLifecycle()
-            // ночная тема — справа на уровне названия: «☾ Янтарь», выбор в меню рядом
-            Row(Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+            Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                // ночная тема — справа в одной строке с названием, по его центру: «☾ Янтарь», выбор в меню рядом
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     if (titleColor == Color.Unspecified) {
-                        Text(title)
+                        Text(title, modifier = Modifier.weight(1f))
                     } else {
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = titleColor,
-                            contentColor = titleContentColor,
-                        ) {
-                            Text(title, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+                        Box(Modifier.weight(1f)) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = titleColor,
+                                contentColor = titleContentColor,
+                            ) {
+                                Text(title, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+                            }
                         }
                     }
-                    Surface(
-                        onClick = { scope.launch { services.updater.check(manual = true) } },
-                        enabled = services.updater.enabled,
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ) {
-                        Text(
-                            appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(
-                                horizontal = LabTheme.spacing.s,
-                                vertical = LabTheme.spacing.xs,
-                            ),
-                        )
-                    }
+                    NightThemeButton(current = night, onSelect = services.themeSettings::setNight, showTitle = true)
                 }
-                NightThemeButton(current = night, onSelect = services.themeSettings::setNight, showTitle = true)
+                Surface(
+                    onClick = { scope.launch { services.updater.check(manual = true) } },
+                    enabled = services.updater.enabled,
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Text(
+                        appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(
+                            horizontal = LabTheme.spacing.s,
+                            vertical = LabTheme.spacing.xs,
+                        ),
+                    )
+                }
             }
         },
         large = true,

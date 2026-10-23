@@ -28,7 +28,8 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Выбор ночной темы: кнопка с луной и выпадающее меню рядом с ней (не диалог на весь экран).
- * [showTitle] — рядом с луной название темы мелким шрифтом (главный экран); на карточке — только значок.
+ * [showTitle] — рядом с луной название темы (главный экран, в размер названия приложения); на карточке — только значок.
+ * Размеры по Material 3: значок 24 dp, область нажатия 48 dp.
  * Выбор применяется сразу; виден, когда на телефоне тёмная тема — об этом подсказка в меню.
  */
 @Composable
@@ -44,22 +45,17 @@ fun NightThemeButton(
     Box(modifier) {
         if (showTitle) {
             TextButton(onClick = { open = true }) {
-                Icon(LabIcons.DarkMode, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(LabIcons.DarkMode, contentDescription = null)
                 Text(
                     current.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(start = LabTheme.spacing.xs),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
             }
         } else {
-            // мелкий и приглушённый, чтобы не спорить с текстом карточки
-            IconButton(onClick = { open = true }, modifier = Modifier.size(32.dp)) {
-                Icon(
-                    LabIcons.DarkMode,
-                    contentDescription = "Ночная тема: " + current.title,
-                    tint = tint,
-                    modifier = Modifier.size(16.dp),
-                )
+            // приглушённый, чтобы не спорить с текстом карточки
+            IconButton(onClick = { open = true }) {
+                Icon(LabIcons.DarkMode, contentDescription = "Ночная тема: " + current.title, tint = tint)
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
