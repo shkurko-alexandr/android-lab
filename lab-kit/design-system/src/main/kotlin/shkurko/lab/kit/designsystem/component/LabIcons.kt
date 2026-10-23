@@ -35,4 +35,7 @@ object LabIcons {
 
     /** На главный экран. */
     val Home: Painter @Composable get() = painterResource(R.drawable.ic_home)
+
+    /** Меню редких действий экрана («⋮»). */
+    val MoreVert: Painter @Composable get() = painterResource(R.drawable.ic_more_vert)
 }

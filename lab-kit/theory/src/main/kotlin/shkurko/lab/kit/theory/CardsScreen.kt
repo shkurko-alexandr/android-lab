@@ -35,6 +35,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -83,7 +85,7 @@ import shkurko.lab.kit.designsystem.component.CodeTone
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.NightThemeButton
+import shkurko.lab.kit.designsystem.component.NightPaletteItems
 import shkurko.lab.kit.designsystem.component.PathTitle
 import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -100,8 +102,8 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
  * @param draftRatings черновики отзывов, ещё не отправленные: id карточки → средняя оценка (0 — только комментарий).
  * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
- * @param onHome сразу на главный экран — домик в нижнем левом углу карточки; null — домика нет.
- * @param nightPalette текущая ночная тема — луна в правом верхнем углу карточки (только в тёмной теме); null — луны нет.
+ * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
+ * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
  *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
@@ -132,6 +134,9 @@ fun CardsScreen(
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
+    // меню «⋮»: редкие действия; palettes — вместо пунктов меню показан выбор ночной темы
+    var menu by remember { mutableStateOf(false) }
+    var palettes by remember { mutableStateOf(false) }
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
     var finishing by remember { mutableStateOf(false) }
 
@@ -173,9 +178,49 @@ fun CardsScreen(
             )
         },
         onBack = onBack,
+        // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
-            IconButton(onClick = { confirmReset = true }) {
-                Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс темы")
+            if (onHome != null) {
+                IconButton(onClick = onHome) {
+                    Icon(LabIcons.Home, contentDescription = "На главный")
+                }
+            }
+            Box {
+                IconButton(onClick = { menu = true }) {
+                    Icon(LabIcons.MoreVert, contentDescription = "Ещё")
+                }
+                val closeMenu = {
+                    menu = false
+                    palettes = false
+                }
+                DropdownMenu(expanded = menu, onDismissRequest = closeMenu) {
+                    if (palettes && nightPalette != null) {
+                        NightPaletteItems(nightPalette) { palette ->
+                            onNightPalette(palette)
+                            closeMenu()
+                        }
+                    } else {
+                        // днём переключать нечего: палитры только у тёмной темы
+                        if (nightPalette != null && isSystemInDarkTheme()) {
+                            DropdownMenuItem(
+                                text = { Text("Ночная тема") },
+                                onClick = { palettes = true },
+                                leadingIcon = { Icon(LabIcons.DarkMode, contentDescription = null) },
+                                trailingIcon = {
+                                    Text(nightPalette.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Сбросить прогресс темы") },
+                            onClick = {
+                                closeMenu()
+                                confirmReset = true
+                            },
+                            leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
+                        )
+                    }
+                }
             }
         },
     ) { padding ->
@@ -248,40 +293,16 @@ fun CardsScreen(
                     detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
                 },
             ) { page ->
-                // углы поверх карточки: луна и домик забирают тап себе — карточка не листается
-                Box(Modifier.fillMaxSize().clip(CardDefaults.shape)) {
-                    if (page == 0) {
-                        TopicIntro(theory, topic, readIds, startAction)
-                    } else {
-                        TheoryCardView(
-                            topic.cards[page - 1],
-                            lessonTitle,
-                            availableLessons,
-                            onOpenLesson,
-                            progress::markRead,
-                        )
-                    }
-                    val tint = if (page == 0) {
-                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    }
-                    // днём переключать нечего: палитры только у тёмной темы
-                    if (nightPalette != null && isSystemInDarkTheme()) {
-                        NightThemeButton(
-                            current = nightPalette,
-                            onSelect = onNightPalette,
-                            tint = tint,
-                            // луна — по центру первой строки заголовка и по правому краю текста карточки
-                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 8.dp),
-                        )
-                    }
-                    // только у текущей: у соседних карточек, видных по краям, домик торчал бы из-под края экрана
-                    if (onHome != null &&
-                        page == pager.currentPage
-                    ) {
-                        HomeCorner(onHome, tint, Modifier.align(Alignment.BottomStart))
-                    }
+                if (page == 0) {
+                    TopicIntro(theory, topic, readIds)
+                } else {
+                    TheoryCardView(
+                        topic.cards[page - 1],
+                        lessonTitle,
+                        availableLessons,
+                        onOpenLesson,
+                        progress::markRead,
+                    )
                 }
             }
 
@@ -375,25 +396,6 @@ fun CardsScreen(
 }
 
 /**
- * Домик «на главный» выглядывает из-за левого края карточки: левая половина спрятана за краем,
- * низ домика — сразу над скруглением угла (на скруглении край кривой, и домик выглядел срезанным). Не спорит с текстом, но его видно с любой карточки — не нужно много раз жать «назад».
- * Значок 24 dp, как луна; нажимается вся видимая часть угла.
- */
-@Composable
-private fun HomeCorner(onHome: () -> Unit, tint: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(36.dp, 48.dp)
-            .clickable(onClick = onHome)
-            .semantics { contentDescription = "На главный" },
-        contentAlignment = Alignment.BottomStart,
-    ) {
-        // в значке Material у домика поле 4 dp снизу; поднимаем низ домика на радиус скругления угла (12 dp)
-        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.offset(x = -12.dp, y = -8.dp))
-    }
-}
-
-/**
  * Заголовок экрана темы. На стартовом экране — «Раздел Название» и под ним точки разделов:
  * тема и так на экране, а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
  * Заголовки сменяются плавно (crossfade).
@@ -468,7 +470,7 @@ private fun TopicTitle(
  * чтобы при входе в новый раздел было видно, куда попал. Любой тап по экрану (кроме левого края) — [startAction].
  */
 @Composable
-private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>, startAction: String) {
+private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>) {
     val part = theory.partOf(topic)
     // свой фон — чтобы стартовый экран сразу отличался от карточек
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -480,72 +482,62 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>,
         ),
         modifier = Modifier.fillMaxSize(),
     ) {
-        // содержимое прокручивается, а подсказка «Нажми, чтобы начать» прижата к низу блока
-        Column(Modifier.fillMaxSize().padding(LabTheme.spacing.l + LabTheme.spacing.xs)) {
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-            ) {
-                // раздел подписан на каждой теме — чтобы закрепился в голове; описание — только у первой
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+        // что нажать, говорит кнопка внизу — подсказка на карточке её только повторяла
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+        ) {
+            // раздел подписан на каждой теме — чтобы закрепился в голове; описание — только у первой
+            Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                Text(
+                    "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (part.topics.first() == topic) {
                     Text(
-                        "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = CORNER_ICON_ROOM),
+                        (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = muted,
                     )
-                    if (part.topics.first() == topic) {
+                }
+            }
+            HorizontalDivider(color = content.copy(alpha = 0.2f))
+            Column {
+                Text(
+                    "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
+            }
+            ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
+            Column {
+                Text(
+                    cardsCount(topic.cards.size).replaceFirstChar { it.uppercase() },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = muted,
+                )
+                topic.cards.forEach { card ->
+                    val read = card.id in readIds
+                    Row(
+                        Modifier.padding(vertical = LabTheme.spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                            contentDescription = if (read) "Прочитано" else null,
+                            tint = if (read) LabTheme.colors.running else muted,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Text(
-                            (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
+                            card.title,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = muted,
+                            modifier = Modifier.padding(start = LabTheme.spacing.s),
                         )
                     }
                 }
-                HorizontalDivider(color = content.copy(alpha = 0.2f))
-                Column {
-                    Text(
-                        "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(topic.title, style = MaterialTheme.typography.headlineSmall)
-                }
-                ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
-                Column {
-                    Text(
-                        cardsCount(topic.cards.size).replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = muted,
-                    )
-                    topic.cards.forEach { card ->
-                        val read = card.id in readIds
-                        Row(
-                            Modifier.padding(vertical = LabTheme.spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                                contentDescription = if (read) "Прочитано" else null,
-                                tint = if (read) LabTheme.colors.running else muted,
-                                modifier = Modifier.size(18.dp),
-                            )
-                            Text(
-                                card.title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = LabTheme.spacing.s),
-                            )
-                        }
-                    }
-                }
             }
-            Text(
-                "Нажми, чтобы " + startAction.lowercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
-            )
         }
     }
 }
@@ -569,12 +561,7 @@ private fun TheoryCardView(
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         ) {
             Column {
-                // справа — место под луну, чтобы длинный заголовок не залез под неё
-                Text(
-                    card.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(end = CORNER_ICON_ROOM),
-                )
+                Text(card.title, style = MaterialTheme.typography.headlineSmall)
                 card.subtitle?.let {
                     Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 }
@@ -675,9 +662,6 @@ private const val TITLE_FADE_MS = 300
 
 /** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
 private const val FINISH_FLASH_MS = 600L
-
-/** Отступ справа у первой строки карточки — под луну в углу (значок 24 dp + зазор, минус поле карточки). */
-private val CORNER_ICON_ROOM = 28.dp
 
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp

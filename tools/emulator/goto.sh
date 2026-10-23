@@ -24,14 +24,14 @@ scroll_to "$1"; "$D/tap.sh" "$1" >/dev/null; sleep 3
 scroll_to "$2"; "$D/tap.sh" "$2" >/dev/null; sleep 3
 # тема открывается на стартовом экране. Заголовок "" — снимаем его.
 # Иначе листаем как пользователь: тап по центру открывает карточку, тапами по левому краю — назад до
-# стартового экрана (на нём подсказка «Нажми, чтобы …»), потом по правому — до нужного заголовка.
+# стартового экрана (на нём строка «Тема N из M»), потом по правому — до нужного заголовка.
 has() { A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; A shell cat /sdcard/ui.xml | grep -q "$1"; }
 if [ -n "$3" ]; then
   A shell input tap 540 1100; sleep 2
-  for i in $(seq 40); do has 'text="Нажми, чтобы' && break; A shell input tap 80 1100; sleep 1; done
+  for i in $(seq 40); do has 'text="Тема [0-9]* из ' && break; A shell input tap 80 1100; sleep 1; done
   A shell input tap 1000 1100; sleep 2
   for i in $(seq 40); do
-    has "text=\"$3\"" && ! has 'text="Нажми, чтобы' && break
+    has "text=\"$3\"" && ! has 'text="Тема [0-9]* из ' && break
     A shell input tap 1000 1100; sleep 1
   done
 fi
