@@ -156,7 +156,6 @@ fun CardsScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа — под заголовком.
             // На стартовом экране полоса невидима, но место держит: карта не меняет размер и экран не скачет.
-            // (Пробовали над нижними кнопками — неудобно: прогресс ищут глазами вверху.)
             val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
             Row(
                 Modifier
@@ -177,7 +176,6 @@ fun CardsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
-                // сколько темы прочитано — тут, а не в шапке: там длинное название темы не влезало рядом со значками
                 Text(
                     " · ${reader.percent(readIds)} %",
                     style = MaterialTheme.typography.labelMedium,

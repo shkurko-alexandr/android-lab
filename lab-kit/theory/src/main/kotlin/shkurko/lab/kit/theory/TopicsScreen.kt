@@ -97,7 +97,6 @@ fun TopicsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    // процент раздела — тут, а не в шапке: там длинное название не влезало рядом со значками
                     ProgressLine(read, part.cardCount, Modifier.padding(top = LabTheme.spacing.m), withPercent = true)
                 }
             }

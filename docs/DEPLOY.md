@@ -13,21 +13,7 @@
 - `<курс>-lab-latest.update` и `<курс>-lab-latest-debug.update` — метаданные для автообновления.
 
 ## Автообновление
-Приложение само проверяет папку курса (модуль `lab-kit/updater`): при старте — не чаще раза в час,
-вручную — тап по версии на главном экране. Release-сборка следит за `.update` release, debug — за debug.
-- `.update` — строки `version`, `buildTime` (секунды), `buildNumber` (число коммитов — номер сборки на главном
-  экране), `commit`, `sha256`, `apk`. Обновление есть, если
-  `buildTime` в файле больше, чем в установленной сборке (`BuildConfig.BUILD_TIME`, его передают
-  `deploy.py` и `install.sh` через `-Plab.buildTime`).
-- Папку приложение читает без ключей: список — `drive.google.com/embeddedfolderview?id=<папка>`, файл —
-  `drive.usercontent.google.com/download?id=<файл>&export=download&confirm=t` (`confirm=t` пропускает
-  предупреждение «не удалось проверить на вирусы», которое Диск показывает для APK). Папка должна быть открыта
-  «всем, у кого есть ссылка» на чтение.
-- id папки — `update.folder` в `<курс>/local.properties`; нет — автообновление выключено.
-- Скачанный APK сверяется с `sha256`, затем система спрашивает установку; при первом обновлении Android
-  попросит разрешить «Установку из этого источника».
-- Play Protect может показать «App scan recommended» (приложения нет в Play): «More details» →
-  «Install without scanning». Если закрыть этот диалог, установка отменится (`INSTALL_FAILED_VERIFICATION_FAILURE`).
+Как приложение находит и ставит обновление — [specs/updates.md](specs/updates.md).
 
 `deploy.py --debug-only` выкладывает только debug-сборку и её `.update` — без CHANGELOG, новой версии и тега.
 Это для работы «без кабеля»: телефон владельца подхватит сборку при старте или по тапу на версию.
