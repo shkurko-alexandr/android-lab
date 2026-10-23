@@ -86,8 +86,7 @@ import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NightPaletteItems
-import shkurko.lab.kit.designsystem.component.PathTitle
-import shkurko.lab.kit.designsystem.component.ProgressTitle
+import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
@@ -134,9 +133,6 @@ fun CardsScreen(
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
-    // меню «⋮»: редкие действия; palettes — вместо пунктов меню показан выбор ночной темы
-    var menu by remember { mutableStateOf(false) }
-    var palettes by remember { mutableStateOf(false) }
     // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
     var finishing by remember { mutableStateOf(false) }
 
@@ -166,60 +162,40 @@ fun CardsScreen(
     }
 
     LabScaffold(
-        titleContent = {
-            TopicTitle(
-                intro = pager.currentPage == 0,
-                theory = theory,
-                part = theory.partOf(topic),
-                topic = topic,
-                percent = reader.percent(readIds),
-                readIds = readIds,
-                onOpenPart = onOpenPart,
-            )
-        },
+        overline = { TopicOverline(pager.currentPage == 0, theory, theory.partOf(topic), topic, readIds, onOpenPart) },
+        titleContent = { TopicName(pager.currentPage == 0, theory.partOf(topic), topic) },
         onBack = onBack,
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
-            if (onHome != null) {
-                IconButton(onClick = onHome) {
-                    Icon(LabIcons.Home, contentDescription = "На главный")
-                }
-            }
-            Box {
-                IconButton(onClick = { menu = true }) {
-                    Icon(LabIcons.MoreVert, contentDescription = "Ещё")
-                }
-                val closeMenu = {
-                    menu = false
-                    palettes = false
-                }
-                DropdownMenu(expanded = menu, onDismissRequest = closeMenu) {
-                    if (palettes && nightPalette != null) {
-                        NightPaletteItems(nightPalette) { palette ->
-                            onNightPalette(palette)
-                            closeMenu()
-                        }
-                    } else {
-                        // днём переключать нечего: палитры только у тёмной темы
-                        if (nightPalette != null && isSystemInDarkTheme()) {
-                            DropdownMenuItem(
-                                text = { Text("Ночная тема") },
-                                onClick = { palettes = true },
-                                leadingIcon = { Icon(LabIcons.DarkMode, contentDescription = null) },
-                                trailingIcon = {
-                                    Text(nightPalette.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                },
-                            )
-                        }
+            if (onHome != null) HomeAction(onHome)
+            OverflowMenu { close ->
+                // вместо пунктов меню — выбор ночной темы; сбрасывается, когда меню закрыто
+                var palettes by remember { mutableStateOf(false) }
+                if (palettes && nightPalette != null) {
+                    NightPaletteItems(nightPalette) { palette ->
+                        onNightPalette(palette)
+                        close()
+                    }
+                } else {
+                    // днём переключать нечего: палитры только у тёмной темы
+                    if (nightPalette != null && isSystemInDarkTheme()) {
                         DropdownMenuItem(
-                            text = { Text("Сбросить прогресс темы") },
-                            onClick = {
-                                closeMenu()
-                                confirmReset = true
+                            text = { Text("Ночная тема") },
+                            onClick = { palettes = true },
+                            leadingIcon = { Icon(LabIcons.DarkMode, contentDescription = null) },
+                            trailingIcon = {
+                                Text(nightPalette.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             },
-                            leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
                         )
                     }
+                    DropdownMenuItem(
+                        text = { Text("Сбросить прогресс темы") },
+                        onClick = {
+                            close()
+                            confirmReset = true
+                        },
+                        leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
+                    )
                 }
             }
         },
@@ -279,6 +255,12 @@ fun CardsScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
+                )
+                // сколько темы прочитано — тут, а не в шапке: там длинное название темы не влезало рядом со значками
+                Text(
+                    " · ${reader.percent(readIds)} %",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
@@ -396,74 +378,68 @@ fun CardsScreen(
 }
 
 /**
- * Заголовок экрана темы. На стартовом экране — «Раздел Название» и под ним точки разделов:
- * тема и так на экране, а процент ещё ни к чему. На карточках — раздел акцентной крошкой с точками тем, крупно — тема и процент.
- * Заголовки сменяются плавно (crossfade).
+ * Надстрочка экрана темы. На стартовом экране — точки разделов: где мы среди разделов курса.
+ * На карточках — раздел акцентной крошкой и точки тем. Сменяется плавно (crossfade), высота одна —
+ * значки в строке названия не прыгают.
  */
 @Composable
-private fun TopicTitle(
+private fun TopicOverline(
     intro: Boolean,
     theory: Theory,
     part: TheoryPart,
     topic: TheoryTopic,
-    percent: Int,
     readIds: Set<String>,
     onOpenPart: () -> Unit,
 ) {
-    val fade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(TITLE_FADE_MS))
-    AnimatedContent(intro, transitionSpec = { fade }, label = "title") { onIntro ->
+    AnimatedContent(intro, transitionSpec = { titleFade }, label = "overline") { onIntro ->
         if (onIntro) {
-            // «Раздел Название» и под ним точки разделов — где мы среди разделов курса
-            Column {
-                // шрифт чуть меньше обычного заголовка: «Раздел Устранение проблем» влезает в 393 dp.
-                // «Раздел» — акцентным цветом: отделён от названия без лишних символов в узкой строке.
-                val accent = MaterialTheme.colorScheme.primary
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(color = accent)) { append("Раздел ") }
-                        append(part.title)
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val number = theory.parts.indexOf(part)
-                StepDots(
-                    count = theory.parts.size,
-                    current = number,
-                    isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
-                    description = "Раздел " + (number + 1) + " из " + theory.parts.size,
-                    modifier = Modifier.padding(top = LabTheme.spacing.xs),
-                )
-            }
+            val number = theory.parts.indexOf(part)
+            StepDots(
+                count = theory.parts.size,
+                current = number,
+                isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+                description = "Раздел " + (number + 1) + " из " + theory.parts.size,
+            )
         } else {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
-                    Text(
-                        part.title,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        modifier = Modifier
-                            .clip(MaterialTheme.shapes.small)
-                            .clickable(onClick = onOpenPart)
-                            .padding(horizontal = 2.dp),
-                    )
-                    val number = part.topics.indexOf(topic)
-                    StepDots(
-                        count = part.topics.size,
-                        current = number,
-                        isDone = { part.topics[it].isDone(readIds) },
-                        description = "Тема " + (number + 1) + " из " + part.topics.size,
-                        modifier = Modifier.padding(start = LabTheme.spacing.s),
-                    )
-                }
-                ProgressTitle(topic.title, percent)
+            // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
+            PathLine(listOf(Crumb(part.title, onOpenPart))) {
+                val number = part.topics.indexOf(topic)
+                StepDots(
+                    count = part.topics.size,
+                    current = number,
+                    isDone = { part.topics[it].isDone(readIds) },
+                    description = "Тема " + (number + 1) + " из " + part.topics.size,
+                    modifier = Modifier.padding(start = LabTheme.spacing.s),
+                )
             }
         }
     }
 }
+
+/**
+ * Название экрана темы: на стартовом экране — «Раздел Название» («Раздел» акцентом: отделён от названия
+ * без лишних символов), на карточках — тема. Процент прочитанного — в строке шагов под шапкой.
+ */
+@Composable
+private fun TopicName(intro: Boolean, part: TheoryPart, topic: TheoryTopic) {
+    AnimatedContent(intro, transitionSpec = { titleFade }, label = "title") { onIntro ->
+        if (onIntro) {
+            val accent = MaterialTheme.colorScheme.primary
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(color = accent)) { append("Раздел ") }
+                    append(part.title)
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(topic.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private val titleFade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(TITLE_FADE_MS))
 
 /**
  * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,

@@ -1,7 +1,6 @@
 package shkurko.lab.kit.designsystem.component
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,45 +51,36 @@ fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
 }
 
 /**
- * Заголовок с путём для глубоких экранов: сверху мелкая строка «Теория › Основы» (звенья кликабельны),
- * под ней — название экрана целиком. Три уровня крошек в одну строку на телефоне не помещаются.
- * [percent] — сколько пройдено, рисуется рядом с названием. [pathExtra] — что показать в строке пути после
- * крошек (например, прогресс по темам раздела). Крошки — акцентным цветом: так путь отличается от названия.
+ * Путь для глубоких экранов — надстрочка над названием (LabScaffold с overline): «Теория › Основы»,
+ * звенья кликабельны. Три уровня крошек в одну строку с названием на телефоне не помещаются.
+ * [extra] — что показать после крошек (например, прогресс по темам раздела точками).
+ * Крошки — акцентным цветом: так путь отличается от названия.
  */
 @Composable
-fun PathTitle(
-    path: List<Crumb>,
-    title: String,
-    modifier: Modifier = Modifier,
-    percent: Int? = null,
-    pathExtra: @Composable () -> Unit = {},
-) {
-    Column(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            path.forEachIndexed { index, crumb ->
-                if (index > 0) {
-                    Icon(
-                        LabIcons.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-                Text(
-                    text = crumb.label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
-                        .then(if (crumb.onClick != null) Modifier.clickable(onClick = crumb.onClick) else Modifier)
-                        .padding(horizontal = 2.dp),
+fun PathLine(path: List<Crumb>, modifier: Modifier = Modifier, extra: @Composable () -> Unit = {}) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        path.forEachIndexed { index, crumb ->
+            if (index > 0) {
+                Icon(
+                    LabIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
                 )
             }
-            pathExtra()
+            Text(
+                text = crumb.label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .then(if (crumb.onClick != null) Modifier.clickable(onClick = crumb.onClick) else Modifier)
+                    .padding(horizontal = 2.dp),
+            )
         }
-        ProgressTitle(title, percent)
+        extra()
     }
 }
 

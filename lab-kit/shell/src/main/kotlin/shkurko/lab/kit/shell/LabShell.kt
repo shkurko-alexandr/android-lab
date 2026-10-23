@@ -140,6 +140,7 @@ fun LabShell(
                     onBack = nav::back,
                     onOpenTopic = { nav.open("theory/topic/${theory.topics.indexOf(it)}") },
                     onOpenPart = showPart,
+                    onHome = { nav.backTo("home") },
                 )
 
                 route.startsWith("theory/topic/") -> {

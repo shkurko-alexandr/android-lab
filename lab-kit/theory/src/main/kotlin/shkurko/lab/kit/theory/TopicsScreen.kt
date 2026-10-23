@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -40,7 +41,7 @@ import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
-import shkurko.lab.kit.designsystem.component.PathTitle
+import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Темы одного раздела с прогрессом чтения. */
@@ -52,35 +53,42 @@ fun TopicsScreen(
     onBack: () -> Unit,
     onOpenTopic: (topic: TheoryTopic) -> Unit,
     onOpenPart: (part: TheoryPart) -> Unit,
+    /** Сразу на главный экран — домик в верхней панели; null — домика нет. */
+    onHome: (() -> Unit)? = null,
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     val read = part.readCount(readIds)
 
     LabScaffold(
-        titleContent = {
-            PathTitle(
-                listOf(Crumb("Теория", onBack)),
-                part.title,
-                percent =
-                    read * 100 / part.cardCount.coerceAtLeast(1),
-                // разделы теории точками — видно, сколько разделов впереди
-                pathExtra = {
-                    val number = theory.parts.indexOf(part)
-                    StepDots(
-                        count = theory.parts.size,
-                        current = number,
-                        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
-                        description = "Раздел " + (number + 1) + " из " + theory.parts.size,
-                        modifier = Modifier.padding(start = LabTheme.spacing.s),
-                    )
-                },
-            )
+        // разделы теории точками — видно, сколько разделов впереди
+        overline = {
+            PathLine(listOf(Crumb("Теория", onBack))) {
+                val number = theory.parts.indexOf(part)
+                StepDots(
+                    count = theory.parts.size,
+                    current = number,
+                    isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+                    description = "Раздел " + (number + 1) + " из " + theory.parts.size,
+                    modifier = Modifier.padding(start = LabTheme.spacing.s),
+                )
+            }
         },
+        titleContent = { Text(part.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         onBack = onBack,
+        // как на экране темы: домик на виду, редкое — в «⋮»
         actions = {
-            IconButton(onClick = { confirmReset = true }, enabled = read > 0) {
-                Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс раздела")
+            if (onHome != null) HomeAction(onHome)
+            OverflowMenu { close ->
+                DropdownMenuItem(
+                    text = { Text("Сбросить прогресс раздела") },
+                    onClick = {
+                        close()
+                        confirmReset = true
+                    },
+                    leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
+                    enabled = read > 0,
+                )
             }
         },
     ) { padding ->
@@ -100,7 +108,8 @@ fun TopicsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    ProgressLine(read, part.cardCount, Modifier.padding(top = LabTheme.spacing.m))
+                    // процент раздела — тут, а не в шапке: там длинное название не влезало рядом со значками
+                    ProgressLine(read, part.cardCount, Modifier.padding(top = LabTheme.spacing.m), withPercent = true)
                 }
             }
             itemsIndexed(part.topics, key = { _, topic -> topic.id }) { index, topic ->
@@ -180,13 +189,14 @@ private fun TopicCard(number: Int, topic: TheoryTopic, read: Int, onClick: () ->
     }
 }
 
-/** Полоска прогресса + «12 / 24» или «50 %» (если [percent]). */
+/** Полоска прогресса + «12 / 24», «50 %» (если [percent]) или «12 / 24 · 50 %» (если [withPercent]). */
 @Composable
 fun ProgressLine(
     read: Int,
     total: Int,
     modifier: Modifier = Modifier,
     percent: Boolean = false,
+    withPercent: Boolean = false,
     color: Color = MaterialTheme.colorScheme.primary,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -199,7 +209,13 @@ fun ProgressLine(
             modifier = Modifier.weight(1f),
         )
         Text(
-            if (percent) "${if (total == 0) 0 else read * 100 / total} %" else "$read / $total",
+            (if (total == 0) 0 else read * 100 / total).let { p ->
+                when {
+                    percent -> "$p %"
+                    withPercent -> "$read / $total · $p %"
+                    else -> "$read / $total"
+                }
+            },
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.End,
