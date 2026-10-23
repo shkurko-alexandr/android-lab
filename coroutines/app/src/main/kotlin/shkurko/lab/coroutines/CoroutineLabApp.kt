@@ -1,28 +1,24 @@
 package shkurko.lab.coroutines
 
-import android.app.Application
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
-import shkurko.lab.kit.shell.LabServices
-import shkurko.lab.kit.shell.UpdateConfig
+import shkurko.lab.kit.shell.LabApplication
+import shkurko.lab.kit.shell.LabBuildInfo
 
-class CoroutineLabApp : Application() {
-    /**
-     * Прогресс чтения, отзывы и scope приложения (карточка «applicationScope» в теории) — из ../lab-kit/shell.
-     * Адрес таблицы отзывов — из local.properties (docs/FEEDBACK.md).
-     */
-    val services: LabServices by lazy {
-        LabServices(
-            this,
-            BuildConfig.FEEDBACK_URL,
-            UpdateConfig(
-                BuildConfig.UPDATE_FOLDER,
-                BuildConfig.BUILD_TIME,
-                BuildConfig.DEBUG,
-                BuildConfig.BUILD_NUMBER,
-            ),
-        )
-    }
+/**
+ * Прогресс чтения, отзывы и scope приложения (карточка «applicationScope» в теории) — LabApplication
+ * из ../lab-kit/shell. Адреса — local.properties (docs/FEEDBACK.md, docs/DEPLOY.md).
+ */
+class CoroutineLabApp : LabApplication() {
+    override val buildInfo = LabBuildInfo(
+        course = "coroutines",
+        versionName = BuildConfig.VERSION_NAME,
+        feedbackUrl = BuildConfig.FEEDBACK_URL,
+        updateFolder = BuildConfig.UPDATE_FOLDER,
+        buildTime = BuildConfig.BUILD_TIME,
+        buildNumber = BuildConfig.BUILD_NUMBER,
+        debug = BuildConfig.DEBUG,
+    )
 
     override fun onCreate() {
         // Debug-режим корутин: к имени потока дописывается имя корутины ("main @screen#3"),
@@ -30,6 +26,5 @@ class CoroutineLabApp : Application() {
         // Включать нужно ДО первого использования корутин. В релизе обычно не включают.
         System.setProperty(DEBUG_PROPERTY_NAME, DEBUG_PROPERTY_VALUE_ON)
         super.onCreate()
-        services.start()
     }
 }

@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import shkurko.lab.coroutines.BuildConfig
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.plannedLessons
 import shkurko.lab.coroutines.theory.coroutinesTheory
@@ -19,13 +18,13 @@ import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
+import shkurko.lab.kit.shell.Route
 
 /** Главный экран: «Справочник» — из lab-kit, ниже — уроки этого курса. */
 @Composable
 fun LabShellScope.HomeScreen() {
     LabHomeScreen(
         title = "Coroutines Lab",
-        appVersion = BuildConfig.VERSION_NAME,
         theory = coroutinesTheory,
         theoryHint = "Карточки: многопоточность, корутины, Flow, практики, ошибки, тесты",
         // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
@@ -38,7 +37,7 @@ fun LabShellScope.HomeScreen() {
                 title = lesson.title,
                 subtitle = lesson.summary,
                 leading = { NumberBadge(lesson.number) },
-            ) { nav.open("lesson/${lesson.number}") }
+            ) { nav.open(Route.Lesson(lesson.number)) }
         }
 
         item { SectionHeader("Скоро") }

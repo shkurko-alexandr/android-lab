@@ -61,7 +61,6 @@ import shkurko.lab.kit.theory.readCount
 @Composable
 fun LabShellScope.LabHomeScreen(
     title: String,
-    appVersion: String,
     theory: Theory,
     /** Что в теории — коротко, для подписи пункта «Теория». */
     theoryHint: String,
@@ -79,7 +78,7 @@ fun LabShellScope.LabHomeScreen(
     val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(collapse.nestedScrollConnection),
-        topBar = { HomeTopBar(collapse.state, title, appVersion, titleColor, titleContentColor) },
+        topBar = { HomeTopBar(collapse.state, title, titleColor, titleContentColor) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -99,7 +98,7 @@ fun LabShellScope.LabHomeScreen(
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
-                ) { nav.open("theory") }
+                ) { nav.open(Route.Theory) }
             }
             item {
                 MenuCard(
@@ -128,7 +127,6 @@ fun LabShellScope.LabHomeScreen(
 private fun LabShellScope.HomeTopBar(
     state: TopAppBarState,
     title: String,
-    appVersion: String,
     titleColor: Color,
     titleContentColor: Color,
 ) {
@@ -187,15 +185,7 @@ private fun LabShellScope.HomeTopBar(
                             contentColor = colors.onPrimaryContainer,
                         ) {
                             Text(
-                                appVersion + (
-                                    if (services.buildNumber >
-                                        0
-                                    ) {
-                                        " · сборка " + services.buildNumber
-                                    } else {
-                                        ""
-                                    }
-                                    ),
+                                versionLabel(services.buildInfo),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(
                                     horizontal = LabTheme.spacing.s,
@@ -233,6 +223,10 @@ private fun TitleBadge(title: String, titleColor: Color, titleContentColor: Colo
         }
     }
 }
+
+/** «0.16.7 · сборка 158»; у сборки из IDE номера нет. */
+internal fun versionLabel(info: LabBuildInfo): String =
+    info.versionName + if (info.buildNumber > 0) " · сборка " + info.buildNumber else ""
 
 /** Высота свёрнутой шапки — как у верхней панели Material. */
 private val COLLAPSED_HEIGHT = 64.dp

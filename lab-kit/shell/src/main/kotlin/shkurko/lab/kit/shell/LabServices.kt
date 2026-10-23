@@ -13,28 +13,14 @@ import shkurko.lab.kit.feedback.SheetsFeedbackSender
 import shkurko.lab.kit.theory.ReadProgress
 import shkurko.lab.kit.updater.Updater
 
-/** Параметры сборки из BuildConfig курса: папка Диска для обновлений, время и номер сборки, debug или release. */
-data class UpdateConfig(
-    val folderId: String = "",
-    val buildTime: Long = 0,
-    val debug: Boolean = false,
-    val buildNumber: Int = 0,
-)
-
 /**
- * Сервисы приложения курса — по одному на процесс: создаёт Application курса.
- * [feedbackUrl] — адрес Apps Script таблицы отзывов (BuildConfig.FEEDBACK_URL); пустой — отзывы только копятся.
- * [update] — автообновление из папки Диска (BuildConfig.UPDATE_FOLDER, BUILD_TIME, DEBUG).
+ * Сервисы приложения курса — по одному на процесс: создаёт [LabApplication].
  */
-class LabServices(app: Application, feedbackUrl: String, update: UpdateConfig = UpdateConfig()) {
+class LabServices(app: Application, val buildInfo: LabBuildInfo) {
     /** Палитра тёмной темы, выбранная на главном экране. */
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
-    /** Номер сборки установленного приложения (число коммитов) — показывает главный экран; 0 — сборка из IDE. */
-    val buildNumber: Int = update.buildNumber
-
-    /** Автообновление: курс — последняя часть applicationId (shkurko.lab.compose → compose). */
-    val updater = Updater(app, update.folderId, app.packageName.substringAfterLast('.'), update.debug, update.buildTime)
+    val updater = Updater(app, buildInfo.updateFolder, buildInfo.course, buildInfo.debug, buildInfo.buildTime)
 
     /** Статус прочтения карточек теории. */
     val readProgress: ReadProgress by lazy { ReadProgress(app) }
@@ -51,11 +37,11 @@ class LabServices(app: Application, feedbackUrl: String, update: UpdateConfig = 
     val feedback: FeedbackOutbox by lazy {
         FeedbackOutbox(
             store = FeedbackStore(app.filesDir),
-            sender = feedbackUrl.takeIf { it.isNotBlank() }?.let(::SheetsFeedbackSender),
+            sender = buildInfo.feedbackUrl.takeIf { it.isNotBlank() }?.let(::SheetsFeedbackSender),
         )
     }
 
-    /** Отзывы, не ушедшие в прошлый раз (не было сети), — отправить. Вызывать из Application.onCreate. */
+    /** Отзывы, не ушедшие в прошлый раз (не было сети), — отправить. Вызывает LabApplication.onCreate. */
     fun start() {
         appScope.launch(CoroutineName("feedback-flush")) { feedback.flush() }
     }

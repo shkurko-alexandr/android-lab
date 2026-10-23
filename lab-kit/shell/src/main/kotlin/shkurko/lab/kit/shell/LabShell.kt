@@ -15,21 +15,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
-import shkurko.lab.kit.feedback.Feedback
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackDrafts
 import shkurko.lab.kit.feedback.FeedbackSheet
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
 import shkurko.lab.kit.theory.CardsScreen
+import shkurko.lab.kit.theory.LessonCatalog
 import shkurko.lab.kit.theory.PartsScreen
 import shkurko.lab.kit.theory.SearchScreen
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
-import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TopicsScreen
-import shkurko.lab.kit.theory.asText
 import shkurko.lab.kit.updater.UpdateDialog
 
 /** То, что курс получает в своих экранах: навигация, сервисы и «поменять имя для отзывов». */
@@ -41,19 +39,15 @@ class LabShellScope internal constructor(
 
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
- * Маршруты «theory…» рисует сам; остальные (главный экран «home», уроки) — [routes] курса.
- *
- * [lessonTitle] и [availableLessons] — для ссылок «Где посмотреть вживую» на карточках;
- * ссылка ведёт на маршрут «lesson/N» — его рисует курс.
+ * Экраны теории рисует сам; остальные ([Route.Home], [Route.Lesson]) — [routes] курса.
+ * [lessons] — для ссылок «Где посмотреть вживую» на карточках: они открывают [Route.Lesson].
  */
 @Composable
 fun LabShell(
     theory: Theory,
     services: LabServices,
-    appVersion: String,
-    lessonTitle: (Int) -> String? = { null },
-    availableLessons: Set<Int> = emptySet(),
-    routes: @Composable LabShellScope.(route: String) -> Unit,
+    lessons: LessonCatalog = LessonCatalog.None,
+    routes: @Composable LabShellScope.(route: Route) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).
     // Палитру тёмной темы выбирают на главном экране — тема меняется сразу.
@@ -74,22 +68,9 @@ fun LabShell(
         val drafts = remember { FeedbackDrafts() }
         val draftMap by drafts.drafts.collectAsStateWithLifecycle()
         val send: (cardId: String, draft: FeedbackDraft) -> Unit = { cardId, draft ->
-            theory.findCard(cardId)?.let { (topic, card) ->
-                val user = services.feedbackUser
-                val feedback = Feedback(
-                    timestamp = Instant.now().toString(),
-                    appVersion = appVersion,
-                    user = user.name.value,
-                    installId = user.installId,
-                    device = user.device,
-                    android = user.android,
-                    part = theory.partOf(topic).id, // коды, а не названия: переименование не рвёт историю
-                    topic = topic.id,
-                    cardId = card.id,
-                    comment = draft.comment.trim(),
-                    cardText = card.asText(),
-                    parts = draft.parts,
-                )
+            val author = services.feedbackUser.author
+            val version = services.buildInfo.versionName
+            theory.feedbackFor(cardId, draft, author, version, Instant.now().toString())?.let { feedback ->
                 // в scope приложения: экран можно закрыть, отправка продолжится
                 services.appScope.launch { services.feedback.submit(feedback) }
             }
@@ -102,11 +83,8 @@ fun LabShell(
         var askName by rememberSaveable { mutableStateOf(!services.feedbackUser.nameAsked) }
         val scope = remember(nav, services) { LabShellScope(nav, services, editUserName = { askName = true }) }
 
-        val partRoute: (TheoryPart) -> String = { "theory/part/${theory.parts.indexOf(it)}" }
-        val showPart: (TheoryPart) -> Unit = { nav.showPart(partRoute(it)) }
-        val showNextTopic: (TheoryTopic) -> Unit = { topic ->
-            nav.showNextTopic(partRoute(theory.partOf(topic)), "theory/topic/${theory.topics.indexOf(topic)}")
-        }
+        val partRoute: (TheoryTopic) -> Route.Part = { Route.Part(theory.parts.indexOf(theory.partOf(it))) }
+        val topicRoute: (TheoryTopic) -> Route.Topic = { Route.Topic(theory.topics.indexOf(it)) }
         BackHandler(enabled = nav.canGoBack, onBack = nav::back)
 
         // Автообновление: на старте — тихая проверка (не чаще раза в час), вручную — тап по версии на главном
@@ -115,57 +93,54 @@ fun LabShell(
         LaunchedEffect(Unit) { updater.check(manual = false) }
 
         val route = nav.route
-        nav.stateHolder.SaveableStateProvider(route) {
-            when {
-                route == "theory" -> PartsScreen(
+        nav.stateHolder.SaveableStateProvider(route.path) {
+            when (route) {
+                Route.Theory -> PartsScreen(
                     theory = theory,
                     progress = services.readProgress,
                     onBack = nav::back,
-                    onOpenPart = { nav.open("theory/part/$it") },
-                    onSearch = { nav.open("theory/search") },
+                    onOpenPart = { nav.open(Route.Part(it)) },
+                    onSearch = { nav.open(Route.Search) },
                     feedbackPending = feedbackPending.size,
                     onExportFeedback = { shareFeedbackCsv(context, feedbackHistory) },
                 )
 
-                route == "theory/search" -> SearchScreen(
+                Route.Search -> SearchScreen(
                     theory = theory,
                     onBack = nav::back,
-                    onOpenCard = { topic, card -> nav.open("theory/topic/${theory.topics.indexOf(topic)}/$card") },
+                    onOpenCard = { topic, card -> nav.open(topicRoute(topic).copy(card = card)) },
                 )
 
-                route.startsWith("theory/part/") -> TopicsScreen(
+                is Route.Part -> TopicsScreen(
                     theory = theory,
-                    part = theory.parts[route.removePrefix("theory/part/").toInt()],
+                    part = theory.parts[route.index],
                     progress = services.readProgress,
                     onBack = nav::back,
-                    onOpenTopic = { nav.open("theory/topic/${theory.topics.indexOf(it)}") },
-                    onOpenPart = showPart,
-                    onHome = { nav.backTo("home") },
+                    onOpenTopic = { nav.open(topicRoute(it)) },
+                    onOpenPart = { nav.showPart(Route.Part(theory.parts.indexOf(it))) },
+                    onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,
                 )
 
-                route.startsWith("theory/topic/") -> {
-                    // «theory/topic/5» — со стартового экрана темы, «theory/topic/5/2» — из поиска, сразу на карточку 2
-                    val ids = route.removePrefix("theory/topic/").split("/").map { it.toInt() }
-                    val topic = theory.topics[ids[0]]
-                    val topicPart = partRoute(theory.partOf(topic))
+                is Route.Topic -> {
+                    val topic = theory.topics[route.index]
+                    val topicPart = partRoute(topic)
                     CardsScreen(
                         theory = theory,
                         topic = topic,
-                        initialCard = ids.getOrNull(1),
+                        initialCard = route.card,
                         onOpenPart = { if (topicPart in nav) nav.backTo(topicPart) else nav.open(topicPart) },
                         progress = services.readProgress,
-                        lessonTitle = lessonTitle,
-                        availableLessons = availableLessons,
+                        lessons = lessons,
                         onBack = nav::back,
-                        onOpenLesson = { nav.open("lesson/$it") },
-                        onOpenTopic = showNextTopic,
+                        onOpenLesson = { nav.open(Route.Lesson(it)) },
+                        onOpenTopic = { nav.showNextTopic(partRoute(it), topicRoute(it)) },
                         onFeedback = { feedbackCard = it },
                         ratings = ratings,
                         draftRatings = draftMap.mapValues { it.value.parts.average() ?: 0.0 },
                         onLeaveCard = onLeaveCard,
-                        onHome = { nav.backTo("home") },
+                        onHome = { nav.backTo(Route.Home) },
                         nightPalette = night,
                         onNightPalette = services.themeSettings::setNight,
                     )

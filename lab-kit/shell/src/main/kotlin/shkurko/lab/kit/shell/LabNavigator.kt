@@ -11,21 +11,22 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 
 /**
- * Навигация намеренно простая: стек строк-маршрутов. «Назад» снимает верхний маршрут.
- * Маршруты теории: «theory» → «theory/part/1» → «theory/topic/5»; поиск — «theory/search» → «theory/topic/5/2».
+ * Навигация намеренно простая: стек экранов [Route] (хранится строками [Route.path]). «Назад» снимает верхний.
+ * Теория: Theory → Part → Topic; поиск — Search → Topic с карточкой.
  */
 class LabNavigator internal constructor(
     private val backStack: SnapshotStateList<String>,
     /** Сохраняет состояние экранов в стеке (например, открытую карточку темы), пока поверх открыт другой. */
     internal val stateHolder: SaveableStateHolder,
 ) {
-    val route: String get() = backStack.last()
+    /** Верхний экран; незнакомая строка (сохранена старой версией) — главный. */
+    val route: Route get() = Route.parse(backStack.last()) ?: Route.Home
     val canGoBack: Boolean get() = backStack.size > 1
 
-    operator fun contains(route: String): Boolean = route in backStack
+    operator fun contains(route: Route): Boolean = route.path in backStack
 
-    fun open(route: String) {
-        backStack.add(route)
+    fun open(route: Route) {
+        backStack.add(route.path)
     }
 
     fun back() {
@@ -36,34 +37,30 @@ class LabNavigator internal constructor(
     }
 
     /** Назад до [route]; если его нет в стеке — ничего не делаем (иначе сняли бы всё до пустого стека). */
-    fun backTo(route: String) {
-        if (route !in backStack) return
-        while (backStack.last() != route) back()
+    fun backTo(route: Route) {
+        if (route !in this) return
+        while (backStack.last() != route.path) back()
     }
 
     /** Открыть раздел так, чтобы под ним был список разделов «theory», без лишних экранов в стеке. */
-    fun showPart(partRoute: String) {
-        backTo(THEORY)
-        open(partRoute)
+    fun showPart(part: Route.Part) {
+        backTo(Route.Theory)
+        open(part)
     }
 
     /**
      * Переход «Следующая тема»: под темой всегда лежит список тем её раздела, поэтому «назад» из следующей
      * темы ведёт к её разделу, а стек не растёт от темы к теме.
      */
-    fun showNextTopic(partRoute: String, topicRoute: String) {
-        if (partRoute in backStack) backTo(partRoute) else showPart(partRoute)
-        open(topicRoute)
-    }
-
-    internal companion object {
-        const val THEORY = "theory"
+    fun showNextTopic(part: Route.Part, topic: Route.Topic) {
+        if (part in this) backTo(part) else showPart(part)
+        open(topic)
     }
 }
 
 @Composable
-fun rememberLabNavigator(start: String = "home"): LabNavigator {
-    val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf(start) }
+fun rememberLabNavigator(start: Route = Route.Home): LabNavigator {
+    val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf(start.path) }
     val stateHolder = rememberSaveableStateHolder()
     return remember(backStack, stateHolder) { LabNavigator(backStack, stateHolder) }
 }

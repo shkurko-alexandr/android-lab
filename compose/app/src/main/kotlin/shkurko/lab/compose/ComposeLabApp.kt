@@ -1,26 +1,17 @@
 package shkurko.lab.compose
 
-import android.app.Application
-import shkurko.lab.kit.shell.LabServices
-import shkurko.lab.kit.shell.UpdateConfig
+import shkurko.lab.kit.shell.LabApplication
+import shkurko.lab.kit.shell.LabBuildInfo
 
-class ComposeLabApp : Application() {
-    /** Прогресс чтения, отзывы и scope приложения — из ../lab-kit/shell. Адрес таблицы — local.properties. */
-    val services: LabServices by lazy {
-        LabServices(
-            this,
-            BuildConfig.FEEDBACK_URL,
-            UpdateConfig(
-                BuildConfig.UPDATE_FOLDER,
-                BuildConfig.BUILD_TIME,
-                BuildConfig.DEBUG,
-                BuildConfig.BUILD_NUMBER,
-            ),
-        )
-    }
-
-    override fun onCreate() {
-        super.onCreate()
-        services.start()
-    }
+/** Прогресс чтения, отзывы, обновления — LabApplication из ../lab-kit/shell. Адреса — local.properties. */
+class ComposeLabApp : LabApplication() {
+    override val buildInfo = LabBuildInfo(
+        course = "compose",
+        versionName = BuildConfig.VERSION_NAME,
+        feedbackUrl = BuildConfig.FEEDBACK_URL,
+        updateFolder = BuildConfig.UPDATE_FOLDER,
+        buildTime = BuildConfig.BUILD_TIME,
+        buildNumber = BuildConfig.BUILD_NUMBER,
+        debug = BuildConfig.DEBUG,
+    )
 }

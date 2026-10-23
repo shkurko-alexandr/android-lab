@@ -1,41 +1,36 @@
 package shkurko.lab.coroutines
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import shkurko.lab.coroutines.core.ui.LessonScreen
 import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
 import shkurko.lab.coroutines.theory.coroutinesTheory
-import shkurko.lab.kit.shell.LabShell
+import shkurko.lab.kit.shell.LabActivity
+import shkurko.lab.kit.shell.LabShellScope
+import shkurko.lab.kit.shell.Route
+import shkurko.lab.kit.theory.LessonCatalog
 
 /**
- * Каркас (тема, стек экранов, теория, отзывы) — LabShell из ../lab-kit/shell.
- * Здесь — только то, что есть у этого курса: главный экран «home» и уроки «lesson/4».
- * (Navigation Compose здесь только отвлекал бы от корутин: навигация — простой стек строк-маршрутов.)
+ * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
+ * Здесь — только то, что есть у этого курса: главный экран и уроки.
+ * (Navigation Compose здесь только отвлекал бы от корутин: навигация — простой стек экранов.)
  */
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val services = (application as CoroutineLabApp).services
-        setContent {
-            LabShell(
-                theory = coroutinesTheory,
-                services = services,
-                appVersion = BuildConfig.VERSION_NAME,
-                lessonTitle = ::lessonTitle,
-                availableLessons = allLessons.map { it.number }.toSet(),
-            ) { route ->
-                if (route.startsWith("lesson/")) {
-                    val number = route.removePrefix("lesson/").toInt()
-                    LessonScreen(allLessons.first { it.number == number }, onBack = nav::back)
-                } else {
-                    HomeScreen()
-                }
-            }
+class MainActivity : LabActivity() {
+    override val theory = coroutinesTheory
+
+    override val lessons = object : LessonCatalog {
+        override fun title(number: Int) = lessonTitle(number)
+
+        override fun isAvailable(number: Int) = allLessons.any { it.number == number }
+    }
+
+    @Composable
+    override fun LabShellScope.Screen(route: Route) {
+        if (route is Route.Lesson) {
+            LessonScreen(allLessons.first { it.number == route.number }, onBack = nav::back)
+        } else {
+            HomeScreen()
         }
     }
 }

@@ -103,17 +103,14 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
- * @param lessonTitle название урока по номеру (для ссылок на уроки).
- * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
- *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
+ * @param lessons уроки курса — для ссылок «Где посмотреть вживую».
  */
 @Composable
 fun CardsScreen(
     theory: Theory,
     topic: TheoryTopic,
     progress: ReadProgress,
-    lessonTitle: (Int) -> String?,
-    availableLessons: Set<Int>,
+    lessons: LessonCatalog,
     onBack: () -> Unit,
     onOpenLesson: (Int) -> Unit,
     initialCard: Int? = null,
@@ -251,8 +248,7 @@ fun CardsScreen(
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
-                        lessonTitle,
-                        availableLessons,
+                        lessons,
                         onOpenLesson,
                         progress::markRead,
                     )
@@ -493,8 +489,7 @@ private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>)
 @Composable
 private fun TheoryCardView(
     card: TheoryCard,
-    lessonTitle: (Int) -> String?,
-    availableLessons: Set<Int>,
+    lessons: LessonCatalog,
     onOpenLesson: (Int) -> Unit,
     onAnswerShown: (TheoryCard) -> Unit,
 ) {
@@ -553,7 +548,7 @@ private fun TheoryCardView(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     card.lessons.forEach { link ->
-                        LessonLinkItem(link, lessonTitle(link.number), available = link.number in availableLessons) {
+                        LessonLinkItem(link, lessons.title(link.number), available = lessons.isAvailable(link.number)) {
                             onOpenLesson(link.number)
                         }
                     }

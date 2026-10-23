@@ -1,35 +1,29 @@
 package shkurko.lab.compose
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import shkurko.lab.compose.theory.composeTheory
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabHomeScreen
-import shkurko.lab.kit.shell.LabShell
+import shkurko.lab.kit.shell.LabShellScope
+import shkurko.lab.kit.shell.Route
 
 /**
- * Каркас (тема, стек экранов, теория, отзывы) — LabShell из ../lab-kit/shell.
- * Своих маршрутов у курса пока нет: только главный экран. Уроки появятся позже — маршруты «lesson/N».
+ * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
+ * Своих экранов у курса пока нет: только главный. Уроки появятся позже — Route.Lesson.
  */
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val services = (application as ComposeLabApp).services
-        setContent {
-            LabShell(theory = composeTheory, services = services, appVersion = BuildConfig.VERSION_NAME) {
-                LabHomeScreen(
-                    title = "Compose Lab",
-                    appVersion = BuildConfig.VERSION_NAME,
-                    theory = composeTheory,
-                    theoryHint = "Карточки по Jetpack Compose",
-                    // название плашкой цвета курса — отличить Compose Lab от Coroutines Lab с первого взгляда
-                    titleColor = LabTheme.colors.composeBadge,
-                    titleContentColor = LabTheme.colors.onComposeBadge,
-                )
-            }
-        }
+class MainActivity : LabActivity() {
+    override val theory = composeTheory
+
+    @Composable
+    override fun LabShellScope.Screen(route: Route) {
+        LabHomeScreen(
+            title = "Compose Lab",
+            theory = composeTheory,
+            theoryHint = "Карточки по Jetpack Compose",
+            // название плашкой цвета курса — отличить Compose Lab от Coroutines Lab с первого взгляда
+            titleColor = LabTheme.colors.composeBadge,
+            titleContentColor = LabTheme.colors.onComposeBadge,
+        )
     }
 }
