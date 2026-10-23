@@ -276,7 +276,11 @@ fun CardsScreen(
                         )
                     }
                     // только у текущей: у соседних карточек, видных по краям, домик торчал бы из-под края экрана
-                    if (onHome != null && page == pager.currentPage) HomeCorner(onHome, tint, Modifier.align(Alignment.BottomStart))
+                    if (onHome != null &&
+                        page == pager.currentPage
+                    ) {
+                        HomeCorner(onHome, tint, Modifier.align(Alignment.BottomStart))
+                    }
                 }
             }
 
