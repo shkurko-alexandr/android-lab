@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +59,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -80,9 +83,11 @@ import shkurko.lab.kit.designsystem.component.CodeTone
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.NightThemeButton
 import shkurko.lab.kit.designsystem.component.PathTitle
 import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад) или кнопками.
@@ -95,6 +100,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
  * @param draftRatings черновики отзывов, ещё не отправленные: id карточки → средняя оценка (0 — только комментарий).
  * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
+ * @param onHome сразу на главный экран — домик в нижнем левом углу карточки; null — домика нет.
+ * @param nightPalette текущая ночная тема — луна в правом верхнем углу карточки (только в тёмной теме); null — луны нет.
  * @param lessonTitle название урока по номеру (для ссылок на уроки).
  * @param availableLessons номера готовых уроков — на них карточка даёт перейти.
  *   Оба приходят из :app, чтобы модуль теории не зависел от модуля уроков.
@@ -115,6 +122,9 @@ fun CardsScreen(
     ratings: Map<String, Double> = emptyMap(),
     draftRatings: Map<String, Double> = emptyMap(),
     onLeaveCard: (TheoryCard) -> Unit = {},
+    onHome: (() -> Unit)? = null,
+    nightPalette: NightPalette? = null,
+    onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TopicReader, тут только экран
@@ -238,16 +248,35 @@ fun CardsScreen(
                     detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
                 },
             ) { page ->
-                if (page == 0) {
-                    TopicIntro(theory, topic, readIds, startAction)
-                } else {
-                    TheoryCardView(
-                        topic.cards[page - 1],
-                        lessonTitle,
-                        availableLessons,
-                        onOpenLesson,
-                        progress::markRead,
-                    )
+                // углы поверх карточки: луна и домик забирают тап себе — карточка не листается
+                Box(Modifier.fillMaxSize().clip(CardDefaults.shape)) {
+                    if (page == 0) {
+                        TopicIntro(theory, topic, readIds, startAction)
+                    } else {
+                        TheoryCardView(
+                            topic.cards[page - 1],
+                            lessonTitle,
+                            availableLessons,
+                            onOpenLesson,
+                            progress::markRead,
+                        )
+                    }
+                    val tint = if (page == 0) {
+                        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    }
+                    // днём переключать нечего: палитры только у тёмной темы
+                    if (nightPalette != null && isSystemInDarkTheme()) {
+                        NightThemeButton(
+                            current = nightPalette,
+                            onSelect = onNightPalette,
+                            tint = tint,
+                            modifier = Modifier.align(Alignment.TopEnd),
+                        )
+                    }
+                    // только у текущей: у соседних карточек, видных по краям, домик торчал бы из-под края экрана
+                    if (onHome != null && page == pager.currentPage) HomeCorner(onHome, tint, Modifier.align(Alignment.BottomStart))
                 }
             }
 
@@ -337,6 +366,25 @@ fun CardsScreen(
                 TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
             },
         )
+    }
+}
+
+/**
+ * Домик «на главный» выглядывает из-за угла карточки: наполовину срезан её краем, поэтому не спорит с текстом,
+ * но его видно с любой карточки — не нужно много раз жать «назад».
+ */
+@Composable
+private fun HomeCorner(onHome: () -> Unit, tint: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .offset(x = -HOME_PEEK, y = HOME_PEEK)
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onHome)
+            .semantics { contentDescription = "На главный" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.size(28.dp))
     }
 }
 
@@ -616,6 +664,9 @@ private const val TITLE_FADE_MS = 300
 
 /** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
 private const val FINISH_FLASH_MS = 600L
+
+/** На сколько домик уходит за край карточки: виден примерно наполовину. */
+private val HOME_PEEK = 12.dp
 
 private val listMarker = Regex("""^(• |\d+\. )""")
 private val markerWidth = 18.dp

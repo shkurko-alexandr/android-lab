@@ -29,4 +29,10 @@ object LabIcons {
 
     /** Контур звезды — оценка сохранена, но ещё не отправлена. */
     val StarOutline: Painter @Composable get() = painterResource(R.drawable.ic_star_outline)
+
+    /** Ночная тема — выбор палитры. */
+    val DarkMode: Painter @Composable get() = painterResource(R.drawable.ic_dark_mode)
+
+    /** На главный экран. */
+    val Home: Painter @Composable get() = painterResource(R.drawable.ic_home)
 }

@@ -3,6 +3,7 @@ package shkurko.lab.kit.theory
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -62,6 +63,7 @@ class CardsScreenTest {
 
     private val progress = ReadProgress(MemoryStore())
     private var openedTopic: TheoryTopic? = null
+    private var wentHome = false
 
     private fun show(topic: TheoryTopic = topicA, initialCard: Int? = null) = rule.setContent {
         LabAppTheme {
@@ -75,6 +77,7 @@ class CardsScreenTest {
                 onOpenLesson = {},
                 initialCard = initialCard,
                 onOpenTopic = { openedTopic = it },
+                onHome = { wentHome = true },
             )
         }
     }
@@ -121,6 +124,23 @@ class CardsScreenTest {
         repeat(4) { tapEdge(0.05f) }
         rule.onNodeWithText("Нажми, чтобы продолжить").performClick()
         rule.onNodeWithText("4 / 5").assertExists()
+    }
+
+    @Test
+    fun homeCornerGoesHomeWithoutTurningPage() {
+        // домик в левом нижнем углу — в зоне «назад»: тап должен уйти домику, а не листать
+        show(initialCard = 1)
+        // соседние карточки пейджер тоже держит (чуть видны по краям) — берём домик текущей
+        val homes = rule.onAllNodesWithContentDescription("На главный")
+        // у карточек за краем экрана видимая область пустая или справа
+        val half = rule.onRoot().fetchSemanticsNode().size.width / 2f
+        val current = homes.fetchSemanticsNodes().indexOfFirst {
+            !it.boundsInRoot.isEmpty && it.boundsInRoot.left < half
+        }
+        homes[current].performClick()
+        rule.waitForIdle()
+        assertTrue(wentHome)
+        rule.onNodeWithText("2 / 5").assertExists()
     }
 
     private fun tapEdge(x: Float) {

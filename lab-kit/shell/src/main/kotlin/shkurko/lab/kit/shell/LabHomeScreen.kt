@@ -3,7 +3,9 @@ package shkurko.lab.kit.shell
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.MenuCard
+import shkurko.lab.kit.designsystem.component.NightThemeButton
 import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
@@ -51,27 +54,39 @@ fun LabShellScope.LabHomeScreen(
             // Версия и номер сборки — плашкой под названием: сразу видно, обновилось ли приложение,
             // и понятно, что её можно нажать — проверить обновления на Диске (если папка задана).
             val scope = rememberCoroutineScope()
-            Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                if (titleColor == Color.Unspecified) {
-                    Text(title)
-                } else {
-                    Surface(shape = MaterialTheme.shapes.small, color = titleColor, contentColor = titleContentColor) {
-                        Text(title, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+            val night by services.themeSettings.night.collectAsStateWithLifecycle()
+            // ночная тема — справа на уровне названия: «☾ Янтарь», выбор в меню рядом
+            Row(Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                    if (titleColor == Color.Unspecified) {
+                        Text(title)
+                    } else {
+                        Surface(
+                            shape = MaterialTheme.shapes.small,
+                            color = titleColor,
+                            contentColor = titleContentColor,
+                        ) {
+                            Text(title, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+                        }
+                    }
+                    Surface(
+                        onClick = { scope.launch { services.updater.check(manual = true) } },
+                        enabled = services.updater.enabled,
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ) {
+                        Text(
+                            appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(
+                                horizontal = LabTheme.spacing.s,
+                                vertical = LabTheme.spacing.xs,
+                            ),
+                        )
                     }
                 }
-                Surface(
-                    onClick = { scope.launch { services.updater.check(manual = true) } },
-                    enabled = services.updater.enabled,
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Text(
-                        appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.xs),
-                    )
-                }
+                NightThemeButton(current = night, onSelect = services.themeSettings::setNight, showTitle = true)
             }
         },
         large = true,
@@ -107,10 +122,6 @@ fun LabShellScope.LabHomeScreen(
                 )
             }
             more()
-            item {
-                val night by services.themeSettings.night.collectAsStateWithLifecycle()
-                NightThemePicker(current = night, onSelect = services.themeSettings::setNight)
-            }
         }
     }
 }

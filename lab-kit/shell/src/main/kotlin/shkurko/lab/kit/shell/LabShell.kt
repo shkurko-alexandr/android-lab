@@ -162,6 +162,9 @@ fun LabShell(
                         ratings = ratings,
                         draftRatings = draftMap.mapValues { it.value.parts.average() ?: 0.0 },
                         onLeaveCard = onLeaveCard,
+                        onHome = { nav.backTo("home") },
+                        nightPalette = night,
+                        onNightPalette = services.themeSettings::setNight,
                     )
                 }
 
