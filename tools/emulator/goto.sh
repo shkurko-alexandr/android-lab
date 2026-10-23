@@ -3,8 +3,8 @@
 #   tools/emulator/goto.sh "Основы" "Введение" "Coroutines Lab" /tmp/shot.png
 # Аргументы: раздел, тема, заголовок карточки, файл. Сначала поставь сборку: /to-device emulator.
 # Заголовок "" — снять стартовый экран темы.
-ADB=~/Library/Android/sdk/platform-tools/adb
-SERIAL=${ANDROID_SERIAL:-emulator-5554}
+source "$(dirname "$0")/../env.sh"
+SERIAL=${ANDROID_SERIAL:-$EMULATOR_SERIAL}
 A() { "$ADB" -s "$SERIAL" "$@"; }
 D=$(dirname "$0")
 "$D/wait-idle.sh" >/dev/null

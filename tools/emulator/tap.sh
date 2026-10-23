@@ -2,8 +2,8 @@
 # Нажать на элемент экрана по тексту (через uiautomator). До 5 попыток — эмулятор бывает медленным.
 #   tools/emulator/tap.sh "Теория"
 # Устройство — $ANDROID_SERIAL (по умолчанию emulator-5554).
-ADB=~/Library/Android/sdk/platform-tools/adb
-SERIAL=${ANDROID_SERIAL:-emulator-5554}
+source "$(dirname "$0")/../env.sh"
+SERIAL=${ANDROID_SERIAL:-$EMULATOR_SERIAL}
 for attempt in 1 2 3 4 5; do
   "$ADB" -s "$SERIAL" shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   XY=$("$ADB" -s "$SERIAL" shell cat /sdcard/ui.xml | python3 -c "

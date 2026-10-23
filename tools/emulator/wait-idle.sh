@@ -1,8 +1,8 @@
 #!/bin/bash
 # Подготовить эмулятор к проверке: разбудить, не давать экрану гаснуть и дождаться, пока спадёт нагрузка
 # (сразу после установки APK система занята, и тапы/скриншоты дают ANR и пустые экраны).
-ADB=~/Library/Android/sdk/platform-tools/adb
-SERIAL=${ANDROID_SERIAL:-emulator-5554}
+source "$(dirname "$0")/../env.sh"
+SERIAL=${ANDROID_SERIAL:-$EMULATOR_SERIAL}
 A() { "$ADB" -s "$SERIAL" "$@"; }
 A shell input keyevent KEYCODE_WAKEUP
 A shell svc power stayon true

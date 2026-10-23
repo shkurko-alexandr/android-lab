@@ -25,15 +25,19 @@ import subprocess
 import sys
 import urllib.request
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
-JAVA_HOME = pathlib.Path.home() / "Applications/Android Studio.app/Contents/jbr/Contents/Home"
-COURSES = {"coroutines": "Coroutines Lab", "compose": "Compose Lab"}
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
+import lab_env  # noqa: E402 — общее для скриптов: курсы, local.properties, версия
+
+REPO = lab_env.REPO
+JAVA_HOME = lab_env.JAVA_HOME
+COURSES = lab_env.COURSES
 # задаются в main() по --course
-ROOT = APK = DEBUG_APK = OUT = NAME = TITLE = None
+COURSE = ROOT = APK = DEBUG_APK = OUT = NAME = TITLE = None
 
 
 def use_course(course):
-    global ROOT, APK, OUT, NAME, TITLE
+    global COURSE, ROOT, APK, OUT, NAME, TITLE
+    COURSE = course
     ROOT = REPO / course
     APK = ROOT / "app/build/outputs/apk/release/app-release.apk"
     global DEBUG_APK
@@ -44,13 +48,7 @@ def use_course(course):
 
 
 def local_properties():
-    props = {}
-    path = ROOT / "local.properties"
-    for line in path.read_text().splitlines() if path.exists() else []:
-        if "=" in line and not line.lstrip().startswith("#"):
-            key, value = line.split("=", 1)
-            props[key.strip()] = value.strip()
-    return props
+    return lab_env.local_properties(COURSE)
 
 
 def git(*args):
@@ -58,8 +56,7 @@ def git(*args):
 
 
 def app_version():
-    text = (ROOT / "app/build.gradle.kts").read_text()
-    return re.search(r'val appVersion = "([^"]+)"', text).group(1)
+    return lab_env.app_version(COURSE)
 
 
 def changelog_section(version):

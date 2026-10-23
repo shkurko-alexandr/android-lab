@@ -23,8 +23,10 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
-ROOT = REPO / "coroutines"  # меняется по --course
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
+import lab_env  # noqa: E402 — общее для скриптов: курсы, local.properties, версия
+
+COURSE = "coroutines"  # меняется по --course
 TEST_USERS = {"Claude"}  # тестовые строки проверки, в сводку не берём
 # Строка-отметка «разобрано до сюда»: её дописывает --mark, новые отзывы — те, что ниже последней такой строки.
 # Считаем по положению строки, а не по времени: отзыв из офлайн-очереди придёт позже со старым timestamp.
@@ -32,19 +34,11 @@ REVIEW_USER = "review"
 
 
 def local_properties():
-    props = {}
-    path = ROOT / "local.properties"
-    if path.exists():
-        for line in path.read_text().splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, value = line.split("=", 1)
-                props[key.strip()] = value.strip()
-    return props
+    return lab_env.local_properties(COURSE)
 
 
 def app_version():
-    text = (ROOT / "app/build.gradle.kts").read_text()
-    return re.search(r'val appVersion = "([^"]+)"', text).group(1)
+    return lab_env.app_version(COURSE)
 
 
 def sheet_of(version):
@@ -84,7 +78,7 @@ def mark(sheet):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--course", choices=["coroutines", "compose"], default="coroutines")
+    parser.add_argument("--course", choices=lab_env.COURSES, default="coroutines")
     parser.add_argument("--sheet", help="лист таблицы, например 0.13.X; по умолчанию — текущая версия курса")
     parser.add_argument("--since", help="только отзывы с этой даты, YYYY-MM-DD")
     parser.add_argument("--all", action="store_true", help="все отзывы, а не только ниже последней отметки")
@@ -92,8 +86,8 @@ def main():
     parser.add_argument("--raw", action="store_true", help="все строки без сводки")
     parser.add_argument("--csv", help="читать из CSV-файла вместо таблицы")
     args = parser.parse_args()
-    global ROOT
-    ROOT = REPO / args.course
+    global COURSE
+    COURSE = args.course
     sheet = args.sheet or sheet_of(app_version())
     if args.mark:
         mark(sheet)

@@ -4,28 +4,25 @@
 # all — все курсы по очереди; сбой одного не останавливает остальные.
 set -e
 REPO="$(cd "$(dirname "$0")/../../.." && pwd)"
-ALL_COURSES="coroutines compose"
+source "$REPO/tools/env.sh"
 COURSES=coroutines
 DEVICE=phone
 for arg in "$@"; do
   case "$arg" in
     coroutines|compose) COURSES=$arg ;;
-    all) COURSES=$ALL_COURSES ;;
+    all) COURSES=$LAB_COURSES ;;
     *) DEVICE=$arg ;;
   esac
 done
-ADB="$HOME/Library/Android/sdk/platform-tools/adb"
-export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-PHONE=3964b9eb
 
 case "$DEVICE" in
-  phone) SERIAL=$PHONE ;;
+  phone) SERIAL=$PHONE_SERIAL ;;
   emulator) SERIAL=$("$ADB" devices | awk '/^emulator-/{print $1; exit}') ;;
   *) SERIAL=$DEVICE ;;
 esac
 
 if [ -z "$SERIAL" ] || ! "$ADB" devices | grep -q "^$SERIAL[[:space:]]*device$"; then
-  echo "Устройство «$DEVICE» не подключено. Сейчас подключены:"; "$ADB" devices -l | tail -n +2
+  echo "Устройство «${DEVICE}» не подключено. Сейчас подключены:"; "$ADB" devices -l | tail -n +2
   exit 1
 fi
 
