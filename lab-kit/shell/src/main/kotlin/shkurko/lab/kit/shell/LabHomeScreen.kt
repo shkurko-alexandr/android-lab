@@ -1,8 +1,5 @@
 package shkurko.lab.kit.shell
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,36 +7,43 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.lerp
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
@@ -53,6 +57,7 @@ import shkurko.lab.kit.theory.readCount
  * Главный экран курса: название с версией, «Справочник» (теория, имя для отзывов) и [more] — разделы курса
  * (например, список уроков).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabShellScope.LabHomeScreen(
     title: String,
@@ -69,23 +74,23 @@ fun LabShellScope.LabHomeScreen(
     val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
     val readCount = theory.topics.sumOf { it.readCount(readIds) }
 
-    // Полная шапка — первая строка списка: пустого места сверху нет. Когда она уехала, сверху остаётся
-    // сжатая строка: название и луна. Поверх списка, а не верхней панелью — иначе список прыгал бы на её высоту.
-    val list = rememberLazyListState()
-    val collapsed by remember { derivedStateOf { list.firstVisibleItemIndex > 0 } }
-    Scaffold { padding ->
+    // Шапка сворачивается прокруткой, как большая панель Material: сначала сжимается она, потом едет список.
+    // collapsedFraction (0 — развёрнута, 1 — свёрнута) плавно меняет всё в шапке сразу.
+    val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = Modifier.nestedScroll(collapse.nestedScrollConnection),
+        topBar = { HomeTopBar(collapse.state, title, appVersion, titleColor, titleContentColor) },
+    ) { padding ->
         LazyColumn(
-            state = list,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = LabTheme.spacing.screen,
                 end = LabTheme.spacing.screen,
-                top = padding.calculateTopPadding() + LabTheme.spacing.l,
+                top = padding.calculateTopPadding(),
                 bottom = padding.calculateBottomPadding() + LabTheme.spacing.l,
             ),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
-            item { HomeHeader(title, appVersion, titleColor, titleContentColor) }
             item { SectionHeader("Справочник") }
             item {
                 MenuCard(
@@ -108,29 +113,110 @@ fun LabShellScope.LabHomeScreen(
             }
             more()
         }
-        AnimatedVisibility(collapsed, enter = fadeIn(), exit = fadeOut()) {
-            CompactHeader(title, titleColor, titleContentColor)
-        }
     }
 }
 
-/** Сжатая шапка при прокрутке: название и луна в одну строку, как панель экранов теории. */
+/**
+ * Шапка главного. Развёрнута: слева название и под ним плашка версии, справа плитка ночной темы на их высоту.
+ * Свёрнута: строка высотой с панель Material — название и значок луны. Между ними — плавно по
+ * [TopAppBarState.collapsedFraction]: версия бледнеет и складывается, название уменьшается,
+ * плитка теряет фон и подпись. Версия — плашкой: сразу видно, обновилось ли приложение,
+ * и понятно, что её можно нажать — проверить обновления (если сервер задан).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LabShellScope.CompactHeader(title: String, titleColor: Color, titleContentColor: Color) {
+private fun LabShellScope.HomeTopBar(
+    state: TopAppBarState,
+    title: String,
+    appVersion: String,
+    titleColor: Color,
+    titleContentColor: Color,
+) {
+    val scope = rememberCoroutineScope()
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    val fraction = state.collapsedFraction
+    val colors = MaterialTheme.colorScheme
+    Surface(color = lerp(colors.surface, colors.surfaceContainer, fraction)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .height(COMPACT_HEADER_HEIGHT)
-                .padding(start = LabTheme.spacing.screen, end = LabTheme.spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
+                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+                .height(IntrinsicSize.Min)
+                // справа: развёрнута — плитка по краю экрана, свёрнута — луна там же, где «⋮» на экранах теории
+                .padding(
+                    start = LabTheme.spacing.screen,
+                    end = lerp(LabTheme.spacing.screen, LabTheme.spacing.xs, fraction),
+                ),
+            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
-            TitleBadge(title, titleColor, titleContentColor, MaterialTheme.typography.titleLarge, Modifier.weight(1f))
+            Column(Modifier.weight(1f)) {
+                // строка названия — всегда высотой со свёрнутую панель; меняется только шрифт
+                Box(Modifier.height(COLLAPSED_HEIGHT), contentAlignment = Alignment.CenterStart) {
+                    TitleBadge(
+                        title,
+                        titleColor,
+                        titleContentColor,
+                        lerp(MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge, fraction),
+                    )
+                }
+                // Версия: её высота — то, на сколько шапка сворачивается. Складывается и бледнеет быстрее,
+                // чем едет: к середине прокрутки её уже не видно.
+                Box(
+                    Modifier
+                        .clipToBounds()
+                        .layout { measurable, constraints ->
+                            // полная высота, без предела от ряда: ряд уже учёл свёрнутую часть, и с пределом
+                            // граница сворачивания уменьшалась бы вслед за шапкой — прокрутка не доходила до списка
+                            val placeable = measurable.measure(
+                                constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity),
+                            )
+                            state.heightOffsetLimit = -placeable.height.toFloat()
+                            val height = (placeable.height + state.heightOffset).roundToInt().coerceAtLeast(0)
+                            layout(placeable.width, height) { placeable.place(0, 0) }
+                        }
+                        .graphicsLayer { alpha = (1 - 2 * fraction).coerceIn(0f, 1f) }
+                        .padding(bottom = LabTheme.spacing.l),
+                ) {
+                    // без невидимого запаса до 48 dp: иначе блок выше видимой плашки
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        Surface(
+                            onClick = { scope.launch { services.updater.check(manual = true) } },
+                            enabled = services.updater.enabled,
+                            shape = MaterialTheme.shapes.small,
+                            color = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer,
+                        ) {
+                            Text(
+                                appVersion + (
+                                    if (services.buildNumber >
+                                        0
+                                    ) {
+                                        " · сборка " + services.buildNumber
+                                    } else {
+                                        ""
+                                    }
+                                    ),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(
+                                    horizontal = LabTheme.spacing.s,
+                                    vertical = LabTheme.spacing.xs,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
             // днём выбирать нечего: палитры только у тёмной темы
             if (isSystemInDarkTheme()) {
-                NightThemeButton(current = night, onSelect = services.themeSettings::setNight, compact = true)
+                NightThemeButton(
+                    current = night,
+                    onSelect = services.themeSettings::setNight,
+                    collapse = fraction,
+                    // развёрнута — вровень с названием и версией, свёрнута — 48 dp, как кнопка-значок
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .padding(vertical = lerp(LabTheme.spacing.l, LabTheme.spacing.s, fraction)),
+                )
             }
         }
     }
@@ -138,66 +224,15 @@ private fun LabShellScope.CompactHeader(title: String, titleColor: Color, titleC
 
 /** Название курса — плашкой цвета курса (если задан) или обычным текстом. */
 @Composable
-private fun TitleBadge(
-    title: String,
-    titleColor: Color,
-    titleContentColor: Color,
-    style: TextStyle,
-    modifier: Modifier = Modifier,
-) {
-    Box(modifier) {
-        if (titleColor == Color.Unspecified) {
-            Text(title, style = style)
-        } else {
-            Surface(shape = MaterialTheme.shapes.small, color = titleColor, contentColor = titleContentColor) {
-                Text(title, style = style, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
-            }
+private fun TitleBadge(title: String, titleColor: Color, titleContentColor: Color, style: TextStyle) {
+    if (titleColor == Color.Unspecified) {
+        Text(title, style = style)
+    } else {
+        Surface(shape = MaterialTheme.shapes.small, color = titleColor, contentColor = titleContentColor) {
+            Text(title, style = style, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
         }
     }
 }
 
-/** Высота сжатой шапки — как у верхней панели Material. */
-private val COMPACT_HEADER_HEIGHT = 64.dp
-
-/**
- * Шапка главного: слева блок «название + версия», справа плитка ночной темы на его высоту — один ряд,
- * а не три отдельных элемента. Версия — плашкой: сразу видно, обновилось ли приложение,
- * и понятно, что её можно нажать — проверить обновления на Диске (если папка задана).
- */
-@Composable
-private fun LabShellScope.HomeHeader(title: String, appVersion: String, titleColor: Color, titleContentColor: Color) {
-    val scope = rememberCoroutineScope()
-    val night by services.themeSettings.night.collectAsStateWithLifecycle()
-    Row(
-        Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-            TitleBadge(title, titleColor, titleContentColor, MaterialTheme.typography.headlineSmall)
-            // без невидимого запаса до 48 dp: иначе блок выше видимой плашки и плитка темы торчит ниже версии
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                Surface(
-                    onClick = { scope.launch { services.updater.check(manual = true) } },
-                    enabled = services.updater.enabled,
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Text(
-                        appVersion + (if (services.buildNumber > 0) " · сборка " + services.buildNumber else ""),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.xs),
-                    )
-                }
-            }
-        }
-        // днём выбирать нечего: палитры только у тёмной темы
-        if (isSystemInDarkTheme()) {
-            NightThemeButton(
-                current = night,
-                onSelect = services.themeSettings::setNight,
-                modifier = Modifier.fillMaxHeight(),
-            )
-        }
-    }
-}
+/** Высота свёрнутой шапки — как у верхней панели Material. */
+private val COLLAPSED_HEIGHT = 64.dp

@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,14 +23,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import kotlin.math.roundToInt
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Выбор ночной темы на главном экране: плитка «луна + название темы» справа от названия приложения,
  * по высоте блока «название + версия» (высоту задаёт [modifier], например `fillMaxHeight()`).
- * [compact] — только значок луны, как остальные значки панели (сжатая шапка при прокрутке).
+ * [collapse] — насколько свёрнута шапка (0..1): плитка плавно становится обычным значком панели —
+ * фон и подпись исчезают, луна из акцентной становится цвета значков.
  * Выбор — в выпадающем меню рядом с кнопкой, применяется сразу. Показывать только в тёмной теме: у светлой палитр нет.
  */
 @Composable
@@ -39,16 +45,45 @@ fun NightThemeButton(
     current: NightPalette,
     onSelect: (NightPalette) -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
+    collapse: Float = 0f,
 ) {
     var open by remember { mutableStateOf(false) }
+    val colors = MaterialTheme.colorScheme
     Box(modifier) {
-        if (compact) {
-            IconButton(onClick = { open = true }) {
-                Icon(LabIcons.DarkMode, contentDescription = "Ночная тема: " + current.title)
+        Surface(
+            onClick = { open = true },
+            shape = MaterialTheme.shapes.medium,
+            color = colors.surfaceContainerHigh.copy(alpha = 1 - collapse),
+            modifier = Modifier.fillMaxHeight().widthIn(min = lerp(TILE_WIDTH, ICON_BUTTON_SIZE, collapse)),
+        ) {
+            Column(
+                Modifier.padding(horizontal = LabTheme.spacing.s),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(
+                    LabIcons.DarkMode,
+                    contentDescription = "Ночная тема: " + current.title,
+                    tint = lerp(colors.primary, colors.onSurfaceVariant, collapse),
+                )
+                // подпись складывается и бледнеет быстрее, чем сворачивается шапка
+                Text(
+                    current.title,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .clipToBounds()
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val left = 1 - collapse
+                            layout((placeable.width * left).roundToInt(), (placeable.height * left).roundToInt()) {
+                                placeable.place(0, 0)
+                            }
+                        }
+                        .graphicsLayer { alpha = (1 - 2 * collapse).coerceIn(0f, 1f) },
+                )
             }
-        } else {
-            NightThemeTile(current) { open = true }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             NightPaletteItems(current) { palette ->
@@ -59,29 +94,9 @@ fun NightThemeButton(
     }
 }
 
-/** Плитка «луна + название темы»; высоту задаёт блок рядом. */
-@Composable
-private fun NightThemeTile(current: NightPalette, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.fillMaxHeight().widthIn(min = 64.dp),
-    ) {
-        Column(
-            Modifier.padding(LabTheme.spacing.s),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(LabIcons.DarkMode, contentDescription = "Ночная тема", tint = MaterialTheme.colorScheme.primary)
-            Text(
-                current.title,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
+/** Ширина плитки в развёрнутой шапке и размер обычной кнопки-значка — в свёрнутой. */
+private val TILE_WIDTH = 64.dp
+private val ICON_BUTTON_SIZE = 48.dp
 
 /**
  * Пункты выбора ночной темы — для любого выпадающего меню (плитка на главном, «⋮» на экране темы).
