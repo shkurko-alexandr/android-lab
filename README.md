@@ -2,10 +2,10 @@
 
 Учебная монорепа: курсы по Android, каждый — приложение с теорией-карточками, уроками и отзывами.
 
-| Папка | Курс | Статус |
+| Папка | Курс | Версии |
 |---|---|---|
-| [coroutines/](coroutines/README.md) | Coroutines Lab — Kotlin Coroutines и Flow | 0.13.0 |
-| [compose/](compose/README.md) | Compose Lab — Jetpack Compose | 0.1.0, каркас |
+| [coroutines/](coroutines/README.md) | Coroutines Lab — Kotlin Coroutines и Flow | [CHANGELOG](coroutines/CHANGELOG.md) |
+| [compose/](compose/README.md) | Compose Lab — Jetpack Compose | [CHANGELOG](compose/CHANGELOG.md) |
 
 Каждый курс — своя Gradle-сборка: в Android Studio открывай папку курса, команды `./gradlew` — оттуда же.
 Общий каркас — `lab-kit/` (дизайн-система, теория, отзывы, каркас приложения `shell`) и `build-logic/` (настройка Gradle-модулей):
