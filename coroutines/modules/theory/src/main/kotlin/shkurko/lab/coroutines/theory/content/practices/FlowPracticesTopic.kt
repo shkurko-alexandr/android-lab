@@ -38,7 +38,6 @@ val flowPracticesTopic = TheoryTopic(
             subtitle = "источник сам на IO, сбор — где вызвали",
             definition = "`flowOn(io)` переносит на IO всё, что выше него: чтение, парсинг.\n" +
                 "Ниже `flowOn` и в `collect` код остаётся в контексте вызывающего — обычно Main.",
-            analogy = "Кухня в подвале, а блюда выносят в зал.",
             bad = """
                 flow {
                     withContext(IO) { emit(read()) }
@@ -131,12 +130,13 @@ val flowPracticesTopic = TheoryTopic(
             definition = "`shareIn` и `stateIn` внутри функции создают новый горячий поток при каждом вызове: " +
                 "лишние подключения и запросы.\n" +
                 "Создай его один раз в свойстве — все подписчики получат один и тот же.",
-            analogy = "Одно радио на весь офис, а не приёмник на каждый стол.",
             bad = """
+                // fun — новый поток на каждый вызов
                 fun prices() = source
                     .shareIn(scope, Lazily)
             """.trimIndent(),
             good = """
+                // один поток на всех
                 val prices = source
                     .shareIn(scope, Lazily)
             """.trimIndent(),

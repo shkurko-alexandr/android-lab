@@ -122,10 +122,17 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `у каждой карточки есть аналогия, а уроки существуют`() {
+    fun `аналогия у всех, кроме карточек ошибок, а уроки существуют`() {
         val problems = cards.flatMap { card ->
             buildList {
-                if (card.analogy.isBlank()) add("${card.title}: нет аналогии")
+                // аналогия у всех, кроме карточек ошибок: у них «Плохо / Так лучше» говорит само за себя
+                val mistake = card.bad != null
+                if (!mistake && card.analogy.isBlank()) add("${card.title}: нет аналогии")
+                if (mistake &&
+                    card.analogy.isNotBlank()
+                ) {
+                    add("${card.title}: у карточки «Плохо / Так лучше» не нужна аналогия")
+                }
                 // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана (docs/ROADMAP.md)
                 card.lessons.filter {
                     it.number !in 1..lastLesson
@@ -144,7 +151,7 @@ abstract class TheoryContentRules {
             // у вопроса считаем раскрытую карточку: вопрос + ответ
             card.question?.let { q -> add(q.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 }) }
             add(card.definition.replace("`", "").replace("**", "").lines().sumOf { lines(it, 34) * 24 + 6 })
-            add(lines(card.analogy, 34) * 20 + 24)
+            if (card.analogy.isNotBlank()) add(lines(card.analogy, 34) * 20 + 24)
             card.code?.let { add(it.lines().size * 18 + 16) }
             // у «плохо» / «так лучше» есть ещё строка-подпись
             listOfNotNull(card.bad, card.good).forEach { add(it.lines().size * 18 + 16 + 18) }

@@ -19,7 +19,6 @@ val effectMistakesTopic = TheoryTopic(
             definition = "Запрос в сеть или `scope.launch` прямо в теле composable-функции " +
                 "выполнится при каждой recomposition — десятки раз.\n" +
                 "Разовую работу запускай в `LaunchedEffect`, а лучше — во ViewModel.",
-            analogy = "Вызывать такси каждый раз, когда смотришь на часы.",
             bad = """
                 @Composable
                 fun Profile(id: String, vm: ProfileVm) {
@@ -42,14 +41,13 @@ val effectMistakesTopic = TheoryTopic(
             definition = "Эффект с ключом `Unit` запускается один раз. " +
                 "Если внутри он использует параметр, смена параметра его не перезапустит — " +
                 "на экране останутся данные старого пользователя.",
-            analogy = "Навигатор, который не перестроил маршрут после смены адреса.",
             bad = """
-                LaunchedEffect(Unit) {
+                LaunchedEffect(Unit) { // один раз
                     profile = api.load(userId)
                 }
             """.trimIndent(),
             good = """
-                LaunchedEffect(userId) {
+                LaunchedEffect(userId) { // на каждый id
                     profile = api.load(userId)
                 }
             """.trimIndent(),
@@ -61,7 +59,6 @@ val effectMistakesTopic = TheoryTopic(
             definition = "Ключи эффекта сравниваются через `equals`. " +
                 "Обычный класс без `equals` или лямбда, созданные в теле функции, " +
                 "каждый раз \"другие\" — эффект отменяется и стартует заново на каждой recomposition.",
-            analogy = "Будильник, который каждую минуту заводят заново: он так и не зазвонит.",
             bad = """
                 // Query — class без equals
                 LaunchedEffect(Query(text)) {
@@ -82,14 +79,15 @@ val effectMistakesTopic = TheoryTopic(
                 "экран закрыт, а корутина работает и держит ссылки. " +
                 "К тому же scope создаётся заново при каждой recomposition.\n" +
                 "`rememberCoroutineScope()` отменится вместе с функцией.",
-            analogy = "Уйти из дома, не выключив плиту.",
             bad = """
+                // не отменится при уходе с экрана
                 val scope = CoroutineScope(Main)
                 Button({ scope.launch { save() } }) {
                     Text("Сохранить")
                 }
             """.trimIndent(),
             good = """
+                // отменится вместе с экраном
                 val scope = rememberCoroutineScope()
                 Button({ scope.launch { save() } }) {
                     Text("Сохранить")

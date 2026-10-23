@@ -18,11 +18,12 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "фриз и deadlock",
             definition = "`blockingGet()` и `runBlocking` на стыке блокируют поток. На main — фриз и ANR; " +
                 "если ответ должен прийти на тот же поток — deadlock.",
-            analogy = "Стоять в дверях и ждать курьера: никто не войдёт и не выйдет.",
             bad = """
+                // блокирует поток, пока ждёт
                 val user = api.user().blockingGet()
             """.trimIndent(),
             good = """
+                // приостанавливает, поток свободен
                 val user = api.user().await()
             """.trimIndent(),
         ),
@@ -32,8 +33,8 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "subscribeOn плюс withContext",
             definition = "Rx-цепочка уже уходит на io, а сверху ещё `withContext(IO)` — лишний переход. " +
                 "На стыке оставь одно: Rx-цепочка сама main-safe, снаружи ничего не нужно.",
-            analogy = "Пересесть на другой автобус, который едет тем же маршрутом.",
             bad = """
+                // лишнее: Rx и так уходит на io()
                 withContext(IO) {
                     api.user().subscribeOn(io()).await()
                 }
@@ -50,8 +51,8 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "запрос живёт после закрытия экрана",
             definition = "`suspendCoroutine` не знает об отмене: корутину отменили, а сетевой запрос " +
                 "продолжается и тратит трафик. Нужен Cancellable-вариант с отменой запроса.",
-            analogy = "Отменить заказ на сайте, а курьер всё равно едет.",
             bad = """
+                // отмена не дойдёт до api.load
                 suspendCoroutine { c ->
                     api.load { c.resume(it) }
                 }
@@ -69,7 +70,6 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "Maybe, Completable, onError",
             definition = "В Rx нет `null`: \"пусто\" — это Maybe, ошибка — `onError`. В корутинах пусто — `null`, " +
                 "ошибка — исключение. `awaitSingle()` на пустом Maybe бросит исключение.",
-            analogy = "\"Нет в наличии\" и \"магазин закрыт\" — разные ответы.",
             bad = """
                 val user = cache.user().awaitSingle()
                 // пустой кэш → NoSuchElementException
@@ -85,7 +85,6 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "события теряются или повторяются",
             definition = "PublishSubject даёт только новые значения, BehaviorSubject — ещё и последнее. " +
                 "Перепутаешь при переводе — потеряешь события или покажешь старые.",
-            analogy = "Перепутать новости и архив: либо пропустишь свежее, либо прочтёшь вчерашнее.",
             bad = """
                 // был PublishSubject (события)
                 val events =
@@ -102,7 +101,6 @@ val migrationMistakesTopic = TheoryTopic(
             subtitle = "двое часов",
             definition = "В смешанном коде задержки Rx (timer, `delay`) не подчиняются `advanceTimeBy` из `runTest`. " +
                 "Подменяй Rx-шедулеры через RxJavaPlugins и двигай их часы отдельно.",
-            analogy = "Двое часов в разных часовых поясах: перевёл одни — другие отстают.",
             bad = """
                 runTest {
                     vm.refresh() // внутри Rx timer

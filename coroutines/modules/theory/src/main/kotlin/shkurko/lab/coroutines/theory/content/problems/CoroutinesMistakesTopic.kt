@@ -19,8 +19,8 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "catch (e: Exception) и runCatching",
             definition = "Они ловят и CancellationException. Корутина \"забывает\", что её отменили, " +
                 "и работает дальше.",
-            analogy = "Не услышать свисток судьи и продолжать играть.",
             bad = """
+                // ловит и CancellationException
                 try { api.load() }
                 catch (e: Exception) { show(e) }
             """.trimIndent(),
@@ -40,8 +40,8 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "ошибку не поймает",
             definition = "`launch` возвращается сразу, а ошибка случится позже — внутри корутины. " +
                 "Внешний `try` её не увидит: она уйдёт к родителю.",
-            analogy = "Подстраховать гимнаста, пока он ещё за кулисами.",
             bad = """
+                // launch не бросает: catch не сработает
                 try {
                     scope.launch { load() }
                 } catch (e: IOException) { }
@@ -62,8 +62,8 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "родитель уже отменён",
             definition = "Упавший `async` сразу отменяет родителя — ещё до `await`. `try` вокруг `await` " +
                 "поймает исключение, но scope уже рушится. Ловить нужно на границе scope.",
-            analogy = "Ловить упавшую вазу, когда полка уже рухнула.",
             bad = """
+                // ошибка уйдёт в scope раньше await
                 val d = async { fail() }
                 try { d.await() } catch (e: E) { }
             """.trimIndent(),
@@ -82,7 +82,6 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "связь с родителем разорвана",
             definition = "launch(`Job()`) или launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
                 "Отмена scope её не остановит, а supervisor не действует на её детей.",
-            analogy = "Ребёнка записали в другую семью: родители уехали, а он остался.",
             bad = """
                 scope.launch(SupervisorJob()) {
                     launch { a() } // не supervised
@@ -103,10 +102,9 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "Thread.sleep, execute(), File",
             definition = "Блокирующий вызов держит поток: на Main — фриз, на Default — отнимает поток " +
                 "у вычислений. Нужны `delay`, `suspend`-API или `withContext(IO)`.",
-            analogy = "Занять кассу и звонить другу: очередь стоит.",
             bad = """
                 launch(Main) {
-                    Thread.sleep(1_000)
+                    Thread.sleep(1_000) // UI замёрз
                     call.execute()
                 }
             """.trimIndent(),
@@ -126,8 +124,8 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "отмена \"не работает\"",
             definition = "Цикл без `suspend`-вызовов отмену не замечает: `cancel()` вызван, " +
                 "а работа идёт до конца и тратит батарею.",
-            analogy = "Выключили свет, а ты дочитываешь книгу с фонариком.",
             bad = """
+                // cancel() не остановит цикл
                 launch(Dispatchers.Default) {
                     for (x in big) process(x)
                 }
@@ -150,8 +148,8 @@ val coroutinesMistakesTopic = TheoryTopic(
             definition = "В `finally` отменённой корутины первый же `suspend`-вызов бросит CancellationException " +
                 "— очистка оборвётся на полпути.\n" +
                 "Короткую очистку (записать в базу, отправить \"отбой\") оборачивай в `withContext(NonCancellable)`.",
-            analogy = "Начать уборку после закрытия — охрана уже выключила свет.",
             bad = """
+                // после отмены не выполнится
                 finally { db.markAborted() }
             """.trimIndent(),
             good = """
@@ -171,11 +169,10 @@ val coroutinesMistakesTopic = TheoryTopic(
             subtitle = "утечка корутин",
             definition = "`CoroutineScope(…)` в поле класса никто не отменит: корутины переживут " +
                 "и экран, и сам объект. Отменяй scope в конце жизни объекта.",
-            analogy = "Нанять работника и забыть уволить: зарплата идёт.",
             bad = """
                 class Player {
                     val scope = CoroutineScope(io)
-                }
+                } // корутины живут вечно
             """.trimIndent(),
             good = """
                 class Player {

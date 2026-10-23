@@ -113,7 +113,6 @@ val syncTopic = TheoryTopic(
             definition = "`suspend` внутри `synchronized` компилятор не пустит, а `lock()` вручную держит " +
                 "поток и лок всё время сна — и после `resume` может оказаться в другом потоке. " +
                 "Для корутин — Mutex.",
-            analogy = "Держать ключ от переговорки, уйдя на обед.",
             bad = """
                 lock.lock()
                 delay(100) // лок держится
@@ -134,7 +133,6 @@ val syncTopic = TheoryTopic(
             subtitle = "Mutex не реентерабельный",
             definition = "Корутина, уже владеющая Mutex, на втором `withLock` будет ждать сама себя " +
                 "вечно — deadlock. `synchronized` так умеет, Mutex — нет.",
-            analogy = "Запереться изнутри и ждать, пока кто-нибудь откроет.",
             bad = """
                 mutex.withLock {
                     save() // внутри тоже withLock

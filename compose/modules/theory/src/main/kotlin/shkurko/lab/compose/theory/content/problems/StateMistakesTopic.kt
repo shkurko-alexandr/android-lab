@@ -19,15 +19,14 @@ val stateMistakesTopic = TheoryTopic(
             definition = "`mutableStateOf` прямо в теле функции создаётся заново при каждом вызове — " +
                 "значение возвращается к начальному.\n" +
                 "Android Studio подсвечивает это предупреждением.",
-            analogy = "Надпись на запотевшем стекле: через минуту её нет.",
             bad = """
-                var n by mutableStateOf(0)
+                var n by mutableStateOf(0) // сброс
                 Button({ n++ }) { Text("+${'$'}n") }
             """.trimIndent(),
             good = """
                 var n by remember {
                     mutableStateOf(0)
-                }
+                } // переживёт recomposition
                 Button({ n++ }) { Text("+${'$'}n") }
             """.trimIndent(),
         ),
@@ -38,7 +37,6 @@ val stateMistakesTopic = TheoryTopic(
             definition = "`mutableStateOf(список)` следит только за заменой самого списка. " +
                 "`add` меняет список внутри, ссылка та же — Compose ничего не замечает, " +
                 "и экран не обновляется.",
-            analogy = "Переложить вещи в той же коробке: кассир проверяет только, та ли это коробка.",
             bad = """
                 val items = remember {
                     mutableStateOf(ArrayList<Todo>())
@@ -59,7 +57,6 @@ val stateMistakesTopic = TheoryTopic(
             definition = "Функция читает State, а потом в своём же теле его меняет. " +
                 "Запись вызывает новую recomposition, та снова пишет — и так по кругу.\n" +
                 "Это backwards write: экран тормозит или зависает.",
-            analogy = "Собака гоняется за своим хвостом.",
             bad = """
                 @Composable
                 fun Badge(count: MutableState<Int>) {
@@ -80,7 +77,6 @@ val stateMistakesTopic = TheoryTopic(
             subtitle = "значение от старых параметров",
             definition = "`remember { }` без ключа считает значение один раз. " +
                 "Пришёл новый параметр, а на экране старый результат: вычисление не повторилось.",
-            analogy = "Перевод, который забыли обновить после правки оригинала.",
             bad = """
                 val initials = remember {
                     initialsOf(name) // name сменится,

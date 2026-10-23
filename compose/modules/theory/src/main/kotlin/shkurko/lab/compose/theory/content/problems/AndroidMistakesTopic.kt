@@ -19,11 +19,12 @@ val androidMistakesTopic = TheoryTopic(
             definition = "`collectAsState()` собирает Flow, пока функция в Composition, — " +
                 "даже когда приложение свёрнуто. Невидимый UI обновляется и тратит батарею.\n" +
                 "В Android бери `collectAsStateWithLifecycle()`.",
-            analogy = "Телевизор, который работает в пустой комнате.",
             bad = """
+                // собирает и в фоне
                 val ui by vm.ui.collectAsState()
             """.trimIndent(),
             good = """
+                // в фоне останавливается
                 val ui by vm.ui
                     .collectAsStateWithLifecycle()
             """.trimIndent(),
@@ -36,16 +37,15 @@ val androidMistakesTopic = TheoryTopic(
                 "Пользователь возвращается — а форма пустая: `remember` и обычные поля ViewModel пропали.\n" +
                 "Ввод храни в `rememberSaveable` или в `SavedStateHandle`. " +
                 "Проверка — `adb shell am kill` при свёрнутом приложении.",
-            analogy = "Черновик на доске, которую ночью стирает уборщица.",
             bad = """
                 var text by remember {
                     mutableStateOf("")
-                }
+                } // пропадёт после выгрузки
             """.trimIndent(),
             good = """
                 var text by rememberSaveable {
                     mutableStateOf("")
-                }
+                } // переживёт выгрузку
             """.trimIndent(),
         ),
         TheoryCard(
@@ -56,11 +56,10 @@ val androidMistakesTopic = TheoryTopic(
                 "Отдал её синглтону или ViewModel — после поворота старая Activity не освободится " +
                 "вместе со всем своим UI.\n" +
                 "Долгоживущим объектам давай `applicationContext`.",
-            analogy = "Оставить ключи от старой квартиры у соседа: съехал, а квартиру не сдать.",
             bad = """
                 val ctx = LocalContext.current
                 LaunchedEffect(Unit) {
-                    Stats.init(ctx) // синглтон
+                    Stats.init(ctx) // утечка Activity
                 }
             """.trimIndent(),
             good = """
@@ -77,7 +76,6 @@ val androidMistakesTopic = TheoryTopic(
             definition = "`viewModel()` в мелком компоненте привязывает его к ViewModel: " +
                 "его не показать в Preview, не переиспользовать и не проверить отдельно.\n" +
                 "ViewModel получает Route экрана, а вниз идут данные и лямбды.",
-            analogy = "Розетка, впаянная в конкретный утюг: другой прибор уже не подключишь.",
             bad = """
                 @Composable
                 fun LikeButton(postId: String) {

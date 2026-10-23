@@ -171,7 +171,6 @@ val androidTopic = TheoryTopic(
             definition = "`suspend`-функции Room, Retrofit и DataStore сами уходят с main-потока.\n" +
                 "Оборачивать их в `withContext(IO)` не нужно — это лишнее переключение потоков.\n" +
                 "Свой блокирующий код (файлы, старые SDK) — оборачивай.",
-            analogy = "Посуда уже из посудомойки — второй раз мыть не надо.",
             bad = """
                 withContext(IO) { api.user(id) }
             """.trimIndent(),

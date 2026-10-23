@@ -548,7 +548,7 @@ private fun TheoryCardView(
                 }
             }
             Paragraphs(card.definition)
-            Analogy(card.analogy)
+            if (card.analogy.isNotBlank()) Analogy(card.analogy)
             if (card.question == null) card.code?.let { CodeBlock(it) }
             card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
             card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }

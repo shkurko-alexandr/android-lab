@@ -20,8 +20,8 @@ val androidMistakesTopic = TheoryTopic(
             definition = "`launch` { `collect` } в `lifecycleScope` работает и в фоне: тратит батарею " +
                 "и обновляет невидимый UI.\n" +
                 "В `onResume` хуже: каждый возврат добавляет ещё один сбор.",
-            analogy = "Телевизор, который работает в пустой комнате.",
             bad = """
+                // собирает и в фоне
                 lifecycleScope.launch {
                     vm.state.collect(::render)
                 }
@@ -43,8 +43,8 @@ val androidMistakesTopic = TheoryTopic(
             subtitle = "отменится при закрытии экрана",
             definition = "`viewModelScope` отменяется в `onCleared`. Отправка файла или оплата, запущенная " +
                 "в нём, оборвётся, если пользователь ушёл с экрана.",
-            analogy = "Отправить письмо, но уйти с почты до того, как его приняли.",
             bad = """
+                // оборвётся, когда закроют экран
                 fun send() = viewModelScope.launch {
                     api.upload(file)
                 }
@@ -64,8 +64,8 @@ val androidMistakesTopic = TheoryTopic(
             subtitle = "утечка Activity",
             definition = "Корутина в долгоживущем scope держит лямбду, а лямбда — View или Activity. " +
                 "Экран закрыли, а память не освобождается.",
-            analogy = "Уехать из квартиры, а ключи оставить соседу навсегда.",
             bad = """
+                // держит View после закрытия
                 appScope.launch {
                     textView.text = repo.load()
                 }

@@ -19,7 +19,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "никогда не выполнится",
             definition = "`collect` у StateFlow и SharedFlow не завершается: поток бесконечный. " +
                 "Следующий `collect` в той же корутине не начнётся никогда.",
-            analogy = "Ждать конца радиоэфира, чтобы включить телевизор.",
             bad = """
                 launch {
                     state.collect { render(it) }
@@ -40,7 +39,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "UI не обновляется",
             definition = "StateFlow сравнивает новое значение со старым через `equals`. Положили тот же объект, " +
                 "изменённый на месте, — \"ничего не изменилось\", UI не обновится.",
-            analogy = "Исправить цифру в табло ручкой: система не знает, что расписание сменилось.",
             bad = """
                 val s = _state.value
                 s.items.add(item)  // тот же список
@@ -61,7 +59,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "два запроса вместо одного",
             definition = "Каждый `collect` холодного Flow заново выполняет его блок: " +
                 "два подписчика — два запроса в сеть. Один источник на всех — `shareIn` или `stateIn`.",
-            analogy = "Два гостя заказали одно блюдо — повар готовит дважды.",
             bad = """
                 val news = repo.news() // холодный
                 launch { news.collect(::showList) }
@@ -82,7 +79,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "ловит только то, что выше",
             definition = "`catch` перехватывает ошибки операторов выше себя. Ошибку внутри `collect` " +
                 "он не увидит. Перенеси обработку в `onEach` перед `catch`.",
-            analogy = "Сетка натянута над ареной, а гимнаст падает за её краем.",
             bad = """
                 flow.catch { showError(it) }
                     .collect { render(it) } // ✗ тут
@@ -102,7 +98,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "нарушение прозрачности исключений",
             definition = "`try` вокруг `emit` ловит и ошибки коллектора — а Flow после этого " +
                 "продолжает эмитить. Так нельзя: IllegalStateException. Используй оператор `catch`.",
-            analogy = "Курьер прячет жалобу клиента и несёт следующую посылку.",
             bad = """
                 flow {
                     try { emit(load()) }
@@ -123,7 +118,6 @@ val flowMistakesTopic = TheoryTopic(
             subtitle = "поиск перестаёт работать",
             definition = "После ошибки Flow завершён навсегда, даже если `catch` её обработал. " +
                 "Если поток должен жить дальше (поиск), ловить ошибку нужно во внутреннем Flow.",
-            analogy = "Один сбой — и весь конвейер остановлен, а не одна деталь отбракована.",
             bad = """
                 query.flatMapLatest { repo.search(it) }
                     .catch { emit(Empty) } // и всё

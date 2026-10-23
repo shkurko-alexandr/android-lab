@@ -18,7 +18,6 @@ val listMistakesTopic = TheoryTopic(
             subtitle = "состояние уезжает к соседу",
             definition = "Без ключа (или с индексом вместо ключа) состояние элемента привязано к позиции. " +
                 "Удалил письмо — раскрытость, отметки и анимации съехали на соседние строки.",
-            analogy = "Номерки в гардеробе, которые перевешивают при каждом новом посетителе.",
             bad = """
                 items(mails) { mail -> // без key
                     MailRow(mail) // с remember внутри
@@ -37,8 +36,8 @@ val listMistakesTopic = TheoryTopic(
             definition = "Ленивому списку нужна конечная высота, а `verticalScroll` даёт детям бесконечную. " +
                 "Итог — `IllegalStateException` при запуске.\n" +
                 "Шапку и другие блоки клади в тот же `LazyColumn` через `item { }`.",
-            analogy = "Положить бесконечный рулон в коробку без дна.",
             bad = """
+                // высота без предела — падение
                 Column(Modifier.verticalScroll(s)) {
                     Header()
                     LazyColumn { items(mails) { … } }
@@ -58,8 +57,8 @@ val listMistakesTopic = TheoryTopic(
             definition = "`Column` с `forEach` создаёт и измеряет все элементы, даже невидимые. " +
                 "На сотне строк экран открывается с задержкой, а прокрутка дёргается.\n" +
                 "Для длинных списков и списков неизвестной длины — `LazyColumn`.",
-            analogy = "Напечатать всю книгу, чтобы прочитать первую страницу.",
             bad = """
+                // создаёт все строки сразу
                 Column(Modifier.verticalScroll(s)) {
                     mails.forEach { MailRow(it) }
                 }

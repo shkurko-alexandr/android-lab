@@ -22,11 +22,11 @@ val coroutinesPracticesTopic = TheoryTopic(
             definition = "Корутину запускают в scope, который кто-то отменит: `viewModelScope`, `lifecycleScope`, " +
                 "`coroutineScope` внутри функции.\n" +
                 "GlobalScope ни к чему не привязан: корутина живёт дольше экрана и держит ссылки на него.",
-            analogy = "Шарик на нитке: когда уходишь, забираешь его с собой.",
             bad = """
-                GlobalScope.launch { load() }
+                GlobalScope.launch { load() } // вечно
             """.trimIndent(),
             good = """
+                // отменится вместе с ViewModel
                 viewModelScope.launch { load() }
             """.trimIndent(),
             lessons = listOf(
@@ -39,7 +39,6 @@ val coroutinesPracticesTopic = TheoryTopic(
             subtitle = "вернулась — значит всё сделала",
             definition = "Вернулась — значит работа закончена. Параллельные задачи — в `coroutineScope`: " +
                 "функция дождётся всех.",
-            analogy = "Уходя с кухни, выключи плиту — или скажи, кто за ней следит.",
             bad = """
                 suspend fun sync() {
                     scope.launch { upload() }

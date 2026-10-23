@@ -79,7 +79,6 @@ val testingTopic = TheoryTopic(
             subtitle = "общие виртуальные часы",
             definition = "`StandardTestDispatcher()` без аргумента заводит свои часы: `advanceTimeBy` из " +
                 "`runTest` их не двигает, и задержки в коде не пройдут. Передавай `testScheduler`.",
-            analogy = "Все участники забега сверяют часы по одному судье.",
             bad = """
                 // внутри runTest
                 val io = StandardTestDispatcher()
