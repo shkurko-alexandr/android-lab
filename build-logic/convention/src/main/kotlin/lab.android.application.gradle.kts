@@ -1,7 +1,8 @@
 import java.util.Properties
 
-// Android-приложение курса: SDK, Compose, BuildConfig, адрес отзывов и релизная подпись из local.properties.
-// В app/build.gradle.kts остаются namespace, applicationId, версия и зависимости.
+// Android-приложение курса: SDK, Compose, BuildConfig, адрес отзывов, релизная подпись из local.properties
+// и общие зависимости (каркас shkurko.lab:shell). В app/build.gradle.kts остаются namespace, applicationId,
+// версия (labVersion) и зависимости курса.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -62,3 +63,11 @@ android {
     }
 }
 
+
+val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+dependencies {
+    "implementation"("shkurko.lab:shell") // навигация, экраны теории, отзывы — ../lab-kit
+    "implementation"(libs.findLibrary("androidx-activity-compose").get())
+    "implementation"(libs.findLibrary("androidx-core-ktx").get())
+    "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling").get())
+}
