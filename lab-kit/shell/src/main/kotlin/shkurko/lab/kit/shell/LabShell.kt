@@ -56,7 +56,9 @@ fun LabShell(
     routes: @Composable LabShellScope.(route: String) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).
-    LabAppTheme {
+    // Палитру тёмной темы выбирают на главном экране — тема меняется сразу.
+    val night by services.themeSettings.night.collectAsStateWithLifecycle()
+    LabAppTheme(nightPalette = night) {
         val nav = rememberLabNavigator()
         val context = LocalContext.current
         // Отзывы: какие карточки уже оценены и сколько отзывов ждут отправки

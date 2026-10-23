@@ -27,6 +27,9 @@ data class UpdateConfig(
  * [update] — автообновление из папки Диска (BuildConfig.UPDATE_FOLDER, BUILD_TIME, DEBUG).
  */
 class LabServices(app: Application, feedbackUrl: String, update: UpdateConfig = UpdateConfig()) {
+    /** Палитра тёмной темы, выбранная на главном экране. */
+    val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
+
     /** Номер сборки установленного приложения (число коммитов) — показывает главный экран; 0 — сборка из IDE. */
     val buildNumber: Int = update.buildNumber
 

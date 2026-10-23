@@ -1,6 +1,5 @@
 package shkurko.lab.kit.designsystem.theme
 
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
@@ -8,8 +7,7 @@ import androidx.compose.ui.graphics.Color
 /*
  * Цветовые схемы Material 3 по правилам Material Theme Builder: primary / secondary / tertiary и их
  * «контейнеры», плюс набор поверхностей surface → surfaceContainerHighest.
- * Светлая — от индиго (#3F51B5), тёмная — от янтаря (#8B5000): тёмную включают вечером,
- * а тёплая палитра без синего меньше мешает уснуть (просьба владельца).
+ * Здесь светлая — от индиго (#3F51B5). Тёмных несколько, их выбирают на главном экране — NightPalette.kt.
  *
  * Правило M3: на цвете X текст и иконки рисуются цветом onX
  * (primary → onPrimary, primaryContainer → onPrimaryContainer, surface → onSurface).
@@ -47,40 +45,6 @@ internal val LightColors = lightColorScheme(
     surfaceContainer = Color(0xFFEFEDF4),
     surfaceContainerHigh = Color(0xFFE9E7EF),
     surfaceContainerHighest = Color(0xFFE4E1E9),
-)
-
-internal val DarkColors = darkColorScheme(
-    primary = Color(0xFFFFB870),
-    onPrimary = Color(0xFF4A2800),
-    primaryContainer = Color(0xFF6A3C00),
-    onPrimaryContainer = Color(0xFFFFDCBE),
-    inversePrimary = Color(0xFF8B5000),
-    secondary = Color(0xFFE2C0A4),
-    onSecondary = Color(0xFF412C19),
-    secondaryContainer = Color(0xFF5A422D),
-    onSecondaryContainer = Color(0xFFFFDCC2),
-    tertiary = Color(0xFFC3CA94),
-    onTertiary = Color(0xFF2D330B),
-    tertiaryContainer = Color(0xFF434A1F),
-    onTertiaryContainer = Color(0xFFDFE6AE),
-    background = Color(0xFF17130F),
-    onBackground = Color(0xFFEDE0D7),
-    surface = Color(0xFF17130F),
-    onSurface = Color(0xFFEDE0D7),
-    surfaceVariant = Color(0xFF52443A),
-    onSurfaceVariant = Color(0xFFD7C3B5),
-    surfaceTint = Color(0xFFFFB870),
-    inverseSurface = Color(0xFFEDE0D7),
-    inverseOnSurface = Color(0xFF362F29),
-    outline = Color(0xFF9F8D81),
-    outlineVariant = Color(0xFF52443A),
-    surfaceBright = Color(0xFF3F3833),
-    surfaceDim = Color(0xFF17130F),
-    surfaceContainerLowest = Color(0xFF120E0A),
-    surfaceContainerLow = Color(0xFF201B16),
-    surfaceContainer = Color(0xFF241F1A),
-    surfaceContainerHigh = Color(0xFF2F2924),
-    surfaceContainerHighest = Color(0xFF3A342E),
 )
 
 /**

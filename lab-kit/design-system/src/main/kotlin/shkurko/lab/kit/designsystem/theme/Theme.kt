@@ -18,11 +18,13 @@ import androidx.compose.ui.unit.dp
  * @param darkTheme по умолчанию следует системной настройке.
  * @param dynamicColor true — цвета из обоев (Android 12+, Material You).
  *   Выключено, чтобы приложение выглядело одинаково на всех устройствах и совпадало со скриншотами.
+ * @param nightPalette палитра тёмной темы — выбирают на главном экране; светлая тема одна.
  */
 @Composable
 fun LabAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    nightPalette: NightPalette = NightPalette.Default,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
@@ -31,7 +33,7 @@ fun LabAppTheme(
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
 
-        darkTheme -> DarkColors
+        darkTheme -> nightPalette.scheme
 
         else -> LightColors
     }

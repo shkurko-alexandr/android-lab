@@ -107,6 +107,10 @@ fun LabShellScope.LabHomeScreen(
                 )
             }
             more()
+            item {
+                val night by services.themeSettings.night.collectAsStateWithLifecycle()
+                NightThemePicker(current = night, onSelect = services.themeSettings::setNight)
+            }
         }
     }
 }
