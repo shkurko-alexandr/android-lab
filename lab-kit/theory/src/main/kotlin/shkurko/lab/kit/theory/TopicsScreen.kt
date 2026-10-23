@@ -12,18 +12,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,14 +64,7 @@ fun TopicsScreen(
         // разделы теории точками — видно, сколько разделов впереди
         overline = {
             PathLine(listOf(Crumb("Теория", onBack))) {
-                val number = theory.parts.indexOf(part)
-                StepDots(
-                    count = theory.parts.size,
-                    current = number,
-                    isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
-                    description = "Раздел " + (number + 1) + " из " + theory.parts.size,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
+                PartDots(theory, part, readIds, Modifier.padding(start = LabTheme.spacing.s))
             }
         },
         titleContent = { Text(part.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -145,19 +134,11 @@ fun TopicsScreen(
     }
 
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text("Сбросить прогресс раздела?") },
-            text = { Text("Карточки раздела \"${part.title}\" снова станут непрочитанными.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    progress.reset(part)
-                    confirmReset = false
-                }) { Text("Сбросить") }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
-            },
+        ResetProgressDialog(
+            what = "раздела",
+            title = part.title,
+            onReset = { progress.reset(part) },
+            onDismiss = { confirmReset = false },
         )
     }
 }

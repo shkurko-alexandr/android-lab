@@ -1,0 +1,175 @@
+package shkurko.lab.kit.theory
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import shkurko.lab.kit.designsystem.component.CodeBlock
+import shkurko.lab.kit.designsystem.component.CodeTone
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.theme.LabTheme
+
+/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки. */
+@Composable
+internal fun TheoryCardView(
+    card: TheoryCard,
+    lessons: LessonCatalog,
+    onOpenLesson: (Int) -> Unit,
+    onAnswerShown: (TheoryCard) -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+        ) {
+            Column {
+                Text(card.title, style = MaterialTheme.typography.headlineSmall)
+                card.subtitle?.let {
+                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
+            var answerShown by rememberSaveable(card.id) { mutableStateOf(card.question == null) }
+            card.question?.let { Paragraphs(it) }
+            if (card.question != null) card.code?.let { CodeBlock(it) }
+            if (!answerShown) {
+                FilledTonalButton(
+                    onClick = {
+                        answerShown = true
+                        onAnswerShown(card)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Показать ответ")
+                }
+                return@Column
+            }
+            // ответ отделён от вопроса чертой с подписью
+            if (card.question != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+                    HorizontalDivider()
+                    Text(
+                        "Ответ",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            Paragraphs(card.definition)
+            if (card.analogy.isNotBlank()) Analogy(card.analogy)
+            if (card.question == null) card.code?.let { CodeBlock(it) }
+            card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
+            card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
+            if (card.lessons.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
+                    Text(
+                        "Где посмотреть вживую",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    card.lessons.forEach { link ->
+                        LessonLinkItem(link, lessons.title(link.number), available = lessons.isAvailable(link.number)) {
+                            onOpenLesson(link.number)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Analogy(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(LabTheme.spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Icon(LabIcons.Lightbulb, contentDescription = "Аналогия", modifier = Modifier.size(20.dp))
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(start = LabTheme.spacing.s),
+            )
+        }
+    }
+}
+
+/**
+ * Ссылка на урок: «Урок 4 — на что смотреть». Название урока — в подсказке для доступности,
+ * чтобы не тратить на него строку. Неготовый урок показан, но не нажимается.
+ */
+@Composable
+private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Boolean, onClick: () -> Unit) {
+    val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val text = buildAnnotatedString {
+        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
+            append("Урок ${link.number}")
+            if (!available) append(" · скоро")
+        }
+        append(" — ")
+        append(link.focus)
+    }
+    Surface(
+        onClick = onClick,
+        enabled = available,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = "Урок ${link.number}. ${lessonTitle.orEmpty()}" },
+    ) {
+        Row(
+            Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            if (available) {
+                Icon(
+                    LabIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.padding(start = LabTheme.spacing.xs),
+                )
+            }
+        }
+    }
+}

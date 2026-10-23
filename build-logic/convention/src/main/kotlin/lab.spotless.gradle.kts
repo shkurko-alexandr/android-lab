@@ -8,10 +8,12 @@ val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val ktlintVersion = libs.findVersion("ktlint").get().requiredVersion
 val editorConfig = rootProject.file("../.editorconfig")
 // Номера уроков в пакетах и файлах (l01_suspend, L01_Continuation.kt) — соглашение проекта.
-// Отключаем здесь: «ktlint_standard_* = disabled» из .editorconfig Spotless не применяет.
+// Неиспользуемые импорты стиль android_studio сам не ловит — включаем.
+// Правила задаём здесь: «ktlint_standard_* = …» из .editorconfig Spotless не применяет.
 val disabledRules = mapOf(
     "ktlint_standard_package-name" to "disabled",
     "ktlint_standard_filename" to "disabled",
+    "ktlint_standard_no-unused-imports" to "enabled",
 )
 
 // Файлы — через fileTree: он не заходит в build/ и .gradle/. Glob «**/*.kt» с targetExclude их всё равно

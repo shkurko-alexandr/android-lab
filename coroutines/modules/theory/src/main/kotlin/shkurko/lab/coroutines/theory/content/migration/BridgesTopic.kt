@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.theory.content.migration
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
 
 /*
  * Мосты между старым и новым кодом — готовые адаптеры из библиотек.

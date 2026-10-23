@@ -51,3 +51,16 @@ internal fun StepDots(
         }
     }
 }
+
+/** Точки разделов теории: где [part] среди разделов курса. */
+@Composable
+internal fun PartDots(theory: Theory, part: TheoryPart, readIds: Set<String>, modifier: Modifier = Modifier) {
+    val number = theory.parts.indexOf(part)
+    StepDots(
+        count = theory.parts.size,
+        current = number,
+        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+        description = "Раздел " + (number + 1) + " из " + theory.parts.size,
+        modifier = modifier,
+    )
+}

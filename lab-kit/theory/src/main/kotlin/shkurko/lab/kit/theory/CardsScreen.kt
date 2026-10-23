@@ -1,18 +1,7 @@
 package shkurko.lab.kit.theory
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,30 +9,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,39 +28,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import shkurko.lab.kit.designsystem.component.CodeBlock
-import shkurko.lab.kit.designsystem.component.CodeTone
-import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.NightPaletteItems
-import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
@@ -269,29 +222,7 @@ fun CardsScreen(
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     if (onFeedback != null) {
                         val card = pageCard(pager.currentPage)
-                        val draft = draftRatings[card.id]
-                        // черновик с оценкой показываем как оценку, но с контуром звезды — ещё не ушло
-                        val rating = draft ?: ratings[card.id]
-                        TextButton(
-                            onClick = { onFeedback(card) },
-                            contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-                        ) {
-                            Icon(
-                                if (draft != null) LabIcons.StarOutline else LabIcons.Star,
-                                contentDescription = if (draft != null) "Сохранено, ещё не отправлено" else null,
-                                modifier = Modifier.size(ButtonDefaults.IconSize),
-                            )
-                            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                            Text(
-                                when {
-                                    draft == 0.0 -> "Сохранено"
-                                    rating == null -> "Оценить"
-                                    rating == 0.0 -> "Оценено"
-                                    else -> "Оценка " + "%.1f".format(rating).removeSuffix(",0").removeSuffix(".0")
-                                },
-                                maxLines = 1,
-                            )
-                        }
+                        FeedbackButton(draft = draftRatings[card.id], sent = ratings[card.id]) { onFeedback(card) }
                     }
                 }
                 Button(
@@ -326,408 +257,14 @@ fun CardsScreen(
     }
 
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text("Сбросить прогресс темы?") },
-            text = { Text("Карточки темы \"${topic.title}\" снова станут непрочитанными.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    progress.reset(topic)
-                    confirmReset = false
-                    scope.launch { pager.scrollToPage(0) }
-                }) { Text("Сбросить") }
+        ResetProgressDialog(
+            what = "темы",
+            title = topic.title,
+            onReset = {
+                progress.reset(topic)
+                scope.launch { pager.scrollToPage(0) }
             },
-            dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
-            },
+            onDismiss = { confirmReset = false },
         )
-    }
-}
-
-/**
- * Надстрочка экрана темы. На стартовом экране — точки разделов: где мы среди разделов курса.
- * На карточках — раздел акцентной крошкой и точки тем. Сменяется плавно (crossfade), высота одна —
- * значки в строке названия не прыгают.
- */
-@Composable
-private fun TopicOverline(
-    intro: Boolean,
-    theory: Theory,
-    part: TheoryPart,
-    topic: TheoryTopic,
-    readIds: Set<String>,
-    onOpenPart: () -> Unit,
-) {
-    AnimatedContent(intro, transitionSpec = { titleFade }, label = "overline") { onIntro ->
-        if (onIntro) {
-            val number = theory.parts.indexOf(part)
-            StepDots(
-                count = theory.parts.size,
-                current = number,
-                isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
-                description = "Раздел " + (number + 1) + " из " + theory.parts.size,
-            )
-        } else {
-            // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
-            PathLine(listOf(Crumb(part.title, onOpenPart))) {
-                val number = part.topics.indexOf(topic)
-                StepDots(
-                    count = part.topics.size,
-                    current = number,
-                    isDone = { part.topics[it].isDone(readIds) },
-                    description = "Тема " + (number + 1) + " из " + part.topics.size,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
-            }
-        }
-    }
-}
-
-/**
- * Название экрана темы: на стартовом экране — «Раздел Название» («Раздел» акцентом: отделён от названия
- * без лишних символов), на карточках — тема. Процент прочитанного — в строке шагов под шапкой.
- */
-@Composable
-private fun TopicName(intro: Boolean, part: TheoryPart, topic: TheoryTopic) {
-    AnimatedContent(intro, transitionSpec = { titleFade }, label = "title") { onIntro ->
-        if (onIntro) {
-            val accent = MaterialTheme.colorScheme.primary
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = accent)) { append("Раздел ") }
-                    append(part.title)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        } else {
-            Text(topic.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-private val titleFade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(TITLE_FADE_MS))
-
-/**
- * Стартовый экран темы: зачем она и какие в ней карточки. У первой темы раздела сверху — ещё и о разделе,
- * чтобы при входе в новый раздел было видно, куда попал. Любой тап по экрану (кроме левого края) — [startAction].
- */
-@Composable
-private fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>) {
-    val part = theory.partOf(topic)
-    // свой фон — чтобы стартовый экран сразу отличался от карточек
-    val content = MaterialTheme.colorScheme.onPrimaryContainer
-    val muted = content.copy(alpha = 0.72f)
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = content,
-        ),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        // что нажать, говорит кнопка внизу — подсказка на карточке её только повторяла
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-        ) {
-            // раздел подписан на каждой теме — чтобы закрепился в голове; описание — только у первой
-            Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                Text(
-                    "Раздел " + (theory.parts.indexOf(part) + 1) + " · " + part.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                if (part.topics.first() == topic) {
-                    Text(
-                        (part.about ?: part.subtitle).replaceFirstChar { it.uppercase() },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = muted,
-                    )
-                }
-            }
-            HorizontalDivider(color = content.copy(alpha = 0.2f))
-            Column {
-                Text(
-                    "Тема " + (part.topics.indexOf(topic) + 1) + " из " + part.topics.size,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
-            }
-            ParagraphText((topic.about ?: topic.subtitle).replaceFirstChar { it.uppercase() })
-            Column {
-                Text(
-                    cardsCount(topic.cards.size).replaceFirstChar { it.uppercase() },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = muted,
-                )
-                topic.cards.forEach { card ->
-                    val read = card.id in readIds
-                    Row(
-                        Modifier.padding(vertical = LabTheme.spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            if (read) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                            contentDescription = if (read) "Прочитано" else null,
-                            tint = if (read) LabTheme.colors.running else muted,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            card.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = LabTheme.spacing.s),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки. */
-@Composable
-private fun TheoryCardView(
-    card: TheoryCard,
-    lessons: LessonCatalog,
-    onOpenLesson: (Int) -> Unit,
-    onAnswerShown: (TheoryCard) -> Unit,
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-        ) {
-            Column {
-                Text(card.title, style = MaterialTheme.typography.headlineSmall)
-                card.subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
-            var answerShown by rememberSaveable(card.id) { mutableStateOf(card.question == null) }
-            card.question?.let { Paragraphs(it) }
-            if (card.question != null) card.code?.let { CodeBlock(it) }
-            if (!answerShown) {
-                FilledTonalButton(
-                    onClick = {
-                        answerShown = true
-                        onAnswerShown(card)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Показать ответ")
-                }
-                return@Column
-            }
-            // ответ отделён от вопроса чертой с подписью
-            if (card.question != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                    HorizontalDivider()
-                    Text(
-                        "Ответ",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            Paragraphs(card.definition)
-            if (card.analogy.isNotBlank()) Analogy(card.analogy)
-            if (card.question == null) card.code?.let { CodeBlock(it) }
-            card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
-            card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
-            if (card.lessons.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                    Text(
-                        "Где посмотреть вживую",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    card.lessons.forEach { link ->
-                        LessonLinkItem(link, lessons.title(link.number), available = lessons.isAvailable(link.number)) {
-                            onOpenLesson(link.number)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Текст карточки: каждая строка — отдельный абзац.
- * Строки «• …» и «1. …» — пункты списка: маркер стоит отдельно, текст пункта — колонкой справа от него.
- * Иначе выравнивание по ширине растягивает и пробел после маркера.
- */
-@Composable
-private fun Paragraphs(text: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        text.lines().forEach { line ->
-            val marker = listMarker.find(line)?.value
-            if (marker == null) {
-                ParagraphText(line)
-            } else {
-                Row {
-                    Text(
-                        marker.trimEnd(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.width(markerWidth),
-                    )
-                    ParagraphText(line.removePrefix(marker), Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ParagraphText(text: String, modifier: Modifier = Modifier) {
-    Text(
-        withCode(text),
-        // по ширине + переносы слов: без переносов между словами остаются дыры
-        style = MaterialTheme.typography.bodyLarge.copy(
-            hyphens = Hyphens.Auto,
-            localeList = LocaleList("ru"), // русские правила переносов при любом языке телефона
-            lineBreak = LineBreak.Paragraph,
-        ),
-        textAlign = TextAlign.Justify,
-        modifier = modifier,
-    )
-}
-
-/** Смена заголовка между стартовым экраном и карточками. */
-private const val TITLE_FADE_MS = 300
-
-/** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
-private const val FINISH_FLASH_MS = 600L
-
-private val listMarker = Regex("""^(• |\d+\. )""")
-private val markerWidth = 18.dp
-
-/**
- * Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса.
- * [done] — тема закончена: всё заполняется цветом «готово».
- */
-@Composable
-private fun TopicSteps(current: Int, total: Int, done: Boolean, modifier: Modifier = Modifier) {
-    val fill by animateColorAsState(
-        if (done) LabTheme.colors.running else MaterialTheme.colorScheme.primary,
-        animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),
-        label = "steps",
-    )
-    if (total > 20) {
-        LinearProgressIndicator(
-            progress = { if (done) 1f else (current + 1f) / total },
-            color = fill,
-            strokeCap = StrokeCap.Round,
-            drawStopIndicator = {},
-            modifier = modifier,
-        )
-        return
-    }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(total) { i ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (done || i <= current) fill else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    ),
-            )
-        }
-    }
-}
-
-/**
- * Разметка текста карточки, сами знаки не видны:
- * - `обратные кавычки` — код: моноширинный шрифт акцентного цвета;
- * - **двойные звёздочки** — главная мысль жирным (редко, чтобы не перегружать).
- */
-@Composable
-private fun withCode(text: String): AnnotatedString {
-    val code = SpanStyle(
-        fontFamily = LabTheme.codeTypography.code.fontFamily,
-        color = MaterialTheme.colorScheme.primary,
-    )
-    val bold = SpanStyle(fontWeight = FontWeight.SemiBold)
-    return buildAnnotatedString {
-        text.split("**").forEachIndexed { b, chunk ->
-            if (b % 2 == 1) pushStyle(bold)
-            chunk.split('`').forEachIndexed { i, part ->
-                if (i % 2 == 1) withStyle(code) { append(part) } else append(part)
-            }
-            if (b % 2 == 1) pop()
-        }
-    }
-}
-
-@Composable
-private fun Analogy(text: String) {
-    Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(LabTheme.spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Icon(LabIcons.Lightbulb, contentDescription = "Аналогия", modifier = Modifier.size(20.dp))
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = LabTheme.spacing.s),
-            )
-        }
-    }
-}
-
-/**
- * Ссылка на урок: «Урок 4 — на что смотреть». Название урока — в подсказке для доступности,
- * чтобы не тратить на него строку. Неготовый урок показан, но не нажимается.
- */
-@Composable
-private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Boolean, onClick: () -> Unit) {
-    val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    val text = buildAnnotatedString {
-        withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
-            append("Урок ${link.number}")
-            if (!available) append(" · скоро")
-        }
-        append(" — ")
-        append(link.focus)
-    }
-    Surface(
-        onClick = onClick,
-        enabled = available,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = "Урок ${link.number}. ${lessonTitle.orEmpty()}" },
-    ) {
-        Row(
-            Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            if (available) {
-                Icon(
-                    LabIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.padding(start = LabTheme.spacing.xs),
-                )
-            }
-        }
     }
 }
