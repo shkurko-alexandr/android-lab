@@ -59,7 +59,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -250,8 +249,7 @@ fun CardsScreen(
                 },
             ) { page ->
                 // углы поверх карточки: луна и домик забирают тап себе — карточка не листается
-                // обрезка по прямой границе, а не по скруглению: иначе угол карточки срезал бы почти весь домик
-                Box(Modifier.fillMaxSize().clipToBounds()) {
+                Box(Modifier.fillMaxSize().clip(CardDefaults.shape)) {
                     if (page == 0) {
                         TopicIntro(theory, topic, readIds, startAction)
                     } else {
@@ -378,7 +376,7 @@ fun CardsScreen(
 
 /**
  * Домик «на главный» выглядывает из-за левого края карточки: левая половина спрятана за краем,
- * низ домика — по низу карточки. Не спорит с текстом, но его видно с любой карточки — не нужно много раз жать «назад».
+ * низ домика — сразу над скруглением угла (на скруглении край кривой, и домик выглядел срезанным). Не спорит с текстом, но его видно с любой карточки — не нужно много раз жать «назад».
  * Значок 24 dp, как луна; нажимается вся видимая часть угла.
  */
 @Composable
@@ -390,8 +388,8 @@ private fun HomeCorner(onHome: () -> Unit, tint: Color, modifier: Modifier = Mod
             .semantics { contentDescription = "На главный" },
         contentAlignment = Alignment.BottomStart,
     ) {
-        // в значке Material у домика поле 4 dp снизу — сдвигаем, чтобы низ домика лёг на край карточки
-        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.offset(x = -12.dp, y = 4.dp))
+        // в значке Material у домика поле 4 dp снизу; поднимаем низ домика на радиус скругления угла (12 dp)
+        Icon(LabIcons.Home, contentDescription = null, tint = tint, modifier = Modifier.offset(x = -12.dp, y = -8.dp))
     }
 }
 
