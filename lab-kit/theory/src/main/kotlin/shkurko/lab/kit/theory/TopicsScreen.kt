@@ -43,6 +43,7 @@ import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Темы одного раздела с прогрессом чтения. */
 @Composable
@@ -55,6 +56,9 @@ fun TopicsScreen(
     onOpenPart: (part: TheoryPart) -> Unit,
     /** Сразу на главный экран — домик в верхней панели; null — домика нет. */
     onHome: (() -> Unit)? = null,
+    /** Текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет. */
+    nightPalette: NightPalette? = null,
+    onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
@@ -79,17 +83,13 @@ fun TopicsScreen(
         // как на экране темы: домик на виду, редкое — в «⋮»
         actions = {
             if (onHome != null) HomeAction(onHome)
-            OverflowMenu { close ->
-                DropdownMenuItem(
-                    text = { Text("Сбросить прогресс раздела") },
-                    onClick = {
-                        close()
-                        confirmReset = true
-                    },
-                    leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
-                    enabled = read > 0,
-                )
-            }
+            OverflowMenu(
+                nightPalette,
+                onNightPalette,
+                "Сбросить прогресс раздела",
+                onReset = { confirmReset = true },
+                resetEnabled = read > 0,
+            )
         },
     ) { padding ->
         LazyColumn(

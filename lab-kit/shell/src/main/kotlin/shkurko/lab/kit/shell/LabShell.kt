@@ -141,6 +141,8 @@ fun LabShell(
                     onOpenTopic = { nav.open("theory/topic/${theory.topics.indexOf(it)}") },
                     onOpenPart = showPart,
                     onHome = { nav.backTo("home") },
+                    nightPalette = night,
+                    onNightPalette = services.themeSettings::setNight,
                 )
 
                 route.startsWith("theory/topic/") -> {

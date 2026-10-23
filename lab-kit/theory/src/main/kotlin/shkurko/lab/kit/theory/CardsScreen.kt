@@ -168,36 +168,7 @@ fun CardsScreen(
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
             if (onHome != null) HomeAction(onHome)
-            OverflowMenu { close ->
-                // вместо пунктов меню — выбор ночной темы; сбрасывается, когда меню закрыто
-                var palettes by remember { mutableStateOf(false) }
-                if (palettes && nightPalette != null) {
-                    NightPaletteItems(nightPalette) { palette ->
-                        onNightPalette(palette)
-                        close()
-                    }
-                } else {
-                    // днём переключать нечего: палитры только у тёмной темы
-                    if (nightPalette != null && isSystemInDarkTheme()) {
-                        DropdownMenuItem(
-                            text = { Text("Ночная тема") },
-                            onClick = { palettes = true },
-                            leadingIcon = { Icon(LabIcons.DarkMode, contentDescription = null) },
-                            trailingIcon = {
-                                Text(nightPalette.title, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            },
-                        )
-                    }
-                    DropdownMenuItem(
-                        text = { Text("Сбросить прогресс темы") },
-                        onClick = {
-                            close()
-                            confirmReset = true
-                        },
-                        leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
-                    )
-                }
-            }
+            OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = { confirmReset = true })
         },
     ) { padding ->
         val toPage: (Int) -> Unit = { page ->
