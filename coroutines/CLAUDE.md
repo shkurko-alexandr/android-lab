@@ -10,7 +10,7 @@
 
 ## Структура
 ```
-app/                     :app — Application (LabServices), MainActivity (LabShell + уроки), главный экран
+app/                     :app — Application (LabApplication), MainActivity (LabActivity + уроки), главный экран
 modules/lessons/         :lessons — уроки (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — Tracer, Lesson/LessonRunner, таймлайн, лог, экран урока
@@ -19,7 +19,8 @@ playground/              консольные примеры к урокам (о
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран — LabShell),
   `:design-system`, `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
-- Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → shell`.
+- Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
+  (shell подключает плагин `lab.android.application`).
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
 ## Урок = 4 части
@@ -32,23 +33,22 @@ playground/              консольные примеры к урокам (о
 пополнить карточки теории (в т.ч. «Лучшие практики» и «Устранение проблем»).
 
 ## Теория
-Общие правила карточек — в `../CLAUDE.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
+Общие правила карточек — `../docs/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
 - Фокус курса: каждая карточка помогает писать, читать или чинить многопоточный код с корутинами и Flow.
 - 8 разделов: Основы (ликбез по многопоточности) · Корутины · Flow (в каждом своё «Под капотом») ·
   Лучшие практики · Устранение проблем (ошибки «плохо → так лучше», синхронизация, отладка) · Тестирование ·
   Миграция · Каверзные вопросы (необязательный).
 - Разделы — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
-- Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest`, `NextTopicTest` — на контенте курса.
+- Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.
 - Ссылки `lesson(N, focus)` на будущие уроки обещают конкретные сценарии: делая урок N, сверить их
   (`grep "lesson(N," modules/theory`).
 
 ## Сборка и проверка
 Команды — из этой папки (см. `../CLAUDE.md`), плюс:
 ```bash
-ANDROID_SERIAL=<id> ./gradlew :app:installDebug
 ./gradlew :playground:run -Pmain=playground.l01.L01_ContinuationKt
 ```
 - Проверка UI на эмуляторе: `../tools/emulator/goto.sh "<раздел>" "<тема>" "<заголовок карточки>" shot.png` —
   открыть карточку и снять скриншот; `tap.sh "<текст>"` — нажать; `wait-idle.sh` — разбудить экран и дождаться,
   пока эмулятор освободится после установки (иначе ANR и пустые скриншоты).
-- Массовые правки карточек — `../tools/cards.py` (вставить, перенести, заменить поле по `id`).
+- Массовые правки карточек — `../tools/cards.py` (вставить, перенести, заменить, удалить по `id`).

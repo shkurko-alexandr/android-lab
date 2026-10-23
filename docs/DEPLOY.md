@@ -52,10 +52,16 @@ function doPost(e) {
 }
 ```
 
+## Секреты
+Только в `<курс>/local.properties` (не в git): `feedback.url`, `feedback.sheetUrl`, `deploy.url`, `update.folder`,
+`release.*`. Ключи — группами по первой части имени (`sdk`, `feedback`, `deploy`, `update`, `release`), группы
+разделены пустой строкой. У каждого курса свои `feedback.*` и `deploy.*`, `release.*` — общий.
+
 ## Подпись
 
-Release-сборка подписана ключом `~/.android/android-lab-release.jks` (пароли — `release.*` в `local.properties`), один на все курсы.
-До CRL 0.14.0 был другой ключ (`coroutines-lab-release-old.jks`): старую версию CRL перед 0.14.0 нужно удалить.
+Release-сборка подписана ключом `~/.android/android-lab-release.jks` (с 2026-10-21, «Android Lab»; пароли — `release.*`
+в `local.properties`), один на все курсы.
+До Coroutines Lab 0.14.0 был другой ключ (`coroutines-lab-release-old.jks`): старую версию перед 0.14.0 нужно удалить.
 **Сохрани копию ключа и паролей**: без них новые версии не встанут поверх уже установленных у знакомых.
 
 APK с другой подписью (например, debug-сборка из Android Studio) поверх релизной не установится —

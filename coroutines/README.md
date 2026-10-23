@@ -66,15 +66,16 @@ modules/
                              trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
                              экран урока), demo/ (фейковые API с задержками)
 ../lab-kit/                общие библиотеки всех курсов: design-system (тема M3), theory (экраны, поиск,
-                             прогресс), theory-testing, feedback (отзывы, docs/FEEDBACK.md)
+                             прогресс), theory-testing, feedback (отзывы, docs/FEEDBACK.md),
+                             shell (каркас приложения), updater (автообновление)
 app/                       :app — Application, MainActivity (навигация), главный экран
 playground/                консольные примеры к урокам (обычная JVM, без эмулятора)
 docs/ROADMAP.md            план уроков, порядок изучения, чек-лист
 docs/THEORY_PLAN.md        план раздела «Теория»
 ```
 
-Зависимости: `app → lessons → core-engine → core-design-system`, `app → theory → core-design-system`,
-`app → feedback → core-design-system`.
+Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory → design-system`,
+`app → shell → theory, feedback, updater`.
 Теория не зависит от уроков: названия уроков и прогресс чтения передаёт ей `app`.
 
 ## Стек

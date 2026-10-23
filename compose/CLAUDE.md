@@ -1,6 +1,6 @@
 # Compose Lab — инструкции для Claude
 
-Общие правила репозитория (язык, сборка, версии, отзывы, git, правила карточек) — в `../CLAUDE.md`.
+Общие правила репозитория (язык, сборка, версии, отзывы, git) — в `../CLAUDE.md`, правила карточек — `../docs/CARDS.md`.
 Здесь — только этот курс.
 
 Учебное Android-приложение: владелец освежает Jetpack Compose на практике — так же, как в Coroutines Lab:
@@ -14,7 +14,7 @@
 
 ## Структура
 ```
-app/               :app — Application (LabServices), MainActivity (LabShell + главный экран)
+app/               :app — Application (LabApplication), MainActivity (LabActivity + главный экран)
 modules/theory/    :theory-content — тексты карточек (content/<раздел>/*Topic.kt) и разделы (ComposeTheory.kt)
 docs/              THEORY_PLAN.md — план теории
 ```
