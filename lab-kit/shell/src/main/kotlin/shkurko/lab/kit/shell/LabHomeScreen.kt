@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
@@ -48,21 +50,20 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
 import shkurko.lab.kit.designsystem.component.NightThemeButton
-import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.readCount
 
 /**
- * Главный экран курса: название с версией, «Справочник» (теория, имя для отзывов) и [more] — разделы курса
- * (например, список уроков).
+ * Главный экран курса: название с версией, «Теория», [more] — разделы курса (например, «Опыты»)
+ * и внизу мелкой строкой — имя для отзывов.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabShellScope.LabHomeScreen(
     title: String,
     theory: Theory,
-    /** Что в теории — коротко, для подписи пункта «Теория». */
+    /** Что в теории — одной короткой строкой («Карточки по Jetpack Compose»); под ней — прогресс. */
     theoryHint: String,
     /** Название плашкой, как версия: фон и цвет текста из темы курса; не задан — обычный текст. */
     titleColor: Color = Color.Unspecified,
@@ -79,6 +80,20 @@ fun LabShellScope.LabHomeScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(collapse.nestedScrollConnection),
         topBar = { HomeTopBar(collapse.state, title, titleColor, titleContentColor) },
+        // имя нужно редко — мелкой строкой у нижнего края, чтобы не путалось с разделами курса
+        bottomBar = {
+            TextButton(onClick = editUserName, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+                Text(
+                    if (userName.isBlank()) {
+                        "Отзывы анонимные · Указать имя"
+                    } else {
+                        "Отзывы подписаны: $userName · Изменить"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -90,25 +105,14 @@ fun LabShellScope.LabHomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
-            item { SectionHeader("Справочник") }
             item {
                 MenuCard(
                     title = "Теория",
-                    subtitle = "$theoryHint. Прочитано $readCount из ${theory.cardCount}",
+                    subtitle = "$theoryHint\nПрочитано $readCount из ${theory.cardCount}",
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                 ) { nav.open(Route.Theory) }
-            }
-            item {
-                MenuCard(
-                    title = "Имя для отзывов",
-                    subtitle = userName.ifBlank { "Не указано — отзывы анонимные" },
-                    leading = {
-                        Icon(LabIcons.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    },
-                    onClick = editUserName,
-                )
             }
             more()
         }

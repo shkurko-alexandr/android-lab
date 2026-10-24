@@ -16,7 +16,7 @@ import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 
-/** Главный экран: «Справочник» — из lab-kit, ниже — «Опыты» этого курса одним пунктом, как «Теория». */
+/** Главный экран из lab-kit; «Опыты» этого курса — одним пунктом рядом с «Теорией», подпись по той же схеме. */
 @Composable
 fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
     val ran by progress.ran.collectAsStateWithLifecycle()
@@ -25,7 +25,7 @@ fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
     LabHomeScreen(
         title = "Coroutines Lab",
         theory = coroutinesTheory,
-        theoryHint = "Карточки: многопоточность, корутины, Flow, практики, ошибки, тесты",
+        theoryHint = "Карточки по корутинам и Flow",
         // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
         titleColor = LabTheme.colors.coroutinesBadge,
         titleContentColor = LabTheme.colors.onCoroutinesBadge,
@@ -33,7 +33,7 @@ fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
         item {
             MenuCard(
                 title = "Опыты",
-                subtitle = "Запусти код и смотри на таймлайн. Тем: ${allLessons.size}, запущено $done из $total",
+                subtitle = "Код и его работа на таймлайне\nЗапущено $done из $total",
                 leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             ) { nav.open(Route.Lessons) }
         }
