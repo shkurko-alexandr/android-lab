@@ -7,7 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.DispatcherProvider
+import shkurko.lab.coroutines.lessons.l04_dispatchers.DispatcherProvider
 import shkurko.lab.coroutines.testutil.TestDispatchers
 
 class DispatchersLessonTest {

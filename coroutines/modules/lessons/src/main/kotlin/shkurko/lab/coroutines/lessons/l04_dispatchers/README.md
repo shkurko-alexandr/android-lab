@@ -27,7 +27,7 @@
    - «limitedParallelism(2)» — задачи парами.
    - «Main vs Main.immediate» — порядок A…F в логе.
    - «Типичный конвейер» — полоса одной корутины меняет цвет.
-3. `DispatchersLesson.kt`: класс `ReportGenerator` — эталон main-safe класса с внедрёнными диспетчерами.
+3. `Dispatchers.kt`: класс `ReportGenerator` — эталон main-safe класса с внедрёнными диспетчерами.
 4. Playground `l04/L04_Dispatchers.kt`: считает реальное число потоков у каждого диспетчера и показывает свой диспетчер из Executor.
 5. Тесты `DispatchersLessonTest.kt`: как подменять диспетчеры и как проверять параллелизм.
 

@@ -10,38 +10,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.demo.FakeShopApi
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
 
-// =================================================================================================
-// ЛОГИКА (тесты: BuildersLessonTest.kt)
-// =================================================================================================
-
-data class Dashboard(val user: String, val orders: List<String>)
-
-/** Два запроса по очереди: время = сумма (1 с + 1 с). */
-suspend fun loadDashboardSequential(api: FakeShopApi): Dashboard {
-    val user = api.user()
-    val orders = api.orders()
-    return Dashboard(user, orders)
-}
-
-/**
- * Два запроса параллельно: время = максимум (1 с).
- * coroutineScope создаёт «рамку»: функция не вернётся, пока не закончатся оба async,
- * а если один упадёт — второй будет отменён (structured concurrency, урок 5).
- */
-suspend fun loadDashboardParallel(api: FakeShopApi): Dashboard = coroutineScope {
-    val user = async(CoroutineName("async user")) { api.user() }
-    val orders = async(CoroutineName("async orders")) { api.orders() }
-    Dashboard(user.await(), orders.await())
-}
-
-// =================================================================================================
-// СЦЕНАРИИ
-// =================================================================================================
+// Урок 2: опыты для экрана. Что изучаем — в Builders.kt.
 
 object BuildersLesson : Lesson(
     number = 2,
@@ -49,30 +22,30 @@ object BuildersLesson : Lesson(
     summary = "launch, async/await, coroutineScope, withContext, runBlocking и режимы старта (CoroutineStart).",
     sourcePath = "modules/lessons · l02_builders/",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> {
+    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         val api = FakeShopApi(tracer)
 
-        return listOf(
+        listOf(
             Scenario(
                 title = "launch → Job",
                 description = "launch запускает корутину \"и забывает\": результата нет, возвращается Job — " +
                     "ручка, чтобы ждать (join) или отменить (cancel). Родитель запускает двух детей и ждёт их через join().",
             ) {
                 scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     val a = launch(CoroutineName("child A")) {
-                        tracer.watch()
-                        tracer.pause(800)
+                        watch()
+                        pause(800)
                     }
                     val b = launch(CoroutineName("child B")) {
-                        tracer.watch()
-                        tracer.pause(1600)
+                        watch()
+                        pause(1600)
                     }
-                    tracer.log("дети запущены. a.isActive=${a.isActive}")
-                    tracer.suspended("a.join()") { a.join() }
-                    tracer.log("A готов. a.isCompleted=${a.isCompleted}, b.isActive=${b.isActive}")
-                    tracer.suspended("b.join()") { b.join() }
-                    tracer.log("оба готовы")
+                    log("дети запущены. a.isActive=${a.isActive}")
+                    suspended("a.join()") { a.join() }
+                    log("A готов. a.isCompleted=${a.isCompleted}, b.isActive=${b.isActive}")
+                    suspended("b.join()") { b.join() }
+                    log("оба готовы")
                 }
             },
 
@@ -83,9 +56,9 @@ object BuildersLesson : Lesson(
                     "параллельность надо включать явно.",
             ) {
                 scope.launch(CoroutineName("screen")) {
-                    tracer.watch()
+                    watch()
                     val dashboard = loadDashboardSequential(api)
-                    tracer.log("готово: $dashboard")
+                    log("готово: $dashboard")
                 }
             },
 
@@ -96,9 +69,9 @@ object BuildersLesson : Lesson(
                     "Обрати внимание: дети вложены под \"screen\".",
             ) {
                 scope.launch(CoroutineName("screen")) {
-                    tracer.watch()
+                    watch()
                     val dashboard = loadDashboardParallel(api)
-                    tracer.log("готово: $dashboard")
+                    log("готово: $dashboard")
                 }
             },
 
@@ -108,13 +81,13 @@ object BuildersLesson : Lesson(
                     "Смотри: запрос начинается через 1 с — когда мы вызвали await().",
             ) {
                 scope.launch(CoroutineName("screen")) {
-                    tracer.watch()
+                    watch()
                     val lazyUser = async(CoroutineName("lazy user"), start = CoroutineStart.LAZY) { api.user() }
-                    tracer.log("async создан, но не запущен: isActive=${lazyUser.isActive}")
-                    tracer.pause(1000, "думаю…")
-                    tracer.log("вызываю await()")
-                    val user = tracer.suspended("await") { lazyUser.await() }
-                    tracer.log("user = $user")
+                    log("async создан, но не запущен: isActive=${lazyUser.isActive}")
+                    pause(1000, "думаю…")
+                    log("вызываю await()")
+                    val user = suspended("await") { lazyUser.await() }
+                    log("user = $user")
                 }
             },
 
@@ -124,21 +97,21 @@ object BuildersLesson : Lesson(
                     "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5 с.",
             ) {
                 scope.launch(CoroutineName("screen")) {
-                    tracer.watch()
-                    tracer.log("до coroutineScope")
+                    watch()
+                    log("до coroutineScope")
                     coroutineScope {
                         launch(CoroutineName("sync contacts")) {
-                            tracer.watch()
-                            tracer.pause(1500)
+                            watch()
+                            pause(1500)
                         }
                         launch(CoroutineName("sync photos")) {
-                            tracer.watch()
-                            tracer.pause(1000)
+                            watch()
+                            pause(1000)
                         }
-                        tracer.log("тело coroutineScope закончилось, но дети ещё работают")
-                        tracer.bodyFinished()
+                        log("тело coroutineScope закончилось, но дети ещё работают")
+                        bodyFinished()
                     }
-                    tracer.log("после coroutineScope — все дети готовы")
+                    log("после coroutineScope — все дети готовы")
                 }
             },
 
@@ -148,14 +121,14 @@ object BuildersLesson : Lesson(
                     "выполняет блок и ВОЗВРАЩАЕТ результат. Включи \"Цвет по потокам\" — полоса меняет цвет.",
             ) {
                 scope.launch(CoroutineName("screen")) {
-                    tracer.watch()
-                    tracer.log("на main")
+                    watch()
+                    log("на main")
                     val sum = withContext(Dispatchers.Default) {
-                        tracer.log("считаю на фоне")
-                        tracer.cpuWork(1000)
+                        log("считаю на фоне")
+                        cpuWork(1000)
                         42
                     }
-                    tracer.log("снова на main, результат = $sum")
+                    log("снова на main, результат = $sum")
                 }
             },
 
@@ -165,9 +138,9 @@ object BuildersLesson : Lesson(
                     "Вызываем его на main: 2 с интерфейс мёртв (индикатор замер). runBlocking нужен в main() " +
                     "консольных программ и иногда в мостах к блокирующему коду, но не в Android UI.",
             ) {
-                tracer.logPlain("вызываю runBlocking { delay(2000) } на main")
+                logPlain("вызываю runBlocking { delay(2000) } на main")
                 runBlocking { delay(2000) }
-                tracer.logPlain("runBlocking вернулся")
+                logPlain("runBlocking вернулся")
             },
 
             Scenario(
@@ -178,15 +151,15 @@ object BuildersLesson : Lesson(
                     "до первой приостановки (\"4\" перед \"5\").",
             ) {
                 scope.launch(CoroutineName("parent"), start = CoroutineStart.UNDISPATCHED) {
-                    tracer.watch()
-                    tracer.log("1: запускаю launch(Dispatchers.Main)")
-                    launch(Dispatchers.Main + CoroutineName("dispatched")) { tracer.log("3: дочерняя (DEFAULT)") }
-                    tracer.log("2: строка после launch")
-                    tracer.pause(300)
+                    watch()
+                    log("1: запускаю launch(Dispatchers.Main)")
+                    launch(Dispatchers.Main + CoroutineName("dispatched")) { log("3: дочерняя (DEFAULT)") }
+                    log("2: строка после launch")
+                    pause(300)
                     launch(Dispatchers.Main + CoroutineName("undispatched"), start = CoroutineStart.UNDISPATCHED) {
-                        tracer.log("4: дочерняя (UNDISPATCHED)")
+                        log("4: дочерняя (UNDISPATCHED)")
                     }
-                    tracer.log("5: строка после launch")
+                    log("5: строка после launch")
                 }
             },
         )

@@ -20,7 +20,7 @@
 ## Как изучать
 
 1. Теория, «Корутины › Основы»: launch vs async, Job, CoroutineScope, withContext.
-2. `BuildersLesson.kt`: функции `loadDashboardSequential` / `loadDashboardParallel` — главный пример урока.
+2. `Builders.kt`: функции `loadDashboardSequential` / `loadDashboardParallel` — главный пример урока.
 3. Приложение:
    - «Последовательно» и «Параллельно» — сравни длину полос и вложенность дорожек.
    - «async(start = LAZY)» — когда начинается запрос?

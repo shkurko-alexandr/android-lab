@@ -1,6 +1,8 @@
-package shkurko.lab.coroutines.core.demo
+package shkurko.lab.coroutines.lessons.l02_builders
 
 import shkurko.lab.coroutines.core.trace.Tracer
+
+// Урок 2: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
 
 /**
  * Фейковый «сетевой» API с задержками. Вместо сети — delay, поэтому:

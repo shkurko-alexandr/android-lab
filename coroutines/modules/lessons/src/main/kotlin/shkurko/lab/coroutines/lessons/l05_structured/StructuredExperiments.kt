@@ -12,6 +12,8 @@ import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
 
+// Урок 5: опыты для экрана.
+
 /**
  * В этом уроке нет отдельной «логики»: правила structured concurrency проверяются
  * «тестами-исследованиями» в StructuredConcurrencyTest.kt — открой их после экрана.
@@ -24,32 +26,32 @@ object StructuredLesson : Lesson(
     sourcePath = "modules/lessons · l05_structured/",
 ) {
     @OptIn(DelicateCoroutinesApi::class)
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> {
+    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         // Запоминаем «ребёнка», чтобы отменить его отдельной кнопкой.
         var victim: Job? = null
 
-        return listOf(
+        listOf(
             Scenario(
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
                     "все дети (тонкая полоса \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
             ) {
                 scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     launch(CoroutineName("child 1 c")) {
-                        tracer.watch()
-                        tracer.pause(1000)
+                        watch()
+                        pause(1000)
                     }
                     launch(CoroutineName("child 2 c")) {
-                        tracer.watch()
-                        tracer.pause(2000)
+                        watch()
+                        pause(2000)
                     }
                     launch(CoroutineName("child 3 c")) {
-                        tracer.watch()
-                        tracer.pause(3000)
+                        watch()
+                        pause(3000)
                     }
-                    tracer.log("тело родителя закончилось")
-                    tracer.bodyFinished()
+                    log("тело родителя закончилось")
+                    bodyFinished()
                 }
             },
 
@@ -59,25 +61,25 @@ object StructuredLesson : Lesson(
                     "и внуков. Отменять каждого вручную не нужно.",
             ) {
                 val parent = scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     launch(CoroutineName("child A")) {
-                        tracer.watch()
+                        watch()
                         launch(CoroutineName("grandchild")) {
-                            tracer.watch()
-                            tracer.pause(5000)
+                            watch()
+                            pause(5000)
                         }
-                        tracer.pause(5000)
+                        pause(5000)
                     }
                     launch(CoroutineName("child B")) {
-                        tracer.watch()
-                        tracer.pause(5000)
+                        watch()
+                        pause(5000)
                     }
-                    tracer.bodyFinished()
+                    bodyFinished()
                 }
                 scope.launch(CoroutineName("canceller")) {
-                    tracer.watch()
-                    tracer.pause(1000)
-                    tracer.log("parent.cancel()")
+                    watch()
+                    pause(1000)
+                    log("parent.cancel()")
                     parent.cancel()
                 }
             },
@@ -89,22 +91,22 @@ object StructuredLesson : Lesson(
                     "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
             ) {
                 scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     launch(CoroutineName("child A")) {
-                        tracer.watch()
-                        tracer.pause(3000)
+                        watch()
+                        pause(3000)
                     }
                     launch(CoroutineName("child B")) {
-                        tracer.watch()
-                        tracer.pause(1000)
-                        tracer.error("бросаю IllegalStateException")
+                        watch()
+                        pause(1000)
+                        error("бросаю IllegalStateException")
                         error("сеть упала")
                     }
                     launch(CoroutineName("child C")) {
-                        tracer.watch()
-                        tracer.pause(3000)
+                        watch()
+                        pause(3000)
                     }
-                    tracer.bodyFinished()
+                    bodyFinished()
                 }
             },
 
@@ -114,19 +116,19 @@ object StructuredLesson : Lesson(
                     "родитель и брат продолжают работу.",
             ) {
                 scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     launch(CoroutineName("child A")) {
-                        tracer.watch()
-                        tracer.pause(2500)
+                        watch()
+                        pause(2500)
                     }
                     victim = launch(CoroutineName("child B")) {
-                        tracer.watch()
-                        tracer.pause(2500)
+                        watch()
+                        pause(2500)
                     }
-                    tracer.pause(800)
-                    tracer.log("childB.cancel()")
+                    pause(800)
+                    log("childB.cancel()")
                     victim?.cancel()
-                    tracer.bodyFinished()
+                    bodyFinished()
                 }
             },
 
@@ -136,25 +138,25 @@ object StructuredLesson : Lesson(
                     "Смотри флаги isActive / isCompleted / isCancelled в логе на каждом этапе.",
             ) {
                 scope.launch(CoroutineName("observer")) {
-                    tracer.watch()
+                    watch()
                     val job = launch(CoroutineName("lazy job"), start = CoroutineStart.LAZY) {
-                        tracer.watch()
+                        watch()
                         launch(CoroutineName("child")) {
-                            tracer.watch()
-                            tracer.pause(1000)
+                            watch()
+                            pause(1000)
                         }
-                        tracer.bodyFinished()
+                        bodyFinished()
                     }
                     fun Job.flags() = "isActive=$isActive, isCompleted=$isCompleted, isCancelled=$isCancelled"
-                    tracer.log("New (ленивый, не стартовал): ${job.flags()}")
+                    log("New (ленивый, не стартовал): ${job.flags()}")
                     job.start()
-                    tracer.log("Active: ${job.flags()}")
-                    tracer.pause(500)
-                    tracer.log("Completing (тело готово, ребёнок работает): ${job.flags()}")
-                    tracer.suspended("join") { job.join() }
-                    tracer.log("Completed: ${job.flags()}")
+                    log("Active: ${job.flags()}")
+                    pause(500)
+                    log("Completing (тело готово, ребёнок работает): ${job.flags()}")
+                    suspended("join") { job.join() }
+                    log("Completed: ${job.flags()}")
                     job.cancel()
-                    tracer.log("cancel() после завершения ничего не меняет: ${job.flags()}")
+                    log("cancel() после завершения ничего не меняет: ${job.flags()}")
                 }
             },
 
@@ -165,21 +167,21 @@ object StructuredLesson : Lesson(
                     "Так появляются утечки. Не передавай Job()/SupervisorJob() в launch/async.",
             ) {
                 val parent = scope.launch(CoroutineName("parent")) {
-                    tracer.watch()
+                    watch()
                     launch(CoroutineName("normal child")) {
-                        tracer.watch()
-                        tracer.pause(4000)
+                        watch()
+                        pause(4000)
                     }
                     launch(Job() + CoroutineName("orphan")) {
-                        tracer.watch()
-                        tracer.pause(4000)
+                        watch()
+                        pause(4000)
                     }
-                    tracer.bodyFinished()
+                    bodyFinished()
                 }
                 scope.launch(CoroutineName("canceller")) {
-                    tracer.watch()
-                    tracer.pause(1000)
-                    tracer.log("parent.cancel()")
+                    watch()
+                    pause(1000)
+                    log("parent.cancel()")
                     parent.cancel()
                 }
             },
@@ -192,11 +194,11 @@ object StructuredLesson : Lesson(
                         "Поэтому GlobalScope помечен @DelicateCoroutinesApi.",
             ) {
                 GlobalScope.launch(CoroutineName("global")) {
-                    tracer.watch()
+                    watch()
                     repeat(8) { second ->
-                        tracer.log("всё ещё работаю: $second с")
+                        log("всё ещё работаю: $second с")
                         println("GlobalScope demo: still alive $second")
-                        tracer.pause(1000)
+                        pause(1000)
                     }
                 }
             },
@@ -209,17 +211,17 @@ object StructuredLesson : Lesson(
             ) {
                 val supervisor = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
                 supervisor.launch(CoroutineName("child A")) {
-                    tracer.watch()
-                    tracer.pause(2000)
+                    watch()
+                    pause(2000)
                 }
                 supervisor.launch(CoroutineName("child B")) {
-                    tracer.watch()
-                    tracer.pause(800)
+                    watch()
+                    pause(800)
                     error("сеть упала")
                 }
                 supervisor.launch(CoroutineName("child C")) {
-                    tracer.watch()
-                    tracer.pause(2000)
+                    watch()
+                    pause(2000)
                 }
             },
         )

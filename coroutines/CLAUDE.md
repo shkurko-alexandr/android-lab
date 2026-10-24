@@ -24,7 +24,8 @@ playground/              консольные примеры к урокам (о
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
 ## Урок = 4 части
-1. `modules/lessons/.../lessons/lNN_*/XxxLesson.kt` — сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана.
+1. `modules/lessons/.../lessons/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
+   `XxxExperiments.kt` — опыты для экрана, `XxxSupport.kt` — подставки (фейковые API, замеры).
 2. `README.md` рядом: цель, как изучать, под капотом, идиомы, частые ошибки, задания, вопросы для самопроверки в `<details>`.
 3. Тесты в `modules/lessons/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.

@@ -22,7 +22,9 @@ export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Ho
 
 ```
 modules/lessons/src/main/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
-    BuildersLesson.kt   ← сверху ЛОГИКА (её проверяют тесты), снизу СЦЕНАРИИ для экрана
+    Builders.kt              ← что изучаем: логика, её проверяют тесты
+    BuildersExperiments.kt   ← опыты для экрана
+    BuildersSupport.kt       ← подставки (фейковый API) — смотреть не обязательно
     README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
 modules/lessons/src/test/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
     BuildersLessonTest.kt

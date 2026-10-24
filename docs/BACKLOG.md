@@ -19,7 +19,7 @@
 - **Settings-плагин `lab.settings`.** `settings.gradle.kts` курсов совпадают в первых 26 строках (репозитории, каталог,
   includeBuild, `includeModule`). Плюс convention-плагин для theory-модуля курса (build-файлы одинаковые).
 - **Связать `lastLesson` с уроками.** `TheoryContentTest.lastLesson = 21` в CRL вручную повторяет `plannedLessons.last()`.
-- **core-engine.** Вынести demo-фикстуры (`FakeShopApi`, `DispatcherProvider`) к урокам, убрать лишний уровень `modules/core/`;
+- **core-engine.** Убрать лишний уровень `modules/core/` (demo-фикстуры уже переехали к урокам);
   `testutil` уроков — в test-fixtures, чтобы его видели другие модули.
 - **playground** — свой `lab.jvm` плагин вместо захардкоженного Java 17.
 
