@@ -21,14 +21,14 @@ class FeedbackPartsTest {
     )
 
     @Test
-    fun `неоценённая часть — пустая ячейка`() {
+    fun unratedPartIsEmptyCell() {
         val row = Feedback.COLUMNS.zip(feedback.values()).toMap()
         assertEquals(listOf("5", "", "3"), listOf(row["textRating"], row["analogyRating"], row["codeRating"]))
         assertEquals(Feedback.COLUMNS.size, feedback.values().size)
     }
 
     @Test
-    fun `оценки частей переживают CSV`() {
+    fun partRatingsSurviveCsv() {
         assertEquals(listOf(feedback), FeedbackCsv.parse(FeedbackCsv.document(listOf(feedback))))
     }
 }

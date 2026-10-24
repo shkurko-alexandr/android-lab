@@ -6,18 +6,18 @@ import org.junit.jupiter.api.Test
 class NightPaletteTest {
 
     @Test
-    fun `сохранённый ключ возвращает свою палитру`() {
+    fun savedKeyReturnsItsPalette() {
         NightPalette.entries.forEach { assertEquals(it, NightPalette.fromKey(it.key)) }
     }
 
     @Test
-    fun `нет выбора или неизвестный ключ — янтарь по умолчанию`() {
+    fun noChoiceOrUnknownKeyDefaultsToAmber() {
         assertEquals(NightPalette.Amber, NightPalette.fromKey(null))
         assertEquals(NightPalette.Amber, NightPalette.fromKey("lavender"))
     }
 
     @Test
-    fun `ключи не повторяются — иначе выбор перепутается`() {
+    fun keysAreUniqueSoChoicesDoNotMixUp() {
         assertEquals(NightPalette.entries.size, NightPalette.entries.map { it.key }.toSet().size)
     }
 }

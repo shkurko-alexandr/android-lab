@@ -25,7 +25,7 @@ class LabNavigatorTest {
     private val nav = LabNavigator(stack, states)
 
     @Test
-    fun `назад снимает экран и забывает его состояние`() {
+    fun backPopsScreenAndForgetsItsState() {
         nav.open(Route.Part(0))
         nav.back()
         assertEquals(listOf("home", "theory"), stack)
@@ -33,7 +33,7 @@ class LabNavigatorTest {
     }
 
     @Test
-    fun `назад до экрана снимает всё над ним`() {
+    fun backToScreenPopsEverythingAboveIt() {
         nav.open(Route.Part(0))
         nav.open(Route.Topic(3))
         nav.backTo(Route.Theory)
@@ -41,14 +41,14 @@ class LabNavigatorTest {
     }
 
     @Test
-    fun `назад до экрана, которого нет в стеке, ничего не ломает`() {
+    fun backToMissingScreenBreaksNothing() {
         nav.open(Route.Part(0))
         nav.backTo(Route.Part(5))
         assertEquals(listOf("home", "theory", "theory/part/0"), stack)
     }
 
     @Test
-    fun `следующая тема в том же разделе — стек не растёт`() {
+    fun nextTopicInSamePartDoesNotGrowStack() {
         nav.open(Route.Part(0))
         nav.open(Route.Topic(0))
         nav.showNextTopic(Route.Part(0), Route.Topic(1))
@@ -57,7 +57,7 @@ class LabNavigatorTest {
     }
 
     @Test
-    fun `следующая тема в другом разделе — под ней её раздел`() {
+    fun nextTopicInAnotherPartHasItsPartBelow() {
         nav.open(Route.Part(0))
         nav.open(Route.Topic(2))
         nav.showNextTopic(Route.Part(1), Route.Topic(3))
@@ -65,7 +65,7 @@ class LabNavigatorTest {
     }
 
     @Test
-    fun `следующая тема после поиска — раздел подкладывается под тему`() {
+    fun nextTopicAfterSearchPutsPartBelowTopic() {
         nav.open(Route.Search)
         nav.open(Route.Topic(4, 1))
         nav.showNextTopic(Route.Part(1), Route.Topic(5))

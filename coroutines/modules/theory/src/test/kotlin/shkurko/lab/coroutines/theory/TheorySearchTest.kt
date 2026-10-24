@@ -8,7 +8,7 @@ import shkurko.lab.kit.theory.searchTheory
 class TheorySearchTest {
 
     @Test
-    fun `CoroutineContext находится первым в Корутинах`() {
+    fun coroutineContextIsFirstHitInCoroutines() {
         val hits = searchTheory("coroutinecontext", coroutinesTheory)
         val first = hits.first()
         assertEquals("Корутины", first.part.title)
@@ -16,13 +16,13 @@ class TheorySearchTest {
     }
 
     @Test
-    fun `один термин встречается в нескольких разделах`() {
+    fun oneTermIsFoundInSeveralParts() {
         val parts = searchTheory("cancellation", coroutinesTheory).map { it.part.title }.distinct()
         assertTrue(parts.size > 1, "Ожидали несколько разделов, получили $parts")
     }
 
     @Test
-    fun `регистр и ё не важны`() {
+    fun caseAndYoLetterDoNotMatter() {
         assertEquals(
             searchTheory("ОТМЕНЁН", coroutinesTheory).map { it.card.title },
             searchTheory("отменен", coroutinesTheory).map { it.card.title },
@@ -30,13 +30,13 @@ class TheorySearchTest {
     }
 
     @Test
-    fun `короткий запрос ничего не ищет`() {
+    fun shortQueryFindsNothing() {
         assertTrue(searchTheory("a", coroutinesTheory).isEmpty())
         assertTrue(searchTheory("  ", coroutinesTheory).isEmpty())
     }
 
     @Test
-    fun `внутри раздела совпадения в заголовке идут раньше совпадений в тексте`() {
+    fun titleMatchesComeBeforeTextMatchesWithinPart() {
         searchTheory("flow", coroutinesTheory).groupBy { it.part }.values.forEach { hits ->
             assertEquals(hits.map { it.rank }.sorted(), hits.map { it.rank })
         }

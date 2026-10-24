@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class PluralTest {
 
     @Test
-    fun `карточка, карточки, карточек`() {
+    fun cardPluralForms() {
         val cases = mapOf(
             1 to "1 карточка",
             2 to "2 карточки",

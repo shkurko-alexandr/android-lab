@@ -31,14 +31,14 @@ abstract class TheoryContentRules {
     private val cards get() = theory.topics.flatMap { it.cards }
 
     @Test
-    fun `коды карточек уникальны и латиницей - на них статус прочтения и отзывы`() {
+    fun cardIdsAreUniqueLatinBecauseReadStatusAndFeedbackUseThem() {
         val duplicates = cards.groupBy { it.id }.filterValues { it.size > 1 }.keys
         val bad = cards.map { it.id }.filterNot { it.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) }
         assertTrue(duplicates.isEmpty() && bad.isEmpty(), "Повторяются: $duplicates, плохой формат: $bad")
     }
 
     @Test
-    fun `вопросы — только в «Каверзных вопросах», и там все карточки — вопросы`() {
+    fun questionsOnlyInTrickyPartAndAllCardsThereAreQuestions() {
         val wrong = theory.parts.flatMap { part ->
             part.topics.flatMap { it.cards }.filter { (it.question != null) != (part.id == questionsPartId) }
                 .map { "${part.id}: ${it.title}" }
@@ -47,7 +47,7 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `коды карточек по-английски, а не транслитом`() {
+    fun cardIdsAreEnglishNotTransliterated() {
         // проверка грубая: русские служебные слова и частые окончания транслита
         val translit =
             Regex("(^|-)(v|na|ne|bez|cherez|kak|pochemu|zachem|s|iz|po|i|ili|eto|dlya)(-|$)|(yy|iy|aya|oe)(-|$)")
@@ -56,7 +56,7 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `коды разделов и тем уникальны и латиницей - на них завязаны отзывы`() {
+    fun partAndTopicIdsAreUniqueLatinBecauseFeedbackUsesThem() {
         // разделы и темы — разные колонки таблицы, поэтому уникальность проверяем внутри каждого списка
         val lists = listOf(theory.parts.map { it.id }, theory.topics.map { it.id })
         val problems = lists.flatMap { ids ->
@@ -67,14 +67,14 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `названия разделов и тем влезают в заголовок`() {
+    fun partAndTopicTitlesFitHeader() {
         val long = theory.parts.map { it.title }.filter { it.length > 18 } +
             theory.topics.map { it.title }.filter { it.length > 16 }
         assertTrue(long.isEmpty(), "Слишком длинные названия (раздел ≤ 18, тема ≤ 16): $long")
     }
 
     @Test
-    fun `описания разделов и тем короткие`() {
+    fun partAndTopicDescriptionsAreShort() {
         val long = (theory.parts.map { it.title to it.about } + theory.topics.map { it.title to it.about })
             .filter { (_, about) -> about != null && about.length > MAX_ABOUT_LENGTH }
             .map { it.first }
@@ -82,7 +82,7 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `карточка влезает в экран`() {
+    fun cardFitsScreen() {
         val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
         assertTrue(
             tooTall.isEmpty(),
@@ -91,7 +91,7 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `код не шире экрана, пример до 7 строк, «плохо» и «так лучше» до 5`() {
+    fun codeFitsWidthExampleUpTo7LinesBadGoodUpTo5() {
         val problems = cards.flatMap { card ->
             val blocks = listOf(card.code to 7, card.bad to 5, card.good to 5)
             buildList {
@@ -106,7 +106,7 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `обратные кавычки кода закрыты`() {
+    fun codeBackticksAreClosed() {
         val broken = cards.filter { card ->
             listOfNotNull(card.definition, card.question).any {
                 it.count { c -> c == '`' } % 2 != 0 || it.split("**").size % 2 == 0
@@ -116,13 +116,13 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun `«плохо» и «так лучше» идут парой`() {
+    fun badAndGoodComeInPairs() {
         val broken = cards.filter { (it.bad == null) != (it.good == null) }.map { it.title }
         assertTrue(broken.isEmpty(), "Нет пары bad/good: $broken")
     }
 
     @Test
-    fun `аналогия у всех, кроме карточек ошибок, а уроки существуют`() {
+    fun analogyOnAllButMistakeCardsAndLinkedLessonsExist() {
         val problems = cards.flatMap { card ->
             buildList {
                 // аналогия у всех, кроме карточек ошибок: у них «Плохо / Так лучше» говорит само за себя

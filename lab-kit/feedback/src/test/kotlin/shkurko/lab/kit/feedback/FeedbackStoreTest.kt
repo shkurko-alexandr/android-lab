@@ -26,18 +26,18 @@ class FeedbackStoreTest {
     )
 
     @Test
-    fun `CSV переживает запятые, кавычки и переносы строк`() {
+    fun csvSurvivesCommasQuotesAndNewlines() {
         val tricky = feedback(comment = "Непонятно, что \"Job\" значит;\nпример бы")
         assertEquals(listOf(tricky), FeedbackCsv.parse(FeedbackCsv.document(listOf(tricky))))
     }
 
     @Test
-    fun `заголовок CSV — имена колонок`() {
+    fun csvHeaderIsColumnNames() {
         assertEquals(Feedback.COLUMNS.joinToString(","), FeedbackCsv.header())
     }
 
     @Test
-    fun `очередь и история переживают перезапуск`() {
+    fun queueAndHistorySurviveRestart() {
         val a = feedback(comment = "a")
         val b = feedback(comment = "b")
         FeedbackStore(dir).apply {

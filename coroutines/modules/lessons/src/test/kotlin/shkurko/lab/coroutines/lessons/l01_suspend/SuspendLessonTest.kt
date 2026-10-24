@@ -34,13 +34,13 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `delay в тесте не ждёт реальное время`() = runTest {
+    fun delayInTestDoesNotWaitRealTime() = runTest {
         delay(10_000)
         assertEquals(10_000, currentTime) // а реально тест шёл миллисекунды
     }
 
     @Test
-    fun `loadAwait возвращает значение из колбэка`() = runTest {
+    fun loadAwaitReturnsValueFromCallback() = runTest {
         val api = FakeWeatherApi()
         val weather = async { api.loadAwait("Томск") }
 
@@ -52,7 +52,7 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `ошибка из колбэка становится исключением`() = runTest {
+    fun callbackErrorBecomesException() = runTest {
         val api = FakeWeatherApi()
         var caught: Throwable? = null
         launch {
@@ -71,7 +71,7 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `отмена корутины отменяет запрос через invokeOnCancellation`() = runTest {
+    fun cancellingCoroutineCancelsRequestViaInvokeOnCancellation() = runTest {
         val api = FakeWeatherApi()
         val job = launch { api.loadAwait("Томск") }
         runCurrent()
@@ -83,7 +83,7 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `Doorbell - корутина ждёт, пока её не разбудят`() = runTest {
+    fun doorbellCoroutineWaitsUntilResumed() = runTest {
         val doorbell = Doorbell()
         var guest: String? = null
         launch { guest = doorbell.awaitGuest() }
@@ -99,7 +99,7 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `10 000 корутин с delay(1000) заканчиваются за 1 секунду и не создают потоков`() = runTest {
+    fun tenThousandCoroutinesWithDelayFinishInOneSecondWithoutThreads() = runTest {
         val report = spawnCoroutines(count = 10_000, waitMs = 1000)
 
         assertEquals(10_000, report.count)
@@ -110,7 +110,7 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun `каждый поток — это настоящий новый поток в процессе`() {
+    fun eachThreadIsARealNewThreadInProcess() {
         // Обычный тест без runTest: тут реальные потоки и реальное время.
         val report = spawnThreads(count = 50, waitMs = 300)
 

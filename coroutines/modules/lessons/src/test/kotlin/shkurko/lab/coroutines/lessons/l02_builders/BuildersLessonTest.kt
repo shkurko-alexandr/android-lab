@@ -19,7 +19,7 @@ class BuildersLessonTest {
     private val api = FakeShopApi(Tracer(), latencyMs = 1000)
 
     @Test
-    fun `последовательная загрузка занимает сумму времени`() = runTest {
+    fun sequentialLoadTakesSumOfTimes() = runTest {
         val dashboard = loadDashboardSequential(api)
 
         assertEquals("Алиса", dashboard.user)
@@ -27,14 +27,14 @@ class BuildersLessonTest {
     }
 
     @Test
-    fun `параллельная загрузка занимает максимум времени`() = runTest {
+    fun parallelLoadTakesMaxOfTimes() = runTest {
         loadDashboardParallel(api)
 
         assertEquals(1000, currentTime) // max(1000, 1000)
     }
 
     @Test
-    fun `launch не выполняет тело сразу - корутина встаёт в очередь`() = runTest {
+    fun launchDoesNotRunBodyImmediatelyButQueuesCoroutine() = runTest {
         val events = mutableListOf<String>()
 
         launch { events += "child" }
@@ -45,7 +45,7 @@ class BuildersLessonTest {
     }
 
     @Test
-    fun `ленивый async стартует только при await`() = runTest {
+    fun lazyAsyncStartsOnlyOnAwait() = runTest {
         var started = false
         val deferred = async(start = CoroutineStart.LAZY) {
             started = true
@@ -60,7 +60,7 @@ class BuildersLessonTest {
     }
 
     @Test
-    fun `coroutineScope возвращается только после всех детей`() = runTest {
+    fun coroutineScopeReturnsOnlyAfterAllChildren() = runTest {
         coroutineScope {
             launch { delay(1500) }
             launch { delay(1000) }

@@ -9,7 +9,7 @@ class DriveFolderTest {
     private val html = javaClass.getResource("/drive-folder.html")!!.readText()
 
     @Test
-    fun `из страницы папки — имена файлов и их id`() {
+    fun folderPageGivesFileNamesAndIds() {
         assertEquals(
             mapOf(
                 "compose-lab-latest.apk" to "1OqLKh4EPKweDnZ3Y8-eGa11Dy34s0H0Y",
@@ -20,12 +20,12 @@ class DriveFolderTest {
     }
 
     @Test
-    fun `чужая страница — пустой список, а не падение`() {
+    fun foreignPageGivesEmptyListNotCrash() {
         assertEquals(emptyMap<String, String>(), DriveFolder.parseListing("<html>Войдите в аккаунт</html>"))
     }
 
     @Test
-    fun `APK качаем с подтверждением — иначе Диск отдаёт страницу предупреждения`() {
+    fun apkDownloadUsesConfirmOtherwiseDriveReturnsWarningPage() {
         assertEquals(
             "https://drive.usercontent.google.com/download?id=abc&export=download&confirm=t",
             DriveFolder.downloadUrl("abc"),

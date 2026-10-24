@@ -23,13 +23,13 @@ class CardFeedbackTest {
         theory.feedbackFor(cardId, draft, author, appVersion = "0.16.7", timestamp = "2026-10-24T10:00:00Z")
 
     @Test
-    fun `раздел и тема — кодами, а не названиями - переименование не рвёт историю`() {
+    fun partAndTopicAreIdsNotTitlesSoRenamingKeepsHistory() {
         val row = feedback("job")!!
         assertEquals(listOf("basics", "cancellation", "job"), listOf(row.part, row.topic, row.cardId))
     }
 
     @Test
-    fun `в отзыве — автор, версия, оценки, комментарий без краевых пробелов и снимок текста`() {
+    fun feedbackHasAuthorVersionRatingsTrimmedCommentAndTextSnapshot() {
         val row = feedback("job")!!
         assertEquals("Аня", row.user)
         assertEquals("0.16.7", row.appVersion)
@@ -39,12 +39,12 @@ class CardFeedbackTest {
     }
 
     @Test
-    fun `отзыв на стартовый экран темы — с кодом intro`() {
+    fun feedbackOnTopicIntroHasIntroId() {
         assertEquals(theory.introCard(topic).id, feedback("intro:cancellation")!!.cardId)
     }
 
     @Test
-    fun `карточку удалили из теории — отзыва нет, а не падение`() {
+    fun removedCardGivesNoFeedbackNotCrash() {
         assertNull(feedback("gone"))
     }
 }

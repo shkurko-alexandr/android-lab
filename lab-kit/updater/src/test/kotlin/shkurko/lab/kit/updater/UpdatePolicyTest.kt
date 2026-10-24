@@ -11,25 +11,25 @@ class UpdatePolicyTest {
     private val start = 1_000_000_000L
 
     @Test
-    fun `на старте — не чаще раза в час`() {
+    fun onStartChecksAtMostHourly() {
         assertFalse(UpdatePolicy.shouldCheck(nowMs = start + 59 * minute, lastCheckMs = start, manual = false))
         assertTrue(UpdatePolicy.shouldCheck(nowMs = start + 61 * minute, lastCheckMs = start, manual = false))
     }
 
     @Test
-    fun `первая проверка — сразу`() {
+    fun firstCheckIsImmediate() {
         assertTrue(UpdatePolicy.shouldCheck(nowMs = start, lastCheckMs = 0, manual = false))
     }
 
     @Test
-    fun `вручную — всегда, даже через минуту`() {
+    fun manualCheckAlwaysRunsEvenAfterAMinute() {
         assertTrue(UpdatePolicy.shouldCheck(nowMs = start + minute, lastCheckMs = start, manual = true))
     }
 
     private fun meta(buildTime: Long) = UpdateMeta("0.3.0", buildTime, "abc", "00", "x.apk")
 
     @Test
-    fun `новее — только если собрана позже установленной`() {
+    fun newerOnlyIfBuiltAfterInstalled() {
         assertTrue(UpdatePolicy.isNewer(meta(200), localBuildTime = 100))
         assertFalse(UpdatePolicy.isNewer(meta(100), localBuildTime = 100))
         // сборка по кабелю свежее выложенной — назад не обновляем
@@ -37,7 +37,7 @@ class UpdatePolicyTest {
     }
 
     @Test
-    fun `имя файла метаданных — по курсу и типу сборки`() {
+    fun metadataFileNameDependsOnCourseAndBuildType() {
         assertEquals("compose-lab-latest-debug.update", UpdatePolicy.metaName("compose", debug = true))
         assertEquals("coroutines-lab-latest.update", UpdatePolicy.metaName("coroutines", debug = false))
     }

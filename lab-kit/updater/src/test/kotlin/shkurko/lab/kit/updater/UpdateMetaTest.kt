@@ -16,7 +16,7 @@ class UpdateMetaTest {
     """.trimIndent()
 
     @Test
-    fun `разбирает все поля, комментарии и пробелы не мешают`() {
+    fun parsesAllFieldsIgnoringCommentsAndSpaces() {
         assertEquals(
             UpdateMeta("0.3.0", 1761134400, "a1b2c3d", "abcdef0123", "compose-lab-latest-debug.apk", buildNumber = 126),
             UpdateMeta.parse(text),
@@ -24,7 +24,7 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun `без версии, времени, суммы или имени APK — null`() {
+    fun missingVersionTimeChecksumOrApkNameIsNull() {
         listOf("version=", "buildTime=", "sha256=", "apk=").forEach { key ->
             val broken = text.lines().filterNot { it.startsWith(key) }.joinToString("\n")
             assertNull(UpdateMeta.parse(broken), "без $key")
@@ -32,13 +32,13 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun `старый файл без номера сборки — номер 0, а не ошибка`() {
+    fun oldFileWithoutBuildNumberGivesZeroNotError() {
         val old = text.lines().filterNot { it.startsWith("buildNumber") }.joinToString("\n")
         assertEquals(0, UpdateMeta.parse(old)?.buildNumber)
     }
 
     @Test
-    fun `после строки --- — что нового, как в CHANGELOG`() {
+    fun textAfterSeparatorIsWhatsNewLikeChangelog() {
         val withNotes = text + "\n---\n### Features\n- Автообновление: при запуске\n  и по тапу на версию.\n"
         assertEquals(
             "### Features\n- Автообновление: при запуске\n  и по тапу на версию.",
@@ -48,12 +48,12 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun `без раздела изменений — пустые заметки`() {
+    fun noChangesSectionGivesEmptyNotes() {
         assertEquals("", UpdateMeta.parse(text)?.notes)
     }
 
     @Test
-    fun `заметки для экрана — без разметки, пункты с точкой, перенос строки склеен`() {
+    fun screenNotesHaveNoMarkupBulletsAndJoinedLines() {
         assertEquals(
             "Новое\n• Автообновление: при запуске и по тапу на версию.\n\nИзменения\n• Без тоста.",
             notesText(
@@ -63,17 +63,17 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun `время не число — null`() {
+    fun nonNumericTimeIsNull() {
         assertNull(UpdateMeta.parse(text.replace("1761134400", "вчера")))
     }
 
     @Test
-    fun `HTML вместо файла — null`() {
+    fun htmlInsteadOfFileIsNull() {
         assertNull(UpdateMeta.parse("<!DOCTYPE html><title>Google Drive - Virus scan warning</title>"))
     }
 
     @Test
-    fun `sha256 — как у shasum -a 256`() {
+    fun sha256MatchesShasum() {
         // echo -n abc | shasum -a 256
         assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", sha256("abc".toByteArray()))
     }

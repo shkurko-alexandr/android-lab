@@ -21,7 +21,7 @@ class FeedbackOutboxTest {
     )
 
     @Test
-    fun `нет сети — отзыв остаётся в очереди, появилась — уходит`() = runTest {
+    fun offlineFeedbackStaysQueuedAndIsSentWhenOnline() = runTest {
         var online = false
         val sent = mutableListOf<Feedback>()
         val outbox = FeedbackOutbox(FeedbackStore(dir)) { f -> online.also { if (it) sent += f } }
@@ -36,7 +36,7 @@ class FeedbackOutboxTest {
     }
 
     @Test
-    fun `две отправки одновременно не дублируют отзыв`() = runTest {
+    fun twoConcurrentSendsDoNotDuplicateFeedback() = runTest {
         val sent = mutableListOf<Feedback>()
         val store = FeedbackStore(dir).apply { add(feedback("a")) }
         val outbox = FeedbackOutbox(store) { f ->
@@ -51,7 +51,7 @@ class FeedbackOutboxTest {
     }
 
     @Test
-    fun `адрес не настроен — отзыв только сохраняется`() = runTest {
+    fun withoutUrlFeedbackIsOnlySaved() = runTest {
         val outbox = FeedbackOutbox(FeedbackStore(dir), sender = null)
         outbox.submit(feedback("a"))
         assertEquals(1, outbox.history.value.size)

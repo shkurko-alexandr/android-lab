@@ -24,18 +24,18 @@ class FeedbackDraftsTest {
     )
 
     @Test
-    fun `новая карточка — пустая шторка`() {
+    fun newCardOpensEmptySheet() {
         assertEquals(FeedbackDraft(), drafts.initialFor("c1", emptyList()))
     }
 
     @Test
-    fun `после отправки — прошлые оценки последнего отзыва, но без комментария`() {
+    fun afterSendingSheetHasLastRatingsWithoutComment() {
         val history = listOf(sent("c1", text = 2, comment = "старый"), sent("c1", text = 4, comment = "новый"))
         assertEquals(FeedbackDraft(PartRatings(text = 4)), drafts.initialFor("c1", history))
     }
 
     @Test
-    fun `закрыли с изменениями — черновик сохранён и открывается снова`() {
+    fun closingWithChangesSavesDraftAndReopensIt() {
         val initial = drafts.initialFor("c1", emptyList())
         val typed = FeedbackDraft(PartRatings(text = 3), "непонятно")
         drafts.close("c1", initial, typed)
@@ -44,7 +44,7 @@ class FeedbackDraftsTest {
     }
 
     @Test
-    fun `открыли и закрыли без изменений — черновика нет, прошлые оценки не уйдут ещё раз`() {
+    fun closingWithoutChangesLeavesNoDraftSoOldRatingsAreNotResent() {
         val history = listOf(sent("c1", text = 4, comment = ""))
         val initial = drafts.initialFor("c1", history)
         drafts.close("c1", initial, initial)
@@ -52,14 +52,14 @@ class FeedbackDraftsTest {
     }
 
     @Test
-    fun `всё стёрли — черновик удалён`() {
+    fun clearingEverythingRemovesDraft() {
         drafts.close("c1", FeedbackDraft(), FeedbackDraft(comment = "текст"))
         drafts.close("c1", FeedbackDraft(comment = "текст"), FeedbackDraft(comment = "  "))
         assertNull(drafts.take("c1"))
     }
 
     @Test
-    fun `уход с карточки забирает только её черновик и один раз`() {
+    fun leavingCardTakesOnlyItsDraftOnce() {
         drafts.close("c1", FeedbackDraft(), FeedbackDraft(comment = "раз"))
         drafts.close("c2", FeedbackDraft(), FeedbackDraft(comment = "два"))
         assertEquals("раз", drafts.take("c1")?.comment)
@@ -68,7 +68,7 @@ class FeedbackDraftsTest {
     }
 
     @Test
-    fun `уход в фон забирает все черновики`() {
+    fun goingToBackgroundTakesAllDrafts() {
         drafts.close("c1", FeedbackDraft(), FeedbackDraft(comment = "раз"))
         drafts.close("c2", FeedbackDraft(), FeedbackDraft(comment = "два"))
         assertEquals(setOf("c1", "c2"), drafts.takeAll().keys)

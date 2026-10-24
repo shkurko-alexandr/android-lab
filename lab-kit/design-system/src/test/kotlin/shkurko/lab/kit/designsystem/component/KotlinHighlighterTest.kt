@@ -8,7 +8,7 @@ class KotlinHighlighterTest {
     private fun kinds(code: String) = tokenizeKotlin(code).map { code.substring(it.start, it.end) to it.kind }
 
     @Test
-    fun `ключевые слова, вызовы, числа`() {
+    fun keywordsCallsNumbers() {
         assertEquals(
             listOf(
                 "val" to TokenKind.Keyword,
@@ -21,7 +21,7 @@ class KotlinHighlighterTest {
     }
 
     @Test
-    fun `внутри строки и комментария слова не подсвечиваются отдельно`() {
+    fun wordsInsideStringsAndCommentsAreNotHighlightedSeparately() {
         assertEquals(
             listOf(
                 "println" to TokenKind.Function,
@@ -33,7 +33,7 @@ class KotlinHighlighterTest {
     }
 
     @Test
-    fun `аннотации и типы`() {
+    fun annotationsAndTypes() {
         assertEquals(
             listOf("@Volatile" to TokenKind.Annotation, "var" to TokenKind.Keyword, "true" to TokenKind.Keyword),
             kinds("@Volatile var running = true"),

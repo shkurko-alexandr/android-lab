@@ -13,7 +13,7 @@ import shkurko.lab.coroutines.testutil.TestDispatchers
 class DispatchersLessonTest {
 
     @Test
-    fun `ReportGenerator с тестовым диспетчером`() = runTest {
+    fun reportGeneratorWithTestDispatcher() = runTest {
         // StandardTestDispatcher(testScheduler) — тот же «планировщик», что у runTest:
         // виртуальное время общее, всё выполняется в потоке теста — детерминированно.
         val generator = ReportGenerator(TestDispatchers(StandardTestDispatcher(testScheduler)))
@@ -22,7 +22,7 @@ class DispatchersLessonTest {
     }
 
     @Test
-    fun `ReportGenerator читает файл на IO-потоке`() = runBlocking {
+    fun reportGeneratorReadsFileOnIoThread() = runBlocking {
         val real = object : DispatcherProvider {
             override val main get() = error("не нужен")
             override val default = Dispatchers.Default
@@ -41,19 +41,19 @@ class DispatchersLessonTest {
     // Тесты ниже используют реальные потоки и реальное время (Thread.sleep) — поэтому runBlocking.
 
     @Test
-    fun `limitedParallelism(2) пропускает не больше двух задач`() = runBlocking {
+    fun limitedParallelismTwoRunsAtMostTwoTasks() = runBlocking {
         val max = measureMaxParallelism(Dispatchers.IO.limitedParallelism(2), tasks = 6, blockMs = 100)
         assertEquals(2, max)
     }
 
     @Test
-    fun `IO выполняет блокирующие задачи одновременно`() = runBlocking {
+    fun ioRunsBlockingTasksConcurrently() = runBlocking {
         val max = measureMaxParallelism(Dispatchers.IO, tasks = 10, blockMs = 300)
         assertEquals(10, max)
     }
 
     @Test
-    fun `на Default одновременно не больше, чем ядер`() = runBlocking {
+    fun defaultRunsNoMoreTasksThanCores() = runBlocking {
         val cores = Runtime.getRuntime().availableProcessors()
         val max = measureMaxParallelism(Dispatchers.Default, tasks = cores * 2, blockMs = 100)
         assertTrue(max <= maxOf(cores, 2), "max=$max, cores=$cores")

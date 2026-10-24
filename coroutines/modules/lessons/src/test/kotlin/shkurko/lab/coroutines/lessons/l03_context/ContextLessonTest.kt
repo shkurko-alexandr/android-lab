@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test
 class ContextLessonTest {
 
     @Test
-    fun `плюс заменяет элемент с тем же ключом`() {
+    fun plusReplacesElementWithSameKey() {
         val context = CoroutineName("first") + Dispatchers.IO + CoroutineName("second")
 
         assertEquals("second", context[CoroutineName]?.name)
@@ -27,7 +27,7 @@ class ContextLessonTest {
     }
 
     @Test
-    fun `ребёнок наследует элементы, но получает свой Job`() = runTest {
+    fun childInheritsElementsButGetsOwnJob() = runTest {
         withContext(RequestId("r-42") + CoroutineName("parent")) {
             val parentJob = currentCoroutineContext().job
             var childRequestId: String? = null
@@ -49,7 +49,7 @@ class ContextLessonTest {
     }
 
     @Test
-    fun `withContext меняет контекст только внутри блока`() = runTest {
+    fun withContextChangesContextOnlyInsideBlock() = runTest {
         withContext(CoroutineName("outer")) {
             val inner = withContext(CoroutineName("inner")) { currentCoroutineContext()[CoroutineName]?.name }
             assertEquals("inner", inner)
@@ -58,7 +58,7 @@ class ContextLessonTest {
     }
 
     @Test
-    fun `ThreadLocal через asContextElement доступен на любом потоке`() = runTest {
+    fun threadLocalAsContextElementIsAvailableOnAnyThread() = runTest {
         val plain = withContext(Dispatchers.Default) { currentUser.get() }
         val withElement = withContext(Dispatchers.Default + currentUser.asContextElement("bob")) { currentUser.get() }
 

@@ -16,7 +16,7 @@ import shkurko.lab.coroutines.core.trace.Tracer
 class TracerTest {
 
     @Test
-    fun `дорожки, вложенность и финальные статусы`() = runTest {
+    fun lanesNestingAndFinalStatuses() = runTest {
         val tracer = Tracer()
 
         supervisorScope {

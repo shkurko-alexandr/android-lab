@@ -14,22 +14,22 @@ class NextTopicTest {
     private fun readAll(vararg topics: TheoryTopic) = topics.flatMap { it.allIds }.toSet()
 
     @Test
-    fun `следующая тема — ближайшая непройденная после текущей`() {
+    fun nextTopicIsNearestUnreadAfterCurrent() {
         assertEquals(b1, testTheory.nextUnreadTopic(a1, readAll(a2)))
     }
 
     @Test
-    fun `после последней темы поиск идёт с начала`() {
+    fun afterLastTopicSearchWrapsToStart() {
         assertEquals(a1, testTheory.nextUnreadTopic(b1, emptySet()))
     }
 
     @Test
-    fun `всё прочитано — следующей темы нет`() {
+    fun allReadMeansNoNextTopic() {
         assertNull(testTheory.nextUnreadTopic(a1, readAll(a1, a2, b1)))
     }
 
     @Test
-    fun `раздел пройден — предлагается следующий раздел`() {
+    fun finishedPartSuggestsNextPart() {
         val first = testTheory.parts.first()
         val read = readAll(a1, a2)
         assertNull(first.firstUnreadTopic(read))
@@ -45,17 +45,17 @@ class NextTopicInOrderTest {
     private val b1 = testTheory.topics[2]
 
     @Test
-    fun `следующая по порядку внутри раздела`() {
+    fun nextInOrderWithinPart() {
         assertEquals(a2, testTheory.nextTopic(a1))
     }
 
     @Test
-    fun `в конце раздела — первая тема следующего`() {
+    fun atEndOfPartGoesToFirstTopicOfNext() {
         assertEquals(b1, testTheory.nextTopic(a2))
     }
 
     @Test
-    fun `последняя тема теории — дальше ничего`() {
+    fun lastTopicOfTheoryHasNothingAfter() {
         assertNull(testTheory.nextTopic(b1))
     }
 }

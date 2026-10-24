@@ -43,7 +43,7 @@ class SheetsFeedbackSenderTest {
     fun stop() = server.stop(0)
 
     @Test
-    fun `поля уходят формой, редирект Apps Script — успех`() = runBlocking {
+    fun fieldsArePostedAsFormAndAppsScriptRedirectIsSuccess() = runBlocking {
         val sender = SheetsFeedbackSender(start(302))
         assertTrue(sender.send(feedback))
         assertEquals(1, received.size) // по редиректу не пошли — запрос один
@@ -55,12 +55,12 @@ class SheetsFeedbackSenderTest {
     }
 
     @Test
-    fun `ошибка сервера — отзыв остаётся в очереди`() = runBlocking {
+    fun serverErrorKeepsFeedbackQueued() = runBlocking {
         assertFalse(SheetsFeedbackSender(start(500)).send(feedback))
     }
 
     @Test
-    fun `нет сервера — false, без исключения`() = runBlocking {
+    fun noServerReturnsFalseWithoutException() = runBlocking {
         assertFalse(SheetsFeedbackSender("http://127.0.0.1:1/exec").send(feedback))
     }
 }

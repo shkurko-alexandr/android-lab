@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test
 class StructuredConcurrencyTest {
 
     @Test
-    fun `родитель завершается только после детей`() = runTest {
+    fun parentCompletesOnlyAfterChildren() = runTest {
         val parent = launch {
             launch { delay(1000) }
             launch { delay(3000) }
@@ -36,7 +36,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `отмена родителя отменяет всех потомков`() = runTest {
+    fun cancellingParentCancelsAllDescendants() = runTest {
         lateinit var child: Job
         lateinit var grandchild: Job
         val parent = launch {
@@ -54,7 +54,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `ошибка ребёнка отменяет братьев и долетает до родителя`() = runTest {
+    fun childFailureCancelsSiblingsAndReachesParent() = runTest {
         lateinit var sibling: Job
 
         val result = runCatching {
@@ -73,7 +73,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `отмена ребёнка не затрагивает родителя и братьев`() = runTest {
+    fun cancellingChildDoesNotAffectParentOrSiblings() = runTest {
         lateinit var victim: Job
         lateinit var sibling: Job
         val parent = launch {
@@ -92,7 +92,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `в supervisorScope падение ребёнка не трогает соседей`() = runTest {
+    fun inSupervisorScopeChildFailureDoesNotAffectSiblings() = runTest {
         var caught: Throwable? = null
         // В supervisorScope ошибка ребёнка не идёт к родителю, поэтому её нужно где-то обработать.
         val handler = CoroutineExceptionHandler { _, e -> caught = e }
@@ -109,7 +109,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `launch(Job()) выпадает из дерева и не отменяется с родителем`() = runTest {
+    fun launchWithNewJobLeavesTreeAndIsNotCancelledWithParent() = runTest {
         lateinit var orphan: Job
         val parent = launch {
             orphan = launch(Job()) { delay(10_000) }
@@ -124,7 +124,7 @@ class StructuredConcurrencyTest {
     }
 
     @Test
-    fun `состояния Job`() = runTest {
+    fun jobStates() = runTest {
         val job = launch(start = CoroutineStart.LAZY) {
             launch { delay(1000) }
         }
