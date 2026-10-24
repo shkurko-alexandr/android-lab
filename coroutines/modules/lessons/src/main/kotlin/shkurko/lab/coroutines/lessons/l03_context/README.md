@@ -20,7 +20,7 @@
 
 1. Теория, «Корутины › Основы»: CoroutineContext, Job, Dispatcher.
 2. `Context.kt`: класс `RequestId` — шаблон собственного элемента контекста.
-3. Приложение: по порядку все 5 сценариев. В «Наследовании» обрати внимание, что первый ребёнок тоже называется «parent»: имя унаследовано.
+3. Приложение: по порядку все 5 опытов. В «Наследовании» обрати внимание, что первый ребёнок тоже называется «parent»: имя унаследовано.
 4. Playground `l03/L03_Context.kt`: печатает «сырое» содержимое контекста, в том числе служебный `CoroutineId` из debug-режима.
 5. Тесты `ContextLessonTest.kt`.
 
@@ -52,7 +52,7 @@ public interface CoroutineContext {
 ## Задания
 
 1. Создай элемент `Locale`/`UserId` и прочитай его во внуке (`launch { launch { … } }`).
-2. Добавь сценарий: в `launch` передай `CoroutineName("x") + Dispatchers.IO`, а внутри `withContext(Dispatchers.Default)`. Какое имя будет внутри withContext?
+2. Добавь опыт: в `launch` передай `CoroutineName("x") + Dispatchers.IO`, а внутри `withContext(Dispatchers.Default)`. Какое имя будет внутри withContext?
 3. Распечатай `currentCoroutineContext()[Job]?.parent` (подсказка: `@OptIn(ExperimentalCoroutinesApi::class)`).
 
 ## Вопросы для самопроверки

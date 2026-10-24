@@ -84,7 +84,7 @@ val flowInsideTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(11, "emit из withContext падает, flowOn — работает"),
-                lesson(16, "channelFlow: несколько корутин отправляют в один поток"),
+                lesson(16, "channelFlow: несколько корутин шлют в один поток"),
             ),
         ),
     ),

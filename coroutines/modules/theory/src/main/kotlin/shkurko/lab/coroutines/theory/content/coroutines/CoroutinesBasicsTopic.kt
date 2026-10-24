@@ -168,7 +168,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 launch(IO) { file.readText() }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "Весь урок: включи \"Цвет по потокам\" и сравни сценарии между собой"),
+                lesson(4, "Вся тема: включи \"Цвет по потокам\" и сравни опыты между собой"),
             ),
         ),
         TheoryCard(
@@ -206,7 +206,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 // можно звать прямо из viewModelScope
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "Класс ReportGenerator в коде урока — образец main-safe класса"),
+                lesson(4, "Класс ReportGenerator в коде темы — образец main-safe класса"),
             ),
         ),
         TheoryCard(

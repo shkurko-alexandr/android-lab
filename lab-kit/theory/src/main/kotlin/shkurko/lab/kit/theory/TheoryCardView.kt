@@ -129,15 +129,15 @@ private fun Analogy(text: String) {
 }
 
 /**
- * Ссылка на урок: «Урок 4 — на что смотреть». Название урока — в подсказке для доступности,
- * чтобы не тратить на него строку. Неготовый урок показан, но не нажимается.
+ * Ссылка на тему опытов: «Опыты 4 — на что смотреть». Название темы — в подсказке для доступности,
+ * чтобы не тратить на него строку. Неготовая тема показана, но не нажимается.
  */
 @Composable
 private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Boolean, onClick: () -> Unit) {
     val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val text = buildAnnotatedString {
         withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
-            append("Урок ${link.number}")
+            append("Опыты ${link.number}")
             if (!available) append(" · скоро")
         }
         append(" — ")
@@ -150,7 +150,7 @@ private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Bo
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Урок ${link.number}. ${lessonTitle.orEmpty()}" },
+            .semantics { contentDescription = "Опыты, тема ${link.number}. ${lessonTitle.orEmpty()}" },
     ) {
         Row(
             Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),

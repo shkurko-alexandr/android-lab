@@ -33,7 +33,7 @@ class LessonRunner {
     }
 
     /**
-     * SupervisorJob — падение одного сценария не отменяет scope целиком.
+     * SupervisorJob — падение одного опыта не отменяет scope целиком.
      * Main.immediate — стандарт для UI-кода (так устроен viewModelScope).
      */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)

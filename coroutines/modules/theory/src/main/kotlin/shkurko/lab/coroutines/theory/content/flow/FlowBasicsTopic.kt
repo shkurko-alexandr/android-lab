@@ -27,7 +27,7 @@ val flowBasicsTopic = TheoryTopic(
                     .collect { show(it) } // каждый раз
             """.trimIndent(),
             lessons = listOf(
-                lesson(11, "Первый урок по Flow: когда поток значений стартует и когда заканчивается"),
+                lesson(11, "Первая тема по Flow: когда поток значений стартует и когда заканчивается"),
             ),
         ),
         TheoryCard(

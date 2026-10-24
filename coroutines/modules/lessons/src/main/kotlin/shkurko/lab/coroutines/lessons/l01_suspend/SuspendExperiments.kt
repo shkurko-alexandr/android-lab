@@ -16,7 +16,6 @@ object SuspendLesson : Lesson(
     title = "suspend и Continuation",
     summary = "Приостановка ≠ блокировка. Continuation — \"закладка\", с которой корутина продолжит работу. " +
         "Как превратить колбэк в suspend-функцию.",
-    sourcePath = "modules/lessons · l01_suspend/",
 ) {
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         val doorbell = Doorbell()
@@ -85,7 +84,7 @@ object SuspendLesson : Lesson(
                 title = "Continuation: ждём звонка",
                 description = "Корутина вызывает suspendCoroutine и отдаёт нам своё продолжение (Continuation). " +
                     "Она висит в приостановке сколько угодно, поток при этом свободен. " +
-                    "Теперь выбери сценарий \"Позвонить (resume)\".",
+                    "Теперь нажми «Далее» — опыт \"Позвонить (resume)\".",
             ) {
                 scope.launch(CoroutineName("guest-waiter")) {
                     watch()

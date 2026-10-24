@@ -20,7 +20,6 @@ object BuildersLesson : Lesson(
     number = 2,
     title = "Coroutine builders",
     summary = "launch, async/await, coroutineScope, withContext, runBlocking и режимы старта (CoroutineStart).",
-    sourcePath = "modules/lessons · l02_builders/",
 ) {
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         val api = FakeShopApi(tracer)

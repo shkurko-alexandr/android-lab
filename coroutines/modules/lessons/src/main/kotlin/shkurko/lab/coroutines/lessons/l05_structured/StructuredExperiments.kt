@@ -23,7 +23,6 @@ object StructuredLesson : Lesson(
     title = "Structured concurrency и Job",
     summary = "Корутины образуют дерево. Родитель ждёт детей, отмена идёт вниз, ошибка — вверх. " +
         "Благодаря этому корутины не \"теряются\" и не утекают.",
-    sourcePath = "modules/lessons · l05_structured/",
 ) {
     @OptIn(DelicateCoroutinesApi::class)
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {

@@ -159,7 +159,7 @@ abstract class TheoryContentRules {
                 add(
                     20 +
                         card.lessons.sumOf { link ->
-                            16 + lines("Урок ${link.number} · скоро — ${link.focus}", 36) * 20 +
+                            16 + lines("Опыты ${link.number} · скоро — ${link.focus}", 36) * 20 +
                                 8
                         },
                 )

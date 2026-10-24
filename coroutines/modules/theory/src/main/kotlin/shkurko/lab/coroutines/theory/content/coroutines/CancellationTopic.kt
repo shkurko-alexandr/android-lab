@@ -30,7 +30,7 @@ val cancellationTopic = TheoryTopic(
                 } // сюда дойдём, когда A и B закончатся
             """.trimIndent(),
             lessons = listOf(
-                lesson(5, "Весь урок: вложенность дорожек на таймлайне повторяет дерево Job"),
+                lesson(5, "Вся тема: вложенность дорожек на таймлайне повторяет дерево Job"),
             ),
         ),
         TheoryCard(

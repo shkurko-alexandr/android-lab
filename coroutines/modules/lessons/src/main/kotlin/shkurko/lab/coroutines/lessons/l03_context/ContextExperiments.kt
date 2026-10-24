@@ -20,7 +20,6 @@ object ContextLesson : Lesson(
     title = "CoroutineContext",
     summary = "Контекст — \"паспорт\" корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
         "Как он складывается (+), наследуется и временно меняется.",
-    sourcePath = "modules/lessons · l03_context/",
 ) {
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         listOf(

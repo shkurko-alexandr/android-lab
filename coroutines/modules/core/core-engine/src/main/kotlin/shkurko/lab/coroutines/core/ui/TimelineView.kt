@@ -82,7 +82,7 @@ fun TimelineView(tracer: Tracer, snapshot: TraceSnapshot, colorByThread: Boolean
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    "Запусти сценарий — здесь появятся корутины",
+                    "Запусти опыт — здесь появятся корутины",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

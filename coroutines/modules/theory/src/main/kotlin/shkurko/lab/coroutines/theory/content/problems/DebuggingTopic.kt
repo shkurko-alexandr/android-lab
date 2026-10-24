@@ -67,7 +67,7 @@ val debuggingTopic = TheoryTopic(
                 // main @load#12: user loaded
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Лог урока: поток и корутина у каждой строки"),
+                lesson(1, "Лог опыта: поток и корутина у каждой строки"),
             ),
         ),
         TheoryCard(

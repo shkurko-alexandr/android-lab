@@ -14,7 +14,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * awaitGuest() приостанавливает корутину и СОХРАНЯЕТ её продолжение (Continuation) в поле.
  * ring() вызывает continuation.resume(...) — и корутина продолжается с того же места.
  *
- * Важно: suspendCoroutine НЕ реагирует на отмену (см. сценарий 6). Используется только на main-потоке.
+ * Важно: suspendCoroutine НЕ реагирует на отмену (см. опыт 6). Используется только на main-потоке.
  */
 class Doorbell {
     private var waiting: Continuation<String>? = null
