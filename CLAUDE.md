@@ -87,8 +87,9 @@ cd coroutines                            # или compose; lab-kit провер�
 ./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
 ./gradlew :app:assembleDebug
 ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:theory:connectedDebugAndroidTest   # UI-тесты экрана темы
+ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:feedback:connectedDebugAndroidTest # UI-тест шторки отзыва
 ```
-- Правка в `lab-kit/` — проверить оба курса; правка экранов теории — ещё и UI-тесты (команда выше).
+- Правка в `lab-kit/` — проверить оба курса; правка экранов теории или шторки отзыва — ещё и UI-тесты (команды выше).
 - `connected…Test` — только с `ANDROID_SERIAL=emulator-5554`: без него тестовый APK ставится на все устройства,
   в том числе на телефон владельца.
 - После переименования или переноса папок — `./gradlew clean` в каждом курсе: старые пути в build-кэше

@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,11 +69,14 @@ fun FeedbackSheet(
         ),
         comment,
     )
+    // ModalBottomSheet запоминает обработчик смахивания один раз (remember(sheetState) в Material 3):
+    // без rememberUpdatedState он отдал бы черновик, с которым шторку открыли
+    val currentDraft by rememberUpdatedState(draft)
 
     // Шторка сразу раскрыта целиком, а её содержимое прокручивается и поднимается над клавиатурой —
     // иначе длинный комментарий уезжал под клавиатуру
     ModalBottomSheet(
-        onDismissRequest = { onClose(draft) },
+        onDismissRequest = { onClose(currentDraft) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
