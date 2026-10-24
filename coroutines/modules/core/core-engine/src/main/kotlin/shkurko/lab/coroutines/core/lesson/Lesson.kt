@@ -20,6 +20,10 @@ abstract class Lesson(
     val colorByThread: Boolean = false,
 ) {
     abstract fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario>
+
+    /** Исходник опытов в assets (`l02_builders/BuildersLesson` → `…/l02_builders/BuildersExperiments.kt`) — для вкладки «Код». */
+    val experimentsAsset: String
+        get() = javaClass.name.replace('.', '/').removeSuffix("Lesson") + "Experiments.kt"
 }
 
 class Scenario(

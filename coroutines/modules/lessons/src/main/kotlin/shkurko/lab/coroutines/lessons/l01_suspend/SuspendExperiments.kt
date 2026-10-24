@@ -62,7 +62,7 @@ object SuspendLesson : Lesson(
                 scope.launch(CoroutineName("heavy")) {
                     watch()
                     log("вызываю heavyCalculation() на main…")
-                    heavyCalculation(tracer)
+                    heavyCalculation()
                     log("готово")
                 }
             },
@@ -76,7 +76,7 @@ object SuspendLesson : Lesson(
                 scope.launch(CoroutineName("heavy")) {
                     watch()
                     log("вызываю heavyCalculationSafe()")
-                    heavyCalculationSafe(tracer)
+                    heavyCalculationSafe()
                     log("снова на main, показываю результат")
                 }
             },
@@ -118,7 +118,7 @@ object SuspendLesson : Lesson(
                     "Обёртка loadAwait() на suspendCancellableCoroutine превращает это в обычный вызов " +
                     "val weather = api.loadAwait(…). Корутина продолжает работу на main, а не на \"legacy-api\".",
             ) {
-                val api = ThreadWeatherApi(delayMs = 2000, log = tracer::logPlain)
+                val api = ThreadWeatherApi(delayMs = 2000, log = { logPlain(it) })
                 scope.launch(CoroutineName("weather")) {
                     watch()
                     log("запрашиваю погоду")
@@ -132,7 +132,7 @@ object SuspendLesson : Lesson(
                 description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
                     "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
             ) {
-                val api = ThreadWeatherApi(delayMs = 3000, log = tracer::logPlain)
+                val api = ThreadWeatherApi(delayMs = 3000, log = { logPlain(it) })
                 val job = scope.launch(CoroutineName("weather")) {
                     watch()
                     log("запрашиваю погоду")
@@ -163,7 +163,7 @@ object SuspendLesson : Lesson(
                     val report = suspended("withContext(IO): ждём потоки") {
                         withContext(Dispatchers.IO) { spawnThreads(count = 1000, waitMs = 1000) }
                     }
-                    logReport(tracer, report)
+                    logReport(report)
                 }
             },
 
@@ -182,7 +182,7 @@ object SuspendLesson : Lesson(
                     val report = suspended("ждём корутины") {
                         withContext(Dispatchers.Default) { spawnCoroutines(count = 1000, waitMs = 1000) }
                     }
-                    logReport(tracer, report)
+                    logReport(report)
                 }
             },
 
@@ -198,28 +198,28 @@ object SuspendLesson : Lesson(
                     val report = suspended("ждём корутины") {
                         withContext(Dispatchers.Default) { spawnCoroutines(count = 10_000, waitMs = 1000) }
                     }
-                    logReport(tracer, report)
+                    logReport(report)
                 }
             },
         )
     }
 
-    private suspend fun logReport(tracer: Tracer, report: SpawnReport) {
-        tracer.log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
+    private suspend fun Tracer.logReport(report: SpawnReport) {
+        log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
         if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
-            tracer.log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
+            log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
         }
-        tracer.log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
+        log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
     }
 
     /** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */
-    private suspend fun heavyCalculation(tracer: Tracer) {
-        tracer.cpuWork(2000)
+    private suspend fun Tracer.heavyCalculation() {
+        cpuWork(2000)
     }
 
     /** Правильный вариант: функция сама решает, где ей работать (main-safe функция). */
-    private suspend fun heavyCalculationSafe(tracer: Tracer) = withContext(Dispatchers.Default) {
-        tracer.log("считаю на фоне")
-        tracer.cpuWork(2000)
+    private suspend fun Tracer.heavyCalculationSafe() = withContext(Dispatchers.Default) {
+        log("считаю на фоне")
+        cpuWork(2000)
     }
 }
