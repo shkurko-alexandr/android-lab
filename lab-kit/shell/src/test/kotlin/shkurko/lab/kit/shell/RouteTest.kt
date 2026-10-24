@@ -15,7 +15,9 @@ class RouteTest {
             Route.Part(2),
             Route.Topic(5),
             Route.Topic(5, card = 0),
+            Route.Lessons,
             Route.Lesson(4),
+            Route.Lesson(4, experiment = 2),
         )
         routes.forEach { assertEquals(it, Route.parse(it.path)) }
     }
@@ -28,7 +30,7 @@ class RouteTest {
 
     @Test
     fun `незнакомая строка — не экран, а не падение`() {
-        listOf("", "theory/part", "theory/part/x", "theory/0/part", "lesson/1/2", "settings").forEach {
+        listOf("", "theory/part", "theory/part/x", "theory/0/part", "lesson/1/2/3", "lessons/1", "settings").forEach {
             assertNull(Route.parse(it), it)
         }
     }

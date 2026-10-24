@@ -13,7 +13,7 @@ import shkurko.lab.coroutines.core.trace.Tracer
 class ExperimentCodeOfLessonsTest {
 
     @Test
-    fun `у каждого опыта есть код, и опытов в исходнике столько же, сколько на экране`() {
+    fun everyExperimentHasCodeAndSourceMatchesScreen() {
         allLessons.forEach { lesson ->
             val source = File("src/main/kotlin/${lesson.experimentsAsset}")
             assertTrue(source.exists(), "нет файла опытов: $source")

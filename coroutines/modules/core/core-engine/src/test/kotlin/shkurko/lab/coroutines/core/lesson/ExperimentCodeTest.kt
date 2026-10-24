@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test
 class ExperimentCodeTest {
 
     @Test
-    fun `вырезает тела опытов по порядку, описание со скобками и шаблонами не мешает`() {
+    fun extractsBodiesInOrderIgnoringParensAndTemplatesInDescription() {
         val source = """
             listOf(
                 Scenario(
@@ -25,7 +25,7 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun `убирает watch и bodyFinished, pause превращает в delay`() {
+    fun hidesWatchAndBodyFinishedAndTurnsPauseIntoDelay() {
         val body = """
             scope.launch(CoroutineName("parent")) {
                 watch()
@@ -47,7 +47,7 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun `suspended разворачивается в сам вызов, blockThread — в Thread sleep, logPlain — в log`() {
+    fun unwrapsSuspendedAndRenamesBlockThreadAndLogPlain() {
         val body = """
             suspended("a.join()") { a.join() }
             val report = suspended("ждём потоки") {

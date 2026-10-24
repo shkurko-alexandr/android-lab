@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.core.lesson
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import shkurko.lab.coroutines.core.trace.Tracer
 
 /**
@@ -20,6 +21,9 @@ abstract class Lesson(
     val colorByThread: Boolean = false,
 ) {
     abstract fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario>
+
+    /** Сколько опытов в теме — для списка тем; сами опыты с их корутинами создаёт только экран темы. */
+    val experimentCount: Int by lazy { scenarios(CoroutineScope(Job()), Tracer()).size }
 
     /** Исходник опытов в assets (`l02_builders/BuildersLesson` → `…/l02_builders/BuildersExperiments.kt`) — для вкладки «Код». */
     val experimentsAsset: String

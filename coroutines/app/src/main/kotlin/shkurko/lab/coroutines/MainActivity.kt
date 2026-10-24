@@ -2,9 +2,11 @@ package shkurko.lab.coroutines
 
 import androidx.compose.runtime.Composable
 import shkurko.lab.coroutines.core.ui.LessonScreen
+import shkurko.lab.coroutines.core.ui.LessonsScreen
 import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
+import shkurko.lab.coroutines.lessons.plannedLessons
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
@@ -13,7 +15,7 @@ import shkurko.lab.kit.theory.LessonCatalog
 
 /**
  * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
- * Здесь — только то, что есть у этого курса: главный экран и уроки.
+ * Здесь — только то, что есть у этого курса: главный экран и опыты.
  * (Navigation Compose здесь только отвлекал бы от корутин: навигация — простой стек экранов.)
  */
 class MainActivity : LabActivity() {
@@ -25,12 +27,38 @@ class MainActivity : LabActivity() {
         override fun isAvailable(number: Int) = allLessons.any { it.number == number }
     }
 
+    private val progress get() = (application as CoroutineLabApp).experimentProgress
+
     @Composable
     override fun LabShellScope.Screen(route: Route) {
-        if (route is Route.Lesson) {
-            LessonScreen(allLessons.first { it.number == route.number }, onBack = nav::back)
-        } else {
-            HomeScreen()
+        when (route) {
+            Route.Lessons -> LessonsScreen(
+                lessons = allLessons,
+                planned = plannedLessons.map { it.number to it.title },
+                progress = progress,
+                onBack = nav::back,
+                onOpen = { nav.open(Route.Lesson(it.number)) },
+            )
+
+            is Route.Lesson -> {
+                val lesson = allLessons.first { it.number == route.number }
+                LessonScreen(
+                    lesson = lesson,
+                    lessonCount = allLessons.size,
+                    progress = progress,
+                    onBack = nav::back,
+                    initialExperiment = route.experiment,
+                    nextLesson = allLessons.getOrNull(allLessons.indexOf(lesson) + 1),
+                    // следующая тема — вместо текущей, чтобы «назад» вело к списку тем
+                    onOpenLesson = {
+                        nav.back()
+                        nav.open(Route.Lesson(it.number))
+                    },
+                    onHome = { nav.backTo(Route.Home) },
+                )
+            }
+
+            else -> HomeScreen(progress)
         }
     }
 }

@@ -29,9 +29,17 @@ sealed interface Route {
         override val path = "theory/topic/$index" + card?.let { "/$it" }.orEmpty()
     }
 
-    /** Урок курса: его экран рисует курс. */
-    data class Lesson(val number: Int) : Route {
-        override val path = "lesson/$number"
+    /** Опыты курса — список тем; экраны опытов рисует курс. */
+    data object Lessons : Route {
+        override val path = "lessons"
+    }
+
+    /**
+     * Тема опытов [number]: со стартового экрана или сразу на опыте [experiment] (с нуля) — переход по ссылке
+     * с карточки. Опыты темы — страницы одного экрана: у них общие корутины («ждём звонка» → «позвонить»).
+     */
+    data class Lesson(val number: Int, val experiment: Int? = null) : Route {
+        override val path = "lesson/$number" + experiment?.let { "/$it" }.orEmpty()
     }
 
     companion object {
@@ -46,7 +54,8 @@ sealed interface Route {
                 listOf("theory", "search") if numbers.isEmpty() -> Search
                 listOf("theory", "part") if numbers.size == 1 -> Part(numbers[0])
                 listOf("theory", "topic") if numbers.size in 1..2 -> Topic(numbers[0], numbers.getOrNull(1))
-                listOf("lesson") if numbers.size == 1 -> Lesson(numbers[0])
+                listOf("lessons") if numbers.isEmpty() -> Lessons
+                listOf("lesson") if numbers.size in 1..2 -> Lesson(numbers[0], numbers.getOrNull(1))
                 else -> null
             }?.takeIf { it.path == path } // порядок частей — как в path: «theory/0/part» не экран
         }

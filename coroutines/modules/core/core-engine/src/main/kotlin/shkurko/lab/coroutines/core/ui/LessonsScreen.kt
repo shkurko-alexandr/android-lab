@@ -1,0 +1,130 @@
+package shkurko.lab.coroutines.core.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.coroutines.core.lesson.ExperimentProgress
+import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.core.lesson.PracticeReader
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.SectionHeader
+import shkurko.lab.kit.designsystem.theme.LabTheme
+
+/**
+ * «Опыты» — темы опытов с прогрессом «запущено N из M», как разделы теории; ниже — какие темы будут.
+ */
+@Composable
+fun LessonsScreen(
+    lessons: List<Lesson>,
+    planned: List<Pair<Int, String>>,
+    progress: ExperimentProgress,
+    onBack: () -> Unit,
+    onOpen: (Lesson) -> Unit,
+) {
+    val ran by progress.ran.collectAsStateWithLifecycle()
+    LabScaffold(title = "Опыты", onBack = onBack) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = LabTheme.spacing.screen,
+                end = LabTheme.spacing.screen,
+                bottom = LabTheme.spacing.xl,
+            ),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
+        ) {
+            item {
+                Text(
+                    "Запусти код и смотри на таймлайн: что выполняется, что ждёт, на каком потоке.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = LabTheme.spacing.s),
+                )
+            }
+            items(lessons, key = { it.number }) { lesson ->
+                val count = lesson.experimentCount
+                LessonCard(lesson, PracticeReader(lesson.number, count).ranCount(ran), count) { onOpen(lesson) }
+            }
+            if (planned.isNotEmpty()) {
+                item { SectionHeader("Скоро") }
+                items(planned) { (number, title) ->
+                    ListItem(
+                        headlineContent = { Text("$number. $title") },
+                        leadingContent = { Icon(LabIcons.Schedule, contentDescription = null) },
+                        colors = ListItemDefaults.colors(
+                            containerColor = Color.Transparent,
+                            headlineColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            leadingIconColor = MaterialTheme.colorScheme.outline,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LessonCard(lesson: Lesson, ran: Int, count: Int, onClick: () -> Unit) {
+    val done = count > 0 && ran == count
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Row(Modifier.padding(LabTheme.spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            NumberBadge(lesson.number)
+            Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
+                Text(lesson.title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    lesson.summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(Modifier.padding(top = LabTheme.spacing.s), verticalAlignment = Alignment.CenterVertically) {
+                    LinearProgressIndicator(
+                        progress = { if (count == 0) 0f else ran.toFloat() / count },
+                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        strokeCap = StrokeCap.Round,
+                        drawStopIndicator = {},
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "$ran / $count",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 40.dp),
+                    )
+                }
+            }
+            Icon(
+                if (done) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                contentDescription = if (done) "Все опыты запущены" else null,
+                tint = if (done) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
