@@ -20,7 +20,7 @@ val trickyAndroidTopic = TheoryTopic(
             definition = "Не стоит. Он сохраняется в `Bundle` вместе с состоянием Activity, " +
                 "а у Bundle лимит около 1 МБ. Превысил — `TransactionTooLargeException` при уходе в фон.\n" +
                 "В `rememberSaveable` — мелочи: текст, id, номер вкладки. Данные — в базе или ViewModel.",
-            analogy = "В карман кладут ключи и телефон, а не чемодан.",
+            analogy = "Гиря в кармане джинсов: карман порвётся. Он — для ключей и телефона.",
         ),
         TheoryCard(
             id = "recreate-vs-recomposition",
