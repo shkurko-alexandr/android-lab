@@ -16,8 +16,8 @@ val trickyCoroutinesTopic = TheoryTopic(
     cards = listOf(
         TheoryCard(
             id = "coroutine-suspended",
-            title = "COROUTINE_SUSPENDED",
-            subtitle = "что возвращает suspend-функция",
+            title = "Возврат suspend-функции",
+            subtitle = "после компиляции",
             question = "Что на самом деле возвращает `suspend`-функция после компиляции?",
             definition = "`Any?`: либо готовый результат, либо маркер COROUTINE_SUSPENDED — \"я уснула\".\n" +
                 "Получив маркер, вызывающая функция тоже возвращает его — и так до самого низа стека. " +
