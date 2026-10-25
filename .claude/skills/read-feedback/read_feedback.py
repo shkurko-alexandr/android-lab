@@ -108,6 +108,10 @@ def main():
         # Нет такого листа — Google молча отдаёт первый лист: проверяем, что версии строк — с этого листа
         foreign = {r.get("appVersion", "") for r in rows} - {""}
         foreign = {v for v in foreign if sheet_of(v, kind_of(sheet)) != sheet}
+        # версии не помогут, если первый лист той же минорной версии (старый «0.3.X» вместо «theory-0.3.X»):
+        # на листах вида у отзывов есть колонка kind, и она должна совпадать (у отметок «разобрано» она пустая)
+        if kind_of(sheet) and rows and any(r.get("kind", "") not in ("", kind_of(sheet)) or "kind" not in r for r in rows):
+            foreign = foreign or {r.get("appVersion", "") or "?" for r in rows}
         if foreign:
             sys.exit(f"Листа {sheet} нет в таблице (пришли версии {', '.join(sorted(foreign))}) — укажи --sheet")
         print(f"Лист {sheet}")
