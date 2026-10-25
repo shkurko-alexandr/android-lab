@@ -135,12 +135,15 @@ object ExperimentCode {
         return bodies
     }
 
+    /** Пауза так, как её пишут в описании: целые секунды — `1.seconds`, остальное — `1500.milliseconds`. */
+    private fun duration(ms: Long) = if (ms % 1000 == 0L) "${ms / 1000}.seconds" else "$ms.milliseconds"
+
     /** Убрать служебное, выровнять отступ. */
     fun clean(body: String): String {
         val lines = unwrapSuspended(body.trimIndent().lines())
             .filterNot { it.trim() in HIDDEN }
             .map { line ->
-                line.replace(PAUSE, "delay($1.milliseconds)")
+                line.replace(PAUSE) { "delay(${duration(it.groupValues[1].replace("_", "").toLong())})" }
                     .replace(BLOCK, "Thread.sleep($1)")
                     .replace(SUSPENDED_INLINE, "$1")
                     .replace("logPlain(", "log(")

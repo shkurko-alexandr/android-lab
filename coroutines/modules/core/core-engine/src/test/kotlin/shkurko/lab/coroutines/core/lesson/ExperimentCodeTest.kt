@@ -142,12 +142,13 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun hidesWatchAndBodyFinishedAndTurnsPauseIntoDelayWithDuration() {
+    fun hidesWatchAndBodyFinishedAndTurnsPauseIntoDelayInWholeSecondsWhenPossible() {
         val body = """
             scope.launch(CoroutineName("parent")) {
                 watch()
                 pause(800)
                 pause(1000, "думаю…")
+                pause(2_000)
                 bodyFinished()
             }
         """
@@ -156,7 +157,8 @@ class ExperimentCodeTest {
             """
             scope.launch(CoroutineName("parent")) {
                 delay(800.milliseconds)
-                delay(1000.milliseconds)
+                delay(1.seconds)
+                delay(2.seconds)
             }
             """.trimIndent(),
             ExperimentCode.clean(body),
