@@ -61,7 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -506,7 +505,7 @@ private fun CodeView(description: String, code: String?) {
                     .width(3.dp)
                     .background(MaterialTheme.colorScheme.outline, CircleShape),
             )
-            // по ширине с переносами — как текст карточек теории
+            // переносы слов, но не по ширине: длинные имена API оставляли бы дыры между словами
             Text(
                 description,
                 style = MaterialTheme.typography.bodySmall.copy(
@@ -514,7 +513,6 @@ private fun CodeView(description: String, code: String?) {
                     localeList = LocaleList("ru"),
                     lineBreak = LineBreak.Paragraph,
                 ),
-                textAlign = TextAlign.Justify,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = LabTheme.spacing.s),
             )
