@@ -185,11 +185,11 @@ private fun LaneRow(
                 val end = (segment.endMs ?: now) * pxPerMs
                 val width = maxOf(2f, end - start)
                 val thin = segment.kind == SegmentKind.SUSPENDED
-                val color = when {
-                    thin -> colors.suspended
-                    colorByThread -> threadColor(segment.thread)
-                    segment.kind == SegmentKind.BLOCKED -> colors.blocked
-                    else -> colors.running
+                val color = when (barColor(segment.kind, colorByThread)) {
+                    BarColor.THREAD -> threadColor(segment.thread)
+                    BarColor.SUSPENDED -> colors.suspended
+                    BarColor.BLOCKED -> colors.blocked
+                    BarColor.RUNNING -> colors.running
                 }
                 val h = if (thin) size.height * 0.25f else size.height * 0.8f
                 drawRoundRect(color, Offset(start, (size.height - h) / 2), Size(width, h), CornerRadius(h / 4))
@@ -201,6 +201,16 @@ private fun LaneRow(
             }
         }
     }
+}
+
+internal enum class BarColor { THREAD, RUNNING, SUSPENDED, BLOCKED }
+
+/** Цвет полосы: по статусу или по потоку. По потоку и приостановка цветная — что она приостановка, видно по толщине. */
+internal fun barColor(kind: SegmentKind, colorByThread: Boolean): BarColor = when {
+    colorByThread -> BarColor.THREAD
+    kind == SegmentKind.SUSPENDED -> BarColor.SUSPENDED
+    kind == SegmentKind.BLOCKED -> BarColor.BLOCKED
+    else -> BarColor.RUNNING
 }
 
 /**
@@ -255,7 +265,7 @@ private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (
             if (colorByThread) {
                 threads.forEach { LegendItem(threadColor(it), it) }
                 if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
-                LegendItem(colors.suspended, "приостановлена", thin = true)
+                LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, "тонкая — приостановлена", thin = true)
             } else {
                 LegendItem(colors.running, "выполняется")
                 LegendItem(colors.suspended, "приостановлена", thin = true)
