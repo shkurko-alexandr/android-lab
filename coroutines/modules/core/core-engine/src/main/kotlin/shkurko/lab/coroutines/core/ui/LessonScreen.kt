@@ -58,6 +58,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -471,7 +475,7 @@ private fun ExperimentPage(
             "$number",
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = LabTheme.spacing.m)
@@ -500,11 +504,17 @@ private fun CodeView(description: String, code: String?) {
                 Modifier
                     .fillMaxHeight()
                     .width(3.dp)
-                    .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+                    .background(MaterialTheme.colorScheme.outline, CircleShape),
             )
+            // по ширине с переносами — как текст карточек теории
             Text(
                 description,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    hyphens = Hyphens.Auto,
+                    localeList = LocaleList("ru"),
+                    lineBreak = LineBreak.Paragraph,
+                ),
+                textAlign = TextAlign.Justify,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = LabTheme.spacing.s),
             )
