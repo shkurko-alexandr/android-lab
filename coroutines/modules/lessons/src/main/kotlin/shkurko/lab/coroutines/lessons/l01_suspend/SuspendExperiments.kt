@@ -42,15 +42,16 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "thread-sleep-blocks",
                 title = "Thread.sleep морозит",
-                description = "То же самое, но вместо delay — Thread.sleep(1500). " +
-                    "Поток main занят: корутины идут строго по очереди (~4.5 с), пульс main стоит, UI не отвечает. " +
-                    "Оранжевый цвет = поток заблокирован.",
+                description = "То же, но вместо delay — Thread.sleep(1000): " +
+                    "main занят, корутины идут по очереди (~3 с). " +
+                    "Каждая — отдельная задача на main, между ними он успевает нарисовать кадр: дорожки появляются " +
+                    "по одной, а пульс трижды замирает. Оранжевый = поток заблокирован.",
             ) {
                 repeat(3) { i ->
                     scope.launch(CoroutineName("C${i + 1}")) {
                         watch()
                         log("начала, вызываю Thread.sleep")
-                        blockThread(1500)
+                        blockThread(1000)
                         log("закончила")
                     }
                 }
