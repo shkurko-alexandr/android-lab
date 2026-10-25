@@ -81,7 +81,7 @@ internal fun TheoryCardView(
                     HorizontalDivider()
                     Text(
                         "Ответ",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
