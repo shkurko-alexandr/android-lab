@@ -59,6 +59,13 @@ class PracticeReaderTest {
     }
 
     @Test
+    fun progressLabelShowsRanAndPercentAndWidestKeepsPlaceFor100() {
+        assertEquals("0 / 3 · 0 %", reader.progressLabel(emptySet()))
+        assertEquals("2 / 3 · 66 %", reader.progressLabel(ran(0, 2)))
+        assertEquals("3 / 3 · 100 %", reader.widestProgressLabel)
+    }
+
+    @Test
     fun allRanOnlyWhenEveryExperimentRan() {
         assertFalse(reader.allRan(ran(0, 2)))
         assertTrue(reader.allRan(ran(0, 1, 2)))

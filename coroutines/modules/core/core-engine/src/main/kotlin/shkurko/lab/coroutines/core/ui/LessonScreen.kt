@@ -220,8 +220,8 @@ fun LessonScreen(
                 ExperimentSteps(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
                 // номер опыта — крупно на странице, здесь — сколько запущено
                 CounterText(
-                    "${reader.ranCount(ran)} / ${scenarios.size}",
-                    widest = "${scenarios.size} / ${scenarios.size}",
+                    reader.progressLabel(ran),
+                    widest = reader.widestProgressLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),

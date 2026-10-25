@@ -80,7 +80,7 @@ fun LessonsScreen(
             }
             items(lessons, key = { it.number }) { lesson ->
                 val count = lesson.experimentIds.size
-                LessonCard(lesson, PracticeReader(lesson.number, lesson.experimentIds).ranCount(ran), count) {
+                LessonCard(lesson, PracticeReader(lesson.number, lesson.experimentIds), ran, count) {
                     onOpen(lesson)
                 }
             }
@@ -112,7 +112,8 @@ fun LessonsScreen(
 }
 
 @Composable
-private fun LessonCard(lesson: Lesson, ran: Int, count: Int, onClick: () -> Unit) {
+private fun LessonCard(lesson: Lesson, reader: PracticeReader, ranIds: Set<String>, count: Int, onClick: () -> Unit) {
+    val ran = reader.ranCount(ranIds)
     val done = count > 0 && ran == count
     Card(
         onClick = onClick,
@@ -136,8 +137,8 @@ private fun LessonCard(lesson: Lesson, ran: Int, count: Int, onClick: () -> Unit
                         modifier = Modifier.weight(1f),
                     )
                     CounterText(
-                        "$ran / $count",
-                        widest = "$count / $count",
+                        reader.progressLabel(ranIds),
+                        widest = reader.widestProgressLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 40.dp),

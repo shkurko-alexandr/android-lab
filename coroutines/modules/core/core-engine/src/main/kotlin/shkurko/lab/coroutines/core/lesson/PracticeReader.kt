@@ -16,6 +16,14 @@ class PracticeReader(private val lesson: Int, private val ids: List<String>) {
     /** Сколько опытов темы запускали — одно число для шапки темы, списка тем и главного экрана. */
     fun ranCount(ran: Set<String>): Int = ids.indices.count { isRan(it, ran) }
 
+    /** «2 / 3 · 66 %» — в шапке темы и в списке тем, как в теории. */
+    fun progressLabel(ran: Set<String>): String = label(ranCount(ran))
+
+    /** Самое длинное значение [progressLabel] — счётчик держит под него место (`CounterText`). */
+    val widestProgressLabel: String get() = label(count)
+
+    private fun label(n: Int) = "$n / $count · ${if (count == 0) 0 else n * 100 / count} %"
+
     /** Запущены все — переход к следующей теме мигает зелёным; иначе переходим молча. */
     fun allRan(ran: Set<String>): Boolean = ranCount(ran) == count
 
