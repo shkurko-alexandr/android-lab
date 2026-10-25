@@ -97,20 +97,28 @@ private const val TITLE_FADE_MS = 300
 internal const val FINISH_FLASH_MS = 600L
 
 /**
- * Позиция в теме: отдельные шаги с разрывами, а если карточек больше 20 — сплошная полоса.
- * [done] — тема закончена: всё заполняется цветом «готово».
+ * Шаги темы: прочитанные карточки — зелёные, текущая — основным цветом, остальные — серые. Где ты — видно по
+ * текущему шагу и «5 / 19», сколько прочитано — по зелёным (у каверзных вопросов они могут расходиться с позицией).
+ * Если карточек больше 20 — сплошная полоса: доля прочитанного. [done] — тема закончена: всё зеленеет.
  */
 @Composable
-internal fun TopicSteps(current: Int, total: Int, done: Boolean, modifier: Modifier = Modifier) {
-    val fill by animateColorAsState(
-        if (done) LabTheme.colors.running else MaterialTheme.colorScheme.primary,
+internal fun TopicSteps(
+    current: Int,
+    total: Int,
+    isRead: (Int) -> Boolean,
+    done: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val read = LabTheme.colors.running
+    val currentColor by animateColorAsState(
+        if (done) read else MaterialTheme.colorScheme.primary,
         animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),
         label = "steps",
     )
     if (total > 20) {
         LinearProgressIndicator(
-            progress = { if (done) 1f else (current + 1f) / total },
-            color = fill,
+            progress = { if (done) 1f else (0 until total).count(isRead).toFloat() / total },
+            color = read,
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {},
             modifier = modifier,
@@ -125,7 +133,11 @@ internal fun TopicSteps(current: Int, total: Int, done: Boolean, modifier: Modif
                     .height(4.dp)
                     .clip(CircleShape)
                     .background(
-                        if (done || i <= current) fill else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        when {
+                            done || i == current -> currentColor
+                            isRead(i) -> read
+                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        },
                     ),
             )
         }

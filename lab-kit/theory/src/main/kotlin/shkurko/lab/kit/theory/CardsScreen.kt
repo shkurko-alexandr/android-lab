@@ -167,6 +167,7 @@ fun CardsScreen(
                 TopicSteps(
                     current = pager.currentPage - 1,
                     total = topic.cards.size,
+                    isRead = { topic.cards[it].id in readIds },
                     done = finishing,
                     modifier = Modifier.weight(1f),
                 )
