@@ -75,6 +75,19 @@ class ExperimentCodeOfLessonsTest {
     }
 
     @Test
+    fun studiedFunctionsKeepBodyWrappedAfterEquals() {
+        val cut = allLessons.flatMap { lesson ->
+            val experiments = File("src/main/kotlin/${lesson.experimentsAsset}").readText()
+            val studied = File("src/main/kotlin/${lesson.studiedAsset}").takeIf { it.exists() }?.readText().orEmpty()
+            ExperimentCode.extract(experiments).flatMap { bodies ->
+                ExperimentCode.studied(bodies.joinToString("\n"), listOf(studied, experiments))
+            }.filter { decl -> listOf("=", ":", "(").any { decl.trimEnd().endsWith(it) } }
+                .map { "тема ${lesson.number}: ${it.lines().first()}" }
+        }
+        assertTrue(cut.isEmpty(), "у функций обрезано тело:\n" + cut.distinct().joinToString("\n"))
+    }
+
+    @Test
     fun codeTabShowsStudiedFunctionsTheExperimentCalls() {
         val lesson = allLessons.first { it.number == 2 }
         val experiments = File("src/main/kotlin/${lesson.experimentsAsset}").readText()

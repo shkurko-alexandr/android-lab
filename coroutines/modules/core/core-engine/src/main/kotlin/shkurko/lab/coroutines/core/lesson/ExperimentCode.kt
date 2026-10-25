@@ -96,14 +96,22 @@ object ExperimentCode {
         return found
     }
 
-    /** Конец объявления: после параметров — блок `{ … }`, если он начинается на этой строке, иначе конец строки. */
+    /**
+     * Конец объявления: после параметров — блок `{ … }`, если он начинается на этой строке, иначе конец строки.
+     * Строка на `=` или `:` продолжается на следующей: код опытов переносится, чтобы влезть в 48 символов.
+     */
     private fun declarationEnd(s: String, afterName: Int): Int {
         var i = afterName
         while (i < s.length && s[i] == ' ') i++
         if (i < s.length && s[i] == '(') i = matchClose(s, i) + 1
-        val brace = s.indexOf('{', i)
-        val eol = s.indexOf('\n', i).let { if (it < 0) s.length else it }
-        return if (brace in 0 until eol) matchClose(s, brace) + 1 else eol
+        while (true) {
+            val brace = s.indexOf('{', i)
+            val eol = s.indexOf('\n', i).let { if (it < 0) s.length else it }
+            if (brace in 0 until eol) return matchClose(s, brace) + 1
+            val line = s.substring(i, eol).trimEnd()
+            if (eol == s.length || !(line.endsWith("=") || line.endsWith(":"))) return eol
+            i = eol + 1
+        }
     }
 
     /** `{ … }` сразу после `)` в [argsEnd] — диапазон от `{` до `}`; нет — null. */

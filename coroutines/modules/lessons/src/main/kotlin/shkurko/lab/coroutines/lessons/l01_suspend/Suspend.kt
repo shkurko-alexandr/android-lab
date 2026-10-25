@@ -61,5 +61,7 @@ suspend fun LegacyWeatherApi.loadAwait(
             onSuccess = { cont.resume(it) },
             onError = cont::resumeWithException,
         )
-        cont.invokeOnCancellation { call.cancel() }
+        cont.invokeOnCancellation {
+            call.cancel()
+        }
     }

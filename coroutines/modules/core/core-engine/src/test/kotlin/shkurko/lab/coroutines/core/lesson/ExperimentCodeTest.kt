@@ -95,6 +95,30 @@ class ExperimentCodeTest {
     }
 
     @Test
+    fun studiedFunctionKeepsBodyWrappedAfterEquals() {
+        val studied = """
+            suspend fun LegacyApi.loadAwait(
+                city: String,
+            ): String =
+                suspendCancellableCoroutine { cont ->
+                    cont.resume(city)
+                }
+
+            fun short() =
+                42
+        """.trimIndent()
+
+        assertEquals(
+            listOf(
+                "suspend fun LegacyApi.loadAwait(\n    city: String,\n): String =\n" +
+                    "    suspendCancellableCoroutine { cont ->\n        cont.resume(city)\n    }",
+                "fun short() =\n    42",
+            ),
+            ExperimentCode.studied("api.loadAwait(\"x\"); short()", listOf(studied)),
+        )
+    }
+
+    @Test
     fun renderLabelsSeveralActionsAndAddsStudiedCode() {
         val code = ExperimentCode.render(
             labels = listOf("Ждать", "Позвонить"),
