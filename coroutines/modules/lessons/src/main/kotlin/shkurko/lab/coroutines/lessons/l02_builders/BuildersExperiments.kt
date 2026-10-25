@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l02_builders
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -149,8 +150,8 @@ object BuildersLesson : Lesson(
                     "Вызываем его на main: 2 с интерфейс мёртв (пульс main стоит). runBlocking нужен в main() " +
                     "консольных программ и иногда в мостах к блокирующему коду, но не в Android UI.",
             ) {
-                logPlain("runBlocking { delay(2000) } на main")
-                runBlocking { delay(2000) }
+                logPlain("runBlocking { delay(2.seconds) } на main")
+                runBlocking { delay(2.seconds) }
                 logPlain("runBlocking вернулся")
             },
 

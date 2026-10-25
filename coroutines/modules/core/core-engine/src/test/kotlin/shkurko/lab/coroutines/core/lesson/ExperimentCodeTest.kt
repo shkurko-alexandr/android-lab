@@ -88,7 +88,7 @@ class ExperimentCodeTest {
         assertEquals(
             listOf(
                 "class Doorbell {\n    fun ring(guest: String): Boolean {\n        return true\n    }\n}",
-                "suspend fun heavy() = withContext(Dispatchers.Default) {\n    delay(100)\n}",
+                "suspend fun heavy() = withContext(Dispatchers.Default) {\n    delay(100.milliseconds)\n}",
             ),
             ExperimentCode.studied("""doorbell.ring("x"); job.cancel(); heavy()""", listOf(studied, experiments)),
         )
@@ -142,7 +142,7 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun hidesWatchAndBodyFinishedAndTurnsPauseIntoDelay() {
+    fun hidesWatchAndBodyFinishedAndTurnsPauseIntoDelayWithDuration() {
         val body = """
             scope.launch(CoroutineName("parent")) {
                 watch()
@@ -155,8 +155,8 @@ class ExperimentCodeTest {
         assertEquals(
             """
             scope.launch(CoroutineName("parent")) {
-                delay(800)
-                delay(1000)
+                delay(800.milliseconds)
+                delay(1000.milliseconds)
             }
             """.trimIndent(),
             ExperimentCode.clean(body),

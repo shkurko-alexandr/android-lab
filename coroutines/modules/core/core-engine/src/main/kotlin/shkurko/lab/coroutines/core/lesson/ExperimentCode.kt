@@ -140,7 +140,7 @@ object ExperimentCode {
         val lines = unwrapSuspended(body.trimIndent().lines())
             .filterNot { it.trim() in HIDDEN }
             .map { line ->
-                line.replace(PAUSE, "delay($1)")
+                line.replace(PAUSE, "delay($1.milliseconds)")
                     .replace(BLOCK, "Thread.sleep($1)")
                     .replace(SUSPENDED_INLINE, "$1")
                     .replace("logPlain(", "log(")
