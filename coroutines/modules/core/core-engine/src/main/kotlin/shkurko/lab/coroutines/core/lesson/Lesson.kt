@@ -49,7 +49,7 @@ class Scenario(
         this(id, title, description, listOf(ExperimentAction("Запустить", action)))
 
     companion object {
-        const val TITLE_MAX = 22
+        const val TITLE_MAX = 20
         const val DESCRIPTION_MAX = 300
     }
 }

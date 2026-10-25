@@ -41,7 +41,7 @@ val introTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Thread.sleep блокирует\": пульс \"main\" стоит — так выглядит зависший UI"),
+                lesson(1, "\"Thread.sleep морозит\": пульс \"main\" стоит — так выглядит зависший UI"),
             ),
         ),
         TheoryCard(

@@ -41,7 +41,7 @@ object SuspendLesson : Lesson(
 
             Scenario(
                 id = "thread-sleep-blocks",
-                title = "Thread.sleep блокирует",
+                title = "Thread.sleep морозит",
                 description = "То же самое, но вместо delay — Thread.sleep(1500). " +
                     "Поток main занят: корутины идут строго по очереди (~4.5 с), пульс main стоит, UI не отвечает. " +
                     "Оранжевый цвет = поток заблокирован.",

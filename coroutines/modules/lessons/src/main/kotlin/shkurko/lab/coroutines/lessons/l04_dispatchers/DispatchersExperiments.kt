@@ -73,7 +73,7 @@ object DispatchersLesson : Lesson(
 
             Scenario(
                 id = "limited-parallelism",
-                title = "limitedParallelism(2)",
+                title = "limitedParallelism",
                 description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
                     "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
                     "или к слабому серверу.",
@@ -90,7 +90,7 @@ object DispatchersLesson : Lesson(
 
             Scenario(
                 id = "main-immediate",
-                title = "Main vs Main.immediate",
+                title = "Main.immediate",
                 description = "Мы на main-потоке. launch(Dispatchers.Main) ставит корутину в очередь — она начнётся " +
                     "после текущего кода. Main.immediate видит, что мы уже на main, и выполняет корутину сразу. " +
                     "Поэтому viewModelScope использует Main.immediate: меньше лишних \"прыжков\".",
@@ -154,7 +154,7 @@ object DispatchersLesson : Lesson(
 
             Scenario(
                 id = "shared-pool",
-                title = "Default и IO: один пул",
+                title = "Один пул Default/IO",
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
                     "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена " +
                     "потоков в логе.",

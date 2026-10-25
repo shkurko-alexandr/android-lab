@@ -55,7 +55,7 @@ val threadsTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(1, "Пульс \"main\" над таймлайном: бежит, пока главный поток свободен"),
-                lesson(4, "\"Main vs Main.immediate\": как задачи встают в очередь главного потока"),
+                lesson(4, "\"Main.immediate\": как задачи встают в очередь главного потока"),
             ),
         ),
         TheoryCard(
@@ -72,7 +72,7 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Thread.sleep блокирует\": интерфейс замирает на 4.5 с"),
+                lesson(1, "\"Thread.sleep морозит\": интерфейс замирает на 4.5 с"),
                 lesson(2, "\"runBlocking на main\": тот же эффект из-за неверного билдера"),
             ),
         ),
@@ -90,7 +90,7 @@ val threadsTopic = TheoryTopic(
                 println("идём дальше сразу")
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Сравни \"delay не блокирует\" и \"Thread.sleep блокирует\": серая полоса против оранжевой"),
+                lesson(1, "Сравни \"delay не блокирует\" и \"Thread.sleep морозит\": серая полоса против оранжевой"),
             ),
         ),
         TheoryCard(
@@ -146,7 +146,7 @@ val threadsTopic = TheoryTopic(
                 pool.submit { work() }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "\"Default и IO: один пул\": у обоих потоки с именами worker-N"),
+                lesson(4, "\"Один пул Default/IO\": у обоих потоки с именами worker-N"),
             ),
         ),
     ),
