@@ -23,12 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.PracticeReader
+import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
@@ -113,11 +113,11 @@ private fun LessonCard(lesson: Lesson, ran: Int, count: Int, onClick: () -> Unit
                         drawStopIndicator = {},
                         modifier = Modifier.weight(1f),
                     )
-                    Text(
+                    CounterText(
                         "$ran / $count",
+                        widest = "$count / $count",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.End,
                         modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 40.dp),
                     )
                 }

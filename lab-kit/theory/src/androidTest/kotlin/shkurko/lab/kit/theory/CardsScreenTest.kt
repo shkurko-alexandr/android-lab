@@ -85,7 +85,7 @@ class CardsScreenTest {
     fun startScreenTapOpensFirstCardAndMarksIt() {
         show()
         tapEdge(0.6f)
-        rule.onNodeWithText("1 / 5").assertExists()
+        rule.onNodeWithText("1 / 5 ·", substring = true).assertExists()
         rule.waitForIdle()
         assertEquals(setOf("a1"), progress.readIds.value)
     }
@@ -99,7 +99,7 @@ class CardsScreenTest {
         // по строке списка, но не у левого края: левая четверть экрана — «назад», на старте она ничего не делает
         val row = rule.onNodeWithText("Карточка a5").fetchSemanticsNode().boundsInRoot.center
         rule.onRoot().performTouchInput { click(Offset(width * 0.6f, row.y)) }
-        rule.onNodeWithText("3 / 5").assertExists()
+        rule.onNodeWithText("3 / 5 ·", substring = true).assertExists()
         rule.waitForIdle()
         assertEquals(setOf("a1", "a2", "a3"), progress.readIds.value)
     }
@@ -108,9 +108,9 @@ class CardsScreenTest {
     fun tapInCenterOfCardGoesForward() {
         // UX 2026-10-22: тап по центру карточки ничего не делал
         show(initialCard = 1)
-        rule.onNodeWithText("2 / 5").assertExists()
+        rule.onNodeWithText("2 / 5 ·", substring = true).assertExists()
         tapEdge(0.5f)
-        rule.onNodeWithText("3 / 5").assertExists()
+        rule.onNodeWithText("3 / 5 ·", substring = true).assertExists()
     }
 
     @Test
@@ -119,10 +119,10 @@ class CardsScreenTest {
         show()
         tapEdge(0.6f)
         repeat(3) { tapEdge(0.95f) }
-        rule.onNodeWithText("4 / 5").assertExists()
+        rule.onNodeWithText("4 / 5 ·", substring = true).assertExists()
         repeat(4) { tapEdge(0.05f) }
         tapEdge(0.6f)
-        rule.onNodeWithText("4 / 5").assertExists()
+        rule.onNodeWithText("4 / 5 ·", substring = true).assertExists()
     }
 
     @Test
@@ -131,7 +131,7 @@ class CardsScreenTest {
         rule.onNodeWithContentDescription("На главный").performClick()
         rule.waitForIdle()
         assertTrue(wentHome)
-        rule.onNodeWithText("2 / 5").assertExists()
+        rule.onNodeWithText("2 / 5 ·", substring = true).assertExists()
     }
 
     private fun tapEdge(x: Float) {

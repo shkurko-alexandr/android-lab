@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -171,16 +172,13 @@ fun CardsScreen(
                     done = finishing,
                     modifier = Modifier.weight(1f),
                 )
-                Text(
-                    "${pager.currentPage} / ${topic.cards.size}",
+                val total = topic.cards.size
+                CounterText(
+                    "${pager.currentPage} / $total · ${reader.percent(readIds)} %",
+                    widest = "$total / $total · 100 %",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
-                Text(
-                    " · ${reader.percent(readIds)} %",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд

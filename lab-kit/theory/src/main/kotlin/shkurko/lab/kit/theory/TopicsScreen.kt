@@ -29,10 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
@@ -188,19 +188,19 @@ fun ProgressLine(
             drawStopIndicator = {},
             modifier = Modifier.weight(1f),
         )
-        Text(
-            (if (total == 0) 0 else read * 100 / total).let { p ->
-                when {
-                    percent -> "$p %"
-                    withPercent -> "$read / $total · $p %"
-                    else -> "$read / $total"
-                }
-            },
+        fun label(n: Int): String {
+            val p = if (total == 0) 0 else n * 100 / total
+            return when {
+                percent -> "$p %"
+                withPercent -> "$n / $total · $p %"
+                else -> "$n / $total"
+            }
+        }
+        CounterText(
+            label(read),
+            widest = label(total),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            softWrap = false,
             // минимальная ширина — чтобы полоски во всех карточках были одной длины;
             // длинное число («144 / 203») раздвигает место, а не переносится
             modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 52.dp),

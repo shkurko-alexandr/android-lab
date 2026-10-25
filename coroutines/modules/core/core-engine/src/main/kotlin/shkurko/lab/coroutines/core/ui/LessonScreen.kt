@@ -72,6 +72,7 @@ import shkurko.lab.coroutines.core.lesson.PracticeReader
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
@@ -203,8 +204,9 @@ fun LessonScreen(
             ) {
                 ExperimentSteps(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
                 // номер опыта — крупно на странице, здесь — сколько запущено
-                Text(
+                CounterText(
                     "${reader.ranCount(ran)} / ${scenarios.size}",
+                    widest = "${scenarios.size} / ${scenarios.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
