@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.core.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
@@ -49,10 +51,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
 import shkurko.lab.coroutines.core.lesson.ExperimentProgress
@@ -68,6 +75,9 @@ import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
+
+/** Сколько длится зелёная вспышка полосы шагов перед следующей темой — как в теории. */
+private const val FINISH_FLASH_MS = 600L
 
 /** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
 private enum class ExperimentTab(val label: String) { Code("Код"), Timeline("Таймлайн"), Log("Лог") }
@@ -140,6 +150,31 @@ fun LessonScreen(
     val toPage: (Int) -> Unit = { target ->
         if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
     }
+    // все опыты запущены — полоса на миг зеленеет перед следующей темой; нет — переходим сразу
+    var finishing by remember(lesson) { mutableStateOf(false) }
+    val finish: () -> Unit = {
+        val leave = { if (nextLesson != null) onOpenLesson(nextLesson) else onBack() }
+        if (!reader.allRan(ran)) {
+            leave()
+        } else if (!finishing) {
+            finishing = true
+            scope.launch {
+                delay(FINISH_FLASH_MS)
+                leave()
+            }
+        }
+    }
+    val act: (PracticeReader.TapAction) -> Unit = { tap ->
+        when (tap) {
+            PracticeReader.TapAction.Back -> toPage(page - 1)
+            PracticeReader.TapAction.Next -> toPage(page + 1)
+            PracticeReader.TapAction.Start -> scope.launch { pager.scrollToPage(reader.startPage(ran)) }
+            PracticeReader.TapAction.Finish -> finish()
+            PracticeReader.TapAction.None -> Unit
+        }
+    }
+    // жест создаётся один раз на тему — через rememberUpdatedState он видит свежую страницу и прогресс
+    val onTap by rememberUpdatedState(act)
 
     LabScaffold(
         overline = {
@@ -171,30 +206,34 @@ fun LessonScreen(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ExperimentSteps(page - 1, scenarios.size, { reader.isRan(it, ran) }, Modifier.weight(1f))
+                ExperimentSteps(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
+                // номер опыта — крупно на странице, здесь — сколько запущено
                 Text(
-                    "$page / ${scenarios.size}",
+                    "${reader.ranCount(ran)} / ${scenarios.size}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
             }
+            // Листание как в теории: свайп выключен (он спорил бы с прокруткой кода вбок), тап по левой трети — назад,
+            // по остальному — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
             HorizontalPager(
                 state = pager,
                 userScrollEnabled = false,
                 contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
                 // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
                 pageSpacing = LabTheme.spacing.screen,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).pointerInput(lesson) {
+                    detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
+                },
             ) { p ->
                 if (p == 0) {
                     LessonIntro(lesson, lessonCount, scenarios, { reader.isRan(it, ran) })
                 } else {
                     ExperimentPage(
-                        scenario = scenarios[p - 1],
+                        number = p,
                         code = codes.getOrNull(p - 1),
                         tab = tab,
-                        onTab = { tab = it },
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         colorByThread = colorByThread,
@@ -204,6 +243,15 @@ fun LessonScreen(
                 }
             }
 
+            if (!intro) {
+                val logSize = if (showsTrace) snapshot.log.size else 0
+                ExperimentTabs(
+                    tab,
+                    logSize,
+                    { tab = it },
+                    Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
+                )
+            }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
@@ -238,15 +286,7 @@ fun LessonScreen(
                             IconLabel(scenario?.actions?.get(action)?.label.orEmpty(), LabIcons.Play, iconFirst = true)
                         }
                     }
-                    TextButton(
-                        onClick = {
-                            when {
-                                !last -> toPage(page + 1)
-                                nextLesson != null -> onOpenLesson(nextLesson)
-                                else -> onBack()
-                            }
-                        },
-                    ) {
+                    TextButton(onClick = { if (last) finish() else toPage(page + 1) }) {
                         Text(
                             when {
                                 !last -> "Далее"
@@ -326,65 +366,78 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
     }
 }
 
-/** Опыт: вкладки «Код · Таймлайн · Лог» и содержимое вкладки на всю оставшуюся высоту. */
+/** Вкладки опыта внизу экрана: у большого телефона их проще достать большим пальцем. Выбранная — залита цветом. */
+@Composable
+private fun ExperimentTabs(
+    tab: ExperimentTab,
+    logSize: Int,
+    onTab: (ExperimentTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SingleChoiceSegmentedButtonRow(modifier) {
+        ExperimentTab.entries.forEachIndexed { i, item ->
+            SegmentedButton(
+                selected = item == tab,
+                onClick = { onTab(item) },
+                shape = SegmentedButtonDefaults.itemShape(i, ExperimentTab.entries.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.primary,
+                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                icon = {},
+            ) {
+                Text(if (item == ExperimentTab.Log && logSize > 0) "Лог · $logSize" else item.label)
+            }
+        }
+    }
+}
+
+/** Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер опыта. */
 @Composable
 private fun ExperimentPage(
-    scenario: Scenario,
+    number: Int,
     code: String?,
     tab: ExperimentTab,
-    onTab: (ExperimentTab) -> Unit,
     tracer: Tracer,
     snapshot: TraceSnapshot,
     colorByThread: Boolean,
     onColorByThread: (Boolean) -> Unit,
     onCancelAll: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m)) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            ExperimentTab.entries.forEachIndexed { i, item ->
-                SegmentedButton(
-                    selected = item == tab,
-                    onClick = { onTab(item) },
-                    shape = SegmentedButtonDefaults.itemShape(i, ExperimentTab.entries.size),
-                    icon = {},
-                ) {
+    Box(Modifier.fillMaxSize()) {
+        when (tab) {
+            ExperimentTab.Code -> CodeView(code)
+
+            ExperimentTab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MainThreadHeartbeat()
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onCancelAll) { IconLabel("Отменить всё", LabIcons.Stop, iconFirst = true) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (item == ExperimentTab.Log &&
-                            snapshot.log.isNotEmpty()
-                        ) {
-                            "Лог · ${snapshot.log.size}"
-                        } else {
-                            item.label
-                        },
+                        "Цвет по потокам",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
                     )
+                    Switch(checked = colorByThread, onCheckedChange = onColorByThread)
                 }
+                TimelineView(tracer, snapshot, colorByThread, Modifier.weight(1f).fillMaxWidth())
             }
-        }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                ExperimentTab.Code -> CodeView(code)
 
-                ExperimentTab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        MainThreadHeartbeat()
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = onCancelAll) { IconLabel("Отменить всё", LabIcons.Stop, iconFirst = true) }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "Цвет по потокам",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Switch(checked = colorByThread, onCheckedChange = onColorByThread)
-                    }
-                    TimelineView(tracer, snapshot, colorByThread, Modifier.weight(1f).fillMaxWidth())
-                }
-
-                ExperimentTab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
-            }
+            ExperimentTab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
         }
+        Text(
+            "$number",
+            style = MaterialTheme.typography.displayLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = LabTheme.spacing.m)
+                .semantics { contentDescription = "Опыт $number" },
+        )
     }
 }
 
@@ -408,9 +461,16 @@ private fun CodeView(code: String?) {
     }
 }
 
-/** Шаги темы: опыт на шаг; текущий и запущенные — цветом. */
+/** Шаги темы: опыт на шаг; текущий — основным цветом, запущенные — зелёным; [done] — вся полоса зелёная. */
 @Composable
-private fun ExperimentSteps(current: Int, total: Int, isRan: (Int) -> Boolean, modifier: Modifier = Modifier) {
+private fun ExperimentSteps(
+    current: Int,
+    total: Int,
+    isRan: (Int) -> Boolean,
+    done: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val doneColor = LabTheme.colors.running
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(total) { i ->
             Box(
@@ -420,8 +480,9 @@ private fun ExperimentSteps(current: Int, total: Int, isRan: (Int) -> Boolean, m
                     .clip(CircleShape)
                     .background(
                         when {
+                            done -> doneColor
                             i == current -> MaterialTheme.colorScheme.primary
-                            isRan(i) -> LabTheme.colors.running
+                            isRan(i) -> doneColor
                             else -> MaterialTheme.colorScheme.surfaceContainerHighest
                         },
                     ),
