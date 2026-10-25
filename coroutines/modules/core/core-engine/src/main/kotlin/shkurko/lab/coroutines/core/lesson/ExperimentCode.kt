@@ -8,36 +8,32 @@ package shkurko.lab.coroutines.core.lesson
 object ExperimentCode {
 
     /**
-     * Текст вкладки «Код»: описание комментарием, тела действий (у нескольких — с заголовком `// ▶ …`)
-     * и изучаемый код [studied], который они вызывают.
+     * Код вкладки «Код» для каждого опыта темы — то же, что на экране и в отзыве. Описание опыта сюда не входит:
+     * экран показывает его над кодом цитатой. Кода нет (исходник не нашёлся) — null.
+     *
+     * @param experiments исходник `XxxExperiments.kt`; @param studied исходник `Xxx.kt` (может быть пустым).
      */
-    fun render(description: String, labels: List<String>, bodies: List<String>, studied: List<String>): String {
-        val parts = mutableListOf(comment(description))
+    fun forLesson(scenarios: List<Scenario>, experiments: String, studied: String): List<String?> {
+        val bodies = runCatching { extract(experiments) }.getOrDefault(emptyList())
+        return scenarios.mapIndexed { i, scenario ->
+            bodies.getOrNull(i)?.let { body ->
+                render(
+                    labels = scenario.actions.map { it.label },
+                    bodies = body,
+                    studied = studied(body.joinToString("\n"), listOf(studied, experiments)),
+                )
+            }
+        }
+    }
+
+    /** Тела действий (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают. */
+    fun render(labels: List<String>, bodies: List<String>, studied: List<String>): String {
+        val parts = mutableListOf<String>()
         bodies.forEachIndexed { i, body ->
             parts += if (bodies.size > 1) "// ▶ ${labels.getOrElse(i) { "" }}\n$body" else body
         }
         if (studied.isNotEmpty()) parts += "// — что вызывает опыт —\n" + studied.joinToString("\n\n")
         return parts.joinToString("\n\n")
-    }
-
-    /** Описание комментарием `// …`: строки не шире кода карточек, абзацы сохраняются. */
-    fun comment(text: String): String = text.lines().joinToString("\n") { paragraph ->
-        val lines = mutableListOf<String>()
-        var line = ""
-        paragraph.split(' ').filter { it.isNotEmpty() }.forEach { word ->
-            line = when {
-                line.isEmpty() -> word
-
-                line.length + 1 + word.length <= COMMENT_WIDTH -> "$line $word"
-
-                else -> {
-                    lines += line
-                    word
-                }
-            }
-        }
-        lines += line
-        lines.joinToString("\n") { "// $it".trimEnd() }
     }
 
     /** Тела всех опытов файла по порядку: у опыта — по телу на действие, уже очищенные. */
@@ -145,17 +141,21 @@ object ExperimentCode {
         return lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim('\n')
     }
 
-    /** `x = suspended("…") {` + одна строка + `}` → `x = <строка>`. */
+    /**
+     * `x = suspended("…") {` + строки + `}` на том же отступе → `x = <первая строка>`, остальные — на отступ левее.
+     */
     private fun unwrapSuspended(lines: List<String>): List<String> {
         val out = mutableListOf<String>()
         var i = 0
         while (i < lines.size) {
             val head = SUSPENDED_OPEN.matchEntire(lines[i])
-            val inner = lines.getOrNull(i + 1)
-            val tail = lines.getOrNull(i + 2)
-            if (head != null && inner != null && tail?.trim() == "}") {
-                out += head.groupValues[1] + inner.trim()
-                i += 3
+            val indent = lines[i].takeWhile { it == ' ' }
+            val end = if (head == null) -1 else (i + 1 until lines.size).firstOrNull { lines[it] == "$indent}" } ?: -1
+            if (head != null && end > i + 1) {
+                val inner = lines.subList(i + 1, end)
+                out += head.groupValues[1] + inner.first().trim()
+                out += inner.drop(1).map { it.removePrefix("    ") }
+                i = end + 1
             } else {
                 out += lines[i]
                 i++
@@ -164,7 +164,9 @@ object ExperimentCode {
         return out
     }
 
-    private const val COMMENT_WIDTH = 37
+    /** Строка кода на вкладке не длиннее — столько помещается на экране шириной 393 dp (символ кода ~7 dp). */
+    const val WIDTH = 48
+
     private val SCENARIO = Regex("""\bScenario\(""")
     private val ACTION = Regex("""\bExperimentAction\(""")
     private val DECLARATION = Regex(

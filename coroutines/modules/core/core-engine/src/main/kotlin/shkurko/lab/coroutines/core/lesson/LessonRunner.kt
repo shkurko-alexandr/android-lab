@@ -38,10 +38,17 @@ class LessonRunner {
      */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
 
-    /** Действие [action] опыта: первое начинает таймлайн заново, следующие продолжают его. */
+    /**
+     * Перед действием [action]: первое начинает таймлайн заново. Вызывается сразу по нажатию, до [run]:
+     * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
+     */
+    fun prepare(action: Int) {
+        if (action == 0) tracer.reset()
+    }
+
+    /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {
         val step = scenario.actions[action]
-        if (action == 0) tracer.reset()
         tracer.logPlain("▶ " + if (scenario.actions.size == 1) scenario.title else step.label)
         step.run()
     }

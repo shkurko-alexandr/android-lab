@@ -49,7 +49,7 @@ object SuspendLesson : Lesson(
                 repeat(3) { i ->
                     scope.launch(CoroutineName("C${i + 1}")) {
                         watch()
-                        log("начала, сейчас вызову Thread.sleep")
+                        log("начала, вызываю Thread.sleep")
                         blockThread(1500)
                         log("закончила")
                     }
@@ -88,13 +88,11 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "doorbell",
                 title = "Звонок: Continuation",
-                description = "«Ждать звонка»: корутина вызывает suspendCoroutine и отдаёт своё продолжение " +
-                    "(Continuation). Она висит в приостановке сколько угодно, поток при этом свободен.\n" +
-                    "«Позвонить»: continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
-                    "прямо внутри resume (Main.immediate не откладывает выполнение), и только на ближайшей " +
-                    "приостановке управление возвращается к нам.\n" +
-                    "Ещё: подожди звонка, нажми «Отменить всё» — корутина застрянет в ⊘ (suspendCoroutine " +
-                    "не умеет отменяться). Позвони — она очнётся и тут же отменится.",
+                description =
+                    "«Ждать звонка»: корутина отдаёт своё продолжение (Continuation) и висит, поток свободен. " +
+                        "«Позвонить»: resume — в логе видно, что корутина продолжается прямо внутри resume.\n" +
+                        "Ещё: подожди звонка и нажми «Отменить всё» — suspendCoroutine не отменяется, " +
+                        "корутина застрянет в ⊘ до звонка.",
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
                         scope.launch(CoroutineName("guest-waiter")) {
@@ -108,8 +106,11 @@ object SuspendLesson : Lesson(
                     },
                     ExperimentAction("Позвонить") {
                         logPlain("ring(): до resume")
-                        val someoneWaited = doorbell.ring("Курьер")
-                        logPlain(if (someoneWaited) "ring(): после resume" else "ring(): никто не ждал")
+                        if (doorbell.ring("Курьер")) {
+                            logPlain("ring(): после resume")
+                        } else {
+                            logPlain("ring(): никто не ждал")
+                        }
                     },
                 ),
             ),
@@ -121,12 +122,12 @@ object SuspendLesson : Lesson(
                     "Обёртка loadAwait() на suspendCancellableCoroutine превращает это в обычный вызов " +
                     "val weather = api.loadAwait(…). Корутина продолжает работу на main, а не на \"legacy-api\".",
             ) {
-                val api = ThreadWeatherApi(delayMs = 2000, log = { logPlain(it) })
+                val api = ThreadWeatherApi(2000) { logPlain(it) }
                 scope.launch(CoroutineName("weather")) {
                     watch()
                     log("запрашиваю погоду")
                     val weather = suspended("loadAwait") { api.loadAwait("Томск") }
-                    log("получил \"$weather\" — и я снова на main")
+                    log("$weather — и я снова на main")
                 }
             },
 
@@ -136,8 +137,8 @@ object SuspendLesson : Lesson(
                 description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
                     "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
             ) {
-                val api = ThreadWeatherApi(delayMs = 3000, log = { logPlain(it) })
-                val job = scope.launch(CoroutineName("weather")) {
+                val api = ThreadWeatherApi(3000) { logPlain(it) }
+                val job = scope.launch(CoroutineName("query")) {
                     watch()
                     log("запрашиваю погоду")
                     val weather = suspended("loadAwait") { api.loadAwait("Томск") }
@@ -155,20 +156,21 @@ object SuspendLesson : Lesson(
                 id = "threads-1000",
                 title = "1000 потоков",
                 description =
-                    "Создаём 1000 настоящих потоков, каждый спит 1 с (на Dispatchers.IO, чтобы не морозить экран). " +
-                        "Смотри в логе:\n" +
-                        "• потоки: сколько их стало в процессе;\n" +
-                        "• память: реально занятая (RSS) — у каждого потока свой стек и служебные структуры;\n" +
-                        "• запуск: сколько ушло только на создание.\n" +
+                    "1000 настоящих потоков, каждый спит 1 с (на IO, чтобы не морозить экран). В логе:\n" +
+                        "• потоки — сколько их стало в процессе;\n" +
+                        "• память — у каждого потока свой стек;\n" +
+                        "• запуск — сколько ушло на создание.\n" +
                         "Потом сравни с \"1000 корутин\".",
             ) {
                 scope.launch(CoroutineName("1000 потоков")) {
                     watch()
                     log("создаю 1000 потоков…")
-                    val report = suspended("withContext(IO): ждём потоки") {
-                        withContext(Dispatchers.IO) { spawnThreads(count = 1000, waitMs = 1000) }
+                    val res = suspended("withContext(IO): ждём потоки") {
+                        withContext(Dispatchers.IO) {
+                            spawnThreads(1000, waitMs = 1000)
+                        }
                     }
-                    logReport(report)
+                    logReport(res)
                 }
             },
 
@@ -176,19 +178,19 @@ object SuspendLesson : Lesson(
                 id = "coroutines-1000",
                 title = "1000 корутин",
                 description =
-                    "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
-                        "Сравни с \"1000 потоков\": число потоков и память почти не растут — " +
+                    "То же корутинами: 1000 штук с delay(1000) на Default. Потоков и памяти почти не прибавилось — " +
                         "все корутины обслуживает небольшой пул.\n" +
-                        "Время запуска в debug-сборке на эмуляторе не показательно: код почти не оптимизирован. " +
-                        "Главное здесь — потоки и память.",
+                        "Время запуска в debug-сборке на эмуляторе не показательно — смотри на потоки и память.",
             ) {
                 scope.launch(CoroutineName("1000 корутин")) {
                     watch()
                     log("запускаю 1000 корутин…")
-                    val report = suspended("ждём корутины") {
-                        withContext(Dispatchers.Default) { spawnCoroutines(count = 1000, waitMs = 1000) }
+                    val res = suspended("ждём корутины") {
+                        withContext(Dispatchers.Default) {
+                            spawnCoroutines(1000, waitMs = 1000)
+                        }
                     }
-                    logReport(report)
+                    logReport(res)
                 }
             },
 
@@ -202,10 +204,12 @@ object SuspendLesson : Lesson(
                 scope.launch(CoroutineName("10 000 корутин")) {
                     watch()
                     log("запускаю 10 000 корутин…")
-                    val report = suspended("ждём корутины") {
-                        withContext(Dispatchers.Default) { spawnCoroutines(count = 10_000, waitMs = 1000) }
+                    val res = suspended("ждём корутины") {
+                        withContext(Dispatchers.Default) {
+                            spawnCoroutines(10_000, waitMs = 1000)
+                        }
                     }
-                    logReport(report)
+                    logReport(res)
                 }
             },
         )
@@ -217,8 +221,9 @@ object SuspendLesson : Lesson(
     }
 
     /** Правильный вариант: функция сама решает, где ей работать (main-safe функция). */
-    private suspend fun Tracer.heavyCalculationSafe() = withContext(Dispatchers.Default) {
-        log("считаю на фоне")
-        cpuWork(2000)
-    }
+    private suspend fun Tracer.heavyCalculationSafe() =
+        withContext(Dispatchers.Default) {
+            log("считаю на фоне")
+            cpuWork(2000)
+        }
 }

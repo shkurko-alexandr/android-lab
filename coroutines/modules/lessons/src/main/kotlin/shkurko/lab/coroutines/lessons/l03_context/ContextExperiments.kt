@@ -31,9 +31,11 @@ object ContextLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("A")) {
                     watch()
-                    currentCoroutineContext().describe().forEach { log("• $it") }
-                    val dispatcher = currentCoroutineContext()[CoroutineDispatcher]
-                    log("достаём по ключу: context[CoroutineDispatcher] = $dispatcher")
+                    val context = currentCoroutineContext()
+                    context.describe().forEach { log("• $it") }
+                    // достаём элемент по ключу
+                    val byKey = context[CoroutineDispatcher]
+                    log("по ключу: $byKey")
                 }
             },
 
@@ -44,10 +46,13 @@ object ContextLesson : Lesson(
                     "же ключом. " +
                     "Имя \"first\" перезапишется на \"second\". minusKey убирает элемент.",
             ) {
-                val context = Dispatchers.IO + CoroutineName("first") + CoroutineName("second")
-                logPlain("IO + Name(first) + Name(second) = ${context.describe()}")
-                logPlain("minusKey(CoroutineName) = ${context.minusKey(CoroutineName).describe()}")
-                logPlain("context[CoroutineName]?.name = ${context[CoroutineName]?.name}")
+                val context = Dispatchers.IO +
+                    CoroutineName("first") +
+                    CoroutineName("second")
+                logPlain("сумма: ${context.describe()}")
+                val noName = context.minusKey(CoroutineName)
+                logPlain("minusKey: ${noName.describe()}")
+                logPlain("name = ${context[CoroutineName]?.name}")
             },
 
             Scenario(
@@ -56,23 +61,27 @@ object ContextLesson : Lesson(
                 description = "Ребёнок наследует контекст родителя (имя, диспетчер, RequestId), но получает " +
                     "СВОЙ Job. Второй ребёнок переопределяет имя — остальное по-прежнему от родителя.",
             ) {
-                scope.launch(CoroutineName("parent") + Dispatchers.Default + RequestId("r-42")) {
+                val parentContext = CoroutineName("parent") +
+                    Dispatchers.Default + RequestId("r-42")
+                scope.launch(parentContext) {
                     watch()
-                    val parentJob = currentCoroutineContext().job
-                    log("parent: requestId=${currentRequestId()}")
+                    val parentJob = coroutineContext.job
+                    log("parent: ${currentRequestId()}")
 
                     launch {
                         watch()
                         val ctx = currentCoroutineContext()
-                        log(
-                            "child1: name=${ctx[CoroutineName]?.name}, requestId=${currentRequestId()}, " +
-                                "свой Job? ${ctx.job !== parentJob}",
-                        )
+                        val name = ctx[CoroutineName]?.name
+                        log("child1: имя $name")
+                        log("child1: ${currentRequestId()}")
+                        val ownJob = ctx.job !== parentJob
+                        log("child1: свой Job? $ownJob")
                         pause(500)
                     }
                     launch(CoroutineName("child2")) {
                         watch()
-                        log("child2: name переопределён, requestId=${currentRequestId()}")
+                        // имя своё, RequestId — от родителя
+                        log("child2: ${currentRequestId()}")
                         pause(700)
                     }
                 }
@@ -85,12 +94,14 @@ object ContextLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
-                    log("до: name=${currentCoroutineContext()[CoroutineName]?.name}")
-                    withContext(Dispatchers.IO + CoroutineName("db-read")) {
-                        log("внутри: name=${currentCoroutineContext()[CoroutineName]?.name}")
+                    log("до: ${currentName()}")
+                    withContext(
+                        Dispatchers.IO + CoroutineName("db"),
+                    ) {
+                        log("внутри: ${currentName()}")
                         blockThread(600, "чтение БД")
                     }
-                    log("после: name=${currentCoroutineContext()[CoroutineName]?.name}")
+                    log("после: ${currentName()}")
                 }
             },
 
@@ -104,15 +115,18 @@ object ContextLesson : Lesson(
                 currentUser.set("alice") // на main-потоке
                 scope.launch(CoroutineName("plain")) {
                     watch()
-                    log("на main: currentUser=${currentUser.get()}")
+                    log("на main: ${currentUser.get()}")
                     withContext(Dispatchers.Default) {
-                        log("на фоне: currentUser=${currentUser.get()}  ← потеряли!")
+                        val user = currentUser.get()
+                        log("на фоне: $user ← потеряли!")
                     }
                 }
-                scope.launch(CoroutineName("with element") + currentUser.asContextElement("bob")) {
+                val bob = currentUser.asContextElement("bob")
+                scope.launch(CoroutineName("element") + bob) {
                     watch()
                     withContext(Dispatchers.Default) {
-                        log("на фоне: currentUser=${currentUser.get()}  ← на месте")
+                        val user = currentUser.get()
+                        log("на фоне: $user ← на месте")
                     }
                 }
             },

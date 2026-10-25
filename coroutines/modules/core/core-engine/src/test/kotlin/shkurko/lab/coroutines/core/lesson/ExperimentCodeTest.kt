@@ -95,9 +95,8 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun renderPutsDescriptionAsWrappedCommentAndLabelsSeveralActions() {
+    fun renderLabelsSeveralActionsAndAddsStudiedCode() {
         val code = ExperimentCode.render(
-            description = "Корутина отдаёт своё продолжение и висит, поток свободен.\nВторой абзац.",
             labels = listOf("Ждать", "Позвонить"),
             bodies = listOf("wait()", "ring()"),
             studied = listOf("fun ring() = Unit"),
@@ -105,10 +104,6 @@ class ExperimentCodeTest {
 
         assertEquals(
             """
-            // Корутина отдаёт своё продолжение и
-            // висит, поток свободен.
-            // Второй абзац.
-
             // ▶ Ждать
             wait()
 
@@ -151,6 +146,11 @@ class ExperimentCodeTest {
             val report = suspended("ждём потоки") {
                 withContext(Dispatchers.IO) { spawnThreads(1000) }
             }
+            val user = suspended("await") {
+                withContext(Dispatchers.IO) {
+                    load()
+                }
+            }
             blockThread(600, "чтение БД")
             logPlain("готово")
         """
@@ -159,6 +159,9 @@ class ExperimentCodeTest {
             """
             a.join()
             val report = withContext(Dispatchers.IO) { spawnThreads(1000) }
+            val user = withContext(Dispatchers.IO) {
+                load()
+            }
             Thread.sleep(600)
             log("готово")
             """.trimIndent(),

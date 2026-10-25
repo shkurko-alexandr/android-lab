@@ -41,9 +41,10 @@ object BuildersLesson : Lesson(
                         watch()
                         pause(1600)
                     }
-                    log("дети запущены. a.isActive=${a.isActive}")
+                    log("запущены: a.isActive=${a.isActive}")
                     suspended("a.join()") { a.join() }
-                    log("A готов. a.isCompleted=${a.isCompleted}, b.isActive=${b.isActive}")
+                    log("A: isCompleted=${a.isCompleted}")
+                    log("B: isActive=${b.isActive}")
                     suspended("b.join()") { b.join() }
                     log("оба готовы")
                 }
@@ -85,8 +86,12 @@ object BuildersLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
-                    val lazyUser = async(CoroutineName("lazy user"), start = CoroutineStart.LAZY) { api.user() }
-                    log("async создан, но не запущен: isActive=${lazyUser.isActive}")
+                    val lazyUser = async(
+                        CoroutineName("lazy user"),
+                        start = CoroutineStart.LAZY,
+                    ) { api.user() }
+                    // async создан, но не запущен
+                    log("isActive=${lazyUser.isActive}")
                     pause(1000, "думаю…")
                     log("вызываю await()")
                     val user = suspended("await") { lazyUser.await() }
@@ -112,10 +117,10 @@ object BuildersLesson : Lesson(
                             watch()
                             pause(1000)
                         }
-                        log("тело coroutineScope закончилось, но дети ещё работают")
+                        log("тело готово, дети ещё работают")
                         bodyFinished()
                     }
-                    log("после coroutineScope — все дети готовы")
+                    log("после coroutineScope: дети готовы")
                 }
             },
 
@@ -144,7 +149,7 @@ object BuildersLesson : Lesson(
                     "Вызываем его на main: 2 с интерфейс мёртв (пульс main стоит). runBlocking нужен в main() " +
                     "консольных программ и иногда в мостах к блокирующему коду, но не в Android UI.",
             ) {
-                logPlain("вызываю runBlocking { delay(2000) } на main")
+                logPlain("runBlocking { delay(2000) } на main")
                 runBlocking { delay(2000) }
                 logPlain("runBlocking вернулся")
             },
@@ -157,13 +162,22 @@ object BuildersLesson : Lesson(
                     "Тот же Dispatchers.Main, но start = UNDISPATCHED: корутина выполняется сразу, " +
                     "до первой приостановки (\"4\" перед \"5\").",
             ) {
-                scope.launch(CoroutineName("parent"), start = CoroutineStart.UNDISPATCHED) {
+                scope.launch(
+                    CoroutineName("parent"),
+                    start = CoroutineStart.UNDISPATCHED,
+                ) {
                     watch()
-                    log("1: запускаю launch(Dispatchers.Main)")
-                    launch(Dispatchers.Main + CoroutineName("dispatched")) { log("3: дочерняя (DEFAULT)") }
+                    val main = Dispatchers.Main
+                    log("1: запускаю launch(Main)")
+                    launch(main + CoroutineName("dispatched")) {
+                        log("3: дочерняя (DEFAULT)")
+                    }
                     log("2: строка после launch")
                     pause(300)
-                    launch(Dispatchers.Main + CoroutineName("undispatched"), start = CoroutineStart.UNDISPATCHED) {
+                    launch(
+                        main + CoroutineName("undispatched"),
+                        start = CoroutineStart.UNDISPATCHED,
+                    ) {
                         log("4: дочерняя (UNDISPATCHED)")
                     }
                     log("5: строка после launch")

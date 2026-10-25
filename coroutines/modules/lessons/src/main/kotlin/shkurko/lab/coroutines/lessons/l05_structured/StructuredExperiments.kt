@@ -61,7 +61,8 @@ object StructuredLesson : Lesson(
                 description = "Через 1 с отменяем родителя. Отмена автоматически распространяется на всех детей " +
                     "и внуков. Отменять каждого вручную не нужно.",
             ) {
-                val parent = scope.launch(CoroutineName("parent")) {
+                val name = CoroutineName("parent")
+                val parent = scope.launch(name) {
                     watch()
                     launch(CoroutineName("child A")) {
                         watch()
@@ -143,7 +144,10 @@ object StructuredLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("observer")) {
                     watch()
-                    val job = launch(CoroutineName("lazy job"), start = CoroutineStart.LAZY) {
+                    val job = launch(
+                        CoroutineName("lazy job"),
+                        start = CoroutineStart.LAZY,
+                    ) {
                         watch()
                         launch(CoroutineName("child")) {
                             watch()
@@ -151,16 +155,21 @@ object StructuredLesson : Lesson(
                         }
                         bodyFinished()
                     }
-                    fun Job.flags() = "isActive=$isActive, isCompleted=$isCompleted, isCancelled=$isCancelled"
-                    log("New (ленивый, не стартовал): ${job.flags()}")
+                    fun Job.flags() = "active=$isActive" +
+                        ", completed=$isCompleted" +
+                        ", cancelled=$isCancelled"
+                    // ленивый, ещё не стартовал
+                    log("New: ${job.flags()}")
                     job.start()
                     log("Active: ${job.flags()}")
                     pause(500)
-                    log("Completing (тело готово, ребёнок работает): ${job.flags()}")
+                    // тело готово, ребёнок ещё работает
+                    log("Completing: ${job.flags()}")
                     suspended("join") { job.join() }
                     log("Completed: ${job.flags()}")
                     job.cancel()
-                    log("cancel() после завершения ничего не меняет: ${job.flags()}")
+                    // после завершения cancel() не действует
+                    log("после cancel(): ${job.flags()}")
                 }
             },
 
@@ -171,7 +180,8 @@ object StructuredLesson : Lesson(
                     "ребёнок (смотри — он не вложен). Родителя отменяют через 1 с, а сирота работает дальше. " +
                     "Так появляются утечки. Не передавай Job()/SupervisorJob() в launch/async.",
             ) {
-                val parent = scope.launch(CoroutineName("parent")) {
+                val name = CoroutineName("parent")
+                val parent = scope.launch(name) {
                     watch()
                     launch(CoroutineName("normal child")) {
                         watch()
@@ -203,7 +213,7 @@ object StructuredLesson : Lesson(
                     watch()
                     repeat(8) { second ->
                         log("всё ещё работаю: $second с")
-                        println("GlobalScope demo: still alive $second")
+                        println("still alive: $second")
                         pause(1000)
                     }
                 }
@@ -216,7 +226,11 @@ object StructuredLesson : Lesson(
                     "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
                         "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",
             ) {
-                val supervisor = CoroutineScope(scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]))
+                val parentJob = scope.coroutineContext[Job]
+                val supervisor = CoroutineScope(
+                    scope.coroutineContext +
+                        SupervisorJob(parentJob),
+                )
                 supervisor.launch(CoroutineName("child A")) {
                     watch()
                     pause(2000)

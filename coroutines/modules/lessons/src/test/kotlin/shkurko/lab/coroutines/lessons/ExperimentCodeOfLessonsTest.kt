@@ -36,6 +36,31 @@ class ExperimentCodeOfLessonsTest {
     }
 
     @Test
+    fun codeLinesFitScreenWidth() {
+        val tooLong = allLessons.flatMap { lesson ->
+            val codes = ExperimentCode.forLesson(
+                scenarios(lesson),
+                File("src/main/kotlin/${lesson.experimentsAsset}").readText(),
+                File("src/main/kotlin/${lesson.studiedAsset}").takeIf { it.exists() }?.readText().orEmpty(),
+            )
+            scenarios(lesson).zip(codes).flatMap { (scenario, code) ->
+                code.orEmpty().lines().filter { it.length > ExperimentCode.WIDTH }
+                    .map { "тема ${lesson.number}, ${scenario.id}: ${it.length} › $it" }
+            }
+        }
+        assertTrue(tooLong.isEmpty(), "строки кода шире экрана:\n" + tooLong.joinToString("\n"))
+    }
+
+    @Test
+    fun descriptionsAreShortEnoughToKeepCodeOnScreen() {
+        val long = allLessons.flatMap { lesson ->
+            scenarios(lesson).filter { it.description.length > Scenario.DESCRIPTION_MAX }
+                .map { "тема ${lesson.number}, ${it.id}: ${it.description.length}" }
+        }
+        assertTrue(long.isEmpty(), "длинные описания:\n" + long.joinToString("\n"))
+    }
+
+    @Test
     fun titlesFitHeaderAndIdsAreUnique() {
         allLessons.forEach { lesson ->
             val scenarios = scenarios(lesson)

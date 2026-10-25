@@ -7,14 +7,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -113,18 +116,7 @@ fun LessonScreen(
     val codes = remember(lesson) {
         fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
             .getOrDefault("")
-        val experiments = asset(lesson.experimentsAsset)
-        val sources = listOf(asset(lesson.studiedAsset), experiments)
-        val bodies = runCatching { ExperimentCode.extract(experiments) }.getOrDefault(emptyList())
-        scenarios.mapIndexed { i, scenario ->
-            val body = bodies.getOrNull(i) ?: return@mapIndexed null
-            ExperimentCode.render(
-                description = scenario.description,
-                labels = scenario.actions.map { it.label },
-                bodies = body,
-                studied = ExperimentCode.studied(body.joinToString("\n"), sources),
-            )
-        }
+        ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
     }
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
@@ -235,6 +227,7 @@ fun LessonScreen(
                 } else {
                     ExperimentPage(
                         number = p,
+                        description = scenarios[p - 1].description,
                         code = codes.getOrNull(p - 1),
                         tab = tab,
                         tracer = runner.tracer,
@@ -275,6 +268,7 @@ fun LessonScreen(
                                 val current = scenarios[page - 1]
                                 progress.markRan(lesson.number, current.id)
                                 nextActions[page] = reader.nextAction(action, current.actions.size)
+                                runner.prepare(action)
                                 lastRun = page
                                 tab = ExperimentTab.Timeline
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
@@ -399,6 +393,7 @@ private fun ExperimentTabs(
 @Composable
 private fun ExperimentPage(
     number: Int,
+    description: String,
     code: String?,
     tab: ExperimentTab,
     tracer: Tracer,
@@ -409,7 +404,7 @@ private fun ExperimentPage(
 ) {
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            ExperimentTab.Code -> CodeView(code)
+            ExperimentTab.Code -> CodeView(description, code)
 
             ExperimentTab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -444,22 +439,41 @@ private fun ExperimentPage(
     }
 }
 
-/** Код опыта с подсветкой; длинные строки прокручиваются вбок, а не переносятся. */
+/**
+ * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
+ * и код с подсветкой. Строки кода не длиннее [ExperimentCode.WIDTH] — влезают в экран; прокрутка вбок — страховка.
+ */
 @Composable
-private fun CodeView(code: String?) {
+private fun CodeView(description: String, code: String?) {
     val colors = LabTheme.colors.code
-    Box(
+    Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
             .verticalScroll(rememberScrollState())
-            .horizontalScroll(rememberScrollState())
             .padding(LabTheme.spacing.m),
+        verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
     ) {
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .width(3.dp)
+                    .background(MaterialTheme.colorScheme.tertiary, CircleShape),
+            )
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = LabTheme.spacing.s),
+            )
+        }
         Text(
             text = remember(code, colors) { highlightKotlin(code ?: "Код опыта не найден", colors) },
             style = LabTheme.codeTypography.code,
             color = MaterialTheme.colorScheme.onSurface,
+            softWrap = false,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
         )
     }
 }

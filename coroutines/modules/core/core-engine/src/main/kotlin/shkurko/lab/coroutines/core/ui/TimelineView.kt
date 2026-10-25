@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -74,7 +74,7 @@ fun TimelineView(tracer: Tracer, snapshot: TraceSnapshot, colorByThread: Boolean
     Column(modifier) {
         Legend(colorByThread, threads, threadColor)
         Text(
-            "Шкала 0…${windowMs / 1000} с, вертикальные линии — каждую секунду",
+            "Шкала 0…${windowMs / 1000} с, линии — каждую секунду",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = LabTheme.spacing.xs),
@@ -190,19 +190,25 @@ private fun LaneRow(
     }
 }
 
+/** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
 @Composable
 private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (String) -> Color) {
     val colors = LabTheme.colors
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+        verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
+    ) {
         if (colorByThread) {
-            items(threads) { LegendItem(threadColor(it), it) }
-            item { LegendItem(colors.suspended, "приостановлена", thin = true) }
+            threads.forEach { LegendItem(threadColor(it), it) }
+            LegendItem(colors.suspended, "приостановлена", thin = true)
         } else {
-            item { LegendItem(colors.running, "выполняется") }
-            item { LegendItem(colors.suspended, "приостановлена", thin = true) }
-            item { LegendItem(colors.blocked, "поток заблокирован") }
+            LegendItem(colors.running, "выполняется")
+            LegendItem(colors.suspended, "приостановлена", thin = true)
+            LegendItem(colors.blocked, "поток заблокирован")
         }
-        item { Text("✓ готово  ✕ отменена  ⊘ отменяется  💥 ошибка", style = MaterialTheme.typography.labelMedium) }
+        listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
+            Text(it, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 

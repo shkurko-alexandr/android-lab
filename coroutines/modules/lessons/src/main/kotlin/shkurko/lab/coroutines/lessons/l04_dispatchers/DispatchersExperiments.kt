@@ -32,7 +32,8 @@ object DispatchersLesson : Lesson(
             ) {
                 logPlain("availableProcessors = $cores")
                 repeat(cores + 2) { i ->
-                    scope.launch(Dispatchers.Default + CoroutineName("cpu-$i")) {
+                    val name = CoroutineName("cpu-$i")
+                    scope.launch(Dispatchers.Default + name) {
                         watch()
                         cpuWork(1000)
                     }
@@ -47,7 +48,8 @@ object DispatchersLesson : Lesson(
                     "Так можно \"уронить\" производительность всего приложения: Default общий для всех.",
             ) {
                 repeat(12) { i ->
-                    scope.launch(Dispatchers.Default + CoroutineName("io-$i")) {
+                    val name = CoroutineName("io-$i")
+                    scope.launch(Dispatchers.Default + name) {
                         watch()
                         blockThread(1000, "блокирующий I/O")
                     }
@@ -61,7 +63,8 @@ object DispatchersLesson : Lesson(
                     "ядер много) — все задачи идут одновременно, ~1 с. IO рассчитан на то, что потоки будут спать.",
             ) {
                 repeat(12) { i ->
-                    scope.launch(Dispatchers.IO + CoroutineName("io-$i")) {
+                    val name = CoroutineName("io-$i")
+                    scope.launch(Dispatchers.IO + name) {
                         watch()
                         blockThread(1000, "блокирующий I/O")
                     }
@@ -75,9 +78,10 @@ object DispatchersLesson : Lesson(
                     "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
                     "или к слабому серверу.",
             ) {
-                val twoAtATime = Dispatchers.IO.limitedParallelism(2)
+                val two = Dispatchers.IO.limitedParallelism(2)
                 repeat(6) { i ->
-                    scope.launch(twoAtATime + CoroutineName("task-$i")) {
+                    val name = CoroutineName("task-$i")
+                    scope.launch(two + name) {
                         watch()
                         blockThread(800)
                     }
@@ -92,10 +96,17 @@ object DispatchersLesson : Lesson(
                     "Поэтому viewModelScope использует Main.immediate: меньше лишних \"прыжков\".",
             ) {
                 logPlain("A: перед launch(Main)")
-                scope.launch(Dispatchers.Main + CoroutineName("main")) { log("C: внутри launch(Main)") }
+                scope.launch(
+                    Dispatchers.Main + CoroutineName("main"),
+                ) {
+                    log("C: внутри launch(Main)")
+                }
                 logPlain("B: после launch(Main)")
                 logPlain("D: перед launch(Main.immediate)")
-                scope.launch(Dispatchers.Main.immediate + CoroutineName("immediate")) {
+                scope.launch(
+                    Dispatchers.Main.immediate +
+                        CoroutineName("immediate"),
+                ) {
                     log("E: внутри launch(Main.immediate)")
                 }
                 logPlain("F: после launch(Main.immediate)")
@@ -108,7 +119,8 @@ object DispatchersLesson : Lesson(
                     "том потоке, который его разбудил (DefaultExecutor). Поток непредсказуем, поэтому в обычном коде " +
                     "Unconfined не используют.",
             ) {
-                scope.launch(Dispatchers.Unconfined + CoroutineName("unconfined")) {
+                val name = CoroutineName("unconfined")
+                scope.launch(Dispatchers.Unconfined + name) {
                     watch()
                     log("старт")
                     pause(500)
@@ -131,12 +143,12 @@ object DispatchersLesson : Lesson(
                         blockThread(700, "чтение файла")
                         "data"
                     }
-                    val parsed = withContext(Dispatchers.Default) {
+                    val dto = withContext(Dispatchers.Default) {
                         log("парсю")
                         cpuWork(700)
                         raw.uppercase()
                     }
-                    log("показываю результат: $parsed")
+                    log("показываю результат: $dto")
                 }
             },
 
@@ -147,7 +159,8 @@ object DispatchersLesson : Lesson(
                     "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена " +
                     "потоков в логе.",
             ) {
-                scope.launch(Dispatchers.Default + CoroutineName("worker")) {
+                val worker = CoroutineName("worker")
+                scope.launch(Dispatchers.Default + worker) {
                     watch()
                     log("на Default")
                     withContext(Dispatchers.IO) { log("на IO") }

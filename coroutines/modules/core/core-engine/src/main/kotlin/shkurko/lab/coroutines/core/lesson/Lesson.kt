@@ -41,7 +41,7 @@ class Scenario(
     val id: String,
     /** Влезает в шапку экрана — не длиннее [TITLE_MAX] символов. */
     val title: String,
-    /** Что произойдёт и на что смотреть — на вкладке «Код» комментарием над кодом. */
+    /** Что произойдёт и на что смотреть — на вкладке «Код» над кодом; не длиннее [DESCRIPTION_MAX], чтобы код был виден. */
     val description: String,
     val actions: List<ExperimentAction>,
 ) {
@@ -50,6 +50,7 @@ class Scenario(
 
     companion object {
         const val TITLE_MAX = 22
+        const val DESCRIPTION_MAX = 300
     }
 }
 

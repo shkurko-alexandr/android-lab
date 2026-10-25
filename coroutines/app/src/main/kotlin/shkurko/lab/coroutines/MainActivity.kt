@@ -65,7 +65,7 @@ class MainActivity : LabActivity() {
                                 topic = "${lesson.number}",
                                 id = scenario.id,
                                 title = scenario.title,
-                                text = scenario.title + "\n\n" + code,
+                                text = listOf(scenario.title, scenario.description, code).joinToString("\n\n"),
                             ),
                         )
                     },

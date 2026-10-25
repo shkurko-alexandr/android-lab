@@ -19,15 +19,18 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class Doorbell {
     private var waiting: Continuation<String>? = null
 
-    suspend fun awaitGuest(): String = suspendCoroutine { continuation ->
-        waiting = continuation // корутина «уснула», а её продолжение лежит у нас в руках
-    }
+    suspend fun awaitGuest(): String =
+        suspendCoroutine { continuation ->
+            // уснула; продолжение — у нас
+            waiting = continuation
+        }
 
     /** @return false, если никто не ждёт */
     fun ring(guest: String): Boolean {
-        val continuation = waiting ?: return false
+        val next = waiting ?: return false
         waiting = null
-        continuation.resume(guest) // «разбудить» корутину и отдать ей значение
+        // разбудить корутину, отдать значение
+        next.resume(guest)
         return true
     }
 }
@@ -49,11 +52,14 @@ interface LegacyWeatherApi {
  *  - корутина отменяется сразу, не дожидаясь колбэка;
  *  - через invokeOnCancellation можно отменить сам запрос.
  */
-suspend fun LegacyWeatherApi.loadAwait(city: String): String = suspendCancellableCoroutine { continuation ->
-    val call = load(
-        city = city,
-        onSuccess = { weather -> continuation.resume(weather) },
-        onError = { error -> continuation.resumeWithException(error) },
-    )
-    continuation.invokeOnCancellation { call.cancel() }
-}
+suspend fun LegacyWeatherApi.loadAwait(
+    city: String,
+): String =
+    suspendCancellableCoroutine { cont ->
+        val call = load(
+            city = city,
+            onSuccess = { cont.resume(it) },
+            onError = cont::resumeWithException,
+        )
+        cont.invokeOnCancellation { call.cancel() }
+    }
