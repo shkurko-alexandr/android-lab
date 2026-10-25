@@ -234,6 +234,7 @@ fun LessonScreen(
                         tab = tab,
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
+                        started = p == page && showsTrace,
                         colorByThread = colorByThread,
                         onColorByThread = { colorByThread = it },
                         onCancelAll = runner::cancelAll,
@@ -400,6 +401,7 @@ private fun ExperimentPage(
     tab: ExperimentTab,
     tracer: Tracer,
     snapshot: TraceSnapshot,
+    started: Boolean,
     colorByThread: Boolean,
     onColorByThread: (Boolean) -> Unit,
     onCancelAll: () -> Unit,
@@ -423,7 +425,7 @@ private fun ExperimentPage(
                     )
                     Switch(checked = colorByThread, onCheckedChange = onColorByThread)
                 }
-                TimelineView(tracer, snapshot, colorByThread, Modifier.weight(1f).fillMaxWidth())
+                TimelineView(tracer, snapshot, colorByThread, started, Modifier.weight(1f).fillMaxWidth())
             }
 
             ExperimentTab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())

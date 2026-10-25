@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -55,7 +56,13 @@ private val MinRowHeight = 18.dp
  * Толстая полоса — корутина выполняется на потоке, тонкая — приостановлена (поток свободен).
  */
 @Composable
-fun TimelineView(tracer: Tracer, snapshot: TraceSnapshot, colorByThread: Boolean, modifier: Modifier = Modifier) {
+fun TimelineView(
+    tracer: Tracer,
+    snapshot: TraceSnapshot,
+    colorByThread: Boolean,
+    started: Boolean,
+    modifier: Modifier = Modifier,
+) {
     // Каждый кадр узнаём «текущее время», чтобы полосы активных корутин росли.
     var now by remember { mutableLongStateOf(0L) }
     LaunchedEffect(tracer) {
@@ -81,10 +88,17 @@ fun TimelineView(tracer: Tracer, snapshot: TraceSnapshot, colorByThread: Boolean
         )
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // Опыт, блокирующий main, замораживает экран на этом кадре: подпись объясняет, чего ждём.
                 Text(
-                    "Запусти опыт — здесь появятся корутины",
+                    if (started) {
+                        "Опыт запущен — ждём корутины.\nЕсли пульс main стоит, поток занят: " +
+                            "таймлайн появится, когда он освободится."
+                    } else {
+                        "Запусти опыт — здесь появятся корутины"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
             }
         } else {
