@@ -141,7 +141,7 @@ object SuspendLesson : Lesson(
                     "Обёртка loadAwait() на suspendCancellableCoroutine превращает это в обычный вызов " +
                     "val weather = api.loadAwait(…). Корутина продолжает работу на main, а не на \"legacy-api\".",
             ) {
-                val api = ThreadWeatherApi(2000) { logPlain(it) }
+                val api = LegacyWeatherApi(2000) { logPlain(it) }
                 scope.launch(CoroutineName("weather")) {
                     watch()
                     log("запрашиваю погоду")
@@ -156,7 +156,7 @@ object SuspendLesson : Lesson(
                 description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
                     "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
             ) {
-                val api = ThreadWeatherApi(3000) { logPlain(it) }
+                val api = LegacyWeatherApi(3000) { logPlain(it) }
                 val job = scope.launch(CoroutineName("query")) {
                     watch()
                     log("запрашиваю погоду")

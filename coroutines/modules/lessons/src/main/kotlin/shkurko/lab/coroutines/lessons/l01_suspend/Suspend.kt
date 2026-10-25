@@ -42,7 +42,11 @@ fun interface Call {
 
 /** Типичный «старый» API на колбэках — так устроены многие SDK. */
 interface LegacyWeatherApi {
-    fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call
+    fun load(
+        city: String,
+        onSuccess: (String) -> Unit,
+        onError: (Throwable) -> Unit,
+    ): Call
 }
 
 /**

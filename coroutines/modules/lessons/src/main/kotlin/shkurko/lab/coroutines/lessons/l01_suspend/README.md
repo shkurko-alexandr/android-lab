@@ -67,7 +67,7 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 1. В опыте «delay не блокирует» поменяй количество корутин на 1000. Как изменится время? А для `Thread.sleep`?
 2. В «1000 корутин» убери `withContext(Dispatchers.Default)` — корутины поедут на main. Сколько теперь потоков в процессе? Замирает ли индикатор «main» при 10 000?
 3. Перепиши `Doorbell` на `suspendCancellableCoroutine` и повтори эксперимент с отменой. Что изменилось?
-4. Добавь в `ThreadWeatherApi` ошибку для города `"error"` и опыт, который ловит её через `try/catch`.
+4. Добавь в `ThreadWeatherApi` (подставка в `SuspendSupport.kt`) ошибку для города `"error"` и опыт, который ловит её через `try/catch`.
 5. В playground добавь в `sumAB` третий вызов и допиши ручную машину состояний (`label = 3`).
 
 ## Вопросы для самопроверки

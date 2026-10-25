@@ -19,8 +19,14 @@ import shkurko.lab.coroutines.core.trace.Tracer
 val worker = Executors.newSingleThreadExecutor { Thread(it, "worker").apply { isDaemon = true } }
     .asCoroutineDispatcher()
 
+/**
+ * «Старый» API для опытов. Функция с именем интерфейса, как `Job()`: в коде опыта видно,
+ * что это тот самый [LegacyWeatherApi], к которому написан `loadAwait`.
+ */
+fun LegacyWeatherApi(delayMs: Long, log: (String) -> Unit = {}): LegacyWeatherApi = ThreadWeatherApi(delayMs, log)
+
 /** Реализация «старого» API: отвечает из отдельного потока через [delayMs]. */
-class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> Unit = {}) : LegacyWeatherApi {
+private class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> Unit = {}) : LegacyWeatherApi {
     override fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call {
         val worker = thread(name = "legacy-api") {
             try {
