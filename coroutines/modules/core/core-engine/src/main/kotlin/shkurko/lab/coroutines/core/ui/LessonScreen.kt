@@ -34,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -444,14 +443,24 @@ private fun ExperimentPage(
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = onCancelAll) { IconLabel("Отменить всё", LabIcons.Stop, iconFirst = true) }
                 }
+                // что значит цвет полосы — состояние корутины или поток, на котором она идёт
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Цвет по потокам",
+                        "Цвет полосы",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(checked = colorByThread, onCheckedChange = onColorByThread)
+                    SingleChoiceSegmentedButtonRow {
+                        listOf(false to "статус", true to "поток").forEachIndexed { i, (byThread, label) ->
+                            SegmentedButton(
+                                selected = colorByThread == byThread,
+                                onClick = { onColorByThread(byThread) },
+                                shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                icon = {},
+                            ) { Text(label) }
+                        }
+                    }
                 }
                 TimelineView(tracer, snapshot, colorByThread, started, Modifier.weight(1f).fillMaxWidth())
             }

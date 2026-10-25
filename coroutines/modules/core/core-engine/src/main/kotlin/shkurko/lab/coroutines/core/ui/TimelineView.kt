@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -44,6 +45,9 @@ import shkurko.lab.coroutines.core.trace.SegmentKind
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.kit.designsystem.theme.LabTheme
+
+/** Ширина подписи дорожки слева: шкала секунд начинается там же, где полосы. */
+private val LabelWidth = 124.dp
 
 /** Дорожка с подписью в две строки (имя + поток). */
 private val FullRowHeight = 42.dp
@@ -80,12 +84,7 @@ fun TimelineView(
 
     Column(modifier) {
         Legend(colorByThread, threads, threadColor)
-        Text(
-            "Шкала 0…${windowMs / 1000} с, линии — каждую секунду",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = LabTheme.spacing.xs),
-        )
+        Scale(windowMs, Modifier.padding(vertical = LabTheme.spacing.xs))
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // Опыт, блокирующий main, замораживает экран на этом кадре: подпись объясняет, чего ждём.
@@ -144,7 +143,7 @@ private fun LaneRow(
         MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.width(124.dp).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
+        Column(Modifier.width(LabelWidth).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
             if (compact) {
                 // одна строка: «✓ C1 · worker-3»
                 Text(
@@ -204,25 +203,82 @@ private fun LaneRow(
     }
 }
 
+/**
+ * Метки секунд над дорожками — у тех же линий сетки, что рисует [LaneRow]. Если все не помещаются,
+ * подписана каждая 2-я, 5-я… ([scaleStepSeconds]).
+ */
+@Composable
+private fun Scale(windowMs: Long, modifier: Modifier = Modifier) {
+    val seconds = windowMs / 1000
+    val gap = LabTheme.spacing.s
+    Row(modifier) {
+        Spacer(Modifier.width(LabelWidth))
+        Layout(
+            content = {
+                for (second in 0..seconds) {
+                    Text(
+                        "$second с",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            modifier = Modifier.weight(1f),
+        ) { measurables, constraints ->
+            val labels = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
+            val width = constraints.maxWidth
+            val widest = labels.maxOf { it.width } + gap.roundToPx()
+            val step = scaleStepSeconds(seconds, fits = (width / widest).coerceAtLeast(1))
+            layout(width, labels.maxOf { it.height }) {
+                labels.forEachIndexed { second, label ->
+                    if (second % step != 0L) return@forEachIndexed
+                    // метка по центру своей линии, крайние не выходят за края
+                    val x = (second * width / seconds).toInt() - label.width / 2
+                    label.place(x.coerceIn(0, width - label.width), 0)
+                }
+            }
+        }
+    }
+}
+
+/** Шаг подписей шкалы: каждая секунда, а если [fits] меток не хватает — каждые 2, 5, 10… */
+internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
+    listOf(1L, 2L, 5L, 10L, 20L, 30L, 60L).firstOrNull { seconds / it + 1 <= fits } ?: 60L
+
 /** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
 @Composable
 private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (String) -> Color) {
     val colors = LabTheme.colors
+    // Две строки: что значит цвет полосы и что значат значки в конце — раньше всё шло подряд.
+    Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+        LegendRow(if (colorByThread) "Потоки" else "Цвет") {
+            if (colorByThread) {
+                threads.forEach { LegendItem(threadColor(it), it) }
+                if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
+                LegendItem(colors.suspended, "приостановлена", thin = true)
+            } else {
+                LegendItem(colors.running, "выполняется")
+                LegendItem(colors.suspended, "приостановлена", thin = true)
+                LegendItem(colors.blocked, "поток заблокирован")
+            }
+        }
+        LegendRow("Значки") {
+            listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
+                Text(it, style = MaterialTheme.typography.labelMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LegendRow(label: String, items: @Composable () -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
         verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        if (colorByThread) {
-            threads.forEach { LegendItem(threadColor(it), it) }
-            LegendItem(colors.suspended, "приостановлена", thin = true)
-        } else {
-            LegendItem(colors.running, "выполняется")
-            LegendItem(colors.suspended, "приостановлена", thin = true)
-            LegendItem(colors.blocked, "поток заблокирован")
-        }
-        listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
-            Text(it, style = MaterialTheme.typography.labelMedium)
-        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        items()
     }
 }
 
