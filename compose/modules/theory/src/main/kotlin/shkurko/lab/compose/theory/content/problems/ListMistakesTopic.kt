@@ -59,7 +59,8 @@ val listMistakesTopic = TheoryTopic(
                 "Для длинных списков и списков неизвестной длины — `LazyColumn`.",
             bad = """
                 // создаёт все строки сразу
-                Column(Modifier.verticalScroll(s)) {
+                val state = rememberScrollState()
+                Column(Modifier.verticalScroll(state)) {
                     mails.forEach { MailRow(it) }
                 }
             """.trimIndent(),
