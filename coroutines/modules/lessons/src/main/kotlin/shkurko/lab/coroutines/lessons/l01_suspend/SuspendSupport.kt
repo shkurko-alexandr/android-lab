@@ -1,7 +1,9 @@
 package shkurko.lab.coroutines.lessons.l01_suspend
 
 import java.io.File
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
@@ -9,6 +11,13 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
+
+/**
+ * Пул из одного потока «worker»: на нём delay и Thread.sleep сравниваются без фриза экрана.
+ * Один на всё приложение и не закрывается — поток-демон живёт, пока живёт процесс.
+ */
+val worker = Executors.newSingleThreadExecutor { Thread(it, "worker").apply { isDaemon = true } }
+    .asCoroutineDispatcher()
 
 /** Реализация «старого» API: отвечает из отдельного потока через [delayMs]. */
 class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> Unit = {}) : LegacyWeatherApi {

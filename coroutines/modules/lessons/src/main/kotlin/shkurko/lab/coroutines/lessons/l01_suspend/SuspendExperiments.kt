@@ -25,16 +25,17 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "delay-not-blocking",
                 title = "delay не блокирует",
-                description = "Три корутины запускаются на ОДНОМ main-потоке, " +
-                    "каждая делает delay(1500.milliseconds). " +
-                    "Они \"спят\" одновременно, всё займёт ~1.5 с, а пульс main над таймлайном не останавливается. " +
-                    "Пока корутина приостановлена, поток свободен.",
+                description = "Три корутины на ОДНОМ фоновом потоке worker, " +
+                    "каждая делает delay(1.seconds). " +
+                    "Они \"спят\" одновременно, всё займёт ~1 с: " +
+                    "пока корутина приостановлена, поток свободен и берёт следующую.",
             ) {
                 repeat(3) { i ->
-                    scope.launch(CoroutineName("C${i + 1}")) {
+                    val name = CoroutineName("C${i + 1}")
+                    scope.launch(worker + name) {
                         watch()
                         log("начала, сейчас вызову delay")
-                        pause(1500)
+                        pause(1000)
                         log("проснулась")
                     }
                 }
@@ -42,19 +43,35 @@ object SuspendLesson : Lesson(
 
             Scenario(
                 id = "thread-sleep-blocks",
-                title = "Thread.sleep морозит",
-                description = "То же, но вместо delay — Thread.sleep(1000): " +
-                    "main занят, корутины идут по очереди (~3 с). " +
-                    "Каждая — отдельная задача на main, между ними он успевает нарисовать кадр: дорожки появляются " +
-                    "по одной, а пульс трижды замирает. Оранжевый = поток заблокирован.",
+                title = "sleep держит поток",
+                description = "То же на том же worker, но вместо delay — Thread.sleep(1000): " +
+                    "поток занят и не может взять следующую корутину. " +
+                    "Они идут по очереди, всё займёт ~3 с. Оранжевый = поток заблокирован. " +
+                    "UI не мёрзнет — заблокирован worker, а не main.",
             ) {
                 repeat(3) { i ->
-                    scope.launch(CoroutineName("C${i + 1}")) {
+                    val name = CoroutineName("C${i + 1}")
+                    scope.launch(worker + name) {
                         watch()
                         log("начала, вызываю Thread.sleep")
                         blockThread(1000)
                         log("закончила")
                     }
+                }
+            },
+
+            Scenario(
+                id = "sleep-freezes-main",
+                title = "Thread.sleep на main",
+                description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
+                    "кнопки не нажимаются — так выглядит зависший UI. " +
+                    "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
+            ) {
+                scope.launch(CoroutineName("main-sleep")) {
+                    watch()
+                    log("вызываю Thread.sleep на main")
+                    blockThread(2000)
+                    log("main снова свободен")
                 }
             },
 

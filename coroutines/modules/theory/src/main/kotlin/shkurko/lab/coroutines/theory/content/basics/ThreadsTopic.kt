@@ -72,7 +72,7 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Thread.sleep морозит\": интерфейс трижды замирает на 1 с"),
+                lesson(1, "\"Thread.sleep на main\": интерфейс замирает на 2 с"),
                 lesson(2, "\"runBlocking на main\": тот же эффект из-за неверного билдера"),
             ),
         ),
@@ -90,7 +90,7 @@ val threadsTopic = TheoryTopic(
                 println("идём дальше сразу")
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Сравни \"delay не блокирует\" и \"Thread.sleep морозит\": серая полоса против оранжевой"),
+                lesson(1, "Сравни \"delay не блокирует\" и \"sleep держит поток\": серая полоса против оранжевой"),
             ),
         ),
         TheoryCard(
