@@ -15,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 /**
  * Счётчик рядом с полосой («5 / 19 · 40 %»): занимает ширину самого длинного своего значения [widest],
  * поэтому полоса не дёргается, когда число становится на разряд длиннее (99 % → 100 %, 9 / 12 → 10 / 12).
+ * Текст прижат к левому краю этого места: начало «8 / 8» стоит на месте, а лишний разряд растёт вправо.
  * [widest] — тот же текст при максимальных числах; цифры в шрифте темы одной ширины.
  */
 @Composable
@@ -25,7 +26,7 @@ fun CounterText(
     style: TextStyle = LocalTextStyle.current,
     color: Color = LocalContentColor.current,
 ) {
-    Box(modifier, contentAlignment = Alignment.CenterEnd) {
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
         Text(
             widest,
             style = style,
