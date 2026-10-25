@@ -26,6 +26,7 @@ object BuildersLesson : Lesson(
 
         listOf(
             Scenario(
+                id = "launch-job",
                 title = "launch → Job",
                 description = "launch запускает корутину \"и забывает\": результата нет, возвращается Job — " +
                     "ручка, чтобы ждать (join) или отменить (cancel). Родитель запускает двух детей и ждёт их через join().",
@@ -49,6 +50,7 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
+                id = "sequential",
                 title = "Последовательно (2 с)",
                 description = "Обычный код внутри корутины выполняется ПОСЛЕДОВАТЕЛЬНО, как в обычной функции. " +
                     "user(), потом orders() — всего ~2 с. Это поведение по умолчанию — и это хорошо: " +
@@ -62,7 +64,8 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "Параллельно через async (1 с)",
+                id = "parallel-async",
+                title = "async: параллельно",
                 description = "async запускает дочернюю корутину и сразу возвращает Deferred (обещание результата). " +
                     "Оба запроса идут одновременно, await() ждёт результат. Итого ~1 с. " +
                     "Обрати внимание: дети вложены под \"screen\".",
@@ -75,6 +78,7 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
+                id = "lazy-async",
                 title = "async(start = LAZY)",
                 description = "Ленивый async НЕ стартует сразу. Он запустится только при await() (или start()). " +
                     "Смотри: запрос начинается через 1 с — когда мы вызвали await().",
@@ -91,7 +95,8 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "coroutineScope ждёт детей",
+                id = "coroutine-scope-waits",
+                title = "coroutineScope ждёт",
                 description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
                     "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5 с.",
             ) {
@@ -115,7 +120,8 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "withContext: \"сходить\" на другой поток",
+                id = "with-context",
+                title = "withContext и поток",
                 description = "withContext не создаёт параллельную задачу: он переключает контекст (обычно поток), " +
                     "выполняет блок и ВОЗВРАЩАЕТ результат. Включи \"Цвет по потокам\" — полоса меняет цвет.",
             ) {
@@ -132,9 +138,10 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "runBlocking на main — НЕ делай так",
+                id = "run-blocking-main",
+                title = "runBlocking на main",
                 description = "runBlocking БЛОКИРУЕТ текущий поток, пока корутина внутри не закончится. " +
-                    "Вызываем его на main: 2 с интерфейс мёртв (индикатор замер). runBlocking нужен в main() " +
+                    "Вызываем его на main: 2 с интерфейс мёртв (пульс main стоит). runBlocking нужен в main() " +
                     "консольных программ и иногда в мостах к блокирующему коду, но не в Android UI.",
             ) {
                 logPlain("вызываю runBlocking { delay(2000) } на main")
@@ -143,7 +150,8 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                title = "Порядок старта: DEFAULT vs UNDISPATCHED",
+                id = "start-undispatched",
+                title = "Старт: UNDISPATCHED",
                 description = "launch(Dispatchers.Main) кладёт корутину в очередь main-потока: сначала " +
                     "доделается текущий код (\"2\"), потом начнётся корутина (\"3\"). " +
                     "Тот же Dispatchers.Main, но start = UNDISPATCHED: корутина выполняется сразу, " +

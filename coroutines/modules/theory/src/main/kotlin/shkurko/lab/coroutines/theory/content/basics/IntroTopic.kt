@@ -41,7 +41,7 @@ val introTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Thread.sleep блокирует\": индикатор \"main\" замирает — так выглядит зависший UI"),
+                lesson(1, "\"Thread.sleep блокирует\": пульс \"main\" стоит — так выглядит зависший UI"),
             ),
         ),
         TheoryCard(
@@ -59,7 +59,7 @@ val introTopic = TheoryTopic(
                 // поток всё это время просто ждёт
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"Последовательно\" и \"Параллельно через async\": 2 с против 1 с на тех же запросах"),
+                lesson(2, "\"Последовательно\" и \"async: параллельно\": 2 с против 1 с на тех же запросах"),
                 lesson(8, "Как запускать много запросов сразу и ограничивать их число"),
             ),
         ),

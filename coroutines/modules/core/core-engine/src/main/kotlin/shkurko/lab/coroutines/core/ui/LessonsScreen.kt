@@ -66,8 +66,10 @@ fun LessonsScreen(
                 )
             }
             items(lessons, key = { it.number }) { lesson ->
-                val count = lesson.experimentCount
-                LessonCard(lesson, PracticeReader(lesson.number, count).ranCount(ran), count) { onOpen(lesson) }
+                val count = lesson.experimentIds.size
+                LessonCard(lesson, PracticeReader(lesson.number, lesson.experimentIds).ranCount(ran), count) {
+                    onOpen(lesson)
+                }
             }
             if (planned.isNotEmpty()) {
                 item { SectionHeader("Скоро") }

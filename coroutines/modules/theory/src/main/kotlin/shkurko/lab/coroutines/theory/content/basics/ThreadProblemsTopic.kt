@@ -64,7 +64,7 @@ val threadProblemsTopic = TheoryTopic(
                 synchronized(b) { synchronized(a) { } }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"runBlocking на main — НЕ делай так\": почему этот билдер опасен на главном потоке"),
+                lesson(2, "\"runBlocking на main\": почему этот билдер опасен на главном потоке"),
             ),
         ),
         TheoryCard(
@@ -81,7 +81,7 @@ val threadProblemsTopic = TheoryTopic(
                 } // остальные задачи ждут в очереди
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "\"Блокировка в Default — плохо\": задачи ждут, пока освободится поток"),
+                lesson(4, "\"Блокировка в Default\": задачи ждут, пока освободится поток"),
             ),
         ),
         TheoryCard(

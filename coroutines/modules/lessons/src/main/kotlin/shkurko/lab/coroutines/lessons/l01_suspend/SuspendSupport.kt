@@ -6,6 +6,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
 
@@ -80,4 +81,13 @@ private inline fun <T> measureSpawn(count: Int, start: () -> T, await: (T) -> Un
     await(tasks)
     val totalMs = (System.nanoTime() - startedAt) / 1_000_000
     return SpawnReport(count, startMs, totalMs, threadsBefore, threadsPeak, memoryBefore, memoryPeak)
+}
+
+/** Итог замера в лог. */
+suspend fun Tracer.logReport(report: SpawnReport) {
+    log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
+    if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
+        log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
+    }
+    log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
 }

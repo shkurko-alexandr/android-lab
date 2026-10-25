@@ -38,10 +38,12 @@ class LessonRunner {
      */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
 
-    fun run(scenario: Scenario) {
-        if (scenario.clearTrace) tracer.reset()
-        tracer.logPlain("▶ ${scenario.title}")
-        scenario.action()
+    /** Действие [action] опыта: первое начинает таймлайн заново, следующие продолжают его. */
+    fun run(scenario: Scenario, action: Int = 0) {
+        val step = scenario.actions[action]
+        if (action == 0) tracer.reset()
+        tracer.logPlain("▶ " + if (scenario.actions.size == 1) scenario.title else step.label)
+        step.run()
     }
 
     /** Отменить все запущенные корутины, но оставить scope живым — можно запускать снова. */

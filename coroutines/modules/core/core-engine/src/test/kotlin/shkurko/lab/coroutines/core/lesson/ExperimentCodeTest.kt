@@ -21,7 +21,105 @@ class ExperimentCodeTest {
             )
         """.trimIndent()
 
-        assertEquals(listOf("""scope.launch { log("один") }""", """log("два")"""), ExperimentCode.extract(source))
+        assertEquals(
+            listOf(listOf("""scope.launch { log("один") }"""), listOf("""log("два")""")),
+            ExperimentCode.extract(source),
+        )
+    }
+
+    @Test
+    fun experimentWithSeveralActionsGivesBodyPerAction() {
+        val source = """
+            Scenario(
+                id = "doorbell",
+                title = "Звонок",
+                description = "…",
+                actions = listOf(
+                    ExperimentAction("Ждать звонка") {
+                        scope.launch { doorbell.awaitGuest() }
+                    },
+                    ExperimentAction("Позвонить") { doorbell.ring("Курьер") },
+                ),
+            ),
+            Scenario(id = "next", title = "Следующий", description = "…") {
+                log("три")
+            }
+        """.trimIndent()
+
+        assertEquals(
+            listOf(
+                listOf("scope.launch { doorbell.awaitGuest() }", """doorbell.ring("Курьер")"""),
+                listOf("""log("три")"""),
+            ),
+            ExperimentCode.extract(source),
+        )
+    }
+
+    @Test
+    fun studiedCodeIsWhatBodyCallsWithoutKdocAndTracer() {
+        val studied = """
+            /** Звонок. */
+            class Doorbell {
+                fun ring(guest: String): Boolean {
+                    return true
+                }
+            }
+
+            fun interface Call {
+                fun cancel()
+            }
+
+            /** Не вызывается. */
+            suspend fun unused(): Int = 1
+        """.trimIndent()
+        val experiments = """
+            object DemoLesson : Lesson(number = 1, title = "Демо", summary = "") {
+                override fun scenarios(scope: CoroutineScope, tracer: Tracer) = listOf(
+                    Scenario(id = "a", title = "A", description = "") { fun local() = 1 },
+                )
+
+                /** Тяжёлая работа. */
+                private suspend fun Tracer.heavy() = withContext(Dispatchers.Default) {
+                    pause(100)
+                }
+            }
+        """.trimIndent()
+
+        assertEquals(
+            listOf(
+                "class Doorbell {\n    fun ring(guest: String): Boolean {\n        return true\n    }\n}",
+                "suspend fun heavy() = withContext(Dispatchers.Default) {\n    delay(100)\n}",
+            ),
+            ExperimentCode.studied("""doorbell.ring("x"); job.cancel(); heavy()""", listOf(studied, experiments)),
+        )
+    }
+
+    @Test
+    fun renderPutsDescriptionAsWrappedCommentAndLabelsSeveralActions() {
+        val code = ExperimentCode.render(
+            description = "Корутина отдаёт своё продолжение и висит, поток свободен.\nВторой абзац.",
+            labels = listOf("Ждать", "Позвонить"),
+            bodies = listOf("wait()", "ring()"),
+            studied = listOf("fun ring() = Unit"),
+        )
+
+        assertEquals(
+            """
+            // Корутина отдаёт своё продолжение и
+            // висит, поток свободен.
+            // Второй абзац.
+
+            // ▶ Ждать
+            wait()
+
+            // ▶ Позвонить
+            ring()
+
+            // — что вызывает опыт —
+            fun ring() = Unit
+            """.trimIndent(),
+            code,
+        )
     }
 
     @Test

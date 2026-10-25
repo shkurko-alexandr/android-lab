@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -22,9 +23,10 @@ object SuspendLesson : Lesson(
 
         listOf(
             Scenario(
+                id = "delay-not-blocking",
                 title = "delay не блокирует",
                 description = "Три корутины запускаются на ОДНОМ main-потоке, каждая делает delay(1500). " +
-                    "Они \"спят\" одновременно, всё займёт ~1.5 с, а индикатор main в углу продолжает крутиться. " +
+                    "Они \"спят\" одновременно, всё займёт ~1.5 с, а пульс main над таймлайном не останавливается. " +
                     "Пока корутина приостановлена, поток свободен.",
             ) {
                 repeat(3) { i ->
@@ -38,9 +40,10 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
+                id = "thread-sleep-blocks",
                 title = "Thread.sleep блокирует",
                 description = "То же самое, но вместо delay — Thread.sleep(1500). " +
-                    "Поток main занят: корутины идут строго по очереди (~4.5 с), индикатор замер, UI не отвечает. " +
+                    "Поток main занят: корутины идут строго по очереди (~4.5 с), пульс main стоит, UI не отвечает. " +
                     "Оранжевый цвет = поток заблокирован.",
             ) {
                 repeat(3) { i ->
@@ -54,7 +57,8 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
-                title = "suspend ≠ фоновый поток",
+                id = "suspend-not-background",
+                title = "suspend — не фон",
                 description = "Слово suspend НЕ переносит код в фон. Эта suspend-функция считает 2 с прямо на main — " +
                     "интерфейс зависает. suspend лишь РАЗРЕШАЕТ функции приостанавливаться.",
             ) {
@@ -67,7 +71,8 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
-                title = "…исправляем через withContext",
+                id = "with-context-fix",
+                title = "Фикс: withContext",
                 description = "Та же работа, но внутри withContext(Dispatchers.Default). Корутина переезжает " +
                     "на фоновый поток (смотри имя потока под названием дорожки), а потом возвращается на main. " +
                     "UI не зависает.",
@@ -81,37 +86,36 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
-                title = "Continuation: ждём звонка",
-                description = "Корутина вызывает suspendCoroutine и отдаёт нам своё продолжение (Continuation). " +
-                    "Она висит в приостановке сколько угодно, поток при этом свободен. " +
-                    "Теперь нажми «Далее» — опыт \"Позвонить (resume)\".",
-            ) {
-                scope.launch(CoroutineName("guest-waiter")) {
-                    watch()
-                    log("жду гостя (suspendCoroutine)…")
-                    val guest = suspended("suspendCoroutine") { doorbell.awaitGuest() }
-                    log("пришёл: $guest")
-                    pause(800, "встречаю гостя")
-                    log("готово")
-                }
-            },
+                id = "doorbell",
+                title = "Звонок: Continuation",
+                description = "«Ждать звонка»: корутина вызывает suspendCoroutine и отдаёт своё продолжение " +
+                    "(Continuation). Она висит в приостановке сколько угодно, поток при этом свободен.\n" +
+                    "«Позвонить»: continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
+                    "прямо внутри resume (Main.immediate не откладывает выполнение), и только на ближайшей " +
+                    "приостановке управление возвращается к нам.\n" +
+                    "Ещё: подожди звонка, нажми «Отменить всё» — корутина застрянет в ⊘ (suspendCoroutine " +
+                    "не умеет отменяться). Позвони — она очнётся и тут же отменится.",
+                actions = listOf(
+                    ExperimentAction("Ждать звонка") {
+                        scope.launch(CoroutineName("guest-waiter")) {
+                            watch()
+                            log("жду гостя (suspendCoroutine)…")
+                            val guest = suspended("suspendCoroutine") { doorbell.awaitGuest() }
+                            log("пришёл: $guest")
+                            pause(800, "встречаю гостя")
+                            log("готово")
+                        }
+                    },
+                    ExperimentAction("Позвонить") {
+                        logPlain("ring(): до resume")
+                        val someoneWaited = doorbell.ring("Курьер")
+                        logPlain(if (someoneWaited) "ring(): после resume" else "ring(): никто не ждал")
+                    },
+                ),
+            ),
 
             Scenario(
-                title = "Позвонить (resume)",
-                clearTrace = false,
-                description =
-                    "Вызываем continuation.resume(\"Курьер\"). Смотри порядок в логе: корутина продолжается " +
-                        "ПРЯМО ВНУТРИ вызова resume (мы уже на main, а Main.immediate не откладывает выполнение), " +
-                        "и только на ближайшей приостановке управление возвращается к нам.\n" +
-                        "Попробуй ещё: запусти \"ждём звонка\", нажми \"Отменить всё\" — корутина застрянет в ⊘ " +
-                        "(suspendCoroutine не умеет отменяться!). Потом позвони — она очнётся и тут же отменится.",
-            ) {
-                logPlain("ring(): до resume")
-                val someoneWaited = doorbell.ring("Курьер")
-                logPlain(if (someoneWaited) "ring(): после resume" else "ring(): никто не ждал")
-            },
-
-            Scenario(
+                id = "callback-to-suspend",
                 title = "Колбэк → suspend",
                 description = "Старый API отвечает через 2 с в колбэке на своём потоке \"legacy-api\". " +
                     "Обёртка loadAwait() на suspendCancellableCoroutine превращает это в обычный вызов " +
@@ -127,7 +131,8 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
-                title = "Отмена во время ожидания колбэка",
+                id = "callback-cancel",
+                title = "Отмена колбэка",
                 description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
                     "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
             ) {
@@ -147,6 +152,7 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
+                id = "threads-1000",
                 title = "1000 потоков",
                 description =
                     "Создаём 1000 настоящих потоков, каждый спит 1 с (на Dispatchers.IO, чтобы не морозить экран). " +
@@ -167,6 +173,7 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
+                id = "coroutines-1000",
                 title = "1000 корутин",
                 description =
                     "То же самое корутинами: 1000 корутин, каждая делает delay(1000), на Dispatchers.Default. " +
@@ -186,6 +193,7 @@ object SuspendLesson : Lesson(
             },
 
             Scenario(
+                id = "coroutines-10000",
                 title = "10 000 корутин",
                 description = "Корутин в 10 раз больше, чем было потоков, — а потоков в процессе столько же. " +
                     "10 000 потоков — это сотни мегабайт памяти, и телефон может их просто не создать.\n" +
@@ -201,14 +209,6 @@ object SuspendLesson : Lesson(
                 }
             },
         )
-    }
-
-    private suspend fun Tracer.logReport(report: SpawnReport) {
-        log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
-        if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
-            log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
-        }
-        log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
     }
 
     /** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */

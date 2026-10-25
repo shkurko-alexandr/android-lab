@@ -24,6 +24,7 @@ object ContextLesson : Lesson(
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         listOf(
             Scenario(
+                id = "context-elements",
                 title = "Что внутри контекста",
                 description = "Печатаем все элементы контекста корутины. Обычно там: Job (сама корутина), " +
                     "CoroutineName, CoroutineExceptionHandler (его добавил scope экрана) и Dispatcher.",
@@ -37,6 +38,7 @@ object ContextLesson : Lesson(
             },
 
             Scenario(
+                id = "context-plus",
                 title = "Сложение через +",
                 description = "Контекст — это \"map\" по ключам. При + элемент справа ЗАМЕНЯЕТ элемент с тем " +
                     "же ключом. " +
@@ -49,6 +51,7 @@ object ContextLesson : Lesson(
             },
 
             Scenario(
+                id = "inheritance",
                 title = "Наследование",
                 description = "Ребёнок наследует контекст родителя (имя, диспетчер, RequestId), но получает " +
                     "СВОЙ Job. Второй ребёнок переопределяет имя — остальное по-прежнему от родителя.",
@@ -76,7 +79,8 @@ object ContextLesson : Lesson(
             },
 
             Scenario(
-                title = "withContext меняет контекст временно",
+                id = "with-context-temporary",
+                title = "withContext временно",
                 description = "Внутри withContext — другое имя и другой поток. После блока всё возвращается как было.",
             ) {
                 scope.launch(CoroutineName("screen")) {
@@ -91,6 +95,7 @@ object ContextLesson : Lesson(
             },
 
             Scenario(
+                id = "thread-local",
                 title = "ThreadLocal теряется",
                 description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на Default — " +
                     "там значения нет (null). Фикс: threadLocal.asContextElement(value) — корутина сама " +

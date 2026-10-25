@@ -141,7 +141,7 @@ val cancellationTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(5, "\"SupervisorJob: дети независимы\" — сравни с \"Ошибка идёт вверх\""),
+                lesson(5, "\"SupervisorJob\" — сравни с \"Ошибка идёт вверх\""),
                 lesson(7, "Ловушка launch(SupervisorJob()): почему так не работает"),
             ),
         ),

@@ -72,7 +72,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"suspend ≠ фоновый поток\": suspend-функция с тяжёлым циклом всё равно блокирует main"),
+                lesson(1, "\"suspend — не фон\": suspend-функция с тяжёлым циклом всё равно блокирует main"),
             ),
         ),
         TheoryCard(
@@ -91,7 +91,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 show(user.await())
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"launch → Job\", \"Параллельно через async\", \"runBlocking на main\""),
+                lesson(2, "\"launch → Job\", \"async: параллельно\", \"runBlocking на main\""),
             ),
         ),
         TheoryCard(
@@ -128,7 +128,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"coroutineScope ждёт детей\": функция-scope не вернётся, пока дети работают"),
+                lesson(2, "\"coroutineScope ждёт\": функция-scope не вернётся, пока дети работают"),
                 lesson(5, "Кнопка \"Отменить всё\" отменяет детей scope экрана — сам scope остаётся рабочим"),
             ),
         ),
@@ -185,8 +185,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                 label.text = text // снова на main
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"withContext: сходить на другой поток\" — и вернуться с результатом"),
-                lesson(4, "\"Типичный конвейер\": полоса одной корутины меняет цвет потока"),
+                lesson(2, "\"withContext и поток\" — и вернуться с результатом"),
+                lesson(4, "\"Main → IO → Default\": полоса одной корутины меняет цвет потока"),
             ),
         ),
         TheoryCard(

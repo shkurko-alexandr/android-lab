@@ -20,8 +20,8 @@ import shkurko.lab.kit.shell.Route
 @Composable
 fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
     val ran by progress.ran.collectAsStateWithLifecycle()
-    val total = allLessons.sumOf { it.experimentCount }
-    val done = allLessons.sumOf { PracticeReader(it.number, it.experimentCount).ranCount(ran) }
+    val total = allLessons.sumOf { it.experimentIds.size }
+    val done = allLessons.sumOf { PracticeReader(it.number, it.experimentIds).ranCount(ran) }
     LabHomeScreen(
         title = "Coroutines Lab",
         theory = coroutinesTheory,

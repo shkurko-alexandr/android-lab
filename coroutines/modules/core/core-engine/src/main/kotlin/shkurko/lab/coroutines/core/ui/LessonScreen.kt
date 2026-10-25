@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -99,13 +99,24 @@ fun LessonScreen(
     val scenarios = remember(runner) { lesson.scenarios(runner.scope, runner.tracer) }
     val context = LocalContext.current
     val codes = remember(lesson) {
-        runCatching { context.assets.open(lesson.experimentsAsset).bufferedReader().use { it.readText() } }
-            .map(ExperimentCode::extract)
-            .getOrDefault(emptyList())
+        fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
+            .getOrDefault("")
+        val experiments = asset(lesson.experimentsAsset)
+        val sources = listOf(asset(lesson.studiedAsset), experiments)
+        val bodies = runCatching { ExperimentCode.extract(experiments) }.getOrDefault(emptyList())
+        scenarios.mapIndexed { i, scenario ->
+            val body = bodies.getOrNull(i) ?: return@mapIndexed null
+            ExperimentCode.render(
+                description = scenario.description,
+                labels = scenario.actions.map { it.label },
+                bodies = body,
+                studied = ExperimentCode.studied(body.joinToString("\n"), sources),
+            )
+        }
     }
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
-    val reader = remember(lesson) { PracticeReader(lesson.number, scenarios.size) }
+    val reader = remember(lesson) { PracticeReader(lesson.number, scenarios.map { it.id }) }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment), pageCount = {
         reader.lastPage +
             1
@@ -114,11 +125,14 @@ fun LessonScreen(
     var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableStateOf(ExperimentTab.Code) }
     var colorByThread by rememberSaveable { mutableStateOf(lesson.colorByThread) }
+    // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
+    val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
 
     val page = pager.currentPage
     val intro = page == 0
     val scenario = scenarios.getOrNull(page - 1)
-    val showsTrace = reader.showsTrace(page, lastRun, continues = scenario?.clearTrace == false)
+    val showsTrace = reader.showsTrace(page, lastRun)
+    val action = nextActions[page] ?: 0
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
         if (!showsTrace) tab = ExperimentTab.Code
@@ -207,18 +221,22 @@ fun LessonScreen(
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         Button(
                             onClick = {
-                                progress.markRan(lesson.number, page - 1)
+                                val current = scenarios[page - 1]
+                                progress.markRan(lesson.number, current.id)
+                                nextActions[page] = reader.nextAction(action, current.actions.size)
                                 lastRun = page
                                 tab = ExperimentTab.Timeline
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
                                 // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
                                 scope.launch {
                                     repeat(2) { withFrameMillis { } }
-                                    scenario?.let(runner::run)
+                                    runner.run(current, action)
                                 }
                             },
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                        ) { IconLabel("Запустить", LabIcons.Play, iconFirst = true) }
+                        ) {
+                            IconLabel(scenario?.actions?.get(action)?.label.orEmpty(), LabIcons.Play, iconFirst = true)
+                        }
                     }
                     TextButton(
                         onClick = {
@@ -308,7 +326,7 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
     }
 }
 
-/** Опыт: что увидишь, вкладки «Код · Таймлайн · Лог» и содержимое вкладки на всю оставшуюся высоту. */
+/** Опыт: вкладки «Код · Таймлайн · Лог» и содержимое вкладки на всю оставшуюся высоту. */
 @Composable
 private fun ExperimentPage(
     scenario: Scenario,
@@ -322,11 +340,6 @@ private fun ExperimentPage(
     onCancelAll: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m)) {
-        Text(
-            scenario.description,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.heightIn(max = 132.dp).verticalScroll(rememberScrollState()),
-        )
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             ExperimentTab.entries.forEachIndexed { i, item ->
                 SegmentedButton(

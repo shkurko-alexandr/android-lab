@@ -7,8 +7,9 @@ import org.junit.jupiter.api.Test
 
 class PracticeReaderTest {
 
-    private val reader = PracticeReader(lesson = 2, count = 3)
-    private fun ran(vararg indexes: Int) = indexes.map { ExperimentProgress.key(2, it) }.toSet()
+    private val ids = listOf("a", "b", "c")
+    private val reader = PracticeReader(lesson = 2, ids = ids)
+    private fun ran(vararg indexes: Int) = indexes.map { ExperimentProgress.key(2, ids[it]) }.toSet()
 
     @Test
     fun startButtonIsStartThenContinueFromFirstNotRunThenRepeat() {
@@ -22,7 +23,7 @@ class PracticeReaderTest {
 
     @Test
     fun runsOfAnotherLessonDoNotCount() {
-        val other = setOf(ExperimentProgress.key(3, 0))
+        val other = setOf(ExperimentProgress.key(3, "a"))
         assertEquals(0, reader.ranCount(other))
         assertEquals("Начать", reader.startLabel(other))
     }
@@ -35,20 +36,41 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun traceOfAnotherExperimentIsHiddenUnlessExperimentContinuesIt() {
-        assertTrue(reader.showsTrace(page = 2, lastRun = 2, continues = false))
-        assertFalse(reader.showsTrace(page = 3, lastRun = 2, continues = false))
-        assertTrue(reader.showsTrace(page = 3, lastRun = 2, continues = true))
-        assertFalse(reader.showsTrace(page = 0, lastRun = 0, continues = false))
+    fun traceOfAnotherExperimentIsHidden() {
+        assertTrue(reader.showsTrace(page = 2, lastRun = 2))
+        assertFalse(reader.showsTrace(page = 3, lastRun = 2))
+        assertFalse(reader.showsTrace(page = 0, lastRun = 0))
+    }
+
+    @Test
+    fun buttonOffersActionsInOrderThenStartsOver() {
+        assertEquals(1, reader.nextAction(done = 0, actions = 2))
+        assertEquals(0, reader.nextAction(done = 1, actions = 2))
+        assertEquals(0, reader.nextAction(done = 0, actions = 1))
+    }
+
+    @Test
+    fun leftThirdGoesBackRestForwardLikeTheory() {
+        assertEquals(PracticeReader.TapAction.None, reader.tapAction(x = 0.1f, page = 0))
+        assertEquals(PracticeReader.TapAction.Start, reader.tapAction(x = 0.5f, page = 0))
+        assertEquals(PracticeReader.TapAction.Back, reader.tapAction(x = 0.2f, page = 2))
+        assertEquals(PracticeReader.TapAction.Next, reader.tapAction(x = 0.4f, page = 2))
+        assertEquals(PracticeReader.TapAction.Finish, reader.tapAction(x = 0.9f, page = 3))
+    }
+
+    @Test
+    fun allRanOnlyWhenEveryExperimentRan() {
+        assertFalse(reader.allRan(ran(0, 2)))
+        assertTrue(reader.allRan(ran(0, 1, 2)))
     }
 
     @Test
     fun progressMarksRunAndResetsOnlyItsLesson() {
         var saved = emptySet<String>()
-        val progress = ExperimentProgress(load = { setOf("3/0") }, save = { saved = it })
-        progress.markRan(2, 1)
-        assertEquals(setOf("3/0", "2/1"), saved)
+        val progress = ExperimentProgress(load = { setOf("3/a") }, save = { saved = it })
+        progress.markRan(2, "b")
+        assertEquals(setOf("3/a", "2/b"), saved)
         progress.reset(2)
-        assertEquals(setOf("3/0"), progress.ran.value)
+        assertEquals(setOf("3/a"), progress.ran.value)
     }
 }

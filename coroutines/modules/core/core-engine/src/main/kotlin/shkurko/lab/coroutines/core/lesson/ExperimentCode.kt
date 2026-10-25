@@ -7,21 +7,126 @@ package shkurko.lab.coroutines.core.lesson
  */
 object ExperimentCode {
 
-    /** Тела всех опытов файла — по порядку, уже очищенные. */
-    fun extract(source: String): List<String> {
-        val bodies = mutableListOf<String>()
+    /**
+     * Текст вкладки «Код»: описание комментарием, тела действий (у нескольких — с заголовком `// ▶ …`)
+     * и изучаемый код [studied], который они вызывают.
+     */
+    fun render(description: String, labels: List<String>, bodies: List<String>, studied: List<String>): String {
+        val parts = mutableListOf(comment(description))
+        bodies.forEachIndexed { i, body ->
+            parts += if (bodies.size > 1) "// ▶ ${labels.getOrElse(i) { "" }}\n$body" else body
+        }
+        if (studied.isNotEmpty()) parts += "// — что вызывает опыт —\n" + studied.joinToString("\n\n")
+        return parts.joinToString("\n\n")
+    }
+
+    /** Описание комментарием `// …`: строки не шире кода карточек, абзацы сохраняются. */
+    fun comment(text: String): String = text.lines().joinToString("\n") { paragraph ->
+        val lines = mutableListOf<String>()
+        var line = ""
+        paragraph.split(' ').filter { it.isNotEmpty() }.forEach { word ->
+            line = when {
+                line.isEmpty() -> word
+
+                line.length + 1 + word.length <= COMMENT_WIDTH -> "$line $word"
+
+                else -> {
+                    lines += line
+                    word
+                }
+            }
+        }
+        lines += line
+        lines.joinToString("\n") { "// $it".trimEnd() }
+    }
+
+    /** Тела всех опытов файла по порядку: у опыта — по телу на действие, уже очищенные. */
+    fun extract(source: String): List<List<String>> {
+        val experiments = mutableListOf<List<String>>()
         var from = 0
         while (true) {
             val call = SCENARIO.find(source, from) ?: break
             val argsEnd = matchClose(source, call.range.last)
-            val open = source.indexOfFirstNonSpace(argsEnd + 1)
-            if (open < 0 || source[open] != '{') {
-                from = argsEnd
-                continue
+            val lambda = trailingLambda(source, argsEnd)
+            experiments += if (lambda != null) {
+                listOf(clean(source.substring(lambda.first + 1, lambda.last)))
+            } else {
+                actionBodies(source.substring(call.range.last, argsEnd + 1))
             }
-            val close = matchClose(source, open)
-            bodies += clean(source.substring(open + 1, close))
-            from = close
+            from = lambda?.last ?: argsEnd
+        }
+        return experiments
+    }
+
+    /**
+     * Объявления из [sources] (функции, классы), которые вызывает [code], — без KDoc и служебного.
+     * Класс попадает, если код называет его или его функцию (`doorbell.ring(…)` → `class Doorbell`).
+     */
+    fun studied(code: String, sources: List<String>): List<String> = sources.flatMap(::declarations)
+        .filter { decl -> decl.names.any { Regex("""\b$it\b""").containsMatchIn(code) } }
+        .map { decl ->
+            clean(decl.text.replace(KDOC, ""))
+                .replace(PRIVATE, "")
+                .replace("fun Tracer.", "fun ")
+        }
+
+    private class Declaration(val names: List<String>, val text: String)
+
+    /** Объявления верхнего уровня и внутри `object …Lesson`; тело `scenarios` (сами опыты) пропускается. */
+    private fun declarations(source: String): List<Declaration> {
+        val found = mutableListOf<Declaration>()
+        var from = 0
+        while (true) {
+            val head = DECLARATION.find(source, from) ?: break
+            val (kind, name) = head.destructured
+            val end = declarationEnd(source, head.range.last + 1)
+            when {
+                kind == "object" && name.endsWith("Lesson") -> from = head.range.last + 1
+
+                name == "scenarios" -> from = end
+
+                else -> {
+                    val text = source.substring(head.range.first, end)
+                    val members = if (kind == "interface") {
+                        emptyList()
+                    } else {
+                        MEMBER.findAll(text).map { it.groupValues[1] }.toList()
+                    }
+                    found += Declaration(listOf(name) + members.filter { it != name }, text)
+                    from = end
+                }
+            }
+        }
+        return found
+    }
+
+    /** Конец объявления: после параметров — блок `{ … }`, если он начинается на этой строке, иначе конец строки. */
+    private fun declarationEnd(s: String, afterName: Int): Int {
+        var i = afterName
+        while (i < s.length && s[i] == ' ') i++
+        if (i < s.length && s[i] == '(') i = matchClose(s, i) + 1
+        val brace = s.indexOf('{', i)
+        val eol = s.indexOf('\n', i).let { if (it < 0) s.length else it }
+        return if (brace in 0 until eol) matchClose(s, brace) + 1 else eol
+    }
+
+    /** `{ … }` сразу после `)` в [argsEnd] — диапазон от `{` до `}`; нет — null. */
+    private fun trailingLambda(s: String, argsEnd: Int): IntRange? {
+        val open = s.indexOfFirstNonSpace(argsEnd + 1)
+        if (open < 0 || s[open] != '{') return null
+        return open..matchClose(s, open)
+    }
+
+    /** Тела `ExperimentAction("…") { … }` внутри аргументов опыта — по порядку. */
+    private fun actionBodies(args: String): List<String> {
+        val bodies = mutableListOf<String>()
+        var from = 0
+        while (true) {
+            val call = ACTION.find(args, from) ?: break
+            val argsEnd = matchClose(args, call.range.last)
+            val lambda = trailingLambda(args, argsEnd) ?: break
+            bodies += clean(args.substring(lambda.first + 1, lambda.last))
+            from = lambda.last
         }
         return bodies
     }
@@ -35,6 +140,7 @@ object ExperimentCode {
                     .replace(BLOCK, "Thread.sleep($1)")
                     .replace(SUSPENDED_INLINE, "$1")
                     .replace("logPlain(", "log(")
+                    .trimEnd()
             }
         return lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim('\n')
     }
@@ -58,7 +164,17 @@ object ExperimentCode {
         return out
     }
 
+    private const val COMMENT_WIDTH = 37
     private val SCENARIO = Regex("""\bScenario\(""")
+    private val ACTION = Regex("""\bExperimentAction\(""")
+    private val DECLARATION = Regex(
+        """(?m)^[ \t]*(?:(?:private|internal|public|override|suspend|inline|data|abstract|open""" +
+            """|fun(?= interface))\s+)*""" +
+            """(fun|class|interface|object)\s+(?:<[^>]*>\s*)?(?:\w+\.)?(\w+)""",
+    )
+    private val MEMBER = Regex("""\bfun\s+(?:\w+\.)?(\w+)\(""")
+    private val KDOC = Regex("""[ \t]*/\*\*[\s\S]*?\*/\n""")
+    private val PRIVATE = Regex("""\bprivate """)
     private val HIDDEN = setOf("watch()", "bodyFinished()")
     private const val STRING = """"(?:[^"\\]|\\.)*""""
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")

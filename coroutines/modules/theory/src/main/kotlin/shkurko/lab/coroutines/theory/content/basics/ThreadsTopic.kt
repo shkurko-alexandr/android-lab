@@ -54,7 +54,7 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Индикатор \"main\" в углу каждого урока — это пульс главного потока"),
+                lesson(1, "Пульс \"main\" над таймлайном: бежит, пока главный поток свободен"),
                 lesson(4, "\"Main vs Main.immediate\": как задачи встают в очередь главного потока"),
             ),
         ),
@@ -109,7 +109,7 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Колбэк → suspend\" и \"Отмена во время ожидания колбэка\""),
+                lesson(1, "\"Колбэк → suspend\" и \"Отмена колбэка\""),
             ),
         ),
         TheoryCard(
@@ -146,7 +146,7 @@ val threadsTopic = TheoryTopic(
                 pool.submit { work() }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "\"Default и IO — общий пул\": у обоих потоки с именами worker-N"),
+                lesson(4, "\"Default и IO: один пул\": у обоих потоки с именами worker-N"),
             ),
         ),
     ),

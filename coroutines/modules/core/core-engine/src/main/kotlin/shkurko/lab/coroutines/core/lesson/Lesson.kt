@@ -20,19 +20,37 @@ abstract class Lesson(
 ) {
     abstract fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario>
 
-    /** Сколько опытов в теме — для списка тем; сами опыты с их корутинами создаёт только экран темы. */
-    val experimentCount: Int by lazy { scenarios(CoroutineScope(Job()), Tracer()).size }
+    /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
+    val experimentIds: List<String> by lazy { scenarios(CoroutineScope(Job()), Tracer()).map { it.id } }
 
     /** Исходник опытов в assets (`l02_builders/BuildersLesson` → `…/l02_builders/BuildersExperiments.kt`) — для вкладки «Код». */
     val experimentsAsset: String
         get() = javaClass.name.replace('.', '/').removeSuffix("Lesson") + "Experiments.kt"
+
+    /** Исходник изучаемой логики (`…/l02_builders/Builders.kt`): функции оттуда, которые вызывает опыт, — тоже на вкладке «Код». */
+    val studiedAsset: String
+        get() = javaClass.name.replace('.', '/').removeSuffix("Lesson") + ".kt"
 }
 
+/**
+ * Опыт — страница темы. Действия выполняются по очереди одной кнопкой: «Ждать звонка», потом «Позвонить».
+ * Первое действие очищает таймлайн, следующие дописывают в него.
+ */
 class Scenario(
+    /** Код опыта для прогресса и отзывов (`doorbell`): не меняется при правке заголовка и порядка опытов. */
+    val id: String,
+    /** Влезает в шапку экрана — не длиннее [TITLE_MAX] символов. */
     val title: String,
-    /** Что произойдёт и на что смотреть. */
+    /** Что произойдёт и на что смотреть — на вкладке «Код» комментарием над кодом. */
     val description: String,
-    /** false — не очищать таймлайн перед запуском (например, для кнопки «resume»). */
-    val clearTrace: Boolean = true,
-    val action: () -> Unit,
-)
+    val actions: List<ExperimentAction>,
+) {
+    constructor(id: String, title: String, description: String, action: () -> Unit) :
+        this(id, title, description, listOf(ExperimentAction("Запустить", action)))
+
+    companion object {
+        const val TITLE_MAX = 22
+    }
+}
+
+class ExperimentAction(val label: String, val run: () -> Unit)

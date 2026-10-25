@@ -7,23 +7,58 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
+import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
 
-/** Вкладка «Код»: у каждого опыта каждого урока есть код из исходника, и он без служебной трассировки. */
+/** Опыты всех тем: код из исходника совпадает с экраном, заголовки влезают в шапку, id не повторяются. */
 class ExperimentCodeOfLessonsTest {
 
+    private fun scenarios(lesson: shkurko.lab.coroutines.core.lesson.Lesson) =
+        lesson.scenarios(CoroutineScope(Job()), Tracer())
+
     @Test
-    fun everyExperimentHasCodeAndSourceMatchesScreen() {
+    fun everyActionHasCodeAndSourceMatchesScreen() {
         allLessons.forEach { lesson ->
             val source = File("src/main/kotlin/${lesson.experimentsAsset}")
             assertTrue(source.exists(), "нет файла опытов: $source")
             val codes = ExperimentCode.extract(source.readText())
-            val scenarios = lesson.scenarios(CoroutineScope(Job()), Tracer())
-            assertEquals(scenarios.size, codes.size, "урок ${lesson.number}: опыты и код не совпадают")
-            codes.forEachIndexed { i, code ->
-                assertTrue(code.isNotBlank(), "урок ${lesson.number}, опыт ${i + 1}: пустой код")
-                assertTrue("watch()" !in code, "урок ${lesson.number}, опыт ${i + 1}: остался watch()")
+            val scenarios = scenarios(lesson)
+            assertEquals(scenarios.size, codes.size, "тема ${lesson.number}: опыты и код не совпадают")
+            codes.forEachIndexed { i, bodies ->
+                val where = "тема ${lesson.number}, опыт ${scenarios[i].id}"
+                assertEquals(scenarios[i].actions.size, bodies.size, "$where: действия и код не совпадают")
+                bodies.forEach { code ->
+                    assertTrue(code.isNotBlank(), "$where: пустой код")
+                    assertTrue("watch()" !in code, "$where: остался watch()")
+                }
             }
         }
+    }
+
+    @Test
+    fun titlesFitHeaderAndIdsAreUnique() {
+        allLessons.forEach { lesson ->
+            val scenarios = scenarios(lesson)
+            scenarios.forEach {
+                assertTrue(
+                    it.title.length <= Scenario.TITLE_MAX,
+                    "тема ${lesson.number}: длинный заголовок «${it.title}»",
+                )
+            }
+            assertEquals(scenarios.size, scenarios.map { it.id }.toSet().size, "тема ${lesson.number}: id повторяются")
+        }
+    }
+
+    @Test
+    fun codeTabShowsStudiedFunctionsTheExperimentCalls() {
+        val lesson = allLessons.first { it.number == 2 }
+        val experiments = File("src/main/kotlin/${lesson.experimentsAsset}").readText()
+        val studied = File("src/main/kotlin/${lesson.studiedAsset}").readText()
+        val parallel = ExperimentCode.extract(experiments)[scenarios(lesson).indexOfFirst { it.id == "parallel-async" }]
+
+        val calls = ExperimentCode.studied(parallel.joinToString("\n"), listOf(studied, experiments))
+
+        assertEquals(1, calls.size)
+        assertTrue(calls.single().startsWith("suspend fun loadDashboardParallel("), calls.single())
     }
 }

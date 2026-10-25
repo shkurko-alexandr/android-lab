@@ -23,6 +23,7 @@ object DispatchersLesson : Lesson(
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         listOf(
             Scenario(
+                id = "default-cpu",
                 title = "Default: вычисления",
                 description = "Ядер: $cores. Запускаем ${cores + 2} CPU-задач на Dispatchers.Default. " +
                     "Потоков в Default столько же, сколько ядер, поэтому одновременно работают не больше $cores, " +
@@ -39,7 +40,8 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
-                title = "Блокировка в Default — плохо",
+                id = "default-blocking",
+                title = "Блокировка в Default",
                 description = "12 задач, каждая делает Thread.sleep(1000) (имитация блокирующего I/O) на Default. " +
                     "Потоки Default спят вместо работы, задачи идут пачками по $cores. " +
                     "Так можно \"уронить\" производительность всего приложения: Default общий для всех.",
@@ -53,6 +55,7 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
+                id = "io-blocking",
                 title = "…а на IO — нормально",
                 description = "Те же 12 блокирующих задач на Dispatchers.IO. В IO до 64 потоков (или больше, если " +
                     "ядер много) — все задачи идут одновременно, ~1 с. IO рассчитан на то, что потоки будут спать.",
@@ -66,6 +69,7 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
+                id = "limited-parallelism",
                 title = "limitedParallelism(2)",
                 description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
                     "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
@@ -81,6 +85,7 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
+                id = "main-immediate",
                 title = "Main vs Main.immediate",
                 description = "Мы на main-потоке. launch(Dispatchers.Main) ставит корутину в очередь — она начнётся " +
                     "после текущего кода. Main.immediate видит, что мы уже на main, и выполняет корутину сразу. " +
@@ -97,7 +102,8 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
-                title = "Unconfined — \"где проснулся, там и живу\"",
+                id = "unconfined",
+                title = "Unconfined",
                 description = "Dispatchers.Unconfined стартует на текущем потоке (main), а после delay продолжает на " +
                     "том потоке, который его разбудил (DefaultExecutor). Поток непредсказуем, поэтому в обычном коде " +
                     "Unconfined не используют.",
@@ -111,7 +117,8 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
-                title = "Типичный конвейер Main → IO → Default → Main",
+                id = "pipeline",
+                title = "Main → IO → Default",
                 description = "Как выглядит реальная загрузка: стартуем на main, читаем файл на IO, парсим на " +
                     "Default, " +
                     "показываем результат на main. Полоса одной корутины меняет цвет — это смена потоков.",
@@ -134,7 +141,8 @@ object DispatchersLesson : Lesson(
             },
 
             Scenario(
-                title = "Default и IO — общий пул",
+                id = "shared-pool",
+                title = "Default и IO: один пул",
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
                     "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена " +
                     "потоков в логе.",

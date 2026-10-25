@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Какие опыты запускали: опыт пройден, если его запустили хотя бы раз. Ключ — «тема/опыт» ([key]).
+ * Какие опыты запускали: опыт пройден, если его запустили хотя бы раз. Ключ — «тема/id опыта» ([key]).
  * Один экземпляр на приложение; все вызовы — с главного потока. Хранилище передаётся функциями,
  * чтобы в тестах обойтись без SharedPreferences.
  */
@@ -23,10 +23,10 @@ class ExperimentProgress(private val load: () -> Set<String>, private val save: 
     private val _ran = MutableStateFlow(load())
     val ran: StateFlow<Set<String>> = _ran.asStateFlow()
 
-    fun markRan(lesson: Int, index: Int) {
-        val id = key(lesson, index)
-        if (id in _ran.value) return
-        _ran.update { it + id }
+    fun markRan(lesson: Int, experiment: String) {
+        val key = key(lesson, experiment)
+        if (key in _ran.value) return
+        _ran.update { it + key }
         save(_ran.value)
     }
 
@@ -38,6 +38,6 @@ class ExperimentProgress(private val load: () -> Set<String>, private val save: 
     companion object {
         private const val KEY = "ran"
 
-        fun key(lesson: Int, index: Int) = "$lesson/$index"
+        fun key(lesson: Int, experiment: String) = "$lesson/$experiment"
     }
 }

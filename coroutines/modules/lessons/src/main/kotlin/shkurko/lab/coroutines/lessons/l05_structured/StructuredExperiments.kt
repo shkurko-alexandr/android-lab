@@ -31,6 +31,7 @@ object StructuredLesson : Lesson(
 
         listOf(
             Scenario(
+                id = "parent-waits",
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
                     "все дети (тонкая полоса \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
@@ -55,6 +56,7 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
+                id = "cancel-down",
                 title = "Отмена идёт вниз",
                 description = "Через 1 с отменяем родителя. Отмена автоматически распространяется на всех детей " +
                     "и внуков. Отменять каждого вручную не нужно.",
@@ -84,6 +86,7 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
+                id = "error-up",
                 title = "Ошибка идёт вверх",
                 description = "Через 1 с \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
                     "остальных детей → сам завершается с ошибкой → ошибка уходит в CoroutineExceptionHandler " +
@@ -110,7 +113,8 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
-                title = "Отмена ребёнка не трогает родителя",
+                id = "child-cancel",
+                title = "Отмена ребёнка",
                 description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
                     "родитель и брат продолжают работу.",
             ) {
@@ -132,6 +136,7 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
+                id = "job-states",
                 title = "Состояния Job",
                 description = "New → Active → Completing → Completed (или Cancelling → Cancelled). " +
                     "Смотри флаги isActive / isCompleted / isCancelled в логе на каждом этапе.",
@@ -160,7 +165,8 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
-                title = "launch(Job()) ломает дерево",
+                id = "broken-tree",
+                title = "Job() рвёт дерево",
                 description = "Передав в launch новый Job(), мы разрываем связь с родителем: \"orphan\" больше не " +
                     "ребёнок (смотри — он не вложен). Родителя отменяют через 1 с, а сирота работает дальше. " +
                     "Так появляются утечки. Не передавай Job()/SupervisorJob() в launch/async.",
@@ -186,6 +192,7 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
+                id = "global-scope",
                 title = "GlobalScope — утечка",
                 description =
                     "Корутина в GlobalScope ни к кому не привязана. Нажми \"Отменить всё\" или уйди с экрана — " +
@@ -203,7 +210,8 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
-                title = "SupervisorJob: дети независимы",
+                id = "supervisor-job",
+                title = "SupervisorJob",
                 description =
                     "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
                         "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",

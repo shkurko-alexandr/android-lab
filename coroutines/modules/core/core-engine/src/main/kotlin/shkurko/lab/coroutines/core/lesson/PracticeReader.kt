@@ -2,14 +2,22 @@ package shkurko.lab.coroutines.core.lesson
 
 /**
  * Правила экрана темы опытов: страница 0 — стартовый экран, опыт `i` — страница `i + 1`.
- * Что пройдено, куда ведёт кнопка стартового экрана, что показывать на таймлайне. Экран только рисует.
+ * Что пройдено, куда ведут кнопки и тапы, что показывать на таймлайне. Экран только рисует.
+ *
+ * @param ids id опытов темы по порядку ([Scenario.id]).
  */
-class PracticeReader(private val lesson: Int, private val count: Int) {
+class PracticeReader(private val lesson: Int, private val ids: List<String>) {
+    private val count: Int get() = ids.size
+
     val lastPage: Int get() = count
 
-    fun isRan(index: Int, ran: Set<String>): Boolean = ExperimentProgress.key(lesson, index) in ran
+    fun isRan(index: Int, ran: Set<String>): Boolean = ExperimentProgress.key(lesson, ids[index]) in ran
 
-    fun ranCount(ran: Set<String>): Int = (0 until count).count { isRan(it, ran) }
+    /** Сколько опытов темы запускали — одно число для шапки темы, списка тем и главного экрана. */
+    fun ranCount(ran: Set<String>): Int = ids.indices.count { isRan(it, ran) }
+
+    /** Запущены все — переход к следующей теме мигает зелёным; иначе переходим молча. */
+    fun allRan(ran: Set<String>): Boolean = ranCount(ran) == count
 
     /** С какой страницы открыть тему: со стартового экрана или сразу с опыта [experiment] (ссылка с карточки). */
     fun initialPage(experiment: Int?): Int = experiment?.takeIf { it in 0 until count }?.let { it + 1 } ?: 0
@@ -24,12 +32,28 @@ class PracticeReader(private val lesson: Int, private val count: Int) {
     /** Куда ведёт эта кнопка: первый незапущенный опыт, а если запущены все — первый. */
     fun startPage(ran: Set<String>): Int = (firstNotRun(ran) ?: 0) + 1
 
-    /**
-     * Показывать ли на странице [page] записанный таймлайн. Он от последнего запуска [lastRun]:
-     * на чужой странице он сбивал бы с толку. Исключение — опыт-продолжение ([continues]),
-     * например «Позвонить (resume)»: он дописывает таймлайн предыдущего опыта.
-     */
-    fun showsTrace(page: Int, lastRun: Int?, continues: Boolean): Boolean = page > 0 && (page == lastRun || continues)
+    /** Показывать ли на странице [page] записанный таймлайн: он от последнего запуска [lastRun], на чужой странице сбивал бы с толку. */
+    fun showsTrace(page: Int, lastRun: Int?): Boolean = page > 0 && page == lastRun
 
-    private fun firstNotRun(ran: Set<String>): Int? = (0 until count).firstOrNull { !isRan(it, ran) }
+    /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
+    fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
+
+    /**
+     * Тап по странице, как в теории: левая треть ([x] — доля ширины) — назад, остальное — вперёд.
+     * На стартовом экране левая треть ничего не делает, остальное — начать; на последнем опыте — как кнопка «Следующая тема».
+     */
+    fun tapAction(x: Float, page: Int): TapAction = when {
+        x < BACK_ZONE -> if (page > 0) TapAction.Back else TapAction.None
+        page == 0 -> TapAction.Start
+        page == lastPage -> TapAction.Finish
+        else -> TapAction.Next
+    }
+
+    private fun firstNotRun(ran: Set<String>): Int? = ids.indices.firstOrNull { !isRan(it, ran) }
+
+    enum class TapAction { Back, Next, Start, Finish, None }
+
+    private companion object {
+        const val BACK_ZONE = 1f / 3
+    }
 }
