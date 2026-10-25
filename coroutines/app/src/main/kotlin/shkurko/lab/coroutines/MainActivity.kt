@@ -8,6 +8,8 @@ import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle
 import shkurko.lab.coroutines.lessons.plannedLessons
 import shkurko.lab.coroutines.theory.coroutinesTheory
+import shkurko.lab.kit.feedback.FeedbackKind
+import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -55,6 +57,18 @@ class MainActivity : LabActivity() {
                         nav.open(Route.Lesson(it.number))
                     },
                     onHome = { nav.backTo(Route.Home) },
+                    feedback = { scenario, code ->
+                        feedbackButton(
+                            FeedbackSubject(
+                                kind = FeedbackKind.Experiments,
+                                part = "experiments",
+                                topic = "${lesson.number}",
+                                id = scenario.id,
+                                title = scenario.title,
+                                text = scenario.title + "\n\n" + code,
+                            ),
+                        )
+                    },
                 )
             }
 

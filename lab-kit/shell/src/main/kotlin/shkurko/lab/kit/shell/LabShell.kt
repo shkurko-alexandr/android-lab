@@ -2,6 +2,7 @@ package shkurko.lab.kit.shell
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +31,15 @@ import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TopicsScreen
 import shkurko.lab.kit.updater.UpdateDialog
 
-/** То, что курс получает в своих экранах: навигация, сервисы и «поменять имя для отзывов». */
+/**
+ * То, что курс получает в своих экранах: навигация, сервисы, «поменять имя для отзывов» и кнопка отзыва
+ * о своём экране ([FeedbackSubject]) — со звездой, как у карточки, и той же шторкой.
+ */
 class LabShellScope internal constructor(
     val nav: LabNavigator,
     val services: LabServices,
     val editUserName: () -> Unit,
+    val feedbackButton: @Composable (FeedbackSubject) -> Unit,
 )
 
 /**
@@ -60,17 +65,23 @@ fun LabShell(
         val feedbackPending by services.feedback.outbox.collectAsStateWithLifecycle()
         // последний отзыв на каждую карточку — средняя по частям (0 — только комментарий), её показывает кнопка
         val ratings = remember(feedbackHistory) {
-            feedbackHistory.associate { it.cardId to (it.parts.average() ?: 0.0) }
+            feedbackHistory.associate { it.key to (it.parts.average() ?: 0.0) }
         }
         val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
         var feedbackCard by remember { mutableStateOf<TheoryCard?>(null) }
+        var feedbackSubject by remember { mutableStateOf<FeedbackSubject?>(null) }
+        // экраны курса, о которых оставляли черновик: по ключу черновика строится строка таблицы
+        val subjects = remember { mutableMapOf<String, FeedbackSubject>() }
         // Черновики отзывов: правила — в FeedbackDrafts, здесь только отправка
         val drafts = remember { FeedbackDrafts() }
         val draftMap by drafts.drafts.collectAsStateWithLifecycle()
-        val send: (cardId: String, draft: FeedbackDraft) -> Unit = { cardId, draft ->
+        val send: (key: String, draft: FeedbackDraft) -> Unit = { key, draft ->
             val author = services.feedbackUser.author
             val version = services.buildInfo.versionName
-            theory.feedbackFor(cardId, draft, author, version, Instant.now().toString())?.let { feedback ->
+            val now = Instant.now().toString()
+            val feedback = subjects[key]?.feedback(draft, author, version, now)
+                ?: theory.feedbackFor(key, draft, author, version, now)
+            feedback?.let { feedback ->
                 // в scope приложения: экран можно закрыть, отправка продолжится
                 services.appScope.launch { services.feedback.submit(feedback) }
             }
@@ -81,7 +92,21 @@ fun LabShell(
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { drafts.takeAll().forEach { (id, draft) -> send(id, draft) } }
         // Имя спрашиваем один раз — при первом запуске
         var askName by rememberSaveable { mutableStateOf(!services.feedbackUser.nameAsked) }
-        val scope = remember(nav, services) { LabShellScope(nav, services, editUserName = { askName = true }) }
+        // Кнопка отзыва об экране курса. Ушли с экрана (или опыт сменился) — черновик отправляется, как у карточки.
+        val feedbackButton: @Composable (FeedbackSubject) -> Unit = { subject ->
+            DisposableEffect(subject.key) {
+                subjects[subject.key] = subject
+                onDispose { drafts.take(subject.key)?.let { send(subject.key, it) } }
+            }
+            FeedbackIconButton(
+                draft = draftMap[subject.key]?.let { it.parts.average() ?: 0.0 },
+                sent = ratings[subject.key],
+                onClick = { feedbackSubject = subject },
+            )
+        }
+        val scope = remember(nav, services) {
+            LabShellScope(nav, services, editUserName = { askName = true }, feedbackButton = feedbackButton)
+        }
 
         val partRoute: (TheoryTopic) -> Route.Part = { Route.Part(theory.parts.indexOf(theory.partOf(it))) }
         val topicRoute: (TheoryTopic) -> Route.Topic = { Route.Topic(theory.topics.indexOf(it)) }
@@ -161,6 +186,22 @@ fun LabShell(
                 onClose = { draft ->
                     drafts.close(card.id, initial, draft)
                     feedbackCard = null
+                },
+            )
+        }
+
+        feedbackSubject?.let { subject ->
+            val initial = drafts.initialFor(subject.key, feedbackHistory)
+            FeedbackSheet(
+                cardTitle = subject.title,
+                hasCode = subject.hasCode,
+                hasAnalogy = subject.hasAnalogy,
+                question = subject.question,
+                textLabel = subject.textLabel,
+                initial = initial,
+                onClose = { draft ->
+                    drafts.close(subject.key, initial, draft)
+                    feedbackSubject = null
                 },
             )
         }

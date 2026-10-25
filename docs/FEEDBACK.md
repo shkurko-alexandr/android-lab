@@ -27,9 +27,12 @@
 
 ## Код Apps Script
 
-Отзывы пишутся **на лист минорной версии**: `0.14.0`, `0.14.1`… → лист `0.14.X`. Листа нет — скрипт создаёт его
-с заголовками из полей отзыва. Новая версия приложения с другим набором колонок начинает новый лист и не портит
-старые данные. Внутри листа значения пишутся по заголовкам, а не по порядку; поле без столбца скрипт добавит справа.
+**Лист выбирает приложение, скрипт только пишет.** Приложение присылает служебные поля: `_sheet` — имя листа
+(вид отзыва и минорная версия: `theory-0.18.X`, `experiments-0.18.X`; правило — `Feedback.sheet()`),
+`_columns` — порядок колонок. Листа нет — скрипт создаёт его с заголовками из полей отзыва. Внутри листа значения
+пишутся по заголовкам, а не по порядку; поле без столбца скрипт добавит справа. Поэтому новый вид отзыва или новое
+поле не требуют правки скрипта. Поля на `_` в таблицу не пишутся. Без `_sheet` (приложения до 0.18) — лист по
+версии, `0.17.X`.
 
 ```js
 function doPost(e) {
@@ -37,9 +40,9 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const p = e.parameter;
-    // 0.14.2 → лист «0.14.X»: все патчи минорной версии — вместе
+    // лист выбирает приложение (_sheet); старые версии его не шлют — тогда 0.14.2 → лист «0.14.X»
     const version = String(p.appVersion || '').split('.');
-    const name = version.length >= 2 ? version[0] + '.' + version[1] + '.X' : 'без версии';
+    const name = p._sheet || (version.length >= 2 ? version[0] + '.' + version[1] + '.X' : 'без версии');
     const book = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = book.getSheetByName(name) || book.insertSheet(name, 0);
 
@@ -48,7 +51,8 @@ function doPost(e) {
       : [];
     // порядок колонок присылает приложение (_columns): в e.parameter порядок полей теряется
     const order = String(p._columns || '').split(',').filter(k => k);
-    const fields = order.concat(Object.keys(p).filter(k => order.indexOf(k) < 0 && k !== '_columns'));
+    // служебные поля (_columns, _sheet) — не колонки
+    const fields = order.concat(Object.keys(p).filter(k => order.indexOf(k) < 0)).filter(k => k.charAt(0) !== '_');
     // полей, которых нет в заголовке (новый лист или новая колонка), — дописать справа
     const missing = fields.filter(k => header.indexOf(k) < 0);
     if (missing.length) {
@@ -76,8 +80,8 @@ function doPost(e) {
    ```
    feedback.sheetUrl=https://docs.google.com/spreadsheets/d/…/edit
    ```
-3. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py` — читает лист текущей версии курса,
-   другой лист — `--sheet 0.13.X`.
+3. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py` — читает лист теории текущей версии курса,
+   опыты — `--kind experiments`, другой лист — `--sheet 0.17.X`.
 
 Ссылку на таблицу знает только тот, кому ты её дал: в приложении зашит адрес скрипта, а не таблицы.
 
@@ -89,10 +93,11 @@ function doPost(e) {
 | appVersion | версия приложения |
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
-| part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия |
+| kind | о чём отзыв: `theory` или `experiments` (с 0.18.0) |
+| part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия. У опыта — `experiments`, номер темы опытов и код опыта (`doorbell`) |
 | comment | комментарий |
-| cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте |
-| textRating, analogyRating, codeRating | оценки 1–5 текста, аналогии и кода, каждая по желанию; пусто — не оценили или кода нет |
+| cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте. У опыта — заголовок и вкладка «Код» |
+| textRating, analogyRating, codeRating | оценки 1–5 текста, аналогии и кода, каждая по желанию; пусто — не оценили или кода нет. У опыта текст — его описание, аналогии нет |
 
 Строка с `user = review` и `comment = last review` — не отзыв, а отметка Claude «разобрано до сюда»
 (`read_feedback.py --mark`). Следующий разбор берёт только строки ниже неё.

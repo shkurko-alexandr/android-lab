@@ -22,7 +22,7 @@ class FeedbackDrafts {
 
     /** С чем открыть шторку: черновик, а если его нет — прошлые оценки без прошлого комментария. */
     fun initialFor(cardId: String, history: List<Feedback>): FeedbackDraft = _drafts.value[cardId]
-        ?: FeedbackDraft(history.lastOrNull { it.cardId == cardId }?.parts ?: PartRatings())
+        ?: FeedbackDraft(history.lastOrNull { it.key == cardId }?.parts ?: PartRatings())
 
     /**
      * Шторку закрыли с [draft], а открыли с [initial]. Ничего не поменяли — черновик не нужен

@@ -3,8 +3,10 @@
 
 Таблица открыта по ссылке на чтение; ссылка — feedback.sheetUrl в <курс>/local.properties.
 У каждого курса своя таблица: --course coroutines (по умолчанию) или --course compose.
-Отзывы лежат по листам минорных версий («0.14.X»); по умолчанию — лист текущей версии курса, другой — --sheet.
+Лист — вид отзывов и минорная версия: «theory-0.18.X», «experiments-0.18.X» (до 0.18 — просто «0.17.X»).
+По умолчанию — теория текущей версии курса; опыты — --kind experiments, другой лист — --sheet.
   python3 read_feedback.py              # сводка новых: ниже последней отметки «разобрано»
+  python3 read_feedback.py --kind experiments   # отзывы на опыты (CRL)
   python3 read_feedback.py --all        # все отзывы
   python3 read_feedback.py --since 2026-10-20   # с этой даты
   python3 read_feedback.py --mark       # дописать отметку «разобрано» — после разбора
@@ -41,10 +43,16 @@ def app_version():
     return lab_env.app_version(COURSE)
 
 
-def sheet_of(version):
-    """Лист таблицы для версии: все патчи минорной версии — на одном листе, 0.14.2 → «0.14.X»."""
+def sheet_of(version, kind=None):
+    """Лист таблицы — как Feedback.sheet() в приложении: theory + 0.18.2 → «theory-0.18.X».
+    Без [kind] — старые листы до 0.18: «0.17.X»."""
     major, minor = version.split(".")[:2]
-    return f"{major}.{minor}.X"
+    return f"{kind}-{major}.{minor}.X" if kind else f"{major}.{minor}.X"
+
+
+def kind_of(sheet):
+    """Вид отзывов по имени листа: «experiments-0.18.X» → experiments, старый «0.17.X» → None."""
+    return sheet.rsplit("-", 1)[0] if "-" in sheet else None
 
 
 def fetch_csv(sheet):
@@ -64,14 +72,14 @@ def fetch_csv(sheet):
 
 def mark(sheet):
     """Дописать строку-отметку на лист [sheet] через тот же Apps Script, что принимает отзывы (feedback.url).
-    Лист скрипт выбирает по appVersion — передаём версию этого листа."""
+    Лист выбирает служебное поле _sheet, как у приложения."""
     url = local_properties().get("feedback.url")
     if not url:
         sys.exit("Нет feedback.url (адрес скрипта) в local.properties — см. docs/FEEDBACK.md")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    version = sheet.replace(".X", ".0")
+    version = sheet.rsplit("-", 1)[-1].replace(".X", ".0")
     fields = {"timestamp": now, "appVersion": version, "user": REVIEW_USER, "comment": "last review"}
-    body = urllib.parse.urlencode(fields | {"_columns": ",".join(fields)})
+    body = urllib.parse.urlencode(fields | {"_columns": ",".join(fields), "_sheet": sheet})
     with urllib.request.urlopen(url, data=body.encode(), timeout=30) as resp:
         print(f"Отметка на листе {sheet}, {now}: {resp.read().decode().strip()}")
 
@@ -79,7 +87,8 @@ def mark(sheet):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--course", choices=lab_env.COURSES, default="coroutines")
-    parser.add_argument("--sheet", help="лист таблицы, например 0.13.X; по умолчанию — текущая версия курса")
+    parser.add_argument("--kind", choices=["theory", "experiments"], default="theory", help="отзывы на теорию или опыты")
+    parser.add_argument("--sheet", help="лист таблицы, например theory-0.18.X или старый 0.17.X; по умолчанию — --kind и текущая версия")
     parser.add_argument("--since", help="только отзывы с этой даты, YYYY-MM-DD")
     parser.add_argument("--all", action="store_true", help="все отзывы, а не только ниже последней отметки")
     parser.add_argument("--mark", action="store_true", help="дописать отметку «разобрано» и выйти")
@@ -88,7 +97,7 @@ def main():
     args = parser.parse_args()
     global COURSE
     COURSE = args.course
-    sheet = args.sheet or sheet_of(app_version())
+    sheet = args.sheet or sheet_of(app_version(), args.kind)
     if args.mark:
         mark(sheet)
         return
@@ -98,7 +107,7 @@ def main():
     if not args.csv:
         # Нет такого листа — Google молча отдаёт первый лист: проверяем, что версии строк — с этого листа
         foreign = {r.get("appVersion", "") for r in rows} - {""}
-        foreign = {v for v in foreign if sheet_of(v) != sheet}
+        foreign = {v for v in foreign if sheet_of(v, kind_of(sheet)) != sheet}
         if foreign:
             sys.exit(f"Листа {sheet} нет в таблице (пришли версии {', '.join(sorted(foreign))}) — укажи --sheet")
         print(f"Лист {sheet}")
@@ -155,7 +164,8 @@ def main():
         if values:
             print(f"Оценка части «{name}»: {statistics.mean(values):.1f} ({len(values)} оценок)")
 
-    print("\nКарточки, от худших к лучшим (средняя по частям · отзывов · раздел › тема › карточка):")
+    what = "Опыты" if kind_of(sheet) == "experiments" else "Карточки"
+    print(f"\n{what}, от худших к лучшим (средняя по частям · отзывов · раздел › тема › код):")
     for (part, topic, card), items in sorted(cards.items(), key=lambda kv: (avg(kv[1]), -len(kv[1]))):
         score = f"{avg(items):.1f}" if avg(items) else "—"
         print(f"\n{score} · {len(items)} · {part} › {topic} › {card}")

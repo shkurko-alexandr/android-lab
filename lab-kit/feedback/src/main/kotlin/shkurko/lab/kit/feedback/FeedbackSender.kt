@@ -16,8 +16,8 @@ fun interface FeedbackSender {
 /**
  * Отправка в Google-таблицу через веб-приложение Apps Script (docs/FEEDBACK.md).
  * Поля уходят обычной HTML-формой: в скрипте их видно как e.parameter.cardId и т.д.
- * Служебное поле `_columns` — порядок колонок: в e.parameter порядок теряется, а по нему скрипт
- * расставляет заголовки нового листа. В таблицу оно не пишется.
+ * Служебные поля (на `_`, в таблицу не пишутся): `_columns` — порядок колонок (в e.parameter порядок теряется,
+ * а по нему скрипт расставляет заголовки нового листа), `_sheet` — на какой лист писать ([Feedback.sheet]).
  *
  * Без библиотек — HttpURLConnection. Он блокирующий, поэтому вызов обёрнут в runInterruptible на IO:
  * поток не занимает main, а отмена корутины прерывает и сам запрос.
@@ -26,7 +26,9 @@ class SheetsFeedbackSender(private val url: String, private val io: CoroutineDis
     FeedbackSender {
 
     override suspend fun send(feedback: Feedback): Boolean = runInterruptible(io) {
-        val fields = Feedback.COLUMNS.zip(feedback.values()) + ("_columns" to Feedback.COLUMNS.joinToString(","))
+        val fields = Feedback.COLUMNS.zip(feedback.values()) +
+            ("_columns" to Feedback.COLUMNS.joinToString(",")) +
+            ("_sheet" to feedback.sheet())
         val body = fields.joinToString("&") { (key, value) -> key + "=" + URLEncoder.encode(value, "UTF-8") }
         val connection = URL(url).openConnection() as HttpURLConnection
         try {

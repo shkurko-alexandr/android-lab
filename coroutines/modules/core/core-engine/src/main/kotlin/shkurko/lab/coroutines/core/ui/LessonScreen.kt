@@ -90,6 +90,7 @@ private enum class ExperimentTab(val label: String) { Code("Код"), Timeline("
  *
  * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
  * @param nextLesson следующая тема — кнопка на последнем опыте; null — «К темам».
+ * @param feedback кнопка отзыва об опыте в шапке (опыт и текст его вкладки «Код»); рисует её приложение.
  */
 @Composable
 fun LessonScreen(
@@ -101,6 +102,7 @@ fun LessonScreen(
     nextLesson: Lesson? = null,
     onOpenLesson: (Lesson) -> Unit = {},
     onHome: (() -> Unit)? = null,
+    feedback: (@Composable (scenario: Scenario, code: String) -> Unit)? = null,
 ) {
     val runner = remember(lesson) { LessonRunner() }
     DisposableEffect(runner) {
@@ -188,6 +190,7 @@ fun LessonScreen(
         },
         onBack = onBack,
         actions = {
+            if (feedback != null && scenario != null) feedback(scenario, codes.getOrNull(page - 1).orEmpty())
             if (onHome != null) {
                 IconButton(onClick = onHome) {
                     Icon(

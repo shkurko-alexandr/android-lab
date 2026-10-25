@@ -43,6 +43,7 @@ private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 t
 /**
  * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
  * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки.
+ * [textLabel] — как назвать оценку текста (у опыта текст — его описание).
  * [initial] — с чем открыть: черновик или прошлые оценки (комментарий прошлого отзыва не повторяем).
  * «Сохранить», смахивание и «назад» одинаково отдают набранное в [onClose] — ничего не теряется.
  */
@@ -55,6 +56,7 @@ fun FeedbackSheet(
     onClose: (FeedbackDraft) -> Unit,
     hasAnalogy: Boolean = true,
     question: String = "Как вам карточка?",
+    textLabel: String = "Текст",
 ) {
     // 0 — часть не оценена
     var textRating by rememberSaveable { mutableIntStateOf(initial.parts.text ?: 0) }
@@ -101,7 +103,7 @@ fun FeedbackSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // Каждая часть — по желанию: повторный тап снимает оценку
-            PartRating("Текст", textRating) { textRating = it }
+            PartRating(textLabel, textRating) { textRating = it }
             if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
             if (hasCode) PartRating("Код", codeRating) { codeRating = it }
             OutlinedTextField(

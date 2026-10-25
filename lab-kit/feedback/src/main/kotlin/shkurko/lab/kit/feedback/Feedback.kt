@@ -1,14 +1,16 @@
 package shkurko.lab.kit.feedback
 
 /**
- * Один отзыв о карточке. Одна строка в таблице и в CSV — порядок полей задаёт [Feedback.COLUMNS].
+ * Один отзыв: о карточке теории или об опыте ([kind]). Одна строка в таблице и в CSV — порядок полей задаёт
+ * [Feedback.COLUMNS]. Лист таблицы выбирает приложение ([sheet]), скрипт только пишет.
  *
  * @param timestamp время отзыва, ISO-8601 (UTC).
  * @param user имя, которое человек ввёл при первом запуске; пусто — анонимно, тогда смотрим на [installId].
  * @param installId случайный id установки — отличает анонимных пользователей друг от друга.
- * @param part код раздела теории (`basics`).
- * @param topic код темы (`cancellation`).
- * @param cardId код карточки (`launch-vs-async`).
+ * @param kind о чём отзыв — от него зависит лист таблицы.
+ * @param part код раздела теории (`basics`); у опыта — `experiments`.
+ * @param topic код темы (`cancellation`); у опыта — номер темы опытов.
+ * @param cardId код карточки (`launch-vs-async`) или опыта (`doorbell`).
  * @param parts оценки текста, аналогии и кода: 1 — «непонятно» … 5 — «отлично», каждая по желанию.
  * @param cardText текст карточки в момент отзыва: карточки правятся, а отзыв должен остаться понятным.
  */
@@ -25,16 +27,29 @@ data class Feedback(
     val parts: PartRatings,
     val comment: String,
     val cardText: String = "",
+    val kind: FeedbackKind = FeedbackKind.Theory,
 ) {
     /** Значения в порядке [COLUMNS]. Нет оценки части — пустая ячейка. */
-    fun values(): List<String> = listOf(timestamp, appVersion, user, installId, device, android, part, topic, cardId) +
-        listOf(parts.text, parts.analogy, parts.code).map { it?.toString().orEmpty() } +
-        listOf(comment, cardText)
+    fun values(): List<String> =
+        listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId) +
+            listOf(parts.text, parts.analogy, parts.code).map { it?.toString().orEmpty() } +
+            listOf(comment, cardText)
+
+    /** Лист таблицы: вид отзыва и минорная версия — `theory-0.18.X`; все патчи версии — на одном листе. */
+    fun sheet(): String = kind.id + "-" + appVersion.split('.').let { v ->
+        if (v.size >= 2) v[0] + "." + v[1] + ".X" else "без версии"
+    }
+
+    /** Чей это отзыв на экране: у карточки — её код, у опыта — «тема/опыт» (коды опытов разных тем могут совпасть). */
+    val key: String get() = key(kind, topic, cardId)
 
     companion object {
+        fun key(kind: FeedbackKind, topic: String, id: String): String =
+            if (kind == FeedbackKind.Theory) id else "${kind.id}:$topic/$id"
+
         /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/FEEDBACK.md). */
         val COLUMNS = listOf(
-            "timestamp", "appVersion", "user", "installId", "device", "android", "part", "topic", "cardId",
+            "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
             "textRating", "analogyRating", "codeRating", "comment", "cardText",
         )
 
@@ -55,6 +70,7 @@ data class Feedback(
                 parts = PartRatings(rating("textRating"), rating("analogyRating"), rating("codeRating")),
                 comment = get("comment"),
                 cardText = get("cardText"),
+                kind = FeedbackKind.entries.firstOrNull { it.id == get("kind") } ?: FeedbackKind.Theory,
             )
         }
     }
@@ -68,4 +84,10 @@ data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code
 
     /** Средняя по оценённым частям — для кнопки «Ваша оценка» под карточкой; ничего не оценено — `null`. */
     fun average(): Double? = given.takeIf { it.isNotEmpty() }?.average()
+}
+
+/** О чём отзыв: [id] — начало имени листа в таблице и значение колонки `kind`. */
+enum class FeedbackKind(val id: String) {
+    Theory("theory"),
+    Experiments("experiments"),
 }

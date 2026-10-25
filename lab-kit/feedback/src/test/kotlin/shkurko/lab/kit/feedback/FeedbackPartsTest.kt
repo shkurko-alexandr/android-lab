@@ -31,4 +31,21 @@ class FeedbackPartsTest {
     fun partRatingsSurviveCsv() {
         assertEquals(listOf(feedback), FeedbackCsv.parse(FeedbackCsv.document(listOf(feedback))))
     }
+
+    @Test
+    fun experimentGoesToItsOwnSheetAndKeepsKindInQueue() {
+        val experiment = feedback.copy(
+            appVersion = "0.18.2",
+            kind = FeedbackKind.Experiments,
+            part = "experiments",
+            topic = "1",
+            cardId = "doorbell",
+        )
+
+        assertEquals("theory-0.14.X", feedback.sheet())
+        assertEquals("experiments-0.18.X", experiment.sheet())
+        assertEquals("experiments:1/doorbell", experiment.key)
+        assertEquals("cancellation", feedback.key)
+        assertEquals(listOf(experiment), FeedbackCsv.parse(FeedbackCsv.document(listOf(experiment))))
+    }
 }
