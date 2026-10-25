@@ -259,18 +259,22 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
 @Composable
 private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (String) -> Color) {
     val colors = LabTheme.colors
-    // Две строки: что значит цвет полосы и что значат значки в конце — раньше всё шло подряд.
+    // По строке на смысл: цвет, толщина, значки — раньше всё шло подряд, а толщину не объясняли вовсе.
     Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
         LegendRow(if (colorByThread) "Потоки" else "Цвет") {
             if (colorByThread) {
                 threads.forEach { LegendItem(threadColor(it), it) }
                 if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
-                LegendItem(MaterialTheme.colorScheme.onSurfaceVariant, "тонкая — приостановлена", thin = true)
             } else {
                 LegendItem(colors.running, "выполняется")
-                LegendItem(colors.suspended, "приостановлена", thin = true)
                 LegendItem(colors.blocked, "поток заблокирован")
+                LegendItem(colors.suspended, "приостановлена")
             }
+        }
+        val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+        LegendRow("Толщина") {
+            LegendItem(neutral, "на потоке")
+            LegendItem(neutral, "поток свободен", thin = true)
         }
         LegendRow("Значки") {
             listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
