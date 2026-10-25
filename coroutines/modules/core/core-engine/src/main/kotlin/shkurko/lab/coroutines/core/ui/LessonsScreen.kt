@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -19,6 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,7 +51,16 @@ fun LessonsScreen(
     onOpen: (Lesson) -> Unit,
 ) {
     val ran by progress.ran.collectAsStateWithLifecycle()
-    LabScaffold(title = "Опыты", onBack = onBack) { padding ->
+    var confirmReset by remember { mutableStateOf(false) }
+    LabScaffold(
+        title = "Опыты",
+        onBack = onBack,
+        actions = {
+            IconButton(onClick = { confirmReset = true }, enabled = ran.isNotEmpty()) {
+                Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
+            }
+        },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(
@@ -86,6 +99,15 @@ fun LessonsScreen(
                 }
             }
         }
+    }
+
+    if (confirmReset) {
+        ResetExperimentsDialog(
+            title = "Сбросить прогресс опытов?",
+            text = "Все опыты снова станут незапущенными.",
+            onReset = progress::resetAll,
+            onDismiss = { confirmReset = false },
+        )
     }
 }
 

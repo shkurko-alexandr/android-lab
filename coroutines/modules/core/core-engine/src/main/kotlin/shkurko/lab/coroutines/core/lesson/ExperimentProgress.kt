@@ -35,6 +35,11 @@ class ExperimentProgress(private val load: () -> Set<String>, private val save: 
         save(_ran.value)
     }
 
+    fun resetAll() {
+        _ran.value = emptySet()
+        save(_ran.value)
+    }
+
     companion object {
         private const val KEY = "ran"
 

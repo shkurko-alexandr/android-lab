@@ -76,9 +76,11 @@ import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Сколько длится зелёная вспышка полосы шагов перед следующей темой — как в теории. */
 private const val FINISH_FLASH_MS = 600L
@@ -107,6 +109,8 @@ fun LessonScreen(
     onOpenLesson: (Lesson) -> Unit = {},
     onHome: (() -> Unit)? = null,
     feedback: (@Composable (scenario: Scenario, code: String) -> Unit)? = null,
+    nightPalette: NightPalette? = null,
+    onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val runner = remember(lesson) { LessonRunner() }
     DisposableEffect(runner) {
@@ -132,6 +136,7 @@ fun LessonScreen(
     var colorByThread by rememberSaveable { mutableStateOf(lesson.colorByThread) }
     // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
     val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
+    var confirmReset by remember { mutableStateOf(false) }
 
     val page = pager.currentPage
     val intro = page == 0
@@ -192,6 +197,16 @@ fun LessonScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            // редкие действия — как в теме теории; на опыте место занимает звезда отзыва
+            if (intro) {
+                OverflowMenu(
+                    nightPalette,
+                    onNightPalette,
+                    "Сбросить прогресс темы",
+                    onReset = { confirmReset = true },
+                    resetEnabled = reader.ranCount(ran) > 0,
+                )
             }
         },
     ) { padding ->
@@ -298,6 +313,19 @@ fun LessonScreen(
                 }
             }
         }
+    }
+
+    if (confirmReset) {
+        ResetExperimentsDialog(
+            title = "Сбросить прогресс темы?",
+            text = "Опыты темы \"${lesson.title}\" снова станут незапущенными.",
+            onReset = {
+                progress.reset(lesson.number)
+                nextActions.clear()
+                lastRun = null
+            },
+            onDismiss = { confirmReset = false },
+        )
     }
 }
 

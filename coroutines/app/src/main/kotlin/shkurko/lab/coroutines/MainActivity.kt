@@ -1,6 +1,8 @@
 package shkurko.lab.coroutines
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.ui.LessonScreen
 import shkurko.lab.coroutines.core.ui.LessonsScreen
 import shkurko.lab.coroutines.home.HomeScreen
@@ -44,6 +46,7 @@ class MainActivity : LabActivity() {
 
             is Route.Lesson -> {
                 val lesson = allLessons.first { it.number == route.number }
+                val night by services.themeSettings.night.collectAsStateWithLifecycle()
                 LessonScreen(
                     lesson = lesson,
                     lessonCount = allLessons.size,
@@ -57,6 +60,8 @@ class MainActivity : LabActivity() {
                         nav.open(Route.Lesson(it.number))
                     },
                     onHome = { nav.backTo(Route.Home) },
+                    nightPalette = night,
+                    onNightPalette = services.themeSettings::setNight,
                     feedback = { scenario, code ->
                         feedbackButton(
                             FeedbackSubject(

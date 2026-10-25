@@ -1,0 +1,38 @@
+package shkurko.lab.kit.theory
+
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import shkurko.lab.kit.designsystem.component.LabIcons
+
+/**
+ * Домик «на главный» в верхней панели экранов теории: нужен часто, поэтому на виду, а не в меню.
+ */
+@Composable
+internal fun HomeAction(onHome: () -> Unit) {
+    IconButton(onClick = onHome) {
+        Icon(LabIcons.Home, contentDescription = "На главный")
+    }
+}
+
+/** Подтверждение сброса из меню «⋮»: [what] — «темы» / «раздела», [title] — её название. Сброс закрывает диалог. */
+@Composable
+internal fun ResetProgressDialog(what: String, title: String, onReset: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Сбросить прогресс $what?") },
+        text = { Text("Карточки $what \"$title\" снова станут непрочитанными.") },
+        confirmButton = {
+            TextButton(onClick = {
+                onReset()
+                onDismiss()
+            }) { Text("Сбросить") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Отмена") }
+        },
+    )
+}
