@@ -27,6 +27,7 @@ data class FeedbackSubject(
     val hasAnalogy: Boolean = false,
     val question: String = "Как вам опыт?",
     val textLabel: String = "Описание",
+    val hasTrace: Boolean = true,
 ) {
     /** Ключ черновика и оценки — как [Feedback.key] у отправленного отзыва. */
     val key: String get() = Feedback.key(kind, topic, id)

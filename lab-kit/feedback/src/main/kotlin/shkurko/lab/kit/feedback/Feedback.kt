@@ -32,7 +32,7 @@ data class Feedback(
     /** Значения в порядке [COLUMNS]. Нет оценки части — пустая ячейка. */
     fun values(): List<String> =
         listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId) +
-            listOf(parts.text, parts.analogy, parts.code).map { it?.toString().orEmpty() } +
+            listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
             listOf(comment, cardText)
 
     /** Лист таблицы: вид отзыва и минорная версия — `theory-0.18.X`; все патчи версии — на одном листе. */
@@ -50,7 +50,7 @@ data class Feedback(
         /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/FEEDBACK.md). */
         val COLUMNS = listOf(
             "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
-            "textRating", "analogyRating", "codeRating", "comment", "cardText",
+            "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",
         )
 
         /** Строка CSV по названиям колонок → отзыв: порядок столбцов в файле не важен. */
@@ -67,7 +67,12 @@ data class Feedback(
                 part = get("part"),
                 topic = get("topic"),
                 cardId = get("cardId"),
-                parts = PartRatings(rating("textRating"), rating("analogyRating"), rating("codeRating")),
+                parts = PartRatings(
+                    rating("textRating"),
+                    rating("analogyRating"),
+                    rating("codeRating"),
+                    rating("traceRating"),
+                ),
                 comment = get("comment"),
                 cardText = get("cardText"),
                 kind = FeedbackKind.entries.firstOrNull { it.id == get("kind") } ?: FeedbackKind.Theory,
@@ -76,9 +81,12 @@ data class Feedback(
     }
 }
 
-/** Оценки частей карточки 1–5; `null` — эту часть не оценили (или её нет: у карточки без кода нет [code]). */
-data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code: Int? = null) {
-    private val given get() = listOfNotNull(text, analogy, code)
+/**
+ * Оценки частей карточки 1–5; `null` — эту часть не оценили (или её нет: у карточки без кода нет [code]).
+ * [trace] — таймлайн и лог, есть только у опыта CRL.
+ */
+data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code: Int? = null, val trace: Int? = null) {
+    private val given get() = listOfNotNull(text, analogy, code, trace)
 
     val isEmpty: Boolean get() = given.isEmpty()
 

@@ -42,7 +42,8 @@ private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 t
 
 /**
  * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
- * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки.
+ * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки;
+ * [hasTrace] — оценка таймлайна и лога (у опыта CRL).
  * [textLabel] — как назвать оценку текста (у опыта текст — его описание).
  * [initial] — с чем открыть: черновик или прошлые оценки (комментарий прошлого отзыва не повторяем).
  * «Сохранить», смахивание и «назад» одинаково отдают набранное в [onClose] — ничего не теряется.
@@ -57,17 +58,20 @@ fun FeedbackSheet(
     hasAnalogy: Boolean = true,
     question: String = "Как вам карточка?",
     textLabel: String = "Текст",
+    hasTrace: Boolean = false,
 ) {
     // 0 — часть не оценена
     var textRating by rememberSaveable { mutableIntStateOf(initial.parts.text ?: 0) }
     var analogyRating by rememberSaveable { mutableIntStateOf(initial.parts.analogy ?: 0) }
     var codeRating by rememberSaveable { mutableIntStateOf(initial.parts.code ?: 0) }
+    var traceRating by rememberSaveable { mutableIntStateOf(initial.parts.trace ?: 0) }
     var comment by rememberSaveable { mutableStateOf(initial.comment) }
     val draft = FeedbackDraft(
         PartRatings(
             text = textRating.takeIf { it > 0 },
             analogy = analogyRating.takeIf { it > 0 && hasAnalogy },
             code = codeRating.takeIf { it > 0 && hasCode },
+            trace = traceRating.takeIf { it > 0 && hasTrace },
         ),
         comment,
     )
@@ -106,6 +110,7 @@ fun FeedbackSheet(
             PartRating(textLabel, textRating) { textRating = it }
             if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
             if (hasCode) PartRating("Код", codeRating) { codeRating = it }
+            if (hasTrace) PartRating("Таймлайн и лог", traceRating) { traceRating = it }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },

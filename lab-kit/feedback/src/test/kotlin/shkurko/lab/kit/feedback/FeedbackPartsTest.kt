@@ -40,12 +40,14 @@ class FeedbackPartsTest {
             part = "experiments",
             topic = "1",
             cardId = "doorbell",
+            parts = PartRatings(text = 5, code = 3, trace = 4),
         )
 
         assertEquals("theory-0.14.X", feedback.sheet())
         assertEquals("experiments-0.18.X", experiment.sheet())
         assertEquals("experiments:1/doorbell", experiment.key)
         assertEquals("cancellation", feedback.key)
+        assertEquals("4", Feedback.COLUMNS.zip(experiment.values()).toMap()["traceRating"])
         assertEquals(listOf(experiment), FeedbackCsv.parse(FeedbackCsv.document(listOf(experiment))))
     }
 }

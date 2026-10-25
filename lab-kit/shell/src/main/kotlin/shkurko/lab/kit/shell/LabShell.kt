@@ -198,6 +198,7 @@ fun LabShell(
                 hasAnalogy = subject.hasAnalogy,
                 question = subject.question,
                 textLabel = subject.textLabel,
+                hasTrace = subject.hasTrace,
                 initial = initial,
                 onClose = { draft ->
                     drafts.close(subject.key, initial, draft)

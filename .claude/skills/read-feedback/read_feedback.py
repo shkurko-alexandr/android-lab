@@ -147,7 +147,7 @@ def main():
     for r in rows:
         cards[(r["part"], r["topic"], r["cardId"])].append(r)
 
-    names = [("textRating", "текст"), ("analogyRating", "аналогия"), ("codeRating", "код")]
+    names = [("textRating", "текст"), ("analogyRating", "аналогия"), ("codeRating", "код"), ("traceRating", "таймлайн и лог")]
 
     def scores(r):
         return [int(r[key]) for key, _ in names if r.get(key, "").isdigit()]
@@ -158,7 +158,7 @@ def main():
         return statistics.mean(values) if values else 0
 
     def parts(r):
-        """«текст 4 · аналогия 3 · код 5»; пустые пропускаем, ничего нет — «без оценки»."""
+        """«текст 4 · аналогия 3 · код 5» (у опыта ещё «таймлайн и лог»); пустые пропускаем, ничего нет — «без оценки»."""
         marks = [f"{name} {r[key]}" for key, name in names if r.get(key, "").isdigit()]
         return " · ".join(marks) if marks else "без оценки"
 
