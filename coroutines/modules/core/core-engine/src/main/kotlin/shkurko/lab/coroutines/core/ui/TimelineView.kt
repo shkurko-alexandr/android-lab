@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.core.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,8 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -57,13 +61,13 @@ private val MinRowHeight = 18.dp
 
 /**
  * Таймлайн: каждая строка — корутина, по горизонтали — время.
- * Толстая полоса — корутина выполняется на потоке, тонкая — приостановлена (поток свободен).
+ * Сплошная полоса цветом потока — корутина работает на нём, штриховка — заблокировала его,
+ * пунктир — приостановлена: лежит в памяти, поток свободен.
  */
 @Composable
 fun TimelineView(
     tracer: Tracer,
     snapshot: TraceSnapshot,
-    colorByThread: Boolean,
     started: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -78,12 +82,12 @@ fun TimelineView(
     val visibleEnd = if (anyActive) now else lanes.maxOfOrNull { it.endMs ?: 0L } ?: 0L
     val windowMs = maxOf(2_000L, (visibleEnd + 999) / 1000 * 1000) // округляем вверх до секунды
 
-    val threads = lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct()
+    val threads = threadOrder(lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct())
     val threadPalette = LabTheme.colors.threadPalette
     val threadColor = { thread: String -> threadPalette[threads.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
 
     Column(modifier) {
-        Legend(colorByThread, threads, threadColor)
+        Legend(threads, threadColor)
         Scale(windowMs, Modifier.padding(vertical = LabTheme.spacing.xs))
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -107,7 +111,7 @@ fun TimelineView(
                 val rowHeight = (maxHeight / lanes.size).coerceIn(MinRowHeight, FullRowHeight)
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(lanes, key = { it.id }) { lane ->
-                        LaneRow(lane, now, windowMs, colorByThread, threadColor, rowHeight)
+                        LaneRow(lane, now, windowMs, threadColor, rowHeight)
                     }
                 }
             }
@@ -120,7 +124,6 @@ private fun LaneRow(
     lane: Lane,
     now: Long,
     windowMs: Long,
-    colorByThread: Boolean,
     threadColor: (String) -> Color,
     rowHeight: Dp,
 ) {
@@ -134,7 +137,7 @@ private fun LaneRow(
         else -> "💥" to colors.failed
     }
     val title = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}"
-    val detail = lane.cause ?: lane.segments.lastOrNull()?.thread.orEmpty()
+    val detail = laneDetail(lane)
     val detailColor = if (lane.status ==
         LaneStatus.FAILED
     ) {
@@ -174,6 +177,7 @@ private fun LaneRow(
         }
         val gridColor = MaterialTheme.colorScheme.outlineVariant
         val cancelMarkColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val neutral = MaterialTheme.colorScheme.onSurfaceVariant
         Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp))) {
             val pxPerMs = size.width / windowMs
             for (second in 0..windowMs / 1000) {
@@ -183,16 +187,7 @@ private fun LaneRow(
             lane.segments.forEach { segment ->
                 val start = segment.startMs * pxPerMs
                 val end = (segment.endMs ?: now) * pxPerMs
-                val width = maxOf(2f, end - start)
-                val thin = segment.kind == SegmentKind.SUSPENDED
-                val color = when (barColor(segment.kind, colorByThread)) {
-                    BarColor.THREAD -> threadColor(segment.thread)
-                    BarColor.SUSPENDED -> colors.suspended
-                    BarColor.BLOCKED -> colors.blocked
-                    BarColor.RUNNING -> colors.running
-                }
-                val h = if (thin) size.height * 0.25f else size.height * 0.8f
-                drawRoundRect(color, Offset(start, (size.height - h) / 2), Size(width, h), CornerRadius(h / 4))
+                drawBar(barStyle(segment.kind), threadColor(segment.thread), neutral, start, maxOf(2f, end - start))
             }
             if (lane.status == LaneStatus.FAILED || lane.status == LaneStatus.CANCELLED) {
                 val x = (lane.endMs ?: now) * pxPerMs
@@ -203,14 +198,57 @@ private fun LaneRow(
     }
 }
 
-internal enum class BarColor { THREAD, RUNNING, SUSPENDED, BLOCKED }
+internal enum class BarStyle { SOLID, HATCHED, DASHED }
 
-/** Цвет полосы: по статусу или по потоку. По потоку и приостановка цветная — что она приостановка, видно по толщине. */
-internal fun barColor(kind: SegmentKind, colorByThread: Boolean): BarColor = when {
-    colorByThread -> BarColor.THREAD
-    kind == SegmentKind.SUSPENDED -> BarColor.SUSPENDED
-    kind == SegmentKind.BLOCKED -> BarColor.BLOCKED
-    else -> BarColor.RUNNING
+internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
+    SegmentKind.RUNNING -> BarStyle.SOLID
+    SegmentKind.BLOCKED -> BarStyle.HATCHED
+    SegmentKind.SUSPENDED -> BarStyle.DASHED
+}
+
+/** Порядок цветов потоков: main всегда первым цветом — во всех опытах один и тот же, остальные — по появлению. */
+internal fun threadOrder(threads: List<String>): List<String> = threads.sortedBy { if (it == "main") 0 else 1 }
+
+/** Подпись под именем дорожки: причина конца, «приостановлена», пока корутина спит, иначе — поток. */
+internal fun laneDetail(lane: Lane): String {
+    val last = lane.segments.lastOrNull()
+    return when {
+        lane.cause != null -> lane.cause
+        lane.status == LaneStatus.ACTIVE && last?.kind == SegmentKind.SUSPENDED -> "приостановлена"
+        else -> last?.thread.orEmpty()
+    }
+}
+
+/** Полоса отрезка от [start] шириной [width] — та же отрисовка в дорожке и в легенде. */
+private fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, start: Float, width: Float) {
+    val h = size.height * 0.8f
+    val top = (size.height - h) / 2
+    val corner = CornerRadius(h / 4)
+    when (style) {
+        BarStyle.SOLID -> drawRoundRect(color, Offset(start, top), Size(width, h), corner)
+
+        BarStyle.HATCHED -> clipPath(
+            Path().apply {
+                addRoundRect(RoundRect(start, top, start + width, top + h, corner))
+            },
+        ) {
+            drawRect(color.copy(alpha = 0.3f), Offset(start, top), Size(width, h))
+            val step = h / 2
+            var x = start - h
+            while (x < start + width) {
+                drawLine(color, Offset(x, top + h), Offset(x + h, top), strokeWidth = step / 2)
+                x += step
+            }
+        }
+
+        BarStyle.DASHED -> drawLine(
+            neutral,
+            Offset(start, size.height / 2),
+            Offset(start + width, size.height / 2),
+            strokeWidth = 2.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(h / 3, h / 4)),
+        )
+    }
 }
 
 /**
@@ -257,29 +295,23 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
 
 /** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
 @Composable
-private fun Legend(colorByThread: Boolean, threads: List<String>, threadColor: (String) -> Color) {
-    val colors = LabTheme.colors
-    // По строке на смысл: цвет, толщина, значки — раньше всё шло подряд, а толщину не объясняли вовсе.
+private fun Legend(threads: List<String>, threadColor: (String) -> Color) {
+    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+    // Потоки — последней строкой: их бывает много, и они переносятся, не сдвигая остальное.
     Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-        LegendRow(if (colorByThread) "Потоки" else "Цвет") {
-            if (colorByThread) {
-                threads.forEach { LegendItem(threadColor(it), it) }
-                if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
-            } else {
-                LegendItem(colors.running, "выполняется")
-                LegendItem(colors.blocked, "поток заблокирован")
-                LegendItem(colors.suspended, "приостановлена")
-            }
-        }
-        val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-        LegendRow("Толщина") {
-            LegendItem(neutral, "на потоке")
-            LegendItem(neutral, "поток свободен", thin = true)
+        LegendRow("Полоса") {
+            LegendItem(neutral, "работает", BarStyle.SOLID)
+            LegendItem(neutral, "поток заблокирован", BarStyle.HATCHED)
+            LegendItem(neutral, "приостановлена, поток свободен", BarStyle.DASHED)
         }
         LegendRow("Значки") {
             listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
                 Text(it, style = MaterialTheme.typography.labelMedium)
             }
+        }
+        LegendRow("Потоки") {
+            threads.forEach { LegendItem(threadColor(it), it, BarStyle.SOLID) }
+            if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
         }
     }
 }
@@ -297,14 +329,10 @@ private fun LegendRow(label: String, items: @Composable () -> Unit) {
 }
 
 @Composable
-private fun LegendItem(color: Color, label: String, thin: Boolean = false) {
+private fun LegendItem(color: Color, label: String, style: BarStyle) {
+    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(
-                width = 14.dp,
-                height = if (thin) 3.dp else 10.dp,
-            ).background(color, MaterialTheme.shapes.extraSmall),
-        )
+        Canvas(Modifier.size(width = 16.dp, height = 12.dp)) { drawBar(style, color, neutral, 0f, size.width) }
         Spacer(Modifier.width(LabTheme.spacing.xs))
         Text(label, style = MaterialTheme.typography.labelMedium)
     }

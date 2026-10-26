@@ -135,7 +135,6 @@ fun LessonScreen(
     val scope = rememberCoroutineScope()
     var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableStateOf(ExperimentTab.Code) }
-    var colorByThread by rememberSaveable { mutableStateOf(lesson.colorByThread) }
     // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
     val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
     var confirmReset by remember { mutableStateOf(false) }
@@ -252,8 +251,6 @@ fun LessonScreen(
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         started = p == page && showsTrace,
-                        colorByThread = colorByThread,
-                        onColorByThread = { colorByThread = it },
                         onCancelAll = runner::cancelAll,
                     )
                 }
@@ -432,8 +429,6 @@ private fun ExperimentPage(
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
-    colorByThread: Boolean,
-    onColorByThread: (Boolean) -> Unit,
     onCancelAll: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -446,26 +441,7 @@ private fun ExperimentPage(
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = onCancelAll) { IconLabel("Отменить всё", LabIcons.Stop, iconFirst = true) }
                 }
-                // что значит цвет полосы — состояние корутины или поток, на котором она идёт
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Цвет полосы",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SingleChoiceSegmentedButtonRow {
-                        listOf(false to "статус", true to "поток").forEachIndexed { i, (byThread, label) ->
-                            SegmentedButton(
-                                selected = colorByThread == byThread,
-                                onClick = { onColorByThread(byThread) },
-                                shape = SegmentedButtonDefaults.itemShape(i, 2),
-                                icon = {},
-                            ) { Text(label) }
-                        }
-                    }
-                }
-                TimelineView(tracer, snapshot, colorByThread, started, Modifier.weight(1f).fillMaxWidth())
+                TimelineView(tracer, snapshot, started, Modifier.weight(1f).fillMaxWidth())
             }
 
             ExperimentTab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())

@@ -1,7 +1,11 @@
 package shkurko.lab.coroutines.core.ui
 
+import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.trace.Lane
+import shkurko.lab.coroutines.core.trace.LaneStatus
+import shkurko.lab.coroutines.core.trace.Segment
 import shkurko.lab.coroutines.core.trace.SegmentKind
 
 class TimelineViewTest {
@@ -18,15 +22,33 @@ class TimelineViewTest {
     }
 
     @Test
-    fun suspendedSegmentTakesThreadColorWhenColoringByThread() {
-        assertEquals(BarColor.THREAD, barColor(SegmentKind.SUSPENDED, colorByThread = true))
-        assertEquals(BarColor.THREAD, barColor(SegmentKind.BLOCKED, colorByThread = true))
+    fun barStyleShowsThreadWorkSolidBlockedHatchedAndSuspendedDashed() {
+        assertEquals(BarStyle.SOLID, barStyle(SegmentKind.RUNNING))
+        assertEquals(BarStyle.HATCHED, barStyle(SegmentKind.BLOCKED))
+        assertEquals(BarStyle.DASHED, barStyle(SegmentKind.SUSPENDED))
     }
 
     @Test
-    fun statusColoringKeepsSuspendedGrayAndBlockedOrange() {
-        assertEquals(BarColor.SUSPENDED, barColor(SegmentKind.SUSPENDED, colorByThread = false))
-        assertEquals(BarColor.BLOCKED, barColor(SegmentKind.BLOCKED, colorByThread = false))
-        assertEquals(BarColor.RUNNING, barColor(SegmentKind.RUNNING, colorByThread = false))
+    fun mainTakesFirstThreadColorOthersKeepOrderOfAppearance() {
+        assertEquals(listOf("main", "worker-2", "worker-1"), threadOrder(listOf("worker-2", "main", "worker-1")))
     }
+
+    @Test
+    fun sleepingCoroutineIsLabeledSuspendedInsteadOfLastThread() {
+        val sleeping = lane(Segment(SegmentKind.RUNNING, "main", 0), Segment(SegmentKind.SUSPENDED, "main", 10))
+        val working = lane(Segment(SegmentKind.SUSPENDED, "main", 0), Segment(SegmentKind.RUNNING, "worker", 10))
+        val done = lane(Segment(SegmentKind.SUSPENDED, "main", 0, 10)).copy(status = LaneStatus.COMPLETED)
+
+        assertEquals("приостановлена", laneDetail(sleeping))
+        assertEquals("worker", laneDetail(working))
+        assertEquals("main", laneDetail(done))
+    }
+
+    private fun lane(vararg segments: Segment) = Lane(
+        id = 1,
+        name = "c",
+        depth = 0,
+        job = Job(),
+        segments = segments.toList(),
+    )
 }

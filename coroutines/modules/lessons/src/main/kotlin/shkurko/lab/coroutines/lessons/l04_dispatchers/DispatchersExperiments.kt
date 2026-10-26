@@ -15,8 +15,7 @@ object DispatchersLesson : Lesson(
     number = 4,
     title = "Dispatchers и потоки",
     summary = "Диспетчер решает, на каком потоке выполняется корутина. Default — для вычислений, IO — для " +
-        "блокирующих операций, Main — для UI. Здесь таймлайн красит отрезки по потокам.",
-    colorByThread = true,
+        "блокирующих операций, Main — для UI. Цвет полосы на таймлайне — поток.",
 ) {
     private val cores = Runtime.getRuntime().availableProcessors()
 

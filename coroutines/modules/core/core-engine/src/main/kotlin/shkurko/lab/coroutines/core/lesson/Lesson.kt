@@ -15,8 +15,6 @@ abstract class Lesson(
     val title: String,
     /** Одна-две фразы: о чём урок. */
     val summary: String,
-    /** true — таймлайн по умолчанию красит отрезки по потокам (удобно в уроке про диспетчеры). */
-    val colorByThread: Boolean = false,
 ) {
     abstract fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario>
 
