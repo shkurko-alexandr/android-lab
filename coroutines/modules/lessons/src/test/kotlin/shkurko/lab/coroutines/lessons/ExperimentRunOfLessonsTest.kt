@@ -41,4 +41,30 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, lanes["child A"])
         assertEquals(LaneStatus.COMPLETED, lanes["child C"])
     }
+
+    @Test
+    fun cancellationExperimentsEndAsDescribed() {
+        // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
+        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout")["orNull"])
+        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout")["timeout"])
+        val children = run(6, "cancel-children")
+        assertEquals(LaneStatus.CANCELLED, children["child A"])
+        assertEquals(LaneStatus.COMPLETED, children["new child"])
+        assertEquals(LaneStatus.COMPLETED, children["parent"])
+    }
+
+    @Test
+    fun exceptionExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.FAILED, run(7, "try-around-launch")["load"])
+        assertEquals(LaneStatus.COMPLETED, run(7, "try-inside")["load"])
+        assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["parent"])
+        assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
+        val supervised = run(7, "supervisor-scope")
+        assertEquals(LaneStatus.FAILED, supervised["A"])
+        assertEquals(LaneStatus.COMPLETED, supervised["B"])
+        assertEquals(LaneStatus.COMPLETED, supervised["parent"])
+        val trap = run(7, "supervisor-job-trap")
+        assertEquals(LaneStatus.CANCELLED, trap["B"])
+        assertEquals(LaneStatus.FAILED, trap["parent"])
+    }
 }

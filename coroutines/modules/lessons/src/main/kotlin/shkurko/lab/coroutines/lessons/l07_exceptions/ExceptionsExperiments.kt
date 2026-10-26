@@ -1,0 +1,179 @@
+package shkurko.lab.coroutines.lessons.l07_exceptions
+
+import java.io.IOException
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.trace.Tracer
+
+// Урок 7: опыты для экрана. Что изучаем — в Exceptions.kt.
+
+object ExceptionsLesson : Lesson(
+    number = 7,
+    title = "Исключения и supervisor",
+    summary = "Где ловить ошибки корутин: try вокруг launch не работает, async хранит ошибку до await, " +
+        "supervisorScope держит соседей, CoroutineExceptionHandler — только у корня.",
+) {
+    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+        listOf(
+            Scenario(
+                id = "try-around-launch",
+                title = "try вокруг launch",
+                description = "try/catch вокруг launch ничего не ловит: launch только запускает корутину " +
+                    "и сразу возвращается, а ошибка случится позже, уже в ней. Она уходит в " +
+                    "CoroutineExceptionHandler экрана — красная строка в логе.",
+            ) {
+                try {
+                    scope.launch(CoroutineName("load")) {
+                        watch()
+                        pause(1000)
+                        throw IOException("сеть упала")
+                    }
+                } catch (e: IOException) {
+                    logPlain("поймали — не напечатается")
+                }
+                logPlain("try закончился сразу")
+            },
+
+            Scenario(
+                id = "try-inside",
+                title = "try внутри",
+                description = "Ловить надо там, где ошибка случается, — внутри корутины, вокруг " +
+                    "вызова, который может упасть. Корутина обработала ошибку и завершилась ✓.",
+            ) {
+                scope.launch(CoroutineName("load")) {
+                    watch()
+                    try {
+                        pause(1000)
+                        throw IOException("сеть упала")
+                    } catch (e: IOException) {
+                        log("поймали: ${e.message}")
+                    }
+                }
+            },
+
+            Scenario(
+                id = "async-fails-parent",
+                title = "async рушит родителя",
+                description = "async — ребёнок \"parent\". Он падает через 0,5 с, и родитель падает " +
+                    "СРАЗУ, не дожидаясь await: ошибка ребёнка идёт вверх по дереву. try вокруг " +
+                    "await не поможет — до него родитель не доживёт.",
+            ) {
+                scope.launch(CoroutineName("parent")) {
+                    watch()
+                    val user = async(CoroutineName("user")) {
+                        watch()
+                        pause(500)
+                        throw IOException("сеть упала")
+                    }
+                    pause(1500)
+                    try {
+                        user.await()
+                    } catch (e: IOException) {
+                        log("не напечатается")
+                    }
+                }
+            },
+
+            Scenario(
+                id = "root-async-await",
+                title = "async ждёт await",
+                description = "Тот же async, но корневой — прямо в scope. Он падает через 0,5 с, " +
+                    "но ошибку держит у себя до await: в обработчик ничего не уходит. \"caller\" " +
+                    "в 1,5 с вызывает await и ловит её в try.",
+            ) {
+                val user = scope.async(CoroutineName("user")) {
+                    watch()
+                    pause(500)
+                    throw IOException("сеть упала")
+                }
+                scope.launch(CoroutineName("caller")) {
+                    watch()
+                    pause(1500)
+                    try {
+                        user.await()
+                    } catch (e: IOException) {
+                        log("поймали: ${e.message}")
+                    }
+                }
+            },
+
+            Scenario(
+                id = "supervisor-scope",
+                title = "supervisorScope",
+                description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0,5 с, " +
+                    "но \"B\" и родитель работают дальше: ошибка остаётся у ребёнка. Её получает " +
+                    "обработчик экрана. Без supervisorScope упали бы все.",
+            ) {
+                scope.launch(CoroutineName("parent")) {
+                    watch()
+                    supervisorScope {
+                        launch(CoroutineName("A")) {
+                            watch()
+                            pause(500)
+                            throw IOException("A упал")
+                        }
+                        launch(CoroutineName("B")) {
+                            watch()
+                            pause(1500)
+                        }
+                    }
+                    log("supervisorScope закончился")
+                }
+            },
+
+            Scenario(
+                id = "supervisor-job-trap",
+                title = "Ловушка Supervisor",
+                description = "launch(SupervisorJob()) не защищает детей: SupervisorJob становится " +
+                    "родителем самой корутины, а её дети — обычные. \"A\" падает — \"B\" отменён, " +
+                    "\"parent\" упал. Да ещё и выпал из дерева: дорожка не вложена в scope.",
+            ) {
+                val name = CoroutineName("parent")
+                scope.launch(SupervisorJob() + name) {
+                    watch()
+                    launch(CoroutineName("A")) {
+                        watch()
+                        pause(500)
+                        throw IOException("A упал")
+                    }
+                    launch(CoroutineName("B")) {
+                        watch()
+                        pause(1500)
+                    }
+                }
+            },
+
+            Scenario(
+                id = "handler-where",
+                title = "Где нужен handler",
+                description = "У обеих корутин свой CoroutineExceptionHandler. У корневой \"root\" он " +
+                    "срабатывает — строка \"handler: …\". У дочерней \"child\" его не спрашивают: " +
+                    "ошибка уходит родителю и дальше, в обработчик экрана.",
+            ) {
+                val handler = errorReporter {
+                    logPlain("handler: ${it.message}")
+                }
+                scope.launch(handler + CoroutineName("root")) {
+                    watch()
+                    pause(500)
+                    throw IOException("упал корень")
+                }
+                scope.launch(CoroutineName("parent")) {
+                    watch()
+                    val child = handler + CoroutineName("child")
+                    launch(child) {
+                        watch()
+                        pause(1000)
+                        throw IOException("упал ребёнок")
+                    }
+                }
+            },
+        )
+    }
+}
