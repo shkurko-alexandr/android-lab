@@ -5,6 +5,11 @@
 Запись версии — с подразделами Features (новое), Changes (переделки), Fixes (исправленные баги).
 Ранние версии восстановлены по истории коммитов.
 
+## 0.29.0
+### Features
+- Тема 15 «StateFlow и SharedFlow»: StateFlow пропускает повторы и промежуточные значения, поздний подписчик
+  на StateFlow и SharedFlow, холодный поток против shareIn, replay, WhileSubscribed усыпляет и будит источник.
+
 ## 0.28.0
 ### Features
 - Тема 14 «Flow: ошибки и retry»: catch ловит только выше себя, try вокруг emit запрещён, onCompletion видит
