@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l05_structured
 
+import java.io.IOException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -102,8 +103,8 @@ object StructuredLesson : Lesson(
                     launch(CoroutineName("child B")) {
                         watch()
                         pause(1000)
-                        error("бросаю IllegalStateException")
-                        error("сеть упала")
+                        error("бросаю IOException")
+                        throw IOException("сеть упала")
                     }
                     launch(CoroutineName("child C")) {
                         watch()
@@ -238,7 +239,7 @@ object StructuredLesson : Lesson(
                 supervisor.launch(CoroutineName("child B")) {
                     watch()
                     pause(800)
-                    error("сеть упала")
+                    throw IOException("сеть упала")
                 }
                 supervisor.launch(CoroutineName("child C")) {
                     watch()
