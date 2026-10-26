@@ -83,4 +83,19 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, partial["file 1"])
         assertEquals(LaneStatus.COMPLETED, partial["loader"])
     }
+
+    @Test
+    fun channelExperimentsFinish() {
+        listOf("rendezvous", "buffered", "conflated", "unlimited").forEach { id ->
+            val lanes = run(10, id)
+            assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
+            assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
+        }
+        assertEquals(LaneStatus.COMPLETED, run(10, "pipeline")["printer"])
+        val fanOut = run(10, "fan-out")
+        assertEquals(LaneStatus.COMPLETED, fanOut["worker 3"])
+        val select = run(10, "select")
+        assertEquals(LaneStatus.COMPLETED, select["collector"])
+        assertEquals(LaneStatus.CANCELLED, select["slow"])
+    }
 }
