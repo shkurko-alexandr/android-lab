@@ -127,4 +127,17 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, run(13, "combine")["screen"])
         assertEquals(LaneStatus.COMPLETED, run(13, "zip")["collector"])
     }
+
+    @Test
+    fun flowErrorExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.COMPLETED, run(14, "catch-upstream")["collector"])
+        assertEquals(LaneStatus.FAILED, run(14, "catch-downstream")["collector"])
+        assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
+        val completion = run(14, "on-completion")
+        assertEquals(LaneStatus.COMPLETED, completion["normal"])
+        assertEquals(LaneStatus.COMPLETED, completion["error"])
+        assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
+        assertEquals(LaneStatus.COMPLETED, run(14, "retry")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(14, "retry-backoff")["collector"])
+    }
 }
