@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
 
 class PracticeReaderTest {
 
@@ -33,6 +34,19 @@ class PracticeReaderTest {
         assertEquals(0, reader.initialPage(null))
         assertEquals(2, reader.initialPage(1))
         assertEquals(0, reader.initialPage(7))
+    }
+
+    @Test
+    fun experimentWithoutTimelineHasNoTimelineTabAndRunOpensLog() {
+        val reader = PracticeReader(lesson = 2, ids = ids, withoutTimeline = setOf("b"))
+
+        assertEquals(listOf(Tab.Code, Tab.Timeline, Tab.Log), reader.tabs(page = 1))
+        assertEquals(Tab.Timeline, reader.tabAfterRun(page = 1))
+        assertEquals(listOf(Tab.Code, Tab.Log), reader.tabs(page = 2))
+        assertEquals(Tab.Log, reader.tabAfterRun(page = 2))
+        // таймлайн был открыт на соседнем опыте — здесь его нет, показываем лог
+        assertEquals(Tab.Log, reader.shownTab(Tab.Timeline, page = 2))
+        assertEquals(Tab.Code, reader.shownTab(Tab.Code, page = 2))
     }
 
     @Test

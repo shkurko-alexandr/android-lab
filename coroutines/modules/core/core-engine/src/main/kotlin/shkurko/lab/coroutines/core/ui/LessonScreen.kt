@@ -73,6 +73,7 @@ import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.LessonRunner
 import shkurko.lab.coroutines.core.lesson.PracticeReader
+import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -89,8 +90,12 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 /** Сколько длится зелёная вспышка полосы шагов перед следующей темой — как в теории. */
 private const val FINISH_FLASH_MS = 600L
 
-/** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
-private enum class ExperimentTab(val label: String) { Code("Код"), Timeline("Таймлайн"), Log("Лог") }
+private val Tab.label: String
+    get() = when (this) {
+        Tab.Code -> "Код"
+        Tab.Timeline -> "Таймлайн"
+        Tab.Log -> "Лог"
+    }
 
 /**
  * Тема опытов: страница 0 — стартовый экран (о чём тема, какие опыты), опыт `i` — страница `i + 1`.
@@ -129,14 +134,22 @@ fun LessonScreen(
     }
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
-    val reader = remember(lesson) { PracticeReader(lesson.number, scenarios.map { it.id }) }
+    val reader = remember(lesson) {
+        PracticeReader(
+            lesson.number,
+            scenarios.map {
+                it.id
+            },
+            scenarios.filterNot { it.timeline }.map { it.id }.toSet(),
+        )
+    }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment), pageCount = {
         reader.lastPage +
             1
     })
     val scope = rememberCoroutineScope()
     var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
-    var tab by rememberSaveable { mutableStateOf(ExperimentTab.Code) }
+    var tab by rememberSaveable { mutableStateOf(Tab.Code) }
     // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
     val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
     var confirmReset by remember { mutableStateOf(false) }
@@ -145,10 +158,11 @@ fun LessonScreen(
     val intro = page == 0
     val scenario = scenarios.getOrNull(page - 1)
     val showsTrace = reader.showsTrace(page, lastRun)
+    val shownTab = reader.shownTab(tab, page)
     val action = nextActions[page] ?: 0
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
-        if (!showsTrace) tab = ExperimentTab.Code
+        if (!showsTrace) tab = Tab.Code
     }
     val toPage: (Int) -> Unit = { target ->
         if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
@@ -249,7 +263,7 @@ fun LessonScreen(
                         number = p,
                         description = scenarios[p - 1].description,
                         code = codes.getOrNull(p - 1),
-                        tab = tab,
+                        tab = if (p == page) shownTab else reader.shownTab(tab, p),
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         started = p == page && showsTrace,
@@ -261,7 +275,8 @@ fun LessonScreen(
             if (!intro) {
                 val logSize = if (showsTrace) snapshot.log.size else 0
                 ExperimentTabs(
-                    tab,
+                    reader.tabs(page),
+                    shownTab,
                     logSize,
                     { tab = it },
                     Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
@@ -289,7 +304,7 @@ fun LessonScreen(
                                 nextActions[page] = reader.nextAction(action, current.actions.size)
                                 runner.prepare(action)
                                 lastRun = page
-                                tab = ExperimentTab.Timeline
+                                tab = reader.tabAfterRun(page)
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
                                 // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
                                 scope.launch {
@@ -398,24 +413,25 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
 /** Вкладки опыта внизу экрана: у большого телефона их проще достать большим пальцем. Выбранная — залита цветом. */
 @Composable
 private fun ExperimentTabs(
-    tab: ExperimentTab,
+    tabs: List<Tab>,
+    tab: Tab,
     logSize: Int,
-    onTab: (ExperimentTab) -> Unit,
+    onTab: (Tab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SingleChoiceSegmentedButtonRow(modifier) {
-        ExperimentTab.entries.forEachIndexed { i, item ->
+        tabs.forEachIndexed { i, item ->
             SegmentedButton(
                 selected = item == tab,
                 onClick = { onTab(item) },
-                shape = SegmentedButtonDefaults.itemShape(i, ExperimentTab.entries.size),
+                shape = SegmentedButtonDefaults.itemShape(i, tabs.size),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = MaterialTheme.colorScheme.primary,
                     activeContentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 icon = {},
             ) {
-                Text(if (item == ExperimentTab.Log && logSize > 0) "Лог · $logSize" else item.label)
+                Text(if (item == Tab.Log && logSize > 0) "Лог · $logSize" else item.label)
             }
         }
     }
@@ -427,7 +443,7 @@ private fun ExperimentPage(
     number: Int,
     description: String,
     code: String?,
-    tab: ExperimentTab,
+    tab: Tab,
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
@@ -437,9 +453,9 @@ private fun ExperimentPage(
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            ExperimentTab.Code -> CodeView(description, code, bottomSpace = numberHeight)
+            Tab.Code -> CodeView(description, code, bottomSpace = numberHeight)
 
-            ExperimentTab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
+            Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MainThreadHeartbeat()
                     Spacer(Modifier.weight(1f))
@@ -448,7 +464,7 @@ private fun ExperimentPage(
                 TimelineView(tracer, snapshot, started, Modifier.weight(1f).fillMaxWidth())
             }
 
-            ExperimentTab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
+            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
         }
         Text(
             "$number",

@@ -5,8 +5,13 @@ package shkurko.lab.coroutines.core.lesson
  * Что пройдено, куда ведут кнопки и тапы, что показывать на таймлайне. Экран только рисует.
  *
  * @param ids id опытов темы по порядку ([Scenario.id]).
+ * @param withoutTimeline id опытов без вкладки «Таймлайн» ([Scenario.timeline]).
  */
-class PracticeReader(private val lesson: Int, private val ids: List<String>) {
+class PracticeReader(
+    private val lesson: Int,
+    private val ids: List<String>,
+    private val withoutTimeline: Set<String> = emptySet(),
+) {
     private val count: Int get() = ids.size
 
     val lastPage: Int get() = count
@@ -43,6 +48,17 @@ class PracticeReader(private val lesson: Int, private val ids: List<String>) {
     /** Показывать ли на странице [page] записанный таймлайн: он от последнего запуска [lastRun], на чужой странице сбивал бы с толку. */
     fun showsTrace(page: Int, lastRun: Int?): Boolean = page > 0 && page == lastRun
 
+    /** Вкладки опыта на странице [page]: у опыта без таймлайна — только код и лог. */
+    fun tabs(page: Int): List<Tab> = if (hasTimeline(page)) Tab.entries else listOf(Tab.Code, Tab.Log)
+
+    /** Куда переключиться после запуска: на таймлайн, а у опыта без него — на лог. */
+    fun tabAfterRun(page: Int): Tab = if (hasTimeline(page)) Tab.Timeline else Tab.Log
+
+    /** Выбранная вкладка [tab] на странице [page]; таймлайна у опыта нет — лог. */
+    fun shownTab(tab: Tab, page: Int): Tab = if (tab in tabs(page)) tab else Tab.Log
+
+    private fun hasTimeline(page: Int): Boolean = ids.getOrNull(page - 1) !in withoutTimeline
+
     /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
     fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
 
@@ -60,6 +76,9 @@ class PracticeReader(private val lesson: Int, private val ids: List<String>) {
     private fun firstNotRun(ran: Set<String>): Int? = ids.indices.firstOrNull { !isRan(it, ran) }
 
     enum class TapAction { Back, Next, Start, Finish, None }
+
+    /** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
+    enum class Tab { Code, Timeline, Log }
 
     private companion object {
         const val BACK_ZONE = 1f / 3

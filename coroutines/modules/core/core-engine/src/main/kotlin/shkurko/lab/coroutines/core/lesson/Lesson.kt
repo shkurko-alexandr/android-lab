@@ -42,9 +42,11 @@ class Scenario(
     /** Что произойдёт и на что смотреть — на вкладке «Код» над кодом; не длиннее [DESCRIPTION_MAX], чтобы код был виден. */
     val description: String,
     val actions: List<ExperimentAction>,
+    /** false — показывать нечего, кроме лога (опыт без корутин или без смены потоков): вкладки «Таймлайн» нет. */
+    val timeline: Boolean = true,
 ) {
-    constructor(id: String, title: String, description: String, action: () -> Unit) :
-        this(id, title, description, listOf(ExperimentAction("Запустить", action)))
+    constructor(id: String, title: String, description: String, timeline: Boolean = true, action: () -> Unit) :
+        this(id, title, description, listOf(ExperimentAction("Запустить", action)), timeline)
 
     companion object {
         const val TITLE_MAX = 20

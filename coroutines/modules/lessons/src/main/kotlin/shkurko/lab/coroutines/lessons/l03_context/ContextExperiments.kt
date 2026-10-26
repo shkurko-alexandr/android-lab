@@ -28,6 +28,7 @@ object ContextLesson : Lesson(
                 title = "Что внутри контекста",
                 description = "Печатаем все элементы контекста корутины. Обычно там: Job (сама корутина), " +
                     "CoroutineName, CoroutineExceptionHandler (его добавил scope экрана) и Dispatcher.",
+                timeline = false,
             ) {
                 scope.launch(CoroutineName("A")) {
                     watch()
@@ -45,6 +46,7 @@ object ContextLesson : Lesson(
                 description = "Контекст — это \"map\" по ключам. При + элемент справа ЗАМЕНЯЕТ элемент с тем " +
                     "же ключом. " +
                     "Имя \"first\" перезапишется на \"second\". minusKey убирает элемент.",
+                timeline = false,
             ) {
                 val context = Dispatchers.IO +
                     CoroutineName("first") +
@@ -111,6 +113,7 @@ object ContextLesson : Lesson(
                 description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на Default — " +
                     "там значения нет (null). Фикс: threadLocal.asContextElement(value) — корутина сама " +
                     "выставляет значение на любом потоке, где выполняется. (Так же работает MDC в логгерах.)",
+                timeline = false,
             ) {
                 currentUser.set("alice") // на main-потоке
                 scope.launch(CoroutineName("plain")) {
