@@ -28,7 +28,7 @@ val syncTopic = TheoryTopic(
                     }
             """.trimIndent(),
             lessons = listOf(
-                lesson(9, "Починка гонки через Mutex: ждущие корутины серые, а не оранжевые"),
+                lesson(9, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
             ),
         ),
         TheoryCard(

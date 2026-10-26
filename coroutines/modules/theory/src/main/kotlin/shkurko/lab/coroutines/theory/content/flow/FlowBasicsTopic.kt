@@ -98,7 +98,7 @@ val flowBasicsTopic = TheoryTopic(
                     .collect { show(it) } // на Main
             """.trimIndent(),
             lessons = listOf(
-                lesson(11, "\"Цвет по потокам\": источник на IO, сборщик на Main"),
+                lesson(11, "Цвет полосы — поток: источник на IO, сборщик на Main"),
             ),
         ),
         TheoryCard(

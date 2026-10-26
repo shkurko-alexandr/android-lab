@@ -168,7 +168,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 launch(IO) { file.readText() }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "Вся тема: включи \"Цвет по потокам\" и сравни опыты между собой"),
+                lesson(4, "Вся тема: сравни цвета полос — на каком потоке шла корутина"),
             ),
         ),
         TheoryCard(

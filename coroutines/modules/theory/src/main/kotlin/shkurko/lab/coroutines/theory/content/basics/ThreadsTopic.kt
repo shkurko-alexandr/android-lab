@@ -37,7 +37,7 @@ val threadsTopic = TheoryTopic(
                 }  // Thread-1
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "Включи \"Цвет по потокам\": видно, на каком потоке работает каждая корутина"),
+                lesson(4, "Цвет полосы — поток: видно, на каком потоке работает каждая корутина"),
             ),
         ),
         TheoryCard(
@@ -90,7 +90,7 @@ val threadsTopic = TheoryTopic(
                 println("идём дальше сразу")
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "Сравни \"delay не блокирует\" и \"sleep держит поток\": серая полоса против оранжевой"),
+                lesson(1, "Сравни \"delay не блокирует\" и \"sleep держит поток\": пунктир против штриховки"),
             ),
         ),
         TheoryCard(
@@ -128,7 +128,7 @@ val threadsTopic = TheoryTopic(
                 repeat(4) { thread { work() } }
             """.trimIndent(),
             lessons = listOf(
-                lesson(4, "\"Default: вычисления\": зелёные полосы идут одновременно на разных потоках"),
+                lesson(4, "\"Default: вычисления\": полосы разного цвета идут одновременно — разные потоки"),
             ),
         ),
         TheoryCard(

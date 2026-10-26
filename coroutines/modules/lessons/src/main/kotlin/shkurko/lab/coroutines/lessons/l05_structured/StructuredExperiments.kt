@@ -34,7 +34,7 @@ object StructuredLesson : Lesson(
                 id = "parent-waits",
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
-                    "все дети (тонкая полоса \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
+                    "все дети (пунктир \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
