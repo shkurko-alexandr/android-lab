@@ -5,6 +5,14 @@
 Запись версии — с подразделами Features (новое), Changes (переделки), Fixes (исправленные баги).
 Ранние версии восстановлены по истории коммитов.
 
+## 0.21.0
+### Features
+- Тема 7 «Исключения и supervisor»: try вокруг launch и внутри, async-ребёнок и корневой async, supervisorScope,
+  ловушка launch(SupervisorJob()), где срабатывает CoroutineExceptionHandler.
+
+### Fixes
+- Тема 5: в опытах «Ошибка идёт вверх» и «SupervisorJob» ребёнок не падал — исключение не бросалось.
+
 ## 0.20.0
 ### Features
 - Тема 6 «Отмена: все нюансы»: CPU-цикл и ensureActive, yield, runInterruptible, catch, который глотает отмену,
