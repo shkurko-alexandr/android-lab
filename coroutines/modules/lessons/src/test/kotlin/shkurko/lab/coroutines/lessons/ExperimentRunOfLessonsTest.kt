@@ -3,9 +3,11 @@ package shkurko.lab.coroutines.lessons
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.trace.LaneStatus
@@ -20,8 +22,12 @@ class ExperimentRunOfLessonsTest {
         val tracer = Tracer()
         val lesson = allLessons.first { it.number == lessonNumber }
         lesson.scenarios(scope, tracer).first { it.id == experimentId }.actions.forEach { it.run() }
-        test.advanceUntilIdle()
-        return tracer.snapshot.value.lanes.associate { it.name to it.status }
+        // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
+        test.advanceTimeBy(30_000)
+        test.runCurrent()
+        val lanes = tracer.snapshot.value.lanes.associate { it.name to it.status }
+        scope.cancel()
+        return lanes
     }
 
     @Test
@@ -139,5 +145,17 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
         assertEquals(LaneStatus.COMPLETED, run(14, "retry")["collector"])
         assertEquals(LaneStatus.COMPLETED, run(14, "retry-backoff")["collector"])
+    }
+
+    @Test
+    fun hotFlowExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.CANCELLED, run(15, "state-flow")["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(15, "state-flow")["clicks"])
+        val hot = run(15, "cold-vs-hot")
+        assertEquals(LaneStatus.CANCELLED, hot["hot 2"])
+        val subscribed = run(15, "while-subscribed")
+        assertEquals(LaneStatus.CANCELLED, subscribed["A"])
+        assertEquals(LaneStatus.CANCELLED, subscribed["B"])
+        assertEquals(LaneStatus.CANCELLED, subscribed["sensor"], "источник заснул после ухода B")
     }
 }

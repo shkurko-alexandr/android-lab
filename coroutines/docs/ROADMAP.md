@@ -33,7 +33,7 @@
 | [ ] | 12. Backpressure | buffer, conflate, collectLatest, debounce, sample | ✅ |
 | [ ] | 13. Комбинирование | flatMapConcat / Merge / Latest, combine, zip | ✅ |
 | [ ] | 14. Ошибки | catch, retry / retryWhen, onCompletion, exception transparency | ✅ |
-| [ ] | 15. Горячие потоки | StateFlow, SharedFlow, replay / buffer / overflow, stateIn / shareIn, WhileSubscribed | ⏳ |
+| [ ] | 15. Горячие потоки | StateFlow, SharedFlow, replay / buffer / overflow, stateIn / shareIn, WhileSubscribed | ✅ |
 | [ ] | 16. Мосты | callbackFlow, channelFlow, awaitClose | ⏳ |
 
 ## Часть III. Android
