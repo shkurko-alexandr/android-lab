@@ -98,4 +98,11 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, select["collector"])
         assertEquals(LaneStatus.CANCELLED, select["slow"])
     }
+
+    @Test
+    fun coldFlowExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.COMPLETED, run(11, "cold-start")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(11, "terminal")["collector"])
+        // emit-wrong-context и flow-on уходят на настоящий IO — их проверяет ColdFlowTest
+    }
 }

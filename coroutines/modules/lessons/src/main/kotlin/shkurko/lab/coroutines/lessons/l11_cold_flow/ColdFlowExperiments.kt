@@ -1,0 +1,167 @@
+package shkurko.lab.coroutines.lessons.l11_cold_flow
+
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.trace.Tracer
+
+// Урок 11: опыты для экрана. Что изучаем — в ColdFlow.kt.
+
+object ColdFlowLesson : Lesson(
+    number = 11,
+    title = "Flow: холодные потоки",
+    summary = "Flow — описание потока значений: пока нет collect, ничего не происходит. emit и collect " +
+        "идут в одной корутине, шаг за шагом. Контекст источника меняет только flowOn.",
+) {
+    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+        listOf(
+            Scenario(
+                id = "cold-start",
+                title = "Холодный старт",
+                description = "flow { } создан сразу, но блок не выполняется: в логе тишина 1 с. " +
+                    "Только collect запускает его. emit и collect — на одной дорожке: это одна " +
+                    "корутина, emit просто вызывает код коллектора.",
+            ) {
+                val numbers = flow {
+                    log("блок flow запущен")
+                    for (i in 1..3) {
+                        pause(400)
+                        emit(i)
+                    }
+                }
+                scope.launch(CoroutineName("collector")) {
+                    watch()
+                    log("flow создан, жду 1 с")
+                    pause(1000)
+                    numbers.collect { log("получил $it") }
+                    log("collect закончился")
+                }
+            },
+
+            Scenario(
+                id = "two-collects",
+                title = "Два collect",
+                description = "Один и тот же flow собирают две корутины. Каждый collect — " +
+                    "свой независимый запуск блока: \"блок flow запущен\" в логе дважды. " +
+                    "Холодный flow не делит значения между подписчиками.",
+            ) {
+                val numbers = flow {
+                    log("блок flow запущен")
+                    for (i in 1..3) {
+                        pause(400)
+                        emit(i)
+                    }
+                }
+                for (name in listOf("A", "B")) {
+                    scope.launch(CoroutineName(name)) {
+                        watch()
+                        numbers.collect { log("получил $it") }
+                    }
+                }
+            },
+
+            Scenario(
+                id = "operator-chain",
+                title = "Цепочка операторов",
+                description = "map и filter не собирают список, а пропускают значения по одному: " +
+                    "1 проходит map → filter → collect, только потом источник делает 2. " +
+                    "Смотри порядок строк в логе.",
+            ) {
+                scope.launch(CoroutineName("collector")) {
+                    watch()
+                    flow {
+                        for (i in 1..4) {
+                            log("emit $i")
+                            emit(i)
+                            pause(300)
+                        }
+                    }
+                        .map {
+                            log("map $it")
+                            it * 10
+                        }
+                        .filter { it != 20 }
+                        .collect { log("collect $it") }
+                }
+            },
+
+            Scenario(
+                id = "terminal",
+                title = "first() — стоп",
+                description = "Источник обещает 5 значений, но first() берёт первое и отменяет " +
+                    "поток: блок flow останавливается, finally пишет \"источник остановлен\". " +
+                    "Терминальный оператор и запускает, и останавливает.",
+            ) {
+                val numbers = flow {
+                    try {
+                        for (i in 1..5) {
+                            pause(400)
+                            log("emit $i")
+                            emit(i)
+                        }
+                    } finally {
+                        log("источник остановлен")
+                    }
+                }
+                scope.launch(CoroutineName("collector")) {
+                    watch()
+                    log("first() = ${numbers.first()}")
+                }
+            },
+
+            Scenario(
+                id = "emit-wrong-context",
+                title = "emit из withContext",
+                description = "emit внутри withContext(IO) — нарушение правила: flow должен отдавать " +
+                    "значения в контексте коллектора. Коллектор падает с IllegalStateException " +
+                    "\"Flow invariant is violated\" 💥.",
+            ) {
+                val broken = flow {
+                    withContext(Dispatchers.IO) {
+                        emit(1)
+                    }
+                }
+                scope.launch(CoroutineName("collector")) {
+                    watch()
+                    broken.collect { log("не напечатается") }
+                }
+            },
+
+            Scenario(
+                id = "flow-on",
+                title = "flowOn",
+                description = "flowOn(IO) переносит на IO всё, что выше него: у источника своя " +
+                    "дорожка другого цвета. Коллектор остаётся на main. Между ними — канал: " +
+                    "источник может идти на шаг впереди.",
+            ) {
+                val source = flow {
+                    watch()
+                    for (i in 1..3) {
+                        log("читаю $i")
+                        pause(500)
+                        emit(i)
+                    }
+                }
+                val io = Dispatchers.IO
+                val name = CoroutineName("source")
+                scope.launch(CoroutineName("collector")) {
+                    watch()
+                    suspended("collect") {
+                        source.flowOn(io + name).collect {
+                            log("показываю $it")
+                        }
+                    }
+                }
+            },
+        )
+    }
+}

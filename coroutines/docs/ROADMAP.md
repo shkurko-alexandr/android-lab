@@ -29,7 +29,7 @@
 
 | | Урок | Главное | Статус |
 |---|---|---|---|
-| [ ] | 11. Холодный Flow | builders, операторы, context preservation, flowOn | ⏳ |
+| [ ] | 11. Холодный Flow | builders, операторы, context preservation, flowOn | ✅ |
 | [ ] | 12. Backpressure | buffer, conflate, collectLatest, debounce, sample | ⏳ |
 | [ ] | 13. Комбинирование | flatMapConcat / Merge / Latest, combine, zip | ⏳ |
 | [ ] | 14. Ошибки | catch, retry / retryWhen, onCompletion, exception transparency | ⏳ |
