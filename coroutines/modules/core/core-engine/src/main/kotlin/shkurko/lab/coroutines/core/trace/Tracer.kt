@@ -120,6 +120,20 @@ class Tracer {
     }
 
     /**
+     * Обернуть блокирующий вызов, чтобы на таймлайне была штриховка: поток занят, но простаивает.
+     * `tracer.blocking("runInterruptible") { sleepInterruptible(3000) }`
+     */
+    suspend fun <T> blocking(note: String, block: suspend () -> T): T {
+        val job = currentCoroutineContext().job
+        mark(job, SegmentKind.BLOCKED, note)
+        try {
+            return block()
+        } finally {
+            mark(job, SegmentKind.RUNNING)
+        }
+    }
+
+    /**
      * Thread.sleep — блокирует поток. Отмена на него НЕ действует.
      * На таймлайне — оранжевый: поток занят и ничего полезного не делает.
      */

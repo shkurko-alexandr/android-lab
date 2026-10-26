@@ -194,4 +194,16 @@ class ExperimentCodeTest {
             ExperimentCode.clean(body),
         )
     }
+
+    @Test
+    fun unwrapsBlockingLikeSuspended() {
+        val body = """
+            blocking("runInterruptible") { sleepInterruptible(3000) }
+            val data = blocking("чтение") {
+                readFile()
+            }
+        """
+
+        assertEquals("sleepInterruptible(3000)\nval data = readFile()", ExperimentCode.clean(body))
+    }
 }
