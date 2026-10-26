@@ -54,9 +54,9 @@ object BuildersLesson : Lesson(
             Scenario(
                 id = "sequential",
                 title = "Последовательно 2 с",
-                description = "Обычный код внутри корутины выполняется ПОСЛЕДОВАТЕЛЬНО, как в обычной функции. " +
-                    "user(), потом orders() — всего ~2 с. Это поведение по умолчанию — и это хорошо: " +
-                    "параллельность надо включать явно.",
+                description = "Обычный код внутри корутины выполняется ПОСЛЕДОВАТЕЛЬНО, как в обычной функции: " +
+                    "user(), потом orders() — всего ~2 с. Запрос — это ожидание сети: корутина приостановлена " +
+                    "(пунктир), поток свободен. Параллельность надо включать явно — следующий опыт.",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
@@ -149,8 +149,9 @@ object BuildersLesson : Lesson(
                 id = "run-blocking-main",
                 title = "runBlocking на main",
                 description = "runBlocking БЛОКИРУЕТ текущий поток, пока корутина внутри не закончится. " +
-                    "Вызываем его на main: 2 с интерфейс мёртв (пульс main стоит). runBlocking нужен в main() " +
-                    "консольных программ и иногда в мостах к блокирующему коду, но не в Android UI.",
+                    "На main это тот же фриз, что Thread.sleep в теме 1: 2 с пульс main стоит, " +
+                    "таймлайн появится после. runBlocking — для main() консольных программ и мостов " +
+                    "к блокирующему коду, не для Android UI.",
             ) {
                 logPlain("runBlocking { delay(2.seconds) } на main")
                 runBlocking { delay(2.seconds) }
@@ -160,30 +161,23 @@ object BuildersLesson : Lesson(
             Scenario(
                 id = "start-undispatched",
                 title = "Старт: UNDISPATCHED",
-                description = "launch(Dispatchers.Main) кладёт корутину в очередь main-потока: сначала " +
-                    "доделается текущий код (\"2\"), потом начнётся корутина (\"3\"). " +
-                    "Тот же Dispatchers.Main, но start = UNDISPATCHED: корутина выполняется сразу, " +
-                    "до первой приостановки (\"4\" перед \"5\").",
+                description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +
+                    "main: она начнётся, когда текущий код доделается (\"4\" — последней). " +
+                    "start = UNDISPATCHED выполняет её сразу, до первой приостановки (\"2\" — сразу за \"1\").",
             ) {
-                scope.launch(
-                    CoroutineName("parent"),
-                    start = CoroutineStart.UNDISPATCHED,
-                ) {
+                scope.launch(CoroutineName("parent")) {
                     watch()
-                    val main = Dispatchers.Main
-                    log("1: запускаю launch(Main)")
-                    launch(main + CoroutineName("dispatched")) {
-                        log("3: дочерняя (DEFAULT)")
+                    launch(Dispatchers.Main) {
+                        log("4: обычный launch — в очередь")
                     }
-                    log("2: строка после launch")
-                    pause(300)
+                    log("1: после launch")
                     launch(
-                        main + CoroutineName("undispatched"),
+                        Dispatchers.Main,
                         start = CoroutineStart.UNDISPATCHED,
                     ) {
-                        log("4: дочерняя (UNDISPATCHED)")
+                        log("2: UNDISPATCHED — сразу")
                     }
-                    log("5: строка после launch")
+                    log("3: после launch")
                 }
             },
         )
