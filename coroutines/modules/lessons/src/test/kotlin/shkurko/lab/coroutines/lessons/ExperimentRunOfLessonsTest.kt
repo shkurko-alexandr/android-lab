@@ -116,4 +116,15 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
         assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
     }
+
+    @Test
+    fun combiningExperimentsEndAsDescribed() {
+        assertEquals(null, run(13, "flat-map-concat")["user 1"], "concat — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-merge")["user 3"])
+        val latest = run(13, "flat-map-latest")
+        assertEquals(LaneStatus.CANCELLED, latest["search ko"])
+        assertEquals(LaneStatus.COMPLETED, latest["search kotlin"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine")["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "zip")["collector"])
+    }
 }
