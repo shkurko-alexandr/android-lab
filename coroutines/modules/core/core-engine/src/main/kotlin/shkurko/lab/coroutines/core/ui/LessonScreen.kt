@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +63,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
@@ -431,9 +433,11 @@ private fun ExperimentPage(
     started: Boolean,
     onCancelAll: () -> Unit,
 ) {
+    val numberStyle = MaterialTheme.typography.displayLarge
+    val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            ExperimentTab.Code -> CodeView(description, code)
+            ExperimentTab.Code -> CodeView(description, code, bottomSpace = numberHeight)
 
             ExperimentTab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -448,7 +452,7 @@ private fun ExperimentPage(
         }
         Text(
             "$number",
-            style = MaterialTheme.typography.displayLarge,
+            style = numberStyle,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
             modifier = Modifier
@@ -462,16 +466,18 @@ private fun ExperimentPage(
 /**
  * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
  * и код с подсветкой. Строки кода не длиннее [ExperimentCode.WIDTH] — влезают в экран; прокрутка вбок — страховка.
+ * [bottomSpace] под кодом — чтобы долистать последние строки выше крупного номера опыта.
  */
 @Composable
-private fun CodeView(description: String, code: String?) {
+private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
     val colors = LabTheme.colors.code
     Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
             .verticalScroll(rememberScrollState())
-            .padding(LabTheme.spacing.m),
+            .padding(LabTheme.spacing.m)
+            .padding(bottom = bottomSpace),
         verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
