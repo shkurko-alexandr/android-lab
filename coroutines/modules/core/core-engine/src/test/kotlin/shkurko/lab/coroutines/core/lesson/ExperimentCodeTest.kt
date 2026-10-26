@@ -119,6 +119,28 @@ class ExperimentCodeTest {
     }
 
     @Test
+    fun topLevelValThatBodyUsesIsShownLikeFunction() {
+        val studied = """
+            /** Привязан к потоку. */
+            val currentUser = ThreadLocal<String?>()
+
+            val unused = 1
+
+            fun user() =
+                currentUser.get()
+                    .let {
+                        val name = it
+                        name
+                    }
+        """.trimIndent()
+
+        assertEquals(
+            listOf("val currentUser = ThreadLocal<String?>()"),
+            ExperimentCode.studied("currentUser.get(); name", listOf(studied)),
+        )
+    }
+
+    @Test
     fun renderLabelsSeveralActionsAndAddsStudiedCode() {
         val code = ExperimentCode.render(
             labels = listOf("Ждать", "Позвонить"),

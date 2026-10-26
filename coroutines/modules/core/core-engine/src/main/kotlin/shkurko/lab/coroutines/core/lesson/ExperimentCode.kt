@@ -55,7 +55,7 @@ object ExperimentCode {
     }
 
     /**
-     * Объявления из [sources] (функции, классы), которые вызывает [code], — без KDoc и служебного.
+     * Объявления из [sources] (функции, классы, `val`), которые вызывает [code], — без KDoc и служебного.
      * Класс попадает, если код называет его или его функцию (`doorbell.ring(…)` → `class Doorbell`).
      */
     fun studied(code: String, sources: List<String>): List<String> {
@@ -80,7 +80,8 @@ object ExperimentCode {
         var from = 0
         while (true) {
             val head = DECLARATION.find(source, from) ?: break
-            val (kind, name) = head.destructured
+            val kind = head.groupValues[1].ifEmpty { head.groupValues[2] }
+            val name = head.groupValues[3]
             val end = declarationEnd(source, head.range.last + 1)
             when {
                 kind == "object" && name.endsWith("Lesson") -> from = head.range.last + 1
@@ -186,10 +187,12 @@ object ExperimentCode {
 
     private val SCENARIO = Regex("""\bScenario\(""")
     private val ACTION = Regex("""\bExperimentAction\(""")
+
+    /** `val` — только верхнего уровня, без отступа: иначе попадали бы локальные переменные функций. */
     private val DECLARATION = Regex(
-        """(?m)^[ \t]*(?:(?:private|internal|public|override|suspend|inline|data|abstract|open""" +
-            """|fun(?= interface))\s+)*""" +
-            """(fun|class|interface|object)\s+(?:<[^>]*>\s*)?(?:\w+\.)?(\w+)""",
+        """(?m)^(?:[ \t]*(?:(?:private|internal|public|override|suspend|inline|data|abstract|open""" +
+            """|fun(?= interface))\s+)*(fun|class|interface|object)|(?:(?:private|internal)\s+)?(val))""" +
+            """\s+(?:<[^>]*>\s*)?(?:\w+\.)?(\w+)""",
     )
     private val MEMBER = Regex("""\bfun\s+(?:\w+\.)?(\w+)\(""")
     private val KDOC = Regex("""[ \t]*/\*\*[\s\S]*?\*/\n""")
