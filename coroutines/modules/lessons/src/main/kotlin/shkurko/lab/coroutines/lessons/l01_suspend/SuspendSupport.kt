@@ -4,10 +4,6 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
@@ -70,32 +66,27 @@ fun residentMemoryMb(): Long? = runCatching {
 }.getOrNull()
 
 /**
- * [count] настоящих потоков, каждый спит [waitMs].
- * БЛОКИРУЮЩАЯ функция (join ждёт потоки) — вызывать только не на main, например в withContext(IO).
+ * Замер запуска задач: создан — запомнил потоки и память до старта,
+ * [peak] — сразу после запуска, [report] — итог, когда задачи закончились.
  */
-fun spawnThreads(count: Int, waitMs: Long): SpawnReport = measureSpawn(
-    count,
-    start = { List(count) { thread { Thread.sleep(waitMs) } } },
-    await = { it.forEach(Thread::join) },
-)
+class SpawnMeter(private val count: Int) {
+    private val threadsBefore = liveThreadCount()
+    private val memoryBefore = residentMemoryMb()
+    private val startedAt = System.nanoTime()
+    private var startMs = 0L
+    private var threadsPeak = threadsBefore
+    private var memoryPeak = memoryBefore
 
-/** [count] корутин, каждая делает delay([waitMs]). Работают на диспетчере вызывающего. */
-suspend fun spawnCoroutines(count: Int, waitMs: Long): SpawnReport = coroutineScope {
-    measureSpawn(count, start = { List(count) { launch { delay(waitMs) } } }, await = { it.joinAll() })
-}
+    fun peak() {
+        startMs = elapsedMs()
+        threadsPeak = liveThreadCount()
+        memoryPeak = residentMemoryMb()
+    }
 
-/** Общая часть замера: запустить задачи, снять показатели на пике, дождаться окончания. */
-private inline fun <T> measureSpawn(count: Int, start: () -> T, await: (T) -> Unit): SpawnReport {
-    val threadsBefore = liveThreadCount()
-    val memoryBefore = residentMemoryMb()
-    val startedAt = System.nanoTime()
-    val tasks = start()
-    val startMs = (System.nanoTime() - startedAt) / 1_000_000
-    val threadsPeak = liveThreadCount()
-    val memoryPeak = residentMemoryMb()
-    await(tasks)
-    val totalMs = (System.nanoTime() - startedAt) / 1_000_000
-    return SpawnReport(count, startMs, totalMs, threadsBefore, threadsPeak, memoryBefore, memoryPeak)
+    fun report(): SpawnReport =
+        SpawnReport(count, startMs, elapsedMs(), threadsBefore, threadsPeak, memoryBefore, memoryPeak)
+
+    private fun elapsedMs() = (System.nanoTime() - startedAt) / 1_000_000
 }
 
 /** Итог замера в лог. */
