@@ -158,4 +158,14 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.CANCELLED, subscribed["B"])
         assertEquals(LaneStatus.CANCELLED, subscribed["sensor"], "источник заснул после ухода B")
     }
+
+    @Test
+    fun bridgeExperimentsEndAsDescribed() {
+        // callback-flow и unsubscribe идут от настоящего потока «gps» — их проверяет BridgesTest
+        assertEquals(LaneStatus.FAILED, run(16, "no-await-close")["map"])
+        val channel = run(16, "channel-flow")
+        assertEquals(LaneStatus.COMPLETED, channel["cache"])
+        assertEquals(LaneStatus.COMPLETED, channel["network"])
+        assertEquals(LaneStatus.COMPLETED, channel["screen"])
+    }
 }
