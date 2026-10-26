@@ -1,9 +1,11 @@
 package shkurko.lab.coroutines.lessons.l03_context
 
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
@@ -26,17 +28,22 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "context-elements",
                 title = "Что внутри контекста",
-                description = "Печатаем все элементы контекста корутины. Обычно там: Job (сама корутина), " +
-                    "CoroutineName, CoroutineExceptionHandler (его добавил scope экрана) и Dispatcher.",
+                description = "Контекст — набор элементов по ключам: достаём каждый через context[Ключ]. " +
+                    "Обычно там Job (сама корутина), CoroutineName, CoroutineExceptionHandler " +
+                    "(его добавил scope экрана) и Dispatcher.",
                 timeline = false,
             ) {
                 scope.launch(CoroutineName("A")) {
                     watch()
                     val context = currentCoroutineContext()
-                    context.describe().forEach { log("• $it") }
-                    // достаём элемент по ключу
-                    val byKey = context[CoroutineDispatcher]
-                    log("по ключу: $byKey")
+                    log("Job: ${context[Job]}")
+                    log("имя: ${context[CoroutineName]?.name}")
+                    val handler =
+                        context[CoroutineExceptionHandler]
+                    log("обработчик ошибок: ${handler != null}")
+                    val dispatcher =
+                        context[CoroutineDispatcher]
+                    log("диспетчер: $dispatcher")
                 }
             },
 
@@ -51,17 +58,18 @@ object ContextLesson : Lesson(
                 val context = Dispatchers.IO +
                     CoroutineName("first") +
                     CoroutineName("second")
-                logPlain("сумма: ${context.describe()}")
+                logPlain("сумма: $context")
                 val noName = context.minusKey(CoroutineName)
-                logPlain("minusKey: ${noName.describe()}")
+                logPlain("minusKey: $noName")
                 logPlain("name = ${context[CoroutineName]?.name}")
             },
 
             Scenario(
                 id = "inheritance",
                 title = "Наследование",
-                description = "Ребёнок наследует контекст родителя (имя, диспетчер, RequestId), но получает " +
-                    "СВОЙ Job. Второй ребёнок переопределяет имя — остальное по-прежнему от родителя.",
+                description = "Ребёнок наследует контекст родителя — имя, диспетчер, RequestId (наш элемент: " +
+                    "id запроса для логов), — но получает СВОЙ Job. Первый ребёнок без своего имени: " +
+                    "на таймлайне и в логе он тоже \"parent\". Второй задаёт имя child2, остальное — от родителя.",
             ) {
                 val parentContext = CoroutineName("parent") +
                     Dispatchers.Default + RequestId("r-42")
@@ -74,7 +82,7 @@ object ContextLesson : Lesson(
                         watch()
                         val ctx = currentCoroutineContext()
                         val name = ctx[CoroutineName]?.name
-                        log("child1: имя $name")
+                        log("child1: имя $name — от родителя")
                         log("child1: ${currentRequestId()}")
                         val ownJob = ctx.job !== parentJob
                         log("child1: свой Job? $ownJob")
@@ -91,8 +99,9 @@ object ContextLesson : Lesson(
 
             Scenario(
                 id = "with-context-temporary",
-                title = "withContext временно",
-                description = "Внутри withContext — другое имя и другой поток. После блока всё возвращается как было.",
+                title = "Контекст на время",
+                description = "Внутри withContext — другое имя и другой поток (IO). Thread.sleep изображает " +
+                    "блокирующее чтение БД — для такого IO и нужен. После блока имя и поток — снова как были.",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()

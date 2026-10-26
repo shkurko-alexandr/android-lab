@@ -32,11 +32,5 @@ suspend fun currentName(): String? {
     return context[CoroutineName]?.name
 }
 
-/** Человекочитаемый список элементов контекста. fold — обход всех элементов. */
-fun CoroutineContext.describe(): List<String> =
-    fold(emptyList()) { acc, element ->
-        acc + element.toString()
-    }
-
 /** Обычный ThreadLocal — привязан к ПОТОКУ, а корутина может менять потоки. */
 val currentUser = ThreadLocal<String?>()
