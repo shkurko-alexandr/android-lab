@@ -12,6 +12,7 @@ import shkurko.lab.coroutines.lessons.l08_parallel.ParallelLesson
 import shkurko.lab.coroutines.lessons.l09_shared.SharedStateLesson
 import shkurko.lab.coroutines.lessons.l10_channels.ChannelsLesson
 import shkurko.lab.coroutines.lessons.l11_cold_flow.ColdFlowLesson
+import shkurko.lab.coroutines.lessons.l12_backpressure.BackpressureLesson
 
 /** Готовые уроки — в порядке изучения. */
 val allLessons: List<Lesson> = listOf(
@@ -26,6 +27,7 @@ val allLessons: List<Lesson> = listOf(
     SharedStateLesson,
     ChannelsLesson,
     ColdFlowLesson,
+    BackpressureLesson,
 )
 
 /** Урок, который ещё в работе (см. docs/ROADMAP.md). */
@@ -33,7 +35,6 @@ data class PlannedLesson(val number: Int, val title: String)
 
 /** Что будет дальше — в порядке изучения. */
 val plannedLessons: List<PlannedLesson> = listOf(
-    PlannedLesson(12, "Flow: backpressure"),
     PlannedLesson(13, "Flow: комбинирование"),
     PlannedLesson(14, "Flow: ошибки и retry"),
     PlannedLesson(15, "StateFlow и SharedFlow"),

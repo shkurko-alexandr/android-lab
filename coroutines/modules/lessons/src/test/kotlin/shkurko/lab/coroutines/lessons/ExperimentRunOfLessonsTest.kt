@@ -105,4 +105,15 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, run(11, "terminal")["collector"])
         // emit-wrong-context и flow-on уходят на настоящий IO — их проверяет ColdFlowTest
     }
+
+    @Test
+    fun backpressureExperimentsFinishAndSourceGetsOwnLaneOnlyWithBuffer() {
+        assertEquals(null, run(12, "slow-collector")["source"], "без буфера источник — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(12, "buffer")["source"])
+        listOf("slow-collector", "buffer", "conflate", "collect-latest").forEach { id ->
+            assertEquals(LaneStatus.COMPLETED, run(12, id)["collector"], id)
+        }
+        assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
+        assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
+    }
 }
