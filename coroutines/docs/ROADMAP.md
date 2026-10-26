@@ -10,7 +10,7 @@
 - [ ] После частей II–III — «Лучшие практики» и «Устранение проблем»
 - [ ] Для работы с существующими проектами — «Миграция»; «Каверзные вопросы» — по желанию
 
-## Часть I. Основы корутин — уроки 1–8 готовы
+## Часть I. Основы корутин — уроки 1–9 готовы
 
 | | Урок | Главное | Статус |
 |---|---|---|---|
@@ -22,7 +22,7 @@
 | [ ] | 6. Отмена | кооперативность, isActive / ensureActive / yield, CPU-цикл, NonCancellable, withTimeout, проглоченный CancellationException, cancel vs cancelChildren | ✅ |
 | [ ] | 7. Исключения | launch vs async, CoroutineExceptionHandler, supervisorScope, ловушка `launch(SupervisorJob())` | ✅ |
 | [ ] | 8. Параллельная работа | fan-out / fan-in, Semaphore, «первый ответ» через select, частичные ошибки | ✅ |
-| [ ] | 9. Общее состояние | гонки, Mutex, atomic, thread confinement, actor | ⏳ |
+| [ ] | 9. Общее состояние | гонки, Mutex, atomic, thread confinement, actor | ✅ |
 | [ ] | 10. Channels | типы буферов, produce, fan-in / fan-out, select | ⏳ |
 
 ## Часть II. Flow
