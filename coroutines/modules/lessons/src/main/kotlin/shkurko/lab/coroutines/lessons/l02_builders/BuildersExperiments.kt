@@ -74,7 +74,9 @@ object BuildersLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
-                    val dashboard = loadDashboardParallel(api)
+                    val dashboard = suspended("ждёт детей") {
+                        loadDashboardParallel(api)
+                    }
                     log("готово: $dashboard")
                 }
             },

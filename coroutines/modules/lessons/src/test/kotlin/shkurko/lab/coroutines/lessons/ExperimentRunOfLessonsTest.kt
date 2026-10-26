@@ -9,14 +9,20 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
+import shkurko.lab.coroutines.core.trace.SegmentKind
 import shkurko.lab.coroutines.core.trace.Tracer
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfLessonsTest {
 
-    private fun run(lessonNumber: Int, experimentId: String): Map<String, LaneStatus> {
+    private fun run(lessonNumber: Int, experimentId: String): Map<String, LaneStatus> =
+        lanes(lessonNumber, experimentId).associate { it.name to it.status }
+
+    private fun lanes(lessonNumber: Int, experimentId: String): List<Lane> {
         val test = TestScope(StandardTestDispatcher())
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
@@ -25,9 +31,20 @@ class ExperimentRunOfLessonsTest {
         // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
         test.advanceTimeBy(30_000)
         test.runCurrent()
-        val lanes = tracer.snapshot.value.lanes.associate { it.name to it.status }
+        val lanes = tracer.snapshot.value.lanes
         scope.cancel()
         return lanes
+    }
+
+    @Test
+    fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
+        val screen = lanes(2, "parallel-async").first { it.name == "screen" }
+
+        // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
+        assertTrue(
+            screen.segments.any { it.kind == SegmentKind.SUSPENDED },
+            "screen ждёт await() — должна быть приостановлена, а не работать: ${screen.segments.map { it.kind }}",
+        )
     }
 
     @Test
