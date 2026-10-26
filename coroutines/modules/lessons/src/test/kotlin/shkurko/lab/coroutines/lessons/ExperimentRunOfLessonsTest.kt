@@ -67,4 +67,20 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.CANCELLED, trap["B"])
         assertEquals(LaneStatus.FAILED, trap["parent"])
     }
+
+    @Test
+    fun parallelExperimentsEndAsDescribed() {
+        val first = run(8, "first-wins")
+        assertEquals(LaneStatus.COMPLETED, first["mirror B"])
+        assertEquals(LaneStatus.CANCELLED, first["mirror A"])
+        assertEquals(LaneStatus.COMPLETED, first["loader"])
+        val all = run(8, "one-error-cancels-all")
+        assertEquals(LaneStatus.FAILED, all["file 3"])
+        assertEquals(LaneStatus.CANCELLED, all["file 1"])
+        assertEquals(LaneStatus.FAILED, all["loader"])
+        val partial = run(8, "partial-errors")
+        assertEquals(LaneStatus.FAILED, partial["file 3"])
+        assertEquals(LaneStatus.COMPLETED, partial["file 1"])
+        assertEquals(LaneStatus.COMPLETED, partial["loader"])
+    }
 }

@@ -112,15 +112,17 @@ object ExceptionsLesson : Lesson(
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
-                    supervisorScope {
-                        launch(CoroutineName("A")) {
-                            watch()
-                            pause(500)
-                            throw IOException("A упал")
-                        }
-                        launch(CoroutineName("B")) {
-                            watch()
-                            pause(1500)
+                    suspended("ждёт детей") {
+                        supervisorScope {
+                            launch(CoroutineName("A")) {
+                                watch()
+                                pause(500)
+                                throw IOException("A упал")
+                            }
+                            launch(CoroutineName("B")) {
+                                watch()
+                                pause(1500)
+                            }
                         }
                     }
                     log("supervisorScope закончился")
