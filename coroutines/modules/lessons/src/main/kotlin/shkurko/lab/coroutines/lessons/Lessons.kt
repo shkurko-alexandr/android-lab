@@ -6,6 +6,7 @@ import shkurko.lab.coroutines.lessons.l02_builders.BuildersLesson
 import shkurko.lab.coroutines.lessons.l03_context.ContextLesson
 import shkurko.lab.coroutines.lessons.l04_dispatchers.DispatchersLesson
 import shkurko.lab.coroutines.lessons.l05_structured.StructuredLesson
+import shkurko.lab.coroutines.lessons.l06_cancellation.CancellationLesson
 
 /** Готовые уроки — в порядке изучения. */
 val allLessons: List<Lesson> = listOf(
@@ -14,6 +15,7 @@ val allLessons: List<Lesson> = listOf(
     ContextLesson,
     DispatchersLesson,
     StructuredLesson,
+    CancellationLesson,
 )
 
 /** Урок, который ещё в работе (см. docs/ROADMAP.md). */
@@ -21,7 +23,6 @@ data class PlannedLesson(val number: Int, val title: String)
 
 /** Что будет дальше — в порядке изучения. */
 val plannedLessons: List<PlannedLesson> = listOf(
-    PlannedLesson(6, "Отмена: все нюансы"),
     PlannedLesson(7, "Исключения и supervisor"),
     PlannedLesson(8, "Параллельные задачи и лимиты"),
     PlannedLesson(9, "Общее состояние: Mutex, atomic"),
