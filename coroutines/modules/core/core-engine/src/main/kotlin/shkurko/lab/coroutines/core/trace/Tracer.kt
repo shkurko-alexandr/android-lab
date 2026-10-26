@@ -110,7 +110,7 @@ class Tracer {
      * `val user = tracer.suspended("await") { deferred.await() }`
      */
     suspend fun <T> suspended(note: String, block: suspend () -> T): T {
-        val job = currentCoroutineContext().job
+        val job = laneJob()
         mark(job, SegmentKind.SUSPENDED, note)
         try {
             return block()
@@ -124,7 +124,7 @@ class Tracer {
      * `tracer.blocking("runInterruptible") { sleepInterruptible(3000) }`
      */
     suspend fun <T> blocking(note: String, block: suspend () -> T): T {
-        val job = currentCoroutineContext().job
+        val job = laneJob()
         mark(job, SegmentKind.BLOCKED, note)
         try {
             return block()
@@ -138,7 +138,7 @@ class Tracer {
      * На таймлайне — оранжевый: поток занят и ничего полезного не делает.
      */
     suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") {
-        val job = currentCoroutineContext().job
+        val job = laneJob()
         mark(job, SegmentKind.BLOCKED, note)
         Thread.sleep(ms)
         mark(job, SegmentKind.RUNNING)
@@ -149,7 +149,7 @@ class Tracer {
      * cooperative = true — внутри цикла проверяем отмену (ensureActive) и уступаем поток (yield).
      */
     suspend fun cpuWork(ms: Long, cooperative: Boolean = false) {
-        val job = currentCoroutineContext().job
+        val job = laneJob()
         markThreadSwitch(job)
         val end = System.nanoTime() + ms * 1_000_000
         var x = 0L
@@ -168,12 +168,24 @@ class Tracer {
 
     /** Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). */
     suspend fun bodyFinished() {
-        mark(currentCoroutineContext().job, SegmentKind.SUSPENDED, "ждёт детей")
+        mark(laneJob(), SegmentKind.SUSPENDED, "ждёт детей")
     }
 
     // ---------------------------------------------------------------------------------------------
     // Внутренности
     // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Job дорожки, к которой относится текущий код. withTimeout и withContext запускают свой Job внутри —
+     * ищем дорожку по родителям; withContext(NonCancellable) рвёт связь с родителем — тогда по имени корутины.
+     */
+    private suspend fun laneJob(): Job {
+        val context = currentCoroutineContext()
+        val byName = context[CoroutineName]?.name?.let { name ->
+            _snapshot.value.lanes.lastOrNull { it.name == name && it.status == LaneStatus.ACTIVE }
+        }
+        return (findLane(context.job) ?: byName)?.job ?: context.job
+    }
 
     /** Ищем ближайшую «наблюдаемую» корутину, поднимаясь по родителям. */
     @OptIn(ExperimentalCoroutinesApi::class)
