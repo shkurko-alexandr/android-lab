@@ -58,13 +58,19 @@ object ExperimentCode {
      * Объявления из [sources] (функции, классы), которые вызывает [code], — без KDoc и служебного.
      * Класс попадает, если код называет его или его функцию (`doorbell.ring(…)` → `class Doorbell`).
      */
-    fun studied(code: String, sources: List<String>): List<String> = sources.flatMap(::declarations)
-        .filter { decl -> decl.names.any { Regex("""\b$it\b""").containsMatchIn(code) } }
-        .map { decl ->
+    fun studied(code: String, sources: List<String>): List<String> {
+        val called = { name: String -> Regex("""\b$name\b""").containsMatchIn(code) }
+        val all = sources.flatMap(::declarations)
+        // Класс, найденный по своему имени, забирает свои методы: однофамильцы в других классах не показываются.
+        val byName = all.filter { called(it.names.first()) }
+        val claimed = byName.flatMap { it.names.drop(1) }.toSet()
+        val byMember = all.filter { decl -> decl !in byName && decl.names.drop(1).any { called(it) && it !in claimed } }
+        return all.filter { it in byName || it in byMember }.map { decl ->
             clean(decl.text.replace(KDOC, ""))
                 .replace(PRIVATE, "")
                 .replace("fun Tracer.", "fun ")
         }
+    }
 
     private class Declaration(val names: List<String>, val text: String)
 

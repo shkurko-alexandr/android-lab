@@ -206,4 +206,28 @@ class ExperimentCodeTest {
 
         assertEquals("sleepInterruptible(3000)\nval data = readFile()", ExperimentCode.clean(body))
     }
+
+    @Test
+    fun classWithSameMethodNameIsNotShownWhenCalledClassIsFoundByName() {
+        val studied = """
+            class UnsafeCounter {
+                fun increment() {}
+            }
+            class MutexCounter {
+                suspend fun increment() {}
+            }
+            class Doorbell {
+                fun ring() {}
+            }
+        """.trimIndent()
+
+        val shown = ExperimentCode.studied("val c = UnsafeCounter()\nc.increment()\nbell.ring()", listOf(studied))
+
+        assertEquals(
+            listOf("class UnsafeCounter", "class Doorbell"),
+            shown.map {
+                it.lines().first().removeSuffix(" {")
+            },
+        )
+    }
 }
