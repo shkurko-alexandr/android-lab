@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.l06_cancellation
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.isActive
@@ -28,36 +27,25 @@ object CancellationLesson : Lesson(
         listOf(
             Scenario(
                 id = "cpu-loop-ignores-cancel",
-                title = "CPU-цикл не слышит",
-                description = "Цикл считает 3 с на Default, через 1 с его отменяют. В цикле нет точек " +
-                    "приостановки и проверок — он не знает об отмене: дорожка в ⊘ до конца цикла, " +
-                    "и даже строка после цикла выполняется.",
+                title = "CPU-цикл и отмена",
+                description = "Два цикла считают 3 с на Default, через 1 с их отменяют. \"crunch\" без точек " +
+                    "приостановки и проверок об отмене не знает: дорожка в ⊘ до конца цикла, строка после " +
+                    "цикла выполняется. \"checked\" вызывает ensureActive() на каждом шаге — обрывается сразу.",
             ) {
                 val cpu = Dispatchers.Default
-                val name = CoroutineName("crunch")
-                val job = scope.launch(cpu + name) {
+                val deaf = CoroutineName("crunch")
+                val a = scope.launch(cpu + deaf) {
                     watch()
                     crunch(3000)
                     log("после цикла, isActive=$isActive")
                 }
-                cancelAfter(scope, 1000, job)
-            },
-
-            Scenario(
-                id = "ensure-active",
-                title = "ensureActive",
-                description = "Тот же цикл, но каждый шаг вызывает ensureActive(). Через 1 с отмена — " +
-                    "и цикл сразу бросает CancellationException: дорожка обрывается на 1 с, " +
-                    "строка после цикла не выполняется.",
-            ) {
-                val cpu = Dispatchers.Default
-                val name = CoroutineName("crunch")
-                val job = scope.launch(cpu + name) {
+                val checked = CoroutineName("checked")
+                val b = scope.launch(cpu + checked) {
                     watch()
                     crunchCancellable(3000)
                     log("после цикла — не выполнится")
                 }
-                cancelAfter(scope, 1000, job)
+                cancelAfter(scope, 1000, a, b)
             },
 
             Scenario(
@@ -211,19 +199,8 @@ object CancellationLesson : Lesson(
                     log("parent.cancelChildren()")
                     parent.cancelChildren()
                 }
+                // под вопросом: узкий случай
             },
         )
-    }
-
-    /** Отменить [jobs] через [ms] — отдельной корутиной, чтобы отмена была видна на таймлайне. */
-    private fun Tracer.cancelAfter(
-        scope: CoroutineScope,
-        ms: Long,
-        vararg jobs: Job,
-    ) = scope.launch(CoroutineName("canceller")) {
-        watch()
-        pause(ms)
-        log("cancel()")
-        jobs.forEach { it.cancel() }
     }
 }
