@@ -78,31 +78,29 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "suspend-not-background",
                 title = "suspend — не фон",
-                description = "Слово suspend НЕ переносит код в фон. Эта suspend-функция считает 2 с прямо на main — " +
-                    "интерфейс зависает. suspend лишь РАЗРЕШАЕТ функции приостанавливаться.",
-            ) {
-                scope.launch(CoroutineName("heavy")) {
-                    watch()
-                    log("вызываю heavyCalculation() на main…")
-                    heavyCalculation()
-                    log("готово")
-                }
-            },
-
-            Scenario(
-                id = "with-context-fix",
-                title = "Фикс: withContext",
-                description = "Та же работа, но внутри withContext(Dispatchers.Default). Корутина переезжает " +
-                    "на фоновый поток (смотри имя потока под названием дорожки), а потом возвращается на main. " +
-                    "UI не зависает.",
-            ) {
-                scope.launch(CoroutineName("heavy")) {
-                    watch()
-                    log("вызываю heavyCalculationSafe()")
-                    heavyCalculationSafe()
-                    log("снова на main, показываю результат")
-                }
-            },
+                description = "suspend НЕ переносит код в фон. «На main»: suspend-функция считает 2 с прямо " +
+                    "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
+                    "withContext(Default) — корутина уходит на фоновый поток (смотри поток под именем " +
+                    "дорожки) и возвращается на main.",
+                actions = listOf(
+                    ExperimentAction("На main") {
+                        scope.launch(CoroutineName("heavy")) {
+                            watch()
+                            log("вызываю heavyCalculation() на main…")
+                            heavyCalculation()
+                            log("готово")
+                        }
+                    },
+                    ExperimentAction("Через withContext") {
+                        scope.launch(CoroutineName("safe")) {
+                            watch()
+                            log("вызываю heavyCalculationSafe()")
+                            heavyCalculationSafe()
+                            log("снова на main, показываю результат")
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "doorbell",
@@ -137,101 +135,75 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "callback-to-suspend",
                 title = "Колбэк → suspend",
-                description = "Старый API отвечает через 2 с в колбэке на своём потоке \"legacy-api\". " +
-                    "Обёртка loadAwait() на suspendCancellableCoroutine превращает колбэк в обычный вызов. " +
-                    "В логе: ответ пришёл на legacy-api, а resume вернул корутину на main — " +
-                    "смотри поток у строк.",
-            ) {
-                val api = LegacyWeatherApi(2000) { logPlain(it) }
-                scope.launch(CoroutineName("weather")) {
-                    watch()
-                    log("запрашиваю погоду")
-                    val weather = suspended("loadAwait") { api.loadAwait("Томск") }
-                    log("$weather — и я снова на main")
-                }
-            },
-
-            Scenario(
-                id = "callback-cancel",
-                title = "Отмена колбэка",
-                description = "Запрос на 3 с, но через 1 с корутину отменяют. Благодаря suspendCancellableCoroutine " +
-                    "она завершается сразу, а invokeOnCancellation прерывает и сам запрос (лог \"запрос прерван\").",
-            ) {
-                val api = LegacyWeatherApi(3000) { logPlain(it) }
-                val job = scope.launch(CoroutineName("query")) {
-                    watch()
-                    log("запрашиваю погоду")
-                    val weather = suspended("loadAwait") { api.loadAwait("Томск") }
-                    log("получил $weather") // не выполнится
-                }
-                scope.launch(CoroutineName("canceller")) {
-                    watch()
-                    pause(1000)
-                    log("job.cancel()")
-                    job.cancel()
-                }
-            },
+                description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
+                    "suspendCancellableCoroutine делает из него обычный вызов. «Запросить»: колбэк на " +
+                    "legacy-api, а корутина продолжает на main — смотри поток у строк. «Запросить и " +
+                    "отменить»: cancel() через 1 с прерывает и сам запрос.",
+                actions = listOf(
+                    ExperimentAction("Запросить") {
+                        // api сам пишет в лог: на каком потоке колбэк
+                        val api = LegacyWeatherApi(2000) { logPlain(it) }
+                        scope.launch(CoroutineName("weather")) {
+                            watch()
+                            log("запрашиваю погоду")
+                            val weather = suspended("loadAwait") { api.loadAwait("Томск") }
+                            log("$weather — и я снова на main")
+                        }
+                    },
+                    ExperimentAction("Запросить и отменить") {
+                        // api сам пишет в лог, что запрос прерван
+                        val api = LegacyWeatherApi(3000) { logPlain(it) }
+                        val job = scope.launch(CoroutineName("query")) {
+                            watch()
+                            log("запрашиваю погоду")
+                            val weather = suspended("loadAwait") { api.loadAwait("Томск") }
+                            log("получил $weather") // не выполнится
+                        }
+                        scope.launch(CoroutineName("canceller")) {
+                            watch()
+                            pause(1000)
+                            log("job.cancel()")
+                            job.cancel()
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "threads-1000",
-                title = "1000 потоков",
-                description =
-                    "1000 настоящих потоков, каждый спит 1 с. Спящий поток не занимает ядро — ядра делят " +
-                        "время между потоками. Цена потока — память под стек и время создания: в логе " +
-                        "сколько стало потоков, памяти и сколько ушло на запуск. Ждём на IO, чтобы не " +
-                        "морозить экран. Потом сравни с \"1000 корутин\".",
-            ) {
-                scope.launch(CoroutineName("1000 потоков")) {
-                    watch()
-                    log("создаю 1000 потоков…")
-                    val res = suspended("withContext(IO): ждём потоки") {
-                        withContext(Dispatchers.IO) {
-                            spawnThreads(1000, waitMs = 1000)
+                title = "Потоки и корутины",
+                description = "1000 задач, каждая ждёт 1 с. «1000 потоков»: спящий поток не занимает ядро, " +
+                    "но стоит памяти под стек и времени на запуск — в логе, сколько стало потоков и памяти. " +
+                    "«1000 корутин»: delay на Default — потоков и памяти почти не прибавилось. " +
+                    "Время в debug на эмуляторе не показательно.",
+                timeline = false,
+                actions = listOf(
+                    ExperimentAction("1000 потоков") {
+                        scope.launch(CoroutineName("потоки")) {
+                            watch()
+                            log("создаю 1000 потоков…")
+                            val res = suspended("withContext(IO): ждём потоки") {
+                                withContext(Dispatchers.IO) {
+                                    spawnThreads(1000, waitMs = 1000)
+                                }
+                            }
+                            logReport(res)
                         }
-                    }
-                    logReport(res)
-                }
-            },
-
-            Scenario(
-                id = "coroutines-1000",
-                title = "1000 корутин",
-                description =
-                    "То же корутинами: 1000 штук с delay(1.seconds) на Default. " +
-                        "Потоков и памяти почти не прибавилось — " +
-                        "все корутины обслуживает небольшой пул.\n" +
-                        "Время запуска в debug-сборке на эмуляторе не показательно — смотри на потоки и память.",
-            ) {
-                scope.launch(CoroutineName("1000 корутин")) {
-                    watch()
-                    log("запускаю 1000 корутин…")
-                    val res = suspended("ждём корутины") {
-                        withContext(Dispatchers.Default) {
-                            spawnCoroutines(1000, waitMs = 1000)
+                    },
+                    ExperimentAction("1000 корутин") {
+                        scope.launch(CoroutineName("корутины")) {
+                            watch()
+                            log("запускаю 1000 корутин…")
+                            val res = suspended("ждём корутины") {
+                                withContext(Dispatchers.Default) {
+                                    spawnCoroutines(1000, waitMs = 1000)
+                                }
+                            }
+                            logReport(res)
                         }
-                    }
-                    logReport(res)
-                }
-            },
-
-            Scenario(
-                id = "coroutines-10000",
-                title = "10 000 корутин",
-                description = "Корутин в 10 раз больше, чем было потоков, — а потоков в процессе столько же. " +
-                    "10 000 потоков — это сотни мегабайт памяти, и телефон может их просто не создать.\n" +
-                    "В playground L01 (обычная JVM) 100 000 корутин с delay(1.seconds) укладываются примерно в 1.3 с.",
-            ) {
-                scope.launch(CoroutineName("10 000 корутин")) {
-                    watch()
-                    log("запускаю 10 000 корутин…")
-                    val res = suspended("ждём корутины") {
-                        withContext(Dispatchers.Default) {
-                            spawnCoroutines(10_000, waitMs = 1000)
-                        }
-                    }
-                    logReport(res)
-                }
-            },
+                    },
+                ),
+            ),
         )
     }
 
