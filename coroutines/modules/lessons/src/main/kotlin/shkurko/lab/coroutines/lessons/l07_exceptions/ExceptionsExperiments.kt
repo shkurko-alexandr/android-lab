@@ -7,6 +7,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -23,39 +24,36 @@ object ExceptionsLesson : Lesson(
         listOf(
             Scenario(
                 id = "try-around-launch",
-                title = "try вокруг launch",
-                description = "try/catch вокруг launch ничего не ловит: launch только запускает корутину " +
-                    "и сразу возвращается, а ошибка случится позже, уже в ней. Она уходит в " +
-                    "CoroutineExceptionHandler экрана — красная строка в логе.",
-            ) {
-                try {
-                    scope.launch(CoroutineName("load")) {
-                        watch()
-                        pause(1000)
-                        throw IOException("сеть упала")
-                    }
-                } catch (e: IOException) {
-                    logPlain("поймали — не напечатается")
-                }
-                logPlain("try закончился сразу")
-            },
-
-            Scenario(
-                id = "try-inside",
-                title = "try внутри",
-                description = "Ловить надо там, где ошибка случается, — внутри корутины, вокруг " +
-                    "вызова, который может упасть. Корутина обработала ошибку и завершилась ✓.",
-            ) {
-                scope.launch(CoroutineName("load")) {
-                    watch()
-                    try {
-                        pause(1000)
-                        throw IOException("сеть упала")
-                    } catch (e: IOException) {
-                        log("поймали: ${e.message}")
-                    }
-                }
-            },
+                title = "try и launch",
+                description = "«Снаружи»: try/catch вокруг launch ничего не ловит — launch сразу возвращается, " +
+                    "а ошибка случится позже, уже в корутине, и уйдёт в обработчик экрана (красная строка). " +
+                    "«Внутри»: ловим там, где ошибка случается, — корутина обработала её и завершилась ✓.",
+                actions = listOf(
+                    ExperimentAction("Снаружи") {
+                        try {
+                            scope.launch(CoroutineName("outside")) {
+                                watch()
+                                pause(1000)
+                                throw IOException("сеть упала")
+                            }
+                        } catch (e: IOException) {
+                            logPlain("поймали — не напечатается")
+                        }
+                        logPlain("try закончился сразу")
+                    },
+                    ExperimentAction("Внутри") {
+                        scope.launch(CoroutineName("inside")) {
+                            watch()
+                            try {
+                                pause(1000)
+                                throw IOException("сеть упала")
+                            } catch (e: IOException) {
+                                log("поймали: ${e.message}")
+                            }
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "async-fails-parent",

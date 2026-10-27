@@ -79,8 +79,9 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun exceptionExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.FAILED, run(7, "try-around-launch")["load"])
-        assertEquals(LaneStatus.COMPLETED, run(7, "try-inside")["load"])
+        val tries = run(7, "try-around-launch")
+        assertEquals(LaneStatus.FAILED, tries["outside"])
+        assertEquals(LaneStatus.COMPLETED, tries["inside"])
         assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["parent"])
         assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
         val supervised = run(7, "supervisor-scope")
