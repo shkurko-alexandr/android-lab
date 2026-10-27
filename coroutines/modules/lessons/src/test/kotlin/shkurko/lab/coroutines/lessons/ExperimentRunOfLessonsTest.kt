@@ -157,15 +157,17 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun flowErrorExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.COMPLETED, run(14, "catch-upstream")["collector"])
-        assertEquals(LaneStatus.FAILED, run(14, "catch-downstream")["collector"])
+        val catches = run(14, "catch-upstream")
+        assertEquals(LaneStatus.COMPLETED, catches["source error"])
+        assertEquals(LaneStatus.FAILED, catches["collector error"])
         assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
         val completion = run(14, "on-completion")
         assertEquals(LaneStatus.COMPLETED, completion["normal"])
         assertEquals(LaneStatus.COMPLETED, completion["error"])
         assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
-        assertEquals(LaneStatus.COMPLETED, run(14, "retry")["collector"])
-        assertEquals(LaneStatus.COMPLETED, run(14, "retry-backoff")["collector"])
+        val retries = run(14, "retry")
+        assertEquals(LaneStatus.COMPLETED, retries["retry"])
+        assertEquals(LaneStatus.COMPLETED, retries["backoff"])
     }
 
     @Test

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -26,36 +27,33 @@ object FlowErrorsLesson : Lesson(
         listOf(
             Scenario(
                 id = "catch-upstream",
-                title = "catch выше ошибки",
-                description = "Источник отдаёт 2 значения и падает. orDefault (catch) стоит ниже " +
-                    "источника — ловит ошибку и отдаёт заглушку -1. Коллектор получает 1, 2, -1 " +
-                    "и завершается нормально ✓.",
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    broken().orDefault(-1).collect {
-                        log("получил $it")
-                    }
-                }
-            },
-
-            Scenario(
-                id = "catch-downstream",
-                title = "catch ниже — нет",
-                description = "Теперь падает сам коллектор на значении 2. catch стоит выше коллектора " +
-                    "и его ошибку не видит: коллектор падает 💥. catch ловит только то, что " +
-                    "выше него по цепочке.",
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    val safe = numbers()
-                        .catch { log("catch: не напечатается") }
-                    safe.collect {
-                        log("получил $it")
-                        if (it == 2) throw IOException("показ")
-                    }
-                }
-            },
+                title = "Где стоит catch",
+                description = "catch ловит только то, что выше него по цепочке. «Ошибка источника»: источник " +
+                    "отдаёт 1, 2 и падает, orDefault (catch) ниже — отдаёт заглушку -1, коллектор завершается ✓. " +
+                    "«Ошибка коллектора»: падает сам коллектор на 2 — catch выше его не видит 💥.",
+                timeline = false,
+                actions = listOf(
+                    ExperimentAction("Ошибка источника") {
+                        scope.launch(CoroutineName("source error")) {
+                            watch()
+                            broken().orDefault(-1).collect {
+                                log("получил $it")
+                            }
+                        }
+                    },
+                    ExperimentAction("Ошибка коллектора") {
+                        scope.launch(CoroutineName("collector error")) {
+                            watch()
+                            val safe = numbers()
+                                .catch { log("catch: не напечатается") }
+                            safe.collect {
+                                log("получил $it")
+                                if (it == 2) throw IOException("показ")
+                            }
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "transparency",
@@ -63,6 +61,7 @@ object FlowErrorsLesson : Lesson(
                 description = "Источник ловит исключения вокруг emit — а emit вызывает код коллектора. " +
                     "Коллектор падает, источник \"глотает\" его ошибку и пытается emit дальше. Flow " +
                     "запрещает это: IllegalStateException 💥.",
+                timeline = false,
             ) {
                 val sneaky = flow {
                     for (i in 1..3) {
@@ -84,19 +83,24 @@ object FlowErrorsLesson : Lesson(
             Scenario(
                 id = "on-completion",
                 title = "onCompletion",
-                description = "Три коллектора с onCompletion: у первого поток кончился сам (cause = null), " +
-                    "у второго источник упал (cause — ошибка), третьего отменили через 0,5 с " +
-                    "(CancellationException). Смотри лог.",
+                description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
+                    "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили " +
+                    "через 0,5 с (was cancelled).",
+                timeline = false,
             ) {
-                val done = numbers()
-                    .onCompletion { log("конец: $it") }
+                val done = numbers().onCompletion {
+                    log("конец: ${it?.message}")
+                }
                 scope.launch(CoroutineName("normal")) {
                     watch()
                     done.collect { }
                 }
                 scope.launch(CoroutineName("error")) {
                     watch()
-                    broken().onCompletion { log("конец: $it") }
+                    broken()
+                        .onCompletion {
+                            log("конец: ${it?.message}")
+                        }
                         .catch { }
                         .collect { }
                 }
@@ -105,7 +109,7 @@ object FlowErrorsLesson : Lesson(
                     watch()
                     done.collect { }
                 }
-                scope.launch {
+                scope.launch(CoroutineName("canceller")) {
                     delay(500)
                     job.cancel()
                 }
@@ -113,35 +117,32 @@ object FlowErrorsLesson : Lesson(
 
             Scenario(
                 id = "retry",
-                title = "retry",
-                description = "Сервер падает на первых двух запросах. retry(3) перезапускает источник " +
-                    "сразу после ошибки — с самого начала: в логе три \"запрос\", на третьем данные. " +
-                    "Без паузы такой повтор долбит сервер.",
-            ) {
-                val server = flakyServer(failures = 2)
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    server.retry(3).collect { log(it) }
-                }
-            },
-
-            Scenario(
-                id = "retry-backoff",
-                title = "retryWhen с паузой",
-                description = "То же через retryWithBackoff (retryWhen): перед повтором пауза растёт — " +
-                    "0,5 с, потом 1 с. Повторяем только IOException: ошибку в коде повторять " +
-                    "бессмысленно.",
-            ) {
-                val server = flakyServer(failures = 2)
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    server
-                        .retryWithBackoff(3, 500) {
-                            suspended("пауза") { delay(it) }
+                title = "retry и retryWhen",
+                description = "Сервер падает на первых двух запросах; повтор запускает источник с начала — " +
+                    "в логе три \"запрос\", на третьем данные. «Сразу»: retry(3) — без паузы такой повтор " +
+                    "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0,5 с, потом 1 с и " +
+                    "повторяет только IOException.",
+                actions = listOf(
+                    ExperimentAction("Сразу") {
+                        val server = flakyServer(failures = 2)
+                        scope.launch(CoroutineName("retry")) {
+                            watch()
+                            server.retry(3).collect { log(it) }
                         }
-                        .collect { log(it) }
-                }
-            },
+                    },
+                    ExperimentAction("С паузой") {
+                        val server = flakyServer(failures = 2)
+                        scope.launch(CoroutineName("backoff")) {
+                            watch()
+                            server
+                                .retryWithBackoff(3, 500) {
+                                    suspended("пауза") { delay(it) }
+                                }
+                                .collect { log(it) }
+                        }
+                    },
+                ),
+            ),
         )
     }
 
