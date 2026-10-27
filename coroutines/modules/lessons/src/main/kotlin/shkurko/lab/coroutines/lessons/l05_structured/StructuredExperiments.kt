@@ -27,9 +27,6 @@ object StructuredLesson : Lesson(
 ) {
     @OptIn(DelicateCoroutinesApi::class)
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
-        // Запоминаем «ребёнка», чтобы отменить его отдельной кнопкой.
-        var victim: Job? = null
-
         listOf(
             Scenario(
                 id = "parent-waits",
@@ -103,7 +100,7 @@ object StructuredLesson : Lesson(
                     launch(CoroutineName("child B")) {
                         watch()
                         pause(1000)
-                        error("бросаю IOException")
+                        log("бросаю IOException")
                         throw IOException("сеть упала")
                     }
                     launch(CoroutineName("child C")) {
@@ -126,13 +123,13 @@ object StructuredLesson : Lesson(
                         watch()
                         pause(2500)
                     }
-                    victim = launch(CoroutineName("child B")) {
+                    val b = launch(CoroutineName("child B")) {
                         watch()
                         pause(2500)
                     }
                     pause(800)
-                    log("childB.cancel()")
-                    victim?.cancel()
+                    log("b.cancel()")
+                    b.cancel()
                     bodyFinished()
                 }
             },
@@ -172,6 +169,7 @@ object StructuredLesson : Lesson(
                     // после завершения cancel() не действует
                     log("после cancel(): ${job.flags()}")
                 }
+                // под вопросом: узкий случай
             },
 
             Scenario(
@@ -245,6 +243,7 @@ object StructuredLesson : Lesson(
                     watch()
                     pause(2000)
                 }
+                // под вопросом: похож на 7.4 «supervisorScope»
             },
         )
     }
