@@ -113,7 +113,7 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun channelExperimentsFinish() {
-        listOf("rendezvous", "buffered", "conflated", "unlimited").forEach { id ->
+        listOf("rendezvous", "conflated", "unlimited").forEach { id ->
             val lanes = run(10, id)
             assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
             assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)

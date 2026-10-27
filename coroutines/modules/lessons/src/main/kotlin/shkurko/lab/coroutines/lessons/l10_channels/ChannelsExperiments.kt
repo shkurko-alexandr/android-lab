@@ -7,6 +7,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.produce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -24,27 +25,24 @@ object ChannelsLesson : Lesson(
         listOf(
             Scenario(
                 id = "rendezvous",
-                title = "Без буфера",
-                description = "Channel() без буфера — встреча (rendezvous): send ждёт, пока " +
-                    "получатель возьмёт значение. Получатель медленный (0,5 с на значение) — " +
-                    "отправитель почти всё время ждёт, пунктир.",
-            ) {
-                val channel = Channel<Int>()
-                sender(scope, channel)
-                receiver(scope, channel, count = 5)
-            },
-
-            Scenario(
-                id = "buffered",
-                title = "Буфер на 3",
-                description = "Channel(3): первые 3 значения отправитель кладёт в буфер сразу, не " +
-                    "дожидаясь получателя, и только потом ждёт свободного места. Буфер сглаживает " +
-                    "рывки, но не ускоряет медленного получателя.",
-            ) {
-                val channel = Channel<Int>(capacity = 3)
-                sender(scope, channel)
-                receiver(scope, channel, count = 5)
-            },
+                title = "Буфер канала",
+                description = "Отправитель шлёт 5 значений, получатель медленный — 0,5 с на каждое. «Без " +
+                    "буфера»: встреча (rendezvous) — send ждёт, пока получатель возьмёт значение, пунктир. " +
+                    "«Буфер 3»: первые 3 значения уходят в буфер сразу. Буфер сглаживает рывки, но не " +
+                    "ускоряет получателя.",
+                actions = listOf(
+                    ExperimentAction("Без буфера") {
+                        val channel = Channel<Int>()
+                        sender(scope, channel)
+                        receiver(scope, channel, count = 5)
+                    },
+                    ExperimentAction("Буфер 3") {
+                        val channel = Channel<Int>(capacity = 3)
+                        sender(scope, channel)
+                        receiver(scope, channel, count = 5)
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "conflated",
@@ -81,6 +79,7 @@ object ChannelsLesson : Lesson(
                 val channel = Channel<Int>(Channel.UNLIMITED)
                 sender(scope, channel)
                 receiver(scope, channel, count = 5)
+                // под вопросом: похож на 10.1 «Буфер канала»
             },
 
             Scenario(
@@ -113,6 +112,7 @@ object ChannelsLesson : Lesson(
                         log("получил $y")
                     }
                 }
+                // под вопросом: узкий случай
             },
 
             Scenario(
