@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -29,7 +30,9 @@ object DispatchersLesson : Lesson(
                     "остальные ждут в очереди (начнутся позже). Для вычислений это правильно: больше потоков, " +
                     "чем ядер, всё равно не ускорит счёт.",
             ) {
-                logPlain("availableProcessors = $cores")
+                val cores = Runtime.getRuntime()
+                    .availableProcessors()
+                logPlain("ядер: $cores")
                 repeat(cores + 2) { i ->
                     val name = CoroutineName("cpu-$i")
                     scope.launch(Dispatchers.Default + name) {
@@ -42,33 +45,30 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "default-blocking",
                 title = "Блокировка в Default",
-                description = "12 задач, каждая делает Thread.sleep(1000) (имитация блокирующего I/O) на Default. " +
-                    "Потоки Default спят вместо работы, задачи идут пачками по $cores. " +
-                    "Так можно \"уронить\" производительность всего приложения: Default общий для всех.",
-            ) {
-                repeat(12) { i ->
-                    val name = CoroutineName("io-$i")
-                    scope.launch(Dispatchers.Default + name) {
-                        watch()
-                        blockThread(1000, "блокирующий I/O")
-                    }
-                }
-            },
-
-            Scenario(
-                id = "io-blocking",
-                title = "…а на IO — нормально",
-                description = "Те же 12 блокирующих задач на Dispatchers.IO. В IO до 64 потоков (или больше, если " +
-                    "ядер много) — все задачи идут одновременно, ~1 с. IO рассчитан на то, что потоки будут спать.",
-            ) {
-                repeat(12) { i ->
-                    val name = CoroutineName("io-$i")
-                    scope.launch(Dispatchers.IO + name) {
-                        watch()
-                        blockThread(1000, "блокирующий I/O")
-                    }
-                }
-            },
+                description = "12 задач делают Thread.sleep(1000) — блокирующий I/O. «На Default»: потоков столько, " +
+                    "сколько ядер ($cores), они спят вместо работы — задачи идут пачками, а Default общий для " +
+                    "всего приложения. «На IO»: до 64 потоков, все 12 идут сразу, ~1 с — IO рассчитан на сон.",
+                actions = listOf(
+                    ExperimentAction("На Default") {
+                        repeat(12) { i ->
+                            val name = CoroutineName("default-$i")
+                            scope.launch(Dispatchers.Default + name) {
+                                watch()
+                                blockThread(1000, "блокирующий I/O")
+                            }
+                        }
+                    },
+                    ExperimentAction("На IO") {
+                        repeat(12) { i ->
+                            val name = CoroutineName("io-$i")
+                            scope.launch(Dispatchers.IO + name) {
+                                watch()
+                                blockThread(1000, "блокирующий I/O")
+                            }
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "limited-parallelism",
@@ -93,6 +93,7 @@ object DispatchersLesson : Lesson(
                 description = "Мы на main-потоке. launch(Dispatchers.Main) ставит корутину в очередь — она начнётся " +
                     "после текущего кода. Main.immediate видит, что мы уже на main, и выполняет корутину сразу. " +
                     "Поэтому viewModelScope использует Main.immediate: меньше лишних \"прыжков\".",
+                timeline = false,
             ) {
                 logPlain("A: перед launch(Main)")
                 scope.launch(
@@ -125,6 +126,7 @@ object DispatchersLesson : Lesson(
                     pause(500)
                     log("после delay — посмотри на поток")
                 }
+                // под вопросом: узкий случай
             },
 
             Scenario(
@@ -157,6 +159,7 @@ object DispatchersLesson : Lesson(
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
                     "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена " +
                     "потоков в логе.",
+                timeline = false,
             ) {
                 val worker = CoroutineName("worker")
                 scope.launch(Dispatchers.Default + worker) {
@@ -165,6 +168,7 @@ object DispatchersLesson : Lesson(
                     withContext(Dispatchers.IO) { log("на IO") }
                     log("снова на Default")
                 }
+                // под вопросом: деталь реализации
             },
         )
     }
