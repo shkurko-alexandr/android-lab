@@ -146,13 +146,13 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun combiningExperimentsEndAsDescribed() {
-        assertEquals(null, run(13, "flat-map-concat")["user 1"], "concat — в корутине коллектора")
-        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-merge")["user 3"])
+        assertEquals(null, run(13, "flat-map-concat", action = 0)["user 1"], "concat — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", action = 1)["user 3"])
         val latest = run(13, "flat-map-latest")
         assertEquals(LaneStatus.CANCELLED, latest["search ko"])
         assertEquals(LaneStatus.COMPLETED, latest["search kotlin"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine")["screen"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "zip")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 0)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 1)["pairs"])
     }
 
     @Test

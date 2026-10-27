@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -28,35 +29,31 @@ object CombiningLesson : Lesson(
         listOf(
             Scenario(
                 id = "flat-map-concat",
-                title = "flatMapConcat",
-                description = "Для каждого из 3 пользователей грузим детали — 2 шага по 0,4 с. " +
-                    "flatMapConcat собирает внутренние потоки по очереди, в той же корутине: " +
-                    "одна дорожка, 2,4 с, порядок строго 1, 2, 3.",
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    flowOf(1, 2, 3)
-                        .flatMapConcat { details(it) }
-                        .collect { log(it) }
-                }
-            },
-
-            Scenario(
-                id = "flat-map-merge",
-                title = "flatMapMerge",
-                description = "То же через flatMapMerge: каждый внутренний поток — в своей корутине, " +
-                    "все сразу. Три дорожки, 0,8 с. Значения в логе перемешаны — порядок " +
-                    "не гарантирован.",
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    suspended("collect") {
-                        flowOf(1, 2, 3)
-                            .flatMapMerge { details(it) }
-                            .collect { log(it) }
-                    }
-                }
-            },
+                title = "flatMapConcat/Merge",
+                description = "Для 3 пользователей грузим детали — 2 шага по 0,4 с. «Concat»: внутренние " +
+                    "потоки по очереди, в той же корутине — одна дорожка, 2,4 с, порядок 1, 2, 3. «Merge»: " +
+                    "каждый в своей корутине, все сразу — три дорожки, 0,8 с, порядок в логе перемешан.",
+                actions = listOf(
+                    ExperimentAction("Concat") {
+                        scope.launch(CoroutineName("concat")) {
+                            watch()
+                            flowOf(1, 2, 3)
+                                .flatMapConcat { details(it) }
+                                .collect { log(it) }
+                        }
+                    },
+                    ExperimentAction("Merge") {
+                        scope.launch(CoroutineName("merge")) {
+                            watch()
+                            suspended("collect") {
+                                flowOf(1, 2, 3)
+                                    .flatMapMerge { details(it) }
+                                    .collect { log(it) }
+                            }
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "flat-map-latest",
@@ -76,37 +73,33 @@ object CombiningLesson : Lesson(
 
             Scenario(
                 id = "combine",
-                title = "combine",
-                description = "Пользователь сменился раз, корзина менялась трижды. uiState (combine) " +
-                    "выдаёт новую строку на КАЖДОЕ изменение любого источника — с последними " +
-                    "значениями обоих. Так собирают UiState экрана.",
-            ) {
-                scope.launch(CoroutineName("screen")) {
-                    watch()
-                    suspended("collect") {
-                        uiState(user(), cart())
-                            .collect { log(it) }
-                    }
-                }
-            },
-
-            Scenario(
-                id = "zip",
-                title = "zip",
-                description = "zip берёт по одному значению из каждого и выдаёт пару. Быстрый ждёт " +
-                    "медленного: 1 с a, 2 с b, 3 с c. Лишнее из быстрого пропадает, когда " +
-                    "медленный закончился.",
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    val digits = ticks("digits", 300, "1234")
-                    val letters = ticks("letters", 700, "abc")
-                    suspended("collect") {
-                        digits.zip(letters) { d, l -> "$d$l" }
-                            .collect { log("пара $it") }
-                    }
-                }
-            },
+                title = "combine и zip",
+                description = "Два потока в один. «combine»: пользователь сменился раз, корзина — трижды; " +
+                    "новая строка на КАЖДОЕ изменение любого — с последними значениями обоих, так собирают " +
+                    "UiState. «zip»: строго парами — быстрый ждёт медленного, лишнее из быстрого пропадает.",
+                actions = listOf(
+                    ExperimentAction("combine") {
+                        scope.launch(CoroutineName("screen")) {
+                            watch()
+                            suspended("collect") {
+                                uiState(user(), cart())
+                                    .collect { log(it) }
+                            }
+                        }
+                    },
+                    ExperimentAction("zip") {
+                        scope.launch(CoroutineName("pairs")) {
+                            watch()
+                            val digits = ticks("digits", 300, "1234")
+                            val letters = ticks("letters", 700, "abc")
+                            suspended("collect") {
+                                digits.zip(letters) { d, l -> "$d$l" }
+                                    .collect { log("пара $it") }
+                            }
+                        }
+                    },
+                ),
+            ),
         )
     }
 
