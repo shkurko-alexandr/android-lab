@@ -58,11 +58,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,6 +92,9 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Сколько длится зелёная вспышка полосы шагов перед следующей темой — как в теории. */
 private const val FINISH_FLASH_MS = 600L
+
+/** Номер темы у номера опыта — на 30 % мельче: опознать опыт, не споря с его номером. */
+private const val TOPIC_SCALE = 0.7f
 
 private val Tab.label: String
     get() = when (this) {
@@ -260,6 +266,7 @@ fun LessonScreen(
                     LessonIntro(lesson, lessonCount, scenarios, { reader.isRan(it, ran) })
                 } else {
                     ExperimentPage(
+                        topic = lesson.number,
                         number = p,
                         description = scenarios[p - 1].description,
                         code = codes.getOrNull(p - 1),
@@ -437,9 +444,13 @@ private fun ExperimentTabs(
     }
 }
 
-/** Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер опыта. */
+/**
+ * Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер опыта,
+ * перед ним номер темы помельче: «3.7» — опыт 7 темы 3.
+ */
 @Composable
 private fun ExperimentPage(
+    topic: Int,
     number: Int,
     description: String,
     code: String?,
@@ -467,14 +478,17 @@ private fun ExperimentPage(
             Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
         }
         Text(
-            "$number",
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontSize = numberStyle.fontSize * TOPIC_SCALE)) { append("$topic.") }
+                append("$number")
+            },
             style = numberStyle,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = LabTheme.spacing.m)
-                .semantics { contentDescription = "Опыт $number" },
+                .semantics { contentDescription = "Тема $topic, опыт $number" },
         )
     }
 }
