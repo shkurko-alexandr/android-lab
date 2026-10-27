@@ -1,7 +1,12 @@
 package shkurko.lab.coroutines.lessons.l09_shared
 
 import java.util.concurrent.Executors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 9: подставки для опытов. Смотреть не обязательно.
 
@@ -11,3 +16,13 @@ import kotlinx.coroutines.asCoroutineDispatcher
  */
 val counterThread = Executors.newSingleThreadExecutor { Thread(it, "counter").apply { isDaemon = true } }
     .asCoroutineDispatcher()
+
+/** Когда все закончат — итог в лог. */
+fun Tracer.report(
+    scope: CoroutineScope,
+    jobs: List<Job>,
+    value: () -> Int,
+) = scope.launch {
+    jobs.joinAll()
+    logPlain("ожидали 40, получили ${value()}")
+}

@@ -5,10 +5,10 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -42,81 +42,73 @@ object SharedStateLesson : Lesson(
 
             Scenario(
                 id = "atomic",
-                title = "atomic",
-                description = "Работа та же, но счётчик — AtomicInteger: incrementAndGet увеличивает " +
-                    "за один неделимый шаг. Корутины не мешают друг другу и идут параллельно — " +
-                    "в логе ровно 40.",
-            ) {
-                val counter = AtomicCounter()
-                val jobs = workers(scope) {
-                    repeat(10) {
-                        crunch(50)
-                        counter.increment()
-                    }
-                }
-                report(scope, jobs) { counter.value }
-            },
+                title = "atomic и один поток",
+                description = "Два способа без замка. «atomic»: AtomicInteger увеличивает за один неделимый " +
+                    "шаг — корутины идут параллельно, в логе ровно 40. «Один поток»: счётчик меняют " +
+                    "только на потоке \"counter\" через withContext — короткие вставки другого цвета, тоже 40.",
+                actions = listOf(
+                    ExperimentAction("atomic") {
+                        val counter = AtomicCounter()
+                        val jobs = workers(scope) {
+                            repeat(10) {
+                                crunch(50)
+                                counter.increment()
+                            }
+                        }
+                        report(scope, jobs) { counter.value }
+                    },
+                    ExperimentAction("Один поток") {
+                        val counter = ConfinedCounter(counterThread)
+                        val jobs = workers(scope) {
+                            repeat(10) {
+                                crunch(50)
+                                counter.increment()
+                            }
+                        }
+                        report(scope, jobs) { counter.value }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "mutex",
-                title = "Mutex",
-                description = "Счётчик тот же, что в гонке, но под Mutex: внутри одна корутина, " +
-                    "остальные ждут lock() — пунктир, поток свободен. Полосы чередуются, " +
-                    "в логе ровно 40, зато всё идёт по очереди.",
-            ) {
-                val counter = UnsafeCounter()
-                val mutex = Mutex()
-                val jobs = workers(scope) {
-                    repeat(10) {
-                        suspended("lock") { mutex.lock() }
-                        try {
-                            counter.increment { crunch(50) }
-                        } finally {
-                            mutex.unlock()
+                title = "Mutex против lock",
+                description = "Счётчик из гонки под замком — в логе ровно 40, но всё по очереди. «Mutex»: " +
+                    "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
+                    "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",
+                actions = listOf(
+                    ExperimentAction("Mutex") {
+                        val counter = UnsafeCounter()
+                        val mutex = Mutex()
+                        val jobs = workers(scope) {
+                            repeat(10) {
+                                suspended("lock") { mutex.lock() }
+                                try {
+                                    counter.increment { crunch(50) }
+                                } finally {
+                                    mutex.unlock()
+                                }
+                            }
                         }
-                    }
-                }
-                report(scope, jobs) { counter.value }
-            },
-
-            Scenario(
-                id = "blocking-lock",
-                title = "Блокирующий замок",
-                description = "То же, но замок обычный — ReentrantLock, как synchronized. Ждущий " +
-                    "поток стоит — штриховка: занят и ничего не делает. На Mutex ждущая корутина " +
-                    "отпускает поток. И в synchronized нельзя вызвать suspend-функцию.",
-            ) {
-                val counter = UnsafeCounter()
-                val lock = ReentrantLock()
-                val jobs = workers(scope) {
-                    repeat(10) {
-                        blocking("lock()") { lock.lock() }
-                        try {
-                            counter.increment { crunch(50) }
-                        } finally {
-                            lock.unlock()
+                        report(scope, jobs) { counter.value }
+                    },
+                    ExperimentAction("ReentrantLock") {
+                        val counter = UnsafeCounter()
+                        val lock = ReentrantLock()
+                        val jobs = workers(scope) {
+                            repeat(10) {
+                                blocking("lock()") { lock.lock() }
+                                try {
+                                    counter.increment { crunch(50) }
+                                } finally {
+                                    lock.unlock()
+                                }
+                            }
                         }
-                    }
-                }
-                report(scope, jobs) { counter.value }
-            },
-
-            Scenario(
-                id = "confinement",
-                title = "Один поток",
-                description = "Thread confinement: работа идёт параллельно на Default, а сам счётчик " +
-                    "меняют только на потоке \"counter\" через withContext. Короткие вставки " +
-                    "другого цвета — переходы на этот поток. В логе ровно 40.",
-            ) {
-                val counter = ConfinedCounter(counterThread)
-                val jobs = workers(scope) {
-                    repeat(10) {
-                        crunch(50)
-                        counter.increment()
-                    }
-                }
-                report(scope, jobs) { counter.value }
-            },
+                        report(scope, jobs) { counter.value }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "nested-lock",
@@ -149,15 +141,5 @@ object SharedStateLesson : Lesson(
             watch()
             work()
         }
-    }
-
-    /** Когда все закончат — итог в лог. */
-    private fun Tracer.report(
-        scope: CoroutineScope,
-        jobs: List<Job>,
-        value: () -> Int,
-    ) = scope.launch {
-        jobs.joinAll()
-        logPlain("ожидали 40, получили ${value()}")
     }
 }
