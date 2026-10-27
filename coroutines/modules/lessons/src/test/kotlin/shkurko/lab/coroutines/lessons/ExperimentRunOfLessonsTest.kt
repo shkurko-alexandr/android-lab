@@ -38,7 +38,8 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
-        val screen = lanes(2, "parallel-async").first { it.name == "screen" }
+        // «По очереди и async»: второе действие — параллельное
+        val screen = lanes(2, "sequential").last { it.name == "screen" }
 
         // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
         assertTrue(

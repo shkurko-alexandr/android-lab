@@ -22,11 +22,11 @@
 1. Теория, «Корутины › Основы»: launch vs async, Job, CoroutineScope, withContext.
 2. `Builders.kt`: функции `loadDashboardSequential` / `loadDashboardParallel` — главный пример урока.
 3. Приложение:
-   - «Последовательно» и «Параллельно» — сравни длину полос и вложенность дорожек.
+   - «По очереди и async»: «Последовательно», потом «Параллельно» — сравни длину полос и вложенность дорожек.
    - «async(start = LAZY)» — когда начинается запрос?
-   - «coroutineScope ждёт детей» — пунктир «ждёт детей».
-   - «runBlocking на main» — посмотри на индикатор «main жив?».
-   - «Порядок старта» — разберись, почему строки в логе идут в порядке 1, 2, 3, 4, 5.
+   - «coroutineScope ждёт» — пунктир «ждёт детей».
+   - «Старт: UNDISPATCHED» — разберись, почему строки в логе идут в порядке 1, 2, 3, 4.
+   - runBlocking на main морозит экран так же, как «Thread.sleep на main» из темы 1.
 4. Playground `l02/L02_Builders.kt` — `awaitAll` и режимы `CoroutineStart`.
 5. Тесты `BuildersLessonTest.kt`: время проверяется через `currentTime`, без реального ожидания.
 

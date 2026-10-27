@@ -92,11 +92,13 @@ class ExperimentCodeOfLessonsTest {
         val lesson = allLessons.first { it.number == 2 }
         val experiments = File("src/main/kotlin/${lesson.experimentsAsset}").readText()
         val studied = File("src/main/kotlin/${lesson.studiedAsset}").readText()
-        val parallel = ExperimentCode.extract(experiments)[scenarios(lesson).indexOfFirst { it.id == "parallel-async" }]
+        val bodies = ExperimentCode.extract(experiments)[scenarios(lesson).indexOfFirst { it.id == "sequential" }]
 
-        val calls = ExperimentCode.studied(parallel.joinToString("\n"), listOf(studied, experiments))
+        val calls = ExperimentCode.studied(bodies.joinToString("\n"), listOf(studied, experiments))
 
-        assertEquals(1, calls.size)
-        assertTrue(calls.single().startsWith("suspend fun loadDashboardParallel("), calls.single())
+        assertEquals(
+            listOf("suspend fun loadDashboardSequential(", "suspend fun loadDashboardParallel("),
+            calls.map { it.lines().first() },
+        )
     }
 }

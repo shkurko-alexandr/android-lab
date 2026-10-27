@@ -91,7 +91,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 show(user.await())
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"launch → Job\", \"async: параллельно\", \"runBlocking на main\""),
+                lesson(2, "\"launch → Job\", \"По очереди и async\""),
             ),
         ),
         TheoryCard(
@@ -185,7 +185,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 label.text = text // снова на main
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"withContext и поток\" — и вернуться с результатом"),
+                lesson(1, "\"suspend — не фон\", «Через withContext»: на фон и обратно"),
                 lesson(4, "\"Main → IO → Default\": полоса одной корутины меняет цвет потока"),
             ),
         ),

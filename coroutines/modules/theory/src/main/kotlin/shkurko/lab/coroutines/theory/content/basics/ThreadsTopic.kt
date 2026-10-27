@@ -73,7 +73,7 @@ val threadsTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(1, "\"Thread.sleep на main\": интерфейс замирает на 2 с"),
-                lesson(2, "\"runBlocking на main\": тот же эффект из-за неверного билдера"),
+                lesson(1, "\"Thread.sleep на main\": тот же фриз, что от runBlocking"),
             ),
         ),
         TheoryCard(

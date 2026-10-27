@@ -64,7 +64,7 @@ val threadProblemsTopic = TheoryTopic(
                 synchronized(b) { synchronized(a) { } }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"runBlocking на main\": почему этот билдер опасен на главном потоке"),
+                lesson(1, "\"Thread.sleep на main\": так же замирает экран от runBlocking на main"),
             ),
         ),
         TheoryCard(

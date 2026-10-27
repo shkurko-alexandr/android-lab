@@ -1,16 +1,13 @@
 package shkurko.lab.coroutines.lessons.l02_builders
 
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -53,33 +50,31 @@ object BuildersLesson : Lesson(
 
             Scenario(
                 id = "sequential",
-                title = "Последовательно 2 с",
-                description = "Обычный код внутри корутины выполняется ПОСЛЕДОВАТЕЛЬНО, как в обычной функции: " +
-                    "user(), потом orders() — всего ~2 с. Запрос — это ожидание сети: корутина приостановлена " +
-                    "(пунктир), поток свободен. Параллельность надо включать явно — следующий опыт.",
-            ) {
-                scope.launch(CoroutineName("screen")) {
-                    watch()
-                    val dashboard = loadDashboardSequential(api)
-                    log("готово: $dashboard")
-                }
-            },
-
-            Scenario(
-                id = "parallel-async",
-                title = "async: параллельно",
-                description = "async запускает дочернюю корутину и сразу возвращает Deferred (обещание результата). " +
-                    "Оба запроса идут одновременно, await() ждёт результат. Итого ~1 с. " +
-                    "Обрати внимание: дети вложены под \"screen\".",
-            ) {
-                scope.launch(CoroutineName("screen")) {
-                    watch()
-                    val dashboard = suspended("ждёт детей") {
-                        loadDashboardParallel(api)
-                    }
-                    log("готово: $dashboard")
-                }
-            },
+                title = "По очереди и async",
+                description = "«Последовательно»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
+                    "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
+                    "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
+                    "дети вложены под \"screen\".",
+                actions = listOf(
+                    ExperimentAction("Последовательно") {
+                        // api: запрос 1 с, в логе → ушёл, ← пришёл
+                        scope.launch(CoroutineName("screen")) {
+                            watch()
+                            val dashboard = loadDashboardSequential(api)
+                            log("готово: $dashboard")
+                        }
+                    },
+                    ExperimentAction("Параллельно") {
+                        scope.launch(CoroutineName("screen")) {
+                            watch()
+                            val dashboard = suspended("ждёт детей") {
+                                loadDashboardParallel(api)
+                            }
+                            log("готово: $dashboard")
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "lazy-async",
@@ -128,37 +123,6 @@ object BuildersLesson : Lesson(
             },
 
             Scenario(
-                id = "with-context",
-                title = "withContext и поток",
-                description = "withContext не создаёт параллельную задачу: он переключает контекст (обычно поток), " +
-                    "выполняет блок и ВОЗВРАЩАЕТ результат. Полоса меняет цвет — это другой поток.",
-            ) {
-                scope.launch(CoroutineName("screen")) {
-                    watch()
-                    log("на main")
-                    val sum = withContext(Dispatchers.Default) {
-                        log("считаю на фоне")
-                        cpuWork(1000)
-                        42
-                    }
-                    log("снова на main, результат = $sum")
-                }
-            },
-
-            Scenario(
-                id = "run-blocking-main",
-                title = "runBlocking на main",
-                description = "runBlocking БЛОКИРУЕТ текущий поток, пока корутина внутри не закончится. " +
-                    "На main это тот же фриз, что Thread.sleep в теме 1: 2 с пульс main стоит, " +
-                    "таймлайн появится после. runBlocking — для main() консольных программ и мостов " +
-                    "к блокирующему коду, не для Android UI.",
-            ) {
-                logPlain("runBlocking { delay(2.seconds) } на main")
-                runBlocking { delay(2.seconds) }
-                logPlain("runBlocking вернулся")
-            },
-
-            Scenario(
                 id = "start-undispatched",
                 title = "Старт: UNDISPATCHED",
                 description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +
@@ -179,6 +143,7 @@ object BuildersLesson : Lesson(
                     }
                     log("3: после launch")
                 }
+                // под вопросом: похож на 4.4 «Main.immediate»
             },
         )
     }

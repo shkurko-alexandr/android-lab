@@ -69,7 +69,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(2, "\"async: параллельно\": 1 с вместо 2"),
+                lesson(2, "\"По очереди и async\": 1 с вместо 2"),
                 lesson(8, "fan-out / fan-in и awaitAll"),
             ),
         ),
