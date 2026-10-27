@@ -27,16 +27,17 @@ object ContextLesson : Lesson(
         listOf(
             Scenario(
                 id = "context-elements",
-                title = "Что внутри контекста",
-                description = "Контекст — набор элементов по ключам: достаём каждый через context[Ключ]. " +
-                    "Обычно там Job (сама корутина), CoroutineName, CoroutineExceptionHandler " +
-                    "(его добавил scope экрана) и Dispatcher.",
+                title = "Контекст по ключам",
+                description = "Контекст — набор элементов по ключам, как map: каждый достаём через " +
+                    "context[Ключ] — Job (сама корутина), имя, обработчик ошибок (его добавил scope экрана), " +
+                    "диспетчер. + заменяет элемент с тем же ключом: имя A → B; minusKey убирает элемент.",
                 timeline = false,
             ) {
                 scope.launch(CoroutineName("A")) {
                     watch()
                     val context = currentCoroutineContext()
-                    log("Job: ${context[Job]}")
+                    val job = context[Job]
+                    log("Job активен: ${job?.isActive}")
                     log("имя: ${context[CoroutineName]?.name}")
                     val handler =
                         context[CoroutineExceptionHandler]
@@ -44,24 +45,12 @@ object ContextLesson : Lesson(
                     val dispatcher =
                         context[CoroutineDispatcher]
                     log("диспетчер: $dispatcher")
+                    val renamed = context + CoroutineName("B")
+                    val newName = renamed[CoroutineName]?.name
+                    log("после +: $newName")
+                    val noName = context.minusKey(CoroutineName)
+                    log("minusKey: ${noName[CoroutineName]}")
                 }
-            },
-
-            Scenario(
-                id = "context-plus",
-                title = "Сложение через +",
-                description = "Контекст — это \"map\" по ключам. При + элемент справа ЗАМЕНЯЕТ элемент с тем " +
-                    "же ключом. " +
-                    "Имя \"first\" перезапишется на \"second\". minusKey убирает элемент.",
-                timeline = false,
-            ) {
-                val context = Dispatchers.IO +
-                    CoroutineName("first") +
-                    CoroutineName("second")
-                logPlain("сумма: $context")
-                val noName = context.minusKey(CoroutineName)
-                logPlain("minusKey: $noName")
-                logPlain("name = ${context[CoroutineName]?.name}")
             },
 
             Scenario(
@@ -114,6 +103,7 @@ object ContextLesson : Lesson(
                     }
                     log("после: ${currentName()}")
                 }
+                // под вопросом: похож на 1.4 «suspend — не фон»
             },
 
             Scenario(

@@ -150,7 +150,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(3, "\"Что внутри контекста\", \"Сложение через +\", \"Наследование\""),
+                lesson(3, "\"Контекст по ключам\", \"Наследование\""),
             ),
         ),
         TheoryCard(
