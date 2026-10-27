@@ -10,7 +10,8 @@
 для владельца — подпись другая, поверх release не встанет). Рядом с каждой — .update с версией, временем
 сборки и sha256: по нему приложение находит обновление (lab-kit/updater).
 
-После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его:
+После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его
+вместе с текущей веткой — иначе тег указывал бы на коммит, которого нет в origin:
 по тегам видно, что вошло в версию (git log coroutines/v0.14.0..coroutines/v0.15.0; до 0.13.0 — теги vX.Y.Z).
 """
 import argparse
@@ -203,8 +204,8 @@ def main():
         print(f"Тег {tag} не ставлю: есть незакоммиченные изменения.")
     elif not tagged:
         git("tag", "-a", tag, "-m", f"{TITLE} {version}\n\n{notes}")
-        git("push", "origin", tag)
-        print(f"Поставлен и запушен тег {tag}.")
+        git("push", "origin", "HEAD", tag)
+        print(f"Поставлен тег {tag}, запушены он и ветка.")
 
 
 APK_MIME = "application/vnd.android.package-archive"
