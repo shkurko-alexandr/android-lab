@@ -19,15 +19,17 @@ import shkurko.lab.coroutines.core.trace.Tracer
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfLessonsTest {
 
-    private fun run(lessonNumber: Int, experimentId: String): Map<String, LaneStatus> =
-        lanes(lessonNumber, experimentId).associate { it.name to it.status }
+    /** [action] — номер действия опыта; null — все по очереди, как кнопкой. */
+    private fun run(lessonNumber: Int, experimentId: String, action: Int? = null): Map<String, LaneStatus> =
+        lanes(lessonNumber, experimentId, action).associate { it.name to it.status }
 
-    private fun lanes(lessonNumber: Int, experimentId: String): List<Lane> {
+    private fun lanes(lessonNumber: Int, experimentId: String, action: Int? = null): List<Lane> {
         val test = TestScope(StandardTestDispatcher())
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
         val lesson = allLessons.first { it.number == lessonNumber }
-        lesson.scenarios(scope, tracer).first { it.id == experimentId }.actions.forEach { it.run() }
+        val actions = lesson.scenarios(scope, tracer).first { it.id == experimentId }.actions
+        (if (action == null) actions else listOf(actions[action])).forEach { it.run() }
         // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
         test.advanceTimeBy(30_000)
         test.runCurrent()
@@ -99,11 +101,11 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, first["mirror B"])
         assertEquals(LaneStatus.CANCELLED, first["mirror A"])
         assertEquals(LaneStatus.COMPLETED, first["loader"])
-        val all = run(8, "one-error-cancels-all")
+        val all = run(8, "one-error-cancels-all", action = 0)
         assertEquals(LaneStatus.FAILED, all["file 3"])
         assertEquals(LaneStatus.CANCELLED, all["file 1"])
         assertEquals(LaneStatus.FAILED, all["loader"])
-        val partial = run(8, "partial-errors")
+        val partial = run(8, "one-error-cancels-all", action = 1)
         assertEquals(LaneStatus.FAILED, partial["file 3"])
         assertEquals(LaneStatus.COMPLETED, partial["file 1"])
         assertEquals(LaneStatus.COMPLETED, partial["loader"])

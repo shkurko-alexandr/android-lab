@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -21,24 +22,9 @@ object ParallelLesson : Lesson(
     override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
         listOf(
             Scenario(
-                id = "sequential",
-                title = "По очереди",
-                description = "5 файлов по 0,6 с в обычном цикле: каждый ждёт предыдущий, всё — 3 с. " +
-                    "Поток почти всё время свободен — пунктир, но файлы не качаются одновременно.",
-            ) {
-                scope.launch(CoroutineName("loader")) {
-                    watch()
-                    for (n in 1..5) {
-                        suspended("загрузка") { download(n, 600) }
-                    }
-                    log("готово")
-                }
-            },
-
-            Scenario(
                 id = "fan-out",
                 title = "Все сразу",
-                description = "Те же 5 файлов через mapParallel: async на каждый (fan-out), " +
+                description = "5 файлов по 0,6 с через mapParallel: async на каждый (fan-out), " +
                     "awaitAll собирает результаты по порядку (fan-in). Всё — 0,6 с, время самого долгого.",
             ) {
                 scope.launch(CoroutineName("loader")) {
@@ -90,39 +76,36 @@ object ParallelLesson : Lesson(
 
             Scenario(
                 id = "one-error-cancels-all",
-                title = "Одна ошибка — всё",
-                description = "mapParallel, но файл 3 падает через 0,5 с. awaitAll — \"всё или ничего\": " +
-                    "остальные загрузки отменены ✕, \"loader\" упал 💥. Подходит, когда без одной части " +
-                    "результат не нужен.",
-            ) {
-                scope.launch(CoroutineName("loader")) {
-                    watch()
-                    suspended("awaitAll") {
-                        (1..5).toList().mapParallel {
-                            download(it, 1200, fail = it == 3)
+                title = "Ошибка одной задачи",
+                description = "Файл 3 из 5 падает через 0,5 с. «Всё или ничего»: mapParallel (awaitAll) " +
+                    "отменяет остальные ✕, \"loader\" падает 💥 — когда без одной части результат не нужен. " +
+                    "«По отдельности»: mapSettled — остальные докачиваются ✓, у каждого свой Result.",
+                actions = listOf(
+                    ExperimentAction("Всё или ничего") {
+                        scope.launch(CoroutineName("loader")) {
+                            watch()
+                            suspended("awaitAll") {
+                                (1..5).toList().mapParallel {
+                                    download(it, 1200, fail = it == 3)
+                                }
+                            }
+                            log("не напечатается")
                         }
-                    }
-                    log("не напечатается")
-                }
-            },
-
-            Scenario(
-                id = "partial-errors",
-                title = "Частичные ошибки",
-                description = "Те же 5 файлов через mapSettled: файл 3 падает, остальные докачиваются ✓. " +
-                    "Каждый результат — Result: экран покажет 4 картинки и заглушку вместо пятой.",
-            ) {
-                scope.launch(CoroutineName("loader")) {
-                    watch()
-                    val results = suspended("await") {
-                        (1..5).toList().mapSettled {
-                            download(it, 1200, fail = it == 3)
+                    },
+                    ExperimentAction("По отдельности") {
+                        scope.launch(CoroutineName("loader")) {
+                            watch()
+                            val results = suspended("await") {
+                                (1..5).toList().mapSettled {
+                                    download(it, 1200, fail = it == 3)
+                                }
+                            }
+                            val ok = results.count { it.isSuccess }
+                            log("загружено $ok из ${results.size}")
                         }
-                    }
-                    val ok = results.count { it.isSuccess }
-                    log("загружено $ok из ${results.size}")
-                }
-            },
+                    },
+                ),
+            ),
         )
     }
 
