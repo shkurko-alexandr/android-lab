@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l15_hot_flows
 
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,17 +54,21 @@ object HotFlowsLesson : Lesson(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
                 description = "Источник раз в 0,5 с меняет состояние и шлёт событие. Подписчики приходят " +
-                    "через 1,2 с. На StateFlow — сразу получает текущее \"s2\". На SharedFlow без replay " +
-                    "— пропустил e1, e2, получит только e3.",
+                    "через 1,2 с. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
+                    "получит только e3. SharedFlow(replay = 2) сразу отдаёт два последних: e1, e2, потом e3.",
             ) {
                 val state = MutableStateFlow("s0")
                 val events = MutableSharedFlow<String>()
+                val replayed = MutableSharedFlow<String>(
+                    replay = 2,
+                )
                 scope.launch(CoroutineName("source")) {
                     watch()
                     for (i in 1..3) {
                         pause(500)
                         state.value = "s$i"
                         events.emit("e$i")
+                        replayed.emit("e$i")
                     }
                 }
                 val a = scope.launch(CoroutineName("state")) {
@@ -78,7 +81,12 @@ object HotFlowsLesson : Lesson(
                     pause(1200)
                     events.collect { log("получил $it") }
                 }
-                cancelAfter(scope, 2500, a, b)
+                val c = scope.launch(CoroutineName("replay")) {
+                    watch()
+                    pause(1200)
+                    replayed.collect { log("получил $it") }
+                }
+                cancelAfter(scope, 2500, a, b, c)
             },
 
             Scenario(
@@ -117,30 +125,6 @@ object HotFlowsLesson : Lesson(
             ),
 
             Scenario(
-                id = "replay",
-                title = "replay = 2",
-                description = "MutableSharedFlow(replay = 2) получает 1…5, пока подписчиков нет. Поздний " +
-                    "подписчик сразу получает два последних — 4 и 5, остальное потеряно. replay — " +
-                    "сколько событий помнить для новых.",
-            ) {
-                val events = MutableSharedFlow<Int>(replay = 2)
-                scope.launch(CoroutineName("source")) {
-                    watch()
-                    for (i in 1..5) {
-                        pause(200)
-                        events.emit(i)
-                        log("отправил $i")
-                    }
-                }
-                val late = scope.launch(CoroutineName("late")) {
-                    watch()
-                    pause(1500)
-                    events.collect { log("получил $it") }
-                }
-                cancelAfter(scope, 2500, late)
-            },
-
-            Scenario(
                 id = "while-subscribed",
                 title = "WhileSubscribed",
                 description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +
@@ -174,15 +158,4 @@ object HotFlowsLesson : Lesson(
             emit(i)
         }
     }.flowOn(CoroutineName("sensor"))
-
-    /** Отписать [jobs] через [ms]: горячий collect сам не кончается. */
-    private fun Tracer.cancelAfter(
-        scope: CoroutineScope,
-        ms: Long,
-        vararg jobs: Job,
-    ) = scope.launch {
-        pause(ms)
-        logPlain("отписываем")
-        jobs.forEach { it.cancel() }
-    }
 }

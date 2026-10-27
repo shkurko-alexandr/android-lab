@@ -20,13 +20,12 @@
 
 1. Теория, раздел «Flow»: горячие потоки, StateFlow, SharedFlow, stateIn / shareIn, SharingStarted.
 2. Открой `HotFlows.kt` — что изучаем: `CounterModel` (MutableStateFlow внутри, StateFlow наружу) и
-   `sharedWhileSubscribed`. Опыты экрана — в `HotFlowsExperiments.kt`.
+   `sharedWhileSubscribed`. Опыты экрана — в `HotFlowsExperiments.kt`, отписка по таймеру — в `HotFlowsSupport.kt`.
 3. В приложении:
    - Опыт 1: экран видит 0, 1, 2, 3, 5 — повторы и 4 пропали. Экран отменяем: сам collect не кончится.
-   - Опыт 2: «state» сразу получает «s2», «shared» — только «e3».
+   - Опыт 2: «state» сразу получает «s2», «shared» — только «e3», «replay» — «e1», «e2» и «e3».
    - Опыт 3: две кнопки. На холодный — «читаю» вдвое чаще, на shareIn — у датчика одна дорожка.
-   - Опыт 4: поздний подписчик получает 4 и 5.
-   - Опыт 5: дорожка датчика кончается через секунду после ухода «A» и появляется снова с «B».
+   - Опыт 4: дорожка датчика кончается через секунду после ухода «A» и появляется снова с «B».
 4. Тесты `HotFlowsTest.kt`.
 5. Playground `l15/L15_HotFlows.kt`.
 
