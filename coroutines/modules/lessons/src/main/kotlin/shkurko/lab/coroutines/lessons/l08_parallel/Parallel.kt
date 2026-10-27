@@ -18,7 +18,8 @@ import kotlinx.coroutines.sync.withPermit
 suspend fun <T, R> List<T>.mapParallel(
     transform: suspend (T) -> R,
 ): List<R> = coroutineScope {
-    map { item -> async { transform(item) } }.awaitAll()
+    map { item -> async { transform(item) } }
+        .awaitAll()
 }
 
 /**
@@ -31,7 +32,11 @@ suspend fun <T, R> List<T>.mapLimited(
 ): List<R> = coroutineScope {
     val permits = Semaphore(limit)
     map { item ->
-        async { permits.withPermit { transform(item) } }
+        async {
+            permits.withPermit {
+                transform(item)
+            }
+        }
     }.awaitAll()
 }
 
@@ -42,15 +47,16 @@ suspend fun <T, R> List<T>.mapLimited(
 suspend fun <T, R> List<T>.mapSettled(
     transform: suspend (T) -> R,
 ): List<Result<R>> = supervisorScope {
-    map { item -> async { transform(item) } }.map {
-        try {
-            Result.success(it.await())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure(e)
+    map { item -> async { transform(item) } }
+        .map {
+            try {
+                Result.success(it.await())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
         }
-    }
 }
 
 /**

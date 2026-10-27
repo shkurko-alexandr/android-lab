@@ -26,13 +26,18 @@ object ExperimentCode {
         }
     }
 
-    /** Тела действий (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают. */
+    /**
+     * Тела действий (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают.
+     * `val` — над телами: объявление читается до того, как его используют; функции и классы — ниже.
+     */
     fun render(labels: List<String>, bodies: List<String>, studied: List<String>): String {
+        val (values, functions) = studied.partition { it.startsWith("val ") }
         val parts = mutableListOf<String>()
+        if (values.isNotEmpty()) parts += values.joinToString("\n")
         bodies.forEachIndexed { i, body ->
             parts += if (bodies.size > 1) "// ▶ ${labels.getOrElse(i) { "" }}\n$body" else body
         }
-        if (studied.isNotEmpty()) parts += "// — что вызывает опыт —\n" + studied.joinToString("\n\n")
+        if (functions.isNotEmpty()) parts += "// — что вызывает опыт —\n" + functions.joinToString("\n\n")
         return parts.joinToString("\n\n")
     }
 
@@ -59,7 +64,8 @@ object ExperimentCode {
      * Класс попадает, если код называет его или его функцию (`doorbell.ring(…)` → `class Doorbell`).
      */
     fun studied(code: String, sources: List<String>): List<String> {
-        val called = { name: String -> Regex("""\b$name\b""").containsMatchIn(code) }
+        val bare = withoutStrings(code)
+        val called = { name: String -> Regex("""\b$name\b""").containsMatchIn(bare) }
         val all = sources.flatMap(::declarations)
         // Класс, найденный по своему имени, забирает свои методы: однофамильцы в других классах не показываются.
         val byName = all.filter { called(it.names.first()) }
@@ -105,7 +111,8 @@ object ExperimentCode {
 
     /**
      * Конец объявления: после параметров — блок `{ … }`, если он начинается на этой строке, иначе конец строки.
-     * Строка на `=` или `:` продолжается на следующей: код опытов переносится, чтобы влезть в 48 символов.
+     * Строка на `=`, `:` или `(` продолжается на следующей: код опытов переносится, чтобы влезть в 48 символов.
+     * Выражение идёт дальше и после блока: `} catch …`, `}.flowOn(…)` или `.map { … }` на следующей строке.
      */
     private fun declarationEnd(s: String, afterName: Int): Int {
         var i = afterName
@@ -114,11 +121,65 @@ object ExperimentCode {
         while (true) {
             val brace = s.indexOf('{', i)
             val eol = s.indexOf('\n', i).let { if (it < 0) s.length else it }
-            if (brace in 0 until eol) return matchClose(s, brace) + 1
             val line = s.substring(i, eol).trimEnd()
-            if (eol == s.length || !(line.endsWith("=") || line.endsWith(":"))) return eol
-            i = eol + 1
+            val end = when {
+                brace in 0 until eol -> matchClose(s, brace) + 1
+                line.endsWith("(") -> matchClose(s, i + line.length - 1) + 1
+                else -> eol
+            }
+            i = when {
+                end == eol && eol < s.length && (line.endsWith("=") || line.endsWith(":")) -> eol + 1
+                else -> continuation(s, end) ?: return end
+            }
         }
+    }
+
+    /** Где продолжается выражение, законченное в [end]: на той же строке или следующей; null — закончилось. */
+    private fun continuation(s: String, end: Int): Int? {
+        val eol = s.indexOf('\n', end).let { if (it < 0) s.length else it }
+        if (CONTINUES.containsMatchIn(s.substring(end, eol))) return end
+        if (eol == s.length) return null
+        val nextEol = s.indexOf('\n', eol + 1).let { if (it < 0) s.length else it }
+        return (eol + 1).takeIf { CHAINED.containsMatchIn(s.substring(eol + 1, nextEol)) }
+    }
+
+    /** [code] без текста строк: `"sender"` — не вызов `sender()`; шаблоны `$x` и `${…}` остаются. */
+    private fun withoutStrings(code: String): String {
+        val out = StringBuilder()
+        var inString = false
+        var i = 0
+        while (i < code.length) {
+            val c = code[i]
+            when {
+                c == '"' -> {
+                    inString = !inString
+                    out.append(c)
+                    i++
+                }
+
+                !inString -> {
+                    out.append(c)
+                    i++
+                }
+
+                c == '\\' -> i += 2
+
+                code.startsWith("\${", i) -> {
+                    val close = matchClose(code, i + 1)
+                    out.append(' ').append(code, i + 2, close).append(' ')
+                    i = close + 1
+                }
+
+                c == '$' -> {
+                    val name = TEMPLATE_NAME.find(code, i + 1)?.takeIf { it.range.first == i + 1 }
+                    out.append(' ').append(name?.value.orEmpty()).append(' ')
+                    i = (name?.range?.last ?: i) + 1
+                }
+
+                else -> i++
+            }
+        }
+        return out.toString()
     }
 
     /** `{ … }` сразу после `)` в [argsEnd] — диапазон от `{` до `}`; нет — null. */
@@ -188,15 +249,21 @@ object ExperimentCode {
     private val SCENARIO = Regex("""\bScenario\(""")
     private val ACTION = Regex("""\bExperimentAction\(""")
 
+    /** Receiver функции-расширения: `Flow<T>.`, `List<T>?.`. */
+    private const val RECEIVER = """(?:\w+(?:<[^>]*>)?\??\.)?"""
+
     /** `val` — только верхнего уровня, без отступа: иначе попадали бы локальные переменные функций. */
     private val DECLARATION = Regex(
         """(?m)^(?:[ \t]*(?:(?:private|internal|public|override|suspend|inline|data|abstract|open""" +
             """|fun(?= interface))\s+)*(fun|class|interface|object)|(?:(?:private|internal)\s+)?(val))""" +
-            """\s+(?:<[^>]*>\s*)?(?:\w+\.)?(\w+)""",
+            """\s+(?:<[^>]*>\s*)?$RECEIVER(\w+)""",
     )
-    private val MEMBER = Regex("""\bfun\s+(?:\w+\.)?(\w+)\(""")
+    private val MEMBER = Regex("""\bfun\s+(?:<[^>]*>\s*)?$RECEIVER(\w+)\(""")
+    private val CONTINUES = Regex("""^\s*(?:\??\.|catch\b|finally\b|else\b)""")
+    private val CHAINED = Regex("""^\s*\??\.\w""")
+    private val TEMPLATE_NAME = Regex("""[A-Za-z_]\w*""")
     private val KDOC = Regex("""[ \t]*/\*\*[\s\S]*?\*/\n""")
-    private val PRIVATE = Regex("""\bprivate """)
+    private val PRIVATE = Regex("""\bprivate (?!set\b)""")
     private val HIDDEN = setOf("watch()", "bodyFinished()")
     private const val STRING = """"(?:[^"\\]|\\.)*""""
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")

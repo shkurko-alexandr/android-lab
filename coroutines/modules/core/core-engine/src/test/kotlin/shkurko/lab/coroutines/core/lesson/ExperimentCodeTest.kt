@@ -252,4 +252,109 @@ class ExperimentCodeTest {
             },
         )
     }
+
+    @Test
+    fun studiedFunctionKeepsCatchAndChainAfterClosingBraceOrNextLine() {
+        val studied = """
+            suspend fun <T> catching(
+                block: suspend () -> T,
+            ): Result<T> = try {
+                Result.success(block())
+            } catch (e: CancellationException) {
+                throw e
+            }
+
+            private fun Tracer.numbers(): Flow<Int> = flow {
+                emit(1)
+            }.flowOn(CoroutineName("source"))
+
+            fun searchQueries(
+                typed: Flow<String>,
+            ): Flow<String> = typed
+                .debounce(300)
+                .filter { it.length >= 2 }
+
+            fun next() = 1
+        """.trimIndent()
+
+        assertEquals(
+            listOf(
+                "suspend fun <T> catching(\n    block: suspend () -> T,\n): Result<T> = try {\n" +
+                    "    Result.success(block())\n} catch (e: CancellationException) {\n    throw e\n}",
+                "fun numbers(): Flow<Int> = flow {\n    emit(1)\n}.flowOn(CoroutineName(\"source\"))",
+                "fun searchQueries(\n    typed: Flow<String>,\n): Flow<String> = typed\n" +
+                    "    .debounce(300)\n    .filter { it.length >= 2 }",
+            ),
+            ExperimentCode.studied("catching { }; numbers(); searchQueries(q)", listOf(studied)),
+        )
+    }
+
+    @Test
+    fun functionWithGenericReceiverIsFound() {
+        val studied = """
+            suspend fun <T, R> List<T>.mapParallel(
+                transform: suspend (T) -> R,
+            ): List<R> = map { it }
+        """.trimIndent()
+
+        assertEquals(
+            listOf(studied),
+            ExperimentCode.studied("(1..5).toList().mapParallel { it }", listOf(studied)),
+        )
+    }
+
+    @Test
+    fun privateSetterStaysWhilePrivateFunctionLosesModifier() {
+        val studied = """
+            class Counter {
+                var value = 0
+                    private set
+
+                private fun bump() {
+                    value++
+                }
+            }
+        """.trimIndent()
+
+        assertEquals(
+            listOf(studied.replace("private fun", "fun")),
+            ExperimentCode.studied("Counter()", listOf(studied)),
+        )
+    }
+
+    @Test
+    fun nameInsideStringIsNotCallButNameInTemplateIs() {
+        val studied = """
+            fun sender() = 1
+
+            val cores = 4
+        """.trimIndent()
+
+        assertEquals(
+            listOf("val cores = 4"),
+            ExperimentCode.studied("launch(CoroutineName(\"sender\")) { log(\"ядер: ${'$'}cores\") }", listOf(studied)),
+        )
+    }
+
+    @Test
+    fun topLevelValsGoAboveBodyWithoutHeader() {
+        val code = ExperimentCode.render(
+            labels = listOf(""),
+            bodies = listOf("currentUser.get()\nheavy()"),
+            studied = listOf("val currentUser = ThreadLocal<String?>()", "fun heavy() = Unit"),
+        )
+
+        assertEquals(
+            """
+            val currentUser = ThreadLocal<String?>()
+
+            currentUser.get()
+            heavy()
+
+            // — что вызывает опыт —
+            fun heavy() = Unit
+            """.trimIndent(),
+            code,
+        )
+    }
 }

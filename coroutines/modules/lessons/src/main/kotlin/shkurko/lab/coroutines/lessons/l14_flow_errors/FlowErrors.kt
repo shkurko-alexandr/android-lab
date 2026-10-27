@@ -15,9 +15,10 @@ import kotlinx.coroutines.flow.retryWhen
 fun <T> Flow<T>.retryWithBackoff(
     times: Int,
     baseMs: Long,
-    wait: suspend (Long) -> Unit = { delay(it) },
+    wait: suspend (Long) -> Unit = ::delay,
 ): Flow<T> = retryWhen { cause, attempt ->
-    val retry = cause is IOException && attempt < times
+    val retry = cause is IOException &&
+        attempt < times
     if (retry) wait(baseMs * (attempt + 1))
     retry
 }
