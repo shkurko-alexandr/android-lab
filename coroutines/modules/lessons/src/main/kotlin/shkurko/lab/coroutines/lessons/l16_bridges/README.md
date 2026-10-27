@@ -20,10 +20,10 @@
 2. Открой `Bridges.kt` — что изучаем: `LocationSource.locations()` (callbackFlow) и `cacheThenNetwork` (channelFlow).
    «GPS» с потоком — в `BridgesSupport.kt`, опыты — в `BridgesExperiments.kt`.
 3. В приложении:
-   - Опыт 1: в логе «register», 4 точки и «unregister» — take(4) отменил поток.
-   - Опыт 2: после «ушли с экрана» — «unregister» и «gps: остановлен».
-   - Опыт 3: 💥 без awaitClose.
-   - Опыт 4: две дорожки — кэш и сеть, экран показывает оба ответа по очереди.
+   - Опыт 1, «take(4)»: в логе «register», 4 точки и «unregister» — take(4) отменил поток;
+     «Уйти с экрана»: после «ушли с экрана» — «unregister» и «gps: остановлен».
+   - Опыт 2: 💥 без awaitClose.
+   - Опыт 3: две дорожки — кэш и сеть, экран показывает оба ответа по очереди.
 4. Тесты `BridgesTest.kt`: ручной источник `FakeSource` — тест сам вызывает слушателя.
 5. Playground `l16/L16_Bridges.kt`.
 

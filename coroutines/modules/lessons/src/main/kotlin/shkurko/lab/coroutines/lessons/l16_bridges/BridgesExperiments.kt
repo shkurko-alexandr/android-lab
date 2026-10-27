@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -23,46 +24,44 @@ object BridgesLesson : Lesson(
             Scenario(
                 id = "callback-flow",
                 title = "callbackFlow",
-                description = "\"GPS\" шлёт точки из своего потока через слушателя. locations() " +
-                    "(callbackFlow) регистрирует слушателя при collect. take(4) берёт 4 точки и " +
-                    "отменяет поток — awaitClose снимает слушателя: \"unregister\" в логе.",
-            ) {
-                val gps = GpsSource { logPlain(it) }
-                scope.launch(CoroutineName("map")) {
-                    watch()
-                    suspended("collect") {
-                        gps.locations().take(4).collect {
-                            log("показываю $it")
+                description = "\"GPS\" шлёт точки из своего потока через слушателя; locations() (callbackFlow) " +
+                    "регистрирует его при collect. Поток кончается — awaitClose снимает слушателя: " +
+                    "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1,5 с " +
+                    "экран отменяют — GPS останавливается, батарею не тратим.",
+                actions = listOf(
+                    ExperimentAction("take(4)") {
+                        // gps сам пишет в лог: register, unregister
+                        val gps = GpsSource { logPlain(it) }
+                        scope.launch(CoroutineName("map")) {
+                            watch()
+                            suspended("collect") {
+                                gps.locations().take(4).collect {
+                                    log("показываю $it")
+                                }
+                            }
+                            log("collect закончился")
                         }
-                    }
-                    log("collect закончился")
-                }
-            },
-
-            Scenario(
-                id = "unsubscribe",
-                title = "Отписка",
-                description = "Экран собирает точки бесконечно, через 1,5 с его отменяют (ушли с экрана). " +
-                    "Отмена доходит до callbackFlow, awaitClose снимает слушателя, и GPS " +
-                    "останавливается — батарею не тратим.",
-            ) {
-                val gps = GpsSource { logPlain(it) }
-                val name = CoroutineName("map")
-                val screen = scope.launch(name) {
-                    watch()
-                    suspended("collect") {
-                        gps.locations().collect {
-                            log("показываю $it")
+                    },
+                    ExperimentAction("Уйти с экрана") {
+                        val gps = GpsSource { logPlain(it) }
+                        val name = CoroutineName("screen")
+                        val screen = scope.launch(name) {
+                            watch()
+                            suspended("collect") {
+                                gps.locations().collect {
+                                    log("показываю $it")
+                                }
+                            }
                         }
-                    }
-                }
-                scope.launch(CoroutineName("navigation")) {
-                    watch()
-                    pause(1500)
-                    log("ушли с экрана: cancel()")
-                    screen.cancel()
-                }
-            },
+                        scope.launch(CoroutineName("navigation")) {
+                            watch()
+                            pause(1500)
+                            log("ушли с экрана: cancel()")
+                            screen.cancel()
+                        }
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "no-await-close",
@@ -70,7 +69,9 @@ object BridgesLesson : Lesson(
                 description = "callbackFlow без awaitClose: блок кончается сразу, а слушатель остался бы " +
                     "висеть навсегда. Поэтому callbackFlow падает с IllegalStateException 💥 — " +
                     "awaitClose обязателен.",
+                timeline = false,
             ) {
+                // gps сам пишет в лог: register, unregister
                 val gps = GpsSource { logPlain(it) }
                 val leaky = callbackFlow {
                     gps.register { trySend(it) }
