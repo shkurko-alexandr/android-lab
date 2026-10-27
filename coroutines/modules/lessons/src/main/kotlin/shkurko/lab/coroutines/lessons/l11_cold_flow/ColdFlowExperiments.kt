@@ -67,6 +67,7 @@ object ColdFlowLesson : Lesson(
                         numbers.collect { log("получил $it") }
                     }
                 }
+                // под вопросом: похож на 15.3
             },
 
             Scenario(
@@ -75,6 +76,7 @@ object ColdFlowLesson : Lesson(
                 description = "map и filter не собирают список, а пропускают значения по одному: " +
                     "1 проходит map → filter → collect, только потом источник делает 2. " +
                     "Смотри порядок строк в логе.",
+                timeline = false,
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
@@ -116,6 +118,7 @@ object ColdFlowLesson : Lesson(
                     watch()
                     log("first() = ${numbers.first()}")
                 }
+                // под вопросом: узкий случай
             },
 
             Scenario(
@@ -124,6 +127,7 @@ object ColdFlowLesson : Lesson(
                 description = "emit внутри withContext(IO) — нарушение правила: flow должен отдавать " +
                     "значения в контексте коллектора. Коллектор падает с IllegalStateException " +
                     "\"Flow invariant is violated\" 💥.",
+                timeline = false,
             ) {
                 val broken = flow {
                     withContext(Dispatchers.IO) {
