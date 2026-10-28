@@ -147,17 +147,12 @@ fun LessonScreen(
     val ran by progress.ran.collectAsStateWithLifecycle()
     val reader = remember(lesson) {
         PracticeReader(
-            lesson.number,
-            scenarios.map {
-                it.id
-            },
-            scenarios.filterNot { it.timeline }.map { it.id }.toSet(),
+            lesson = lesson.number,
+            ids = scenarios.map { it.id },
+            withoutTimeline = scenarios.filterNot { it.timeline }.map { it.id }.toSet(),
         )
     }
-    val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment), pageCount = {
-        reader.lastPage +
-            1
-    })
+    val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment)) { reader.lastPage + 1 }
     val scope = rememberCoroutineScope()
     var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableStateOf(Tab.Code) }

@@ -140,12 +140,9 @@ private fun LaneRow(
     }
     val title = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}"
     val detail = laneDetail(lane)
-    val detailColor = if (lane.status ==
-        LaneStatus.FAILED
-    ) {
-        colors.failed
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+    val detailColor = when (lane.status) {
+        LaneStatus.FAILED -> colors.failed
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(LabelWidth).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
