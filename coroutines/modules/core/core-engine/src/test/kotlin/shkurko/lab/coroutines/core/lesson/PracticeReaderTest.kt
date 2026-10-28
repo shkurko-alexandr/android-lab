@@ -65,6 +65,14 @@ class PracticeReaderTest {
     }
 
     @Test
+    fun runMarksItsExperimentOffersNextActionAndOpensWhereResultIsSeen() {
+        val reader = PracticeReader(lesson = 2, ids = ids, withoutTimeline = setOf("b"))
+
+        assertEquals(PracticeReader.Run(id = "a", action = 1, next = 0, tab = Tab.Timeline), reader.run(1, 1, 2))
+        assertEquals(PracticeReader.Run(id = "b", action = 0, next = 0, tab = Tab.Log), reader.run(2, 0, 1))
+    }
+
+    @Test
     fun leftThirdGoesBackRestForwardLikeTheory() {
         assertEquals(PageTap.None, reader.tapAction(x = 0.1f, page = 0))
         assertEquals(PageTap.Start, reader.tapAction(x = 0.5f, page = 0))

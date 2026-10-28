@@ -42,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -68,8 +69,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
 import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
@@ -132,10 +135,13 @@ fun LessonScreen(
     }
     val scenarios = remember(runner) { lesson.scenarios(runner.scope, runner.tracer) }
     val context = LocalContext.current
-    val codes = remember(lesson) {
-        fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
-            .getOrDefault("")
-        ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
+    // исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом
+    val codes by produceState<List<String?>?>(null, lesson) {
+        value = withContext(Dispatchers.Default) {
+            fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
+                .getOrDefault("")
+            ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
+        }
     }
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
@@ -210,7 +216,7 @@ fun LessonScreen(
         },
         onBack = onBack,
         actions = {
-            if (feedback != null && scenario != null) feedback(scenario, codes.getOrNull(page - 1).orEmpty())
+            if (feedback != null && scenario != null) feedback(scenario, codes?.getOrNull(page - 1).orEmpty())
             if (onHome != null) {
                 IconButton(onClick = onHome) {
                     Icon(
@@ -268,7 +274,8 @@ fun LessonScreen(
                         topic = lesson.number,
                         number = p,
                         description = scenarios[p - 1].description,
-                        code = codes.getOrNull(p - 1),
+                        // пока исходники разбираются — пустой код, а не «Код опыта не найден»
+                        code = codes.let { if (it == null) "" else it.getOrNull(p - 1) },
                         tab = if (p == page) shownTab else reader.shownTab(tab, p),
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
@@ -306,16 +313,17 @@ fun LessonScreen(
                         Button(
                             onClick = {
                                 val current = scenarios[page - 1]
-                                progress.markRan(lesson.number, current.id)
-                                nextActions[page] = reader.nextAction(action, current.actions.size)
-                                runner.prepare(action)
+                                val run = reader.run(page, action, current.actions.size)
+                                progress.markRan(lesson.number, run.id)
+                                nextActions[page] = run.next
+                                runner.prepare(run.action)
                                 lastRun = page
-                                tab = reader.tabAfterRun(page)
+                                tab = run.tab
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
                                 // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
                                 scope.launch {
                                     repeat(2) { withFrameMillis { } }
-                                    runner.run(current, action)
+                                    runner.run(current, run.action)
                                 }
                             },
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,

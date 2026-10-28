@@ -65,6 +65,16 @@ class PracticeReader(
     /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
     fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
 
+    /** Кнопка запуска на странице [page] предлагает действие [action] из [actions] — что из этого следует. */
+    fun run(page: Int, action: Int, actions: Int): Run =
+        Run(id = ids[page - 1], action = action, next = nextAction(action, actions), tab = tabAfterRun(page))
+
+    /**
+     * Запуск опыта: [id] — отметить запущенным, [action] — какое действие выполнить,
+     * [next] — что кнопка предложит потом, [tab] — где смотреть результат.
+     */
+    data class Run(val id: String, val action: Int, val next: Int, val tab: Tab)
+
     /** Тап по странице, как в теории ([pageTap]); на последнем опыте — как кнопка «Следующая тема». */
     fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
 
