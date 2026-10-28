@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.core.lesson
 
+import shkurko.lab.kit.designsystem.component.PageTap
+import shkurko.lab.kit.designsystem.component.pageTap
+
 /**
  * Правила экрана темы опытов: страница 0 — стартовый экран, опыт `i` — страница `i + 1`.
  * Что пройдено, куда ведут кнопки и тапы, что показывать на таймлайне. Экран только рисует.
@@ -62,25 +65,11 @@ class PracticeReader(
     /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
     fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
 
-    /**
-     * Тап по странице, как в теории: левая треть ([x] — доля ширины) — назад, остальное — вперёд.
-     * На стартовом экране левая треть ничего не делает, остальное — начать; на последнем опыте — как кнопка «Следующая тема».
-     */
-    fun tapAction(x: Float, page: Int): TapAction = when {
-        x < BACK_ZONE -> if (page > 0) TapAction.Back else TapAction.None
-        page == 0 -> TapAction.Start
-        page == lastPage -> TapAction.Finish
-        else -> TapAction.Next
-    }
+    /** Тап по странице, как в теории ([pageTap]); на последнем опыте — как кнопка «Следующая тема». */
+    fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
 
     private fun firstNotRun(ran: Set<String>): Int? = ids.indices.firstOrNull { !isRan(it, ran) }
 
-    enum class TapAction { Back, Next, Start, Finish, None }
-
     /** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
     enum class Tab { Code, Timeline, Log }
-
-    private companion object {
-        const val BACK_ZONE = 1f / 3
-    }
 }

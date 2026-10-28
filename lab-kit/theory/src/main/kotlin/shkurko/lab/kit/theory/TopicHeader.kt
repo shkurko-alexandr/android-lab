@@ -1,33 +1,22 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -92,54 +81,3 @@ private val titleFade = fadeIn(tween(TITLE_FADE_MS)) togetherWith fadeOut(tween(
 
 /** Смена заголовка между стартовым экраном и карточками. */
 private const val TITLE_FADE_MS = 300
-
-/** Сколько длится зелёная вспышка полосы в конце темы, прежде чем откроется следующая. */
-internal const val FINISH_FLASH_MS = 600L
-
-/**
- * Шаги темы: прочитанные карточки — зелёные, текущая — основным цветом, остальные — серые. Где ты — видно по
- * текущему шагу и «5 / 19», сколько прочитано — по зелёным (у каверзных вопросов они могут расходиться с позицией).
- * Если карточек больше 20 — сплошная полоса: доля прочитанного. [done] — тема закончена: всё зеленеет.
- */
-@Composable
-internal fun TopicSteps(
-    current: Int,
-    total: Int,
-    isRead: (Int) -> Boolean,
-    done: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val read = LabTheme.colors.running
-    val currentColor by animateColorAsState(
-        if (done) read else MaterialTheme.colorScheme.primary,
-        animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),
-        label = "steps",
-    )
-    if (total > 20) {
-        LinearProgressIndicator(
-            progress = { if (done) 1f else (0 until total).count(isRead).toFloat() / total },
-            color = read,
-            strokeCap = StrokeCap.Round,
-            drawStopIndicator = {},
-            modifier = modifier,
-        )
-        return
-    }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(total) { i ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            done || i == current -> currentColor
-                            isRead(i) -> read
-                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                        },
-                    ),
-            )
-        }
-    }
-}

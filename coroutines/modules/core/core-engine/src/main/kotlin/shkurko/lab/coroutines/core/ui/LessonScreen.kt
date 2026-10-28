@@ -51,7 +51,6 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -82,16 +81,16 @@ import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
+import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.OverflowMenu
+import shkurko.lab.kit.designsystem.component.PageTap
 import shkurko.lab.kit.designsystem.component.PathLine
+import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
-
-/** Сколько длится зелёная вспышка полосы шагов перед следующей темой — как в теории. */
-private const val FINISH_FLASH_MS = 600L
 
 /** Номер темы у номера опыта — на 30 % мельче: опознать опыт, не споря с его номером. */
 private const val TOPIC_SCALE = 0.7f
@@ -187,13 +186,13 @@ fun LessonScreen(
             }
         }
     }
-    val act: (PracticeReader.TapAction) -> Unit = { tap ->
+    val act: (PageTap) -> Unit = { tap ->
         when (tap) {
-            PracticeReader.TapAction.Back -> toPage(page - 1)
-            PracticeReader.TapAction.Next -> toPage(page + 1)
-            PracticeReader.TapAction.Start -> scope.launch { pager.scrollToPage(reader.startPage(ran)) }
-            PracticeReader.TapAction.Finish -> finish()
-            PracticeReader.TapAction.None -> Unit
+            PageTap.Back -> toPage(page - 1)
+            PageTap.Next -> toPage(page + 1)
+            PageTap.Start -> scope.launch { pager.scrollToPage(reader.startPage(ran)) }
+            PageTap.Finish -> finish()
+            PageTap.None -> Unit
         }
     }
     // жест создаётся один раз на тему — через rememberUpdatedState он видит свежую страницу и прогресс
@@ -240,7 +239,7 @@ fun LessonScreen(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ExperimentSteps(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
+                StepsBar(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
                 // номер опыта — крупно на странице, здесь — сколько запущено
                 CounterText(
                     reader.progressLabel(ran),
@@ -536,36 +535,6 @@ private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
             softWrap = false,
             modifier = Modifier.horizontalScroll(rememberScrollState()),
         )
-    }
-}
-
-/** Шаги темы: опыт на шаг; текущий — основным цветом, запущенные — зелёным; [done] — вся полоса зелёная. */
-@Composable
-private fun ExperimentSteps(
-    current: Int,
-    total: Int,
-    isRan: (Int) -> Boolean,
-    done: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val doneColor = LabTheme.colors.running
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(total) { i ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(4.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            done -> doneColor
-                            i == current -> MaterialTheme.colorScheme.primary
-                            isRan(i) -> doneColor
-                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
-                        },
-                    ),
-            )
-        }
     }
 }
 

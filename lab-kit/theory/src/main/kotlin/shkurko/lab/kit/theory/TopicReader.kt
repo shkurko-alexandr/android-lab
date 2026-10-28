@@ -1,5 +1,8 @@
 package shkurko.lab.kit.theory
 
+import shkurko.lab.kit.designsystem.component.PageTap
+import shkurko.lab.kit.designsystem.component.pageTap
+
 /**
  * Чтение одной темы — правила без Compose, чтобы их проверяли unit-тесты (TopicReaderTest).
  * Что задумано — docs/specs/theory-reading.md.
@@ -61,25 +64,11 @@ class TopicReader(val topic: TheoryTopic) {
         return topic.cards.subList(from - 1, page).filter { it.question == null }
     }
 
-    /**
-     * Тап по странице, [x] — доля ширины (0 — левый край, 1 — правый). Листание как в читалке и сторис:
-     * левая треть — назад, остальное — вперёд (на последней карточке — конец темы), без мёртвой зоны.
-     * На стартовом экране левая треть ничего не делает, остальное — [TapAction.Start].
-     */
-    fun tapAction(x: Float, page: Int): TapAction = when {
-        x < BACK_ZONE -> if (page > 0) TapAction.Back else TapAction.None
-        page == 0 -> TapAction.Start
-        page == lastPage -> TapAction.Finish
-        else -> TapAction.Next
-    }
+    /** Тап по странице: [pageTap], на последней карточке — конец темы. */
+    fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
 
     /** Сколько темы прочитано, % — одно число для заголовка, галочек и списка тем. */
     fun percent(read: Set<String>): Int = topic.readCount(read) * 100 / topic.cards.size
-
-    private companion object {
-        /** Зона «назад» у левого края — доля ширины страницы; правее — «вперёд». */
-        const val BACK_ZONE = 1f / 3
-    }
 }
 
 /** «1 карточка», «3 карточки», «5 карточек» — по правилам русского языка. */
@@ -98,5 +87,3 @@ enum class StartAction(val label: String) {
     Continue("Продолжить"),
     Repeat("Повторить"),
 }
-
-enum class TapAction { Back, Start, Next, Finish, None }

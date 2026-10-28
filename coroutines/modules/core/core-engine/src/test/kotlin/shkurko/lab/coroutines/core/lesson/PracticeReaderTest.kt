@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
+import shkurko.lab.kit.designsystem.component.PageTap
 
 class PracticeReaderTest {
 
@@ -65,11 +66,11 @@ class PracticeReaderTest {
 
     @Test
     fun leftThirdGoesBackRestForwardLikeTheory() {
-        assertEquals(PracticeReader.TapAction.None, reader.tapAction(x = 0.1f, page = 0))
-        assertEquals(PracticeReader.TapAction.Start, reader.tapAction(x = 0.5f, page = 0))
-        assertEquals(PracticeReader.TapAction.Back, reader.tapAction(x = 0.2f, page = 2))
-        assertEquals(PracticeReader.TapAction.Next, reader.tapAction(x = 0.4f, page = 2))
-        assertEquals(PracticeReader.TapAction.Finish, reader.tapAction(x = 0.9f, page = 3))
+        assertEquals(PageTap.None, reader.tapAction(x = 0.1f, page = 0))
+        assertEquals(PageTap.Start, reader.tapAction(x = 0.5f, page = 0))
+        assertEquals(PageTap.Back, reader.tapAction(x = 0.2f, page = 2))
+        assertEquals(PageTap.Next, reader.tapAction(x = 0.4f, page = 2))
+        assertEquals(PageTap.Finish, reader.tapAction(x = 0.9f, page = 3))
     }
 
     @Test

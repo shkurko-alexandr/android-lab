@@ -39,9 +39,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.CounterText
+import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.OverflowMenu
+import shkurko.lab.kit.designsystem.component.PageTap
+import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
@@ -144,13 +147,13 @@ fun CardsScreen(
                 }
             }
         }
-        val act: (TapAction) -> Unit = { action ->
+        val act: (PageTap) -> Unit = { action ->
             when (action) {
-                TapAction.Back -> toPage(pager.currentPage - 1)
-                TapAction.Start -> start()
-                TapAction.Next -> toPage(pager.currentPage + 1)
-                TapAction.Finish -> finish()
-                TapAction.None -> Unit
+                PageTap.Back -> toPage(pager.currentPage - 1)
+                PageTap.Start -> start()
+                PageTap.Next -> toPage(pager.currentPage + 1)
+                PageTap.Finish -> finish()
+                PageTap.None -> Unit
             }
         }
         // жест создаётся один раз на тему — через rememberUpdatedState он видит свежие readIds и лямбды
@@ -166,10 +169,10 @@ fun CardsScreen(
                     .alpha(stepsAlpha),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TopicSteps(
+                StepsBar(
                     current = pager.currentPage - 1,
                     total = topic.cards.size,
-                    isRead = { topic.cards[it].id in readIds },
+                    isDone = { topic.cards[it].id in readIds },
                     done = finishing,
                     modifier = Modifier.weight(1f),
                 )
@@ -227,9 +230,9 @@ fun CardsScreen(
                     onClick = {
                         act(
                             when {
-                                intro -> TapAction.Start
-                                last -> TapAction.Finish
-                                else -> TapAction.Next
+                                intro -> PageTap.Start
+                                last -> PageTap.Finish
+                                else -> PageTap.Next
                             },
                         )
                     },
