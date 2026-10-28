@@ -13,19 +13,32 @@ import kotlinx.coroutines.flow.update
  *
  * Отзыв сначала сохраняется здесь и только потом отправляется: без сети ничего не теряется.
  * Обычный Kotlin без Android — поэтому легко тестируется во временной папке.
- * Вызовы методов не потокобезопасны: снаружи их сериализует FeedbackOutbox (Mutex) или main-поток.
+ * Вызовы методов не потокобезопасны: снаружи их сериализует FeedbackOutbox (Mutex) и уводит с main —
+ * история только растёт, и чтение на старте подвешивало бы первый экран.
+ * Файлы читаются не в конструкторе, а в [load] (или при первой записи); до этого списки пустые.
  */
 class FeedbackStore(dir: File) {
     private val historyFile = File(dir, "feedback_history.csv")
     private val outboxFile = File(dir, "feedback_outbox.csv")
 
-    private val _history = MutableStateFlow(read(historyFile))
+    private val _history = MutableStateFlow<List<Feedback>>(emptyList())
     val history: StateFlow<List<Feedback>> = _history.asStateFlow()
 
-    private val _outbox = MutableStateFlow(read(outboxFile))
+    private val _outbox = MutableStateFlow<List<Feedback>>(emptyList())
     val outbox: StateFlow<List<Feedback>> = _outbox.asStateFlow()
 
+    private var loaded = false
+
+    /** Прочитать файлы — один раз; повторный вызов ничего не делает. */
+    fun load() {
+        if (loaded) return
+        _history.value = read(historyFile)
+        _outbox.value = read(outboxFile)
+        loaded = true
+    }
+
     fun add(feedback: Feedback) {
+        load()
         _history.update { it + feedback }
         _outbox.update { it + feedback }
         write(historyFile, _history.value)
@@ -34,6 +47,7 @@ class FeedbackStore(dir: File) {
 
     /** Убрать из очереди то, что дошло до таблицы. */
     fun markSent(sent: Feedback) {
+        load()
         _outbox.update { it - sent }
         write(outboxFile, _outbox.value)
     }

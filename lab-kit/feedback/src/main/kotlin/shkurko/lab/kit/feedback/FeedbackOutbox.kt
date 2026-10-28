@@ -1,7 +1,9 @@
 package shkurko.lab.kit.feedback
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Отзывы: сохранить локально и отправить очередь.
@@ -9,6 +11,7 @@ import kotlinx.coroutines.sync.withLock
  *
  * flush() может прийти одновременно (старт приложения + новый отзыв).
  * Mutex не даёт двум отправкам взять одну и ту же очередь — иначе отзыв ушёл бы дважды.
+ * Файлы [FeedbackStore] читаются и пишутся на IO: вызывать можно откуда угодно, в том числе с main.
  */
 class FeedbackOutbox(private val store: FeedbackStore, private val sender: FeedbackSender?) {
     private val mutex = Mutex()
@@ -16,8 +19,13 @@ class FeedbackOutbox(private val store: FeedbackStore, private val sender: Feedb
     val history get() = store.history
     val outbox get() = store.outbox
 
+    /** Прочитать сохранённые отзывы — на старте приложения, до первого показа истории. */
+    suspend fun load() {
+        mutex.withLock { withContext(Dispatchers.IO) { store.load() } }
+    }
+
     suspend fun submit(feedback: Feedback) {
-        mutex.withLock { store.add(feedback) }
+        mutex.withLock { withContext(Dispatchers.IO) { store.add(feedback) } }
         flush()
     }
 
@@ -25,9 +33,10 @@ class FeedbackOutbox(private val store: FeedbackStore, private val sender: Feedb
     suspend fun flush() {
         val sender = sender ?: return
         mutex.withLock {
+            withContext(Dispatchers.IO) { store.load() }
             for (feedback in store.outbox.value) {
                 if (!sender.send(feedback)) break
-                store.markSent(feedback)
+                withContext(Dispatchers.IO) { store.markSent(feedback) }
             }
         }
     }

@@ -41,8 +41,11 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
         )
     }
 
-    /** Отзывы, не ушедшие в прошлый раз (не было сети), — отправить. Вызывает LabApplication.onCreate. */
+    /** Прочитать отзывы с диска и отправить не ушедшие в прошлый раз (не было сети). Вызывает LabApplication.onCreate. */
     fun start() {
-        appScope.launch(CoroutineName("feedback-flush")) { feedback.flush() }
+        appScope.launch(CoroutineName("feedback-flush")) {
+            feedback.load()
+            feedback.flush()
+        }
     }
 }

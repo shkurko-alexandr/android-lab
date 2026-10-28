@@ -37,6 +37,25 @@ class FeedbackStoreTest {
     }
 
     @Test
+    fun creatingStoreDoesNotReadFilesSoItIsCheapOnMain() {
+        FeedbackStore(dir).add(feedback(comment = "a"))
+
+        val store = FeedbackStore(dir)
+        assertEquals(emptyList<Feedback>(), store.history.value, "конструктор не читает файлы")
+        store.load()
+        assertEquals(1, store.history.value.size)
+    }
+
+    @Test
+    fun writingBeforeLoadKeepsOldHistory() {
+        FeedbackStore(dir).add(feedback(comment = "a"))
+
+        FeedbackStore(dir).add(feedback(comment = "b"))
+
+        assertEquals(listOf("a", "b"), FeedbackStore(dir).apply { load() }.history.value.map { it.comment })
+    }
+
+    @Test
     fun queueAndHistorySurviveRestart() {
         val a = feedback(comment = "a")
         val b = feedback(comment = "b")
@@ -45,7 +64,7 @@ class FeedbackStoreTest {
             add(b)
             markSent(a)
         }
-        val restarted = FeedbackStore(dir)
+        val restarted = FeedbackStore(dir).apply { load() }
         assertEquals(listOf(a, b), restarted.history.value)
         assertEquals(listOf(b), restarted.outbox.value)
     }
