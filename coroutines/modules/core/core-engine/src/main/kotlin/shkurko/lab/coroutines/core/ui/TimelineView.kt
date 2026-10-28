@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -71,20 +72,21 @@ fun TimelineView(
     started: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    // Каждый кадр узнаём «текущее время», чтобы полосы активных корутин росли.
-    var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(tracer) {
-        while (true) withFrameMillis { now = tracer.now() }
-    }
-
     val lanes = snapshot.lanes
     val anyActive = lanes.any { it.status == LaneStatus.ACTIVE }
-    val visibleEnd = if (anyActive) now else lanes.maxOfOrNull { it.endMs ?: 0L } ?: 0L
-    val windowMs = maxOf(2_000L, (visibleEnd + 999) / 1000 * 1000) // округляем вверх до секунды
+    // Пока есть активные корутины, каждый кадр узнаём «текущее время», чтобы их полосы росли. Читают его
+    // только рисование полос и шкала (раз в секунду) — иначе экран перекомпоновывался бы 60 раз в секунду.
+    var now by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(tracer, anyActive) {
+        if (anyActive) while (true) withFrameMillis { now = tracer.now() }
+    }
+    val windowMs by remember(lanes) { derivedStateOf { timelineWindowMs(lanes, now) } }
 
     val threads = threadOrder(lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct())
     val threadPalette = LabTheme.colors.threadPalette
-    val threadColor = { thread: String -> threadPalette[threads.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
+    val threadColor = remember(threads, threadPalette) {
+        { thread: String -> threadPalette[threads.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
+    }
 
     Column(modifier) {
         Legend(threads, threadColor)
@@ -111,7 +113,7 @@ fun TimelineView(
                 val rowHeight = (maxHeight / lanes.size).coerceIn(MinRowHeight, FullRowHeight)
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(lanes, key = { it.id }) { lane ->
-                        LaneRow(lane, now, windowMs, threadColor, rowHeight)
+                        LaneRow(lane, { now }, windowMs, threadColor, rowHeight)
                     }
                 }
             }
@@ -122,7 +124,7 @@ fun TimelineView(
 @Composable
 private fun LaneRow(
     lane: Lane,
-    now: Long,
+    now: () -> Long,
     windowMs: Long,
     threadColor: (String) -> Color,
     rowHeight: Dp,
@@ -180,6 +182,7 @@ private fun LaneRow(
         val neutral = MaterialTheme.colorScheme.onSurfaceVariant
         Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp))) {
             val pxPerMs = size.width / windowMs
+            val now = now()
             for (second in 0..windowMs / 1000) {
                 val x = second * 1000 * pxPerMs
                 drawLine(gridColor, Offset(x, 0f), Offset(x, size.height))
@@ -196,6 +199,17 @@ private fun LaneRow(
             }
         }
     }
+}
+
+/** Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней; вверх до секунды. */
+internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
+    val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
+        now
+    } else {
+        lanes.maxOfOrNull { it.endMs ?: 0L }
+            ?: 0L
+    }
+    return maxOf(2_000L, (visibleEnd + 999) / 1000 * 1000)
 }
 
 internal enum class BarStyle { SOLID, HATCHED, DASHED }

@@ -44,6 +44,18 @@ class TimelineViewTest {
         assertEquals("main", laneDetail(done))
     }
 
+    @Test
+    fun windowFollowsNowWhileActiveAndStopsAtLastEndWhenAllFinished() {
+        val active = lane(Segment(SegmentKind.RUNNING, "main", 0))
+        val done = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 3_200),
+        ).copy(status = LaneStatus.COMPLETED, endMs = 3_200)
+
+        assertEquals(5_000L, timelineWindowMs(listOf(active, done), now = 4_100))
+        assertEquals(4_000L, timelineWindowMs(listOf(done), now = 9_999), "закончился — «сейчас» не двигает окно")
+        assertEquals(2_000L, timelineWindowMs(emptyList(), now = 0))
+    }
+
     private fun lane(vararg segments: Segment) = Lane(
         id = 1,
         name = "c",

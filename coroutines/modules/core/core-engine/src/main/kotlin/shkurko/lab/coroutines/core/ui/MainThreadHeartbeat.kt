@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -31,6 +32,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @Composable
 fun MainThreadHeartbeat(modifier: Modifier = Modifier) {
+    // читается только при раскладке (offset { }) — кадр пульса не перекомпоновывает экран
     val x by rememberInfiniteTransition(label = "pulse").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -49,7 +51,11 @@ fun MainThreadHeartbeat(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(end = LabTheme.spacing.s),
         )
         Box(Modifier.size(TRACK, DOT).background(color.copy(alpha = 0.2f), CircleShape)) {
-            Box(Modifier.offset(x = (TRACK - DOT) * x).size(DOT).background(color, CircleShape))
+            Box(
+                Modifier.offset {
+                    IntOffset(((TRACK - DOT) * x).roundToPx(), 0)
+                }.size(DOT).background(color, CircleShape),
+            )
         }
     }
 }
