@@ -12,7 +12,9 @@ build-logic/     convention-плагины Gradle: lab.android.library, lab.andr
 lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :updater, :shell
                  (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран;
                  updater — автообновление с сервера обновлений, docs/DEPLOY.md)
-.claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки
+.claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки;
+                 10 skills от Google (android-cli, jetpack-compose-performance, navigation-3, …) — копия
+                 github.com/android/skills @45fd173, обновлять повторной копией; правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
 docs/            specs/ — что задумано; CARDS.md — правила карточек; DESIGN.md — дизайн экранов;
                  FEEDBACK.md, DEPLOY.md — отзывы и раздача; BACKLOG.md — идеи для lab-kit
