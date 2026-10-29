@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.lesson.prepareFor
 
-class TracerTest {
+class TracerAxisTest {
 
     private var clock = 0L
     private val tracer = Tracer { clock }
