@@ -34,7 +34,8 @@ object StructuredLesson : Lesson(
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
                     "все дети (пунктир \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
             ) {
-                scope.launch(CoroutineName("parent")) {
+                val name = CoroutineName("parent")
+                val parent = scope.launch(name) {
                     watch()
                     launch(CoroutineName("child 1 c")) {
                         watch()
@@ -50,6 +51,9 @@ object StructuredLesson : Lesson(
                     }
                     log("тело родителя закончилось")
                     bodyFinished()
+                }
+                parent.invokeOnCompletion {
+                    logPlain("parent завершён: дети готовы")
                 }
             },
 
@@ -153,9 +157,13 @@ object StructuredLesson : Lesson(
                         }
                         bodyFinished()
                     }
-                    fun Job.flags() = "active=$isActive" +
-                        ", completed=$isCompleted" +
-                        ", cancelled=$isCancelled"
+
+                    // только флаги, равные true
+                    fun Job.flags() = listOfNotNull(
+                        "isActive".takeIf { isActive },
+                        "isCompleted".takeIf { isCompleted },
+                        "isCancelled".takeIf { isCancelled },
+                    ).joinToString().ifEmpty { "—" }
                     // ленивый, ещё не стартовал
                     log("New: ${job.flags()}")
                     job.start()

@@ -128,6 +128,7 @@ object BuildersLesson : Lesson(
                 description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +
                     "main: она начнётся, когда текущий код доделается (\"4\" — последней). " +
                     "start = UNDISPATCHED выполняет её сразу, до первой приостановки (\"2\" — сразу за \"1\").",
+                timeline = false,
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()

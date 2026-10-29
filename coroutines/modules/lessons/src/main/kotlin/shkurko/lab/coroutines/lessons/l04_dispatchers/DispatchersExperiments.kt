@@ -45,25 +45,25 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "default-blocking",
                 title = "Блокировка в Default",
-                description = "12 задач делают Thread.sleep(1000) — блокирующий I/O. «На Default»: потоков столько, " +
-                    "сколько ядер ($cores), они спят вместо работы — задачи идут пачками, а Default общий для " +
-                    "всего приложения. «На IO»: до 64 потоков, все 12 идут сразу, ~1 с — IO рассчитан на сон.",
+                description = "${cores + 2} задач ждут файл: Thread.sleep(1000) держит поток, как чтение с диска. " +
+                    "«На Default»: потоков столько, сколько ядер ($cores), они спят вместо счёта — задачи идут " +
+                    "пачками. «На IO»: до 64 потоков, все идут сразу, ~1 с — Dispatchers.IO рассчитан на такое.",
                 actions = listOf(
                     ExperimentAction("На Default") {
-                        repeat(12) { i ->
+                        repeat(cores + 2) { i ->
                             val name = CoroutineName("default-$i")
                             scope.launch(Dispatchers.Default + name) {
                                 watch()
-                                blockThread(1000, "блокирующий I/O")
+                                blockThread(1000, "чтение файла")
                             }
                         }
                     },
                     ExperimentAction("На IO") {
-                        repeat(12) { i ->
+                        repeat(cores + 2) { i ->
                             val name = CoroutineName("io-$i")
                             scope.launch(Dispatchers.IO + name) {
                                 watch()
-                                blockThread(1000, "блокирующий I/O")
+                                blockThread(1000, "чтение файла")
                             }
                         }
                     },
@@ -90,34 +90,34 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "main-immediate",
                 title = "Main.immediate",
-                description = "Мы на main-потоке. launch(Dispatchers.Main) ставит корутину в очередь — она начнётся " +
-                    "после текущего кода. Main.immediate видит, что мы уже на main, и выполняет корутину сразу. " +
-                    "Поэтому viewModelScope использует Main.immediate: меньше лишних \"прыжков\".",
+                description = "Числа в логе — порядок строк. launch(Main) ставит корутину в очередь main (\"5\" — " +
+                    "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\"). В отличие от " +
+                    "UNDISPATCHED (тема 2) это свойство диспетчера: не прыгать в очередь, если уже на main. " +
+                    "Так устроен viewModelScope.",
                 timeline = false,
             ) {
-                logPlain("A: перед launch(Main)")
+                logPlain("1: перед launch(Main)")
                 scope.launch(
                     Dispatchers.Main + CoroutineName("main"),
                 ) {
-                    log("C: внутри launch(Main)")
+                    log("5: внутри launch(Main)")
                 }
-                logPlain("B: после launch(Main)")
-                logPlain("D: перед launch(Main.immediate)")
+                logPlain("2: между launch")
                 scope.launch(
                     Dispatchers.Main.immediate +
                         CoroutineName("immediate"),
                 ) {
-                    log("E: внутри launch(Main.immediate)")
+                    log("3: внутри Main.immediate")
                 }
-                logPlain("F: после launch(Main.immediate)")
+                logPlain("4: после Main.immediate")
             },
 
             Scenario(
                 id = "unconfined",
                 title = "Unconfined",
                 description = "Dispatchers.Unconfined стартует на текущем потоке (main), а после delay продолжает на " +
-                    "том потоке, который его разбудил (DefaultExecutor). Поток непредсказуем, поэтому в обычном коде " +
-                    "Unconfined не используют.",
+                    "том, который его разбудил. Здесь это DefaultExecutor — служебный поток kotlinx.coroutines, он " +
+                    "отсчитывает delay. Поток выбирает не наш код, поэтому в обычном коде Unconfined не используют.",
             ) {
                 val name = CoroutineName("unconfined")
                 scope.launch(Dispatchers.Unconfined + name) {
@@ -132,24 +132,24 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "pipeline",
                 title = "Main → IO → Default",
-                description = "Как выглядит реальная загрузка: стартуем на main, читаем файл на IO, парсим на " +
-                    "Default, " +
-                    "показываем результат на main. Полоса одной корутины меняет цвет — это смена потоков.",
+                description = "Реальная загрузка: стартуем на main, читаем файл на IO, парсим на Default, " +
+                    "показываем результат на main. Зачем: тяжёлое не держит UI, а смена потока — одна строка " +
+                    "withContext. Полоса одной корутины меняет цвет — это смена потоков.",
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
-                    log("показываю прогресс")
+                    log("показываем прогресс")
                     val raw = withContext(Dispatchers.IO) {
-                        log("читаю файл")
+                        log("читаем файл")
                         blockThread(700, "чтение файла")
                         "data"
                     }
                     val dto = withContext(Dispatchers.Default) {
-                        log("парсю")
+                        log("парсим файл")
                         cpuWork(700)
                         raw.uppercase()
                     }
-                    log("показываю результат: $dto")
+                    log("показываем результат: $dto")
                 }
             },
 
@@ -157,8 +157,8 @@ object DispatchersLesson : Lesson(
                 id = "shared-pool",
                 title = "Один пул Default/IO",
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
-                    "withContext(IO) часто вообще не меняет поток — переключение \"дешёвое\". Сравни имена " +
-                    "потоков в логе.",
+                    "withContext(IO) часто вообще не меняет поток — сравни имена потоков в логе. Польза: " +
+                    "лишний withContext(IO) почти ничего не стоит, можно не экономить на нём.",
                 timeline = false,
             ) {
                 val worker = CoroutineName("worker")

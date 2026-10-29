@@ -58,7 +58,8 @@ object ContextLesson : Lesson(
                 title = "Наследование",
                 description = "Ребёнок наследует контекст родителя — имя, диспетчер, RequestId (наш элемент: " +
                     "id запроса для логов), — но получает СВОЙ Job. Первый ребёнок без своего имени: " +
-                    "на таймлайне и в логе он тоже \"parent\". Второй задаёт имя child2, остальное — от родителя.",
+                    "в логе он тоже \"parent\". Второй задаёт имя child2, остальное — от родителя. Свой элемент " +
+                    "в контекст положить можно — как RequestId.",
             ) {
                 val parentContext = CoroutineName("parent") +
                     Dispatchers.Default + RequestId("r-42")
@@ -117,10 +118,10 @@ object ContextLesson : Lesson(
                 currentUser.set("alice") // на main-потоке
                 scope.launch(CoroutineName("plain")) {
                     watch()
-                    log("на main: ${currentUser.get()}")
+                    log("на main: user = ${currentUser.get()}")
                     withContext(Dispatchers.Default) {
                         val user = currentUser.get()
-                        log("на фоне: $user ← потеряли!")
+                        log("на фоне: user = $user ← потеряли!")
                     }
                 }
                 val bob = currentUser.asContextElement("bob")
@@ -128,7 +129,7 @@ object ContextLesson : Lesson(
                     watch()
                     withContext(Dispatchers.Default) {
                         val user = currentUser.get()
-                        log("на фоне: $user ← на месте")
+                        log("на фоне: user = $user ← на месте")
                     }
                 }
             },
