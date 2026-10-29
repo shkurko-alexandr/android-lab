@@ -76,9 +76,12 @@ class PracticeReader(
     fun actionEnabled(running: Boolean, next: Int, mode: TimelineMode): Boolean =
         !running || (mode == TimelineMode.CHRONOLOGY && next > 0)
 
-    /** Подпись кнопки: у опыта из нескольких действий — какой это шаг, чтобы не пропустить остальные. */
-    fun actionLabel(label: String, action: Int, actions: Int): String =
-        if (actions > 1) "$label · ${action + 1} из $actions" else label
+    /** Вид кнопки: смена вида — знак, что это другой шаг; отмена — красная. */
+    fun actionStyle(action: Int, cancels: Boolean): ActionStyle = when {
+        cancels -> ActionStyle.Cancel
+        action > 0 -> ActionStyle.Alternative
+        else -> ActionStyle.Primary
+    }
 
     /** Кнопка запуска на странице [page] предлагает действие [action] из [actions] — что из этого следует. */
     fun run(page: Int, action: Int, actions: Int): Run =
@@ -94,6 +97,9 @@ class PracticeReader(
     fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
 
     private fun firstNotRun(ran: Set<String>): Int? = ids.indices.firstOrNull { !isRan(it, ran) }
+
+    /** Вид кнопки действия: первый шаг, второй шаг, отмена. */
+    enum class ActionStyle { Primary, Alternative, Cancel }
 
     /** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
     enum class Tab { Code, Timeline, Log }

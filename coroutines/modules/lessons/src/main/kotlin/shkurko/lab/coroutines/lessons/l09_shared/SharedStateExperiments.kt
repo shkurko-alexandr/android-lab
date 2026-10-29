@@ -132,7 +132,7 @@ object SharedStateLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Отменить всё") {
+                    ExperimentAction("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
                     },
                 ),

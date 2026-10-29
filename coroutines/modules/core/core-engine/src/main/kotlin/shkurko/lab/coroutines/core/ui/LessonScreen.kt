@@ -79,6 +79,7 @@ import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.LessonRunner
 import shkurko.lab.coroutines.core.lesson.PracticeReader
+import shkurko.lab.coroutines.core.lesson.PracticeReader.ActionStyle
 import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
@@ -321,11 +322,15 @@ fun LessonScreen(
                         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                     ) { IconLabel(reader.startLabel(ran), LabIcons.ChevronRight, iconFirst = false) }
                 } else {
-                    val last = page == reader.lastPage
-                    TextButton(onClick = { toPage(page - 1) }) { Text("Назад") }
+                    IconButton(onClick = { toPage(page - 1) }) {
+                        Icon(LabIcons.ChevronLeft, contentDescription = "Назад")
+                    }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         val busy = running && page == lastRun
                         val enabled = scenario != null && reader.actionEnabled(busy, action, scenario.timelineMode)
+                        val step = scenario?.actions?.getOrNull(action)
+                        val style = reader.actionStyle(action, step?.cancels == true)
+                        val colors = MaterialTheme.colorScheme
                         Button(
                             enabled = enabled,
                             onClick = {
@@ -336,10 +341,10 @@ fun LessonScreen(
                                 runner.prepare(current, run.action)
                                 lastRun = page
                                 tab = run.tab
-                                // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
-                                // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
                                 running = true
                                 runWatch[0]?.cancel()
+                                // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
+                                // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
                                 runWatch[0] = scope.launch {
                                     repeat(2) { withFrameMillis { } }
                                     runner.run(current, run.action)
@@ -347,20 +352,37 @@ fun LessonScreen(
                                     running = false
                                 }
                             },
+                            colors = when (style) {
+                                ActionStyle.Primary -> ButtonDefaults.buttonColors()
+
+                                ActionStyle.Alternative -> ButtonDefaults.buttonColors(
+                                    colors.tertiary,
+                                    colors.onTertiary,
+                                )
+
+                                ActionStyle.Cancel -> ButtonDefaults.buttonColors(colors.error, colors.onError)
+                            },
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                         ) {
-                            if (!enabled) {
-                                IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
-                            } else {
-                                val label = scenario?.actions?.get(action)?.label.orEmpty()
-                                val steps = scenario?.actions?.size ?: 1
-                                IconLabel(reader.actionLabel(label, action, steps), LabIcons.Play, iconFirst = true)
+                            when {
+                                !enabled -> IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
+
+                                style == ActionStyle.Cancel -> IconLabel(
+                                    step?.label.orEmpty(),
+                                    LabIcons.Close,
+                                    iconFirst = true,
+                                )
+
+                                else -> IconLabel(step?.label.orEmpty(), LabIcons.Play, iconFirst = true)
                             }
                         }
                     }
-                    TextButton(onClick = { if (last) finish() else toPage(page + 1) }) {
-                        Text(
-                            when {
+                    // на последнем опыте » — дальше уже следующая тема или список тем
+                    val last = page == reader.lastPage
+                    IconButton(onClick = { if (last) finish() else toPage(page + 1) }) {
+                        Icon(
+                            if (last) LabIcons.DoubleChevronRight else LabIcons.ChevronRight,
+                            contentDescription = when {
                                 !last -> "Далее"
                                 nextLesson != null -> "Следующая тема"
                                 else -> "К темам"

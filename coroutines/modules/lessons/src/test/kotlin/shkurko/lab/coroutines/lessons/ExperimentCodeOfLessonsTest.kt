@@ -6,6 +6,7 @@ import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -67,6 +68,15 @@ class ExperimentCodeOfLessonsTest {
                 .map { "тема ${lesson.number}, ${it.id}: ${it.actions.joinToString { a -> a.label }}" }
         }
         assertTrue(many.isEmpty(), "больше ${Scenario.ACTIONS_MAX} действий:\n" + many.joinToString("\n"))
+    }
+
+    @Test
+    fun actionLabelsFitButtonInOneLine() {
+        val long = allLessons.flatMap { lesson ->
+            scenarios(lesson).flatMap { it.actions }.filter { it.label.length > ExperimentAction.LABEL_MAX }
+                .map { "тема ${lesson.number}: «${it.label}»" }
+        }
+        assertTrue(long.isEmpty(), "подпись кнопки в две строки:\n" + long.joinToString("\n"))
     }
 
     @Test

@@ -56,7 +56,14 @@ class Scenario(
         timeline: Boolean = true,
         mainPulse: Boolean = false,
         action: () -> Unit,
-    ) : this(id, title, description, listOf(ExperimentAction("Запустить", action)), timeline, mainPulse = mainPulse)
+    ) : this(
+        id,
+        title,
+        description,
+        listOf(ExperimentAction("Запустить", run = action)),
+        timeline,
+        mainPulse = mainPulse,
+    )
 
     companion object {
         const val TITLE_MAX = 20
@@ -79,4 +86,12 @@ enum class TimelineMode {
     CHRONOLOGY,
 }
 
-class ExperimentAction(val label: String, val run: () -> Unit)
+/**
+ * Действие опыта — шаг кнопки. [label] влезает в кнопку одной строкой — не длиннее [LABEL_MAX] символов;
+ * [cancels] — шаг отменяет запущенное: кнопка красная.
+ */
+class ExperimentAction(val label: String, val cancels: Boolean = false, val run: () -> Unit) {
+    companion object {
+        const val LABEL_MAX = 20
+    }
+}

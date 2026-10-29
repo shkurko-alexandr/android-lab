@@ -213,7 +213,7 @@ object StructuredLesson : Lesson(
                             parent.cancel()
                         }
                     },
-                    ExperimentAction("Отменить всё") {
+                    ExperimentAction("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
                     },
                 ),
@@ -238,7 +238,7 @@ object StructuredLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Отменить всё") {
+                    ExperimentAction("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
                     },
                 ),

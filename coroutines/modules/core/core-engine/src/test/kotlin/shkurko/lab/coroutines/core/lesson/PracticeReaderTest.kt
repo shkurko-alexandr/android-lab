@@ -127,8 +127,9 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun actionButtonShowsStepWhenExperimentHasSeveral() {
-        assertEquals("Позвонить · 2 из 2", reader.actionLabel("Позвонить", action = 1, actions = 2))
-        assertEquals("Запустить", reader.actionLabel("Запустить", action = 0, actions = 1))
+    fun secondStepLooksDifferentAndCancelIsRed() {
+        assertEquals(PracticeReader.ActionStyle.Primary, reader.actionStyle(action = 0, cancels = false))
+        assertEquals(PracticeReader.ActionStyle.Alternative, reader.actionStyle(action = 1, cancels = false))
+        assertEquals(PracticeReader.ActionStyle.Cancel, reader.actionStyle(action = 1, cancels = true))
     }
 }
