@@ -452,20 +452,18 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
                         Modifier.padding(vertical = LabTheme.spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (isRan(i)) {
-                            Icon(
-                                LabIcons.CheckCircle,
-                                contentDescription = "Пройден",
-                                tint = LabTheme.colors.running,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        } else {
-                            Text(
-                                "${i + 1}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = muted,
-                                modifier = Modifier.size(18.dp),
-                            )
+                        // номер и галочка — в одной ячейке по центру: названия опытов стоят ровно, «10» влезает
+                        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                            if (isRan(i)) {
+                                Icon(
+                                    LabIcons.CheckCircle,
+                                    contentDescription = "Пройден",
+                                    tint = LabTheme.colors.running,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            } else {
+                                Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = muted)
+                            }
                         }
                         Text(
                             scenario.title,
