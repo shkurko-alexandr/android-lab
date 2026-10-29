@@ -200,9 +200,7 @@ private fun LaneRow(
 }
 
 /**
- * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней; вверх до секунды.
- * Перебор до [WINDOW_SLACK_MS] за целую секунду не считается: это накладные расходы на запуск и завершение корутин,
- * и шкала не перескакивает на лишнюю секунду в конце опыта (полоса чуть заходит за край и обрезается).
+ * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
  */
 internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
     val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
@@ -211,10 +209,14 @@ internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
         lanes.maxOfOrNull { it.endMs ?: 0L }
             ?: 0L
     }
-    return maxOf(2_000L, (visibleEnd - WINDOW_SLACK_MS + 999) / 1000 * 1000)
+    // Ступени Фибоначчи: окно растёт в ~1,6 раза — редко и без большой пустоты справа. Конец — не дальше 90 % окна:
+    // полоса видна целиком, с меткой конца, а не срезана краем.
+    var (window, next) = 2L to 3L
+    while (visibleEnd * 10 > window * 1000 * 9) {
+        window = next.also { next += window }
+    }
+    return window * 1000
 }
-
-private const val WINDOW_SLACK_MS = 100L
 
 internal enum class BarStyle { SOLID, HATCHED, DASHED }
 

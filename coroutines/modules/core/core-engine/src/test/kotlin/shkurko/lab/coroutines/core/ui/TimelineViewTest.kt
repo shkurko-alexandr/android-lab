@@ -52,18 +52,26 @@ class TimelineViewTest {
         ).copy(status = LaneStatus.COMPLETED, endMs = 3_200)
 
         assertEquals(5_000L, timelineWindowMs(listOf(active, done), now = 4_300))
-        assertEquals(4_000L, timelineWindowMs(listOf(done), now = 9_999), "закончился — «сейчас» не двигает окно")
+        assertEquals(5_000L, timelineWindowMs(listOf(done), now = 9_999), "закончился — «сейчас» не двигает окно")
         assertEquals(2_000L, timelineWindowMs(emptyList(), now = 0))
     }
 
     @Test
-    fun scaleDoesNotJumpToNextSecondForLaunchCostAtTheEnd() {
+    fun barEndingJustAfterWholeSecondIsNotClippedByWindow() {
         fun done(end: Long) = lane(Segment(SegmentKind.RUNNING, "main", 0, end)).copy(
             status = LaneStatus.COMPLETED,
             endMs = end,
         )
-        assertEquals(2_000L, timelineWindowMs(listOf(done(2_040)), now = 2_040), "40 мс запуска — не повод для 3 с")
-        assertEquals(3_000L, timelineWindowMs(listOf(done(2_150)), now = 2_150))
+        assertEquals(3_000L, timelineWindowMs(listOf(done(2_050)), now = 2_050), "конец 2050 мс в окне 2 с срезан")
+        assertEquals(2_000L, timelineWindowMs(listOf(done(1_800)), now = 1_800))
+    }
+
+    @Test
+    fun windowGrowsByFibonacciStepsNotEverySecond() {
+        val active = listOf(lane(Segment(SegmentKind.RUNNING, "main", 0)))
+        val windows = (0..40_000L step 100).map { timelineWindowMs(active, now = it) }.distinct()
+
+        assertEquals(listOf(2L, 3L, 5L, 8L, 13L, 21L, 34L, 55L).map { it * 1000 }, windows)
     }
 
     private fun lane(vararg segments: Segment) = Lane(
