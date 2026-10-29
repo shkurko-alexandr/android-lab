@@ -44,6 +44,20 @@ class TimelineViewTest {
     }
 
     @Test
+    fun legendShowsOnlyBarsAndMarksThatTheExperimentHas() {
+        val done = lane(Segment(SegmentKind.RUNNING, "main", 0, 10), Segment(SegmentKind.SUSPENDED, "main", 10, 20))
+            .copy(status = LaneStatus.COMPLETED)
+
+        assertEquals(LegendContent(listOf(BarStyle.SOLID, BarStyle.DASHED), listOf("✓ готово")), legendOf(listOf(done)))
+
+        val failed = lane(Segment(SegmentKind.BLOCKED, "worker", 0, 10)).copy(status = LaneStatus.FAILED)
+        assertEquals(
+            LegendContent(listOf(BarStyle.SOLID, BarStyle.HATCHED, BarStyle.DASHED), listOf("✓ готово", "💥 ошибка")),
+            legendOf(listOf(done, failed)),
+        )
+    }
+
+    @Test
     fun sleepingCoroutineIsLabeledSuspendedInsteadOfLastThread() {
         val sleeping = lane(Segment(SegmentKind.RUNNING, "main", 0), Segment(SegmentKind.SUSPENDED, "main", 10))
         val working = lane(Segment(SegmentKind.SUSPENDED, "main", 0), Segment(SegmentKind.RUNNING, "worker", 10))

@@ -96,7 +96,6 @@ fun TimelineView(
     }
 
     Column(modifier) {
-        Legend(threads, threadColor)
         Scale(windowMs, Modifier.padding(vertical = LabTheme.spacing.xs))
         if (lanes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -116,14 +115,16 @@ fun TimelineView(
         } else {
             // Высота дорожки подстраивается под их число: пока места хватает — подпись в две строки,
             // когда тесно — в одну. Если не влезают и компактные — список прокручивается.
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            BoxWithConstraints(Modifier.weight(1f, fill = false)) {
                 val rowHeight = (maxHeight / lanes.size).coerceIn(MinRowHeight, FullRowHeight)
-                LazyColumn(Modifier.fillMaxSize()) {
+                LazyColumn {
                     items(lanes, key = { it.id }) { lane ->
                         LaneRow(lane, { now }, windowMs, threadColor, rowHeight)
                     }
                 }
             }
+            // Под дорожками, а не над: легенда растёт по ходу опыта (новый значок) и не двигает полосы
+            Legend(legendOf(lanes), threads, threadColor, Modifier.padding(top = LabTheme.spacing.m))
         }
     }
 }
@@ -323,28 +324,46 @@ private fun Scale(windowMs: Long, modifier: Modifier = Modifier) {
 internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
     listOf(1L, 2L, 5L, 10L, 20L, 30L, 60L).firstOrNull { seconds / it + 1 <= fits } ?: 60L
 
+/** Что показать в легенде: только виды полос и значки, которые встретились в дорожках опыта. */
+internal data class LegendContent(val bars: List<BarStyle>, val marks: List<String>)
+
+internal fun legendOf(lanes: List<Lane>): LegendContent {
+    val styles = lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } }.toSet()
+    val marks = buildList {
+        if (lanes.any { it.status == LaneStatus.COMPLETED }) add("✓ готово")
+        if (lanes.any { it.status == LaneStatus.CANCELLED }) add("✕ отменена")
+        if (lanes.any { it.isCancelling }) add("⊘ отменяется")
+        if (lanes.any { it.status == LaneStatus.FAILED }) add("💥 ошибка")
+    }
+    return LegendContent(BarStyle.entries.filter { it in styles }, marks)
+}
+
 /** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
 @Composable
-private fun Legend(threads: List<String>, threadColor: (String) -> Color) {
+private fun Legend(content: LegendContent, threads: List<String>, threadColor: (String) -> Color, modifier: Modifier) {
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     // Потоки — последней строкой: их бывает много, и они переносятся, не сдвигая остальное.
-    Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
         LegendRow("Полоса") {
-            LegendItem(neutral, "работает", BarStyle.SOLID)
-            LegendItem(neutral, "поток заблокирован", BarStyle.HATCHED)
-            LegendItem(neutral, "приостановлена, поток свободен", BarStyle.DASHED)
+            content.bars.forEach { LegendItem(neutral, it.label, it) }
         }
-        LegendRow("Значки") {
-            listOf("✓ готово", "✕ отменена", "⊘ отменяется", "💥 ошибка").forEach {
-                Text(it, style = MaterialTheme.typography.labelMedium)
+        if (content.marks.isNotEmpty()) {
+            LegendRow("Значки") {
+                content.marks.forEach { Text(it, style = MaterialTheme.typography.labelMedium) }
             }
         }
         LegendRow("Потоки") {
             threads.forEach { LegendItem(threadColor(it), it, BarStyle.SOLID) }
-            if (threads.isEmpty()) Text("появятся при запуске", style = MaterialTheme.typography.labelMedium)
         }
     }
 }
+
+private val BarStyle.label: String
+    get() = when (this) {
+        BarStyle.SOLID -> "работает"
+        BarStyle.HATCHED -> "поток заблокирован"
+        BarStyle.DASHED -> "приостановлена, поток свободен"
+    }
 
 @Composable
 private fun LegendRow(label: String, items: @Composable () -> Unit) {
