@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l10_channels
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,7 +33,7 @@ object ChannelsLesson : Lesson(
                     "буфера»: встреча (rendezvous) — send ждёт, пока получатель возьмёт значение, пунктир. " +
                     "«Буфер 3»: первые 3 значения уходят в буфер сразу. Буфер сглаживает рывки, но не " +
                     "ускоряет получателя.",
-                timeline = Timeline(TimelineMode.COMPARE),
+                timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Без буфера") {
                         val channel = Channel<Int>()
@@ -53,6 +54,7 @@ object ChannelsLesson : Lesson(
                 description = "Канал хранит одно — последнее — значение. Отправитель шлёт 10 раз " +
                     "через 0,2 с и никогда не ждёт, получатель забирает раз в 0,7 с и видит только " +
                     "свежие: промежуточные теряются. Так передают состояние.",
+                timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val channel = Channel<Int>(Channel.CONFLATED)
                 scope.launch(CoroutineName("sender")) {
@@ -78,6 +80,7 @@ object ChannelsLesson : Lesson(
                 description = "Буфер без предела: send не ждёт никогда, отправитель закончил сразу. " +
                     "Получатель разбирает очередь своим темпом. Если отправитель быстрее навсегда — " +
                     "очередь растёт, пока не кончится память.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val channel = Channel<Int>(Channel.UNLIMITED)
                 sender(scope, channel)
@@ -91,6 +94,7 @@ object ChannelsLesson : Lesson(
                 description = "produce запускает корутину и отдаёт её канал. \"source\" выдаёт числа, " +
                     "\"square\" возводит в квадрат, \"printer\" печатает. Шаги работают одновременно: " +
                     "пока печатается одно, считается следующее.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val src = CoroutineName("source")
                 val source = scope.produce(src) {
@@ -123,6 +127,7 @@ object ChannelsLesson : Lesson(
                 title = "fan-out",
                 description = "Один канал задач, три работника читают его через for. Каждую задачу " +
                     "берёт свободный работник — ровно один. 9 задач по 0,6 с готовы за ~1,8 с вместо 5,4.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val name = CoroutineName("tasks")
                 val tasks = scope.produce(name) {

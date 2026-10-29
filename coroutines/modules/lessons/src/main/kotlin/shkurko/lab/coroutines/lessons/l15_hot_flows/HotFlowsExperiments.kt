@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l15_hot_flows
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
@@ -31,6 +33,7 @@ object HotFlowsLesson : Lesson(
                 description = "Экран подписан на CounterModel.count. Клики ставят 1, 1, 2, 2, 3, а потом 4 и 5 " +
                     "подряд. Экран видит 0, 1, 2, 3, 5: повторы StateFlow пропускает, промежуточное 4 " +
                     "затёрто. Сам collect не кончается — экран отписываем.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val model = CounterModel()
                 val name = CoroutineName("screen")
@@ -56,6 +59,7 @@ object HotFlowsLesson : Lesson(
                 description = "Источник раз в 0,5 с меняет состояние и шлёт событие. Подписчики приходят " +
                     "через 1,2 с. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
                     "получит только e3. SharedFlow(replay = 2) сразу отдаёт два последних: e1, e2, потом e3.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val state = MutableStateFlow("s0")
                 val events = MutableSharedFlow<String>()
@@ -95,6 +99,7 @@ object HotFlowsLesson : Lesson(
                 description = "\"Два на холодный\": каждый подписчик запускает источник заново — " +
                     "\"читаю\" в логе вдвое чаще. \"Два на shareIn\": один источник со своей " +
                     "дорожкой на обоих, значения общие.",
+                timeline = Timeline(startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Два на холодный") {
                         val cold = sensor()
@@ -130,6 +135,7 @@ object HotFlowsLesson : Lesson(
                 description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +
                     "A уходит в 1,5 с — источник ещё секунду работает и засыпает ✕. " +
                     "Подписчик \"B\" в 3,5 с будит его снова — новая дорожка источника.",
+                timeline = Timeline(startWindow = 7.seconds),
             ) {
                 val shared = sensor()
                     .sharedWhileSubscribed(scope, 1000)

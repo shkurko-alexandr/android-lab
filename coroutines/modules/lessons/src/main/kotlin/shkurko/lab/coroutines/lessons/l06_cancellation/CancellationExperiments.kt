@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l06_cancellation
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +14,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 6: опыты для экрана. Что изучаем — в Cancellation.kt.
@@ -31,6 +33,7 @@ object CancellationLesson : Lesson(
                 description = "Два цикла считают 3 с на Default, через 1 с их отменяют. \"crunch\" без точек " +
                     "приостановки и проверок об отмене не знает: дорожка в ⊘ до конца цикла, строка после " +
                     "цикла выполняется. \"checked\" вызывает ensureActive() на каждом шаге — обрывается сразу.",
+                timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val cpu = Dispatchers.Default
                 val deaf = CoroutineName("crunch")
@@ -54,6 +57,7 @@ object CancellationLesson : Lesson(
                 description = "Две CPU-корутины на ОДНОМ потоке single. Каждая считает кусками по 300 мс и " +
                     "между ними вызывает yield(): уступает поток соседке. Полосы чередуются. Без yield " +
                     "вторая ждала бы, пока первая досчитает всё. yield ещё и проверяет отмену.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 repeat(2) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -73,6 +77,7 @@ object CancellationLesson : Lesson(
                 description = "Две корутины на IO спят 3 с, через 1 с их отменяют. Thread.sleep отмену " +
                     "не слышит — дорожка в ⊘ до конца сна. runInterruptible прерывает поток, " +
                     "и корутина останавливается сразу.",
+                timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val io = Dispatchers.IO
                 val sleep = CoroutineName("sleep")
@@ -94,6 +99,7 @@ object CancellationLesson : Lesson(
                 description = "Обе корутины ждут в try, через 1 с их отменяют. \"swallow\" ловит Exception — " +
                     "а CancellationException тоже Exception: отмена проглочена, корутина считает дальше. " +
                     "\"fixed\" ловит через catching(): ошибки ловит, отмену пробрасывает.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val cpu = Dispatchers.Default
                 val name = CoroutineName("swallow")
@@ -175,6 +181,7 @@ object CancellationLesson : Lesson(
                 description = "Через 1 с у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +
                     "жив — запускает нового ребёнка. cancel() убил бы и родителя, и запускать " +
                     "в нём было бы уже нельзя.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val name = CoroutineName("parent")
                 val parent = scope.launch(name) {

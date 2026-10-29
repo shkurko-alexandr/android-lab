@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l13_combining
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,7 +36,7 @@ object CombiningLesson : Lesson(
                 description = "Для 3 пользователей грузим детали — 2 шага по 0,4 с. «Concat»: внутренние " +
                     "потоки по очереди, в той же корутине — одна дорожка, 2,4 с, порядок 1, 2, 3. «Merge»: " +
                     "каждый в своей корутине, все сразу — три дорожки, 0,8 с, порядок в логе перемешан.",
-                timeline = Timeline(TimelineMode.COMPARE),
+                timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Concat") {
                         scope.launch(CoroutineName("concat")) {
@@ -64,6 +65,7 @@ object CombiningLesson : Lesson(
                 description = "Запросы приходят раз в 0,5 с, поиск длится 0,8 с. results " +
                     "(flatMapLatest) отменяет поиск по старому запросу ✕, как только пришёл новый. " +
                     "Ответ — только на последний.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
@@ -80,6 +82,7 @@ object CombiningLesson : Lesson(
                 description = "Два потока в один. «combine»: пользователь сменился раз, корзина — трижды; " +
                     "новая строка на КАЖДОЕ изменение любого — с последними значениями обоих, так собирают " +
                     "UiState. «zip»: строго парами — быстрый ждёт медленного, лишнее из быстрого пропадает.",
+                timeline = Timeline(startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("combine") {
                         scope.launch(CoroutineName("screen")) {

@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l01_suspend
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,7 @@ object SuspendLesson : Lesson(
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
-                timeline = Timeline(mainPulse = true),
+                timeline = Timeline(mainPulse = true, startWindow = 4.seconds),
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -69,7 +70,7 @@ object SuspendLesson : Lesson(
                 description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
                     "кнопки не нажимаются — так выглядит зависший UI. " +
                     "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
-                timeline = Timeline(mainPulse = true),
+                timeline = Timeline(mainPulse = true, startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("main-sleep")) {
                     watch()
@@ -86,7 +87,7 @@ object SuspendLesson : Lesson(
                     "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
                     "withContext(Default) — корутина уходит на фоновый поток (смотри поток под именем " +
                     "дорожки) и возвращается на main.",
-                timeline = Timeline(mainPulse = true),
+                timeline = Timeline(mainPulse = true, startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("На main") {
                         scope.launch(CoroutineName("heavy")) {
@@ -144,6 +145,7 @@ object SuspendLesson : Lesson(
                 description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
                     "suspendCancellableCoroutine делает из него обычный вызов: колбэк на legacy-api, а " +
                     "корутина продолжает на main — смотри поток у строк лога.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 // api сам пишет в лог: на каком потоке колбэк
                 val api = LegacyWeatherApi(2000) { logPlain(it) }
@@ -162,7 +164,7 @@ object SuspendLesson : Lesson(
                     "слышит — дорожка ждёт в ⊘ до колбэка, код после него выполняется, запрос не прерван. " +
                     "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
                     "invokeOnCancellation прерывает запрос.",
-                timeline = Timeline(TimelineMode.COMPARE),
+                timeline = Timeline(TimelineMode.COMPARE, startWindow = 4.seconds),
                 actions = listOf(
                     ExperimentAction("suspendCoroutine") {
                         val api = LegacyWeatherApi(3000) { logPlain(it) }

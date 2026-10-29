@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l11_cold_flow
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 11: опыты для экрана. Что изучаем — в ColdFlow.kt.
@@ -30,6 +32,7 @@ object ColdFlowLesson : Lesson(
                 description = "flow { } создан сразу, но блок не выполняется: в логе тишина 1 с. " +
                     "Только collect запускает его. emit и collect — на одной дорожке: это одна " +
                     "корутина, emit просто вызывает код коллектора.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val numbers = flow {
                     log("блок flow запущен")

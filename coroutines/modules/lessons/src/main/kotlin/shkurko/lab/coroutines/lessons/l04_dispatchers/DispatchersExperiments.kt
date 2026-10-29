@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l04_dispatchers
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -8,6 +9,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 4: опыты для экрана. Что изучаем — в Dispatchers.kt.
@@ -29,6 +31,7 @@ object DispatchersLesson : Lesson(
                     "Потоков в Default столько же, сколько ядер, поэтому одновременно работают не больше $cores, " +
                     "остальные ждут в очереди (начнутся позже). Для вычислений это правильно: больше потоков, " +
                     "чем ядер, всё равно не ускорит счёт.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val cores = Runtime.getRuntime()
                     .availableProcessors()
@@ -48,6 +51,7 @@ object DispatchersLesson : Lesson(
                 description = "${cores + 2} задач ждут файл: Thread.sleep(1000) держит поток, как чтение с диска. " +
                     "«На Default»: потоков столько, сколько ядер ($cores), они спят вместо счёта — задачи идут " +
                     "пачками. «На IO»: до 64 потоков, все идут сразу, ~1 с — Dispatchers.IO рассчитан на такое.",
+                timeline = Timeline(startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("На Default") {
                         repeat(cores + 2) { i ->
@@ -76,6 +80,7 @@ object DispatchersLesson : Lesson(
                 description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
                     "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
                     "или к слабому серверу.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val two = Dispatchers.IO.limitedParallelism(2)
                 repeat(6) { i ->
@@ -135,6 +140,7 @@ object DispatchersLesson : Lesson(
                 description = "Реальная загрузка: стартуем на main, читаем файл на IO, парсим на Default, " +
                     "показываем результат на main. Зачем: тяжёлое не держит UI, а смена потока — одна строка " +
                     "withContext. Полоса одной корутины меняет цвет — это смена потоков.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()

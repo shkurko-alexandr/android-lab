@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l12_backpressure
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 12: опыты для экрана. Что изучаем — в Backpressure.kt.
@@ -29,6 +31,7 @@ object BackpressureLesson : Lesson(
                 description = "Источник даёт значение раз в 0,2 с, коллектор тратит на каждое 0,5 с. " +
                     "Без буфера это одна корутина: emit ждёт, пока коллектор закончит. " +
                     "6 значений — 4,2 с, источник идёт темпом коллектора.",
+                timeline = Timeline(startWindow = 5.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
@@ -43,6 +46,7 @@ object BackpressureLesson : Lesson(
                 description = "buffer() ставит канал между источником и коллектором: источник уходит " +
                     "в свою корутину и выдаёт всё за 1,2 с, не дожидаясь. Коллектор разбирает " +
                     "очередь своим темпом — все 6 значений, 3,2 с.",
+                timeline = Timeline(startWindow = 4.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
@@ -59,6 +63,7 @@ object BackpressureLesson : Lesson(
                 description = "conflate() — буфер на одно последнее значение. Пока коллектор занят, " +
                     "новые значения затирают друг друга: \"показал\" есть не у всех чисел. " +
                     "Подходит для состояния: важно свежее, а не каждое.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
@@ -105,6 +110,7 @@ object BackpressureLesson : Lesson(
                 description = "Загрузка сообщает прогресс каждые 0,1 с, а экрану хватит раза в " +
                     "0,5 с. progressUpdates (sample) раз в период отдаёт последнее значение — " +
                     "в логе несколько строк вместо 20.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("progress")) {
                     watch()

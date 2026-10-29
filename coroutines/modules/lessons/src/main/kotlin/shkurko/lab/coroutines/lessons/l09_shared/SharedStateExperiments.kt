@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons.l09_shared
 
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +80,7 @@ object SharedStateLesson : Lesson(
                 description = "Счётчик из гонки под замком — в логе ровно 40, но всё по очереди. «Mutex»: " +
                     "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
                     "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",
+                timeline = Timeline(startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Mutex") {
                         val counter = UnsafeCounter()

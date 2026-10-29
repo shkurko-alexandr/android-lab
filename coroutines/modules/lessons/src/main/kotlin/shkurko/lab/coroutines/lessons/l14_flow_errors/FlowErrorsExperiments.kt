@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons.l14_flow_errors
 
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -13,6 +14,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 14: опыты для экрана. Что изучаем — в FlowErrors.kt.
@@ -122,6 +124,7 @@ object FlowErrorsLesson : Lesson(
                     "в логе три \"запрос\", на третьем данные. «Сразу»: retry(3) — без паузы такой повтор " +
                     "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0,5 с, потом 1 с и " +
                     "повторяет только IOException.",
+                timeline = Timeline(startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Сразу") {
                         val server = flakyServer(failures = 2)

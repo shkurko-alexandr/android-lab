@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons.l08_parallel
 
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -9,6 +10,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 8: опыты для экрана. Что изучаем — в Parallel.kt.
@@ -26,6 +28,7 @@ object ParallelLesson : Lesson(
                 title = "Все сразу",
                 description = "5 файлов по 0,6 с через mapParallel: async на каждый (fan-out), " +
                     "awaitAll собирает результаты по порядку (fan-in). Всё — 0,6 с, время самого долгого.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("loader")) {
                     watch()
@@ -42,6 +45,7 @@ object ParallelLesson : Lesson(
                 title = "Не больше 3",
                 description = "8 файлов через mapLimited(3): Semaphore выдаёт 3 разрешения, остальные " +
                     "ждут своей очереди и поток не занимают. Полосы идут тройками — так берегут сервер и сеть.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("loader")) {
                     watch()

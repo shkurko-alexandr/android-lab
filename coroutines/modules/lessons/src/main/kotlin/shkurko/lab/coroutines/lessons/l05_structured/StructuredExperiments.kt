@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons.l05_structured
 
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -37,6 +38,7 @@ object StructuredLesson : Lesson(
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
                     "все дети (пунктир \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
+                timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val name = CoroutineName("parent")
                 val parent = scope.launch(name) {
@@ -124,6 +126,7 @@ object StructuredLesson : Lesson(
                 title = "Отмена ребёнка",
                 description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
                     "родитель и брат продолжают работу.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
@@ -251,6 +254,7 @@ object StructuredLesson : Lesson(
                 description =
                     "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
                         "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val parentJob = scope.coroutineContext[Job]
                 val supervisor = CoroutineScope(

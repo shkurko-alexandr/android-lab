@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l02_builders
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -57,7 +58,7 @@ object BuildersLesson : Lesson(
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
                     "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"screen\".",
-                timeline = Timeline(TimelineMode.COMPARE),
+                timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Последовательно") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
@@ -84,6 +85,7 @@ object BuildersLesson : Lesson(
                 title = "async(start = LAZY)",
                 description = "Ленивый async НЕ стартует сразу. Он запустится только при await() (или start()). " +
                     "Смотри: запрос начинается через 1 с — когда мы вызвали await().",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()
