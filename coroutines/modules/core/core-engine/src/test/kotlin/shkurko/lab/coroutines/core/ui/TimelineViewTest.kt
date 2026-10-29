@@ -51,9 +51,19 @@ class TimelineViewTest {
             Segment(SegmentKind.RUNNING, "main", 0, 3_200),
         ).copy(status = LaneStatus.COMPLETED, endMs = 3_200)
 
-        assertEquals(5_000L, timelineWindowMs(listOf(active, done), now = 4_100))
+        assertEquals(5_000L, timelineWindowMs(listOf(active, done), now = 4_300))
         assertEquals(4_000L, timelineWindowMs(listOf(done), now = 9_999), "закончился — «сейчас» не двигает окно")
         assertEquals(2_000L, timelineWindowMs(emptyList(), now = 0))
+    }
+
+    @Test
+    fun scaleDoesNotJumpToNextSecondForLaunchCostAtTheEnd() {
+        fun done(end: Long) = lane(Segment(SegmentKind.RUNNING, "main", 0, end)).copy(
+            status = LaneStatus.COMPLETED,
+            endMs = end,
+        )
+        assertEquals(2_000L, timelineWindowMs(listOf(done(2_040)), now = 2_040), "40 мс запуска — не повод для 3 с")
+        assertEquals(3_000L, timelineWindowMs(listOf(done(2_150)), now = 2_150))
     }
 
     private fun lane(vararg segments: Segment) = Lane(

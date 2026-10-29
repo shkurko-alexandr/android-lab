@@ -39,12 +39,10 @@ class LessonRunner {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
 
     /**
-     * Перед действием [action]: первое начинает таймлайн заново. Вызывается сразу по нажатию, до [run]:
+     * Перед действием [action] опыта [scenario] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
      * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
      */
-    fun prepare(action: Int) {
-        if (action == 0) tracer.reset()
-    }
+    fun prepare(scenario: Scenario, action: Int) = tracer.prepareFor(scenario.timelineMode, action)
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {
@@ -61,4 +59,13 @@ class LessonRunner {
 
     /** Экран закрыт — scope больше не нужен. После cancel() запустить в нём ничего нельзя. */
     fun close() = scope.cancel()
+}
+
+/** Таймлайн перед действием [action] опыта в режиме [mode]. */
+internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
+    when {
+        action == 0 || mode == TimelineMode.SEPARATE -> reset()
+        mode == TimelineMode.COMPARE -> restartAxis()
+        else -> Unit
+    }
 }

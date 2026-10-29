@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 1: опыты для экрана. Что изучаем — в Suspend.kt.
@@ -110,6 +111,7 @@ object SuspendLesson : Lesson(
                         "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
                         "и корутина продолжается прямо внутри него.\n" +
                         "«Отменить всё» во время ожидания не поможет: suspendCoroutine не отменяется.",
+                timelineMode = TimelineMode.CHRONOLOGY,
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
                         scope.launch(CoroutineName("guest-waiter")) {

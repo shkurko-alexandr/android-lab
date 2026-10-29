@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.core.trace
 
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,24 +31,31 @@ import kotlinx.coroutines.yield
  * Изучать внутренности этого файла НЕ обязательно. Но если интересно — тут используются
  * StateFlow (урок 15), invokeOnCompletion (урок 5) и Job.parent.
  */
-class Tracer {
+class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private val _snapshot = MutableStateFlow(TraceSnapshot())
 
     /** Всё, что знает трейсер. Экран подписывается на этот StateFlow и перерисовывается. */
     val snapshot: StateFlow<TraceSnapshot> = _snapshot.asStateFlow()
 
-    @Volatile
-    private var startedAt = System.currentTimeMillis()
+    /**
+     * Начало оси по [clock]; [NO_AXIS] — ось ещё не началась. Её начинает первая корутина ([watch]), а не нажатие:
+     * запуск корутин занимает десятки мс, и с нуля по нажатию опыт на 2 с растягивал шкалу до 3 с.
+     */
+    private val origin = AtomicLong(NO_AXIS)
     private val ids = AtomicInteger()
 
-    /** Миллисекунды с момента последнего [reset]. */
-    fun now(): Long = System.currentTimeMillis() - startedAt
+    /** Миллисекунды от начала оси; до первой корутины — 0. */
+    fun now(): Long = origin.get().let { if (it == NO_AXIS) 0 else clock() - it }
 
+    /** Очистить таймлайн и лог; ось начнёт следующая корутина. */
     fun reset() {
-        startedAt = System.currentTimeMillis()
+        origin.set(NO_AXIS)
         _snapshot.value = TraceSnapshot()
     }
+
+    /** Новый запуск с нуля, но прошлые дорожки остаются — чтобы сравнить два запуска. */
+    fun restartAxis() = origin.set(NO_AXIS)
 
     // ---------------------------------------------------------------------------------------------
     // Регистрация корутин
@@ -62,6 +70,7 @@ class Tracer {
         val context = currentCoroutineContext()
         val job = context.job
         if (_snapshot.value.lanes.any { it.job === job }) return // уже следим
+        origin.compareAndSet(NO_AXIS, clock())
 
         val parent = findLane(job.parent)
         val lane = Lane(
@@ -258,6 +267,7 @@ class Tracer {
 
     private companion object {
         const val MAX_LOG = 500
+        const val NO_AXIS = Long.MIN_VALUE
     }
 }
 

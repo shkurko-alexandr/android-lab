@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -177,7 +178,7 @@ private fun LaneRow(
         val gridColor = MaterialTheme.colorScheme.outlineVariant
         val cancelMarkColor = MaterialTheme.colorScheme.onSurfaceVariant
         val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-        Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp))) {
+        Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp)).clipToBounds()) {
             val pxPerMs = size.width / windowMs
             val now = now()
             for (second in 0..windowMs / 1000) {
@@ -198,7 +199,11 @@ private fun LaneRow(
     }
 }
 
-/** Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней; вверх до секунды. */
+/**
+ * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней; вверх до секунды.
+ * Перебор до [WINDOW_SLACK_MS] за целую секунду не считается: это накладные расходы на запуск и завершение корутин,
+ * и шкала не перескакивает на лишнюю секунду в конце опыта (полоса чуть заходит за край и обрезается).
+ */
 internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
     val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
         now
@@ -206,8 +211,10 @@ internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
         lanes.maxOfOrNull { it.endMs ?: 0L }
             ?: 0L
     }
-    return maxOf(2_000L, (visibleEnd + 999) / 1000 * 1000)
+    return maxOf(2_000L, (visibleEnd - WINDOW_SLACK_MS + 999) / 1000 * 1000)
 }
+
+private const val WINDOW_SLACK_MS = 100L
 
 internal enum class BarStyle { SOLID, HATCHED, DASHED }
 

@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 2: опыты для экрана. Что изучаем — в Builders.kt.
@@ -55,6 +56,7 @@ object BuildersLesson : Lesson(
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
                     "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"screen\".",
+                timelineMode = TimelineMode.COMPARE,
                 actions = listOf(
                     ExperimentAction("Последовательно") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл

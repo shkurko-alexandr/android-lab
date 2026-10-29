@@ -313,7 +313,7 @@ fun LessonScreen(
                                 val run = reader.run(page, action, current.actions.size)
                                 progress.markRan(lesson.number, run.id)
                                 nextActions[page] = run.next
-                                runner.prepare(run.action)
+                                runner.prepare(current, run.action)
                                 lastRun = page
                                 tab = run.tab
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main

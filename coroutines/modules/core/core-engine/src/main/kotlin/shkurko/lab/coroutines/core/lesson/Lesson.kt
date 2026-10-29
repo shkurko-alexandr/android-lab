@@ -44,6 +44,8 @@ class Scenario(
     val actions: List<ExperimentAction>,
     /** false — показывать нечего, кроме лога (опыт без корутин или без смены потоков): вкладки «Таймлайн» нет. */
     val timeline: Boolean = true,
+    /** Как действия опыта делят таймлайн; у опыта с одним действием не важно. */
+    val timelineMode: TimelineMode = TimelineMode.SEPARATE,
 ) {
     constructor(id: String, title: String, description: String, timeline: Boolean = true, action: () -> Unit) :
         this(id, title, description, listOf(ExperimentAction("Запустить", action)), timeline)
@@ -52,6 +54,18 @@ class Scenario(
         const val TITLE_MAX = 20
         const val DESCRIPTION_MAX = 300
     }
+}
+
+/** Как действия опыта делят таймлайн — правила в docs/specs/practice.md. Первое действие всегда начинает его заново. */
+enum class TimelineMode {
+    /** Действия можно было бы сделать отдельными опытами: каждое начинает таймлайн заново. */
+    SEPARATE,
+
+    /** Смысл — в разнице длительности: следующий запуск тоже от нуля, под прошлым. */
+    COMPARE,
+
+    /** Момент действия выбирает пользователь: одна ось реального времени. */
+    CHRONOLOGY,
 }
 
 class ExperimentAction(val label: String, val run: () -> Unit)
