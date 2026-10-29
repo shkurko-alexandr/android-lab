@@ -34,6 +34,16 @@ class TimelineViewTest {
     }
 
     @Test
+    fun endedLaneSaysCancelledOrErrorInRussianInsteadOfExceptionClass() {
+        val cancelled = lane(Segment(SegmentKind.RUNNING, "main", 0, 10)).copy(status = LaneStatus.CANCELLED)
+        val failed = lane(Segment(SegmentKind.RUNNING, "main", 0, 10))
+            .copy(status = LaneStatus.FAILED, cause = "сеть упала")
+
+        assertEquals("отменена", laneDetail(cancelled))
+        assertEquals("ошибка: сеть упала", laneDetail(failed))
+    }
+
+    @Test
     fun sleepingCoroutineIsLabeledSuspendedInsteadOfLastThread() {
         val sleeping = lane(Segment(SegmentKind.RUNNING, "main", 0), Segment(SegmentKind.SUSPENDED, "main", 10))
         val working = lane(Segment(SegmentKind.SUSPENDED, "main", 0), Segment(SegmentKind.RUNNING, "worker", 10))

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.lesson.TimelineMode
+import shkurko.lab.coroutines.core.lesson.crashHandler
 import shkurko.lab.coroutines.core.lesson.isBusy
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
@@ -48,60 +49,25 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun everyExperimentEndsBySelfSoActionButtonComesBack() {
-        // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда. Хронология — оба шага:
-        // её первый шаг ждёт второго («Позвонить», «Отменить всё»). Часть опытов — на настоящих потоках, поэтому
-        // ждём и настоящее время, а опыты запускаем разом — на общем виртуальном времени.
-        val scheduler = TestCoroutineScheduler()
-        Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
-        class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val steps: List<() -> Unit>)
-        val runs = allLessons.flatMap { lesson ->
-            lesson.scenarios(CoroutineScope(Job()), Tracer()).flatMap { scenario ->
-                val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
-                    listOf(scenario.actions.indices.toList())
-                } else {
-                    scenario.actions.indices.map { listOf(it) }
-                }
-                stepSets.map { steps ->
-                    val scopeJob = SupervisorJob()
-                    val scope =
-                        CoroutineScope(
-                            StandardTestDispatcher(scheduler) + scopeJob + CoroutineExceptionHandler {
-                                    _,
-                                    _,
-                                ->
-                            },
-                        )
-                    val tracer = Tracer()
-                    val actions = lesson.scenarios(scope, tracer).first { it.id == scenario.id }.actions
-                    Run(
-                        "тема ${lesson.number}, ${scenario.id}, шаги $steps",
-                        scopeJob,
-                        tracer,
-                        steps.map {
-                            actions[it].run
-                        },
-                    )
-                }
-            }
+        // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда
+        val endless = allRuns.filterNot { it.ended }.map { it.name }
+        assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
+    }
+
+    @Test
+    fun laneNamesFitLabelColumnOfTimeline() {
+        val long = allRuns.flatMap { run ->
+            run.laneNames.filter { it.length > LANE_NAME_MAX }.map { "${run.name}: «$it»" }
         }
-        try {
-            for (step in 0 until Scenario.ACTIONS_MAX) {
-                runs.forEach { it.steps.getOrNull(step)?.invoke() }
-                scheduler.advanceTimeBy(2_000)
-                scheduler.runCurrent()
-            }
-            val deadline = System.currentTimeMillis() + 15_000
-            while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
-                scheduler.advanceTimeBy(1_000)
-                scheduler.runCurrent()
-                Thread.sleep(20)
-            }
-            val endless = runs.filter { it.tracer.isBusy(it.scopeJob) }.map { it.name }
-            assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
-        } finally {
-            runs.forEach { it.scopeJob.cancel() }
-            Dispatchers.resetMain()
-        }
+            .distinct()
+        assertTrue(long.isEmpty(), "имя дорожки обрежется (колонка 124 dp):\n" + long.joinToString("\n"))
+    }
+
+    @Test
+    fun everyExperimentWritesItsOwnLogLine() {
+        // «▶ шаг» пишет экран; у опыта, где больше ничего, вкладка «Лог» пустая — смотреть нечего
+        val silent = allRuns.filter { it.logLines == 0 }.map { it.name }
+        assertTrue(silent.isEmpty(), "лог пуст:\n" + silent.joinToString("\n"))
     }
 
     @Test
@@ -226,8 +192,8 @@ class ExperimentRunOfLessonsTest {
         assertEquals(null, run(13, "flat-map-concat", action = 0)["user 1"], "concat — в корутине коллектора")
         assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", action = 1)["user 3"])
         val latest = run(13, "flat-map-latest")
-        assertEquals(LaneStatus.CANCELLED, latest["search ko"])
-        assertEquals(LaneStatus.COMPLETED, latest["search kotlin"])
+        assertEquals(LaneStatus.CANCELLED, latest["load ko"])
+        assertEquals(LaneStatus.COMPLETED, latest["load kotlin"])
         assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 0)["screen"])
         assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 1)["pairs"])
     }
@@ -235,8 +201,8 @@ class ExperimentRunOfLessonsTest {
     @Test
     fun flowErrorExperimentsEndAsDescribed() {
         val catches = run(14, "catch-upstream")
-        assertEquals(LaneStatus.COMPLETED, catches["source error"])
-        assertEquals(LaneStatus.FAILED, catches["collector error"])
+        assertEquals(LaneStatus.COMPLETED, catches["source"])
+        assertEquals(LaneStatus.FAILED, catches["collector"])
         assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
         val completion = run(14, "on-completion")
         assertEquals(LaneStatus.COMPLETED, completion["normal"])
@@ -267,5 +233,71 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, channel["cache"])
         assertEquals(LaneStatus.COMPLETED, channel["network"])
         assertEquals(LaneStatus.COMPLETED, channel["screen"])
+    }
+
+    /** Итог прогона опыта: кончился ли сам, какие дорожки, сколько строк лога написал. */
+    private class RunResult(val name: String, val ended: Boolean, val laneNames: Set<String>, val logLines: Int)
+
+    private companion object {
+        /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
+        const val LANE_NAME_MAX = 12
+
+        /**
+         * Все опыты разом, как на экране: хронология — оба шага (её первый шаг ждёт второго), остальные — каждый шаг
+         * отдельно. Часть опытов — на настоящих потоках, поэтому ждём и настоящее время, на общем виртуальном.
+         */
+        val allRuns: List<RunResult> by lazy { runAll() }
+
+        private class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val steps: List<() -> Unit>)
+
+        private fun runAll(): List<RunResult> {
+            val scheduler = TestCoroutineScheduler()
+            Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
+            val runs = allLessons.flatMap { lesson ->
+                lesson.scenarios(CoroutineScope(Job()), Tracer()).flatMap { scenario ->
+                    val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
+                        listOf(scenario.actions.indices.toList())
+                    } else {
+                        scenario.actions.indices.map { listOf(it) }
+                    }
+                    stepSets.map { steps ->
+                        val scopeJob = SupervisorJob()
+                        val tracer = Tracer()
+                        // как на экране: ошибку ловит обработчик scope и пишет в лог
+                        val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
+                        val actions = lesson.scenarios(scope, tracer).first { it.id == scenario.id }.actions
+                        val name = "тема ${lesson.number}, ${scenario.id}, шаги $steps"
+                        Run(name, scopeJob, tracer, steps.map { actions[it].run })
+                    }
+                }
+            }
+            try {
+                for (step in 0 until Scenario.ACTIONS_MAX) {
+                    runs.forEach { it.steps.getOrNull(step)?.invoke() }
+                    scheduler.advanceTimeBy(2_000)
+                    scheduler.runCurrent()
+                }
+                val deadline = System.currentTimeMillis() + 15_000
+                while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
+                    scheduler.advanceTimeBy(1_000)
+                    scheduler.runCurrent()
+                    Thread.sleep(20)
+                }
+                return runs.map { run ->
+                    val snapshot = run.tracer.snapshot.value
+                    RunResult(
+                        run.name,
+                        !run.tracer.isBusy(run.scopeJob),
+                        snapshot.lanes.map {
+                            it.name
+                        }.toSet(),
+                        snapshot.log.size,
+                    )
+                }
+            } finally {
+                runs.forEach { it.scopeJob.cancel() }
+                Dispatchers.resetMain()
+            }
+        }
     }
 }

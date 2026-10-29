@@ -36,7 +36,7 @@ object FlowErrorsLesson : Lesson(
                 timeline = null,
                 actions = listOf(
                     ExperimentAction("Ошибка источника") {
-                        scope.launch(CoroutineName("source error")) {
+                        scope.launch(CoroutineName("source")) {
                             watch()
                             broken().orDefault(-1).collect {
                                 log("получил $it")
@@ -44,7 +44,7 @@ object FlowErrorsLesson : Lesson(
                         }
                     },
                     ExperimentAction("Ошибка коллектора") {
-                        scope.launch(CoroutineName("collector error")) {
+                        scope.launch(CoroutineName("collector")) {
                             watch()
                             val safe = numbers()
                                 .catch { log("catch: не напечатается") }

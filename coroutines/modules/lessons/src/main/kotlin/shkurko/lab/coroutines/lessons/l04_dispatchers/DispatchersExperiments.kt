@@ -59,6 +59,7 @@ object DispatchersLesson : Lesson(
                             scope.launch(Dispatchers.Default + name) {
                                 watch()
                                 blockThread(1000, "чтение файла")
+                                log("файл прочитан")
                             }
                         }
                     },
@@ -68,6 +69,7 @@ object DispatchersLesson : Lesson(
                             scope.launch(Dispatchers.IO + name) {
                                 watch()
                                 blockThread(1000, "чтение файла")
+                                log("файл прочитан")
                             }
                         }
                     },
@@ -88,6 +90,7 @@ object DispatchersLesson : Lesson(
                     scope.launch(two + name) {
                         watch()
                         blockThread(800)
+                        log("готово — смотри поток")
                     }
                 }
             },

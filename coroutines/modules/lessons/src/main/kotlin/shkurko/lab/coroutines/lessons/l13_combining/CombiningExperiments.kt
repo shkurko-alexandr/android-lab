@@ -131,7 +131,7 @@ object CombiningLesson : Lesson(
         watch()
         pause(800)
         emit("найдено по \"$query\"")
-    }.flowOn(CoroutineName("search $query"))
+    }.flowOn(CoroutineName("load $query"))
 
     /** Пользователь: Аня, через 1,5 с — Боря. */
     private fun Tracer.user(): Flow<String> = flow {

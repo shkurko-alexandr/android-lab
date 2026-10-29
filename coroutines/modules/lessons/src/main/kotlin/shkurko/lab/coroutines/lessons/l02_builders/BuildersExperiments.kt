@@ -112,11 +112,11 @@ object BuildersLesson : Lesson(
                     watch()
                     log("до coroutineScope")
                     coroutineScope {
-                        launch(CoroutineName("sync contacts")) {
+                        launch(CoroutineName("contacts")) {
                             watch()
                             pause(1500)
                         }
-                        launch(CoroutineName("sync photos")) {
+                        launch(CoroutineName("photos")) {
                             watch()
                             pause(1000)
                         }

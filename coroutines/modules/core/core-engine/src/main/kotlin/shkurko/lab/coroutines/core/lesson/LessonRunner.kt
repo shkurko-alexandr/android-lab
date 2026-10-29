@@ -11,6 +11,7 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.job
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.trace.shortError
 
 /**
  * Окружение экрана урока: свой CoroutineScope + Tracer.
@@ -24,16 +25,7 @@ class LessonRunner {
 
     val tracer = Tracer()
 
-    /**
-     * Обработчик «необработанных» исключений. Без него упавшая корутина уронила бы приложение
-     * (в уроке 7 разберём, когда он срабатывает, а когда — нет).
-     */
-    private val crashHandler = CoroutineExceptionHandler { context, error ->
-        tracer.logPlain(
-            "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name}\": $error",
-            isError = true,
-        )
-    }
+    private val crashHandler = tracer.crashHandler()
 
     /**
      * SupervisorJob — падение одного опыта не отменяет scope целиком.
@@ -86,4 +78,15 @@ internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
 fun Tracer.isBusy(scopeJob: Job): Boolean {
     val lanes = snapshot.value.lanes
     return if (lanes.isEmpty()) scopeJob.children.any { it.isActive } else lanes.any { it.status == LaneStatus.ACTIVE }
+}
+
+/**
+ * Обработчик «необработанных» исключений scope экрана: пишет ошибку в лог. Без него упавшая корутина уронила бы
+ * приложение (в уроке 7 разберём, когда он срабатывает, а когда — нет).
+ */
+fun Tracer.crashHandler(): CoroutineExceptionHandler = CoroutineExceptionHandler { context, error ->
+    logPlain(
+        "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name}\": ${shortError(error)}",
+        isError = true,
+    )
 }

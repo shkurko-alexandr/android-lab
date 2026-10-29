@@ -63,8 +63,9 @@ object CancellationLesson : Lesson(
                     val name = CoroutineName("C${i + 1}")
                     scope.launch(single + name) {
                         watch()
-                        repeat(4) {
+                        repeat(4) { part ->
                             crunch(300)
+                            log("кусок ${part + 1}, уступаю")
                             suspended("yield") { yield() }
                         }
                     }
@@ -85,7 +86,7 @@ object CancellationLesson : Lesson(
                     watch()
                     blockThread(3000)
                 }
-                val name = CoroutineName("interruptible")
+                val name = CoroutineName("interrupt")
                 val b = scope.launch(io + name) {
                     watch()
                     blocking("runInterruptible") { sleepInterruptible(3000) }

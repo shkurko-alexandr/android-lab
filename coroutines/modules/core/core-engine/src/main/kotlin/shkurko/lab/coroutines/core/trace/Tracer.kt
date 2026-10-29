@@ -261,7 +261,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
                             segments = lane.segments.closeLast(time),
                             status = status,
                             endMs = time,
-                            cause = cause?.let { "${it::class.simpleName}: ${it.message}" },
+                            cause = cause?.takeIf { status == LaneStatus.FAILED }?.let(::errorMessage),
                         )
                     }
                 },

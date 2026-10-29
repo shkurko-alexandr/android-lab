@@ -33,6 +33,7 @@ data class Lane(
     val segments: List<Segment>,
     val status: LaneStatus = LaneStatus.ACTIVE,
     val endMs: Long? = null,
+    /** Сообщение ошибки упавшей корутины ([LaneStatus.FAILED]); у остальных — null. */
     val cause: String? = null,
 ) {
     /** Отмена запрошена, но корутина ещё не завершилась (состояние Cancelling). */
