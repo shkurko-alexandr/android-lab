@@ -50,7 +50,8 @@ class MainActivity : LabActivity() {
                 val night by services.themeSettings.night.collectAsStateWithLifecycle()
                 LessonScreen(
                     lesson = lesson,
-                    lessonCount = allLessons.size,
+                    // «Тема 21 из 21»: номера тем идут по плану, часть ещё не готова
+                    lessonCount = (allLessons.map { it.number } + plannedLessons.map { it.number }).max(),
                     progress = progress,
                     onBack = nav::back,
                     initialExperiment = route.experiment,

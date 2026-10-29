@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.core.ui
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -40,7 +41,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -68,7 +68,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -77,7 +79,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
 import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
-import shkurko.lab.coroutines.core.lesson.LessonRunner
+import shkurko.lab.coroutines.core.lesson.LessonRunners
 import shkurko.lab.coroutines.core.lesson.PracticeReader
 import shkurko.lab.coroutines.core.lesson.PracticeReader.ActionStyle
 import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
@@ -85,6 +87,7 @@ import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.lesson.TimelineMode
+import shkurko.lab.coroutines.core.lesson.crashHandler
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.kit.designsystem.component.CounterText
@@ -136,12 +139,22 @@ fun LessonScreen(
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
 ) {
-    val runner = remember(lesson) { LessonRunner() }
-    DisposableEffect(runner) {
-        onDispose { runner.close() }
-    }
-    val scenarios = remember(runner) { lesson.scenarios(runner.scope, runner.tracer) }
     val context = LocalContext.current
+    val runners: LessonRunners = viewModel()
+    val runner = remember(lesson) { runners.runner(lesson, context) }
+    val activity = LocalActivity.current
+    DisposableEffect(runner) {
+        // поворот пересоздаёт экран, а не тему: опыты и таймлайн живут дальше
+        onDispose { if (activity?.isChangingConfigurations != true) runners.release(lesson) }
+    }
+    // scope экрана — как lifecycleScope: умирает с экраном, в том числе при повороте
+    val screenScope = rememberCoroutineScope { runner.tracer.crashHandler() }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(runner, screenScope) {
+        runner.screen.attach(screenScope, lifecycle)
+        onDispose { runner.screen.detach() }
+    }
+    val scenarios = runner.scenarios
     // исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом
     val codes by produceState<List<String?>?>(null, lesson) {
         value = withContext(Dispatchers.Default) {
@@ -163,11 +176,16 @@ fun LessonScreen(
     val scope = rememberCoroutineScope()
     var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableStateOf(Tab.Code) }
-    // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
-    val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
-    // опыт страницы lastRun ещё идёт — кнопка ждёт его конца; runWatch следит за этим по кадрам
-    var running by remember(lesson) { mutableStateOf(false) }
+    val nextActions = runner.nextActions
+    // опыт ещё идёт — кнопка ждёт его конца; runWatch следит за этим по кадрам
     val runWatch = remember(lesson) { arrayOfNulls<Job>(1) }
+    // экран пересоздали (поворот) посреди опыта — следить заново
+    LaunchedEffect(runner) {
+        if (runner.running) {
+            while (runner.isBusy()) withFrameMillis { }
+            runner.running = false
+        }
+    }
     var confirmReset by remember { mutableStateOf(false) }
 
     val page = pager.currentPage
@@ -180,10 +198,10 @@ fun LessonScreen(
     LaunchedEffect(page) {
         if (!showsTrace) tab = Tab.Code
         // ушли со страницы идущего опыта — он останавливается: запуски разных опытов не смешиваются
-        if (running && page != lastRun) {
+        if (runner.running && page != lastRun) {
             runWatch[0]?.cancel()
             runner.stop()
-            running = false
+            runner.running = false
         }
     }
     val toPage: (Int) -> Unit = { target ->
@@ -330,7 +348,7 @@ fun LessonScreen(
                         Icon(LabIcons.ChevronLeft, contentDescription = "Назад")
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        val busy = running && page == lastRun
+                        val busy = runner.running && page == lastRun
                         val enabled =
                             scenario != null &&
                                 reader.actionEnabled(busy, action, scenario.timeline?.mode ?: TimelineMode.SEPARATE)
@@ -347,7 +365,7 @@ fun LessonScreen(
                                 runner.prepare(current, run.action)
                                 lastRun = page
                                 tab = run.tab
-                                running = true
+                                runner.running = true
                                 runWatch[0]?.cancel()
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
                                 // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
@@ -355,7 +373,7 @@ fun LessonScreen(
                                     repeat(2) { withFrameMillis { } }
                                     runner.run(current, run.action)
                                     while (runner.isBusy()) withFrameMillis { }
-                                    running = false
+                                    runner.running = false
                                 }
                             },
                             colors = when (style) {

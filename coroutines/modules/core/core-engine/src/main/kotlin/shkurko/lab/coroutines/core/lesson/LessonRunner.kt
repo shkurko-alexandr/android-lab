@@ -1,5 +1,10 @@
 package shkurko.lab.coroutines.core.lesson
 
+import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -14,16 +19,19 @@ import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.coroutines.core.trace.shortError
 
 /**
- * Окружение экрана урока: свой CoroutineScope + Tracer.
+ * Окружение темы опытов: свой CoroutineScope + Tracer, опыты и что кнопка предложит дальше.
  *
  * Это пример «самодельного» scope с жизненным циклом:
- * - создаётся при открытии экрана;
- * - [close] вызывается при уходе с экрана → все корутины урока отменяются.
+ * - создаётся при открытии темы и хранится в [LessonRunners] (ViewModel) — переживает поворот экрана;
+ * - [close] вызывается при уходе с темы → все её корутины отменяются.
  * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (урок 17).
  */
-class LessonRunner {
+class LessonRunner(lesson: Lesson, appContext: Context? = null) {
 
     val tracer = Tracer()
+
+    /** Экран темы: пересоздаётся при повороте, а опыт и таймлайн — нет. */
+    val screen = Screen()
 
     private val crashHandler = tracer.crashHandler()
 
@@ -33,6 +41,14 @@ class LessonRunner {
      */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
 
+    val scenarios: List<Scenario> = lesson.scenarios(LessonEnv(scope, tracer, screen, appContext))
+
+    /** Какое действие опыта (по странице) предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить». */
+    val nextActions = mutableStateMapOf<Int, Int>()
+
+    /** Опыт страницы lastRun ещё идёт — кнопка ждёт его конца. */
+    var running by mutableStateOf(false)
+
     /**
      * Перед действием [action] опыта [scenario] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
      * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
@@ -40,7 +56,10 @@ class LessonRunner {
     fun prepare(
         scenario: Scenario,
         action: Int,
-    ) = tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action, scenario.actions[action].label)
+    ) {
+        if (action == 0) screen.clear()
+        tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action, scenario.actions[action].label)
+    }
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {
@@ -53,7 +72,10 @@ class LessonRunner {
     fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
 
     /** Ушли со страницы идущего опыта: его корутины больше не нужны, scope остаётся рабочим. */
-    fun stop() = scope.coroutineContext.cancelChildren()
+    fun stop() {
+        screen.clear()
+        scope.coroutineContext.cancelChildren()
+    }
 
     /** Экран закрыт — scope больше не нужен. После cancel() запустить в нём ничего нельзя. */
     fun close() = scope.cancel()

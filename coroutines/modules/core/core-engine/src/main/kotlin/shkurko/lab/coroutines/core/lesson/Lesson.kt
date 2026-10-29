@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.core.lesson
 
+import android.content.Context
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -18,10 +19,13 @@ abstract class Lesson(
     /** Одна-две фразы: о чём урок. */
     val summary: String,
 ) {
-    abstract fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario>
+    open fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = emptyList()
+
+    /** Опыты, которым нужен экран или Context (уроки 17, 19), переопределяют этот вариант. */
+    open fun scenarios(env: LessonEnv): List<Scenario> = scenarios(env.scope, env.tracer)
 
     /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
-    val experimentIds: List<String> by lazy { scenarios(CoroutineScope(Job()), Tracer()).map { it.id } }
+    val experimentIds: List<String> by lazy { scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).map { it.id } }
 
     /** Исходник опытов в assets (`l02_builders/BuildersLesson` → `…/l02_builders/BuildersExperiments.kt`) — для вкладки «Код». */
     val experimentsAsset: String
@@ -31,6 +35,17 @@ abstract class Lesson(
     val studiedAsset: String
         get() = javaClass.name.replace('.', '/').removeSuffix("Lesson") + ".kt"
 }
+
+/**
+ * Что получают опыты темы: [scope] живёт, пока открыта тема (как viewModelScope — переживает поворот), [tracer],
+ * [screen] — экран, который пересоздаётся при повороте, и [appContext] — для WorkManager.
+ */
+class LessonEnv(
+    val scope: CoroutineScope,
+    val tracer: Tracer,
+    val screen: Screen = Screen(),
+    val appContext: Context? = null,
+)
 
 /**
  * Опыт — страница темы. Действия выполняются по очереди одной кнопкой: «Ждать звонка», потом «Позвонить».

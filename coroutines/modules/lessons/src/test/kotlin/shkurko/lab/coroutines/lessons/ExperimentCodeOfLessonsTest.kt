@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
+import shkurko.lab.coroutines.core.lesson.LessonEnv
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.trace.Tracer
 
@@ -15,7 +16,7 @@ import shkurko.lab.coroutines.core.trace.Tracer
 class ExperimentCodeOfLessonsTest {
 
     private fun scenarios(lesson: shkurko.lab.coroutines.core.lesson.Lesson) =
-        lesson.scenarios(CoroutineScope(Job()), Tracer())
+        lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer()))
 
     @Test
     fun everyActionHasCodeAndSourceMatchesScreen() {

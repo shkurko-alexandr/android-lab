@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.lessons
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +19,9 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.lesson.LessonEnv
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Screen
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.lesson.crashHandler
 import shkurko.lab.coroutines.core.lesson.isBusy
@@ -37,7 +42,7 @@ class ExperimentRunOfLessonsTest {
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
         val lesson = allLessons.first { it.number == lessonNumber }
-        val actions = lesson.scenarios(scope, tracer).first { it.id == experimentId }.actions
+        val actions = lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions
         (if (action == null) actions else listOf(actions[action])).forEach { it.run() }
         // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
         test.advanceTimeBy(30_000)
@@ -239,6 +244,17 @@ class ExperimentRunOfLessonsTest {
     private class RunResult(val name: String, val ended: Boolean, val laneNames: Set<String>, val logLines: Int)
 
     private companion object {
+        /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
+        fun screenEnv(scope: CoroutineScope, tracer: Tracer): LessonEnv {
+            val owner = object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry.createUnsafe(this)
+            }
+            owner.lifecycle.currentState = Lifecycle.State.RESUMED
+            val screen = Screen()
+            screen.attach(scope, owner.lifecycle)
+            return LessonEnv(scope, tracer, screen)
+        }
+
         /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
         const val LANE_NAME_MAX = 12
 
@@ -254,7 +270,7 @@ class ExperimentRunOfLessonsTest {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
             val runs = allLessons.flatMap { lesson ->
-                lesson.scenarios(CoroutineScope(Job()), Tracer()).flatMap { scenario ->
+                lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).flatMap { scenario ->
                     val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
                         listOf(scenario.actions.indices.toList())
                     } else {
@@ -265,7 +281,7 @@ class ExperimentRunOfLessonsTest {
                         val tracer = Tracer()
                         // как на экране: ошибку ловит обработчик scope и пишет в лог
                         val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
-                        val actions = lesson.scenarios(scope, tracer).first { it.id == scenario.id }.actions
+                        val actions = lesson.scenarios(screenEnv(scope, tracer)).first { it.id == scenario.id }.actions
                         val name = "тема ${lesson.number}, ${scenario.id}, шаги $steps"
                         Run(name, scopeJob, tracer, steps.map { actions[it].run })
                     }
