@@ -19,6 +19,7 @@ import shkurko.lab.coroutines.lessons.l15_hot_flows.HotFlowsLesson
 import shkurko.lab.coroutines.lessons.l16_bridges.BridgesLesson
 import shkurko.lab.coroutines.lessons.l17_lifecycle.LifecycleLesson
 import shkurko.lab.coroutines.lessons.l18_search.SearchLesson
+import shkurko.lab.coroutines.lessons.l19_work.WorkLesson
 import shkurko.lab.coroutines.lessons.l21_no_threads.NoThreadsLesson
 
 /** Готовые уроки — в порядке изучения. */
@@ -41,6 +42,7 @@ val allLessons: List<Lesson> = listOf(
     BridgesLesson,
     LifecycleLesson,
     SearchLesson,
+    WorkLesson,
     NoThreadsLesson,
 )
 
@@ -49,7 +51,6 @@ data class PlannedLesson(val number: Int, val title: String)
 
 /** Что будет дальше — в порядке изучения. */
 val plannedLessons: List<PlannedLesson> = listOf(
-    PlannedLesson(19, "WorkManager: CoroutineWorker"),
     PlannedLesson(20, "Тестирование корутин и Flow"),
 )
 

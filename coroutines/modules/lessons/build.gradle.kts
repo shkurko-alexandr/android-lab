@@ -18,7 +18,9 @@ androidComponents {
 
 dependencies {
     api(project(":core-engine"))
-
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
+    // урок 19: CoroutineWorker
+    implementation(libs.androidx.work.runtime.ktx)
+    // урок 20: опыты запускают runTest и Turbine прямо в приложении — тесты здесь те же
+    implementation(libs.kotlinx.coroutines.test)
+    implementation(libs.turbine)
 }

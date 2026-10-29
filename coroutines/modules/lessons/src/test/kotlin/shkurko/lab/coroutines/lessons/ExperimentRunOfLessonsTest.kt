@@ -269,7 +269,7 @@ class ExperimentRunOfLessonsTest {
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
-            val runs = allLessons.flatMap { lesson ->
+            val runs = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
                 lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).flatMap { scenario ->
                     val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
                         listOf(scenario.actions.indices.toList())

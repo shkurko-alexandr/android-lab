@@ -19,6 +19,9 @@ abstract class Lesson(
     /** Одна-две фразы: о чём урок. */
     val summary: String,
 ) {
+    /** Опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают, проверка — на эмуляторе. */
+    open val needsDevice: Boolean = false
+
     open fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = emptyList()
 
     /** Опыты, которым нужен экран или Context (уроки 17, 19), переопределяют этот вариант. */
