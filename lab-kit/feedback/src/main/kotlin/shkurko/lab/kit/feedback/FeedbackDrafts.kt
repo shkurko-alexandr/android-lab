@@ -43,6 +43,13 @@ class FeedbackDrafts {
         return draft
     }
 
+    /** Удалить черновики вида [kind] темы [topic] (null — всех тем) — при сбросе прогресса. Теорию так не удалить: её ключ — код карточки. */
+    fun forget(kind: FeedbackKind, topic: String?) {
+        require(kind != FeedbackKind.Theory)
+        val prefix = if (topic == null) "${kind.id}:" else Feedback.key(kind, topic, "")
+        _drafts.update { all -> all.filterKeys { !it.startsWith(prefix) } }
+    }
+
     /** Забрать все черновики — при уходе приложения в фон. */
     fun takeAll(): Map<String, FeedbackDraft> {
         val all = _drafts.value

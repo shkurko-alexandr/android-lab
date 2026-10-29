@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackDrafts
+import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackSheet
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
@@ -34,12 +35,14 @@ import shkurko.lab.kit.updater.UpdateDialog
 /**
  * То, что курс получает в своих экранах: навигация, сервисы, «поменять имя для отзывов» и кнопка отзыва
  * о своём экране ([FeedbackSubject]) — со звездой, как у карточки, и той же шторкой.
+ * [forgetFeedback] — сброс прогресса курса: забыть отзывы вида темы (null — всех тем) и их черновики.
  */
 class LabShellScope internal constructor(
     val nav: LabNavigator,
     val services: LabServices,
     val editUserName: () -> Unit,
     val feedbackButton: @Composable (FeedbackSubject) -> Unit,
+    val forgetFeedback: (kind: FeedbackKind, topic: String?) -> Unit,
 )
 
 /**
@@ -105,7 +108,16 @@ fun LabShell(
             )
         }
         val scope = remember(nav, services) {
-            LabShellScope(nav, services, editUserName = { askName = true }, feedbackButton = feedbackButton)
+            LabShellScope(
+                nav,
+                services,
+                editUserName = { askName = true },
+                feedbackButton = feedbackButton,
+                forgetFeedback = { kind, topic ->
+                    drafts.forget(kind, topic)
+                    services.appScope.launch { services.feedback.forget(kind, topic) }
+                },
+            )
         }
 
         val partRoute: (TheoryTopic) -> Route.Part = { Route.Part(theory.parts.indexOf(theory.partOf(it))) }

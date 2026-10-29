@@ -68,4 +68,31 @@ class FeedbackStoreTest {
         assertEquals(listOf(a, b), restarted.history.value)
         assertEquals(listOf(b), restarted.outbox.value)
     }
+
+    @Test
+    fun forgettingTopicDropsItsHistoryButKeepsQueue() {
+        val theory = feedback(comment = "теория")
+        val five = feedback(comment = "опыт 5").copy(kind = FeedbackKind.Experiments, topic = "5")
+        val six = feedback(comment = "опыт 6").copy(kind = FeedbackKind.Experiments, topic = "6")
+        FeedbackStore(dir).apply {
+            listOf(theory, five, six).forEach(::add)
+            forget(FeedbackKind.Experiments, topic = "5")
+        }
+
+        val restarted = FeedbackStore(dir).apply { load() }
+        assertEquals(listOf(theory, six), restarted.history.value)
+        assertEquals(listOf(theory, five, six), restarted.outbox.value, "неотправленное всё равно уйдёт")
+    }
+
+    @Test
+    fun forgettingKindDropsAllItsTopics() {
+        val theory = feedback(comment = "теория")
+        val five = feedback(comment = "опыт 5").copy(kind = FeedbackKind.Experiments, topic = "5")
+        val store = FeedbackStore(dir).apply {
+            add(theory)
+            add(five)
+            forget(FeedbackKind.Experiments, topic = null)
+        }
+        assertEquals(listOf(theory), store.history.value)
+    }
 }

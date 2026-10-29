@@ -29,6 +29,11 @@ class FeedbackOutbox(private val store: FeedbackStore, private val sender: Feedb
         flush()
     }
 
+    /** Забыть отзывы темы в истории — [FeedbackStore.forget]. */
+    suspend fun forget(kind: FeedbackKind, topic: String?) {
+        mutex.withLock { withContext(Dispatchers.IO) { store.forget(kind, topic) } }
+    }
+
     /** Отправить очередь по порядку. Первая неудача — стоп: сети нет, попробуем в следующий раз. */
     suspend fun flush() {
         val sender = sender ?: return

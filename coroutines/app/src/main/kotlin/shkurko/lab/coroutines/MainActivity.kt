@@ -42,6 +42,7 @@ class MainActivity : LabActivity() {
                 progress = progress,
                 onBack = nav::back,
                 onOpen = { nav.open(Route.Lesson(it.number)) },
+                onReset = { forgetFeedback(FeedbackKind.Experiments, null) },
             )
 
             is Route.Lesson -> {
@@ -62,6 +63,7 @@ class MainActivity : LabActivity() {
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,
+                    onReset = { forgetFeedback(FeedbackKind.Experiments, "${lesson.number}") },
                     feedback = { scenario, code ->
                         feedbackButton(
                             FeedbackSubject(

@@ -41,6 +41,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * «Опыты» — темы опытов с прогрессом «запущено N из M», как разделы теории; ниже — какие темы будут.
+ * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  */
 @Composable
 fun LessonsScreen(
@@ -49,6 +50,7 @@ fun LessonsScreen(
     progress: ExperimentProgress,
     onBack: () -> Unit,
     onOpen: (Lesson) -> Unit,
+    onReset: () -> Unit = {},
 ) {
     val ran by progress.ran.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
@@ -104,8 +106,11 @@ fun LessonsScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс опытов?",
-            text = "Все опыты снова станут незапущенными.",
-            onReset = progress::resetAll,
+            text = "Все опыты снова станут незапущенными, а прошлые оценки опытов — забытыми.",
+            onReset = {
+                progress.resetAll()
+                onReset()
+            },
             onDismiss = { confirmReset = false },
         )
     }

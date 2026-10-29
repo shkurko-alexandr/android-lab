@@ -114,6 +114,7 @@ private val Tab.label: String
  * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
  * @param nextLesson следующая тема — кнопка на последнем опыте; null — «К темам».
  * @param feedback кнопка отзыва об опыте в шапке (опыт и текст его вкладки «Код»); рисует её приложение.
+ * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
  */
 @Composable
 fun LessonScreen(
@@ -128,6 +129,7 @@ fun LessonScreen(
     feedback: (@Composable (scenario: Scenario, code: String) -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
+    onReset: () -> Unit = {},
 ) {
     val runner = remember(lesson) { LessonRunner() }
     DisposableEffect(runner) {
@@ -343,9 +345,10 @@ fun LessonScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс темы?",
-            text = "Опыты темы \"${lesson.title}\" снова станут незапущенными.",
+            text = "Опыты темы \"${lesson.title}\" снова станут незапущенными, а прошлые оценки — забытыми.",
             onReset = {
                 progress.reset(lesson.number)
+                onReset()
                 nextActions.clear()
                 lastRun = null
             },

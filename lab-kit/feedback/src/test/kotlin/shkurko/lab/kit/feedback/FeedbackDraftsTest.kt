@@ -74,4 +74,18 @@ class FeedbackDraftsTest {
         assertEquals(setOf("c1", "c2"), drafts.takeAll().keys)
         assertEquals(emptyMap<String, FeedbackDraft>(), drafts.drafts.value)
     }
+
+    @Test
+    fun forgettingTopicDropsOnlyItsDrafts() {
+        val draft = FeedbackDraft(PartRatings(text = 3), "черновик")
+        val five = Feedback.key(FeedbackKind.Experiments, "5", "race")
+        val fifteen = Feedback.key(FeedbackKind.Experiments, "15", "race")
+        listOf("c1", five, fifteen).forEach { drafts.close(it, FeedbackDraft(), draft) }
+
+        drafts.forget(FeedbackKind.Experiments, topic = "5")
+        assertEquals(setOf("c1", fifteen), drafts.drafts.value.keys)
+
+        drafts.forget(FeedbackKind.Experiments, topic = null)
+        assertEquals(setOf("c1"), drafts.drafts.value.keys)
+    }
 }

@@ -52,6 +52,16 @@ class FeedbackStore(dir: File) {
         write(outboxFile, _outbox.value)
     }
 
+    /**
+     * Забыть отзывы вида [kind] темы [topic] (null — всех тем) — при сбросе прогресса: оценки к прошлому прохождению
+     * больше не подставляются. Очередь не трогаем — неотправленное всё равно уйдёт в таблицу.
+     */
+    fun forget(kind: FeedbackKind, topic: String?) {
+        load()
+        _history.update { all -> all.filterNot { it.kind == kind && (topic == null || it.topic == topic) } }
+        write(historyFile, _history.value)
+    }
+
     private fun read(file: File): List<Feedback> =
         if (file.exists()) FeedbackCsv.parse(file.readText()) else emptyList()
 
