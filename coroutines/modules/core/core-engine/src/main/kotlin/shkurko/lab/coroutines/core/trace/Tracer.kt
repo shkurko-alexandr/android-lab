@@ -66,6 +66,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Новый запуск с нуля, но прошлые дорожки остаются — чтобы сравнить два запуска. */
     fun restartAxis() = origin.set(NO_AXIS)
 
+    /** Следующие дорожки — запуск [label]: в сравнении над ними подпись, чей это запуск. */
+    fun startRun(label: String) = _snapshot.update { it.copy(runs = it.runs + label) }
+
     // ---------------------------------------------------------------------------------------------
     // Регистрация корутин
     // ---------------------------------------------------------------------------------------------
@@ -88,6 +91,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             depth = parent?.let { it.depth + 1 } ?: 0,
             job = job,
             segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now())),
+            run = _snapshot.value.runs.lastIndex.coerceAtLeast(0),
         )
         _snapshot.update { it.copy(lanes = it.lanes + lane) }
 

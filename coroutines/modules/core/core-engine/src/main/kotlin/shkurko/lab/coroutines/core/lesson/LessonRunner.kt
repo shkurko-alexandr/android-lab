@@ -40,7 +40,7 @@ class LessonRunner {
     fun prepare(
         scenario: Scenario,
         action: Int,
-    ) = tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action)
+    ) = tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action, scenario.actions[action].label)
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {
@@ -60,7 +60,7 @@ class LessonRunner {
 }
 
 /** Таймлайн и лог перед действием [action] опыта в режиме [mode]. */
-internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
+internal fun Tracer.prepareFor(mode: TimelineMode, action: Int, label: String = "") {
     // Лог копит шаги опыта при любом режиме: «1000 потоков» и «1000 корутин» сравнивают по строкам лога
     when {
         action == 0 -> reset()
@@ -68,6 +68,7 @@ internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
         mode == TimelineMode.COMPARE -> restartAxis()
         else -> Unit
     }
+    startRun(label)
 }
 
 /**

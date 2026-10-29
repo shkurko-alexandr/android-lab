@@ -115,11 +115,15 @@ fun TimelineView(
         } else {
             // Высота дорожки подстраивается под их число: пока места хватает — подпись в две строки,
             // когда тесно — в одну. Если не влезают и компактные — список прокручивается.
+            val headers = runHeaders(lanes, snapshot.runs)
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-                val rowHeight = (maxHeight / lanes.size).coerceIn(MinRowHeight, FullRowHeight)
+                val rowHeight = (maxHeight / (lanes.size + headers.size)).coerceIn(MinRowHeight, FullRowHeight)
                 LazyColumn {
-                    items(lanes, key = { it.id }) { lane ->
-                        LaneRow(lane, { now }, windowMs, threadColor, rowHeight)
+                    lanes.forEach { lane ->
+                        headers[lane.id]?.let { label ->
+                            item(key = "run-${lane.run}") { RunHeader(label) }
+                        }
+                        item(key = lane.id) { LaneRow(lane, { now }, windowMs, threadColor, rowHeight) }
                     }
                 }
             }
@@ -234,6 +238,26 @@ internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
     SegmentKind.RUNNING -> BarStyle.SOLID
     SegmentKind.BLOCKED -> BarStyle.HATCHED
     SegmentKind.SUSPENDED -> BarStyle.DASHED
+}
+
+/**
+ * Подписи запусков над их первыми дорожками: id дорожки → «▶ Параллельно». Только если дорожки из нескольких
+ * запусков (сравнение) — иначе подпись лишняя.
+ */
+internal fun runHeaders(lanes: List<Lane>, runs: List<String>): Map<Int, String> {
+    if (lanes.map { it.run }.distinct().size < 2) return emptyMap()
+    return lanes.filterIndexed { i, lane -> i == 0 || lanes[i - 1].run != lane.run }
+        .associate { it.id to "▶ " + runs.getOrElse(it.run) { "" } }
+}
+
+@Composable
+private fun RunHeader(label: String) {
+    Text(
+        label,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = LabTheme.spacing.xs),
+    )
 }
 
 /** Порядок цветов потоков: main всегда первым цветом — во всех опытах один и тот же, остальные — по появлению. */

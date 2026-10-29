@@ -55,6 +55,21 @@ class TracerAxisTest {
     }
 
     @Test
+    fun compareRunsAreLabeledSoTwoScreenLanesAreTellApart() = runTest {
+        tracer.prepareFor(TimelineMode.COMPARE, action = 0, label = "Последовательно")
+        launch { tracer.watch() }.join()
+        tracer.prepareFor(TimelineMode.COMPARE, action = 1, label = "Параллельно")
+        launch { tracer.watch() }.join()
+
+        val snapshot = tracer.snapshot.value
+        assertEquals(listOf("Последовательно", "Параллельно"), snapshot.runs)
+        assertEquals(listOf(0, 1), snapshot.lanes.map { it.run })
+
+        tracer.prepareFor(TimelineMode.COMPARE, action = 0, label = "Последовательно")
+        assertEquals(listOf("Последовательно"), tracer.snapshot.value.runs, "первый шаг — запуски заново")
+    }
+
+    @Test
     fun logKeepsFirstStepWhenSecondStepRunsSoTheyCanBeCompared() = runTest {
         TimelineMode.entries.forEach { mode ->
             tracer.prepareFor(mode, action = 0)

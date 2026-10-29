@@ -58,6 +58,20 @@ class TimelineViewTest {
     }
 
     @Test
+    fun runHeaderStandsOverFirstLaneOfEachRunOnlyWhenRunsAreCompared() {
+        val first = lane(Segment(SegmentKind.RUNNING, "main", 0)).copy(id = 1, run = 0)
+        val child = first.copy(id = 2)
+        val second = first.copy(id = 3, run = 1)
+        val runs = listOf("Последовательно", "Параллельно")
+
+        assertEquals(
+            mapOf(1 to "▶ Последовательно", 3 to "▶ Параллельно"),
+            runHeaders(listOf(first, child, second), runs),
+        )
+        assertEquals(emptyMap<Int, String>(), runHeaders(listOf(first, child), runs), "один запуск — без подписи")
+    }
+
+    @Test
     fun sleepingCoroutineIsLabeledSuspendedInsteadOfLastThread() {
         val sleeping = lane(Segment(SegmentKind.RUNNING, "main", 0), Segment(SegmentKind.SUSPENDED, "main", 10))
         val working = lane(Segment(SegmentKind.SUSPENDED, "main", 0), Segment(SegmentKind.RUNNING, "worker", 10))
