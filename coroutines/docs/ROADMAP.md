@@ -41,7 +41,7 @@
 | | Урок | Главное | Статус |
 |---|---|---|---|
 | [ ] | 17. ViewModel и жизненный цикл | viewModelScope, repeatOnLifecycle, collectAsStateWithLifecycle, поворот экрана, one-shot события | ⏳ |
-| [ ] | 18. Мини-фича «поиск» | debounce + flatMapLatest, offline-first репозиторий, UiState через combine + stateIn | ⏳ |
+| [ ] | 18. Мини-фича «поиск» | debounce + flatMapLatest, offline-first репозиторий, UiState через combine + stateIn | ✅ |
 | [ ] | 19. WorkManager | CoroutineWorker, прогресс, отмена | ⏳ |
 
 Compose здесь используется только как простая обвязка: сложные Compose-темы (side effects и т.п.) намеренно не затрагиваются.
