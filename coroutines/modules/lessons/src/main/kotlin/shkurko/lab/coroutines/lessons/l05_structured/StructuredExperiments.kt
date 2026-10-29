@@ -191,8 +191,8 @@ object StructuredLesson : Lesson(
                 id = "broken-tree",
                 title = "Job() рвёт дерево",
                 description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
-                    "Родителя отменяют через 1 с, а сирота работает дальше. «Отменить всё» отменяет детей " +
-                    "scope экрана — его тоже не остановит. Так появляются утечки: не передавай " +
+                    "Родителя отменяют через 1 с, а сирота 10 с пишет «ещё работаю». «Отменить всё» отменяет " +
+                    "детей scope экрана — и после него лог растёт. Так появляются утечки: не передавай " +
                     "Job()/SupervisorJob() в launch/async.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY),
                 actions = listOf(
@@ -206,7 +206,10 @@ object StructuredLesson : Lesson(
                             }
                             launch(Job() + CoroutineName("orphan")) {
                                 watch()
-                                pause(4000)
+                                repeat(10) {
+                                    pause(1000)
+                                    log("ещё работаю")
+                                }
                             }
                             bodyFinished()
                         }
