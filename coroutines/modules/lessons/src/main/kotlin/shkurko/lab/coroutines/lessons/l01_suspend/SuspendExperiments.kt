@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.l01_suspend
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
@@ -113,8 +112,8 @@ object SuspendLesson : Lesson(
                 description =
                     "«Ждать звонка»: suspendCoroutine отдаёт блоку продолжение (Continuation), блок кладёт " +
                         "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
-                        "и корутина продолжается прямо внутри него. «Отменить всё» не поможет: " +
-                        "suspendCoroutine не отменяется, дорожка ждёт в ⊘ до звонка.",
+                        "и корутина продолжается прямо внутри него. Позвони не сразу: пока ждёт, " +
+                        "пунктир тянется, а поток main свободен.",
                 timelineMode = TimelineMode.CHRONOLOGY,
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
@@ -126,9 +125,6 @@ object SuspendLesson : Lesson(
                             pause(800, "встречаю гостя")
                             log("готово")
                         }
-                    },
-                    ExperimentAction("Отменить всё") {
-                        scope.coroutineContext.cancelChildren()
                     },
                     ExperimentAction("Позвонить") {
                         logPlain("ring(): до resume")
@@ -145,27 +141,52 @@ object SuspendLesson : Lesson(
                 id = "callback-to-suspend",
                 title = "Колбэк → suspend",
                 description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
-                    "suspendCancellableCoroutine делает из него обычный вызов. «Запросить»: колбэк на " +
-                    "legacy-api, а корутина продолжает на main — смотри поток у строк. «Запросить и " +
-                    "отменить»: cancel() через 1 с прерывает и сам запрос.",
+                    "suspendCancellableCoroutine делает из него обычный вызов: колбэк на legacy-api, а " +
+                    "корутина продолжает на main — смотри поток у строк лога.",
+            ) {
+                // api сам пишет в лог: на каком потоке колбэк
+                val api = LegacyWeatherApi(2000) { logPlain(it) }
+                scope.launch(CoroutineName("weather")) {
+                    watch()
+                    log("запрашиваю погоду")
+                    val weather = suspended("loadAwait") { api.loadAwait("Томск") }
+                    log("$weather — и я снова на main")
+                }
+            },
+
+            Scenario(
+                id = "cancel-suspend",
+                title = "Отмена и suspend",
+                description = "Запрос погоды идёт 3 с, через 1 с — cancel(). «suspendCoroutine»: отмену не " +
+                    "слышит — дорожка ждёт в ⊘ до колбэка, код после него выполняется, запрос не прерван. " +
+                    "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
+                    "invokeOnCancellation прерывает запрос.",
+                timelineMode = TimelineMode.COMPARE,
                 actions = listOf(
-                    ExperimentAction("Запросить") {
-                        // api сам пишет в лог: на каком потоке колбэк
-                        val api = LegacyWeatherApi(2000) { logPlain(it) }
-                        scope.launch(CoroutineName("weather")) {
+                    ExperimentAction("suspendCoroutine") {
+                        val api = LegacyWeatherApi(3000) { logPlain(it) }
+                        val job = scope.launch(CoroutineName("plain")) {
                             watch()
-                            log("запрашиваю погоду")
-                            val weather = suspended("loadAwait") { api.loadAwait("Томск") }
-                            log("$weather — и я снова на main")
+                            val weather = suspended("suspendCoroutine") {
+                                api.loadPlain("Томск")
+                            }
+                            log("получил $weather, хоть и отменена")
+                        }
+                        scope.launch(CoroutineName("canceller")) {
+                            watch()
+                            pause(1000)
+                            log("job.cancel()")
+                            job.cancel()
                         }
                     },
-                    ExperimentAction("Запросить и отменить") {
-                        // api сам пишет в лог, что запрос прерван
+                    ExperimentAction("Cancellable") {
                         val api = LegacyWeatherApi(3000) { logPlain(it) }
-                        val job = scope.launch(CoroutineName("query")) {
+                        val name = CoroutineName("cancellable")
+                        val job = scope.launch(name) {
                             watch()
-                            log("запрашиваю погоду")
-                            val weather = suspended("loadAwait") { api.loadAwait("Томск") }
+                            val weather = suspended("loadAwait") {
+                                api.loadAwait("Томск")
+                            }
                             log("получил $weather") // не выполнится
                         }
                         scope.launch(CoroutineName("canceller")) {

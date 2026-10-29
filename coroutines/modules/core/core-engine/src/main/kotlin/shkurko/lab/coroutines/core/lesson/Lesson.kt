@@ -61,6 +61,9 @@ class Scenario(
     companion object {
         const val TITLE_MAX = 20
         const val DESCRIPTION_MAX = 300
+
+        /** Пара «плохо → хорошо» или «запустить → вмешаться»; третий шаг — уже отдельный опыт. */
+        const val ACTIONS_MAX = 2
     }
 }
 

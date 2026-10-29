@@ -109,7 +109,7 @@ val threadsTopic = TheoryTopic(
                 }
             """.trimIndent(),
             lessons = listOf(
-                lesson(1, "\"Колбэк → suspend\" и \"Отмена колбэка\""),
+                lesson(1, "\"Колбэк → suspend\" и \"Отмена и suspend\""),
             ),
         ),
         TheoryCard(

@@ -61,6 +61,15 @@ class ExperimentCodeOfLessonsTest {
     }
 
     @Test
+    fun experimentHasAtMostTwoActions() {
+        val many = allLessons.flatMap { lesson ->
+            scenarios(lesson).filter { it.actions.size > Scenario.ACTIONS_MAX }
+                .map { "тема ${lesson.number}, ${it.id}: ${it.actions.joinToString { a -> a.label }}" }
+        }
+        assertTrue(many.isEmpty(), "больше ${Scenario.ACTIONS_MAX} действий:\n" + many.joinToString("\n"))
+    }
+
+    @Test
     fun titlesFitHeaderAndIdsAreUnique() {
         allLessons.forEach { lesson ->
             val scenarios = scenarios(lesson)

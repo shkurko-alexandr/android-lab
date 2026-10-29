@@ -19,7 +19,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * awaitGuest() приостанавливает корутину и СОХРАНЯЕТ её продолжение (Continuation) в поле.
  * ring() вызывает continuation.resume(...) — и корутина продолжается с того же места.
  *
- * Важно: suspendCoroutine НЕ реагирует на отмену (опыт «Звонок: Continuation»). Используется только на main-потоке.
+ * Важно: suspendCoroutine НЕ реагирует на отмену (опыт «Отмена и suspend»). Используется только на main-потоке.
  */
 class Doorbell {
     private var waiting: Continuation<String>? = null
@@ -59,6 +59,21 @@ suspend fun LegacyWeatherApi.loadAwait(
         cont.invokeOnCancellation {
             call.cancel()
         }
+    }
+
+/**
+ * Плохо: тот же мост на suspendCoroutine. Отмену не слышит — корутина ждёт колбэк до конца,
+ * а запрос не прерывается: отменить его некому.
+ */
+suspend fun LegacyWeatherApi.loadPlain(
+    city: String,
+): String =
+    suspendCoroutine { cont ->
+        load(
+            city = city,
+            onSuccess = { cont.resume(it) },
+            onError = cont::resumeWithException,
+        )
     }
 
 /** Отменяемый запрос из «старого» API. */

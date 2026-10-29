@@ -83,6 +83,24 @@ class SuspendLessonTest {
     }
 
     @Test
+    fun suspendCoroutineBridgeIgnoresCancelUntilCallbackAndDoesNotCancelRequest() = runTest {
+        val api = FakeWeatherApi()
+        var got: String? = null
+        val job = launch { got = api.loadPlain("Томск") }
+        runCurrent()
+
+        job.cancel()
+        runCurrent()
+        assertFalse(job.isCompleted, "отмену не слышит — ждёт колбэк")
+        assertFalse(api.cancelled, "запрос не прерван")
+
+        api.onSuccess!!("+18")
+        runCurrent()
+        assertEquals("+18", got, "колбэк пришёл — код после приостановки выполнился, хоть корутина и отменена")
+        assertTrue(job.isCancelled)
+    }
+
+    @Test
     fun doorbellCoroutineWaitsUntilResumed() = runTest {
         val doorbell = Doorbell()
         var guest: String? = null

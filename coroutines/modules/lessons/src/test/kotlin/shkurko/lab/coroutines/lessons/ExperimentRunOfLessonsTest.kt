@@ -51,6 +51,17 @@ class ExperimentRunOfLessonsTest {
     }
 
     @Test
+    fun cancelSuspendPlainWaitsForCallbackAndCancellableEndsAtCancel() {
+        // Колбэк приходит с настоящего потока через 3 с — виртуальное время его не ждёт: plain всё ещё висит
+        assertEquals(
+            LaneStatus.ACTIVE,
+            run(1, "cancel-suspend", action = 0)["plain"],
+            "suspendCoroutine не слышит отмену",
+        )
+        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend", action = 1)["cancellable"])
+    }
+
+    @Test
     fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
         val lanes = run(5, "error-up")
 
