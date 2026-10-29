@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
@@ -190,7 +191,7 @@ object StructuredLesson : Lesson(
                     "Родителя отменяют через 1 с, а сирота работает дальше. «Отменить всё» отменяет детей " +
                     "scope экрана — его тоже не остановит. Так появляются утечки: не передавай " +
                     "Job()/SupervisorJob() в launch/async.",
-                timelineMode = TimelineMode.CHRONOLOGY,
+                timeline = Timeline(TimelineMode.CHRONOLOGY),
                 actions = listOf(
                     ExperimentAction("Запустить") {
                         val name = CoroutineName("parent")
@@ -226,7 +227,7 @@ object StructuredLesson : Lesson(
                     "Корутина в GlobalScope ни к кому не привязана. «Отменить всё» или уход с экрана её не " +
                         "остановят — она проработает 8 с (вернись — увидишь записи в Logcat по тегу System.out). " +
                         "Поэтому GlobalScope помечен @DelicateCoroutinesApi.",
-                timelineMode = TimelineMode.CHRONOLOGY,
+                timeline = Timeline(TimelineMode.CHRONOLOGY),
                 actions = listOf(
                     ExperimentAction("Запустить") {
                         GlobalScope.launch(CoroutineName("global")) {

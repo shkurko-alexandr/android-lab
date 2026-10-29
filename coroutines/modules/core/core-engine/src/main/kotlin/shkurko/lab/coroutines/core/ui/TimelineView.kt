@@ -45,6 +45,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
@@ -72,6 +75,7 @@ fun TimelineView(
     snapshot: TraceSnapshot,
     started: Boolean,
     modifier: Modifier = Modifier,
+    startWindow: Duration = 2.seconds,
 ) {
     val lanes = snapshot.lanes
     val anyActive = lanes.any { it.status == LaneStatus.ACTIVE }
@@ -81,7 +85,9 @@ fun TimelineView(
     LaunchedEffect(tracer, anyActive) {
         if (anyActive) while (true) withFrameMillis { now = tracer.now() }
     }
-    val windowMs by remember(lanes) { derivedStateOf { timelineWindowMs(lanes, now) } }
+    val windowMs by remember(lanes, startWindow) {
+        derivedStateOf { timelineWindowMs(lanes, now, startWindow.inWholeMilliseconds) }
+    }
 
     val threads = threadOrder(lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct())
     val threadPalette = LabTheme.colors.threadPalette
@@ -201,8 +207,9 @@ private fun LaneRow(
 
 /**
  * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
+ * Начинается с [startMs] — окна, которое опыт задал с первого кадра ([Timeline.startWindow]), вверх до секунды.
  */
-internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
+internal fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L): Long {
     val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
         now
     } else {
@@ -211,9 +218,11 @@ internal fun timelineWindowMs(lanes: List<Lane>, now: Long): Long {
     }
     // Ступени Фибоначчи: окно растёт в ~1,6 раза — редко и без большой пустоты справа. Конец — не дальше 90 % окна:
     // полоса видна целиком, с меткой конца, а не срезана краем.
-    var (window, next) = 2L to 3L
+    var window = (startMs + 999) / 1000
+    var (step, next) = 2L to 3L
     while (visibleEnd * 10 > window * 1000 * 9) {
-        window = next.also { next += window }
+        while (step <= window) step = next.also { next += step }
+        window = step
     }
     return window * 1000
 }

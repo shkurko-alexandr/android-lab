@@ -31,7 +31,7 @@ object ContextLesson : Lesson(
                 description = "Контекст — набор элементов по ключам, как map: каждый достаём через " +
                     "context[Ключ] — Job (сама корутина), имя, обработчик ошибок (его добавил scope экрана), " +
                     "диспетчер. + заменяет элемент с тем же ключом: имя A → B; minusKey убирает элемент.",
-                timeline = false,
+                timeline = null,
             ) {
                 scope.launch(CoroutineName("A")) {
                     watch()
@@ -113,7 +113,7 @@ object ContextLesson : Lesson(
                 description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на Default — " +
                     "там значения нет (null). Фикс: threadLocal.asContextElement(value) — корутина сама " +
                     "выставляет значение на любом потоке, где выполняется. (Так же работает MDC в логгерах.)",
-                timeline = false,
+                timeline = null,
             ) {
                 currentUser.set("alice") // на main-потоке
                 scope.launch(CoroutineName("plain")) {

@@ -45,7 +45,10 @@ class LessonRunner {
      * Перед действием [action] опыта [scenario] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
      * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
      */
-    fun prepare(scenario: Scenario, action: Int) = tracer.prepareFor(scenario.timelineMode, action)
+    fun prepare(
+        scenario: Scenario,
+        action: Int,
+    ) = tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action)
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {

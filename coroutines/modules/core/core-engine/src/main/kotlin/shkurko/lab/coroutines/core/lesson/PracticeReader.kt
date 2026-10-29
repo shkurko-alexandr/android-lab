@@ -8,7 +8,7 @@ import shkurko.lab.kit.designsystem.component.pageTap
  * Что пройдено, куда ведут кнопки и тапы, что показывать на таймлайне. Экран только рисует.
  *
  * @param ids id опытов темы по порядку ([Scenario.id]).
- * @param withoutTimeline id опытов без вкладки «Таймлайн» ([Scenario.timeline]).
+ * @param withoutTimeline id опытов без вкладки «Таймлайн» ([Scenario.timeline] = null).
  */
 class PracticeReader(
     private val lesson: Int,

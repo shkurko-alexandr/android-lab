@@ -12,6 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.coroutines.lessons.l06_cancellation.crunch
@@ -118,7 +119,7 @@ object SharedStateLesson : Lesson(
                 description = "Mutex не реентерабельный: корутина взяла замок и просит его снова — " +
                     "и ждёт сама себя вечно, пунктир не кончается. «Отменить всё»: lock() отменяемый, " +
                     "корутина завершится ✕.",
-                timelineMode = TimelineMode.CHRONOLOGY,
+                timeline = Timeline(TimelineMode.CHRONOLOGY),
                 actions = listOf(
                     ExperimentAction("Запустить") {
                         val mutex = Mutex()

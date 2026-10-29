@@ -31,7 +31,7 @@ object FlowErrorsLesson : Lesson(
                 description = "catch ловит только то, что выше него по цепочке. «Ошибка источника»: источник " +
                     "отдаёт 1, 2 и падает, orDefault (catch) ниже — отдаёт заглушку -1, коллектор завершается ✓. " +
                     "«Ошибка коллектора»: падает сам коллектор на 2 — catch выше его не видит 💥.",
-                timeline = false,
+                timeline = null,
                 actions = listOf(
                     ExperimentAction("Ошибка источника") {
                         scope.launch(CoroutineName("source error")) {
@@ -61,7 +61,7 @@ object FlowErrorsLesson : Lesson(
                 description = "Источник ловит исключения вокруг emit — а emit вызывает код коллектора. " +
                     "Коллектор падает, источник \"глотает\" его ошибку и пытается emit дальше. Flow " +
                     "запрещает это: IllegalStateException 💥.",
-                timeline = false,
+                timeline = null,
             ) {
                 val sneaky = flow {
                     for (i in 1..3) {
@@ -86,7 +86,7 @@ object FlowErrorsLesson : Lesson(
                 description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
                     "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили " +
                     "через 0,5 с (was cancelled).",
-                timeline = false,
+                timeline = null,
             ) {
                 val done = numbers().onCompletion {
                     log("конец: ${it?.message}")

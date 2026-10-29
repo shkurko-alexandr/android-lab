@@ -56,7 +56,7 @@ class ExperimentRunOfLessonsTest {
         class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val steps: List<() -> Unit>)
         val runs = allLessons.flatMap { lesson ->
             lesson.scenarios(CoroutineScope(Job()), Tracer()).flatMap { scenario ->
-                val stepSets = if (scenario.timelineMode == TimelineMode.CHRONOLOGY) {
+                val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
                     listOf(scenario.actions.indices.toList())
                 } else {
                     scenario.actions.indices.map { listOf(it) }

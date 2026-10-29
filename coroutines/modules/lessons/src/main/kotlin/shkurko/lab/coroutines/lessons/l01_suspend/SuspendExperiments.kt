@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
@@ -49,7 +50,7 @@ object SuspendLesson : Lesson(
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
-                mainPulse = true,
+                timeline = Timeline(mainPulse = true),
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -68,7 +69,7 @@ object SuspendLesson : Lesson(
                 description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
                     "кнопки не нажимаются — так выглядит зависший UI. " +
                     "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
-                mainPulse = true,
+                timeline = Timeline(mainPulse = true),
             ) {
                 scope.launch(CoroutineName("main-sleep")) {
                     watch()
@@ -85,7 +86,7 @@ object SuspendLesson : Lesson(
                     "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
                     "withContext(Default) — корутина уходит на фоновый поток (смотри поток под именем " +
                     "дорожки) и возвращается на main.",
-                mainPulse = true,
+                timeline = Timeline(mainPulse = true),
                 actions = listOf(
                     ExperimentAction("На main") {
                         scope.launch(CoroutineName("heavy")) {
@@ -114,7 +115,7 @@ object SuspendLesson : Lesson(
                         "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
                         "и корутина продолжается прямо внутри него. Позвони не сразу: пока ждёт, " +
                         "пунктир тянется, а поток main свободен.",
-                timelineMode = TimelineMode.CHRONOLOGY,
+                timeline = Timeline(TimelineMode.CHRONOLOGY),
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
                         scope.launch(CoroutineName("guest-waiter")) {
@@ -161,7 +162,7 @@ object SuspendLesson : Lesson(
                     "слышит — дорожка ждёт в ⊘ до колбэка, код после него выполняется, запрос не прерван. " +
                     "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
                     "invokeOnCancellation прерывает запрос.",
-                timelineMode = TimelineMode.COMPARE,
+                timeline = Timeline(TimelineMode.COMPARE),
                 actions = listOf(
                     ExperimentAction("suspendCoroutine") {
                         val api = LegacyWeatherApi(3000) { logPlain(it) }
@@ -206,7 +207,7 @@ object SuspendLesson : Lesson(
                     "но стоит памяти под стек и времени на запуск — в логе, сколько стало потоков и памяти. " +
                     "«1000 корутин»: delay на Default — потоков и памяти почти не прибавилось. " +
                     "Время в debug на эмуляторе не показательно.",
-                timeline = false,
+                timeline = null,
                 actions = listOf(
                     ExperimentAction("1000 потоков") {
                         scope.launch(CoroutineName("потоки")) {

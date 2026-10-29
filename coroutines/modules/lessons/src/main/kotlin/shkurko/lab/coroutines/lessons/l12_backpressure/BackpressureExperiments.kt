@@ -89,7 +89,7 @@ object BackpressureLesson : Lesson(
                 description = "Набор текста: буквы через 0,1 с, потом пауза. searchQueries ждёт 0,3 с " +
                     "тишины — запрос уходит только на \"kot\" и \"kotlin\", а не на каждую букву. " +
                     "Повтор и запросы короче 2 букв отброшены.",
-                timeline = false,
+                timeline = null,
             ) {
                 scope.launch(CoroutineName("search")) {
                     watch()

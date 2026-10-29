@@ -67,6 +67,19 @@ class TimelineViewTest {
     }
 
     @Test
+    fun windowStartsAtExperimentStartWindowAndGrowsOnlyIfExperimentRunsLonger() {
+        val active = listOf(lane(Segment(SegmentKind.RUNNING, "main", 0)))
+
+        assertEquals(4_000L, timelineWindowMs(emptyList(), now = 0, startMs = 4_000), "до запуска — уже 4 с")
+        assertEquals(
+            4_000L,
+            timelineWindowMs(active, now = 3_100, startMs = 4_000),
+            "три корутины по 1 с — без скачков",
+        )
+        assertEquals(8_000L, timelineWindowMs(active, now = 6_000, startMs = 4_000), "затянулся — растёт дальше")
+    }
+
+    @Test
     fun windowGrowsByFibonacciStepsNotEverySecond() {
         val active = listOf(lane(Segment(SegmentKind.RUNNING, "main", 0)))
         val windows = (0..40_000L step 100).map { timelineWindowMs(active, now = it) }.distinct()

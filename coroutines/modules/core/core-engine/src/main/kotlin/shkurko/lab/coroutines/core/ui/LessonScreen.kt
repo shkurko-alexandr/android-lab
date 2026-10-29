@@ -82,6 +82,8 @@ import shkurko.lab.coroutines.core.lesson.PracticeReader
 import shkurko.lab.coroutines.core.lesson.PracticeReader.ActionStyle
 import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.kit.designsystem.component.CounterText
@@ -153,7 +155,7 @@ fun LessonScreen(
         PracticeReader(
             lesson = lesson.number,
             ids = scenarios.map { it.id },
-            withoutTimeline = scenarios.filterNot { it.timeline }.map { it.id }.toSet(),
+            withoutTimeline = scenarios.filter { it.timeline == null }.map { it.id }.toSet(),
         )
     }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment)) { reader.lastPage + 1 }
@@ -295,7 +297,7 @@ fun LessonScreen(
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         started = p == page && showsTrace,
-                        mainPulse = scenarios[p - 1].mainPulse,
+                        timeline = scenarios[p - 1].timeline,
                     )
                 }
             }
@@ -327,7 +329,9 @@ fun LessonScreen(
                     }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         val busy = running && page == lastRun
-                        val enabled = scenario != null && reader.actionEnabled(busy, action, scenario.timelineMode)
+                        val enabled =
+                            scenario != null &&
+                                reader.actionEnabled(busy, action, scenario.timeline?.mode ?: TimelineMode.SEPARATE)
                         val step = scenario?.actions?.getOrNull(action)
                         val style = reader.actionStyle(action, step?.cancels == true)
                         val colors = MaterialTheme.colorScheme
@@ -515,7 +519,7 @@ private fun ExperimentPage(
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
-    mainPulse: Boolean,
+    timeline: Timeline?,
 ) {
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
@@ -524,8 +528,14 @@ private fun ExperimentPage(
             Tab.Code -> CodeView(description, code, bottomSpace = numberHeight)
 
             Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                if (mainPulse) MainThreadHeartbeat()
-                TimelineView(tracer, snapshot, started, Modifier.weight(1f).fillMaxWidth())
+                if (timeline?.mainPulse == true) MainThreadHeartbeat()
+                TimelineView(
+                    tracer,
+                    snapshot,
+                    started,
+                    Modifier.weight(1f).fillMaxWidth(),
+                    startWindow = timeline?.startWindow ?: Timeline().startWindow,
+                )
             }
 
             Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())

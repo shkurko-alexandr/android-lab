@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
@@ -56,7 +57,7 @@ object BuildersLesson : Lesson(
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
                     "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"screen\".",
-                timelineMode = TimelineMode.COMPARE,
+                timeline = Timeline(TimelineMode.COMPARE),
                 actions = listOf(
                     ExperimentAction("Последовательно") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
@@ -130,7 +131,7 @@ object BuildersLesson : Lesson(
                 description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +
                     "main: она начнётся, когда текущий код доделается (\"4\" — последней). " +
                     "start = UNDISPATCHED выполняет её сразу, до первой приостановки (\"2\" — сразу за \"1\").",
-                timeline = false,
+                timeline = null,
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()

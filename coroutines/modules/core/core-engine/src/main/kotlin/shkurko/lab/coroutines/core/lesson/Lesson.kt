@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.core.lesson
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -42,28 +44,16 @@ class Scenario(
     /** Что произойдёт и на что смотреть — на вкладке «Код» над кодом; не длиннее [DESCRIPTION_MAX], чтобы код был виден. */
     val description: String,
     val actions: List<ExperimentAction>,
-    /** false — показывать нечего, кроме лога (опыт без корутин или без смены потоков): вкладки «Таймлайн» нет. */
-    val timeline: Boolean = true,
-    /** Как действия опыта делят таймлайн; у опыта с одним действием не важно. */
-    val timelineMode: TimelineMode = TimelineMode.SEPARATE,
-    /** Пульс main над таймлайном — только в опытах про занятость потоков: виден фриз main или его отсутствие. */
-    val mainPulse: Boolean = false,
+    /** Как опыт рисует таймлайн; null — показывать нечего, кроме лога (без корутин или без смены потоков): вкладки нет. */
+    val timeline: Timeline? = Timeline(),
 ) {
     constructor(
         id: String,
         title: String,
         description: String,
-        timeline: Boolean = true,
-        mainPulse: Boolean = false,
+        timeline: Timeline? = Timeline(),
         action: () -> Unit,
-    ) : this(
-        id,
-        title,
-        description,
-        listOf(ExperimentAction("Запустить", run = action)),
-        timeline,
-        mainPulse = mainPulse,
-    )
+    ) : this(id, title, description, listOf(ExperimentAction("Запустить", run = action)), timeline)
 
     companion object {
         const val TITLE_MAX = 20
@@ -73,6 +63,19 @@ class Scenario(
         const val ACTIONS_MAX = 2
     }
 }
+
+/** Таймлайн опыта — правила в docs/specs/practice.md (правила 6, 8, 14). */
+class Timeline(
+    /** Как действия опыта делят таймлайн; у опыта с одним действием не важно. */
+    val mode: TimelineMode = TimelineMode.SEPARATE,
+    /**
+     * Окно с первого кадра: опыт знает, сколько идёт, и шкала не растёт на глазах. Это только начало —
+     * затянется опыт, окно растёт дальше, как обычно.
+     */
+    val startWindow: Duration = 2.seconds,
+    /** Пульс main над таймлайном — только в опытах про занятость потоков: виден фриз main или его отсутствие. */
+    val mainPulse: Boolean = false,
+)
 
 /** Как действия опыта делят таймлайн — правила в docs/specs/practice.md. Первое действие всегда начинает его заново. */
 enum class TimelineMode {

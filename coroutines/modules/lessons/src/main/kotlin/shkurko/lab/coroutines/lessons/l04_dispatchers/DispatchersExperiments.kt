@@ -94,7 +94,7 @@ object DispatchersLesson : Lesson(
                     "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\"). В отличие от " +
                     "UNDISPATCHED (тема 2) это свойство диспетчера: не прыгать в очередь, если уже на main. " +
                     "Так устроен viewModelScope.",
-                timeline = false,
+                timeline = null,
             ) {
                 logPlain("1: перед launch(Main)")
                 scope.launch(
@@ -159,7 +159,7 @@ object DispatchersLesson : Lesson(
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
                     "withContext(IO) часто вообще не меняет поток — сравни имена потоков в логе. Польза: " +
                     "лишний withContext(IO) почти ничего не стоит, можно не экономить на нём.",
-                timeline = false,
+                timeline = null,
             ) {
                 val worker = CoroutineName("worker")
                 scope.launch(Dispatchers.Default + worker) {

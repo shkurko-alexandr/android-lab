@@ -69,7 +69,7 @@ object BridgesLesson : Lesson(
                 description = "callbackFlow без awaitClose: блок кончается сразу, а слушатель остался бы " +
                     "висеть навсегда. Поэтому callbackFlow падает с IllegalStateException 💥 — " +
                     "awaitClose обязателен.",
-                timeline = false,
+                timeline = null,
             ) {
                 // gps сам пишет в лог: register, unregister
                 val gps = GpsSource { logPlain(it) }
