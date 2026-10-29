@@ -20,6 +20,7 @@ import shkurko.lab.coroutines.lessons.l16_bridges.BridgesLesson
 import shkurko.lab.coroutines.lessons.l17_lifecycle.LifecycleLesson
 import shkurko.lab.coroutines.lessons.l18_search.SearchLesson
 import shkurko.lab.coroutines.lessons.l19_work.WorkLesson
+import shkurko.lab.coroutines.lessons.l20_testing.TestingLesson
 import shkurko.lab.coroutines.lessons.l21_no_threads.NoThreadsLesson
 
 /** Готовые уроки — в порядке изучения. */
@@ -43,6 +44,7 @@ val allLessons: List<Lesson> = listOf(
     LifecycleLesson,
     SearchLesson,
     WorkLesson,
+    TestingLesson,
     NoThreadsLesson,
 )
 
@@ -50,9 +52,7 @@ val allLessons: List<Lesson> = listOf(
 data class PlannedLesson(val number: Int, val title: String)
 
 /** Что будет дальше — в порядке изучения. */
-val plannedLessons: List<PlannedLesson> = listOf(
-    PlannedLesson(20, "Тестирование корутин и Flow"),
-)
+val plannedLessons: List<PlannedLesson> = listOf()
 
 /** Название урока по номеру — готового или запланированного. */
 fun lessonTitle(number: Int): String? = allLessons.firstOrNull { it.number == number }?.title

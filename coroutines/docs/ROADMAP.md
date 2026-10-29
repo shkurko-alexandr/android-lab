@@ -52,7 +52,7 @@ Compose здесь используется только как простая �
 - уроки 1–2: `runTest`, `runCurrent`, `currentTime` — виртуальное время;
 - урок 4: подмена диспетчеров, `StandardTestDispatcher(testScheduler)`;
 - урок 5: «тесты-исследования» правил библиотеки;
-- урок 20 (⏳): сводный гайд — `StandardTestDispatcher` vs `UnconfinedTestDispatcher`, `MainDispatcherExtension` (JUnit 5), `backgroundScope`, **Turbine**, тесты отмены, таймаутов и retry.
+- урок 20 (✅, `l20_testing`): сводный гайд — `StandardTestDispatcher` vs `UnconfinedTestDispatcher`, `MainDispatcherExtension` (JUnit 5), `backgroundScope`, **Turbine**, тесты отмены, таймаутов и retry.
 
 ## Часть V. Корутины без многопоточности ✅
 
