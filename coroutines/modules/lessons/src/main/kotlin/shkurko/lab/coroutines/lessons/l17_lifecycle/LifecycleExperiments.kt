@@ -61,9 +61,10 @@ object LifecycleLesson : Lesson(
             Scenario(
                 id = "repeat-on-lifecycle",
                 title = "Сверни приложение",
-                description = "Экран 12 с собирает тикер двумя способами. Сверни приложение на пару секунд и " +
-                    "вернись. «launch» собирал и в фоне — строки в логе шли, батарея тратилась. " +
-                    "«repeat» (repeatOnLifecycle(STARTED)) остановился и после возврата начал заново.",
+                description = "Экран собирает тикер двумя способами. Сверни приложение на пару секунд и " +
+                    "вернись. «launch» собирал и в фоне — тики шли, батарея тратилась. «repeat» " +
+                    "(repeatOnLifecycle(STARTED)) остановился и после возврата начал с «тик 1». Через 13 с " +
+                    "экран «закрывается» — обе ✕.",
                 timeline = Timeline(startWindow = 15.seconds),
             ) {
                 screen.onScreen(13.seconds) { lifecycle ->

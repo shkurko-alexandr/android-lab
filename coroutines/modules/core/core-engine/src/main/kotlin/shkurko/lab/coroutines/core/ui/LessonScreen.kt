@@ -71,8 +71,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -147,12 +150,16 @@ fun LessonScreen(
         // поворот пересоздаёт экран, а не тему: опыты и таймлайн живут дальше
         onDispose { if (activity?.isChangingConfigurations != true) runners.release(lesson) }
     }
-    // scope экрана — как lifecycleScope: умирает с экраном, в том числе при повороте
-    val screenScope = rememberCoroutineScope { runner.tracer.crashHandler() }
+    // scope экрана — как lifecycleScope (SupervisorJob + Main.immediate, не кадры Compose: в фоне их нет):
+    // умирает с экраном, в том числе при повороте
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(runner, screenScope) {
+    DisposableEffect(runner, lifecycle) {
+        val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + runner.tracer.crashHandler())
         runner.screen.attach(screenScope, lifecycle)
-        onDispose { runner.screen.detach() }
+        onDispose {
+            runner.screen.detach()
+            screenScope.cancel()
+        }
     }
     val scenarios = runner.scenarios
     // исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом
