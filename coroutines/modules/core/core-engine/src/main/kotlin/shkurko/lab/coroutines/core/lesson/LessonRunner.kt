@@ -67,10 +67,12 @@ class LessonRunner {
     fun close() = scope.cancel()
 }
 
-/** Таймлайн перед действием [action] опыта в режиме [mode]. */
+/** Таймлайн и лог перед действием [action] опыта в режиме [mode]. */
 internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
+    // Лог копит шаги опыта при любом режиме: «1000 потоков» и «1000 корутин» сравнивают по строкам лога
     when {
-        action == 0 || mode == TimelineMode.SEPARATE -> reset()
+        action == 0 -> reset()
+        mode == TimelineMode.SEPARATE -> reset(keepLog = true)
         mode == TimelineMode.COMPARE -> restartAxis()
         else -> Unit
     }

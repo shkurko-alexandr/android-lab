@@ -56,11 +56,11 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      */
     private val retired: MutableSet<Job> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
-    /** Очистить таймлайн и лог; ось начнёт следующая корутина. */
-    fun reset() {
+    /** Очистить таймлайн и, если не [keepLog], лог; ось начнёт следующая корутина. */
+    fun reset(keepLog: Boolean = false) {
         origin.set(NO_AXIS)
         retired += _snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
-        _snapshot.value = TraceSnapshot()
+        _snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
 
     /** Новый запуск с нуля, но прошлые дорожки остаются — чтобы сравнить два запуска. */

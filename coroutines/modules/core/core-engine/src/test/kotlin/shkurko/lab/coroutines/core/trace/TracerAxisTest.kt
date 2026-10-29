@@ -55,6 +55,20 @@ class TracerAxisTest {
     }
 
     @Test
+    fun logKeepsFirstStepWhenSecondStepRunsSoTheyCanBeCompared() = runTest {
+        TimelineMode.entries.forEach { mode ->
+            tracer.prepareFor(mode, action = 0)
+            tracer.logPlain("1000 потоков: +29 МБ")
+            tracer.prepareFor(mode, action = 1)
+            tracer.logPlain("1000 корутин: +1 МБ")
+            assertEquals(2, tracer.snapshot.value.log.size, "$mode: второй шаг стёр лог первого")
+
+            tracer.prepareFor(mode, action = 0)
+            assertTrue(tracer.snapshot.value.log.isEmpty(), "$mode: первый шаг — лог с чистого листа")
+        }
+    }
+
+    @Test
     fun compareModeKeepsPreviousRunAndStartsNextFromZero() = runTest {
         tracer.prepareFor(TimelineMode.COMPARE, action = 0)
         launch { tracer.watch() }.join()
