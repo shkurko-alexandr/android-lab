@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,6 +29,7 @@ const val FINISH_FLASH_MS = 600L
  * Шаги темы: пройденные — зелёные, текущий — основным цветом, остальные — серые. Где ты — видно по текущему
  * шагу, сколько пройдено — по зелёным (у каверзных вопросов теории они могут расходиться с позицией).
  * Если шагов больше 20 — сплошная полоса: доля пройденного. [done] — тема закончена: всё зеленеет.
+ * [isStarted] — шаг начат, но не пройден (опыт из нескольких действий): зелёный наполовину.
  */
 @Composable
 fun StepsBar(
@@ -35,6 +38,7 @@ fun StepsBar(
     isDone: (Int) -> Boolean,
     done: Boolean,
     modifier: Modifier = Modifier,
+    isStarted: (Int) -> Boolean = { false },
 ) {
     val doneColor = LabTheme.colors.running
     val currentColor by animateColorAsState(
@@ -66,7 +70,11 @@ fun StepsBar(
                             else -> MaterialTheme.colorScheme.surfaceContainerHighest
                         },
                     ),
-            )
+            ) {
+                if (!done && i != current && isStarted(i)) {
+                    Box(Modifier.fillMaxWidth(0.5f).fillMaxHeight().background(doneColor))
+                }
+            }
         }
     }
 }

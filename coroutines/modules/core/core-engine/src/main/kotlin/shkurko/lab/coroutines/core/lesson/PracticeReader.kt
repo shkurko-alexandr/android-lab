@@ -21,6 +21,10 @@ class PracticeReader(
 
     fun isRan(index: Int, ran: Set<String>): Boolean = ExperimentProgress.key(lesson, ids[index]) in ran
 
+    /** Часть действий опыта сделана, но не все — на полосе шагов наполовину зелёный. */
+    fun isStarted(index: Int, ran: Set<String>): Boolean =
+        !isRan(index, ran) && ran.any { it.startsWith(ExperimentProgress.key(lesson, ids[index]) + "#") }
+
     /** Сколько опытов темы запускали — одно число для шапки темы, списка тем и главного экрана. */
     fun ranCount(ran: Set<String>): Int = ids.indices.count { isRan(it, ran) }
 
@@ -64,6 +68,10 @@ class PracticeReader(
 
     /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
     fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
+
+    /** Подпись кнопки: у опыта из нескольких действий — какой это шаг, чтобы не пропустить остальные. */
+    fun actionLabel(label: String, action: Int, actions: Int): String =
+        if (actions > 1) "$label · ${action + 1} из $actions" else label
 
     /** Кнопка запуска на странице [page] предлагает действие [action] из [actions] — что из этого следует. */
     fun run(page: Int, action: Int, actions: Int): Run =

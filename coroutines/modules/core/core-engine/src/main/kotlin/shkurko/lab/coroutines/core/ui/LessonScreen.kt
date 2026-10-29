@@ -230,7 +230,7 @@ fun LessonScreen(
                     onNightPalette,
                     "Сбросить прогресс темы",
                     onReset = { confirmReset = true },
-                    resetEnabled = reader.ranCount(ran) > 0,
+                    resetEnabled = scenarios.indices.any { reader.isRan(it, ran) || reader.isStarted(it, ran) },
                 )
             }
         },
@@ -242,7 +242,14 @@ fun LessonScreen(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StepsBar(page - 1, scenarios.size, { reader.isRan(it, ran) }, finishing, Modifier.weight(1f))
+                StepsBar(
+                    page - 1,
+                    scenarios.size,
+                    { reader.isRan(it, ran) },
+                    finishing,
+                    Modifier.weight(1f),
+                    isStarted = { reader.isStarted(it, ran) },
+                )
                 // номер опыта — крупно на странице, здесь — сколько запущено
                 CounterText(
                     reader.progressLabel(ran),
@@ -311,7 +318,7 @@ fun LessonScreen(
                             onClick = {
                                 val current = scenarios[page - 1]
                                 val run = reader.run(page, action, current.actions.size)
-                                progress.markRan(lesson.number, run.id)
+                                progress.markRan(lesson.number, run.id, run.action, current.actions.size)
                                 nextActions[page] = run.next
                                 runner.prepare(current, run.action)
                                 lastRun = page
@@ -325,7 +332,9 @@ fun LessonScreen(
                             },
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                         ) {
-                            IconLabel(scenario?.actions?.get(action)?.label.orEmpty(), LabIcons.Play, iconFirst = true)
+                            val label = scenario?.actions?.get(action)?.label.orEmpty()
+                            val steps = scenario?.actions?.size ?: 1
+                            IconLabel(reader.actionLabel(label, action, steps), LabIcons.Play, iconFirst = true)
                         }
                     }
                     TextButton(onClick = { if (last) finish() else toPage(page + 1) }) {

@@ -99,8 +99,24 @@ class PracticeReaderTest {
         var saved = emptySet<String>()
         val progress = ExperimentProgress(load = { setOf("3/a") }, save = { saved = it })
         progress.markRan(2, "b")
-        assertEquals(setOf("3/a", "2/b"), saved)
+        assertEquals(setOf("3/a", "2/b#0", "2/b"), saved)
         progress.reset(2)
         assertEquals(setOf("3/a"), progress.ran.value)
+    }
+
+    @Test
+    fun experimentWithSomeActionsDoneIsStartedButNotRan() {
+        val started = setOf(ExperimentProgress.actionKey(2, "a", 0))
+        assertTrue(reader.isStarted(0, started))
+        assertFalse(reader.isRan(0, started))
+        assertEquals("Начать", reader.startLabel(started), "недоделанный опыт — ещё не пройден")
+        assertFalse(reader.isStarted(0, started + ran(0)), "пройденный — уже не «начат»")
+        assertEquals(0, reader.ranCount(started))
+    }
+
+    @Test
+    fun actionButtonShowsStepWhenExperimentHasSeveral() {
+        assertEquals("Позвонить · 2 из 2", reader.actionLabel("Позвонить", action = 1, actions = 2))
+        assertEquals("Запустить", reader.actionLabel("Запустить", action = 0, actions = 1))
     }
 }
