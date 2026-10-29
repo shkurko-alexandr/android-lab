@@ -17,6 +17,7 @@ import shkurko.lab.coroutines.lessons.l13_combining.CombiningLesson
 import shkurko.lab.coroutines.lessons.l14_flow_errors.FlowErrorsLesson
 import shkurko.lab.coroutines.lessons.l15_hot_flows.HotFlowsLesson
 import shkurko.lab.coroutines.lessons.l16_bridges.BridgesLesson
+import shkurko.lab.coroutines.lessons.l21_no_threads.NoThreadsLesson
 
 /** Готовые уроки — в порядке изучения. */
 val allLessons: List<Lesson> = listOf(
@@ -36,6 +37,7 @@ val allLessons: List<Lesson> = listOf(
     FlowErrorsLesson,
     HotFlowsLesson,
     BridgesLesson,
+    NoThreadsLesson,
 )
 
 /** Урок, который ещё в работе (см. docs/ROADMAP.md). */
@@ -47,7 +49,6 @@ val plannedLessons: List<PlannedLesson> = listOf(
     PlannedLesson(18, "Мини-фича \"поиск\""),
     PlannedLesson(19, "WorkManager: CoroutineWorker"),
     PlannedLesson(20, "Тестирование корутин и Flow"),
-    PlannedLesson(21, "Корутины без многопоточности"),
 )
 
 /** Название урока по номеру — готового или запланированного. */

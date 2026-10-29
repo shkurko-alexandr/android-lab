@@ -54,7 +54,9 @@ Compose здесь используется только как простая �
 - урок 5: «тесты-исследования» правил библиотеки;
 - урок 20 (⏳): сводный гайд — `StandardTestDispatcher` vs `UnconfinedTestDispatcher`, `MainDispatcherExtension` (JUnit 5), `backgroundScope`, **Turbine**, тесты отмены, таймаутов и retry.
 
-## Часть V. Корутины без многопоточности ⏳
+## Часть V. Корутины без многопоточности ✅
+
+Урок 21 — `l21_no_threads`:
 
 - `sequence { }` / `iterator { }` — генераторы, restricted suspension
 - suspend как «сценарий»: дождаться ответа диалога, пошаговый визард
