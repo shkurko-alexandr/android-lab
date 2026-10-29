@@ -69,6 +69,13 @@ class PracticeReader(
     /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
     fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
 
+    /**
+     * Можно ли нажать кнопку действия: пока опыт идёт — нет (учимся, а не протыкиваем бегом). Кроме второго шага
+     * хронологии: «Позвонить» или «Отменить всё» и нужны, пока первый шаг ещё идёт.
+     */
+    fun actionEnabled(running: Boolean, next: Int, mode: TimelineMode): Boolean =
+        !running || (mode == TimelineMode.CHRONOLOGY && next > 0)
+
     /** Подпись кнопки: у опыта из нескольких действий — какой это шаг, чтобы не пропустить остальные. */
     fun actionLabel(label: String, action: Int, actions: Int): String =
         if (actions > 1) "$label · ${action + 1} из $actions" else label

@@ -115,6 +115,18 @@ class PracticeReaderTest {
     }
 
     @Test
+    fun buttonIsOffWhileExperimentRunsExceptNextStepOfChronology() {
+        assertTrue(reader.actionEnabled(running = false, next = 0, TimelineMode.SEPARATE))
+        assertFalse(reader.actionEnabled(running = true, next = 1, TimelineMode.SEPARATE), "не протыкивать бегом")
+        assertFalse(reader.actionEnabled(running = true, next = 1, TimelineMode.COMPARE))
+        assertTrue(reader.actionEnabled(running = true, next = 1, TimelineMode.CHRONOLOGY), "«Позвонить», пока ждёт")
+        assertFalse(
+            reader.actionEnabled(running = true, next = 0, TimelineMode.CHRONOLOGY),
+            "цикл пройден — ждём конца",
+        )
+    }
+
+    @Test
     fun actionButtonShowsStepWhenExperimentHasSeveral() {
         assertEquals("Позвонить · 2 из 2", reader.actionLabel("Позвонить", action = 1, actions = 2))
         assertEquals("Запустить", reader.actionLabel("Запустить", action = 0, actions = 1))

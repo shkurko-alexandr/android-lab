@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -107,8 +108,8 @@ private val Tab.label: String
 
 /**
  * Тема опытов: страница 0 — стартовый экран (о чём тема, какие опыты), опыт `i` — страница `i + 1`.
- * Все опыты темы — страницы одного экрана с общими корутинами: «ждём звонка» на одной странице
- * и «позвонить» на следующей работают с одной и той же корутиной. Уход с экрана отменяет их все.
+ * Все опыты темы — страницы одного экрана с общим scope. Пока опыт идёт, кнопка ждёт его конца; уход со страницы
+ * идущего опыта останавливает его, уход с экрана отменяет всё.
  * Правила (что пройдено, куда ведут кнопки, чей таймлайн показывать) — в [PracticeReader].
  *
  * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
@@ -160,6 +161,9 @@ fun LessonScreen(
     var tab by rememberSaveable { mutableStateOf(Tab.Code) }
     // какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить»
     val nextActions = remember(lesson) { mutableStateMapOf<Int, Int>() }
+    // опыт страницы lastRun ещё идёт — кнопка ждёт его конца; runWatch следит за этим по кадрам
+    var running by remember(lesson) { mutableStateOf(false) }
+    val runWatch = remember(lesson) { arrayOfNulls<Job>(1) }
     var confirmReset by remember { mutableStateOf(false) }
 
     val page = pager.currentPage
@@ -171,6 +175,12 @@ fun LessonScreen(
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
         if (!showsTrace) tab = Tab.Code
+        // ушли со страницы идущего опыта — он останавливается: запуски разных опытов не смешиваются
+        if (running && page != lastRun) {
+            runWatch[0]?.cancel()
+            runner.stop()
+            running = false
+        }
     }
     val toPage: (Int) -> Unit = { target ->
         if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
@@ -314,7 +324,10 @@ fun LessonScreen(
                     val last = page == reader.lastPage
                     TextButton(onClick = { toPage(page - 1) }) { Text("Назад") }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        val busy = running && page == lastRun
+                        val enabled = scenario != null && reader.actionEnabled(busy, action, scenario.timelineMode)
                         Button(
+                            enabled = enabled,
                             onClick = {
                                 val current = scenarios[page - 1]
                                 val run = reader.run(page, action, current.actions.size)
@@ -325,16 +338,24 @@ fun LessonScreen(
                                 tab = run.tab
                                 // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
                                 // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
-                                scope.launch {
+                                running = true
+                                runWatch[0]?.cancel()
+                                runWatch[0] = scope.launch {
                                     repeat(2) { withFrameMillis { } }
                                     runner.run(current, run.action)
+                                    while (runner.isBusy()) withFrameMillis { }
+                                    running = false
                                 }
                             },
                             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
                         ) {
-                            val label = scenario?.actions?.get(action)?.label.orEmpty()
-                            val steps = scenario?.actions?.size ?: 1
-                            IconLabel(reader.actionLabel(label, action, steps), LabIcons.Play, iconFirst = true)
+                            if (!enabled) {
+                                IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
+                            } else {
+                                val label = scenario?.actions?.get(action)?.label.orEmpty()
+                                val steps = scenario?.actions?.size ?: 1
+                                IconLabel(reader.actionLabel(label, action, steps), LabIcons.Play, iconFirst = true)
+                            }
                         }
                     }
                     TextButton(onClick = { if (last) finish() else toPage(page + 1) }) {

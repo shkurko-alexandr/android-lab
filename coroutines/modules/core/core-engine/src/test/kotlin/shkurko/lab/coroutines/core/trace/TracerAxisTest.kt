@@ -1,8 +1,10 @@
 package shkurko.lab.coroutines.core.trace
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.lesson.prepareFor
@@ -24,6 +26,25 @@ class TracerAxisTest {
         launch { tracer.watch() }.join()
 
         assertEquals(listOf(0L, 255L), starts())
+    }
+
+    @Test
+    fun coroutineOfPreviousRunDoesNotWriteIntoNewRunAfterReset() = runTest {
+        val goOn = CompletableDeferred<Unit>()
+        launch {
+            tracer.watch()
+            goOn.await()
+            tracer.log("я из прошлого запуска")
+            launch { tracer.watch() }
+        }
+        testScheduler.runCurrent()
+
+        tracer.reset() // повторное нажатие: новый запуск, а корутина прошлого ещё жива
+        goOn.complete(Unit)
+        testScheduler.advanceUntilIdle()
+
+        assertTrue(tracer.snapshot.value.log.isEmpty(), "строки прошлого запуска: ${tracer.snapshot.value.log}")
+        assertEquals(emptyList<Long>(), starts(), "и дорожки её детей")
     }
 
     @Test

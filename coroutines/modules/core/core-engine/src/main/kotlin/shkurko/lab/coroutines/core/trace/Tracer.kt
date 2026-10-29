@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.core.trace
 
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
@@ -48,9 +50,16 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Миллисекунды от начала оси; до первой корутины — 0. */
     fun now(): Long = origin.get().let { if (it == NO_AXIS) 0 else clock() - it }
 
+    /**
+     * Корутины прошлых запусков, пережившие [reset] (повторное нажатие, сирота GlobalScope): в новый таймлайн
+     * и лог они не пишут. Слабые ссылки — закончившиеся Job не держим.
+     */
+    private val retired: MutableSet<Job> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
+
     /** Очистить таймлайн и лог; ось начнёт следующая корутина. */
     fun reset() {
         origin.set(NO_AXIS)
+        retired += _snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
         _snapshot.value = TraceSnapshot()
     }
 
@@ -69,7 +78,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     suspend fun watch() {
         val context = currentCoroutineContext()
         val job = context.job
-        if (_snapshot.value.lanes.any { it.job === job }) return // уже следим
+        if (_snapshot.value.lanes.any { it.job === job } || isRetired(job)) return // уже следим или прошлый запуск
         origin.compareAndSet(NO_AXIS, clock())
 
         val parent = findLane(job.parent)
@@ -93,6 +102,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Строка в лог от имени текущей корутины. */
     suspend fun log(text: String) {
         val context = currentCoroutineContext()
+        if (isRetired(context.job)) return
         val lane = findLane(context.job)
         if (lane != null) markThreadSwitch(lane.job)
         addLog(text, context[CoroutineName]?.name ?: lane?.name, isError = false)
@@ -101,6 +111,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Строка в лог об ошибке. */
     suspend fun error(text: String) {
         val context = currentCoroutineContext()
+        if (isRetired(context.job)) return
         addLog(text, context[CoroutineName]?.name ?: findLane(context.job)?.name, isError = true)
     }
 
@@ -207,6 +218,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
         return null
     }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun isRetired(job: Job?): Boolean = generateSequence(job) { it.parent }.any { it in retired }
 
     private fun markThreadSwitch(job: Job) {
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return

@@ -2,15 +2,23 @@ package shkurko.lab.coroutines.lessons
 
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
+import shkurko.lab.coroutines.core.lesson.isBusy
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
@@ -36,6 +44,64 @@ class ExperimentRunOfLessonsTest {
         val lanes = tracer.snapshot.value.lanes
         scope.cancel()
         return lanes
+    }
+
+    @Test
+    fun everyExperimentEndsBySelfSoActionButtonComesBack() {
+        // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда. Хронология — оба шага:
+        // её первый шаг ждёт второго («Позвонить», «Отменить всё»). Часть опытов — на настоящих потоках, поэтому
+        // ждём и настоящее время, а опыты запускаем разом — на общем виртуальном времени.
+        val scheduler = TestCoroutineScheduler()
+        Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
+        class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val steps: List<() -> Unit>)
+        val runs = allLessons.flatMap { lesson ->
+            lesson.scenarios(CoroutineScope(Job()), Tracer()).flatMap { scenario ->
+                val stepSets = if (scenario.timelineMode == TimelineMode.CHRONOLOGY) {
+                    listOf(scenario.actions.indices.toList())
+                } else {
+                    scenario.actions.indices.map { listOf(it) }
+                }
+                stepSets.map { steps ->
+                    val scopeJob = SupervisorJob()
+                    val scope =
+                        CoroutineScope(
+                            StandardTestDispatcher(scheduler) + scopeJob + CoroutineExceptionHandler {
+                                    _,
+                                    _,
+                                ->
+                            },
+                        )
+                    val tracer = Tracer()
+                    val actions = lesson.scenarios(scope, tracer).first { it.id == scenario.id }.actions
+                    Run(
+                        "тема ${lesson.number}, ${scenario.id}, шаги $steps",
+                        scopeJob,
+                        tracer,
+                        steps.map {
+                            actions[it].run
+                        },
+                    )
+                }
+            }
+        }
+        try {
+            for (step in 0 until Scenario.ACTIONS_MAX) {
+                runs.forEach { it.steps.getOrNull(step)?.invoke() }
+                scheduler.advanceTimeBy(2_000)
+                scheduler.runCurrent()
+            }
+            val deadline = System.currentTimeMillis() + 15_000
+            while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
+                scheduler.advanceTimeBy(1_000)
+                scheduler.runCurrent()
+                Thread.sleep(20)
+            }
+            val endless = runs.filter { it.tracer.isBusy(it.scopeJob) }.map { it.name }
+            assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
+        } finally {
+            runs.forEach { it.scopeJob.cancel() }
+            Dispatchers.resetMain()
+        }
     }
 
     @Test

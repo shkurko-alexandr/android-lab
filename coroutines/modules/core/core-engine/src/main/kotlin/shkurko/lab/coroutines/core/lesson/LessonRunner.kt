@@ -4,8 +4,12 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.job
+import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.Tracer
 
 /**
@@ -50,6 +54,12 @@ class LessonRunner {
         step.run()
     }
 
+    /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/practice.md`, правило 6). */
+    fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
+
+    /** Ушли со страницы идущего опыта: его корутины больше не нужны, scope остаётся рабочим. */
+    fun stop() = scope.coroutineContext.cancelChildren()
+
     /** Экран закрыт — scope больше не нужен. После cancel() запустить в нём ничего нельзя. */
     fun close() = scope.cancel()
 }
@@ -61,4 +71,14 @@ internal fun Tracer.prepareFor(mode: TimelineMode, action: Int) {
         mode == TimelineMode.COMPARE -> restartAxis()
         else -> Unit
     }
+}
+
+/**
+ * Идёт ли опыт. Есть дорожки — по ним: они ловят и корутины вне scope (GlobalScope, `Job()`), а служебные Job
+ * в scope (SupervisorJob-родитель, корутина `shareIn`) живут дольше опыта. Дорожек ещё нет (до первого `watch()`,
+ * опыт без них) — по живым детям scope экрана [scopeJob].
+ */
+fun Tracer.isBusy(scopeJob: Job): Boolean {
+    val lanes = snapshot.value.lanes
+    return if (lanes.isEmpty()) scopeJob.children.any { it.isActive } else lanes.any { it.status == LaneStatus.ACTIVE }
 }
