@@ -33,7 +33,7 @@ fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
         item {
             MenuCard(
                 title = "Опыты",
-                subtitle = "Код и его работа на таймлайне\nЗапущено $done из $total",
+                subtitle = "Код и его работа на таймлайне\nПройдено $done из $total",
                 leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
             ) { nav.open(Route.Lessons) }
         }

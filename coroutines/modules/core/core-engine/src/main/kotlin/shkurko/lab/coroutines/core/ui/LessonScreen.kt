@@ -222,7 +222,8 @@ fun LessonScreen(
             PathLine(path)
         },
         titleContent = {
-            Text(scenario?.title ?: lesson.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
+            Text(scenario?.title ?: "Тема ${lesson.number}", maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         onBack = onBack,
         actions = {
@@ -401,7 +402,7 @@ fun LessonScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс темы?",
-            text = "Опыты темы \"${lesson.title}\" снова станут незапущенными, а прошлые оценки — забытыми.",
+            text = "Опыты темы \"${lesson.title}\" снова станут непройденными, а прошлые оценки — забытыми.",
             onReset = {
                 progress.reset(lesson.number)
                 onReset()
@@ -413,7 +414,7 @@ fun LessonScreen(
     }
 }
 
-/** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у запущенных. */
+/** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
 @Composable
 private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenario>, isRan: (Int) -> Boolean) {
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -442,7 +443,7 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
             Column {
                 Text(
                     experimentsCount(scenarios.size).replaceFirstChar { it.uppercase() } +
-                        " · запущено ${scenarios.indices.count(isRan)}",
+                        " · пройдено ${scenarios.indices.count(isRan)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
                 )
@@ -454,7 +455,7 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
                         if (isRan(i)) {
                             Icon(
                                 LabIcons.CheckCircle,
-                                contentDescription = "Запущен",
+                                contentDescription = "Пройден",
                                 tint = LabTheme.colors.running,
                                 modifier = Modifier.size(18.dp),
                             )
