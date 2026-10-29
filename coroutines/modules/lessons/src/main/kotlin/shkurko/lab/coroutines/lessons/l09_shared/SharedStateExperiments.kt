@@ -5,12 +5,14 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.coroutines.lessons.l06_cancellation.crunch
 
@@ -114,20 +116,27 @@ object SharedStateLesson : Lesson(
                 id = "nested-lock",
                 title = "withLock дважды",
                 description = "Mutex не реентерабельный: корутина взяла замок и просит его снова — " +
-                    "и ждёт сама себя вечно, пунктир не кончается. Нажми \"Отменить всё\": " +
-                    "lock() отменяемый, корутина завершится ✕.",
-            ) {
-                val mutex = Mutex()
-                scope.launch(CoroutineName("twice")) {
-                    watch()
-                    mutex.withLock {
-                        log("взял замок, прошу ещё раз")
-                        suspended("lock") {
-                            mutex.withLock { log("не дойдём") }
+                    "и ждёт сама себя вечно, пунктир не кончается. «Отменить всё»: lock() отменяемый, " +
+                    "корутина завершится ✕.",
+                timelineMode = TimelineMode.CHRONOLOGY,
+                actions = listOf(
+                    ExperimentAction("Запустить") {
+                        val mutex = Mutex()
+                        scope.launch(CoroutineName("twice")) {
+                            watch()
+                            mutex.withLock {
+                                log("взял замок, прошу ещё раз")
+                                suspended("lock") {
+                                    mutex.withLock { log("не дойдём") }
+                                }
+                            }
                         }
-                    }
-                }
-            },
+                    },
+                    ExperimentAction("Отменить всё") {
+                        scope.coroutineContext.cancelChildren()
+                    },
+                ),
+            ),
         )
     }
 

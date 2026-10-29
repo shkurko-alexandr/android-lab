@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.lessons.l01_suspend
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
@@ -49,6 +50,7 @@ object SuspendLesson : Lesson(
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
+                mainPulse = true,
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -67,6 +69,7 @@ object SuspendLesson : Lesson(
                 description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
                     "кнопки не нажимаются — так выглядит зависший UI. " +
                     "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
+                mainPulse = true,
             ) {
                 scope.launch(CoroutineName("main-sleep")) {
                     watch()
@@ -83,6 +86,7 @@ object SuspendLesson : Lesson(
                     "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
                     "withContext(Default) — корутина уходит на фоновый поток (смотри поток под именем " +
                     "дорожки) и возвращается на main.",
+                mainPulse = true,
                 actions = listOf(
                     ExperimentAction("На main") {
                         scope.launch(CoroutineName("heavy")) {
@@ -109,8 +113,8 @@ object SuspendLesson : Lesson(
                 description =
                     "«Ждать звонка»: suspendCoroutine отдаёт блоку продолжение (Continuation), блок кладёт " +
                         "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
-                        "и корутина продолжается прямо внутри него.\n" +
-                        "«Отменить всё» во время ожидания не поможет: suspendCoroutine не отменяется.",
+                        "и корутина продолжается прямо внутри него. «Отменить всё» не поможет: " +
+                        "suspendCoroutine не отменяется, дорожка ждёт в ⊘ до звонка.",
                 timelineMode = TimelineMode.CHRONOLOGY,
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
@@ -122,6 +126,9 @@ object SuspendLesson : Lesson(
                             pause(800, "встречаю гостя")
                             log("готово")
                         }
+                    },
+                    ExperimentAction("Отменить всё") {
+                        scope.coroutineContext.cancelChildren()
                     },
                     ExperimentAction("Позвонить") {
                         logPlain("ring(): до resume")

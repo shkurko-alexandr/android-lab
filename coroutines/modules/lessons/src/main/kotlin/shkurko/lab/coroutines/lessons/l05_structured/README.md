@@ -47,7 +47,7 @@ New ──start──▶ Active ──тело готово──▶ Completing 
   }
   ```
   Так устроен `LessonRunner` в этом проекте (`modules/core/core-engine/…/core/lesson/LessonRunner.kt`).
-- `scope.cancel()` — scope «умер», запускать в нём больше нельзя. `scope.coroutineContext.cancelChildren()` — отменить текущие задачи, но оставить scope рабочим (кнопка «Отменить всё»).
+- `scope.cancel()` — scope «умер», запускать в нём больше нельзя. `scope.coroutineContext.cancelChildren()` — отменить текущие задачи, но оставить scope рабочим (действие «Отменить всё» в опытах).
 - `job.invokeOnCompletion { cause -> }` — узнать, как завершилась корутина. На нём построен `Tracer`.
 - `job.children` — дети Job'а. Удобно для отладки (см. playground).
 

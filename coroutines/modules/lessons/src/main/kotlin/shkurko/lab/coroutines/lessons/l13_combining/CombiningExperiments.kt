@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 13: опыты для экрана. Что изучаем — в Combining.kt.
@@ -33,6 +34,7 @@ object CombiningLesson : Lesson(
                 description = "Для 3 пользователей грузим детали — 2 шага по 0,4 с. «Concat»: внутренние " +
                     "потоки по очереди, в той же корутине — одна дорожка, 2,4 с, порядок 1, 2, 3. «Merge»: " +
                     "каждый в своей корутине, все сразу — три дорожки, 0,8 с, порядок в логе перемешан.",
+                timelineMode = TimelineMode.COMPARE,
                 actions = listOf(
                     ExperimentAction("Concat") {
                         scope.launch(CoroutineName("concat")) {

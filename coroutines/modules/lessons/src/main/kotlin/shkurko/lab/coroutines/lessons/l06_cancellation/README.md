@@ -60,7 +60,7 @@
 
 - `runCatching { api.load() }` в корутине — отмена превращается в `Result.failure`, корутина идёт дальше.
 - `catch (e: Exception) { log(e) }` вокруг `delay` / `withContext` — то же самое.
-- `while (true) { compute() }` на `Dispatchers.Default` — «Отменить всё» не остановит, поток занят до конца.
+- `while (true) { compute() }` на `Dispatchers.Default` — отмена не остановит, поток занят до конца.
 - `withContext(NonCancellable)` вокруг обычной работы — её уже нельзя отменить вообще.
 - Считать, что `withTimeout` в `launch` уронит приложение: это отмена, ошибки не будет.
 

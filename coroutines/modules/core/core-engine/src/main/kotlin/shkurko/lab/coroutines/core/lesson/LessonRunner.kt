@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelChildren
 import shkurko.lab.coroutines.core.trace.Tracer
 
 /**
@@ -49,12 +48,6 @@ class LessonRunner {
         val step = scenario.actions[action]
         tracer.logPlain("▶ " + if (scenario.actions.size == 1) scenario.title else step.label)
         step.run()
-    }
-
-    /** Отменить все запущенные корутины, но оставить scope живым — можно запускать снова. */
-    fun cancelAll() {
-        tracer.logPlain("■ scope.coroutineContext.cancelChildren()")
-        scope.coroutineContext.cancelChildren()
     }
 
     /** Экран закрыт — scope больше не нужен. После cancel() запустить в нём ничего нельзя. */

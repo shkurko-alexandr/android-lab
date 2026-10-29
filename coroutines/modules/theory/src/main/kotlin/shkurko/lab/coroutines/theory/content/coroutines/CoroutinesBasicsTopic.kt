@@ -129,7 +129,7 @@ val coroutinesBasicsTopic = TheoryTopic(
             """.trimIndent(),
             lessons = listOf(
                 lesson(2, "\"coroutineScope ждёт\": функция-scope не вернётся, пока дети работают"),
-                lesson(5, "Кнопка \"Отменить всё\" отменяет детей scope экрана — сам scope остаётся рабочим"),
+                lesson(5, "\"Отменить всё\" отменяет детей scope экрана — сам scope остаётся рабочим"),
             ),
         ),
         TheoryCard(

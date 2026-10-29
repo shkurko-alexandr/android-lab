@@ -277,7 +277,7 @@ fun LessonScreen(
                         tracer = runner.tracer,
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         started = p == page && showsTrace,
-                        onCancelAll = runner::cancelAll,
+                        mainPulse = scenarios[p - 1].mainPulse,
                     )
                 }
             }
@@ -463,7 +463,7 @@ private fun ExperimentPage(
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
-    onCancelAll: () -> Unit,
+    mainPulse: Boolean,
 ) {
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
@@ -472,11 +472,7 @@ private fun ExperimentPage(
             Tab.Code -> CodeView(description, code, bottomSpace = numberHeight)
 
             Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    MainThreadHeartbeat()
-                    Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onCancelAll) { IconLabel("Отменить всё", LabIcons.Stop, iconFirst = true) }
-                }
+                if (mainPulse) MainThreadHeartbeat()
                 TimelineView(tracer, snapshot, started, Modifier.weight(1f).fillMaxWidth())
             }
 

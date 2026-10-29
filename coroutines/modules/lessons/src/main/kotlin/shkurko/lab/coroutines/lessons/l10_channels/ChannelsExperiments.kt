@@ -10,6 +10,7 @@ import kotlinx.coroutines.selects.select
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 10: опыты для экрана. Что изучаем — в Channels.kt.
@@ -30,6 +31,7 @@ object ChannelsLesson : Lesson(
                     "буфера»: встреча (rendezvous) — send ждёт, пока получатель возьмёт значение, пунктир. " +
                     "«Буфер 3»: первые 3 значения уходят в буфер сразу. Буфер сглаживает рывки, но не " +
                     "ускоряет получателя.",
+                timelineMode = TimelineMode.COMPARE,
                 actions = listOf(
                     ExperimentAction("Без буфера") {
                         val channel = Channel<Int>()

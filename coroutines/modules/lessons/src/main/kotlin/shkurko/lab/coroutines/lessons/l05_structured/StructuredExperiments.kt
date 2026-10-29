@@ -8,9 +8,12 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 5: опыты для экрана.
@@ -183,48 +186,63 @@ object StructuredLesson : Lesson(
             Scenario(
                 id = "broken-tree",
                 title = "Job() рвёт дерево",
-                description = "Передав в launch новый Job(), мы разрываем связь с родителем: \"orphan\" больше не " +
-                    "ребёнок (смотри — он не вложен). Родителя отменяют через 1 с, а сирота работает дальше. " +
-                    "Так появляются утечки. Не передавай Job()/SupervisorJob() в launch/async.",
-            ) {
-                val name = CoroutineName("parent")
-                val parent = scope.launch(name) {
-                    watch()
-                    launch(CoroutineName("normal child")) {
-                        watch()
-                        pause(4000)
-                    }
-                    launch(Job() + CoroutineName("orphan")) {
-                        watch()
-                        pause(4000)
-                    }
-                    bodyFinished()
-                }
-                scope.launch(CoroutineName("canceller")) {
-                    watch()
-                    pause(1000)
-                    log("parent.cancel()")
-                    parent.cancel()
-                }
-            },
+                description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
+                    "Родителя отменяют через 1 с, а сирота работает дальше. «Отменить всё» отменяет детей " +
+                    "scope экрана — его тоже не остановит. Так появляются утечки: не передавай " +
+                    "Job()/SupervisorJob() в launch/async.",
+                timelineMode = TimelineMode.CHRONOLOGY,
+                actions = listOf(
+                    ExperimentAction("Запустить") {
+                        val name = CoroutineName("parent")
+                        val parent = scope.launch(name) {
+                            watch()
+                            launch(CoroutineName("normal child")) {
+                                watch()
+                                pause(4000)
+                            }
+                            launch(Job() + CoroutineName("orphan")) {
+                                watch()
+                                pause(4000)
+                            }
+                            bodyFinished()
+                        }
+                        scope.launch(CoroutineName("canceller")) {
+                            watch()
+                            pause(1000)
+                            log("parent.cancel()")
+                            parent.cancel()
+                        }
+                    },
+                    ExperimentAction("Отменить всё") {
+                        scope.coroutineContext.cancelChildren()
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "global-scope",
                 title = "GlobalScope — утечка",
                 description =
-                    "Корутина в GlobalScope ни к кому не привязана. Нажми \"Отменить всё\" или уйди с экрана — " +
-                        "она продолжит работать 8 с (вернись — увидишь записи в Logcat по тегу System.out). " +
+                    "Корутина в GlobalScope ни к кому не привязана. «Отменить всё» или уход с экрана её не " +
+                        "остановят — она проработает 8 с (вернись — увидишь записи в Logcat по тегу System.out). " +
                         "Поэтому GlobalScope помечен @DelicateCoroutinesApi.",
-            ) {
-                GlobalScope.launch(CoroutineName("global")) {
-                    watch()
-                    repeat(8) { second ->
-                        log("всё ещё работаю: $second с")
-                        println("still alive: $second")
-                        pause(1000)
-                    }
-                }
-            },
+                timelineMode = TimelineMode.CHRONOLOGY,
+                actions = listOf(
+                    ExperimentAction("Запустить") {
+                        GlobalScope.launch(CoroutineName("global")) {
+                            watch()
+                            repeat(8) { second ->
+                                log("всё ещё работаю: $second с")
+                                println("still alive: $second")
+                                pause(1000)
+                            }
+                        }
+                    },
+                    ExperimentAction("Отменить всё") {
+                        scope.coroutineContext.cancelChildren()
+                    },
+                ),
+            ),
 
             Scenario(
                 id = "supervisor-job",

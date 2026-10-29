@@ -46,9 +46,17 @@ class Scenario(
     val timeline: Boolean = true,
     /** Как действия опыта делят таймлайн; у опыта с одним действием не важно. */
     val timelineMode: TimelineMode = TimelineMode.SEPARATE,
+    /** Пульс main над таймлайном — только в опытах про занятость потоков: виден фриз main или его отсутствие. */
+    val mainPulse: Boolean = false,
 ) {
-    constructor(id: String, title: String, description: String, timeline: Boolean = true, action: () -> Unit) :
-        this(id, title, description, listOf(ExperimentAction("Запустить", action)), timeline)
+    constructor(
+        id: String,
+        title: String,
+        description: String,
+        timeline: Boolean = true,
+        mainPulse: Boolean = false,
+        action: () -> Unit,
+    ) : this(id, title, description, listOf(ExperimentAction("Запустить", action)), timeline, mainPulse = mainPulse)
 
     companion object {
         const val TITLE_MAX = 20
