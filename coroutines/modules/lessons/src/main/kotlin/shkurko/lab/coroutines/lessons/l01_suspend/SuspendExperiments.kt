@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 
@@ -32,6 +33,7 @@ object SuspendLesson : Lesson(
                     "каждая делает delay(1.seconds). " +
                     "Они \"спят\" одновременно, всё займёт ~1 с: " +
                     "пока корутина приостановлена, поток свободен и берёт следующую.",
+                timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -51,7 +53,7 @@ object SuspendLesson : Lesson(
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
-                timeline = Timeline(mainPulse = true, startWindow = 4.seconds),
+                timeline = Timeline(mainPulse = true, startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
@@ -70,7 +72,7 @@ object SuspendLesson : Lesson(
                 description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
                     "кнопки не нажимаются — так выглядит зависший UI. " +
                     "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
-                timeline = Timeline(mainPulse = true, startWindow = 3.seconds),
+                timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("main-sleep")) {
                     watch()

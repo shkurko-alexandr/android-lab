@@ -37,9 +37,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
@@ -65,7 +69,7 @@ private val FullRowHeight = 42.dp
 private val MinRowHeight = 18.dp
 
 /**
- * Таймлайн: каждая строка — корутина, по горизонтали — время.
+ * Таймлайн: каждая строка — корутина, поток или оба вида ([view]), по горизонтали — время.
  * Сплошная полоса цветом потока — корутина работает на нём, штриховка — заблокировала его,
  * пунктир — приостановлена: лежит в памяти, поток свободен.
  */
@@ -76,6 +80,7 @@ fun TimelineView(
     started: Boolean,
     modifier: Modifier = Modifier,
     startWindow: Duration = 2.seconds,
+    view: TimelineLanes = TimelineLanes.COROUTINES,
 ) {
     val lanes = snapshot.lanes
     val anyActive = lanes.any { it.status == LaneStatus.ACTIVE }
@@ -115,20 +120,34 @@ fun TimelineView(
         } else {
             // Высота дорожки подстраивается под их число: пока места хватает — подпись в две строки,
             // когда тесно — в одну. Если не влезают и компактные — список прокручивается.
-            val headers = runHeaders(lanes, snapshot.runs)
+            val showThreads = view != TimelineLanes.COROUTINES
+            val showCoroutines = view != TimelineLanes.THREADS
+            val both = showThreads && showCoroutines
+            val headers = if (showCoroutines) runHeaders(lanes, snapshot.runs) else emptyMap()
+            val threadRows = if (showThreads) threadRows(lanes) else emptyList()
+            val rows = threadRows.size + (if (showCoroutines) lanes.size else 0) + headers.size + (if (both) 2 else 0)
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
-                val rowHeight = (maxHeight / (lanes.size + headers.size)).coerceIn(MinRowHeight, FullRowHeight)
+                val rowHeight = (maxHeight / rows).coerceIn(MinRowHeight, FullRowHeight)
                 LazyColumn {
-                    lanes.forEach { lane ->
-                        headers[lane.id]?.let { label ->
-                            item(key = "run-${lane.run}") { RunHeader(label) }
+                    if (both) item(key = "threads") { SectionLabel("Потоки") }
+                    threadRows.forEach { row ->
+                        item(key = "thread-${row.thread}") {
+                            ThreadRowView(row, { now }, windowMs, threadColor(row.thread), rowHeight)
                         }
-                        item(key = lane.id) { LaneRow(lane, { now }, windowMs, threadColor, rowHeight) }
+                    }
+                    if (both) item(key = "coroutines") { SectionLabel("Корутины") }
+                    if (showCoroutines) {
+                        lanes.forEach { lane ->
+                            headers[lane.id]?.let { label ->
+                                item(key = "run-${lane.run}") { RunHeader(label) }
+                            }
+                            item(key = lane.id) { LaneRow(lane, { now }, windowMs, threadColor, rowHeight) }
+                        }
                     }
                 }
             }
             // Под дорожками, а не над: легенда растёт по ходу опыта (новый значок) и не двигает полосы
-            Legend(legendOf(lanes), threads, threadColor, Modifier.padding(top = LabTheme.spacing.m))
+            Legend(legendOf(lanes, showCoroutines), threads, threadColor, Modifier.padding(top = LabTheme.spacing.m))
         }
     }
 }
@@ -208,6 +227,72 @@ private fun LaneRow(
             }
         }
     }
+}
+
+/** Дорожка потока: блоки корутин, которые его занимали, — цветом потока, как те же отрезки на дорожках корутин. */
+@Composable
+private fun ThreadRowView(row: ThreadRow, now: () -> Long, windowMs: Long, color: Color, rowHeight: Dp) {
+    val compact = rowHeight < FullRowHeight
+    val detail = threadDetail(row)
+    Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(LabelWidth).padding(end = LabTheme.spacing.xs)) {
+            Text(
+                if (compact) "${row.thread} · $detail" else row.thread,
+                style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!compact) {
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        val gridColor = MaterialTheme.colorScheme.outlineVariant
+        val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+        val nameStyle = MaterialTheme.typography.labelSmall.copy(color = neutral)
+        val measurer = rememberTextMeasurer()
+        Canvas(Modifier.weight(1f).height(rowHeight - 4.dp).clipToBounds()) {
+            val pxPerMs = size.width / windowMs
+            val now = now()
+            for (second in 0..windowMs / 1000) {
+                val x = second * 1000 * pxPerMs
+                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height))
+            }
+            // имя корутины — над блоком, если влезает; полоса — в нижней половине, той же толщины, что у корутин
+            val barTop = if (compact) 0f else size.height / 2
+            var nameEnd = -1f
+            row.blocks.forEach { block ->
+                val start = block.startMs * pxPerMs
+                val end = (block.endMs ?: now) * pxPerMs
+                inset(0f, barTop, 0f, 0f) {
+                    drawBar(barStyle(block.kind), color, neutral, start, maxOf(2f, end - start))
+                }
+                if (!compact && block.labeled && start >= nameEnd) {
+                    val name = measurer.measure(block.coroutine, nameStyle)
+                    if (start + name.size.width <= size.width) {
+                        drawText(name, topLeft = Offset(start, 0f))
+                        nameEnd = start + name.size.width + 4.dp.toPx()
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** «Потоки» / «Корутины» — когда на таймлайне оба вида дорожек. */
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = LabTheme.spacing.s, bottom = LabTheme.spacing.xs),
+    )
 }
 
 /**
@@ -351,8 +436,11 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
 /** Что показать в легенде: только виды полос и значки, которые встретились в дорожках опыта. */
 internal data class LegendContent(val bars: List<BarStyle>, val marks: List<String>)
 
-internal fun legendOf(lanes: List<Lane>): LegendContent {
+internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true): LegendContent {
+    // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин
     val styles = lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } }.toSet()
+        .filter { coroutineLanes || it != BarStyle.DASHED }
+    if (!coroutineLanes) return LegendContent(BarStyle.entries.filter { it in styles }, emptyList())
     val marks = buildList {
         if (lanes.any { it.status == LaneStatus.COMPLETED }) add("✓ готово")
         if (lanes.any { it.status == LaneStatus.CANCELLED }) add("✕ отменена")

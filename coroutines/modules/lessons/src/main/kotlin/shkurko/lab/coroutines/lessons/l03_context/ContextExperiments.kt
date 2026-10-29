@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 3: опыты для экрана. Что изучаем — в Context.kt.
@@ -92,6 +94,7 @@ object ContextLesson : Lesson(
                 title = "Контекст на время",
                 description = "Внутри withContext — другое имя и другой поток (IO). Thread.sleep изображает " +
                     "блокирующее чтение БД — для такого IO и нужен. После блока имя и поток — снова как были.",
+                timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("screen")) {
                     watch()

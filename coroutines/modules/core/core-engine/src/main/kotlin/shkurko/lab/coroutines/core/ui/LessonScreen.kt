@@ -83,6 +83,7 @@ import shkurko.lab.coroutines.core.lesson.PracticeReader.ActionStyle
 import shkurko.lab.coroutines.core.lesson.PracticeReader.Tab
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
@@ -534,6 +535,7 @@ private fun ExperimentPage(
                     started,
                     Modifier.weight(1f).fillMaxWidth(),
                     startWindow = timeline?.startWindow ?: Timeline().startWindow,
+                    view = timeline?.lanes ?: TimelineLanes.COROUTINES,
                 )
             }
 

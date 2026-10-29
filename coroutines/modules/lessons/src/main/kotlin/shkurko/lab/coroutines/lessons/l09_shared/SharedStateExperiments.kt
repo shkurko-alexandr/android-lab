@@ -14,6 +14,7 @@ import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
 import shkurko.lab.coroutines.core.lesson.Timeline
+import shkurko.lab.coroutines.core.lesson.TimelineLanes
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.coroutines.lessons.l06_cancellation.crunch
@@ -80,7 +81,7 @@ object SharedStateLesson : Lesson(
                 description = "Счётчик из гонки под замком — в логе ровно 40, но всё по очереди. «Mutex»: " +
                     "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
                     "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",
-                timeline = Timeline(startWindow = 3.seconds),
+                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
                 actions = listOf(
                     ExperimentAction("Mutex") {
                         val counter = UnsafeCounter()

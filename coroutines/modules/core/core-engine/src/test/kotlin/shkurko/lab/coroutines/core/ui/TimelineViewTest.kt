@@ -72,6 +72,14 @@ class TimelineViewTest {
     }
 
     @Test
+    fun threadOnlyLegendHasNoDashesAndNoCoroutineMarks() {
+        val done = lane(Segment(SegmentKind.RUNNING, "main", 0, 10), Segment(SegmentKind.SUSPENDED, "main", 10, 20))
+            .copy(status = LaneStatus.COMPLETED)
+
+        assertEquals(LegendContent(listOf(BarStyle.SOLID), emptyList()), legendOf(listOf(done), coroutineLanes = false))
+    }
+
+    @Test
     fun sleepingCoroutineIsLabeledSuspendedInsteadOfLastThread() {
         val sleeping = lane(Segment(SegmentKind.RUNNING, "main", 0), Segment(SegmentKind.SUSPENDED, "main", 10))
         val working = lane(Segment(SegmentKind.SUSPENDED, "main", 0), Segment(SegmentKind.RUNNING, "worker", 10))
