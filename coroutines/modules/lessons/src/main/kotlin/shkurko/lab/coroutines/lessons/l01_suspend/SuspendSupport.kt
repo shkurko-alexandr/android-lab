@@ -91,7 +91,7 @@ class SpawnMeter(private val count: Int) {
 
 /** Итог замера в лог. */
 suspend fun Tracer.logReport(report: SpawnReport) {
-    log("потоки: ${report.threadsBefore} → ${report.threadsPeak}")
+    log("потоков в процессе: ${report.threadsBefore} → ${report.threadsPeak}")
     if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
         log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
     }

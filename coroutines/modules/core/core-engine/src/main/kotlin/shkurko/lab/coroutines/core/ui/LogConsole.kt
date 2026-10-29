@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.core.ui
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -37,17 +38,19 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier) {
                 }
             }
             items(log) { line ->
-                Text(
-                    text = format(line),
-                    style = LabTheme.codeTypography.log,
-                    color = if (line.isError) LabTheme.colors.failed else MaterialTheme.colorScheme.onSurface,
-                )
+                // Префикс — своей колонкой: длинный текст переносится под текст, а не под время
+                val color = if (line.isError) LabTheme.colors.failed else MaterialTheme.colorScheme.onSurface
+                Row {
+                    Text(logPrefix(line), style = LabTheme.codeTypography.log, color = color)
+                    Text(line.text, style = LabTheme.codeTypography.log, color = color, modifier = Modifier.weight(1f))
+                }
             }
         }
     }
 }
 
-private fun format(line: LogLine): String {
+/** «  120 [main] loader: » — время, поток и корутина перед текстом строки. */
+internal fun logPrefix(line: LogLine): String {
     val who = line.coroutine?.let { " $it:" }.orEmpty()
-    return "%5d [%s]%s %s".format(line.timeMs, line.thread, who, line.text)
+    return "%5d [%s]%s ".format(line.timeMs, line.thread, who)
 }
