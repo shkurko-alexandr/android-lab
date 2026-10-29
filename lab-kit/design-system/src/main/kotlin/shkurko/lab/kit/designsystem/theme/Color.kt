@@ -67,6 +67,9 @@ data class LabColors(
     val onBadContainer: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
+    /** Кнопка второго шага опыта: рядом с синей кнопкой первого шага и красной отменой — свой, зелёный. */
+    val secondAction: Color,
+    val onSecondAction: Color,
     /**
      * Плашка с названием курса на главном экране — у каждого курса свой цвет, чтобы приложения
      * не путались: Compose Lab — красный, Coroutines Lab — фиолетовый Kotlin.
@@ -101,6 +104,8 @@ internal val LightLabColors = LabColors(
     onBadContainer = Color(0xFF410002),
     successContainer = Color(0xFFDCF3DC),
     onSuccessContainer = Color(0xFF002106),
+    secondAction = Color(0xFF00796B),
+    onSecondAction = Color(0xFFFFFFFF),
     composeBadge = Color(0xFFB3261E),
     onComposeBadge = Color(0xFFFFFFFF),
     coroutinesBadge = Color(0xFF7F52FF),
@@ -129,6 +134,8 @@ internal val DarkLabColors = LabColors(
     onBadContainer = Color(0xFFFFDAD6),
     successContainer = Color(0xFF1F3323),
     onSuccessContainer = Color(0xFFC8F0C9),
+    secondAction = Color(0xFF4DB6AC),
+    onSecondAction = Color(0xFF00201C),
     composeBadge = Color(0xFF93000A),
     onComposeBadge = Color(0xFFFFDAD6),
     coroutinesBadge = Color(0xFF5B3BC4),

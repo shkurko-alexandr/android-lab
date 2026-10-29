@@ -356,8 +356,8 @@ fun LessonScreen(
                                 ActionStyle.Primary -> ButtonDefaults.buttonColors()
 
                                 ActionStyle.Alternative -> ButtonDefaults.buttonColors(
-                                    colors.tertiary,
-                                    colors.onTertiary,
+                                    LabTheme.colors.secondAction,
+                                    LabTheme.colors.onSecondAction,
                                 )
 
                                 ActionStyle.Cancel -> ButtonDefaults.buttonColors(colors.error, colors.onError)
