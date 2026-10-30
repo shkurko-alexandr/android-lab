@@ -26,6 +26,10 @@ import shkurko.lab.coroutines.core.lesson.Screen
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.lesson.crashHandler
 import shkurko.lab.coroutines.core.lesson.isBusy
+import shkurko.lab.coroutines.core.timeline.TimelineModel
+import shkurko.lab.coroutines.core.timeline.TimelineRow
+import shkurko.lab.coroutines.core.timeline.TrackGeometry
+import shkurko.lab.coroutines.core.timeline.TrackMetrics
 import shkurko.lab.coroutines.core.timeline.timelineWindowMs
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
@@ -336,6 +340,43 @@ class ExperimentRunOfLessonsTest {
         assertTrue(wrong.isEmpty(), "стартовое окно не по опыту:\n" + wrong.joinToString("\n"))
     }
 
+    @Test
+    fun endMarkSitsRightOfBarAndInsideWindowOnPhoneWidth() {
+        // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
+        // короткий отрезок 4 dp — геометрия в dp, как рисует TrackRow.
+        val metrics = TrackMetrics(minBarPx = 4f, markPx = 14f, gapPx = 2f)
+        val widthPx = 393f - 124f - 32f
+        val wrong = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
+            lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
+                .flatMap { scenario ->
+                    val timeline = scenario.timeline!!
+                    scenario.actions.indices.flatMap { action ->
+                        val model = TimelineModel.of(
+                            virtualSnapshot(lesson.number, scenario.id, action),
+                            timeline.lanes,
+                            timeline.mode,
+                        )
+                        val end = model.rows.filterIsInstance<TimelineRow.Track>().maxOfOrNull { it.endMs ?: 0 } ?: 0
+                        val pxPerMs = widthPx / model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
+                        model.rows.filterIsInstance<TimelineRow.Track>().mapNotNull { track ->
+                            val g = TrackGeometry.of(track, pxPerMs, end, metrics)
+                            val x = g.endMarkX ?: return@mapNotNull null
+                            val barEnd = g.spans.maxOf { it.endPx }
+                            val name = "${lesson.number}.${scenario.id} [$action] ${track.label.title}"
+                            val left = x - metrics.markPx / 2
+                            val right = x + metrics.markPx / 2
+                            when {
+                                left < barEnd + metrics.gapPx - 0.01f -> "$name: значок налезает на полосу"
+                                right > widthPx + 0.01f -> "$name: значок за краем окна ($right > $widthPx)"
+                                else -> null
+                            }
+                        }
+                    }
+                }
+        }
+        assertTrue(wrong.isEmpty(), "геометрия значков:\n" + wrong.joinToString("\n"))
+    }
+
     /** Окно таймлайна, когда идущий опыт дошёл до [endMs]. */
     private fun windowAt(endMs: Long, startMs: Long): Long =
         timelineWindowMs(
@@ -345,7 +386,10 @@ class ExperimentRunOfLessonsTest {
         )
 
     /** Опыт в виртуальном времени с часами Tracer по нему же: длительность — как на телефоне. */
-    private fun virtualLanes(lessonNumber: Int, experimentId: String, action: Int): List<Lane> {
+    private fun virtualLanes(lessonNumber: Int, experimentId: String, action: Int): List<Lane> =
+        virtualSnapshot(lessonNumber, experimentId, action).lanes
+
+    private fun virtualSnapshot(lessonNumber: Int, experimentId: String, action: Int): TraceSnapshot {
         val test = TestScope(StandardTestDispatcher())
         Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
         try {
@@ -355,9 +399,9 @@ class ExperimentRunOfLessonsTest {
             lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions[action].run()
             test.advanceTimeBy(60_000)
             test.runCurrent()
-            val lanes = tracer.snapshot.value.lanes
+            val snapshot = tracer.snapshot.value
             scope.cancel()
-            return lanes
+            return snapshot
         } finally {
             Dispatchers.resetMain()
         }
