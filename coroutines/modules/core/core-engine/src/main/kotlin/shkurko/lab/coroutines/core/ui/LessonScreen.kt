@@ -75,7 +75,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -174,44 +173,25 @@ fun LessonScreen(
     }
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
-    val reader = remember(lesson) {
-        PracticeReader(
-            lesson = lesson.number,
-            ids = scenarios.map { it.id },
-            withoutTimeline = scenarios.filter { it.timeline == null }.map { it.id }.toSet(),
-        )
-    }
+    val reader = runner.reader
+    val control = runner.control
     val pager = rememberPagerState(initialPage = reader.initialPage(initialExperiment)) { reader.lastPage + 1 }
     val scope = rememberCoroutineScope()
-    var lastRun by rememberSaveable(lesson) { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableStateOf(Tab.Code) }
-    val nextActions = runner.nextActions
-    // опыт ещё идёт — кнопка ждёт его конца; runWatch следит за этим по кадрам
-    val runWatch = remember(lesson) { arrayOfNulls<Job>(1) }
-    // экран пересоздали (поворот) посреди опыта — следить заново
-    LaunchedEffect(runner) {
-        if (runner.running) {
-            while (runner.isBusy()) withFrameMillis { }
-            runner.running = false
-        }
-    }
+    // экран пересоздали (поворот) посреди опыта — следить за его концом заново, по кадрам нового экрана
+    LaunchedEffect(control) { control.resume(scope) { withFrameMillis { } } }
     var confirmReset by remember { mutableStateOf(false) }
 
     val page = pager.currentPage
     val intro = page == 0
     val scenario = scenarios.getOrNull(page - 1)
-    val showsTrace = reader.showsTrace(page, lastRun)
+    val showsTrace = reader.showsTrace(page, control.lastRun)
     val shownTab = reader.shownTab(tab, page)
-    val action = nextActions[page] ?: 0
+    val action = control.action(page)
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
         if (!showsTrace) tab = Tab.Code
-        // ушли со страницы идущего опыта — он останавливается: запуски разных опытов не смешиваются
-        if (runner.running && page != lastRun) {
-            runWatch[0]?.cancel()
-            runner.stop()
-            runner.running = false
-        }
+        control.onPage(page)
     }
     val toPage: (Int) -> Unit = { target ->
         if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
@@ -374,33 +354,21 @@ fun LessonScreen(
                         tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
                     }
                     Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        val busy = runner.running && page == lastRun
-                        val enabled =
-                            scenario != null &&
-                                reader.actionEnabled(busy, action, scenario.timeline?.mode ?: TimelineMode.SEPARATE)
+                        val enabled = scenario != null && control.enabled(page, scenario)
                         val step = scenario?.actions?.getOrNull(action)
                         val style = reader.actionStyle(action, step?.cancels == true)
                         val colors = MaterialTheme.colorScheme
                         Button(
                             enabled = enabled,
                             onClick = {
-                                val current = scenarios[page - 1]
-                                val run = reader.run(page, action, current.actions.size)
-                                progress.markRan(lesson.number, run.id, run.action, current.actions.size)
-                                nextActions[page] = run.next
-                                runner.prepare(current, run.action)
-                                lastRun = page
-                                tab = run.tab
-                                runner.running = true
-                                runWatch[0]?.cancel()
-                                // сначала показать таймлайн и пульс main, потом запускать: опыт, блокирующий main
-                                // (runBlocking), иначе успел бы закончиться до того, как пульс появился на экране
-                                runWatch[0] = scope.launch {
-                                    repeat(2) { withFrameMillis { } }
-                                    runner.run(current, run.action)
-                                    while (runner.isBusy()) withFrameMillis { }
-                                    runner.running = false
-                                }
+                                tab = control.press(
+                                    page,
+                                    scenarios[page - 1],
+                                    scope,
+                                    markRan = { id, run, actions -> progress.markRan(lesson.number, id, run, actions) },
+                                    beforeRun = { repeat(2) { withFrameMillis { } } },
+                                    poll = { withFrameMillis { } },
+                                )
                             },
                             colors = when (style) {
                                 ActionStyle.Primary -> ButtonDefaults.buttonColors()
@@ -451,8 +419,7 @@ fun LessonScreen(
             onReset = {
                 progress.reset(lesson.number)
                 onReset()
-                nextActions.clear()
-                lastRun = null
+                control.reset()
             },
             onDismiss = { confirmReset = false },
         )

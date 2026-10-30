@@ -1,10 +1,6 @@
 package shkurko.lab.coroutines.core.lesson
 
 import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +22,7 @@ import shkurko.lab.coroutines.core.trace.shortError
  * - [close] вызывается при уходе с темы → все её корутины отменяются.
  * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (урок 17).
  */
-class LessonRunner(lesson: Lesson, appContext: Context? = null) {
+class LessonRunner(lesson: Lesson, appContext: Context? = null) : ExperimentHost {
 
     val tracer = Tracer()
 
@@ -43,17 +39,21 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) {
 
     val scenarios: List<Scenario> = lesson.scenarios(LessonEnv(scope, tracer, screen, appContext))
 
-    /** Какое действие опыта (по странице) предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить». */
-    val nextActions = mutableStateMapOf<Int, Int>()
+    /** Страницы темы: стартовый экран и опыты, вкладки, прогресс по опытам. */
+    val reader = PracticeReader(
+        lesson = lesson.number,
+        ids = scenarios.map { it.id },
+        withoutTimeline = scenarios.filter { it.timeline == null }.map { it.id }.toSet(),
+    )
 
-    /** Опыт страницы lastRun ещё идёт — кнопка ждёт его конца. */
-    var running by mutableStateOf(false)
+    /** Кнопка опыта: шаг, «идёт», последний запуск — переживает поворот вместе с темой. */
+    val control = ExperimentControl(this, reader)
 
     /**
      * Перед действием [action] опыта [scenario] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
      * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
      */
-    fun prepare(
+    override fun prepare(
         scenario: Scenario,
         action: Int,
     ) {
@@ -63,17 +63,17 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) {
     }
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
-    fun run(scenario: Scenario, action: Int = 0) {
+    override fun run(scenario: Scenario, action: Int) {
         val step = scenario.actions[action]
         tracer.logRun(if (scenario.actions.size == 1) scenario.title else step.label)
         step.run()
     }
 
     /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/practice.md`, правило 6). */
-    fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
+    override fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
 
     /** Ушли со страницы идущего опыта: его корутины больше не нужны, scope остаётся рабочим. */
-    fun stop() {
+    override fun stop() {
         screen.clear()
         scope.coroutineContext.cancelChildren()
     }
