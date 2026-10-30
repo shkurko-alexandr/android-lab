@@ -34,6 +34,30 @@ class TimelineViewTest {
     }
 
     @Test
+    fun childStartedLaterStandsUnderItsParentNotUnderLaterRootSibling() {
+        // cancelChildren: parent, child A, B, canceller — потом parent запускает «new child»
+        val parent = lane().copy(id = 1, name = "parent")
+        val a = lane().copy(id = 2, name = "child A", depth = 1, parentId = 1)
+        val b = lane().copy(id = 3, name = "child B", depth = 1, parentId = 1)
+        val canceller = lane().copy(id = 4, name = "canceller")
+        val newChild = lane().copy(id = 5, name = "new child", depth = 1, parentId = 1)
+
+        assertEquals(
+            listOf("parent", "child A", "child B", "new child", "canceller"),
+            laneTreeOrder(listOf(parent, a, b, canceller, newChild)).map { it.name },
+        )
+    }
+
+    @Test
+    fun treeOrderKeepsRunsApartInComparison() {
+        val first = lane().copy(id = 1, name = "root", run = 0)
+        val second = lane().copy(id = 2, name = "root", run = 1)
+        val firstChild = lane().copy(id = 3, name = "user", depth = 1, parentId = 1, run = 0)
+
+        assertEquals(listOf(1, 3, 2), laneTreeOrder(listOf(first, second, firstChild)).map { it.id })
+    }
+
+    @Test
     fun legendListsThreadsByNumberWhileColorsKeepOrderOfAppearance() {
         assertEquals(
             listOf("main", "worker-1", "worker-2", "worker-10"),

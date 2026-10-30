@@ -87,7 +87,7 @@ fun TimelineView(
     view: TimelineLanes = TimelineLanes.COROUTINES,
     mode: TimelineMode = TimelineMode.SEPARATE,
 ) {
-    val lanes = snapshot.lanes
+    val lanes = laneTreeOrder(snapshot.lanes)
     val anyActive = lanes.any { it.status == LaneStatus.ACTIVE }
     // Пока есть активные корутины, каждый кадр узнаём «текущее время», чтобы их полосы росли. Читают его
     // только рисование полос и шкала (раз в секунду) — иначе экран перекомпоновывался бы 60 раз в секунду.
@@ -370,6 +370,17 @@ private fun RunHeader(label: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(top = LabTheme.spacing.xs),
     )
+}
+
+/**
+ * Дорожки деревом: дети — сразу под своим родителем, соседи — в порядке появления, запуски сравнения — по очереди.
+ * В порядке `watch()` ребёнок, появившийся позже соседнего корня, вставал бы под чужую корутину.
+ */
+internal fun laneTreeOrder(lanes: List<Lane>): List<Lane> {
+    val ids = lanes.map { it.id }.toSet()
+    val children = lanes.groupBy { lane -> lane.parentId?.takeIf { it in ids } }
+    fun subtree(lane: Lane): List<Lane> = listOf(lane) + children[lane.id].orEmpty().flatMap(::subtree)
+    return children[null].orEmpty().sortedBy { it.run }.flatMap(::subtree)
 }
 
 /** Потоки в легенде — как дорожки потоков: main, потом по номеру; цвет при этом — по появлению ([threadOrder]). */
