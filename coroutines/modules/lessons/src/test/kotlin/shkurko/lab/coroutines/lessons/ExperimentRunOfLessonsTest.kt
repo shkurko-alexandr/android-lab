@@ -29,6 +29,7 @@ import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
 import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.ui.timelineWindowMs
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfLessonsTest {
@@ -240,6 +241,65 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, channel["screen"])
     }
 
+    @Test
+    fun startWindowFitsExperimentSoScaleDoesNotGrowAndHasNoBigEmptyTail() {
+        val wrong = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
+            lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).filter { scenario ->
+                val timeline = scenario.timeline
+                // хронологию задаёт пользователь — её длину опыт не знает
+                timeline != null && timeline.mode != TimelineMode.CHRONOLOGY &&
+                    "${lesson.number}.${scenario.id}" !in REAL_THREADS
+            }.mapNotNull { scenario ->
+                // одно окно на все шаги опыта: по самому длинному
+                val runs = scenario.actions.indices.map { virtualLanes(lesson.number, scenario.id, it) }
+                val name = "${lesson.number}.${scenario.id}"
+                if (runs.any { lanes ->
+                        lanes.any { it.endMs == null }
+                    }
+                ) {
+                    return@mapNotNull "$name: не кончился в виртуальном времени"
+                }
+                val longest = runs.filter { it.isNotEmpty() }.maxByOrNull { lanes -> lanes.maxOf { it.endMs!! } }
+                    ?: return@mapNotNull null
+                // запуск корутин на телефоне добавляет десятки мс: конец впритык к 90 % окна растянул бы шкалу
+                val end = longest.maxOf { it.endMs!! } + JITTER_MS
+                val start = scenario.timeline!!.startWindow.inWholeMilliseconds
+                // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2 с шкала не бывает)
+                val fits = maxOf(windowAt(end, startMs = 1_000), MIN_WINDOW_MS)
+                val grows = windowAt(end, start) != start
+                if (grows || start > fits) "$name: конец $end мс, окно $start, по опыту $fits" else null
+            }
+        }
+        assertTrue(wrong.isEmpty(), "стартовое окно не по опыту:\n" + wrong.joinToString("\n"))
+    }
+
+    /** Окно таймлайна, когда идущий опыт дошёл до [endMs]. */
+    private fun windowAt(endMs: Long, startMs: Long): Long =
+        timelineWindowMs(
+            listOf(Lane(id = 0, name = "", depth = 0, job = Job(), segments = emptyList())),
+            endMs,
+            startMs,
+        )
+
+    /** Опыт в виртуальном времени с часами Tracer по нему же: длительность — как на телефоне. */
+    private fun virtualLanes(lessonNumber: Int, experimentId: String, action: Int): List<Lane> {
+        val test = TestScope(StandardTestDispatcher())
+        Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
+        try {
+            val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+            val tracer = Tracer { test.testScheduler.currentTime }
+            val lesson = allLessons.first { it.number == lessonNumber }
+            lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions[action].run()
+            test.advanceTimeBy(60_000)
+            test.runCurrent()
+            val lanes = tracer.snapshot.value.lanes
+            scope.cancel()
+            return lanes
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
     /** Итог прогона опыта: кончился ли сам, какие дорожки, сколько строк лога написал. */
     private class RunResult(val name: String, val ended: Boolean, val laneNames: Set<String>, val logLines: Int)
 
@@ -254,6 +314,24 @@ class ExperimentRunOfLessonsTest {
             screen.attach(scope, owner.lifecycle)
             return LessonEnv(scope, tracer, screen)
         }
+
+        /**
+         * Опыты на настоящих потоках (Default, IO, свой пул, Thread.sleep, колбэк-API): их длительность виртуальное
+         * время не показывает — окно подбирать на эмуляторе. Ключ — «тема.опыт»: id в разных темах повторяются.
+         */
+        val REAL_THREADS = setOf(
+            "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
+            "3.with-context-temporary", "4.default-cpu", "4.default-blocking", "4.unconfined", "4.pipeline",
+            "6.cpu-loop-ignores-cancel", "6.blocking-cancel", "6.catch-swallows-cancel",
+            "9.race", "9.atomic", "9.mutex", "11.flow-on",
+            "16.callback-flow",
+        )
+
+        /** Запас на запуск корутин на телефоне. */
+        const val JITTER_MS = 150L
+
+        /** Самое узкое окно таймлайна — как у опыта по умолчанию. */
+        const val MIN_WINDOW_MS = 2_000L
 
         /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
         const val LANE_NAME_MAX = 12

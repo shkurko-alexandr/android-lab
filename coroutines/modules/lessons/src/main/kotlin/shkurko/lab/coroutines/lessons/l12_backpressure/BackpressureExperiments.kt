@@ -80,6 +80,7 @@ object BackpressureLesson : Lesson(
                 description = "Новое значение ОТМЕНЯЕТ обработку старого и начинает заново. Каждое " +
                     "\"начал\" в логе, но \"показал\" — только 6: на остальные не хватило 0,5 с. " +
                     "Так делают поиск: устаревший запрос не нужен.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()

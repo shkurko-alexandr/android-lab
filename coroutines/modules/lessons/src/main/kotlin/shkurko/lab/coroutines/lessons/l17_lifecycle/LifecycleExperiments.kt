@@ -97,7 +97,7 @@ object LifecycleLesson : Lesson(
                 description = "Через 1 с загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
                     "после него. «StateFlow»: новый экран получает последнее значение — Snackbar ещё раз. " +
                     "«Channel»: событие уже забрали — новый экран его не видит.",
-                timeline = Timeline(startWindow = 9.seconds),
+                timeline = Timeline(startWindow = 10.seconds),
                 actions = listOf(
                     ExperimentAction("StateFlow") {
                         val snackbar = MutableStateFlow<String?>(null)

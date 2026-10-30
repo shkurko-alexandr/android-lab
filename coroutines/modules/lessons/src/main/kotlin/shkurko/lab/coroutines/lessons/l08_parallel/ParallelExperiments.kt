@@ -28,7 +28,6 @@ object ParallelLesson : Lesson(
                 title = "Все сразу",
                 description = "5 файлов по 0,6 с через mapParallel: async на каждый (fan-out), " +
                     "awaitAll собирает результаты по порядку (fan-in). Всё — 0,6 с, время самого долгого.",
-                timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("loader")) {
                     watch()

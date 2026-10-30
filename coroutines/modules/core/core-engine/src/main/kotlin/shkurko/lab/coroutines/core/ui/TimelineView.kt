@@ -325,7 +325,7 @@ private fun SectionLabel(text: String) {
  * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
  * Начинается с [startMs] — окна, которое опыт задал с первого кадра ([Timeline.startWindow]), вверх до секунды.
  */
-internal fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L): Long {
+fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L): Long {
     val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
         now
     } else {
