@@ -258,7 +258,7 @@ private fun LaneRow(
             // итог — сразу за концом полосы, чтобы не искать его в подписи слева; ⊘ — в момент cancel()
             val r = minOf(MarkSize.toPx(), size.height) / 2
             if (mark != LaneMark.RUNNING && mark != LaneMark.CANCELLING) {
-                val x = (lane.endMs ?: now) * pxPerMs + MarkGap.toPx() + r
+                val x = drawnEndPx(lane, pxPerMs, MinBarWidth.toPx(), now) + MarkGap.toPx() + r
                 drawLaneMark(mark, Offset(x, size.height / 2), r, markColors)
             }
             cancelMarkMs(lane, minGapMs = (2 * r + MarkGap.toPx()) / pxPerMs)?.let { cancelMs ->
@@ -398,6 +398,19 @@ internal fun laneTreeOrder(lanes: List<Lane>): List<Lane> {
 
 /** Отмена, после которой корутина работала дольше этого, видна меткой ⊘ — её объясняет легенда. */
 private const val LEGEND_CANCEL_GAP_MS = 100f
+
+/**
+ * Правый край нарисованной полосы, px: короткий отрезок рисуется шириной [minWidthPx] от своего начала и может
+ * выйти за конец корутины — значок итога ставится за ним, а не поверх.
+ */
+internal fun drawnEndPx(lane: Lane, pxPerMs: Float, minWidthPx: Float, now: Long): Float {
+    val end = (lane.endMs ?: now) * pxPerMs
+    val segments = lane.segments.maxOfOrNull { segment ->
+        val start = segment.startMs * pxPerMs
+        start + maxOf(minWidthPx, (segment.endMs ?: now) * pxPerMs - start)
+    }
+    return maxOf(end, segments ?: end)
+}
 
 /** Высота холста полосы — одна у дорожки корутины и у дорожки потока: полосы одной толщины. */
 internal fun barCanvasHeight(rowHeight: Dp): Dp = (rowHeight - 4.dp).coerceAtMost(24.dp)

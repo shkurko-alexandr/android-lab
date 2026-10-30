@@ -86,6 +86,22 @@ class TimelineViewTest {
     }
 
     @Test
+    fun endMarkGoesAfterShortLastSegmentDrawnWiderThanItLasts() {
+        // 4.5 Unconfined: «после delay» длится миллисекунды, но рисуется 4 dp — значок не должен лечь на неё
+        val instantEnd = lane(
+            Segment(SegmentKind.SUSPENDED, "main", 0, 500),
+            Segment(SegmentKind.RUNNING, "DefaultExecutor", 500, 501),
+        )
+            .copy(status = LaneStatus.COMPLETED, endMs = 501)
+        val longEnd = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 1_000),
+        ).copy(status = LaneStatus.COMPLETED, endMs = 1_000)
+
+        assertEquals(510f, drawnEndPx(instantEnd, pxPerMs = 1f, minWidthPx = 10f, now = 0))
+        assertEquals(1_000f, drawnEndPx(longEnd, pxPerMs = 1f, minWidthPx = 10f, now = 0))
+    }
+
+    @Test
     fun legendListsThreadsByNumberWhileColorsKeepOrderOfAppearance() {
         assertEquals(
             listOf("main", "worker-1", "worker-2", "worker-10"),
