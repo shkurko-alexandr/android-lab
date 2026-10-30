@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.lesson.LessonEnv
@@ -158,8 +159,8 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, tree["orphan"])
         val global = run(5, "global-scope", betweenMs = 1_500)
         assertEquals(LaneStatus.CANCELLED, global["local"])
-        // GlobalScope идёт на настоящем Default: виртуальное время его не дожидается — главное, что он жив
-        assertEquals(LaneStatus.ACTIVE, global["global"], "«Отменить всё» не трогает GlobalScope")
+        // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
+        assertNotEquals(LaneStatus.CANCELLED, global["global"], "«Отменить всё» не трогает GlobalScope")
     }
 
     @Test
