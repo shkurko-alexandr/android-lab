@@ -384,6 +384,9 @@ internal fun laneTreeOrder(lanes: List<Lane>): List<Lane> {
     return children[null].orEmpty().sortedBy { it.run }.flatMap(::subtree)
 }
 
+/** Отмена, после которой корутина работала дольше этого, видна меткой ⊘ — её объясняет легенда. */
+private const val LEGEND_CANCEL_GAP_MS = 100f
+
 /** Высота холста полосы — одна у дорожки корутины и у дорожки потока: полосы одной толщины. */
 internal fun barCanvasHeight(rowHeight: Dp): Dp = (rowHeight - 4.dp).coerceAtMost(24.dp)
 
@@ -504,7 +507,9 @@ internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadW
         .filter { coroutineLanes || it != BarStyle.DASHED }
     if (!coroutineLanes) return LegendContent(BarStyle.entries.filter { it in styles }, emptyList())
     // «идёт» не объясняем: точка видна только пока опыт идёт, а итог — у каждой дорожки
-    val marks = lanes.map(::laneMark).toSet()
+    // ⊘ на полосе остаётся и у закончившейся дорожки — объясняем его и тогда
+    val marks = lanes.map(::laneMark).toSet() +
+        listOfNotNull(LaneMark.CANCELLING.takeIf { lanes.any { cancelMarkMs(it, LEGEND_CANCEL_GAP_MS) != null } })
     return LegendContent(
         BarStyle.entries.filter { it in styles },
         LaneMark.entries.filter { it in marks && it != LaneMark.RUNNING },

@@ -71,6 +71,14 @@ class TimelineViewTest {
     }
 
     @Test
+    fun legendExplainsCancelMarkLeftOnFinishedLane() {
+        val stoppedLate = lane(Segment(SegmentKind.BLOCKED, "worker-2", 0, 3_000))
+            .copy(status = LaneStatus.CANCELLED, cancelMs = 1_000, endMs = 3_000)
+
+        assertEquals(listOf(LaneMark.CANCELLING, LaneMark.CANCELLED), legendOf(listOf(stoppedLate)).marks)
+    }
+
+    @Test
     fun threadAndCoroutineBarsHaveSameCanvasHeight() {
         // полоса потока рисовалась в половине своего холста — тоньше, чем у корутины
         assertEquals(24.dp, barCanvasHeight(42.dp))
