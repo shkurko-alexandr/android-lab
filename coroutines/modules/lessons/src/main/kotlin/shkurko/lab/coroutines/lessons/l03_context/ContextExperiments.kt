@@ -58,34 +58,58 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "inheritance",
                 title = "Наследование",
-                description = "Ребёнок наследует контекст родителя — имя, диспетчер, RequestId (наш элемент: " +
-                    "id запроса для логов), — но получает СВОЙ Job. Первый ребёнок без своего имени: " +
-                    "в логе он тоже \"parent\". Второй задаёт имя child2, остальное — от родителя. Свой элемент " +
-                    "в контекст положить можно — как RequestId.",
+                description = "Ребёнок наследует контекст родителя — имя, диспетчер, — но получает СВОЙ Job: " +
+                    "на таймлайне у каждого ребёнка своя дорожка под parent. Первый ребёнок без своего " +
+                    "имени — его дорожка и строки лога тоже \"parent\". Второй задаёт имя child2, " +
+                    "остальное — от родителя.",
             ) {
                 val parentContext = CoroutineName("parent") +
-                    Dispatchers.Default + RequestId("r-42")
+                    Dispatchers.Default
                 scope.launch(parentContext) {
                     watch()
                     val parentJob = coroutineContext.job
-                    log("parent: ${currentRequestId()}")
-
                     launch {
                         watch()
                         val ctx = currentCoroutineContext()
                         val name = ctx[CoroutineName]?.name
                         log("child1: имя $name — от родителя")
-                        log("child1: ${currentRequestId()}")
                         val ownJob = ctx.job !== parentJob
                         log("child1: свой Job? $ownJob")
                         pause(500)
                     }
                     launch(CoroutineName("child2")) {
                         watch()
-                        // имя своё, RequestId — от родителя
-                        log("child2: ${currentRequestId()}")
+                        log("child2: имя своё, поток — его")
                         pause(700)
                     }
+                }
+            },
+
+            Scenario(
+                id = "custom-element",
+                title = "Свой элемент",
+                description = "RequestId — наш элемент контекста: класс и его ключ Key (ниже). Положили в " +
+                    "launch — его видят все потомки, даже внук, без параметров. withContext подменяет его на " +
+                    "время блока. Значение — неизменяемое: один элемент общий у всех потомков, правка в " +
+                    "одном задела бы всех.",
+                timeline = null,
+            ) {
+                val context = CoroutineName("request") +
+                    RequestId("r-42")
+                scope.launch(context) {
+                    watch()
+                    log("${currentRequestId()}")
+                    launch(CoroutineName("child")) {
+                        watch()
+                        launch(CoroutineName("grandchild")) {
+                            watch()
+                            log("внук: ${currentRequestId()}")
+                        }
+                    }.join()
+                    withContext(RequestId("r-43")) {
+                        log("в блоке: ${currentRequestId()}")
+                    }
+                    log("после: ${currentRequestId()}")
                 }
             },
 
@@ -113,9 +137,9 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "thread-local",
                 title = "ThreadLocal теряется",
-                description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на Default — " +
-                    "там значения нет (null). Фикс: threadLocal.asContextElement(value) — корутина сама " +
-                    "выставляет значение на любом потоке, где выполняется. (Так же работает MDC в логгерах.)",
+                description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на " +
+                    "Default — там значения нет (null). Так теряются MDC в логах и «текущий пользователь» " +
+                    "в старых библиотеках. Как это починить — следующий опыт.",
                 timeline = null,
             ) {
                 currentUser.set("alice") // на main-потоке
@@ -127,12 +151,27 @@ object ContextLesson : Lesson(
                         log("на фоне: user = $user ← потеряли!")
                     }
                 }
+            },
+
+            Scenario(
+                id = "thread-local-element",
+                title = "asContextElement",
+                description = "threadLocal.asContextElement(value) — элемент контекста, как RequestId, но для " +
+                    "кода, который читает ThreadLocal: корутина сама ставит значение на любом потоке, где " +
+                    "выполняется. Дети наследуют его, как любой элемент. Так работает MDCContext в логгерах.",
+                timeline = null,
+            ) {
                 val bob = currentUser.asContextElement("bob")
                 scope.launch(CoroutineName("element") + bob) {
                     watch()
                     withContext(Dispatchers.Default) {
                         val user = currentUser.get()
                         log("на фоне: user = $user ← на месте")
+                        launch(CoroutineName("child")) {
+                            watch()
+                            val user = currentUser.get()
+                            log("ребёнок: user = $user")
+                        }
                     }
                 }
             },
