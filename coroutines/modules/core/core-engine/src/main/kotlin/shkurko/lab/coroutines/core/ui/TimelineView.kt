@@ -348,12 +348,13 @@ private fun RunHeader(label: String) {
 /** Порядок цветов потоков: main всегда первым цветом — во всех опытах один и тот же, остальные — по появлению. */
 internal fun threadOrder(threads: List<String>): List<String> = threads.sortedBy { if (it == "main") 0 else 1 }
 
-/** Подпись под именем дорожки: чем кончилась, «приостановлена», пока корутина спит, иначе — поток. */
+/** Подпись под именем дорожки: чем кончилась, «отменяется», «приостановлена», пока корутина спит, иначе — поток. */
 internal fun laneDetail(lane: Lane): String {
     val last = lane.segments.lastOrNull()
     return when {
         lane.status == LaneStatus.CANCELLED -> "отменена"
         lane.status == LaneStatus.FAILED -> "ошибка: ${lane.cause ?: "?"}"
+        lane.isCancelling -> "отменяется"
         lane.status == LaneStatus.ACTIVE && last?.kind == SegmentKind.SUSPENDED -> "приостановлена"
         else -> last?.thread.orEmpty()
     }

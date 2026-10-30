@@ -91,6 +91,14 @@ class TimelineViewTest {
     }
 
     @Test
+    fun cancelledButStillWaitingCoroutineIsLabeledCancellingNotSuspended() {
+        // suspendCoroutine не слышит отмену: дорожка ещё ждёт колбэка, но её уже отменяют
+        val waiting = lane(Segment(SegmentKind.SUSPENDED, "main", 0)).copy(cancelMs = 1_000)
+
+        assertEquals("отменяется", laneDetail(waiting))
+    }
+
+    @Test
     fun windowFollowsNowWhileActiveAndStopsAtLastEndWhenAllFinished() {
         val active = lane(Segment(SegmentKind.RUNNING, "main", 0))
         val done = lane(

@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -97,6 +98,10 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
         // invokeOnCompletion вызывается, когда Job полностью завершён (в т.ч. все дети).
         job.invokeOnCompletion { cause -> finish(job, cause) }
+        // Начало отмены — отдельным событием: корутина, которая отмену не слышит (suspendCoroutine), ещё долго
+        // ACTIVE, и без записи в снапшот экран не узнал бы, что её отменяют. Публичного API для этого нет.
+        @OptIn(InternalCoroutinesApi::class)
+        job.invokeOnCompletion(onCancelling = true) { cause -> if (cause != null) cancelling(job) }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -192,7 +197,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     /** Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). */
     suspend fun bodyFinished() {
-        mark(laneJob(), SegmentKind.SUSPENDED, "ждёт детей")
+        val own = currentCoroutineContext().job
+        val job = laneJob()
+        mark(job, SegmentKind.SUSPENDED, "ждёт детей", waitsIn = own.takeIf { it !== job })
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -226,13 +233,29 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun isRetired(job: Job?): Boolean = generateSequence(job) { it.parent }.any { it in retired }
 
+    /** Корутина снова что-то делает: сменила поток или вышла из `coroutineScope`, где ждала детей. */
     private fun markThreadSwitch(job: Job) {
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         val last = lane.segments.lastOrNull() ?: return
-        if (last.endMs == null && last.thread != currentThreadName()) mark(job, last.kind, last.note)
+        when {
+            last.endMs != null -> Unit
+            last.waitsIn?.isCompleted == true -> mark(job, SegmentKind.RUNNING)
+            last.thread != currentThreadName() -> mark(job, last.kind, last.note, last.waitsIn)
+        }
     }
 
-    private fun mark(job: Job, kind: SegmentKind, note: String? = null) {
+    private fun cancelling(job: Job) {
+        val time = now()
+        _snapshot.update { snapshot ->
+            snapshot.copy(
+                lanes = snapshot.lanes.map { lane ->
+                    if (lane.job === job && lane.cancelMs == null) lane.copy(cancelMs = time) else lane
+                },
+            )
+        }
+    }
+
+    private fun mark(job: Job, kind: SegmentKind, note: String? = null, waitsIn: Job? = null) {
         val time = now()
         val thread = currentThreadName()
         _snapshot.update { snapshot ->
@@ -241,7 +264,11 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
                     if (lane.job !== job || lane.status != LaneStatus.ACTIVE) {
                         lane
                     } else {
-                        lane.copy(segments = lane.segments.closeLast(time) + Segment(kind, thread, time, note = note))
+                        lane.copy(
+                            segments =
+                                lane.segments.closeLast(time) +
+                                    Segment(kind, thread, time, note = note, waitsIn = waitsIn),
+                        )
                     }
                 },
             )

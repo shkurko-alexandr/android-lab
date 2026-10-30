@@ -20,6 +20,11 @@ data class Segment(
     val startMs: Long,
     val endMs: Long? = null,
     val note: String? = null,
+    /**
+     * «Ждёт детей» внутри `coroutineScope`: его Job. Закончился — корутина снова работает, хотя поток не сменился
+     * и сигнала об этом нет; null — отрезок закрывает следующая отметка.
+     */
+    val waitsIn: Job? = null,
 )
 
 enum class LaneStatus { ACTIVE, COMPLETED, CANCELLED, FAILED }
@@ -37,9 +42,11 @@ data class Lane(
     val cause: String? = null,
     /** Номер запуска опыта, в котором корутина появилась ([TraceSnapshot.runs]). */
     val run: Int = 0,
+    /** Когда корутину начали отменять; null — не отменяли. */
+    val cancelMs: Long? = null,
 ) {
     /** Отмена запрошена, но корутина ещё не завершилась (состояние Cancelling). */
-    val isCancelling: Boolean get() = status == LaneStatus.ACTIVE && job.isCancelled
+    val isCancelling: Boolean get() = status == LaneStatus.ACTIVE && cancelMs != null
 }
 
 data class LogLine(
