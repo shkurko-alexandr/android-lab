@@ -151,7 +151,7 @@ object DispatchersLesson : Lesson(
                 title = "Три «сразу»",
                 logThreads = true,
                 description =
-                    "Все три начинают сразу, на main — три блока подряд, — а после delay расходятся. UNDISPATCHED: " +
+                    "Все три начинают сразу, на main — без очереди, — а после delay расходятся. UNDISPATCHED: " +
                         "начать немедленно (успеть подписаться до первого события), дальше — свой диспетчер, worker. " +
                         "Main.immediate: для UI — и после delay main, без лишнего кадра. Unconfined: где " +
                         "разбудили (DefaultExecutor).",
@@ -163,10 +163,8 @@ object DispatchersLesson : Lesson(
                     start = CoroutineStart.UNDISPATCHED,
                 ) {
                     watch()
-                    cpuWork(150)
                     log("до delay")
                     pause(500)
-                    cpuWork(150)
                     log("после delay")
                 }
                 scope.launch(
@@ -174,10 +172,8 @@ object DispatchersLesson : Lesson(
                         CoroutineName("immediate"),
                 ) {
                     watch()
-                    cpuWork(150)
                     log("до delay")
                     pause(500)
-                    cpuWork(150)
                     log("после delay")
                 }
                 scope.launch(
@@ -185,10 +181,8 @@ object DispatchersLesson : Lesson(
                         CoroutineName("unconfined"),
                 ) {
                     watch()
-                    cpuWork(150)
                     log("до delay")
                     pause(500)
-                    cpuWork(150)
                     log("после delay")
                 }
             },

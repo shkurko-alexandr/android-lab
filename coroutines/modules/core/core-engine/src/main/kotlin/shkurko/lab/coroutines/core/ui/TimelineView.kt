@@ -66,6 +66,9 @@ private val LabelWidth = 124.dp
 /** Дорожка с подписью в две строки (имя + поток). */
 private val FullRowHeight = 42.dp
 
+/** Самый короткий отрезок: мгновенная работа на потоке (лог, возврат на main) — заметный блок, а не волосок. */
+private val MinBarWidth = 4.dp
+
 /** Значок итога — на этом расстоянии за концом полосы. */
 private val MarkGap = 2.dp
 
@@ -241,7 +244,16 @@ private fun LaneRow(
             lane.segments.forEach { segment ->
                 val start = segment.startMs * pxPerMs
                 val end = (segment.endMs ?: now) * pxPerMs
-                drawBar(barStyle(segment.kind), threadColor(segment.thread), neutral, start, maxOf(2f, end - start))
+                drawBar(
+                    barStyle(segment.kind),
+                    threadColor(segment.thread),
+                    neutral,
+                    start,
+                    maxOf(
+                        MinBarWidth.toPx(),
+                        end - start,
+                    ),
+                )
             }
             // итог — сразу за концом полосы, чтобы не искать его в подписи слева; ⊘ — в момент cancel()
             val r = minOf(MarkSize.toPx(), size.height) / 2
@@ -298,7 +310,7 @@ private fun ThreadRowView(row: ThreadRow, now: () -> Long, windowMs: Long, color
                 val start = block.startMs * pxPerMs
                 val end = (block.endMs ?: now) * pxPerMs
                 inset(0f, barTop, 0f, 0f) {
-                    drawBar(barStyle(block.kind), color, neutral, start, maxOf(2f, end - start))
+                    drawBar(barStyle(block.kind), color, neutral, start, maxOf(MinBarWidth.toPx(), end - start))
                 }
                 if (!compact && block.labeled && start >= nameEnd) {
                     val name = measurer.measure(block.coroutine, nameStyle)
