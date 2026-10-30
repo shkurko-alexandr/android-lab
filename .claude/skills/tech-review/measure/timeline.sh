@@ -22,9 +22,10 @@ for r in $(seq $RUNS); do
   A shell dumpsys gfxinfo $PKG reset >/dev/null; t0=$(tick)
   sleep 10
   t1=$(tick); idf=$(gfx 'Total frames rendered')
-  perframe=$(awk -v d=$((t1 - t0)) -v f="$idf" 'BEGIN { printf "%.1f", d * 10 / f }')  # тики по 10 мс
-  cpu=$(A shell top -b -d 1 -n 6 -p "$pid" | awk -v p="$pid" '$1==p {print $9}' | tail -5 | awk '{s+=$1} END {printf "%.1f", s/NR}')
+  # тики по 10 мс; опыт без анимации после конца кадров не рисует — делить не на что
+  perframe=$(awk -v d=$((t1 - t0)) -v f="$idf" 'BEGIN { if (f > 0) printf "%.1f", d * 10 / f; else print "—" }')
+  cpu=$(A shell top -b -d 1 -n 6 -p "$pid" | awk -v p="$pid" '$1==p {print $9}' | tr ',' '.' | tail -5 | awk '{s+=$1} END {printf "%.1f", s/NR}')
   "$T" "Код" >/dev/null; sleep 3
-  ccpu=$(A shell top -b -d 1 -n 6 -p "$pid" | awk -v p="$pid" '$1==p {print $9}' | tail -5 | awk '{s+=$1} END {printf "%.1f", s/NR}')
+  ccpu=$(A shell top -b -d 1 -n 6 -p "$pid" | awk -v p="$pid" '$1==p {print $9}' | tr ',' '.' | tail -5 | awk '{s+=$1} END {printf "%.1f", s/NR}')
   echo "$r $df $dj $idf $cpu $ccpu $perframe"
 done
