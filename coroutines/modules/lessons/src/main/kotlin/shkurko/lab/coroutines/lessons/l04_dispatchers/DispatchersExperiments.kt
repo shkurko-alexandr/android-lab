@@ -29,6 +29,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "default-cpu",
                 title = "Default: вычисления",
+                logThreads = true,
                 description = "Ядер: $cores. Запускаем ${cores + 2} CPU-задач на Dispatchers.Default. " +
                     "Потоков в Default столько же, сколько ядер, поэтому одновременно работают не больше $cores, " +
                     "остальные ждут в очереди (начнутся позже). Для вычислений это правильно: больше потоков, " +
@@ -50,6 +51,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "default-blocking",
                 title = "Блокировка в Default",
+                logThreads = true,
                 description = "${cores + 2} задач ждут файл: Thread.sleep(1000) держит поток, как чтение с диска. " +
                     "«На Default»: потоков столько, сколько ядер ($cores), они спят вместо счёта — задачи идут " +
                     "пачками. «На IO»: до 64 потоков, все идут сразу, ~1 с — Dispatchers.IO рассчитан на такое.",
@@ -81,6 +83,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "limited-parallelism",
                 title = "limitedParallelism",
+                logThreads = true,
                 description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
                     "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
                     "или к слабому серверу.",
@@ -100,6 +103,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "main-immediate",
                 title = "Main.immediate",
+                logThreads = true,
                 description = "Числа в логе — порядок строк. launch(Main) ставит корутину в очередь main (\"5\" — " +
                     "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\") — и так " +
                     "при каждом возобновлении: UI обновится в том же кадре. Так устроен viewModelScope. " +
@@ -125,6 +129,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "unconfined",
                 title = "Unconfined",
+                logThreads = true,
                 description = "Dispatchers.Unconfined стартует на текущем потоке (main), а после delay продолжает на " +
                     "том, который его разбудил. Здесь это DefaultExecutor — служебный поток таймеров delay, " +
                     "не Dispatchers.Default. Поток выбирает не наш код, поэтому в обычном коде Unconfined не " +
@@ -144,6 +149,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "immediate-compare",
                 title = "Три «сразу»",
+                logThreads = true,
                 description = "Все три начинают на main сразу, без очереди, а после delay расходятся. " +
                     "UNDISPATCHED на Default уходит на worker: «сразу» — только до первой приостановки. " +
                     "Main.immediate остаётся на main — для UI. Unconfined продолжает на DefaultExecutor, " +
@@ -183,6 +189,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "pipeline",
                 title = "Main → IO → Default",
+                logThreads = true,
                 description = "Реальная загрузка: стартуем на main, читаем файл на IO, парсим на Default, " +
                     "показываем результат на main. Зачем: тяжёлое не держит UI, а смена потока — одна строка " +
                     "withContext. Полоса одной корутины меняет цвет — это смена потоков.",
@@ -208,6 +215,7 @@ object DispatchersLesson : Lesson(
             Scenario(
                 id = "shared-pool",
                 title = "Один пул Default/IO",
+                logThreads = true,
                 description = "Default и IO используют один пул потоков worker-N. Переход withContext(Default) → " +
                     "withContext(IO) часто вообще не меняет поток — сравни имена потоков в логе. Польза: " +
                     "лишний withContext(IO) почти ничего не стоит, можно не экономить на нём.",

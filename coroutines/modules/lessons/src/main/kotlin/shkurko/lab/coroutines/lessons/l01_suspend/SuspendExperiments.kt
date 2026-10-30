@@ -29,6 +29,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "delay-not-blocking",
                 title = "delay не блокирует",
+                logThreads = true,
                 description = "Три корутины на ОДНОМ фоновом потоке worker, " +
                     "каждая делает delay(1.seconds). " +
                     "Они \"спят\" одновременно, всё займёт ~1 с: " +
@@ -49,6 +50,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "thread-sleep-blocks",
                 title = "sleep держит поток",
+                logThreads = true,
                 description = "То же на том же worker, но вместо delay — Thread.sleep(1000): " +
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
@@ -69,6 +71,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "sleep-freezes-main",
                 title = "Thread.sleep на main",
+                logThreads = true,
                 description = "Thread.sleep(2000) прямо на main. Пульс над таймлайном стоит, " +
                     "кнопки не нажимаются — так выглядит зависший UI. " +
                     "Таймлайн появится, только когда main освободится: рисовать его тоже некому.",
@@ -85,6 +88,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "suspend-not-background",
                 title = "suspend — не фон",
+                logThreads = true,
                 description = "suspend НЕ переносит код в фон. «На main»: suspend-функция считает 2 с прямо " +
                     "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
                     "withContext(Default) — работа уходит на фоновый поток (сверху — его дорожка, main " +
@@ -114,10 +118,10 @@ object SuspendLesson : Lesson(
                 id = "doorbell",
                 title = "Звонок: Continuation",
                 description =
-                    "«Ждать звонка»: suspendCoroutine отдаёт блоку продолжение (Continuation), блок кладёт " +
-                        "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
-                        "и корутина продолжается прямо внутри него. Позвони не сразу: пока ждёт, " +
-                        "пунктир тянется, а поток main свободен.",
+                    "«Ждать звонка»: suspendCoroutine отдаёт блоку Continuation, блок кладёт его в поле и выходит — " +
+                        "корутина приостановлена. «Позвонить»: resume, и корутина продолжается прямо внутри него. " +
+                        "Пока она ждёт, пульс main бежит: ждущая корутина на main поток не занимает (так и " +
+                        "во viewModelScope).",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
@@ -144,6 +148,7 @@ object SuspendLesson : Lesson(
             Scenario(
                 id = "callback-to-suspend",
                 title = "Колбэк → suspend",
+                logThreads = true,
                 description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
                     "suspendCancellableCoroutine делает из него обычный вызов. Сверху потоки: legacy-api занят " +
                     "ожиданием, main свободен; корутина приостановлена и продолжает на main.",

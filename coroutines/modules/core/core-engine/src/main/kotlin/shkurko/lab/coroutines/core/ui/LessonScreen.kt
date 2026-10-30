@@ -345,6 +345,7 @@ fun LessonScreen(
                         snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
                         started = p == page && showsTrace,
                         timeline = scenarios[p - 1].timeline,
+                        logThreads = scenarios[p - 1].logThreads,
                     )
                 }
             }
@@ -563,6 +564,7 @@ private fun ExperimentPage(
     snapshot: TraceSnapshot,
     started: Boolean,
     timeline: Timeline?,
+    logThreads: Boolean,
 ) {
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
@@ -583,7 +585,7 @@ private fun ExperimentPage(
                 )
             }
 
-            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize())
+            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = logThreads)
         }
         Text(
             buildAnnotatedString {

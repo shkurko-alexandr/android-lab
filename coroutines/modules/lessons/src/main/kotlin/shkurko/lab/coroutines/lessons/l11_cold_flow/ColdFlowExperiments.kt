@@ -146,6 +146,7 @@ object ColdFlowLesson : Lesson(
             Scenario(
                 id = "flow-on",
                 title = "flowOn",
+                logThreads = true,
                 description = "flowOn(IO) переносит на IO всё, что выше него: у источника своя " +
                     "дорожка другого цвета. Коллектор остаётся на main. Между ними — канал: " +
                     "источник может идти на шаг впереди.",

@@ -24,6 +24,7 @@ object BridgesLesson : Lesson(
             Scenario(
                 id = "callback-flow",
                 title = "callbackFlow",
+                logThreads = true,
                 description = "\"GPS\" шлёт точки из своего потока через слушателя; locations() (callbackFlow) " +
                     "регистрирует его при collect. Поток кончается — awaitClose снимает слушателя: " +
                     "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1,5 с " +

@@ -64,14 +64,20 @@ class Scenario(
     val actions: List<ExperimentAction>,
     /** Как опыт рисует таймлайн; null — показывать нечего, кроме лога (без корутин или без смены потоков): вкладки нет. */
     val timeline: Timeline? = Timeline(),
+    /**
+     * Поток в строках лога — только в опытах про потоки. В остальных корутина на main лишь ждёт, и «[main]»
+     * в каждой строке читалось бы как работа на main.
+     */
+    val logThreads: Boolean = false,
 ) {
     constructor(
         id: String,
         title: String,
         description: String,
         timeline: Timeline? = Timeline(),
+        logThreads: Boolean = false,
         action: () -> Unit,
-    ) : this(id, title, description, listOf(ExperimentAction("Запустить", run = action)), timeline)
+    ) : this(id, title, description, listOf(ExperimentAction("Запустить", run = action)), timeline, logThreads)
 
     companion object {
         const val TITLE_MAX = 20

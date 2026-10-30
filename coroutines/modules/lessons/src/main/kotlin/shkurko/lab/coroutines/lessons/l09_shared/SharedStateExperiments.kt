@@ -32,6 +32,7 @@ object SharedStateLesson : Lesson(
             Scenario(
                 id = "race",
                 title = "Гонка на count++",
+                logThreads = true,
                 description = "4 корутины на Default, каждая 10 раз увеличивает общий счётчик. Между " +
                     "\"прочитать\" и \"записать\" — 50 мс работы, и соседи успевают прочитать то же " +
                     "значение. Ожидаем 40, в логе — намного меньше.",
@@ -48,6 +49,7 @@ object SharedStateLesson : Lesson(
             Scenario(
                 id = "atomic",
                 title = "atomic и один поток",
+                logThreads = true,
                 description = "Два способа без замка. «atomic»: AtomicInteger увеличивает за один неделимый " +
                     "шаг — корутины идут параллельно, в логе ровно 40. «Один поток»: счётчик меняют " +
                     "только на потоке \"counter\" через withContext — короткие вставки другого цвета, тоже 40.",
@@ -78,6 +80,7 @@ object SharedStateLesson : Lesson(
             Scenario(
                 id = "mutex",
                 title = "Mutex против lock",
+                logThreads = true,
                 description = "Счётчик из гонки под замком — в логе ровно 40, но всё по очереди. «Mutex»: " +
                     "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
                     "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",

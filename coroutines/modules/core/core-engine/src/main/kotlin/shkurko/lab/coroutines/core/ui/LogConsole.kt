@@ -19,7 +19,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Лог: «время мс [поток] корутина: текст». Автоматически прокручивается вниз. */
 @Composable
-fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier) {
+fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: Boolean = true) {
     val state = rememberLazyListState()
     val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
     LaunchedEffect(log.size) {
@@ -57,7 +57,7 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier) {
                         bottom = if (line.isRun) gap else 0.dp,
                     ),
                 ) {
-                    Text(logPrefix(line), style = LabTheme.codeTypography.log, color = color)
+                    Text(logPrefix(line, showThreads), style = LabTheme.codeTypography.log, color = color)
                     Text(
                         withLaneMarks(logText(line.text)),
                         inlineContent = marks,
@@ -76,8 +76,9 @@ internal fun logText(text: String): String = text.replace(UNIT, "$1\u00A0$2")
 
 private val UNIT = Regex("(\\d) (мс|с|МБ|КБ)(?!\\p{L})")
 
-/** «  120 [main] loader: » — время, поток и корутина перед текстом строки. */
-internal fun logPrefix(line: LogLine): String {
+/** «  120 [main] loader: » — время, поток (если [showThread]) и корутина перед текстом строки. */
+internal fun logPrefix(line: LogLine, showThread: Boolean = true): String {
     val who = line.coroutine?.let { " $it:" }.orEmpty()
-    return "%5d [%s]%s ".format(line.timeMs, line.thread, who)
+    val thread = if (showThread) " [${line.thread}]" else ""
+    return "%5d%s%s ".format(line.timeMs, thread, who)
 }

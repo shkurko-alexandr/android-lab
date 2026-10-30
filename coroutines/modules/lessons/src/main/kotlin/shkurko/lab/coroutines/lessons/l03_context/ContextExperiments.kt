@@ -58,6 +58,7 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "inheritance",
                 title = "Наследование",
+                logThreads = true,
                 description = "Ребёнок наследует контекст родителя — имя, диспетчер, — но получает СВОЙ Job: " +
                     "на таймлайне у каждого ребёнка своя дорожка под parent. Первый ребёнок без своего " +
                     "имени — его дорожка и строки лога тоже \"parent\". Второй задаёт имя child2, " +
@@ -116,6 +117,7 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "with-context-temporary",
                 title = "Контекст на время",
+                logThreads = true,
                 description = "Внутри withContext — другое имя и другой поток (IO). Thread.sleep изображает " +
                     "блокирующее чтение БД — для такого IO и нужен. После блока имя и поток — снова как были.",
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
@@ -137,6 +139,7 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "thread-local",
                 title = "ThreadLocal теряется",
+                logThreads = true,
                 description = "ThreadLocal привязан к потоку. Ставим значение на main, корутина уходит на " +
                     "Default — там значения нет (null). Так теряются MDC в логах и «текущий пользователь» " +
                     "в старых библиотеках. Как это починить — следующий опыт.",
@@ -156,6 +159,7 @@ object ContextLesson : Lesson(
             Scenario(
                 id = "thread-local-element",
                 title = "asContextElement",
+                logThreads = true,
                 description = "threadLocal.asContextElement(value) — элемент контекста, как RequestId, но для " +
                     "кода, который читает ThreadLocal: корутина сама ставит значение на любом потоке, где " +
                     "выполняется. Дети наследуют его, как любой элемент. Так работает MDCContext в логгерах.",

@@ -54,6 +54,7 @@ object CancellationLesson : Lesson(
             Scenario(
                 id = "yield-shares-thread",
                 title = "yield делит поток",
+                logThreads = true,
                 description = "Две CPU-корутины на ОДНОМ потоке single. Каждая считает кусками по 300 мс и " +
                     "между ними вызывает yield(): уступает поток соседке. Полосы чередуются. Без yield " +
                     "вторая ждала бы, пока первая досчитает всё. yield ещё и проверяет отмену.",
