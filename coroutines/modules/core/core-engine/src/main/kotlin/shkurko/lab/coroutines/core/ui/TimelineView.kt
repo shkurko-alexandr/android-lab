@@ -52,6 +52,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.lesson.TimelineLanes
+import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
@@ -64,6 +65,9 @@ private val LabelWidth = 124.dp
 
 /** Дорожка с подписью в две строки (имя + поток). */
 private val FullRowHeight = 42.dp
+
+/** Значок итога — на этом расстоянии за концом полосы. */
+private val MarkGap = 2.dp
 
 /** Самая компактная дорожка: подпись в одну строку, полоса потоньше. */
 private val MinRowHeight = 18.dp
@@ -81,6 +85,7 @@ fun TimelineView(
     modifier: Modifier = Modifier,
     startWindow: Duration = 2.seconds,
     view: TimelineLanes = TimelineLanes.COROUTINES,
+    mode: TimelineMode = TimelineMode.SEPARATE,
 ) {
     val lanes = snapshot.lanes
     val anyActive = lanes.any { it.status == LaneStatus.ACTIVE }
@@ -123,7 +128,15 @@ fun TimelineView(
             val showThreads = view != TimelineLanes.COROUTINES
             val showCoroutines = view != TimelineLanes.THREADS
             val both = showThreads && showCoroutines
-            val headers = if (showCoroutines) runHeaders(lanes, snapshot.runs) else emptyMap()
+            val headers = if (showCoroutines) {
+                runHeaders(
+                    lanes,
+                    snapshot.runs,
+                    mode == TimelineMode.COMPARE,
+                )
+            } else {
+                emptyMap()
+            }
             val threadRows = if (showThreads) threadRows(lanes) else emptyList()
             val rows = threadRows.size + (if (showCoroutines) lanes.size else 0) + headers.size + (if (both) 2 else 0)
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
@@ -147,7 +160,12 @@ fun TimelineView(
                 }
             }
             // Под дорожками, а не над: легенда растёт по ходу опыта (новый значок) и не двигает полосы
-            Legend(legendOf(lanes, showCoroutines), threads, threadColor, Modifier.padding(top = LabTheme.spacing.m))
+            Legend(
+                legendOf(lanes, showCoroutines),
+                legendThreadOrder(threads),
+                threadColor,
+                Modifier.padding(top = LabTheme.spacing.m),
+            )
         }
     }
 }
@@ -162,35 +180,37 @@ private fun LaneRow(
 ) {
     val colors = LabTheme.colors
     val compact = rowHeight < FullRowHeight
-    val (icon, labelColor) = when {
-        lane.isCancelling -> "⊘" to colors.blocked
-        lane.status == LaneStatus.ACTIVE -> "●" to colors.running
-        lane.status == LaneStatus.COMPLETED -> "✓" to MaterialTheme.colorScheme.onSurface
-        lane.status == LaneStatus.CANCELLED -> "✕" to MaterialTheme.colorScheme.onSurfaceVariant
-        else -> "💥" to colors.failed
+    val mark = laneMark(lane)
+    val labelColor = when (mark) {
+        LaneMark.CANCELLED, LaneMark.CANCELLING -> MaterialTheme.colorScheme.onSurfaceVariant
+        LaneMark.FAILED -> colors.failed
+        else -> MaterialTheme.colorScheme.onSurface
     }
-    val title = (if (lane.depth > 0) "└ " else "") + "$icon ${lane.name}"
+    val title = (if (lane.depth > 0) "└ " else "") + "${mark.symbol} ${lane.name}"
     val detail = laneDetail(lane)
     val detailColor = when (lane.status) {
         LaneStatus.FAILED -> colors.failed
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.background)
     Row(Modifier.height(rowHeight), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(LabelWidth).padding(start = (lane.depth * 10).dp, end = LabTheme.spacing.xs)) {
             if (compact) {
                 // одна строка: «✓ C1 · worker-3»
                 Text(
                     text = buildAnnotatedString {
-                        withStyle(SpanStyle(color = labelColor)) { append(title) }
+                        withStyle(SpanStyle(color = labelColor)) { append(withLaneMarks(title)) }
                         if (detail.isNotEmpty()) withStyle(SpanStyle(color = detailColor)) { append(" · $detail") }
                     },
+                    inlineContent = marks,
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             } else {
                 Text(
-                    text = title,
+                    text = withLaneMarks(title),
+                    inlineContent = marks,
                     style = MaterialTheme.typography.labelLarge,
                     color = labelColor,
                     maxLines = 1,
@@ -206,8 +226,8 @@ private fun LaneRow(
             }
         }
         val gridColor = MaterialTheme.colorScheme.outlineVariant
-        val cancelMarkColor = MaterialTheme.colorScheme.onSurfaceVariant
         val neutral = MaterialTheme.colorScheme.onSurfaceVariant
+        val markColors = markColors(MaterialTheme.colorScheme.background)
         Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp)).clipToBounds()) {
             val pxPerMs = size.width / windowMs
             val now = now()
@@ -220,10 +240,14 @@ private fun LaneRow(
                 val end = (segment.endMs ?: now) * pxPerMs
                 drawBar(barStyle(segment.kind), threadColor(segment.thread), neutral, start, maxOf(2f, end - start))
             }
-            if (lane.status == LaneStatus.FAILED || lane.status == LaneStatus.CANCELLED) {
-                val x = (lane.endMs ?: now) * pxPerMs
-                val color = if (lane.status == LaneStatus.FAILED) colors.failed else cancelMarkColor
-                drawLine(color, Offset(x, 0f), Offset(x, size.height), strokeWidth = 4f)
+            // итог — сразу за концом полосы, чтобы не искать его в подписи слева; ⊘ — в момент cancel()
+            val r = minOf(MarkSize.toPx(), size.height) / 2
+            if (mark != LaneMark.RUNNING && mark != LaneMark.CANCELLING) {
+                val x = (lane.endMs ?: now) * pxPerMs + MarkGap.toPx() + r
+                drawLaneMark(mark, Offset(x, size.height / 2), r, markColors)
+            }
+            lane.cancelMs?.takeIf { lane.status == LaneStatus.ACTIVE }?.let { cancelMs ->
+                drawLaneMark(LaneMark.CANCELLING, Offset(cancelMs * pxPerMs, size.height / 2), r, markColors)
             }
         }
     }
@@ -326,11 +350,11 @@ internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
 }
 
 /**
- * Подписи запусков над их первыми дорожками: id дорожки → «▶ Параллельно». Только если дорожки из нескольких
- * запусков (сравнение) — иначе подпись лишняя.
+ * Подписи запусков над их первыми дорожками: id дорожки → «▶ Параллельно». В сравнении ([compare]) — с первого
+ * запуска, чтобы второй не сдвигал дорожки первого; в остальных режимах — только если дорожки из нескольких запусков.
  */
-internal fun runHeaders(lanes: List<Lane>, runs: List<String>): Map<Int, String> {
-    if (lanes.map { it.run }.distinct().size < 2) return emptyMap()
+internal fun runHeaders(lanes: List<Lane>, runs: List<String>, compare: Boolean = false): Map<Int, String> {
+    if (!compare && lanes.map { it.run }.distinct().size < 2) return emptyMap()
     return lanes.filterIndexed { i, lane -> i == 0 || lanes[i - 1].run != lane.run }
         .associate { it.id to "▶ " + runs.getOrElse(it.run) { "" } }
 }
@@ -344,6 +368,9 @@ private fun RunHeader(label: String) {
         modifier = Modifier.padding(top = LabTheme.spacing.xs),
     )
 }
+
+/** Потоки в легенде — как дорожки потоков: main, потом по номеру; цвет при этом — по появлению ([threadOrder]). */
+internal fun legendThreadOrder(threads: List<String>): List<String> = threads.sortedWith(threadRowOrder)
 
 /** Порядок цветов потоков: main всегда первым цветом — во всех опытах один и тот же, остальные — по появлению. */
 internal fun threadOrder(threads: List<String>): List<String> = threads.sortedBy { if (it == "main") 0 else 1 }
@@ -435,20 +462,19 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
     listOf(1L, 2L, 5L, 10L, 20L, 30L, 60L).firstOrNull { seconds / it + 1 <= fits } ?: 60L
 
 /** Что показать в легенде: только виды полос и значки, которые встретились в дорожках опыта. */
-internal data class LegendContent(val bars: List<BarStyle>, val marks: List<String>)
+internal data class LegendContent(val bars: List<BarStyle>, val marks: List<LaneMark>)
 
 internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true): LegendContent {
     // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин
     val styles = lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } }.toSet()
         .filter { coroutineLanes || it != BarStyle.DASHED }
     if (!coroutineLanes) return LegendContent(BarStyle.entries.filter { it in styles }, emptyList())
-    val marks = buildList {
-        if (lanes.any { it.status == LaneStatus.COMPLETED }) add("✓ готово")
-        if (lanes.any { it.status == LaneStatus.CANCELLED }) add("✕ отменена")
-        if (lanes.any { it.isCancelling }) add("⊘ отменяется")
-        if (lanes.any { it.status == LaneStatus.FAILED }) add("💥 ошибка")
-    }
-    return LegendContent(BarStyle.entries.filter { it in styles }, marks)
+    // «идёт» не объясняем: точка видна только пока опыт идёт, а итог — у каждой дорожки
+    val marks = lanes.map(::laneMark).toSet()
+    return LegendContent(
+        BarStyle.entries.filter { it in styles },
+        LaneMark.entries.filter { it in marks && it != LaneMark.RUNNING },
+    )
 }
 
 /** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
@@ -462,7 +488,13 @@ private fun Legend(content: LegendContent, threads: List<String>, threadColor: (
         }
         if (content.marks.isNotEmpty()) {
             LegendRow("Значки") {
-                content.marks.forEach { Text(it, style = MaterialTheme.typography.labelMedium) }
+                content.marks.forEach { mark ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        LaneMarkIcon(mark)
+                        Spacer(Modifier.width(LabTheme.spacing.xs))
+                        Text(mark.label, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
             }
         }
         LegendRow("Потоки") {

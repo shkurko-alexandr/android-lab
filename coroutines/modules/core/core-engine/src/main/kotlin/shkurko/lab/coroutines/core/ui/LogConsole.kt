@@ -19,6 +19,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 @Composable
 fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier) {
     val state = rememberLazyListState()
+    val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
     LaunchedEffect(log.size) {
         if (log.isNotEmpty()) state.scrollToItem(log.lastIndex)
     }
@@ -42,7 +43,13 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier) {
                 val color = if (line.isError) LabTheme.colors.failed else MaterialTheme.colorScheme.onSurface
                 Row {
                     Text(logPrefix(line), style = LabTheme.codeTypography.log, color = color)
-                    Text(line.text, style = LabTheme.codeTypography.log, color = color, modifier = Modifier.weight(1f))
+                    Text(
+                        withLaneMarks(line.text),
+                        inlineContent = marks,
+                        style = LabTheme.codeTypography.log,
+                        color = color,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }

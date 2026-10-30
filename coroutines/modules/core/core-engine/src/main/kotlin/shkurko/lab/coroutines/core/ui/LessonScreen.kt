@@ -561,6 +561,7 @@ private fun ExperimentPage(
                     Modifier.weight(1f).fillMaxWidth(),
                     startWindow = timeline?.startWindow ?: Timeline().startWindow,
                     view = timeline?.lanes ?: TimelineLanes.COROUTINES,
+                    mode = timeline?.mode ?: TimelineMode.SEPARATE,
                 )
             }
 
@@ -607,8 +608,10 @@ private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
                     .background(MaterialTheme.colorScheme.outline, CircleShape),
             )
             // переносы слов, но не по ширине: длинные имена API оставляли бы дыры между словами
+            // ✕, 💥 в описании — те же значки, что на таймлайне
             Text(
-                description,
+                withLaneMarks(description),
+                inlineContent = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest),
                 style = MaterialTheme.typography.bodySmall.copy(
                     hyphens = Hyphens.Auto,
                     localeList = LocaleList("ru"),

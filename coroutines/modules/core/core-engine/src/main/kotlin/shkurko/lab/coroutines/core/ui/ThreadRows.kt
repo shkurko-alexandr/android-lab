@@ -45,7 +45,7 @@ internal fun threadRows(lanes: List<Lane>): List<ThreadRow> {
     }
 }
 
-private val threadRowOrder = compareBy<String>({ it != "main" }, { it.trimEnd { c -> c.isDigit() } }, {
+internal val threadRowOrder = compareBy<String>({ it != "main" }, { it.trimEnd { c -> c.isDigit() } }, {
     it.takeLastWhile { c -> c.isDigit() }.toIntOrNull() ?: 0
 })
 

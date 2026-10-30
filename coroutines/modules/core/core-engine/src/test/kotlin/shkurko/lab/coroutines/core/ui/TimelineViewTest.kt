@@ -34,6 +34,14 @@ class TimelineViewTest {
     }
 
     @Test
+    fun legendListsThreadsByNumberWhileColorsKeepOrderOfAppearance() {
+        assertEquals(
+            listOf("main", "worker-1", "worker-2", "worker-10"),
+            legendThreadOrder(listOf("worker-2", "worker-10", "main", "worker-1")),
+        )
+    }
+
+    @Test
     fun endedLaneSaysCancelledOrErrorInRussianInsteadOfExceptionClass() {
         val cancelled = lane(Segment(SegmentKind.RUNNING, "main", 0, 10)).copy(status = LaneStatus.CANCELLED)
         val failed = lane(Segment(SegmentKind.RUNNING, "main", 0, 10))
@@ -48,11 +56,17 @@ class TimelineViewTest {
         val done = lane(Segment(SegmentKind.RUNNING, "main", 0, 10), Segment(SegmentKind.SUSPENDED, "main", 10, 20))
             .copy(status = LaneStatus.COMPLETED)
 
-        assertEquals(LegendContent(listOf(BarStyle.SOLID, BarStyle.DASHED), listOf("✓ готово")), legendOf(listOf(done)))
+        assertEquals(
+            LegendContent(listOf(BarStyle.SOLID, BarStyle.DASHED), listOf(LaneMark.COMPLETED)),
+            legendOf(listOf(done)),
+        )
 
         val failed = lane(Segment(SegmentKind.BLOCKED, "worker", 0, 10)).copy(status = LaneStatus.FAILED)
         assertEquals(
-            LegendContent(listOf(BarStyle.SOLID, BarStyle.HATCHED, BarStyle.DASHED), listOf("✓ готово", "💥 ошибка")),
+            LegendContent(
+                listOf(BarStyle.SOLID, BarStyle.HATCHED, BarStyle.DASHED),
+                listOf(LaneMark.COMPLETED, LaneMark.FAILED),
+            ),
             legendOf(listOf(done, failed)),
         )
     }
@@ -72,6 +86,17 @@ class TimelineViewTest {
     }
 
     @Test
+    fun compareShowsRunHeaderFromFirstRunSoLanesDoNotJumpOnSecond() {
+        // иначе подпись появлялась только со вторым запуском и сдвигала дорожки первого
+        val first = lane(Segment(SegmentKind.RUNNING, "main", 0)).copy(id = 1, run = 0)
+
+        assertEquals(
+            mapOf(1 to "▶ Последовательно"),
+            runHeaders(listOf(first), listOf("Последовательно"), compare = true),
+        )
+    }
+
+    @Test
     fun threadOnlyLegendHasNoDashesAndNoCoroutineMarks() {
         val done = lane(Segment(SegmentKind.RUNNING, "main", 0, 10), Segment(SegmentKind.SUSPENDED, "main", 10, 20))
             .copy(status = LaneStatus.COMPLETED)
@@ -88,6 +113,26 @@ class TimelineViewTest {
         assertEquals("приостановлена", laneDetail(sleeping))
         assertEquals("worker", laneDetail(working))
         assertEquals("main", laneDetail(done))
+    }
+
+    @Test
+    fun markSymbolsInTextBecomeTheSameIconsAsOnTimeline() {
+        // описание говорит «✕» и «💥» — на экране те же рисунки, что у дорожек, а не другой шрифтовой знак
+        val text = withLaneMarks("остальные ✕, loader 💥, B ⊘")
+
+        assertEquals("остальные ✕, loader 💥, B ⊘", text.text, "без рисунка — сам символ")
+        assertEquals(
+            listOf("mark:CANCELLED", "mark:FAILED", "mark:CANCELLING"),
+            text.getStringAnnotations(0, text.length).map { it.item },
+        )
+    }
+
+    @Test
+    fun legendExplainsEachEndMarkOnceAndSkipsRunningDot() {
+        val running = lane(Segment(SegmentKind.RUNNING, "main", 0))
+        val cancelled = running.copy(status = LaneStatus.CANCELLED)
+
+        assertEquals(listOf(LaneMark.CANCELLED), legendOf(listOf(running, cancelled, cancelled)).marks)
     }
 
     @Test
