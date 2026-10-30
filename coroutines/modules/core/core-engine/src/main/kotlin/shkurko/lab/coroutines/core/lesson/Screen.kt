@@ -11,7 +11,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * заново на каждом новом экране (поворот пересоздаёт его) — в scope, который умирает вместе с экраном, как
  * `lifecycleScope`; [Lifecycle] — для `repeatOnLifecycle`. Опыт и таймлайн при этом живут дальше, как во ViewModel.
  */
-class Screen {
+class Screen(private val onNewScreen: () -> Unit = {}) {
     private val blocks = mutableListOf<Pair<Duration, suspend CoroutineScope.(Lifecycle) -> Unit>>()
     private var current: Pair<CoroutineScope, Lifecycle>? = null
 
@@ -24,9 +24,10 @@ class Screen {
         current?.let { (scope, lifecycle) -> scope.start(within, lifecycle, block) }
     }
 
-    /** Экран появился (открыли тему или повернули телефон) — запускаем его работу. */
+    /** Экран появился (открыли тему или повернули телефон) — запускаем его работу; посреди опыта — [onNewScreen]. */
     fun attach(scope: CoroutineScope, lifecycle: Lifecycle) {
         current = scope to lifecycle
+        if (blocks.isNotEmpty()) onNewScreen()
         blocks.forEach { (within, block) -> scope.start(within, lifecycle, block) }
     }
 

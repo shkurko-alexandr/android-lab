@@ -30,8 +30,8 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) {
 
     val tracer = Tracer()
 
-    /** Экран темы: пересоздаётся при повороте, а опыт и таймлайн — нет. */
-    val screen = Screen()
+    /** Экран темы: пересоздаётся при повороте, а опыт и таймлайн — нет; поворот виден в логе. */
+    val screen = Screen { tracer.logPlain("↻ поворот: новый экран") }
 
     private val crashHandler = tracer.crashHandler()
 
@@ -59,12 +59,13 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) {
     ) {
         if (action == 0) screen.clear()
         tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action, scenario.actions[action].label)
+        tracer.logEnds = scenario.timeline?.logEnds == true
     }
 
     /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
     fun run(scenario: Scenario, action: Int = 0) {
         val step = scenario.actions[action]
-        tracer.logPlain("▶ " + if (scenario.actions.size == 1) scenario.title else step.label)
+        tracer.logRun(if (scenario.actions.size == 1) scenario.title else step.label)
         step.run()
     }
 

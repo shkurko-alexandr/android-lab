@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.core.trace
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -61,6 +62,35 @@ class TracerLaneTest {
         hold.complete(Unit)
         assertEquals(SegmentKind.RUNNING, last.kind, "после coroutineScope корутина снова работает, а не «ждёт детей»")
         assertEquals(1_000L, last.startMs)
+    }
+
+    @Test
+    fun experimentWithLogEndsWritesHowEachCoroutineEndedInOrder() = runTest {
+        tracer.logEnds = true
+        val parent = launch(CoroutineName("parent")) {
+            tracer.watch()
+            launch(CoroutineName("child")) {
+                tracer.watch()
+                tracer.pause(5_000)
+            }
+            tracer.bodyFinished()
+        }
+        testScheduler.runCurrent()
+        parent.cancel()
+        testScheduler.runCurrent()
+
+        assertEquals(
+            listOf("child: ✕ отменена", "parent: ✕ отменена"),
+            tracer.snapshot.value.log.map { "${it.coroutine}: ${it.text}" },
+            "родитель кончается после детей",
+        )
+    }
+
+    @Test
+    fun withoutLogEndsCoroutineEndsAreNotLogged() = runTest {
+        launch { tracer.watch() }.join()
+
+        assertTrue(tracer.snapshot.value.log.isEmpty())
     }
 
     @Test

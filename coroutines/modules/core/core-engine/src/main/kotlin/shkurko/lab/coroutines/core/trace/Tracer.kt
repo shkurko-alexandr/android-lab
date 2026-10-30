@@ -60,6 +60,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Очистить таймлайн и, если не [keepLog], лог; ось начнёт следующая корутина. */
     fun reset(keepLog: Boolean = false) {
         origin.set(NO_AXIS)
+        synchronized(pendingEnds) { pendingEnds.clear() }
         retired += _snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
         _snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
@@ -93,6 +94,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             job = job,
             segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now())),
             run = _snapshot.value.runs.lastIndex.coerceAtLeast(0),
+            parentId = parent?.id,
         )
         _snapshot.update { it.copy(lanes = it.lanes + lane) }
 
@@ -126,6 +128,16 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     /** Лог из обычного (не suspend) кода — например, из обработчика нажатия кнопки. */
     fun logPlain(text: String, isError: Boolean = false) = addLog(text, null, isError)
+
+    /** «▶ шаг» — экран запустил действие опыта; строки опыта идут под ней. */
+    fun logRun(label: String) = addLog("▶ $label", null, isError = false, isRun = true)
+
+    /**
+     * Писать ли в лог, чем кончилась каждая корутина. Включает опыт ([shkurko.lab.coroutines.core.lesson.Timeline.logEnds]),
+     * где важны порядок и время: отменили родителя — потом детей, упал ребёнок — потом соседи.
+     */
+    @Volatile
+    var logEnds: Boolean = false
 
     // ---------------------------------------------------------------------------------------------
     // «Работа» для демонстраций
@@ -282,6 +294,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             is CancellationException -> LaneStatus.CANCELLED
             else -> LaneStatus.FAILED
         }
+        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         _snapshot.update { snapshot ->
             snapshot.copy(
                 lanes = snapshot.lanes.map { lane ->
@@ -298,10 +311,46 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
                 },
             )
         }
+        if (logEnds) {
+            val text = when (status) {
+                LaneStatus.COMPLETED -> "✓ завершена"
+                LaneStatus.CANCELLED -> "✕ отменена"
+                else -> "💥 ошибка: ${cause?.let(::errorMessage)}"
+            }
+            synchronized(pendingEnds) {
+                pendingEnds += PendingEnd(lane.id, lane.name, text, status == LaneStatus.FAILED)
+                flushEnds()
+            }
+        }
     }
 
-    private fun addLog(text: String, lane: String?, isError: Boolean) {
-        val line = LogLine(now(), currentThreadName(), lane, text, isError)
+    private class PendingEnd(val laneId: Int, val name: String, val text: String, val isError: Boolean)
+
+    /**
+     * Строки «чем кончилась», которые ждут строк детей. Ребёнок сообщает родителю о конце раньше, чем срабатывает
+     * наш обработчик ребёнка, — без очереди «parent ✕» шла бы в логе перед «child ✕».
+     */
+    private val pendingEnds = mutableListOf<PendingEnd>()
+
+    private fun flushEnds() {
+        val lanes = _snapshot.value.lanes.associateBy { it.id }
+        fun Int.isBelow(ancestor: Int) = generateSequence(lanes[this]?.parentId) { lanes[it]?.parentId }.any {
+            it ==
+                ancestor
+        }
+        val active = lanes.values.filter { it.status == LaneStatus.ACTIVE }.map { it.id }
+        while (true) {
+            val ready = pendingEnds.firstOrNull { end ->
+                active.none { it.isBelow(end.laneId) } &&
+                    pendingEnds.none { it !== end && it.laneId.isBelow(end.laneId) }
+            } ?: return
+            pendingEnds -= ready
+            addLog(ready.text, ready.name, ready.isError)
+        }
+    }
+
+    private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false) {
+        val line = LogLine(now(), currentThreadName(), lane, text, isError, isRun)
         _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
     }
 

@@ -95,6 +95,8 @@ class Timeline(
     val mainPulse: Boolean = false,
     /** Какие дорожки рисовать: корутины (по умолчанию), потоки или потоки сверху и корутины снизу. */
     val lanes: TimelineLanes = TimelineLanes.COROUTINES,
+    /** Писать в лог, чем кончилась каждая корутина, — где важны порядок и время отмены или падения. */
+    val logEnds: Boolean = false,
 )
 
 /** Дорожки таймлайна — `docs/specs/practice.md`, правило 14. */

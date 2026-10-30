@@ -44,17 +44,21 @@ data class Lane(
     val run: Int = 0,
     /** Когда корутину начали отменять; null — не отменяли. */
     val cancelMs: Long? = null,
+    /** id дорожки родителя — запомнен при [Tracer.watch]: у завершённого Job связь с родителем уже порвана. */
+    val parentId: Int? = null,
 ) {
     /** Отмена запрошена, но корутина ещё не завершилась (состояние Cancelling). */
     val isCancelling: Boolean get() = status == LaneStatus.ACTIVE && cancelMs != null
 }
 
+/** [isRun] — строка «▶ шаг» от экрана: в логе она отбита от строк опыта. */
 data class LogLine(
     val timeMs: Long,
     val thread: String,
     val coroutine: String?,
     val text: String,
     val isError: Boolean,
+    val isRun: Boolean = false,
 )
 
 /** [runs] — подписи запусков на таймлайне по порядку: в сравнении их два, и дорожки подписаны по запускам. */
