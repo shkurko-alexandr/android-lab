@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.core.ui
 
+import android.content.res.Configuration
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -54,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -240,12 +242,20 @@ fun LessonScreen(
     // жест создаётся один раз на тему — через rememberUpdatedState он видит свежую страницу и прогресс
     val onTap by rememberUpdatedState(act)
 
+    // В альбомной ориентации высоты мало: шапка в одну строку, полоса шагов спрятана (счётчик — в шапке),
+    // вкладки и кнопки — одним рядом внизу; таймлайну остаётся почти вся высота
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LabScaffold(
-        overline = {
-            // на стартовом экране тема — в названии; на опыте путь ведёт и к стартовому экрану темы
-            val path =
-                listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(lesson.title) { toPage(0) })
-            PathLine(path)
+        overline = if (landscape) {
+            null
+        } else {
+            {
+                // на стартовом экране тема — в названии; на опыте путь ведёт и к стартовому экрану темы
+                val path =
+                    listOf(Crumb("Опыты", onBack)) +
+                        if (intro) emptyList() else listOf(Crumb(lesson.title) { toPage(0) })
+                PathLine(path)
+            }
         },
         titleContent = {
             // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
@@ -253,6 +263,14 @@ fun LessonScreen(
         },
         onBack = onBack,
         actions = {
+            if (landscape && !intro) {
+                CounterText(
+                    reader.progressLabel(ran),
+                    widest = reader.widestProgressLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (feedback != null && scenario != null) feedback(scenario, codes?.getOrNull(page - 1).orEmpty())
             if (onHome != null) {
                 IconButton(onClick = onHome) {
@@ -278,26 +296,28 @@ fun LessonScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
             val stepsAlpha by animateFloatAsState(if (intro) 0f else 1f, label = "steps")
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StepsBar(
-                    page - 1,
-                    scenarios.size,
-                    { reader.isRan(it, ran) },
-                    finishing,
-                    Modifier.weight(1f),
-                    isStarted = { reader.isStarted(it, ran) },
-                )
-                // номер опыта — крупно на странице, здесь — сколько запущено
-                CounterText(
-                    reader.progressLabel(ran),
-                    widest = reader.widestProgressLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
+            if (!landscape) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StepsBar(
+                        page - 1,
+                        scenarios.size,
+                        { reader.isRan(it, ran) },
+                        finishing,
+                        Modifier.weight(1f),
+                        isStarted = { reader.isStarted(it, ran) },
+                    )
+                    // номер опыта — крупно на странице, здесь — сколько запущено
+                    CounterText(
+                        reader.progressLabel(ran),
+                        widest = reader.widestProgressLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = LabTheme.spacing.s),
+                    )
+                }
             }
             // Листание как в теории: свайп выключен (он спорил бы с прокруткой кода вбок), тап по левой трети — назад,
             // по остальному — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
@@ -329,16 +349,11 @@ fun LessonScreen(
                 }
             }
 
-            if (!intro) {
-                val logSize = if (showsTrace) snapshot.log.size else 0
-                ExperimentTabs(
-                    reader.tabs(page),
-                    shownTab,
-                    logSize,
-                    { tab = it },
-                    Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen),
-                )
+            val logSize = if (showsTrace) snapshot.log.size else 0
+            val tabs: @Composable (Modifier) -> Unit = { modifier ->
+                ExperimentTabs(reader.tabs(page), shownTab, logSize, { tab = it }, modifier)
             }
+            if (!intro && !landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
@@ -354,7 +369,10 @@ fun LessonScreen(
                     IconButton(onClick = { toPage(page - 1) }) {
                         Icon(LabIcons.ChevronLeft, contentDescription = "Назад")
                     }
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    if (landscape) {
+                        tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
+                    }
+                    Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         val busy = runner.running && page == lastRun
                         val enabled =
                             scenario != null &&

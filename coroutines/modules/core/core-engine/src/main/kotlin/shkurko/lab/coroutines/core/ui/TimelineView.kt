@@ -99,7 +99,8 @@ fun TimelineView(
         derivedStateOf { timelineWindowMs(lanes, now, startWindow.inWholeMilliseconds) }
     }
 
-    val work = snapshot.threadWork
+    // поток без корутины виден только на дорожках потоков — иначе в легенде был бы цвет, которого нет на экране
+    val work = if (view == TimelineLanes.COROUTINES) emptyList() else snapshot.threadWork
     val threads =
         threadOrder((lanes.flatMap { lane -> lane.segments.map { it.thread } } + work.map { it.thread }).distinct())
     val threadPalette = LabTheme.colors.threadPalette
@@ -163,7 +164,7 @@ fun TimelineView(
             }
             // Под дорожками, а не над: легенда растёт по ходу опыта (новый значок) и не двигает полосы
             Legend(
-                legendOf(lanes, showCoroutines, threadWork = showThreads && work.isNotEmpty()),
+                legendOf(lanes, showCoroutines, threadWork = work.isNotEmpty()),
                 legendThreadOrder(threads),
                 threadColor,
                 Modifier.padding(top = LabTheme.spacing.m),
