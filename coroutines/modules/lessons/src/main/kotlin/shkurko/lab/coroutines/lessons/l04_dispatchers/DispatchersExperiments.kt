@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.lessons.l04_dispatchers
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,9 +101,9 @@ object DispatchersLesson : Lesson(
                 id = "main-immediate",
                 title = "Main.immediate",
                 description = "Числа в логе — порядок строк. launch(Main) ставит корутину в очередь main (\"5\" — " +
-                    "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\"). В отличие от " +
-                    "UNDISPATCHED (тема 2) это свойство диспетчера: не прыгать в очередь, если уже на main. " +
-                    "Так устроен viewModelScope.",
+                    "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\") — и так " +
+                    "при каждом возобновлении: UI обновится в том же кадре. Так устроен viewModelScope. " +
+                    "Чем это не UNDISPATCHED — опыт 4.6.",
                 timeline = null,
             ) {
                 logPlain("1: перед launch(Main)")
@@ -125,8 +126,9 @@ object DispatchersLesson : Lesson(
                 id = "unconfined",
                 title = "Unconfined",
                 description = "Dispatchers.Unconfined стартует на текущем потоке (main), а после delay продолжает на " +
-                    "том, который его разбудил. Здесь это DefaultExecutor — служебный поток kotlinx.coroutines, он " +
-                    "отсчитывает delay. Поток выбирает не наш код, поэтому в обычном коде Unconfined не используют.",
+                    "том, который его разбудил. Здесь это DefaultExecutor — служебный поток таймеров delay, " +
+                    "не Dispatchers.Default. Поток выбирает не наш код, поэтому в обычном коде Unconfined не " +
+                    "используют.",
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
                 val name = CoroutineName("unconfined")
@@ -137,6 +139,45 @@ object DispatchersLesson : Lesson(
                     log("после delay — посмотри на поток")
                 }
                 // под вопросом: узкий случай
+            },
+
+            Scenario(
+                id = "immediate-compare",
+                title = "Три «сразу»",
+                description = "Все три начинают на main сразу, без очереди, а после delay расходятся. " +
+                    "UNDISPATCHED на Default уходит на worker: «сразу» — только до первой приостановки. " +
+                    "Main.immediate остаётся на main — для UI. Unconfined продолжает на DefaultExecutor, " +
+                    "где кончился delay: поток выбирает не наш код.",
+                timeline = Timeline(lanes = TimelineLanes.BOTH),
+            ) {
+                scope.launch(
+                    Dispatchers.Default +
+                        CoroutineName("undispatched"),
+                    start = CoroutineStart.UNDISPATCHED,
+                ) {
+                    watch()
+                    log("до delay")
+                    pause(500)
+                    log("после delay")
+                }
+                scope.launch(
+                    Dispatchers.Main.immediate +
+                        CoroutineName("immediate"),
+                ) {
+                    watch()
+                    log("до delay")
+                    pause(500)
+                    log("после delay")
+                }
+                scope.launch(
+                    Dispatchers.Unconfined +
+                        CoroutineName("unconfined"),
+                ) {
+                    watch()
+                    log("до delay")
+                    pause(500)
+                    log("после delay")
+                }
             },
 
             Scenario(

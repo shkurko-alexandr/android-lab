@@ -25,8 +25,10 @@
    - «Default: вычисления» — сколько задач идёт одновременно? Сравни с числом ядер в логе.
    - «Блокировка в Default»: «На Default», потом «На IO» — одни и те же задачи, разное время.
    - «limitedParallelism» — задачи парами.
-   - «Main.immediate» — порядок A…F в логе.
-   - «Типичный конвейер» — полоса одной корутины меняет цвет.
+   - «Main.immediate» — порядок строк 1…5 в логе.
+   - «Unconfined» — после delay корутина на DefaultExecutor: это не Dispatchers.Default.
+   - «Три «сразу»» — UNDISPATCHED, Main.immediate и Unconfined стартуют одинаково, а после delay расходятся по потокам.
+   - «Main → IO → Default» — полоса одной корутины меняет цвет.
 3. `Dispatchers.kt`: класс `ReportGenerator` — эталон main-safe класса с внедрёнными диспетчерами.
 4. Playground `l04/L04_Dispatchers.kt`: считает реальное число потоков у каждого диспетчера и показывает свой диспетчер из Executor.
 5. Тесты `DispatchersLessonTest.kt`: как подменять диспетчеры и как проверять параллелизм.
