@@ -87,9 +87,9 @@ object SuspendLesson : Lesson(
                 title = "suspend — не фон",
                 description = "suspend НЕ переносит код в фон. «На main»: suspend-функция считает 2 с прямо " +
                     "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
-                    "withContext(Default) — корутина уходит на фоновый поток (смотри поток под именем " +
-                    "дорожки) и возвращается на main.",
-                timeline = Timeline(mainPulse = true, startWindow = 3.seconds),
+                    "withContext(Default) — работа уходит на фоновый поток (сверху — его дорожка, main " +
+                    "свободен) и возвращается на main.",
+                timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
                 actions = listOf(
                     ExperimentAction("На main") {
                         scope.launch(CoroutineName("heavy")) {
