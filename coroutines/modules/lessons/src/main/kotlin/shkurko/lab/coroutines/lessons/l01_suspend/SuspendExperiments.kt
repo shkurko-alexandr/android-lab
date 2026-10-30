@@ -145,12 +145,12 @@ object SuspendLesson : Lesson(
                 id = "callback-to-suspend",
                 title = "Колбэк → suspend",
                 description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
-                    "suspendCancellableCoroutine делает из него обычный вызов: колбэк на legacy-api, а " +
-                    "корутина продолжает на main — смотри поток у строк лога.",
-                timeline = Timeline(startWindow = 3.seconds),
+                    "suspendCancellableCoroutine делает из него обычный вызов. Сверху потоки: legacy-api занят " +
+                    "ожиданием, main свободен; корутина приостановлена и продолжает на main.",
+                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                // api сам пишет в лог: на каком потоке колбэк
-                val api = LegacyWeatherApi(2000) { logPlain(it) }
+                // поток api — на таймлайне, колбэк — в логе
+                val api = LegacyWeatherApi(2000, tracer)
                 scope.launch(CoroutineName("weather")) {
                     watch()
                     log("запрашиваю погоду")
@@ -169,7 +169,7 @@ object SuspendLesson : Lesson(
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 4.seconds),
                 actions = listOf(
                     ExperimentAction("suspendCoroutine") {
-                        val api = LegacyWeatherApi(3000) { logPlain(it) }
+                        val api = LegacyWeatherApi(3000, tracer)
                         val job = scope.launch(CoroutineName("plain")) {
                             watch()
                             val weather = suspended("suspendCoroutine") {
@@ -185,7 +185,7 @@ object SuspendLesson : Lesson(
                         }
                     },
                     ExperimentAction("Cancellable") {
-                        val api = LegacyWeatherApi(3000) { logPlain(it) }
+                        val api = LegacyWeatherApi(3000, tracer)
                         val name = CoroutineName("cancellable")
                         val job = scope.launch(name) {
                             watch()

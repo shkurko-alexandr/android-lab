@@ -99,7 +99,9 @@ fun TimelineView(
         derivedStateOf { timelineWindowMs(lanes, now, startWindow.inWholeMilliseconds) }
     }
 
-    val threads = threadOrder(lanes.flatMap { lane -> lane.segments.map { it.thread } }.distinct())
+    val work = snapshot.threadWork
+    val threads =
+        threadOrder((lanes.flatMap { lane -> lane.segments.map { it.thread } } + work.map { it.thread }).distinct())
     val threadPalette = LabTheme.colors.threadPalette
     val threadColor = remember(threads, threadPalette) {
         { thread: String -> threadPalette[threads.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
@@ -137,7 +139,7 @@ fun TimelineView(
             } else {
                 emptyMap()
             }
-            val threadRows = if (showThreads) threadRows(lanes) else emptyList()
+            val threadRows = if (showThreads) threadRows(lanes, work) else emptyList()
             val rows = threadRows.size + (if (showCoroutines) lanes.size else 0) + headers.size + (if (both) 2 else 0)
             BoxWithConstraints(Modifier.weight(1f, fill = false)) {
                 val rowHeight = (maxHeight / rows).coerceIn(MinRowHeight, FullRowHeight)
@@ -161,7 +163,7 @@ fun TimelineView(
             }
             // Под дорожками, а не над: легенда растёт по ходу опыта (новый значок) и не двигает полосы
             Legend(
-                legendOf(lanes, showCoroutines),
+                legendOf(lanes, showCoroutines, threadWork = showThreads && work.isNotEmpty()),
                 legendThreadOrder(threads),
                 threadColor,
                 Modifier.padding(top = LabTheme.spacing.m),
@@ -464,9 +466,14 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
 /** Что показать в легенде: только виды полос и значки, которые встретились в дорожках опыта. */
 internal data class LegendContent(val bars: List<BarStyle>, val marks: List<LaneMark>)
 
-internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true): LegendContent {
-    // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин
-    val styles = lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } }.toSet()
+internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadWork: Boolean = false): LegendContent {
+    // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин;
+    // поток без корутины ([threadWork]) — штриховка
+    val styles = (
+        lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } } +
+            listOfNotNull(BarStyle.HATCHED.takeIf { threadWork })
+        )
+        .toSet()
         .filter { coroutineLanes || it != BarStyle.DASHED }
     if (!coroutineLanes) return LegendContent(BarStyle.entries.filter { it in styles }, emptyList())
     // «идёт» не объясняем: точка видна только пока опыт идёт, а итог — у каждой дорожки

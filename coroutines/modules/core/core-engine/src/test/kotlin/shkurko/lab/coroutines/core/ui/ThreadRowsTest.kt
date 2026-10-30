@@ -7,11 +7,25 @@ import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.Segment
 import shkurko.lab.coroutines.core.trace.SegmentKind
+import shkurko.lab.coroutines.core.trace.ThreadWork
 
 class ThreadRowsTest {
 
     private fun lane(name: String, vararg segments: Segment) =
         Lane(id = name.hashCode(), name = name, depth = 0, job = Job(), segments = segments.toList())
+
+    @Test
+    fun plainThreadOfLegacyApiGetsOwnRowNextToCoroutineThreads() {
+        // колбэк-API на своём потоке: корутина ждёт в памяти, а поток legacy-api занят — его видно рядом с main
+        val weather =
+            lane("weather", Segment(SegmentKind.RUNNING, "main", 0, 5), Segment(SegmentKind.SUSPENDED, "main", 5, 2005))
+        val api = ThreadWork(id = 1, thread = "legacy-api", label = "ждёт сервер", startMs = 3, endMs = 2003)
+
+        val rows = threadRows(listOf(weather), listOf(api))
+
+        assertEquals(listOf("main", "legacy-api"), rows.map { it.thread })
+        assertEquals(listOf(ThreadBlock("ждёт сервер", SegmentKind.BLOCKED, 3, 2003, labeled = true)), rows[1].blocks)
+    }
 
     @Test
     fun coroutineMovesBetweenThreadsAsBlocksOnEachThreadRowMainFirst() {

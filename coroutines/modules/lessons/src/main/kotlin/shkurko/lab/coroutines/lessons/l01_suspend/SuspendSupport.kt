@@ -19,14 +19,27 @@ val worker = Executors.newSingleThreadExecutor { Thread(it, "worker").apply { is
  * «Старый» API для опытов. Функция с именем интерфейса, как `Job()`: в коде опыта видно,
  * что это тот самый [LegacyWeatherApi], к которому написан `loadAwait`.
  */
-fun LegacyWeatherApi(delayMs: Long, log: (String) -> Unit = {}): LegacyWeatherApi = ThreadWeatherApi(delayMs, log)
+fun LegacyWeatherApi(delayMs: Long, tracer: Tracer? = null): LegacyWeatherApi = ThreadWeatherApi(delayMs, tracer)
 
-/** Реализация «старого» API: отвечает из отдельного потока через [delayMs]. */
-private class ThreadWeatherApi(private val delayMs: Long, private val log: (String) -> Unit = {}) : LegacyWeatherApi {
+/**
+ * Реализация «старого» API: отвечает из отдельного потока через [delayMs]. [tracer] — показать этот поток
+ * на таймлайне и писать в лог, где вызван колбэк.
+ */
+private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tracer?) : LegacyWeatherApi {
+    private fun log(text: String) {
+        tracer?.logPlain(text)
+    }
+
     override fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call {
         val worker = thread(name = "legacy-api") {
             try {
-                Thread.sleep(delayMs)
+                if (tracer ==
+                    null
+                ) {
+                    Thread.sleep(delayMs)
+                } else {
+                    tracer.threadBusy("ждёт сервер") { Thread.sleep(delayMs) }
+                }
                 log("колбэк вызван на потоке \"${Thread.currentThread().name}\"")
                 if (city.isBlank()) onError(IllegalArgumentException("пустой город")) else onSuccess("$city: +18°")
             } catch (_: InterruptedException) {

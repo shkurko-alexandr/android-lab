@@ -207,6 +207,33 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     @Volatile
     private var sink = 0L
 
+    /**
+     * Обычный поток (не корутина) занят [block] — на дорожке потоков штриховка с подписью [label].
+     * `tracer.threadBusy("ждёт сервер") { Thread.sleep(2000) }` — так видно поток старого API рядом с корутинами.
+     */
+    fun <T> threadBusy(label: String, block: () -> T): T {
+        val work = ThreadWork(ids.incrementAndGet(), currentThreadName(), label, now())
+        _snapshot.update { it.copy(threadWork = it.threadWork + work) }
+        try {
+            return block()
+        } finally {
+            val end = now()
+            _snapshot.update { snapshot ->
+                snapshot.copy(
+                    threadWork = snapshot.threadWork.map {
+                        if (it.id ==
+                            work.id
+                        ) {
+                            it.copy(endMs = end)
+                        } else {
+                            it
+                        }
+                    },
+                )
+            }
+        }
+    }
+
     /** Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). */
     suspend fun bodyFinished() {
         val own = currentCoroutineContext().job

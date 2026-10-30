@@ -61,9 +61,16 @@ data class LogLine(
     val isRun: Boolean = false,
 )
 
+/**
+ * Поток, занятый не корутиной (колбэк старого API на своём потоке): блок [label] на дорожке потока [thread].
+ * [endMs] null — ещё занят.
+ */
+data class ThreadWork(val id: Int, val thread: String, val label: String, val startMs: Long, val endMs: Long? = null)
+
 /** [runs] — подписи запусков на таймлайне по порядку: в сравнении их два, и дорожки подписаны по запускам. */
 data class TraceSnapshot(
     val lanes: List<Lane> = emptyList(),
     val log: List<LogLine> = emptyList(),
     val runs: List<String> = emptyList(),
+    val threadWork: List<ThreadWork> = emptyList(),
 )

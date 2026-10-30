@@ -94,6 +94,17 @@ class TracerLaneTest {
     }
 
     @Test
+    fun plainThreadWorkIsRecordedWithItsThreadAndEnd() = runTest {
+        launch { tracer.watch() }.join() // ось начинает корутина опыта
+        tracer.threadBusy("ждёт сервер") { clock = 2_000 }
+
+        val work = tracer.snapshot.value.threadWork.single()
+        assertEquals("ждёт сервер", work.label)
+        assertEquals(currentThreadName(), work.thread)
+        assertEquals(2_000L, work.endMs)
+    }
+
+    @Test
     fun logInsideSuspendedBlockKeepsCoroutineSuspended() = runTest {
         // collect { log() } внутри suspended("collect"): пунктир не должен становиться сплошным
         val hold = CompletableDeferred<Unit>()

@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.core.ui
 
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.SegmentKind
+import shkurko.lab.coroutines.core.trace.ThreadWork
 
 /**
  * Отрезок работы корутины [coroutine] на потоке — блок на дорожке потока; [endMs] null — ещё идёт.
@@ -19,19 +20,24 @@ internal data class ThreadBlock(
 internal data class ThreadRow(val thread: String, val blocks: List<ThreadBlock>)
 
 /**
- * Дорожки потоков из дорожек корутин: работа и блокировка — блоки на своём потоке, приостановка — нигде
+ * Дорожки потоков из дорожек корутин и занятости обычных потоков ([threadWork]): работа и блокировка — блоки на своём потоке, приостановка — нигде
  * (корутина в памяти, поток свободен; её пунктир — на дорожке корутины). Порядок — main, потом по номеру:
  * пул отдаёт потоки вразнобой, и «worker-3, worker-1» читается хуже. Цвета — по появлению ([threadOrder]),
  * чтобы не перекрашивались, когда посреди опыта появляется новый поток.
  */
-internal fun threadRows(lanes: List<Lane>): List<ThreadRow> {
+internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyList()): List<ThreadRow> {
     val work = lanes.flatMap { lane ->
         lane.segments.filter { it.kind != SegmentKind.SUSPENDED }
             .map { lane.name to it }
     }
-    return work.map { it.second.thread }.distinct().sortedWith(threadRowOrder).map { thread ->
-        val blocks = work.filter { it.second.thread == thread }
-            .map { (name, segment) -> ThreadBlock(name, segment.kind, segment.startMs, segment.endMs) }
+    // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
+    val plain = threadWork.map { it.thread to ThreadBlock(it.label, SegmentKind.BLOCKED, it.startMs, it.endMs) }
+    val all = work.map { (name, segment) ->
+        segment.thread to ThreadBlock(name, segment.kind, segment.startMs, segment.endMs)
+    } + plain
+    return all.map { it.first }.distinct().sortedWith(threadRowOrder).map { thread ->
+        val blocks = all.filter { it.first == thread }
+            .map { it.second }
             .sortedBy { it.startMs }
         ThreadRow(
             thread,
