@@ -156,28 +156,45 @@ object ExceptionsLesson : Lesson(
             Scenario(
                 id = "handler-where",
                 title = "Где нужен handler",
-                description = "У обеих корутин свой CoroutineExceptionHandler. У корневой \"root\" он " +
-                    "срабатывает — строка \"handler: …\". У дочерней \"child\" его не спрашивают: " +
-                    "ошибка уходит родителю и дальше, в обработчик экрана.",
-            ) {
-                val handler = errorReporter {
-                    logPlain("handler: ${it.message}")
-                }
-                scope.launch(handler + CoroutineName("root")) {
-                    watch()
-                    pause(500)
-                    throw IOException("упал корень")
-                }
-                scope.launch(CoroutineName("parent")) {
-                    watch()
-                    val child = handler + CoroutineName("child")
-                    launch(child) {
-                        watch()
-                        pause(1000)
-                        throw IOException("упал ребёнок")
-                    }
-                }
-            },
+                description =
+                    "«У корня»: handler у launch верхнего уровня ловит его ошибку. «У ребёнка»: handler и у " +
+                        "parent, и у child, но срабатывает только у parent — ошибка ребёнка идёт вверх до корня, и " +
+                        "ловят её там. Поймать на месте — try/catch внутри ребёнка.",
+                timeline = Timeline(logEnds = true),
+                actions = listOf(
+                    ExperimentAction("У корня") {
+                        val handler = errorReporter {
+                            logPlain("handler корня: ${it.message}")
+                        }
+                        scope.launch(handler + CoroutineName("root")) {
+                            watch()
+                            pause(500)
+                            throw IOException("упал корень")
+                        }
+                    },
+                    ExperimentAction("У ребёнка") {
+                        val parentHandler = errorReporter {
+                            logPlain("handler parent: ${it.message}")
+                        }
+                        val childHandler = errorReporter {
+                            logPlain("handler child: ${it.message}")
+                        }
+                        val parent = parentHandler +
+                            CoroutineName("parent")
+                        scope.launch(parent) {
+                            watch()
+                            val child = childHandler +
+                                CoroutineName("child")
+                            launch(child) {
+                                watch()
+                                pause(1000)
+                                throw IOException("упал ребёнок")
+                            }
+                            bodyFinished()
+                        }
+                    },
+                ),
+            ),
         )
     }
 }

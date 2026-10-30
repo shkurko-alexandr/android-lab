@@ -200,6 +200,14 @@ class ExperimentRunOfLessonsTest {
     }
 
     @Test
+    fun childHandlerIsIgnoredAndErrorIsCaughtByRootHandler() {
+        assertTrue("handler корня: упал корень" in log(7, "handler-where", action = 0))
+        val child = log(7, "handler-where", action = 1)
+        assertTrue("handler parent: упал ребёнок" in child, "ошибку ребёнка ловит корень: $child")
+        assertTrue(child.none { it.startsWith("handler child") }, "handler ребёнка не спрашивают: $child")
+    }
+
+    @Test
     fun parallelExperimentsEndAsDescribed() {
         val first = run(8, "first-wins")
         assertEquals(LaneStatus.COMPLETED, first["mirror B"])
