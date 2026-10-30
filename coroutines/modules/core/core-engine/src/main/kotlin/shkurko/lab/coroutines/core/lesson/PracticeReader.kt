@@ -55,6 +55,9 @@ class PracticeReader(
     /** Показывать ли на странице [page] записанный таймлайн: он от последнего запуска [lastRun], на чужой странице сбивал бы с толку. */
     fun showsTrace(page: Int, lastRun: Int?): Boolean = page > 0 && page == lastRun
 
+    /** В теме есть запущенный или начатый опыт — сбрасывать есть что. */
+    fun anyStarted(ran: Set<String>): Boolean = ids.indices.any { isRan(it, ran) || isStarted(it, ran) }
+
     /** Вкладки опыта на странице [page]: у опыта без таймлайна — только код и лог. */
     fun tabs(page: Int): List<Tab> = if (hasTimeline(page)) Tab.entries else listOf(Tab.Code, Tab.Log)
 

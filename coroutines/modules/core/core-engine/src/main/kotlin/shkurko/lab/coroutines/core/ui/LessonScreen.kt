@@ -21,11 +21,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -81,8 +83,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentCode
+import shkurko.lab.coroutines.core.lesson.ExperimentControl
 import shkurko.lab.coroutines.core.lesson.ExperimentProgress
 import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.core.lesson.LessonRunner
 import shkurko.lab.coroutines.core.lesson.LessonRunners
 import shkurko.lab.coroutines.core.lesson.PracticeReader
 import shkurko.lab.coroutines.core.lesson.PracticeReader.ActionStyle
@@ -143,34 +147,9 @@ fun LessonScreen(
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
 ) {
-    val context = LocalContext.current
-    val runners: LessonRunners = viewModel()
-    val runner = remember(lesson) { runners.runner(lesson, context) }
-    val activity = LocalActivity.current
-    DisposableEffect(runner) {
-        // поворот пересоздаёт экран, а не тему: опыты и таймлайн живут дальше
-        onDispose { if (activity?.isChangingConfigurations != true) runners.release(lesson) }
-    }
-    // scope экрана — как lifecycleScope (SupervisorJob + Main.immediate, не кадры Compose: в фоне их нет):
-    // умирает с экраном, в том числе при повороте
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(runner, lifecycle) {
-        val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + runner.tracer.crashHandler())
-        runner.screen.attach(screenScope, lifecycle)
-        onDispose {
-            runner.screen.detach()
-            screenScope.cancel()
-        }
-    }
+    val runner = rememberLessonRunner(lesson)
     val scenarios = runner.scenarios
-    // исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом
-    val codes by produceState<List<String?>?>(null, lesson) {
-        value = withContext(Dispatchers.Default) {
-            fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
-                .getOrDefault("")
-            ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
-        }
-    }
+    val codes = rememberExperimentCodes(lesson, scenarios)
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
     val reader = runner.reader
@@ -193,141 +172,43 @@ fun LessonScreen(
         if (!showsTrace) tab = Tab.Code
         control.onPage(page)
     }
-    val toPage: (Int) -> Unit = { target ->
-        if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
-    }
-    // все опыты запущены — полоса на миг зеленеет перед следующей темой; нет — переходим сразу
-    var finishing by remember(lesson) { mutableStateOf(false) }
-    val finish: () -> Unit = {
-        val leave = { if (nextLesson != null) onOpenLesson(nextLesson) else onBack() }
-        if (!reader.allRan(ran)) {
-            leave()
-        } else if (!finishing) {
-            finishing = true
-            scope.launch {
-                delay(FINISH_FLASH_MS)
-                leave()
-            }
-        }
-    }
-    val act: (PageTap) -> Unit = { tap ->
-        when (tap) {
-            PageTap.Back -> toPage(page - 1)
-            PageTap.Next -> toPage(page + 1)
-            PageTap.Start -> scope.launch { pager.scrollToPage(reader.startPage(ran)) }
-            PageTap.Finish -> finish()
-            PageTap.None -> Unit
-        }
-    }
-    // жест создаётся один раз на тему — через rememberUpdatedState он видит свежую страницу и прогресс
-    val onTap by rememberUpdatedState(act)
+    val leave by rememberUpdatedState { if (nextLesson != null) onOpenLesson(nextLesson) else onBack() }
+    val nav = remember(lesson) { LessonNavigation(pager, reader, scope) { leave() } }
+    val toPage = nav::toPage
+    // жест создаётся один раз на тему — через rememberUpdatedState он видит свежий прогресс
+    val onTap by rememberUpdatedState { tap: PageTap -> nav.tap(tap, ran) }
 
     // В альбомной ориентации высоты мало: шапка в одну строку, полоса шагов спрятана (счётчик — в шапке),
     // вкладки и кнопки — одним рядом внизу; таймлайну остаётся почти вся высота
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LabScaffold(
-        overline = if (landscape) {
-            null
-        } else {
-            {
-                // на стартовом экране тема — в названии; на опыте путь ведёт и к стартовому экрану темы
-                val path =
-                    listOf(Crumb("Опыты", onBack)) +
-                        if (intro) emptyList() else listOf(Crumb(lesson.title) { toPage(0) })
-                PathLine(path)
-            }
-        },
+        overline = if (landscape) null else ({ LessonPath(lesson, intro, onBack) { toPage(0) } }),
         titleContent = {
             // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
             Text(scenario?.title ?: "Тема ${lesson.number}", maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         onBack = onBack,
         actions = {
-            if (landscape && !intro) {
-                CounterText(
-                    reader.progressLabel(ran),
-                    widest = reader.widestProgressLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (feedback != null && scenario != null) feedback(scenario, codes?.getOrNull(page - 1).orEmpty())
-            if (onHome != null) {
-                IconButton(onClick = onHome) {
-                    Icon(
-                        LabIcons.Home,
-                        contentDescription = "На главный",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            if (scenario == null) {
+                IntroActions(onHome, nightPalette, onNightPalette, resetEnabled = reader.anyStarted(ran)) {
+                    confirmReset = true
                 }
-            }
-            // редкие действия — как в теме теории; на опыте место занимает звезда отзыва
-            if (intro) {
-                OverflowMenu(
-                    nightPalette,
-                    onNightPalette,
-                    "Сбросить прогресс темы",
-                    onReset = { confirmReset = true },
-                    resetEnabled = scenarios.indices.any { reader.isRan(it, ran) || reader.isStarted(it, ran) },
-                )
+            } else {
+                ExperimentActions(onHome, counter = { if (landscape) ProgressCounter(reader, ran) }) {
+                    feedback?.invoke(scenario, codes.feedbackCode(page - 1))
+                }
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
-            val stepsAlpha by animateFloatAsState(if (intro) 0f else 1f, label = "steps")
-            if (!landscape) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(stepsAlpha),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StepsBar(
-                        page - 1,
-                        scenarios.size,
-                        { reader.isRan(it, ran) },
-                        finishing,
-                        Modifier.weight(1f),
-                        isStarted = { reader.isStarted(it, ran) },
-                    )
-                    // номер опыта — крупно на странице, здесь — сколько запущено
-                    CounterText(
-                        reader.progressLabel(ran),
-                        widest = reader.widestProgressLabel,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = LabTheme.spacing.s),
-                    )
-                }
-            }
-            // Листание как в теории: свайп выключен (он спорил бы с прокруткой кода вбок), тап по левой трети — назад,
-            // по остальному — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
-            HorizontalPager(
-                state = pager,
-                userScrollEnabled = false,
-                contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
-                // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
-                pageSpacing = LabTheme.spacing.screen,
-                modifier = Modifier.weight(1f).pointerInput(lesson) {
-                    detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
-                },
-            ) { p ->
-                if (p == 0) {
-                    LessonIntro(lesson, lessonCount, scenarios, { reader.isRan(it, ran) })
-                } else {
-                    ExperimentPage(
-                        topic = lesson.number,
-                        number = p,
-                        description = scenarios[p - 1].description,
-                        // пока исходники разбираются — пустой код, а не «Код опыта не найден»
-                        code = codes.let { if (it == null) "" else it.getOrNull(p - 1) },
-                        tab = if (p == page) shownTab else reader.shownTab(tab, p),
-                        tracer = runner.tracer,
-                        snapshot = if (p == page && showsTrace) snapshot else TraceSnapshot(),
-                        started = p == page && showsTrace,
-                        timeline = scenarios[p - 1].timeline,
-                        logThreads = scenarios[p - 1].logThreads,
-                    )
-                }
+            if (!landscape) StepsRow(page, reader, ran, nav.finishing, visible = !intro)
+            LessonPager(pager, Modifier.weight(1f), onTap = { x ->
+                onTap(reader.tapAction(x, pager.currentPage))
+            }) { p ->
+                // таймлайн и лог — только на опыте, который их записал
+                val trace = snapshot.takeIf { p == page && showsTrace }
+                TopicPage(p, lesson, lessonCount, reader, ran, codes, reader.shownTab(tab, p), runner, trace)
             }
 
             val logSize = if (showsTrace) snapshot.log.size else 0
@@ -335,80 +216,29 @@ fun LessonScreen(
                 ExperimentTabs(reader.tabs(page), shownTab, logSize, { tab = it }, modifier)
             }
             if (!intro && !landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (intro) {
-                    TextButton(onClick = onBack) { Text("К темам") }
-                    Spacer(Modifier.weight(1f))
-                    Button(
-                        onClick = { scope.launch { pager.scrollToPage(reader.startPage(ran)) } },
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                    ) { IconLabel(reader.startLabel(ran), LabIcons.ChevronRight, iconFirst = false) }
-                } else {
-                    IconButton(onClick = { toPage(page - 1) }) {
-                        Icon(LabIcons.ChevronLeft, contentDescription = "Назад")
-                    }
-                    if (landscape) {
-                        tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
-                    }
-                    Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        val enabled = scenario != null && control.enabled(page, scenario)
-                        val step = scenario?.actions?.getOrNull(action)
-                        val style = reader.actionStyle(action, step?.cancels == true)
-                        val colors = MaterialTheme.colorScheme
-                        Button(
-                            enabled = enabled,
-                            onClick = {
-                                tab = control.press(
-                                    page,
-                                    scenarios[page - 1],
-                                    scope,
-                                    markRan = { id, run, actions -> progress.markRan(lesson.number, id, run, actions) },
-                                    beforeRun = { repeat(2) { withFrameMillis { } } },
-                                    poll = { withFrameMillis { } },
-                                )
-                            },
-                            colors = when (style) {
-                                ActionStyle.Primary -> ButtonDefaults.buttonColors()
-
-                                ActionStyle.Alternative -> ButtonDefaults.buttonColors(
-                                    LabTheme.colors.secondAction,
-                                    LabTheme.colors.onSecondAction,
-                                )
-
-                                ActionStyle.Cancel -> ButtonDefaults.buttonColors(colors.error, colors.onError)
-                            },
-                            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                        ) {
-                            when {
-                                !enabled -> IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
-
-                                style == ActionStyle.Cancel -> IconLabel(
-                                    step?.label.orEmpty(),
-                                    LabIcons.Close,
-                                    iconFirst = true,
-                                )
-
-                                else -> IconLabel(step?.label.orEmpty(), LabIcons.Play, iconFirst = true)
-                            }
-                        }
-                    }
-                    // на последнем опыте » — дальше уже следующая тема или список тем
-                    val last = page == reader.lastPage
-                    IconButton(onClick = { if (last) finish() else toPage(page + 1) }) {
-                        Icon(
-                            if (last) LabIcons.DoubleChevronRight else LabIcons.ChevronRight,
-                            contentDescription = when {
-                                !last -> "Далее"
-                                nextLesson != null -> "Следующая тема"
-                                else -> "К темам"
-                            },
+            val last = page == reader.lastPage
+            BottomBar(
+                intro = intro,
+                landscape = landscape,
+                onBack = onBack,
+                start = { StartButton(reader.startLabel(ran)) { nav.start(ran) } },
+                tabs = tabs,
+                action = {
+                    ExperimentActionButton(scenario, page, control, reader) {
+                        tab = control.press(
+                            page,
+                            scenarios[page - 1],
+                            scope,
+                            markRan = { id, run, actions -> progress.markRan(lesson.number, id, run, actions) },
+                            beforeRun = { repeat(2) { withFrameMillis { } } },
+                            poll = { withFrameMillis { } },
                         )
                     }
-                }
-            }
+                },
+                onPrevious = { toPage(page - 1) },
+                onNext = { if (last) nav.finish(ran) else toPage(page + 1) },
+                nextKind = NextKind.of(last, hasNextLesson = nextLesson != null),
+            )
         }
     }
 
@@ -424,6 +254,334 @@ fun LessonScreen(
             onDismiss = { confirmReset = false },
         )
     }
+}
+
+/**
+ * Окружение темы из ViewModel: поворот пересоздаёт экран, а не тему — опыты и таймлайн живут дальше. Экран даёт
+ * опытам свой scope — как lifecycleScope (SupervisorJob + Main.immediate, не кадры Compose: в фоне их нет), он
+ * умирает с экраном, в том числе при повороте.
+ */
+@Composable
+private fun rememberLessonRunner(lesson: Lesson): LessonRunner {
+    val context = LocalContext.current
+    val runners: LessonRunners = viewModel()
+    val runner = remember(lesson) { runners.runner(lesson, context) }
+    val activity = LocalActivity.current
+    DisposableEffect(runner) {
+        onDispose { if (activity?.isChangingConfigurations != true) runners.release(lesson) }
+    }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(runner, lifecycle) {
+        val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + runner.tracer.crashHandler())
+        runner.screen.attach(screenScope, lifecycle)
+        onDispose {
+            runner.screen.detach()
+            screenScope.cancel()
+        }
+    }
+    return runner
+}
+
+/** Код опытов для вкладки «Код»; null — исходники ещё разбираются. */
+@JvmInline
+private value class ExperimentCodes(private val codes: List<String?>?) {
+    /** Пока исходники разбираются — пустой код, а не «Код опыта не найден». */
+    fun code(index: Int): String? = if (codes == null) "" else codes.getOrNull(index)
+
+    fun feedbackCode(index: Int): String = codes?.getOrNull(index).orEmpty()
+}
+
+/** Исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом. */
+@Composable
+private fun rememberExperimentCodes(lesson: Lesson, scenarios: List<Scenario>): ExperimentCodes {
+    val context = LocalContext.current
+    val codes by produceState<List<String?>?>(null, lesson) {
+        value = withContext(Dispatchers.Default) {
+            fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
+                .getOrDefault("")
+            ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
+        }
+    }
+    return ExperimentCodes(codes)
+}
+
+/** Страница темы [page]: стартовый экран или опыт; [trace] — его запись, если опыт запускали на этой странице. */
+@Composable
+private fun TopicPage(
+    page: Int,
+    lesson: Lesson,
+    lessonCount: Int,
+    reader: PracticeReader,
+    ran: Set<String>,
+    codes: ExperimentCodes,
+    tab: Tab,
+    runner: LessonRunner,
+    trace: TraceSnapshot?,
+) {
+    val scenarios = runner.scenarios
+    if (page == 0) {
+        LessonIntro(lesson, lessonCount, scenarios, { reader.isRan(it, ran) })
+        return
+    }
+    ExperimentPage(
+        topic = lesson.number,
+        number = page,
+        scenario = scenarios[page - 1],
+        code = codes.code(page - 1),
+        tab = tab,
+        tracer = runner.tracer,
+        snapshot = trace ?: TraceSnapshot(),
+        started = trace != null,
+    )
+}
+
+/** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
+@Composable
+private fun IntroActions(
+    onHome: (() -> Unit)?,
+    nightPalette: NightPalette?,
+    onNightPalette: (NightPalette) -> Unit,
+    resetEnabled: Boolean,
+    onReset: () -> Unit,
+) {
+    HomeButton(onHome)
+    OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = onReset, resetEnabled = resetEnabled)
+}
+
+/** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет), звезда отзыва ([feedback]) и на главный. */
+@Composable
+private fun ExperimentActions(
+    onHome: (() -> Unit)?,
+    counter: @Composable () -> Unit,
+    feedback: @Composable () -> Unit,
+) {
+    counter()
+    feedback()
+    HomeButton(onHome)
+}
+
+/** Сколько опытов темы запущено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
+@Composable
+private fun ProgressCounter(reader: PracticeReader, ran: Set<String>, modifier: Modifier = Modifier) {
+    CounterText(
+        reader.progressLabel(ran),
+        widest = reader.widestProgressLabel,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun HomeButton(onHome: (() -> Unit)?) {
+    if (onHome == null) return
+    IconButton(onClick = onHome) {
+        Icon(LabIcons.Home, contentDescription = "На главный", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Где я в теме: шаги и счётчик. На стартовом экране невидимы, но место держат — экран не скачет. */
+@Composable
+private fun StepsRow(page: Int, reader: PracticeReader, ran: Set<String>, finishing: Boolean, visible: Boolean) {
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "steps")
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StepsBar(
+            page - 1,
+            reader.lastPage,
+            { reader.isRan(it, ran) },
+            finishing,
+            Modifier.weight(1f),
+            isStarted = { reader.isStarted(it, ran) },
+        )
+        // номер опыта — крупно на странице, здесь — сколько запущено
+        ProgressCounter(reader, ran, Modifier.padding(start = LabTheme.spacing.s))
+    }
+}
+
+/** Куда ведёт » на последнем опыте или › на остальных. */
+private enum class NextKind(val description: String) {
+    Experiment("Далее"),
+    Lesson("Следующая тема"),
+    Lessons("К темам"),
+    ;
+
+    companion object {
+        /** На последнем опыте » — дальше уже следующая тема или список тем. */
+        fun of(last: Boolean, hasNextLesson: Boolean) = when {
+            !last -> Experiment
+            hasNextLesson -> Lesson
+            else -> Lessons
+        }
+    }
+}
+
+/**
+ * Листание темы: по страницам, к первому непройденному опыту, к следующей теме. Если пройдены все опыты, полоса
+ * шагов перед уходом на миг зеленеет ([finishing]); если нет — уходим сразу ([leave]).
+ */
+private class LessonNavigation(
+    private val pager: PagerState,
+    private val reader: PracticeReader,
+    private val scope: CoroutineScope,
+    private val leave: () -> Unit,
+) {
+    var finishing by mutableStateOf(false)
+        private set
+
+    fun toPage(target: Int) {
+        if (target in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(target) }
+    }
+
+    fun start(ran: Set<String>) {
+        scope.launch { pager.scrollToPage(reader.startPage(ran)) }
+    }
+
+    fun finish(ran: Set<String>) {
+        when {
+            !reader.allRan(ran) -> leave()
+
+            finishing -> Unit
+
+            else -> {
+                finishing = true
+                scope.launch {
+                    delay(FINISH_FLASH_MS)
+                    leave()
+                }
+            }
+        }
+    }
+
+    fun tap(tap: PageTap, ran: Set<String>) {
+        val page = pager.currentPage
+        when (tap) {
+            PageTap.Back -> toPage(page - 1)
+            PageTap.Next -> toPage(page + 1)
+            PageTap.Start -> start(ran)
+            PageTap.Finish -> finish(ran)
+            PageTap.None -> Unit
+        }
+    }
+}
+
+/**
+ * Страницы темы. Листание как в теории: свайп выключен (он спорил бы с прокруткой кода вбок), тап — [onTap] с долей
+ * ширины: левая треть — назад, остальное — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
+ */
+@Composable
+private fun LessonPager(
+    pager: PagerState,
+    modifier: Modifier,
+    onTap: (Float) -> Unit,
+    page: @Composable (Int) -> Unit,
+) {
+    // жест создаётся один раз — через rememberUpdatedState он вызывает свежий обработчик
+    val tap by rememberUpdatedState(onTap)
+    HorizontalPager(
+        state = pager,
+        userScrollEnabled = false,
+        contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
+        // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
+        pageSpacing = LabTheme.spacing.screen,
+        modifier = modifier.pointerInput(pager) { detectTapGestures { tap(it.x / size.width) } },
+    ) { page(it) }
+}
+
+/** Путь в шапке: на стартовом экране тема — в названии, на опыте путь ведёт и к стартовому экрану темы. */
+@Composable
+private fun LessonPath(lesson: Lesson, intro: Boolean, onBack: () -> Unit, toTopic: () -> Unit) {
+    PathLine(listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(lesson.title, toTopic)))
+}
+
+/**
+ * Нижний ряд: на стартовом экране — «К темам» и [start]; на опыте — ‹ кнопка опыта ›, в альбомной ориентации
+ * в том же ряду и вкладки ([tabs]): высоты мало.
+ */
+@Composable
+private fun BottomBar(
+    intro: Boolean,
+    landscape: Boolean,
+    onBack: () -> Unit,
+    start: @Composable () -> Unit,
+    tabs: @Composable (Modifier) -> Unit,
+    action: @Composable () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    nextKind: NextKind,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (intro) {
+            TextButton(onClick = onBack) { Text("К темам") }
+            Spacer(Modifier.weight(1f))
+            start()
+            return@Row
+        }
+        IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
+        if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
+        Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { action() }
+        IconButton(onClick = onNext) {
+            Icon(
+                if (nextKind == NextKind.Experiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
+                contentDescription = nextKind.description,
+            )
+        }
+    }
+}
+
+@Composable
+private fun StartButton(label: String, onClick: () -> Unit) {
+    Button(onClick = onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+        IconLabel(label, LabIcons.ChevronRight, iconFirst = false)
+    }
+}
+
+/**
+ * Кнопка опыта: шаг, который она предлагает, и «Идёт…», пока опыт идёт ([ExperimentControl]); второй шаг —
+ * своим цветом, отмена — красная с ✕.
+ */
+@Composable
+private fun ExperimentActionButton(
+    scenario: Scenario?,
+    page: Int,
+    control: ExperimentControl,
+    reader: PracticeReader,
+    onPress: () -> Unit,
+) {
+    val action = control.action(page)
+    val step = scenario?.actions?.getOrNull(action)
+    val enabled = scenario != null && control.enabled(page, scenario)
+    val style = reader.actionStyle(action, step?.cancels == true)
+    Button(
+        enabled = enabled,
+        onClick = onPress,
+        colors = style.colors(),
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+    ) {
+        val icon = if (style == ActionStyle.Cancel) LabIcons.Close else LabIcons.Play
+        if (enabled) {
+            IconLabel(step?.label.orEmpty(), icon, iconFirst = true)
+        } else {
+            IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
+        }
+    }
+}
+
+@Composable
+private fun ActionStyle.colors(): ButtonColors = when (this) {
+    ActionStyle.Primary -> ButtonDefaults.buttonColors()
+
+    ActionStyle.Alternative -> ButtonDefaults.buttonColors(LabTheme.colors.secondAction, LabTheme.colors.onSecondAction)
+
+    ActionStyle.Cancel -> ButtonDefaults.buttonColors(
+        MaterialTheme.colorScheme.error,
+        MaterialTheme.colorScheme.onError,
+    )
 }
 
 /** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
@@ -524,20 +682,19 @@ private fun ExperimentTabs(
 private fun ExperimentPage(
     topic: Int,
     number: Int,
-    description: String,
+    scenario: Scenario,
     code: String?,
     tab: Tab,
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
-    timeline: Timeline?,
-    logThreads: Boolean,
 ) {
+    val timeline = scenario.timeline
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            Tab.Code -> CodeView(description, code, bottomSpace = numberHeight)
+            Tab.Code -> CodeView(scenario.description, code, bottomSpace = numberHeight)
 
             Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 if (timeline?.mainPulse == true) MainThreadHeartbeat()
@@ -552,7 +709,7 @@ private fun ExperimentPage(
                 )
             }
 
-            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = logThreads)
+            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = scenario.logThreads)
         }
         Text(
             buildAnnotatedString {
