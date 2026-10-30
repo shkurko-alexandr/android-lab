@@ -28,6 +28,7 @@ import shkurko.lab.coroutines.core.lesson.isBusy
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
+import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
 import shkurko.lab.coroutines.core.ui.timelineWindowMs
 
@@ -35,22 +36,41 @@ import shkurko.lab.coroutines.core.ui.timelineWindowMs
 class ExperimentRunOfLessonsTest {
 
     /** [action] — номер действия опыта; null — все по очереди, как кнопкой. */
-    private fun run(lessonNumber: Int, experimentId: String, action: Int? = null): Map<String, LaneStatus> =
-        lanes(lessonNumber, experimentId, action).associate { it.name to it.status }
+    private fun run(
+        lessonNumber: Int,
+        experimentId: String,
+        action: Int? = null,
+        betweenMs: Long = 0,
+    ): Map<String, LaneStatus> =
+        snapshot(lessonNumber, experimentId, action, betweenMs).lanes.associate { it.name to it.status }
 
-    private fun lanes(lessonNumber: Int, experimentId: String, action: Int? = null): List<Lane> {
+    private fun lanes(lessonNumber: Int, experimentId: String, action: Int? = null): List<Lane> =
+        snapshot(lessonNumber, experimentId, action).lanes
+
+    private fun log(lessonNumber: Int, experimentId: String, action: Int? = null): List<String> =
+        snapshot(lessonNumber, experimentId, action).log.map { it.text }
+
+    private fun snapshot(
+        lessonNumber: Int,
+        experimentId: String,
+        action: Int? = null,
+        betweenMs: Long = 0,
+    ): TraceSnapshot {
         val test = TestScope(StandardTestDispatcher())
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
         val lesson = allLessons.first { it.number == lessonNumber }
         val actions = lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions
-        (if (action == null) actions else listOf(actions[action])).forEach { it.run() }
+        (if (action == null) actions else listOf(actions[action])).forEach {
+            it.run()
+            test.advanceTimeBy(betweenMs) // второй шаг человек нажимает не сразу
+        }
         // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
         test.advanceTimeBy(30_000)
         test.runCurrent()
-        val lanes = tracer.snapshot.value.lanes
+        val snapshot = tracer.snapshot.value
         scope.cancel()
-        return lanes
+        return snapshot
     }
 
     @Test
@@ -106,6 +126,40 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.FAILED, lanes["child B"])
         assertEquals(LaneStatus.CANCELLED, lanes["child A"])
         assertEquals(LaneStatus.FAILED, lanes["parent"])
+    }
+
+    @Test
+    fun jobStatesShowCompletingAndCancellingWithAllThreeFlags() {
+        val all = "isActive=%s, isCompleted=%s, isCancelled=%s"
+        assertEquals(
+            listOf(
+                "New: " + all.format(false, false, false),
+                "Active: " + all.format(true, false, false),
+                "Completing: " + all.format(true, false, false),
+                "Completed: " + all.format(false, true, false),
+            ),
+            log(5, "job-states", action = 0),
+        )
+        assertEquals(
+            listOf(
+                "Active: " + all.format(true, false, false),
+                "Cancelling: " + all.format(false, false, true),
+                "Cancelled: " + all.format(false, true, true),
+            ),
+            log(5, "job-states", action = 1),
+        )
+    }
+
+    @Test
+    fun orphanOfBrokenTreeOutlivesCancelledParentAndGlobalOutlivesCancelAll() {
+        val tree = run(5, "broken-tree")
+        assertEquals(LaneStatus.CANCELLED, tree["parent"])
+        assertEquals(LaneStatus.CANCELLED, tree["normal child"])
+        assertEquals(LaneStatus.COMPLETED, tree["orphan"])
+        val global = run(5, "global-scope", betweenMs = 1_500)
+        assertEquals(LaneStatus.CANCELLED, global["local"])
+        // GlobalScope идёт на настоящем Default: виртуальное время его не дожидается — главное, что он жив
+        assertEquals(LaneStatus.ACTIVE, global["global"], "«Отменить всё» не трогает GlobalScope")
     }
 
     @Test

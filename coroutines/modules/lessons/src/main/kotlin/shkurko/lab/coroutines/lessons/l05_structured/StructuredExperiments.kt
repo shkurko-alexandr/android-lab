@@ -8,9 +8,11 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
@@ -124,6 +126,34 @@ object StructuredLesson : Lesson(
             },
 
             Scenario(
+                id = "supervisor-job",
+                title = "SupervisorJob",
+                description =
+                    "Как в «Ошибка идёт вверх»: \"child B\" падает, но родитель — scope с SupervisorJob. " +
+                        "Ошибка ребёнка НЕ отменяет соседей и родителя. Так устроены viewModelScope и " +
+                        "lifecycleScope. Подробно — в уроке 7.",
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
+            ) {
+                val parentJob = scope.coroutineContext[Job]
+                val supervisor = CoroutineScope(
+                    scope.coroutineContext +
+                        SupervisorJob(parentJob),
+                )
+                supervisor.launch(CoroutineName("child A")) {
+                    watch()
+                    pause(2000)
+                }
+                supervisor.launch(CoroutineName("child B")) {
+                    watch()
+                    pause(800)
+                    throw IOException("сеть упала")
+                }
+                supervisor.launch(CoroutineName("child C")) {
+                    watch()
+                    pause(2000)
+                }
+            },
+            Scenario(
                 id = "child-cancel",
                 title = "Отмена ребёнка",
                 description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
@@ -150,97 +180,115 @@ object StructuredLesson : Lesson(
             Scenario(
                 id = "job-states",
                 title = "Состояния Job",
-                description = "New → Active → Completing → Completed (или Cancelling → Cancelled). " +
-                    "Смотри флаги isActive / isCompleted / isCancelled в логе на каждом этапе.",
-            ) {
-                scope.launch(CoroutineName("observer")) {
-                    watch()
-                    val job = launch(
-                        CoroutineName("lazy job"),
-                        start = CoroutineStart.LAZY,
-                    ) {
-                        watch()
-                        launch(CoroutineName("child")) {
-                            watch()
-                            pause(1000)
-                        }
-                        bodyFinished()
-                    }
-
-                    // только флаги, равные true
-                    fun Job.flags() = listOfNotNull(
-                        "isActive".takeIf { isActive },
-                        "isCompleted".takeIf { isCompleted },
-                        "isCancelled".takeIf { isCancelled },
-                    ).joinToString().ifEmpty { "—" }
-                    // ленивый, ещё не стартовал
-                    log("New: ${job.flags()}")
-                    job.start()
-                    log("Active: ${job.flags()}")
-                    pause(500)
-                    // тело готово, ребёнок ещё работает
-                    log("Completing: ${job.flags()}")
-                    suspended("join") { job.join() }
-                    log("Completed: ${job.flags()}")
-                    job.cancel()
-                    // после завершения cancel() не действует
-                    log("после cancel(): ${job.flags()}")
-                }
-                // под вопросом: узкий случай
-            },
-
-            Scenario(
-                id = "broken-tree",
-                title = "Job() рвёт дерево",
-                description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
-                    "Родителя отменяют через 1 с, а сирота 10 с пишет «ещё работаю». «Отменить всё» отменяет " +
-                    "детей scope экрана — и после него лог растёт. Так появляются утечки: не передавай " +
-                    "Job()/SupervisorJob() в launch/async.",
-                timeline = Timeline(TimelineMode.CHRONOLOGY),
+                description = "New → Active → Completing → Completed, при отмене — Cancelling → Cancelled. " +
+                    "В логе на каждом этапе все три флага. «Завершение»: тело кончилось, а ребёнок ещё " +
+                    "работает — Completing. «Отмена»: cancel(), а finally ещё убирает — Cancelling: " +
+                    "isActive уже false, isCompleted ещё false.",
                 actions = listOf(
-                    ExperimentAction("Запустить") {
-                        val name = CoroutineName("parent")
-                        val parent = scope.launch(name) {
+                    ExperimentAction("Завершение") {
+                        scope.launch(CoroutineName("observer")) {
                             watch()
-                            launch(CoroutineName("normal child")) {
+                            val job = launch(
+                                CoroutineName("lazy job"),
+                                start = CoroutineStart.LAZY,
+                            ) {
                                 watch()
-                                pause(4000)
-                            }
-                            launch(Job() + CoroutineName("orphan")) {
-                                watch()
-                                repeat(10) {
+                                launch(CoroutineName("child")) {
+                                    watch()
                                     pause(1000)
-                                    log("ещё работаю")
                                 }
+                                bodyFinished()
                             }
-                            bodyFinished()
-                        }
-                        scope.launch(CoroutineName("canceller")) {
-                            watch()
-                            pause(1000)
-                            log("parent.cancel()")
-                            parent.cancel()
+                            // ленивый, ещё не стартовал
+                            log("New: ${job.flags()}")
+                            job.start()
+                            log("Active: ${job.flags()}")
+                            pause(500)
+                            // тело готово, ребёнок ещё работает
+                            log("Completing: ${job.flags()}")
+                            suspended("join") { job.join() }
+                            log("Completed: ${job.flags()}")
                         }
                     },
-                    ExperimentAction("Отменить всё", cancels = true) {
-                        scope.coroutineContext.cancelChildren()
+                    ExperimentAction("Отмена") {
+                        scope.launch(CoroutineName("observer")) {
+                            watch()
+                            val job = launch(CoroutineName("job")) {
+                                watch()
+                                try {
+                                    pause(5000)
+                                } finally {
+                                    withContext(NonCancellable) {
+                                        pause(800, "уборка")
+                                    }
+                                }
+                            }
+                            pause(300)
+                            log("Active: ${job.flags()}")
+                            job.cancel()
+                            // finally ещё убирает
+                            log("Cancelling: ${job.flags()}")
+                            suspended("join") { job.join() }
+                            log("Cancelled: ${job.flags()}")
+                        }
                     },
                 ),
             ),
 
             Scenario(
+                id = "broken-tree",
+                title = "Job() рвёт дерево",
+                description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
+                    "Родителя отменяют через 1 с: \"normal child\" отменён вместе с ним, а сирота работает " +
+                    "дальше и все 5 с пишет «ещё работаю». Так появляются утечки: не передавай " +
+                    "Job()/SupervisorJob() в launch/async.",
+                timeline = Timeline(startWindow = 6.seconds, logEnds = true),
+            ) {
+                val name = CoroutineName("parent")
+                val parent = scope.launch(name) {
+                    watch()
+                    launch(CoroutineName("normal child")) {
+                        watch()
+                        pause(4000)
+                    }
+                    launch(Job() + CoroutineName("orphan")) {
+                        watch()
+                        repeat(5) {
+                            pause(1000)
+                            log("ещё работаю")
+                        }
+                    }
+                    bodyFinished()
+                }
+                scope.launch(CoroutineName("canceller")) {
+                    watch()
+                    pause(1000)
+                    log("parent.cancel()")
+                    parent.cancel()
+                }
+            },
+
+            Scenario(
                 id = "global-scope",
                 title = "GlobalScope — утечка",
                 description =
-                    "Корутина в GlobalScope ни к кому не привязана. «Отменить всё» или уход с экрана её не " +
-                        "остановят — она проработает 8 с (вернись — увидишь записи в Logcat по тегу System.out). " +
-                        "Поэтому GlobalScope помечен @DelicateCoroutinesApi.",
-                timeline = Timeline(TimelineMode.CHRONOLOGY),
+                    "Обе корутины работают 5 с: \"local\" — в scope экрана, \"global\" — в GlobalScope, ни " +
+                        "к кому не привязана. «Отменить всё», пока идут: local ✕, а global работает дальше — " +
+                        "и уход с экрана её не остановит (Logcat, тег System.out). Поэтому GlobalScope " +
+                        "помечен @DelicateCoroutinesApi.",
+                timeline = Timeline(TimelineMode.CHRONOLOGY, startWindow = 6.seconds, logEnds = true),
                 actions = listOf(
                     ExperimentAction("Запустить") {
+                        scope.launch(CoroutineName("local")) {
+                            watch()
+                            repeat(5) { second ->
+                                log("работаю: $second с")
+                                pause(1000)
+                            }
+                        }
                         GlobalScope.launch(CoroutineName("global")) {
                             watch()
-                            repeat(8) { second ->
+                            repeat(5) { second ->
                                 log("всё ещё работаю: $second с")
                                 println("still alive: $second")
                                 pause(1000)
@@ -252,35 +300,12 @@ object StructuredLesson : Lesson(
                     },
                 ),
             ),
-
-            Scenario(
-                id = "supervisor-job",
-                title = "SupervisorJob",
-                description =
-                    "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
-                        "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",
-                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
-            ) {
-                val parentJob = scope.coroutineContext[Job]
-                val supervisor = CoroutineScope(
-                    scope.coroutineContext +
-                        SupervisorJob(parentJob),
-                )
-                supervisor.launch(CoroutineName("child A")) {
-                    watch()
-                    pause(2000)
-                }
-                supervisor.launch(CoroutineName("child B")) {
-                    watch()
-                    pause(800)
-                    throw IOException("сеть упала")
-                }
-                supervisor.launch(CoroutineName("child C")) {
-                    watch()
-                    pause(2000)
-                }
-                // под вопросом: похож на 7.4 «supervisorScope»
-            },
         )
     }
 }
+
+/** Все три флага Job: в логе видно, какой из них на каком этапе меняется. */
+private fun Job.flags() =
+    "isActive=$isActive, " +
+        "isCompleted=$isCompleted, " +
+        "isCancelled=$isCancelled"
