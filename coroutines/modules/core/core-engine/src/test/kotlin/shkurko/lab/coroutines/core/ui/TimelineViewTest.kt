@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.core.ui
 
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -55,6 +56,25 @@ class TimelineViewTest {
         val firstChild = lane().copy(id = 3, name = "user", depth = 1, parentId = 1, run = 0)
 
         assertEquals(listOf(1, 3, 2), laneTreeOrder(listOf(first, second, firstChild)).map { it.id })
+    }
+
+    @Test
+    fun cancelMarkStaysWhenCoroutineStoppedLongAfterSignal() {
+        val waiting = lane().copy(cancelMs = 1_000)
+        val stoppedLate = waiting.copy(status = LaneStatus.CANCELLED, endMs = 3_000)
+        val stoppedAtOnce = waiting.copy(status = LaneStatus.CANCELLED, endMs = 1_005)
+
+        assertEquals(1_000L, cancelMarkMs(waiting, minGapMs = 100f), "ещё отменяется")
+        assertEquals(1_000L, cancelMarkMs(stoppedLate, minGapMs = 100f), "Thread.sleep доспал после сигнала")
+        assertEquals(null, cancelMarkMs(stoppedAtOnce, minGapMs = 100f), "отменилась сразу — хватит ✕ в конце")
+        assertEquals(null, cancelMarkMs(lane(), minGapMs = 100f))
+    }
+
+    @Test
+    fun threadAndCoroutineBarsHaveSameCanvasHeight() {
+        // полоса потока рисовалась в половине своего холста — тоньше, чем у корутины
+        assertEquals(24.dp, barCanvasHeight(42.dp))
+        assertEquals(14.dp, barCanvasHeight(18.dp))
     }
 
     @Test

@@ -231,7 +231,7 @@ private fun LaneRow(
         val gridColor = MaterialTheme.colorScheme.outlineVariant
         val neutral = MaterialTheme.colorScheme.onSurfaceVariant
         val markColors = markColors(MaterialTheme.colorScheme.background)
-        Canvas(Modifier.weight(1f).height((rowHeight - 4.dp).coerceAtMost(24.dp)).clipToBounds()) {
+        Canvas(Modifier.weight(1f).height(barCanvasHeight(rowHeight)).clipToBounds()) {
             val pxPerMs = size.width / windowMs
             val now = now()
             for (second in 0..windowMs / 1000) {
@@ -249,7 +249,7 @@ private fun LaneRow(
                 val x = (lane.endMs ?: now) * pxPerMs + MarkGap.toPx() + r
                 drawLaneMark(mark, Offset(x, size.height / 2), r, markColors)
             }
-            lane.cancelMs?.takeIf { lane.status == LaneStatus.ACTIVE }?.let { cancelMs ->
+            cancelMarkMs(lane, minGapMs = (2 * r + MarkGap.toPx()) / pxPerMs)?.let { cancelMs ->
                 drawLaneMark(LaneMark.CANCELLING, Offset(cancelMs * pxPerMs, size.height / 2), r, markColors)
             }
         }
@@ -291,7 +291,8 @@ private fun ThreadRowView(row: ThreadRow, now: () -> Long, windowMs: Long, color
                 drawLine(gridColor, Offset(x, 0f), Offset(x, size.height))
             }
             // имя корутины — над блоком, если влезает; полоса — в нижней половине, той же толщины, что у корутин
-            val barTop = if (compact) 0f else size.height / 2
+            // полоса — той же высоты, что у дорожки корутины: внизу холста, имя — над ней
+            val barTop = size.height - barCanvasHeight(rowHeight).toPx()
             var nameEnd = -1f
             row.blocks.forEach { block ->
                 val start = block.startMs * pxPerMs
@@ -381,6 +382,20 @@ internal fun laneTreeOrder(lanes: List<Lane>): List<Lane> {
     val children = lanes.groupBy { lane -> lane.parentId?.takeIf { it in ids } }
     fun subtree(lane: Lane): List<Lane> = listOf(lane) + children[lane.id].orEmpty().flatMap(::subtree)
     return children[null].orEmpty().sortedBy { it.run }.flatMap(::subtree)
+}
+
+/** Высота холста полосы — одна у дорожки корутины и у дорожки потока: полосы одной толщины. */
+internal fun barCanvasHeight(rowHeight: Dp): Dp = (rowHeight - 4.dp).coerceAtMost(24.dp)
+
+/**
+ * Где на полосе метка ⊘ — момент `cancel()`: пока корутина отменяется и после, если она доработала заметно
+ * позже сигнала (дольше [minGapMs]) — видно, что отмену получила, а остановилась только в конце. Отменилась
+ * сразу — метки нет: её закрыл бы значок ✕ в конце.
+ */
+internal fun cancelMarkMs(lane: Lane, minGapMs: Float): Long? {
+    val cancelMs = lane.cancelMs ?: return null
+    val end = lane.endMs ?: return cancelMs
+    return cancelMs.takeIf { end - cancelMs >= minGapMs }
 }
 
 /** Потоки в легенде — как дорожки потоков: main, потом по номеру; цвет при этом — по появлению ([threadOrder]). */
