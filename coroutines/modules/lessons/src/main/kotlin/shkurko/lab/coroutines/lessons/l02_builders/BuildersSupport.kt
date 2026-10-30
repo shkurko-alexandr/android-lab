@@ -20,9 +20,9 @@ class FakeShopApi(private val tracer: Tracer, private val latencyMs: Long = 1000
 
     private suspend fun <T> call(name: String, result: T, ms: Long = latencyMs): T {
         tracer.watch()
-        tracer.log("→ $name")
+        tracer.log("→ $name: запрос")
         tracer.pause(ms, name)
-        tracer.log("← $name")
+        tracer.log("← $name: ответ")
         return result
     }
 }

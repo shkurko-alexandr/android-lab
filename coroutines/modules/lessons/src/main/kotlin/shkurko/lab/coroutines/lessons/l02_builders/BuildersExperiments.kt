@@ -133,7 +133,8 @@ object BuildersLesson : Lesson(
                 title = "Старт: UNDISPATCHED",
                 description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +
                     "main: она начнётся, когда текущий код доделается (\"4\" — последней). " +
-                    "start = UNDISPATCHED выполняет её сразу, до первой приостановки (\"2\" — сразу за \"1\").",
+                    "UNDISPATCHED выполняет её сразу, до первой приостановки (\"2\" — за \"1\"). Чем это " +
+                    "отличается от Main.immediate и Unconfined — опыт 4.6.",
                 timeline = null,
             ) {
                 scope.launch(CoroutineName("parent")) {
@@ -150,7 +151,6 @@ object BuildersLesson : Lesson(
                     }
                     log("3: после launch")
                 }
-                // под вопросом: похож на 4.4 «Main.immediate»
             },
         )
     }
