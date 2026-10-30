@@ -182,7 +182,7 @@ object CancellationLesson : Lesson(
                 description = "Через 1 с у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +
                     "жив — запускает нового ребёнка. cancel() убил бы и родителя, и запускать " +
                     "в нём было бы уже нельзя.",
-                timeline = Timeline(startWindow = 3.seconds),
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
                 val name = CoroutineName("parent")
                 val parent = scope.launch(name) {

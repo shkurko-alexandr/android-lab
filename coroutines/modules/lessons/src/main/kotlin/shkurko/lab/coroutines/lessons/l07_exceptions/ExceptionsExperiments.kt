@@ -10,6 +10,7 @@ import kotlinx.coroutines.supervisorScope
 import shkurko.lab.coroutines.core.lesson.ExperimentAction
 import shkurko.lab.coroutines.core.lesson.Lesson
 import shkurko.lab.coroutines.core.lesson.Scenario
+import shkurko.lab.coroutines.core.lesson.Timeline
 import shkurko.lab.coroutines.core.trace.Tracer
 
 // Урок 7: опыты для экрана. Что изучаем — в Exceptions.kt.
@@ -61,6 +62,7 @@ object ExceptionsLesson : Lesson(
                 description = "async — ребёнок \"parent\". Он падает через 0,5 с, и родитель падает " +
                     "СРАЗУ, не дожидаясь await: ошибка ребёнка идёт вверх по дереву. try вокруг " +
                     "await не поможет — до него родитель не доживёт.",
+                timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
@@ -107,6 +109,7 @@ object ExceptionsLesson : Lesson(
                 description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0,5 с, " +
                     "но \"B\" и родитель работают дальше: ошибка остаётся у ребёнка. Её получает " +
                     "обработчик экрана. Без supervisorScope упали бы все.",
+                timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
@@ -133,6 +136,7 @@ object ExceptionsLesson : Lesson(
                 description = "launch(SupervisorJob()) не защищает детей: SupervisorJob становится " +
                     "родителем самой корутины, а её дети — обычные. \"A\" падает — \"B\" отменён, " +
                     "\"parent\" упал. Да ещё и выпал из дерева: дорожка не вложена в scope.",
+                timeline = Timeline(logEnds = true),
             ) {
                 val name = CoroutineName("parent")
                 scope.launch(SupervisorJob() + name) {

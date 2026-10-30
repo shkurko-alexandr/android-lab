@@ -118,7 +118,7 @@ object SuspendLesson : Lesson(
                         "его в поле и выходит — корутина приостановлена, поток свободен. «Позвонить»: resume, " +
                         "и корутина продолжается прямо внутри него. Позвони не сразу: пока ждёт, " +
                         "пунктир тянется, а поток main свободен.",
-                timeline = Timeline(TimelineMode.CHRONOLOGY),
+                timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 actions = listOf(
                     ExperimentAction("Ждать звонка") {
                         scope.launch(CoroutineName("guest-waiter")) {

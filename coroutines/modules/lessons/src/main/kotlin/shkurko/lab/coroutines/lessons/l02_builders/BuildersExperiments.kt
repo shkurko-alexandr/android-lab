@@ -57,19 +57,19 @@ object BuildersLesson : Lesson(
                 description = "«Последовательно»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
                     "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
-                    "дети вложены под \"screen\".",
+                    "дети вложены под \"root\".",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 actions = listOf(
                     ExperimentAction("Последовательно") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
-                        scope.launch(CoroutineName("screen")) {
+                        scope.launch(CoroutineName("root")) {
                             watch()
                             val dashboard = loadDashboardSequential(api)
                             log("готово: $dashboard")
                         }
                     },
                     ExperimentAction("Параллельно") {
-                        scope.launch(CoroutineName("screen")) {
+                        scope.launch(CoroutineName("root")) {
                             watch()
                             val dashboard = suspended("ждёт детей") {
                                 loadDashboardParallel(api)
@@ -87,14 +87,15 @@ object BuildersLesson : Lesson(
                     "Смотри: запрос начинается через 1 с — когда мы вызвали await().",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                scope.launch(CoroutineName("screen")) {
+                scope.launch(CoroutineName("root")) {
                     watch()
                     val lazyUser = async(
                         CoroutineName("lazy user"),
                         start = CoroutineStart.LAZY,
                     ) { api.user() }
                     // async создан, но не запущен
-                    log("isActive=${lazyUser.isActive}")
+                    val active = lazyUser.isActive
+                    log("lazyUser.isActive=$active")
                     pause(1000, "думаю…")
                     log("вызываю await()")
                     val user = suspended("await") { lazyUser.await() }
@@ -108,7 +109,7 @@ object BuildersLesson : Lesson(
                 description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
                     "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5 с.",
             ) {
-                scope.launch(CoroutineName("screen")) {
+                scope.launch(CoroutineName("root")) {
                     watch()
                     log("до coroutineScope")
                     coroutineScope {

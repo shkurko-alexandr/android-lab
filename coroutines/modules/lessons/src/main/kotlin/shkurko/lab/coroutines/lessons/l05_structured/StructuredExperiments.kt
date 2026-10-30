@@ -68,6 +68,7 @@ object StructuredLesson : Lesson(
                 title = "Отмена идёт вниз",
                 description = "Через 1 с отменяем родителя. Отмена автоматически распространяется на всех детей " +
                     "и внуков. Отменять каждого вручную не нужно.",
+                timeline = Timeline(logEnds = true),
             ) {
                 val name = CoroutineName("parent")
                 val parent = scope.launch(name) {
@@ -100,6 +101,7 @@ object StructuredLesson : Lesson(
                 description = "Через 1 с \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
                     "остальных детей → сам завершается с ошибкой → ошибка уходит в CoroutineExceptionHandler " +
                     "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
+                timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
@@ -126,7 +128,7 @@ object StructuredLesson : Lesson(
                 title = "Отмена ребёнка",
                 description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
                     "родитель и брат продолжают работу.",
-                timeline = Timeline(startWindow = 3.seconds),
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
                 scope.launch(CoroutineName("parent")) {
                     watch()
@@ -257,7 +259,7 @@ object StructuredLesson : Lesson(
                 description =
                     "Тот же \"child B\" падает, но родитель — scope с SupervisorJob. Ошибка ребёнка НЕ отменяет " +
                         "соседей и родителя. Так устроены viewModelScope и lifecycleScope. Подробно — в уроке 7.",
-                timeline = Timeline(startWindow = 3.seconds),
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
                 val parentJob = scope.coroutineContext[Job]
                 val supervisor = CoroutineScope(

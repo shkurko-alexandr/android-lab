@@ -79,12 +79,12 @@ class ExperimentRunOfLessonsTest {
     @Test
     fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
         // «По очереди и async»: второе действие — параллельное
-        val screen = lanes(2, "sequential").last { it.name == "screen" }
+        val root = lanes(2, "sequential").last { it.name == "root" }
 
         // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
         assertTrue(
-            screen.segments.any { it.kind == SegmentKind.SUSPENDED },
-            "screen ждёт await() — должна быть приостановлена, а не работать: ${screen.segments.map { it.kind }}",
+            root.segments.any { it.kind == SegmentKind.SUSPENDED },
+            "root ждёт await() — должна быть приостановлена, а не работать: ${root.segments.map { it.kind }}",
         )
     }
 

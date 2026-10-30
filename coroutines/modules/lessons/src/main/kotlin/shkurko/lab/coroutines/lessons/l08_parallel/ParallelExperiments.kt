@@ -61,6 +61,7 @@ object ParallelLesson : Lesson(
                 title = "Первый ответ",
                 description = "Три зеркала с разной скоростью. firstOf через select берёт первый ответ " +
                     "(\"mirror B\", 0,7 с) и отменяет остальные ✕ — ждать медленные незачем.",
+                timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("loader")) {
                     watch()
@@ -83,6 +84,7 @@ object ParallelLesson : Lesson(
                 description = "Файл 3 из 5 падает через 0,5 с. «Всё или ничего»: mapParallel (awaitAll) " +
                     "отменяет остальные ✕, \"loader\" падает 💥 — когда без одной части результат не нужен. " +
                     "«По отдельности»: mapSettled — остальные докачиваются ✓, у каждого свой Result.",
+                timeline = Timeline(logEnds = true),
                 actions = listOf(
                     ExperimentAction("Всё или ничего") {
                         scope.launch(CoroutineName("loader")) {

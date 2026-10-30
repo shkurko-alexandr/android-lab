@@ -74,7 +74,7 @@ object NoThreadsLesson : Lesson(
                 description = "«Удалить файлы»: корутина спрашивает и ждёт ответа в ask() — пунктир, main " +
                     "свободен. «Ответить «Да»»: ответ возвращается из ask(), и код продолжается следующей " +
                     "строкой. Сценарий с ожиданием пользователя читается сверху вниз, без колбэков.",
-                timeline = Timeline(TimelineMode.CHRONOLOGY),
+                timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 actions = listOf(
                     ExperimentAction("Удалить файлы") {
                         scope.launch(CoroutineName("delete")) {

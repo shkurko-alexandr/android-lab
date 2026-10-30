@@ -96,7 +96,7 @@ object ContextLesson : Lesson(
                     "блокирующее чтение БД — для такого IO и нужен. После блока имя и поток — снова как были.",
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
-                scope.launch(CoroutineName("screen")) {
+                scope.launch(CoroutineName("root")) {
                     watch()
                     log("до: ${currentName()}")
                     withContext(

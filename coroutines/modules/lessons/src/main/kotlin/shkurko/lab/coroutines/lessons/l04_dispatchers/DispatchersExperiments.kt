@@ -38,7 +38,7 @@ object DispatchersLesson : Lesson(
                     .availableProcessors()
                 logPlain("ядер: $cores")
                 repeat(cores + 2) { i ->
-                    val name = CoroutineName("cpu-$i")
+                    val name = CoroutineName("task-${i + 1}")
                     scope.launch(Dispatchers.Default + name) {
                         watch()
                         cpuWork(1000)
@@ -56,7 +56,7 @@ object DispatchersLesson : Lesson(
                 actions = listOf(
                     ExperimentAction("На Default") {
                         repeat(cores + 2) { i ->
-                            val name = CoroutineName("default-$i")
+                            val name = CoroutineName("default-${i + 1}")
                             scope.launch(Dispatchers.Default + name) {
                                 watch()
                                 blockThread(1000, "чтение файла")
@@ -66,7 +66,7 @@ object DispatchersLesson : Lesson(
                     },
                     ExperimentAction("На IO") {
                         repeat(cores + 2) { i ->
-                            val name = CoroutineName("io-$i")
+                            val name = CoroutineName("io-${i + 1}")
                             scope.launch(Dispatchers.IO + name) {
                                 watch()
                                 blockThread(1000, "чтение файла")
@@ -87,7 +87,7 @@ object DispatchersLesson : Lesson(
             ) {
                 val two = Dispatchers.IO.limitedParallelism(2)
                 repeat(6) { i ->
-                    val name = CoroutineName("task-$i")
+                    val name = CoroutineName("task-${i + 1}")
                     scope.launch(two + name) {
                         watch()
                         blockThread(800)
@@ -147,7 +147,7 @@ object DispatchersLesson : Lesson(
                     "withContext. Полоса одной корутины меняет цвет — это смена потоков.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                scope.launch(CoroutineName("screen")) {
+                scope.launch(CoroutineName("root")) {
                     watch()
                     log("показываем прогресс")
                     val raw = withContext(Dispatchers.IO) {
