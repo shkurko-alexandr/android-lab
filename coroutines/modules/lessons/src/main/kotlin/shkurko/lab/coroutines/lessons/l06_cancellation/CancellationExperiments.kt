@@ -30,22 +30,29 @@ object CancellationLesson : Lesson(
             Scenario(
                 id = "cpu-loop-ignores-cancel",
                 title = "CPU-цикл и отмена",
-                description = "Два цикла считают 3 с на Default, через 1 с их отменяют. \"crunch\" без точек " +
-                    "приостановки и проверок об отмене не знает: дорожка в ⊘ до конца цикла, строка после " +
-                    "цикла выполняется. \"checked\" вызывает ensureActive() на каждом шаге — обрывается сразу.",
+                description = "Два цикла считают 3 с на Default (6 шагов по 0,5 с), через 1 с их отменяют. " +
+                    "\"crunch\" без точек приостановки и проверок об отмене не знает: в логе шаги идут и после " +
+                    "отмены, уже с isActive=false, дорожка в ⊘ до конца. \"checked\" вызывает ensureActive() " +
+                    "на каждом шаге — обрывается сразу.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val cpu = Dispatchers.Default
                 val deaf = CoroutineName("crunch")
                 val a = scope.launch(cpu + deaf) {
                     watch()
-                    crunch(3000)
-                    log("после цикла, isActive=$isActive")
+                    repeat(6) { i ->
+                        crunch(500)
+                        log("шаг ${i + 1}, isActive=$isActive")
+                    }
+                    log("после цикла")
                 }
                 val checked = CoroutineName("checked")
                 val b = scope.launch(cpu + checked) {
                     watch()
-                    crunchCancellable(3000)
+                    repeat(6) { i ->
+                        crunchCancellable(500)
+                        log("шаг ${i + 1}")
+                    }
                     log("после цикла — не выполнится")
                 }
                 cancelAfter(scope, 1000, a, b)
@@ -112,8 +119,10 @@ object CancellationLesson : Lesson(
                     } catch (e: Exception) {
                         log("поймал ${e::class.simpleName}")
                     }
-                    log("считаю дальше, isActive=$isActive")
-                    crunch(1500)
+                    repeat(3) { i ->
+                        crunch(500)
+                        log("шаг ${i + 1}, isActive=$isActive")
+                    }
                 }
                 val b = scope.launch(CoroutineName("fixed")) {
                     watch()
