@@ -22,31 +22,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import shkurko.lab.coroutines.core.trace.Lane
-import shkurko.lab.coroutines.core.trace.LaneStatus
+import shkurko.lab.coroutines.core.timeline.LaneMark
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/**
- * Значок состояния корутины — одно семейство: кружок, внутри ✓, ✕ или !. Итог залит, «отменяется» — контуром
- * (ещё не кончилась), «идёт» — точка. [symbol] — как значок пишут в описаниях и логе: там он подменяется рисунком.
- */
-internal enum class LaneMark(val symbol: String, val label: String) {
-    RUNNING("●", "идёт"),
-    COMPLETED("✓", "готово"),
-    CANCELLING("⊘", "отменяется"),
-    CANCELLED("✕", "отменена"),
-    FAILED("💥", "ошибка"),
-}
-
+/** Значок состояния ([LaneMark]) — кружок этого размера в подписи, на полосе и в легенде. */
 internal val MarkSize: Dp = 14.dp
-
-internal fun laneMark(lane: Lane): LaneMark = when {
-    lane.isCancelling -> LaneMark.CANCELLING
-    lane.status == LaneStatus.ACTIVE -> LaneMark.RUNNING
-    lane.status == LaneStatus.COMPLETED -> LaneMark.COMPLETED
-    lane.status == LaneStatus.CANCELLED -> LaneMark.CANCELLED
-    else -> LaneMark.FAILED
-}
 
 /**
  * Цвета значков из темы: заливка итога, нейтральный — для отмены, [ground] — знак на заливке и фон под контуром

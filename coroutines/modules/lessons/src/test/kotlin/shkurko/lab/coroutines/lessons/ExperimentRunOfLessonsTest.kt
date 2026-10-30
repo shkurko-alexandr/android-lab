@@ -26,12 +26,12 @@ import shkurko.lab.coroutines.core.lesson.Screen
 import shkurko.lab.coroutines.core.lesson.TimelineMode
 import shkurko.lab.coroutines.core.lesson.crashHandler
 import shkurko.lab.coroutines.core.lesson.isBusy
+import shkurko.lab.coroutines.core.timeline.timelineWindowMs
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.LaneStatus
 import shkurko.lab.coroutines.core.trace.SegmentKind
 import shkurko.lab.coroutines.core.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.trace.Tracer
-import shkurko.lab.coroutines.core.ui.timelineWindowMs
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfLessonsTest {

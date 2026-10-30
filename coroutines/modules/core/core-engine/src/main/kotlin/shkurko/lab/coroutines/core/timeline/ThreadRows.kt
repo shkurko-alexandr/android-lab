@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.core.ui
+package shkurko.lab.coroutines.core.timeline
 
 import shkurko.lab.coroutines.core.trace.Lane
 import shkurko.lab.coroutines.core.trace.SegmentKind

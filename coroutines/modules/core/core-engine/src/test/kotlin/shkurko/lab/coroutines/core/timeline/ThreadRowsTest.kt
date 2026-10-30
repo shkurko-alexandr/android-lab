@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.core.ui
+package shkurko.lab.coroutines.core.timeline
 
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals

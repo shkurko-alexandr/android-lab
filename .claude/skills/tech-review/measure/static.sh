@@ -43,15 +43,16 @@ PY
 SRC="$DIR/src/main/kotlin"
 STRUCT=(
   "мест, применяющих мин. ширину отрезка|MinBarWidth\\.toPx"
-  "проверок статуса дорожки в ui|LaneStatus\\.|isCancelling"
-  "Composable-строк таймлайна|^private fun (LaneRow|ThreadRowView|TimelineRow)\\("
+  "проверок статуса дорожки в пакете ui|LaneStatus\\.|isCancelling"
+  "Composable-строк таймлайна в пакете ui|^private fun (LaneRow|ThreadRowView|TrackRow)\\("
   "импортов Compose в пакете timeline|^import androidx\\.compose"
 )
 for s in "${STRUCT[@]}"; do
   label=${s%%|*}; pattern=${s#*|}
   case $label in
-    *timeline*) files=$(find "$SRC" -path '*/core/timeline/*' -name '*.kt') ;;
-    *ui*|*таймлайна*|*отрезка*) files=$(find "$SRC" -path '*/core/ui/*' -name '*.kt'; find "$SRC" -path '*/core/timeline/*' -name '*.kt') ;;
+    *"пакете timeline"*) files=$(find "$SRC" -path '*/core/timeline/*' -name '*.kt') ;;
+    *"пакете ui"*) files=$(find "$SRC" -path '*/core/ui/*' -name '*.kt') ;;
+    *) files=$(find "$SRC" -path '*/core/ui/*' -name '*.kt'; find "$SRC" -path '*/core/timeline/*' -name '*.kt') ;;
   esac
   n=0; [ -n "$files" ] && n=$(grep -hcE "$pattern" $files | awk '{s+=$1} END {print s+0}')
   echo "$label: $n"
