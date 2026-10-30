@@ -1,0 +1,21 @@
+# Правила detekt поверх стандартных: метрики для /tech-review arch, а не стиль (стиль — ktlint, .editorconfig).
+# Пороги — цели уборки core-engine 2026-10-31: функция не сложнее 15 и не длиннее 120 строк.
+complexity:
+  CyclomaticComplexMethod:
+    allowedComplexity: 15
+  LongMethod:
+    allowedLines: 120
+  LongParameterList:
+    active: false # Composable с параметрами — норма Compose
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+style:
+  MagicNumber:
+    active: false # таймингам опытов и dp имена не нужны
+  MaxLineLength:
+    active: false # длину строк держит ktlint
+  ReturnCount:
+    active: false
+  WildcardImport:
+    active: false

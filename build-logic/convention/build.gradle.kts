@@ -9,4 +9,6 @@ dependencies {
     implementation(libs.kotlin.gradlePlugin)
     implementation(libs.compose.gradlePlugin)
     implementation(libs.spotless.gradlePlugin)
+    implementation(libs.detekt.gradlePlugin)
+    implementation(libs.kover.gradlePlugin)
 }
