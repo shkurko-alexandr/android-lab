@@ -16,11 +16,11 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     val progress: StateFlow<Progress> = _progress.asStateFlow()
 
     /** Сделан шаг [step] из [steps] опыта [key]. */
-    fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1) = change { it.withStep(key, step, steps) }
+    fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1): Unit = change { it.withStep(key, step, steps) }
 
-    fun reset(topic: Int) = change { it.withoutTopic(topic) }
+    fun reset(topic: Int): Unit = change { it.withoutTopic(topic) }
 
-    fun resetAll() = change { Progress() }
+    fun resetAll(): Unit = change { Progress() }
 
     private fun change(transform: (Progress) -> Progress) {
         val before = _progress.value

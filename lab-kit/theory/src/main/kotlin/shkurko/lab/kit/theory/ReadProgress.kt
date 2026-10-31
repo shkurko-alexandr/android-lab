@@ -31,11 +31,11 @@ class ReadProgress(private val store: ProgressStore) {
     /** Последняя открытая карточка темы: «Продолжить» ведёт на неё. Не путать с «прочитано» — это прогресс. */
     fun lastCard(topic: TheoryTopic): String? = store.getString(LAST_CARD + topic.id)
 
-    fun setLastCard(topic: TheoryTopic, card: TheoryCard) = store.putString(LAST_CARD + topic.id, card.id)
+    fun setLastCard(topic: TheoryTopic, card: TheoryCard): Unit = store.putString(LAST_CARD + topic.id, card.id)
 
-    fun reset(topic: TheoryTopic) = reset(listOf(topic))
+    fun reset(topic: TheoryTopic): Unit = reset(listOf(topic))
 
-    fun reset(part: TheoryPart) = reset(part.topics)
+    fun reset(part: TheoryPart): Unit = reset(part.topics)
 
     private fun reset(topics: List<TheoryTopic>) {
         _readIds.update { ids -> ids - topics.flatMap { it.cards }.map { it.id }.toSet() }

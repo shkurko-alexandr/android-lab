@@ -36,7 +36,7 @@ suspend fun <T> fanOut(
     input: ReceiveChannel<T>,
     workers: Int,
     handle: suspend (worker: Int, item: T) -> Unit,
-) = coroutineScope {
+): Unit = coroutineScope {
     repeat(workers) { id ->
         launch { for (item in input) handle(id, item) }
     }

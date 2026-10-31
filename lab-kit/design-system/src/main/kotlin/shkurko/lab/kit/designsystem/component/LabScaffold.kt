@@ -44,7 +44,7 @@ fun LabScaffold(
     large: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
-) = LabScaffold(
+): Unit = LabScaffold(
     titleContent = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     modifier = modifier,
     onBack = onBack,

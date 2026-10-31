@@ -66,10 +66,10 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     /** Новый запуск с нуля, но прошлые дорожки остаются — чтобы сравнить два запуска. */
-    fun restartAxis() = origin.set(NO_AXIS)
+    fun restartAxis(): Unit = origin.set(NO_AXIS)
 
     /** Следующие дорожки — запуск [label]: в сравнении над ними подпись, чей это запуск. */
-    fun startRun(label: String) = _snapshot.update { it.copy(runs = it.runs + label) }
+    fun startRun(label: String): Unit = _snapshot.update { it.copy(runs = it.runs + label) }
 
     // ---------------------------------------------------------------------------------------------
     // Регистрация корутин
@@ -127,10 +127,10 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     /** Лог из обычного (не suspend) кода — например, из обработчика нажатия кнопки. */
-    fun logPlain(text: String, isError: Boolean = false) = addLog(text, null, isError)
+    fun logPlain(text: String, isError: Boolean = false): Unit = addLog(text, null, isError)
 
     /** «▶ шаг» — экран запустил шаг опыта; строки опыта идут под ней. */
-    fun logRun(label: String) = addLog("▶ $label", null, isError = false, isRun = true)
+    fun logRun(label: String): Unit = addLog("▶ $label", null, isError = false, isRun = true)
 
     /**
      * Писать ли в лог, чем кончилась каждая корутина. Включает опыт ([shkurko.lab.coroutines.core.engine.model.Timeline.logEnds]),
@@ -144,7 +144,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     // ---------------------------------------------------------------------------------------------
 
     /** То же, что `delay(ms)`, но на таймлайне видно состояние «приостановлена» (поток свободен). */
-    suspend fun pause(ms: Long, note: String = "delay($ms)") = suspended(note) { delay(ms) }
+    suspend fun pause(ms: Long, note: String = "delay($ms)"): Unit = suspended(note) { delay(ms) }
 
     /**
      * Обернуть любую приостановку (await, join, receive…), чтобы она была видна на таймлайне.
@@ -163,7 +163,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * На таймлайне — оранжевый: поток занят и ничего полезного не делает.
      */
     @Suppress("SleepInsteadOfDelay") // суть опыта: поток занят, а не корутина ждёт
-    suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") = segment(SegmentKind.BLOCKED, note) {
+    suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)"): Unit = segment(SegmentKind.BLOCKED, note) {
         Thread.sleep(ms)
     }
 

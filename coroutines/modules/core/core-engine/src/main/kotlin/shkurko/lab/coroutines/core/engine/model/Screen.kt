@@ -43,5 +43,5 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
     }
 
     /** Новый запуск опыта или уход с него — работа прошлого запуска на новом экране не нужна. */
-    fun clear() = blocks.clear()
+    fun clear(): Unit = blocks.clear()
 }

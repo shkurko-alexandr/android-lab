@@ -69,7 +69,7 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
     }
 
     /** Экран закрыт — scope больше не нужен. После cancel() запустить в нём ничего нельзя. */
-    fun close() = scope.cancel()
+    fun close(): Unit = scope.cancel()
 }
 
 /** Таймлайн и лог перед шагом [step] опыта в режиме [mode]. */

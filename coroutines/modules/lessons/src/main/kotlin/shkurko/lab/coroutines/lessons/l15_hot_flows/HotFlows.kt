@@ -23,7 +23,9 @@ class CounterModel {
         _count.value = value
     }
 
-    fun increment() = _count.update { it + 1 }
+    fun increment() {
+        _count.update { it + 1 }
+    }
 }
 
 /**

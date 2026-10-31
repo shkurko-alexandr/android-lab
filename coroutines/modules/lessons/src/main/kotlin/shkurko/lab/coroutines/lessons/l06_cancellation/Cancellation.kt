@@ -33,7 +33,7 @@ suspend fun crunchCancellable(ms: Long): Long {
  * Блокирующий вызов, который понимает отмену: runInterruptible
  * прерывает поток, InterruptedException становится отменой.
  */
-suspend fun sleepInterruptible(ms: Long) =
+suspend fun sleepInterruptible(ms: Long): Unit =
     runInterruptible { Thread.sleep(ms) }
 
 /**

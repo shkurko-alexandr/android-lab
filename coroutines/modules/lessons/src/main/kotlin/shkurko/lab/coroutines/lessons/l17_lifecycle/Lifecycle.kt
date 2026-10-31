@@ -31,6 +31,6 @@ class Events {
     val flow: Flow<String> =
         channel.receiveAsFlow()
 
-    suspend fun send(event: String) =
+    suspend fun send(event: String): Unit =
         channel.send(event)
 }
