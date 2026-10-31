@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,10 +36,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.CounterText
-import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.OverflowMenu
@@ -86,38 +84,18 @@ fun TheoryCardsScreen(
     val reader = remember(topic) { TheoryTopicReader(topic) }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
+    val leave by rememberUpdatedState { theory.nextTopic(topic)?.let(onOpenTopic) ?: onBack() }
+    val state = remember(topic, pager) { TheoryCardsScreenState(pager, reader, scope) { leave() } }
     var confirmReset by remember { mutableStateOf(false) }
-    // тема закончена: полоса вверху на миг зеленеет, потом — следующая тема
-    var finishing by remember { mutableStateOf(false) }
 
     // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
     val introCard = remember(topic) { theory.introCard(topic) }
     val pageCard: (Int) -> TheoryCard = { page -> reader.card(page) ?: introCard }
-    // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
-    val leaveCard by rememberUpdatedState(onLeaveCard)
-    // Корутина экрана: snapshotFlow превращает состояние Compose во Flow.
-    // currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не останавливается
-    // на промежуточных карточках, и settledPage их бы пропустил.
-    LaunchedEffect(pager, topic) {
-        var previous = pager.currentPage
-        snapshotFlow { pager.currentPage }.collect { page ->
-            reader.cardsToMark(previous, page).forEach(progress::markRead)
-            if (page > 0) {
-                val place = reader.placeAfter(progress.lastCard(topic), page)
-                progress.setLastCard(topic, topic.cards.first { it.id == place })
-            }
-            if (page != previous) leaveCard(pageCard(previous))
-            previous = page
-        }
-    }
-    // ушли с экрана темы — тоже уход с карточки
-    DisposableEffect(topic) {
-        onDispose { leaveCard(pageCard(pager.currentPage)) }
-    }
+    MarkReadWhileReading(pager, topic, reader, progress) { onLeaveCard(pageCard(it)) }
 
     LabScaffold(
-        overline = { TopicOverline(pager.currentPage == 0, theory, theory.partOf(topic), topic, readIds, onOpenPart) },
-        titleContent = { TopicName(pager.currentPage == 0, theory.partOf(topic), topic) },
+        overline = { TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, onOpenPart) },
+        titleContent = { TopicName(state.isIntro, theory.partOf(topic), topic) },
         onBack = onBack,
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
@@ -125,134 +103,41 @@ fun TheoryCardsScreen(
             OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = { confirmReset = true })
         },
     ) { padding ->
-        val toPage: (Int) -> Unit = { page ->
-            if (page in 0..reader.lastPage) scope.launch { pager.animateScrollToPage(page) }
-        }
-        // со стартового экрана — сразу, без прокрутки через промежуточные карточки
-        val start: () -> Unit = {
-            scope.launch { pager.scrollToPage(reader.startPage(readIds, progress.lastCard(topic))) }
-        }
-        val intro = pager.currentPage == 0
-        val startAction = reader.startAction(readIds).label
-        val last = pager.currentPage == reader.lastPage
-        // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
-        val next = if (last) theory.nextTopic(topic) else null
-        val finish: () -> Unit = {
-            if (!finishing) {
-                finishing = true
-                scope.launch {
-                    delay(FINISH_FLASH_MS)
-                    theory.nextTopic(topic)?.let(onOpenTopic) ?: onBack()
-                }
-            }
-        }
-        val act: (PageTap) -> Unit = { action ->
-            when (action) {
-                PageTap.Back -> toPage(pager.currentPage - 1)
-                PageTap.Start -> start()
-                PageTap.Next -> toPage(pager.currentPage + 1)
-                PageTap.Finish -> finish()
-                PageTap.None -> Unit
-            }
-        }
-        // жест создаётся один раз на тему — через rememberUpdatedState он видит свежие readIds и лямбды
-        val onTap by rememberUpdatedState(act)
+        val act: (PageTap) -> Unit = { state.act(it, readIds, progress.lastCard(topic)) }
         Column(Modifier.padding(padding).fillMaxSize()) {
-            // Где я в теме: шаги (или полоса, если карточек много) и "5 / 19" справа — под заголовком.
-            // На стартовом экране полоса невидима, но место держит: карта не меняет размер и экран не скачет.
-            val stepsAlpha by animateFloatAsState(if (pager.currentPage == 0) 0f else 1f, label = "steps")
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = LabTheme.spacing.screen)
-                    .alpha(stepsAlpha),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                StepsBar(
-                    current = pager.currentPage - 1,
-                    total = topic.cards.size,
-                    isDone = { topic.cards[it].id in readIds },
-                    done = finishing,
-                    modifier = Modifier.weight(1f),
-                )
-                val total = topic.cards.size
-                CounterText(
-                    "${pager.currentPage} / $total · ${reader.percent(readIds)} %",
-                    widest = "$total / $total · 100 %",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = LabTheme.spacing.s),
-                )
-            }
+            CardsProgressRow(state, topic, readIds, reader.percent(readIds))
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
             // (зоны — в TheoryTopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
             // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
+            val onTap by rememberUpdatedState { x: Float -> act(reader.tapAction(x, state.page)) }
             HorizontalPager(
                 state = pager,
                 userScrollEnabled = false,
                 contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
                 pageSpacing = LabTheme.spacing.s,
                 modifier = Modifier.weight(1f).pointerInput(topic) {
-                    detectTapGestures { tap -> onTap(reader.tapAction(tap.x / size.width, pager.currentPage)) }
+                    detectTapGestures { tap -> onTap(tap.x / size.width) }
                 },
             ) { page ->
                 if (page == 0) {
                     TopicIntro(theory, topic, readIds)
                 } else {
-                    TheoryCardView(
-                        topic.cards[page - 1],
-                        experiments,
-                        onOpenExperiments,
-                        progress::markRead,
-                    )
+                    TheoryCardView(topic.cards[page - 1], experiments, onOpenExperiments, progress::markRead)
                 }
             }
-
-            // Три кнопки в ряд должны влезть в телефон шириной 393 dp рядом с длинной «Следующая тема»:
-            // поля ряда меньше экранных (у текстовых кнопок свои отступы), у «Назад» нет стрелки.
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // на стартовом экране — выйти из темы: так можно прервать чтение
-                TextButton(onClick = { if (intro) onOpenPart() else toPage(pager.currentPage - 1) }) {
-                    Text(if (intro) "К темам" else "Назад")
-                }
-                // Отзыв — в нижнем ряду между кнопками: на виду, и карточке остаётся больше места
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    if (onFeedback != null) {
-                        val card = pageCard(pager.currentPage)
-                        FeedbackButton(draft = draftRatings[card.id], sent = ratings[card.id]) { onFeedback(card) }
+            CardsBottomBar(
+                state = state,
+                startLabel = reader.startAction(readIds).label,
+                hasNextTopic = theory.nextTopic(topic) != null,
+                onOpenPart = onOpenPart,
+                act = act,
+                feedback = onFeedback?.let { open ->
+                    {
+                        val card = pageCard(state.page)
+                        FeedbackButton(draft = draftRatings[card.id], sent = ratings[card.id]) { open(card) }
                     }
-                }
-                Button(
-                    onClick = {
-                        act(
-                            when {
-                                intro -> PageTap.Start
-                                last -> PageTap.Finish
-                                else -> PageTap.Next
-                            },
-                        )
-                    },
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                ) {
-                    Text(
-                        when {
-                            intro -> startAction
-                            next != null -> "Следующая тема"
-                            last -> "К темам"
-                            else -> "Далее"
-                        },
-                    )
-                    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                    Icon(
-                        if (last && next == null) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                        contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize),
-                    )
-                }
-            }
+                },
+            )
         }
     }
 
@@ -262,9 +147,129 @@ fun TheoryCardsScreen(
             title = topic.title,
             onReset = {
                 progress.reset(topic)
-                scope.launch { pager.scrollToPage(0) }
+                state.restart()
             },
             onDismiss = { confirmReset = false },
         )
+    }
+}
+
+/**
+ * Чтение темы: пролистанные карточки засчитываются, место запоминается. Корутина экрана: snapshotFlow превращает
+ * состояние Compose во Flow. currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не
+ * останавливается на промежуточных карточках, и settledPage их бы пропустил. Ушли со страницы или с экрана —
+ * [onLeave] (там отправляется черновик отзыва).
+ */
+@Composable
+private fun MarkReadWhileReading(
+    pager: PagerState,
+    topic: TheoryTopic,
+    reader: TheoryTopicReader,
+    progress: ReadProgress,
+    onLeave: (page: Int) -> Unit,
+) {
+    // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
+    val leave by rememberUpdatedState(onLeave)
+    LaunchedEffect(pager, topic) {
+        var previous = pager.currentPage
+        snapshotFlow { pager.currentPage }.collect { page ->
+            reader.cardsToMark(previous, page).forEach(progress::markRead)
+            if (page > 0) {
+                val place = reader.placeAfter(progress.lastCard(topic), page)
+                progress.setLastCard(topic, topic.cards.first { it.id == place })
+            }
+            if (page != previous) leave(previous)
+            previous = page
+        }
+    }
+    DisposableEffect(topic) {
+        onDispose { leave(pager.currentPage) }
+    }
+}
+
+/**
+ * Где я в теме: шаги (или полоса, если карточек много) и «5 / 19 · 26 %» справа — под заголовком. На стартовом
+ * экране полоса невидима, но место держит: карта не меняет размер и экран не скачет.
+ */
+@Composable
+private fun CardsProgressRow(state: TheoryCardsScreenState, topic: TheoryTopic, readIds: Set<String>, percent: Int) {
+    val alpha by animateFloatAsState(if (state.isIntro) 0f else 1f, label = "steps")
+    val total = topic.cards.size
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        StepsBar(
+            current = state.page - 1,
+            total = total,
+            isDone = { topic.cards[it].id in readIds },
+            done = state.finishing,
+            modifier = Modifier.weight(1f),
+        )
+        CounterText(
+            "${state.page} / $total · $percent %",
+            widest = "$total / $total · 100 %",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = LabTheme.spacing.s),
+        )
+    }
+}
+
+/**
+ * Три кнопки в ряд должны влезть в телефон шириной 393 dp рядом с длинной «Следующая тема»: поля ряда меньше
+ * экранных (у текстовых кнопок свои отступы), у «Назад» нет стрелки. Отзыв ([feedback]) — между кнопками:
+ * на виду, и карточке остаётся больше места.
+ */
+@Composable
+private fun CardsBottomBar(
+    state: TheoryCardsScreenState,
+    startLabel: String,
+    hasNextTopic: Boolean,
+    onOpenPart: () -> Unit,
+    act: (PageTap) -> Unit,
+    feedback: (@Composable () -> Unit)?,
+) {
+    val intro = state.isIntro
+    val last = state.isLast
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // на стартовом экране — выйти из темы: так можно прервать чтение
+        TextButton(onClick = { if (intro) onOpenPart() else act(PageTap.Back) }) {
+            Text(if (intro) "К темам" else "Назад")
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback?.invoke() }
+        Button(
+            onClick = {
+                act(
+                    if (intro) {
+                        PageTap.Start
+                    } else if (last) {
+                        PageTap.Finish
+                    } else {
+                        PageTap.Next
+                    },
+                )
+            },
+            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        ) {
+            // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
+            Text(
+                when {
+                    intro -> startLabel
+                    last && hasNextTopic -> "Следующая тема"
+                    last -> "К темам"
+                    else -> "Далее"
+                },
+            )
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Icon(
+                if (last && !hasNextTopic) LabIcons.CheckCircle else LabIcons.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(ButtonDefaults.IconSize),
+            )
+        }
     }
 }

@@ -1,18 +1,16 @@
 # Правила detekt поверх стандартных — docs/KOTLIN.md. Находка валит `./gradlew detekt`; перед пушем — tools/detekt.sh.
 # Новое правило включаем по одному: включить → исправить все находки в обоих курсах и lab-kit → коммит.
-# Исключение — с причиной; «волна N» — временное, уходит с рефакторингом из плана (docs/KOTLIN.md).
+# Исключение — только с причиной в комментарии; временных исключений нет.
 # Учебный код уроков (lessons/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
 complexity:
   CyclomaticComplexMethod:
     allowedComplexity: 15
     excludes:
       - '**/codeextractor/ExperimentCode.kt' # разбор Kotlin по скобкам — сложен по природе; под тестами, вне APK
-      - '**/theory/TheoryCardsScreen.kt' # волна 4: экран по зонам
   LongMethod:
     allowedLines: 120
     excludes:
       - '**/lessons/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
-      - '**/theory/TheoryCardsScreen.kt' # волна 4
   LongParameterList:
     active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh
   TooManyFunctions:
