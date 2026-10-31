@@ -80,21 +80,17 @@ class TimelineModelTest {
 
     @Test
     fun endMarkGoesAfterShortLastSegmentDrawnWiderThanItLasts() {
-        // 4.5 Unconfined: «после delay» длится миллисекунды, но рисуется 4 dp — значок не должен лечь на неё
-        val instantEnd = lane(
-            Segment(SegmentKind.SUSPENDED, "main", 0, 500),
-            Segment(SegmentKind.RUNNING, "DefaultExecutor", 500, 501),
-        )
-            .copy(status = LaneStatus.COMPLETED, endMs = 501)
-        val longEnd = lane(
-            Segment(SegmentKind.RUNNING, "main", 0, 1_000),
-        ).copy(status = LaneStatus.COMPLETED, endMs = 1_000)
+        // 4.5 Unconfined: «после delay» длится миллисекунды, но рисуется 10 px — значок не должен лечь на неё
+        val lane = lane(
+            Segment(SegmentKind.SUSPENDED, "main", 0, 500, seq = 1, endSeq = 2),
+            Segment(SegmentKind.RUNNING, "DefaultExecutor", 500, 501, seq = 2, endSeq = 3),
+        ).copy(status = LaneStatus.COMPLETED, endMs = 501)
 
-        val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
-        fun markX(lane: Lane) = TrackGeometry.of(track(lane), pxPerMs = 1f, now = 0, metrics).endMarkX
+        val g = geometries(listOf(lane), widthPx = 1_000f, windowMs = 1_000).single()
 
-        assertEquals(510f + 2f + 7f, markX(instantEnd), "за чертой 10 px, а не за концом 501")
-        assertEquals(1_000f + 2f + 7f, markX(longEnd))
+        val last = g.spans.last()
+        assertTrue(last.endPx - last.startPx >= metrics.minBarPx, "черта не уже 10 px: $last")
+        assertEquals(last.endPx + metrics.gapPx + metrics.markPx / 2, g.endMarkX, "значок — сразу за чертой")
     }
 
     @Test
@@ -102,18 +98,52 @@ class TimelineModelTest {
         // 1.4 «Через withContext»: старт на main длится миллисекунды, рисуется 10 px — работа на worker начинается
         // за ним, а не поверх, иначе старт на main не виден
         val lane = lane(
-            Segment(SegmentKind.RUNNING, "main", 0, 2),
-            Segment(SegmentKind.RUNNING, "worker-1", 2, 2_000),
-            Segment(SegmentKind.RUNNING, "main", 2_000, 2_001),
+            Segment(SegmentKind.RUNNING, "main", 0, 2, seq = 1, endSeq = 2),
+            Segment(SegmentKind.RUNNING, "worker-1", 2, 2_000, seq = 2, endSeq = 3),
+            Segment(SegmentKind.RUNNING, "main", 2_000, 2_001, seq = 3, endSeq = 4),
         ).copy(status = LaneStatus.COMPLETED, endMs = 2_001)
-        val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
 
-        val spans = TrackGeometry.of(track(lane), pxPerMs = 0.1f, now = 0, metrics).spans
+        val spans = geometries(listOf(lane), widthPx = 200f, windowMs = 2_000).single().spans
 
-        assertEquals(listOf(0f, 10f, 200f), spans.map { it.startPx })
+        assertTrue(spans.first().endPx - spans.first().startPx >= metrics.minBarPx, "${spans.first()}")
         spans.zipWithNext().forEach { (previous, next) ->
-            assertTrue(next.startPx >= previous.endPx, "$previous / $next")
+            assertEquals(previous.endPx, next.startPx, "следующий — сразу за предыдущим: $previous / $next")
         }
+    }
+
+    @Test
+    fun startsAtSameMomentStandAtSameXOnThreadAndOnCoroutineRows() {
+        // 4.6 «Три сразу»: три корутины стартуют на main в 0 мс и засыпают — засечки на потоке встали лесенкой,
+        // а у корутин все в 0: дорожки потоков и корутин разошлись
+        val lanes = (1..3).map { i ->
+            lane(
+                Segment(SegmentKind.RUNNING, "main", 0, 0, seq = 2L * i - 1, endSeq = 2L * i),
+                Segment(SegmentKind.SUSPENDED, "main", 0, 500, seq = 2L * i, endSeq = 10L + i),
+            ).copy(id = i, name = "c$i")
+        }
+
+        val (threads, coroutines) = geometries(lanes, widthPx = 500f, windowMs = 1_000, TimelineLanes.BOTH)
+            .partition { it.spans.first().bar.name != null }
+        val onThread = threads.single().spans.map { it.startPx to it.endPx }
+        val onCoroutines = coroutines.map { g -> g.spans.first().let { it.startPx to it.endPx } }
+
+        assertEquals(onCoroutines, onThread)
+        assertEquals(3, onThread.map { it.first }.distinct().size, "засечки одного момента — лесенкой: $onThread")
+    }
+
+    private val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
+
+    /** Геометрия всех дорожек по общей оси — как их рисует таймлайн. */
+    private fun geometries(
+        lanes: List<Lane>,
+        widthPx: Float,
+        windowMs: Long,
+        view: TimelineLanes = TimelineLanes.COROUTINES,
+    ): List<TrackGeometry> {
+        val tracks = TimelineModel.of(TraceSnapshot(lanes = lanes), view, TimelineMode.SEPARATE)
+            .rows.filterIsInstance<TimelineRow.Track>()
+        val axis = TimelineAxis.of(tracks, widthPx, windowMs, metrics.minBarPx)
+        return tracks.map { TrackGeometry.of(it, axis, now = 0, metrics) }
     }
 
     @Test
@@ -256,11 +286,6 @@ class TimelineModelTest {
 
         assertEquals(listOf(2L, 3L, 5L, 8L, 13L, 21L, 34L, 55L).map { it * 1000 }, windows)
     }
-
-    /** Дорожка корутины из модели — как её рисует таймлайн. */
-    private fun track(lane: Lane) =
-        TimelineModel.of(TraceSnapshot(lanes = listOf(lane)), TimelineLanes.COROUTINES, TimelineMode.SEPARATE)
-            .rows.filterIsInstance<TimelineRow.Track>().single()
 
     private fun lane(vararg segments: Segment) = Lane(
         id = 1,

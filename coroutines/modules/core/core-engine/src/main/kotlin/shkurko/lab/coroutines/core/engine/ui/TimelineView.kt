@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
@@ -52,6 +53,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.timeline.BarStyle
 import shkurko.lab.coroutines.core.engine.timeline.LaneMark
+import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
 import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
 import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
 import shkurko.lab.coroutines.core.engine.timeline.Tone
@@ -106,8 +108,30 @@ fun TimelineView(
         { thread: String -> threadPalette[model.threadColors.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
     }
 
-    Column(modifier) {
-        Scale(windowMs, Modifier.padding(vertical = LabTheme.spacing.xs))
+    BoxWithConstraints(modifier) {
+        val tracks = remember(model) { model.rows.filterIsInstance<TimelineRow.Track>() }
+        val density = LocalDensity.current
+        val barsWidthPx = with(density) { (maxWidth - LabelWidth).toPx() }.coerceAtLeast(1f)
+        val minBarPx = with(density) { MinBarWidth.toPx() }
+        // ось одна на все дорожки и шкалу: один момент — один x на потоках и на корутинах
+        val axis by remember(tracks, barsWidthPx, minBarPx) {
+            derivedStateOf { TimelineAxis.of(tracks, barsWidthPx, windowMs, minBarPx) }
+        }
+        TimelineColumn(model, started, { nowMs }, { axis }, threadColor)
+    }
+}
+
+/** Шкала, дорожки и легенда — по общей оси [axis]. */
+@Composable
+private fun TimelineColumn(
+    model: TimelineModel,
+    started: Boolean,
+    now: () -> Long,
+    axis: () -> TimelineAxis,
+    threadColor: (String) -> Color,
+) {
+    Column {
+        Scale(axis, Modifier.padding(vertical = LabTheme.spacing.xs))
         if (model.isEmpty) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 // Опыт, блокирующий main, замораживает экран на этом кадре: подпись объясняет, чего ждём.
@@ -133,7 +157,7 @@ fun TimelineView(
                         when (row) {
                             is TimelineRow.Section -> SectionLabel(row.title)
                             is TimelineRow.RunHeader -> RunHeader(row.label)
-                            is TimelineRow.Track -> TrackRow(row, { nowMs }, windowMs, threadColor, rowHeight)
+                            is TimelineRow.Track -> TrackRow(row, now, axis, threadColor, rowHeight)
                         }
                     }
                 }
@@ -161,7 +185,7 @@ private fun Tone.color(): Color = when (this) {
 private fun TrackRow(
     track: TimelineRow.Track,
     now: () -> Long,
-    windowMs: Long,
+    axis: () -> TimelineAxis,
     threadColor: (String) -> Color,
     rowHeight: Dp,
 ) {
@@ -215,16 +239,16 @@ private fun TrackRow(
         // у дорожки потока над полосой — имена корутин, поэтому холст выше; полоса — той же толщины внизу
         val canvasHeight = if (track.namesAbove) rowHeight - 4.dp else barHeight
         Canvas(Modifier.weight(1f).height(canvasHeight).clipToBounds()) {
-            val pxPerMs = size.width / windowMs
-            for (second in 0..windowMs / 1000) {
-                val x = second * 1000 * pxPerMs
+            val frameAxis = axis()
+            for (second in 0..frameAxis.windowMs / 1000) {
+                val x = frameAxis.x(second * 1000, TimelineAxis.BEFORE)
                 drawLine(gridColor, Offset(x, 0f), Offset(x, size.height))
             }
             val barTop = size.height - barHeight.toPx()
             val r = minOf(MarkSize.toPx(), barHeight.toPx()) / 2
             val geometry = TrackGeometry.of(
                 track,
-                pxPerMs,
+                frameAxis,
                 now(),
                 TrackMetrics(MinBarWidth.toPx(), 2 * r, MarkGap.toPx()),
             )

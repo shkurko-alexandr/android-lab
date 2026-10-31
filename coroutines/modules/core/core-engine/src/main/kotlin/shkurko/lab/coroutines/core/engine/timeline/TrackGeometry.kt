@@ -7,25 +7,27 @@ data class TrackMetrics(val minBarPx: Float, val markPx: Float, val gapPx: Float
 data class Span(val bar: Bar, val startPx: Float, val endPx: Float)
 
 /**
- * Где на дорожке что рисуется, px — одно место для полос и значков. Короткий отрезок нарисован шире своей
- * длительности, поэтому всё, что за ним, — следующий отрезок и значок итога — стоит за его нарисованным концом.
- * [endMarkX], [cancelMarkX] — центры значков.
+ * Где на дорожке что рисуется, px — одно место для полос и значков. Всё — по общей оси [TimelineAxis]: короткий
+ * отрезок уже занял на ней свою ширину, поэтому следующий отрезок и значок итога стоят за ним, а дорожки потоков
+ * и корутин — друг под другом. [endMarkX], [cancelMarkX] — центры значков.
  */
 data class TrackGeometry(val spans: List<Span>, val endMarkX: Float?, val cancelMarkX: Float?) {
     companion object {
-        fun of(track: TimelineRow.Track, pxPerMs: Float, now: Long, metrics: TrackMetrics): TrackGeometry {
-            // Короткий отрезок рисуется шире своей длительности — следующий начинается за ним, а не поверх
-            var drawnTo = Float.NEGATIVE_INFINITY
+        fun of(track: TimelineRow.Track, axis: TimelineAxis, now: Long, metrics: TrackMetrics): TrackGeometry {
+            val nowX = axis.x(now, TimelineAxis.AFTER)
             val spans = track.bars.map { bar ->
-                val start = maxOf(bar.startMs * pxPerMs, drawnTo)
-                val end = maxOf(start + metrics.minBarPx, (bar.endMs ?: now) * pxPerMs)
-                Span(bar, start, end).also { drawnTo = end }
+                val start = axis.x(bar.startMs, bar.seq)
+                // идущий отрезок растёт до «сейчас»; только начался — уже видно черту
+                val end = bar.endMs?.let { axis.x(it, bar.endSeq) } ?: maxOf(start + metrics.minBarPx, nowX)
+                Span(bar, start, end)
             }
-            val drawnEnd = maxOf((track.endMs ?: now) * pxPerMs, spans.maxOfOrNull { it.endPx } ?: 0f)
+            // итог — после всех событий своей мс: итоги одного момента стоят в одну вертикаль
+            val trackEnd = track.endMs?.let { axis.x(it, TimelineAxis.AFTER) } ?: nowX
+            val drawnEnd = maxOf(trackEnd, spans.maxOfOrNull { it.endPx } ?: 0f)
             val endMarkX = (drawnEnd + metrics.gapPx + metrics.markPx / 2).takeIf { track.mark?.isFinal == true }
-            val markGapMs = (metrics.markPx + metrics.gapPx) / pxPerMs
+            val markGapMs = (metrics.markPx + metrics.gapPx) / axis.pxPerMs
             val cancelMs = cancelMarkMs(track.cancelMs, track.endMs, minGapMs = markGapMs)
-            return TrackGeometry(spans, endMarkX, cancelMs?.let { it * pxPerMs })
+            return TrackGeometry(spans, endMarkX, cancelMs?.let { axis.x(it, TimelineAxis.BEFORE) })
         }
     }
 }

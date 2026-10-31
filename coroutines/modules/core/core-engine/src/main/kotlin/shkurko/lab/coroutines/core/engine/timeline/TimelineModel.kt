@@ -111,8 +111,19 @@ enum class BarStyle(val label: String) {
     DASHED("приостановлена, поток свободен"),
 }
 
-/** Отрезок полосы, мс: [endMs] null — ещё идёт; цвет — поток [thread]; [name] — подпись над блоком дорожки потока. */
-data class Bar(val startMs: Long, val endMs: Long?, val style: BarStyle, val thread: String, val name: String? = null)
+/**
+ * Отрезок полосы, мс: [endMs] null — ещё идёт; цвет — поток [thread]; [name] — подпись над блоком дорожки потока.
+ * [seq], [endSeq] — события Tracer на его концах ([shkurko.lab.coroutines.core.engine.trace.Segment.seq]).
+ */
+data class Bar(
+    val startMs: Long,
+    val endMs: Long?,
+    val style: BarStyle,
+    val thread: String,
+    val name: String? = null,
+    val seq: Long = 0,
+    val endSeq: Long = 0,
+)
 
 internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
     SegmentKind.RUNNING -> BarStyle.SOLID
@@ -131,7 +142,9 @@ private fun laneTrack(lane: Lane): TimelineRow.Track {
             detailTone = view.detailTone,
             indent = lane.depth,
         ),
-        bars = lane.segments.map { Bar(it.startMs, it.endMs, barStyle(it.kind), it.thread) },
+        bars = lane.segments.map {
+            Bar(it.startMs, it.endMs, barStyle(it.kind), it.thread, seq = it.seq, endSeq = it.endSeq)
+        },
         mark = view.mark,
         endMs = lane.endMs,
         cancelMs = lane.cancelMs,
@@ -142,7 +155,15 @@ private fun threadTrack(row: ThreadRow) = TimelineRow.Track(
     key = "thread-${row.thread}",
     label = TrackLabel(row.thread, threadDetail(row), Tone.NORMAL, Tone.MUTED),
     bars = row.blocks.map { block ->
-        Bar(block.startMs, block.endMs, barStyle(block.kind), row.thread, block.coroutine.takeIf { block.labeled })
+        Bar(
+            block.startMs,
+            block.endMs,
+            barStyle(block.kind),
+            row.thread,
+            block.coroutine.takeIf { block.labeled },
+            block.seq,
+            block.endSeq,
+        )
     },
     namesAbove = true,
 )

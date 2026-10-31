@@ -14,6 +14,8 @@ internal data class ThreadBlock(
     val startMs: Long,
     val endMs: Long?,
     val labeled: Boolean = false,
+    val seq: Long = 0,
+    val endSeq: Long = 0,
 )
 
 /** Дорожка потока: кто и когда его занимал. */
@@ -31,12 +33,15 @@ internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyL
             .map { lane.name to it }
     }
     // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
-    val plain = threadWork.map { it.thread to ThreadBlock(it.label, SegmentKind.BLOCKED, it.startMs, it.endMs) }
+    val plain = threadWork.map {
+        it.thread to ThreadBlock(it.label, SegmentKind.BLOCKED, it.startMs, it.endMs, seq = it.seq, endSeq = it.endSeq)
+    }
     val all = work.map { (name, segment) ->
-        segment.thread to ThreadBlock(name, segment.kind, segment.startMs, segment.endMs)
+        segment.thread to
+            ThreadBlock(name, segment.kind, segment.startMs, segment.endMs, seq = segment.seq, endSeq = segment.endSeq)
     } + plain
     return all.groupBy({ it.first }, { it.second }).toSortedMap(threadRowOrder).map { (thread, unsorted) ->
-        val blocks = unsorted.sortedBy { it.startMs }
+        val blocks = unsorted.sortedWith(compareBy({ it.startMs }, { it.seq }))
         // подпись — у первого блока корутины подряд: соседние блоки одной корутины не повторяют имя
         val labeled = blocks.zip(listOf(null) + blocks) { block, previous ->
             block.copy(labeled = previous?.coroutine != block.coroutine)

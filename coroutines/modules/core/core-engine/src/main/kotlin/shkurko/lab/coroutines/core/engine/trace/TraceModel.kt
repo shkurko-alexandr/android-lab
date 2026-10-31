@@ -25,6 +25,12 @@ data class Segment(
      * и сигнала об этом нет; null — отрезок закрывает следующая отметка.
      */
     val waitsIn: Job? = null,
+    /**
+     * Номер события Tracer, открывшего отрезок, и закрывшего его: порядок событий одной миллисекунды. По нему ось
+     * ставит засечки одного момента лесенкой одинаково на дорожках потоков и корутин.
+     */
+    val seq: Long = 0,
+    val endSeq: Long = 0,
 )
 
 enum class LaneStatus { ACTIVE, COMPLETED, CANCELLED, FAILED }
@@ -65,7 +71,15 @@ data class LogLine(
  * Поток, занятый не корутиной (колбэк старого API на своём потоке): блок [label] на дорожке потока [thread].
  * [endMs] null — ещё занят.
  */
-data class ThreadWork(val id: Int, val thread: String, val label: String, val startMs: Long, val endMs: Long? = null)
+data class ThreadWork(
+    val id: Int,
+    val thread: String,
+    val label: String,
+    val startMs: Long,
+    val endMs: Long? = null,
+    val seq: Long = 0,
+    val endSeq: Long = 0,
+)
 
 /** [runs] — подписи запусков на таймлайне по порядку: в сравнении их два, и дорожки подписаны по запускам. */
 data class TraceSnapshot(

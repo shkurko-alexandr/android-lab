@@ -48,6 +48,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private val origin = AtomicLong(NO_AXIS)
     private val ids = AtomicInteger()
 
+    /** Номер следующего события: [Segment.seq]. */
+    private val events = AtomicLong()
+
     /** Миллисекунды от начала оси; до первой корутины — 0. */
     fun now(): Long = origin.get().let { if (it == NO_AXIS) 0 else clock() - it }
 
@@ -92,7 +95,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             name = context[CoroutineName]?.name ?: "coroutine",
             depth = parent?.let { it.depth + 1 } ?: 0,
             job = job,
-            segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now())),
+            segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now(), seq = events.incrementAndGet())),
             run = _snapshot.value.runs.lastIndex.coerceAtLeast(0),
             parentId = parent?.id,
         )
@@ -205,12 +208,12 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * `tracer.threadBusy("ждёт сервер") { Thread.sleep(2000) }` — так видно поток старого API рядом с корутинами.
      */
     fun <T> threadBusy(label: String, block: () -> T): T {
-        val work = ThreadWork(ids.incrementAndGet(), currentThreadName(), label, now())
+        val work = ThreadWork(ids.incrementAndGet(), currentThreadName(), label, now(), seq = events.incrementAndGet())
         _snapshot.update { it.copy(threadWork = it.threadWork + work) }
         try {
             return block()
         } finally {
-            val ended = work.copy(endMs = now())
+            val ended = work.copy(endMs = now(), endSeq = events.incrementAndGet())
             _snapshot.update { snapshot ->
                 snapshot.copy(threadWork = snapshot.threadWork.map { if (it.id == work.id) ended else it })
             }
@@ -273,21 +276,23 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private fun mark(job: Job, kind: SegmentKind, note: String? = null, waitsIn: Job? = null) {
         val time = now()
+        val seq = events.incrementAndGet()
         val thread = currentThreadName()
-        val segment = Segment(kind, thread, time, note = note, waitsIn = waitsIn)
+        val segment = Segment(kind, thread, time, note = note, waitsIn = waitsIn, seq = seq)
         updateLane(job) { lane ->
             if (lane.status !=
                 LaneStatus.ACTIVE
             ) {
                 lane
             } else {
-                lane.copy(segments = lane.segments.closeLast(time) + segment)
+                lane.copy(segments = lane.segments.closeLast(time, seq) + segment)
             }
         }
     }
 
     private fun finish(job: Job, cause: Throwable?) {
         val time = now()
+        val seq = events.incrementAndGet()
         val error = cause?.takeUnless { it is CancellationException }?.let(::errorMessage)
         val (status, text) = when {
             cause == null -> LaneStatus.COMPLETED to "✓ завершена"
@@ -296,7 +301,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         updateLane(job) {
-            it.copy(segments = it.segments.closeLast(time), status = status, endMs = time, cause = error)
+            it.copy(segments = it.segments.closeLast(time, seq), status = status, endMs = time, cause = error)
         }
         if (logEnds) {
             val end = EndLogQueue.End(lane.id, lane.name, text, isError = status == LaneStatus.FAILED)
@@ -318,9 +323,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
     }
 
-    private fun List<Segment>.closeLast(time: Long): List<Segment> {
+    private fun List<Segment>.closeLast(time: Long, seq: Long): List<Segment> {
         val last = lastOrNull() ?: return this
-        return if (last.endMs == null) dropLast(1) + last.copy(endMs = time) else this
+        return if (last.endMs == null) dropLast(1) + last.copy(endMs = time, endSeq = seq) else this
     }
 
     private companion object {

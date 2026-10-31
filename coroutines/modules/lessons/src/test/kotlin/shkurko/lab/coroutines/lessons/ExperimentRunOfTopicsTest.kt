@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.lessons
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
 import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
 import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
 import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
@@ -341,7 +343,7 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
-    fun segmentsAndEndMarkDoNotOverlapAndFitWindowOnPhoneWidth() {
+    fun threadAndCoroutineRowsAlignAndEndMarkFitsWindowOnPhoneWidth() {
         // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
         // короткий отрезок 4 dp — геометрия в dp, как рисует TrackRow.
         val metrics = TrackMetrics(minBarPx = 4f, markPx = 14f, gapPx = 2f)
@@ -356,10 +358,29 @@ class ExperimentRunOfTopicsTest {
                             timeline.lanes,
                             timeline.mode,
                         )
-                        val end = model.rows.filterIsInstance<TimelineRow.Track>().maxOfOrNull { it.endMs ?: 0 } ?: 0
-                        val pxPerMs = widthPx / model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
-                        model.rows.filterIsInstance<TimelineRow.Track>().mapNotNull { track ->
-                            val g = TrackGeometry.of(track, pxPerMs, end, metrics)
+                        val tracks = model.rows.filterIsInstance<TimelineRow.Track>()
+                        val end = tracks.maxOfOrNull { it.endMs ?: 0 } ?: 0
+                        val windowMs = model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
+                        val axis = TimelineAxis.of(tracks, widthPx, windowMs, metrics.minBarPx)
+                        val geometries = tracks.associateWith { TrackGeometry.of(it, axis, end, metrics) }
+                        // один момент — один x: блок потока стоит там же, где отрезок корутины из того же события
+                        val coroutineSpans = geometries.filterKeys { !it.namesAbove }.values
+                            .flatMap { it.spans }.associateBy { it.bar.seq to it.bar.endSeq }
+                        val misaligned = geometries.filterKeys { it.namesAbove }.flatMap { (track, g) ->
+                            g.spans.mapNotNull { span ->
+                                val twin = coroutineSpans[span.bar.seq to span.bar.endSeq] ?: return@mapNotNull null
+                                val same = abs(twin.startPx - span.startPx) < 0.01f &&
+                                    abs(twin.endPx - span.endPx) < 0.01f
+                                if (same) {
+                                    null
+                                } else {
+                                    "${topic.number}.${experiment.id} [$step] ${track.label.title}: блок " +
+                                        "${span.startPx}..${span.endPx} ≠ корутина ${twin.startPx}..${twin.endPx}"
+                                }
+                            }
+                        }
+                        misaligned + tracks.mapNotNull { track ->
+                            val g = geometries.getValue(track)
                             val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
                             // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
                             val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }

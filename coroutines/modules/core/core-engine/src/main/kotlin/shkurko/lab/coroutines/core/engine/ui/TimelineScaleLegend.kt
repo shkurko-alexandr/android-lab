@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.seconds
 import shkurko.lab.coroutines.core.engine.timeline.BarStyle
 import shkurko.lab.coroutines.core.engine.timeline.LegendContent
+import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -30,8 +31,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * подписана каждая 2-я, 5-я… ([scaleStepSeconds]).
  */
 @Composable
-internal fun Scale(windowMs: Long, modifier: Modifier = Modifier) {
-    val seconds = windowMs / 1000
+internal fun Scale(axis: () -> TimelineAxis, modifier: Modifier = Modifier) {
+    val seconds = axis().windowMs / 1000
     val gap = LabTheme.spacing.s
     Row(modifier) {
         Spacer(Modifier.width(LabelWidth))
@@ -55,7 +56,7 @@ internal fun Scale(windowMs: Long, modifier: Modifier = Modifier) {
                 labels.forEachIndexed { second, label ->
                     if (second % step != 0L) return@forEachIndexed
                     // метка по центру своей линии, крайние не выходят за края
-                    val x = (second * width / seconds).toInt() - label.width / 2
+                    val x = axis().x(second * 1000L, TimelineAxis.BEFORE).toInt() - label.width / 2
                     label.place(x.coerceIn(0, width - label.width), 0)
                 }
             }
