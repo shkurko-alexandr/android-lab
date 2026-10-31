@@ -29,12 +29,14 @@ fun UpdateDialog(
     onDownload: (Updater.State.Available) -> Unit,
     onInstall: (Updater.State.Ready) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val ok = @Composable { TextButton(onClick = onDismiss) { Text("ОК") } }
     when (state) {
         Updater.State.Idle -> Unit
 
         Updater.State.Checking -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Проверяю обновления") },
             text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
@@ -42,6 +44,7 @@ fun UpdateDialog(
         )
 
         Updater.State.UpToDate -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Последняя версия") },
             text = { Text("Новых сборок нет.") },
@@ -49,6 +52,7 @@ fun UpdateDialog(
         )
 
         is Updater.State.Available -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Доступна версия " + state.meta.version) },
             text = {
@@ -74,6 +78,7 @@ fun UpdateDialog(
         )
 
         is Updater.State.Downloading -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = {},
             title = { Text("Скачиваю…") },
             text = {
@@ -86,6 +91,7 @@ fun UpdateDialog(
         )
 
         is Updater.State.Ready -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Скачано") },
             text = {
@@ -99,6 +105,7 @@ fun UpdateDialog(
         )
 
         is Updater.State.Failed -> AlertDialog(
+            modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Обновление") },
             text = { Text(state.message) },

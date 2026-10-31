@@ -148,7 +148,7 @@ private fun StepStyle.colors(): ButtonColors = when (this) {
 
 /** Иконка и текст в кнопке (размеры и отступ — по Material). */
 @Composable
-private fun IconLabel(text: String, icon: Painter, iconFirst: Boolean) {
+private fun RowScope.IconLabel(text: String, icon: Painter, iconFirst: Boolean) {
     if (iconFirst) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))

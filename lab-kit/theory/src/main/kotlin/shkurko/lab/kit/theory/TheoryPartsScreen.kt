@@ -45,6 +45,7 @@ fun TheoryPartsScreen(
     onBack: () -> Unit,
     onOpenPart: (index: Int) -> Unit,
     onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
     feedbackPending: Int = 0,
     onExportFeedback: (() -> Unit)? = null,
 ) {
@@ -58,6 +59,7 @@ fun TheoryPartsScreen(
     val partColor = MaterialTheme.colorScheme.tertiary
 
     LabScaffold(
+        modifier = modifier,
         titleContent = { ProgressTitle("Теория", read * 100 / theory.cardCount.coerceAtLeast(1)) },
         onBack = onBack,
         actions = {

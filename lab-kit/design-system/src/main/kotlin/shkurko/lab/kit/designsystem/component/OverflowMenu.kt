@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
@@ -30,6 +31,7 @@ fun OverflowMenu(
     onNightPalette: (NightPalette) -> Unit,
     resetLabel: String,
     onReset: () -> Unit,
+    modifier: Modifier = Modifier,
     resetEnabled: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
@@ -39,7 +41,7 @@ fun OverflowMenu(
         open = false
         palettes = false
     }
-    Box {
+    Box(modifier) {
         IconButton(onClick = { open = true }) {
             Icon(LabIcons.MoreVert, contentDescription = "Ещё")
         }

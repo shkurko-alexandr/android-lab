@@ -102,6 +102,7 @@ private val ICON_BUTTON_SIZE = 48.dp
  * Пункты выбора ночной темы — для любого выпадающего меню (плитка на главном, «⋮» на экране темы).
  * Кружок акцента — видно, какая тема, ещё до выбора; у текущей — галочка.
  */
+@Suppress("ModifierMissing") // пункты чужого меню: своего корня, куда отдать modifier, нет
 @Composable
 fun NightPaletteItems(current: NightPalette, onSelect: (NightPalette) -> Unit) {
     NightPalette.entries.forEach { palette ->

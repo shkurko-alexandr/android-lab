@@ -42,7 +42,7 @@ internal fun TheoryCardView(
     card: TheoryCard,
     experiments: ExperimentCatalog,
     onOpenExperiments: (Int) -> Unit,
-    onAnswerShown: (TheoryCard) -> Unit,
+    onShowAnswer: (TheoryCard) -> Unit,
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -67,7 +67,7 @@ internal fun TheoryCardView(
                 FilledTonalButton(
                     onClick = {
                         answerShown = true
-                        onAnswerShown(card)
+                        onShowAnswer(card)
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {

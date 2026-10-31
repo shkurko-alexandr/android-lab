@@ -69,7 +69,12 @@ internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
 
 /** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
 @Composable
-internal fun Legend(content: LegendContent, threads: List<String>, threadColor: (String) -> Color, modifier: Modifier) {
+internal fun Legend(
+    content: LegendContent,
+    threads: List<String>,
+    threadColor: (String) -> Color,
+    modifier: Modifier = Modifier,
+) {
     val neutral = MaterialTheme.colorScheme.onSurfaceVariant
     // Потоки — последней строкой: их бывает много, и они переносятся, не сдвигая остальное.
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {

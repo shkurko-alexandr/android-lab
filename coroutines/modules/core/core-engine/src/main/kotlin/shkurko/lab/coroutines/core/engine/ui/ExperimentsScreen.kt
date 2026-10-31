@@ -62,6 +62,7 @@ fun ExperimentsScreen(
     topicCount: Int,
     progress: ExperimentProgress,
     onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     initialExperiment: Int? = null,
     onNextTopic: (() -> Unit)? = null,
     onHome: (() -> Unit)? = null,
@@ -89,6 +90,7 @@ fun ExperimentsScreen(
     // вкладки и кнопки — одним рядом внизу; таймлайну остаётся почти вся высота
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LabScaffold(
+        modifier = modifier,
         overline = if (landscape) null else ({ TopicPath(topic, page, onBack) { state.toPage(TopicPage.Intro) } }),
         titleContent = {
             // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
@@ -111,7 +113,7 @@ fun ExperimentsScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
             if (!landscape) StepsRow(page, experiments.size, topicProgress, state.finishing)
-            ExperimentsPager(state.pager, Modifier.weight(1f), onTap = { x -> state.tap(x, topicProgress) }) { p ->
+            ExperimentsPager(state.pager, onTap = { x -> state.tap(x, topicProgress) }, Modifier.weight(1f)) { p ->
                 when (p) {
                     TopicPage.Intro -> ExperimentTopicIntro(topic, topicCount, experiments, topicProgress)
 
@@ -133,8 +135,10 @@ fun ExperimentsScreen(
                 is TopicPage.Experiment -> {
                     val experiment = experiments[page.index]
                     val logSize = if (control.showsTrace(page)) snapshot.log.size else 0
-                    val tabs: @Composable (Modifier) -> Unit = { modifier ->
-                        ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, { state.selected = it }, modifier)
+                    val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
+                        ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, {
+                            state.selected = it
+                        }, tabsModifier)
                     }
                     if (!landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
                     ExperimentBottomBar(
@@ -180,9 +184,11 @@ fun ExperimentsScreen(
  * умирает с экраном, в том числе при повороте.
  */
 @Composable
-private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
+private fun rememberExperimentRunner(
+    topic: ExperimentTopic,
+    runners: ExperimentsViewModel = viewModel(),
+): ExperimentRunner {
     val context = LocalContext.current
-    val runners: ExperimentsViewModel = viewModel()
     val runner = remember(topic) { runners.runner(topic, context) }
     val activity = LocalActivity.current
     DisposableEffect(runner) {
@@ -235,8 +241,8 @@ private value class ExperimentCodes(private val codes: List<String?>?) {
 @Composable
 private fun ExperimentsPager(
     pager: PagerState,
-    modifier: Modifier,
     onTap: (Float) -> Unit,
+    modifier: Modifier = Modifier,
     page: @Composable (TopicPage) -> Unit,
 ) {
     // жест создаётся один раз — через rememberUpdatedState он вызывает свежий обработчик

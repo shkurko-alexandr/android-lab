@@ -68,6 +68,7 @@ fun TheoryCardsScreen(
     experiments: ExperimentCatalog,
     onBack: () -> Unit,
     onOpenExperiments: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
@@ -94,6 +95,7 @@ fun TheoryCardsScreen(
     MarkReadWhileReading(pager, topic, reader, progress) { onLeaveCard(pageCard(it)) }
 
     LabScaffold(
+        modifier = modifier,
         overline = { TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, onOpenPart) },
         titleContent = { TopicName(state.isIntro, theory.partOf(topic), topic) },
         onBack = onBack,

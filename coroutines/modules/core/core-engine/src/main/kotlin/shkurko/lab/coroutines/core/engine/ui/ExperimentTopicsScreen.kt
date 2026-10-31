@@ -51,11 +51,13 @@ fun ExperimentTopicsScreen(
     progress: ExperimentProgress,
     onBack: () -> Unit,
     onOpen: (ExperimentTopic) -> Unit,
+    modifier: Modifier = Modifier,
     onReset: () -> Unit = {},
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     LabScaffold(
+        modifier = modifier,
         title = "Опыты",
         onBack = onBack,
         actions = {

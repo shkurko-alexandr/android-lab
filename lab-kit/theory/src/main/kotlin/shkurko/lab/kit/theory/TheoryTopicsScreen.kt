@@ -52,6 +52,7 @@ fun TheoryTopicsScreen(
     onOpenTopic: (topic: TheoryTopic) -> Unit,
     onOpenPart: (part: TheoryPart) -> Unit,
     /** Сразу на главный экран — домик в верхней панели; null — домика нет. */
+    modifier: Modifier = Modifier,
     onHome: (() -> Unit)? = null,
     /** Текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет. */
     nightPalette: NightPalette? = null,
@@ -62,6 +63,7 @@ fun TheoryTopicsScreen(
     val read = part.readCount(readIds)
 
     LabScaffold(
+        modifier = modifier,
         // разделы теории точками — видно, сколько разделов впереди
         overline = {
             PathLine(listOf(Crumb("Теория", onBack))) {

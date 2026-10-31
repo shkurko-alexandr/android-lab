@@ -5,7 +5,8 @@
 Опора: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html),
 [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide),
 [Compose API guidelines](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-api-guidelines.md),
-«Effective Kotlin» (Moskała). Что проверяет инструмент — detekt (`build-logic/detekt.yml`), перед каждым пушем.
+«Effective Kotlin» (Moskała). Что проверяет инструмент — detekt и правила Compose
+([compose-rules](https://mrmans0n.github.io/compose-rules/)) из `build-logic/detekt.yml`, перед каждым пушем.
 
 ## 1. Данные и композиция вместо наследования
 `abstract`/`open` — только когда у типа правда несколько реализаций с общим поведением. Вариант поведения —

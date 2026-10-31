@@ -13,3 +13,8 @@ detekt {
     config.setFrom(rootProject.file("../build-logic/detekt.yml"))
     source.setFrom("src/main/kotlin") // метрики — по коду приложения, тесты не считаем
 }
+
+// Правила Compose (порядок параметров, modifier, состояние) — https://mrmans0n.github.io/compose-rules
+dependencies {
+    "detektPlugins"(versionCatalogs.named("libs").findLibrary("compose-rules-detekt").get())
+}

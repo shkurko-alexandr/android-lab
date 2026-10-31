@@ -66,6 +66,7 @@ fun LabShellScope.LabHomeScreen(
     /** Что в теории — одной короткой строкой («Карточки по Jetpack Compose»); под ней — прогресс. */
     theoryHint: String,
     /** Название плашкой, как версия: фон и цвет текста из темы курса; не задан — обычный текст. */
+    modifier: Modifier = Modifier,
     titleColor: Color = Color.Unspecified,
     titleContentColor: Color = Color.Unspecified,
     more: LazyListScope.() -> Unit = {},
@@ -78,7 +79,7 @@ fun LabShellScope.LabHomeScreen(
     // collapsedFraction (0 — развёрнута, 1 — свёрнута) плавно меняет всё в шапке сразу.
     val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = Modifier.nestedScroll(collapse.nestedScrollConnection),
+        modifier = modifier.nestedScroll(collapse.nestedScrollConnection),
         topBar = { HomeTopBar(collapse.state, title, titleColor, titleContentColor) },
         // имя нужно редко — мелкой строкой у нижнего края, чтобы не путалось с разделами курса
         bottomBar = {
@@ -112,7 +113,8 @@ fun LabShellScope.LabHomeScreen(
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
-                ) { nav.open(Route.Theory) }
+                    onClick = { nav.open(Route.Theory) },
+                )
             }
             more()
         }

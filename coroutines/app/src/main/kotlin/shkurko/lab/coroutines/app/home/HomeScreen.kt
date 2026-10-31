@@ -4,6 +4,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
@@ -18,11 +19,12 @@ import shkurko.lab.kit.shell.Route
 
 /** Главный экран из lab-kit; «Опыты» этого курса — одним пунктом рядом с «Теорией», подпись по той же схеме. */
 @Composable
-fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
+fun LabShellScope.HomeScreen(progress: ExperimentProgress, modifier: Modifier = Modifier) {
     val all by progress.progress.collectAsStateWithLifecycle()
     val total = experimentTopics.sumOf { it.experimentIds.size }
     val done = experimentTopics.sumOf { TopicProgress(it.number, it.experimentIds, all).ranCount }
     LabHomeScreen(
+        modifier = modifier,
         title = "Coroutines Lab",
         theory = coroutinesTheory,
         theoryHint = "Карточки по корутинам и Flow",
@@ -35,7 +37,8 @@ fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
                 title = "Опыты",
                 subtitle = "Код и его работа на таймлайне\nПройдено $done из $total",
                 leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            ) { nav.open(Route.ExperimentTopics) }
+                onClick = { nav.open(Route.ExperimentTopics) },
+            )
         }
     }
 }

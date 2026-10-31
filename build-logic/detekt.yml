@@ -53,3 +53,6 @@ style:
     active: false
   WildcardImport:
     active: false
+Compose:
+  CompositionLocalAllowlist:
+    allowedCompositionLocals: LocalLabColors,LocalCodeTypography # токены темы LabTheme — для того и нужны

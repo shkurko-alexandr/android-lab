@@ -44,7 +44,12 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SearchScreen(theory: Theory, onBack: () -> Unit, onOpenCard: (topic: TheoryTopic, cardIndex: Int) -> Unit) {
+fun SearchScreen(
+    theory: Theory,
+    onBack: () -> Unit,
+    onOpenCard: (topic: TheoryTopic, cardIndex: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var query by rememberSaveable { mutableStateOf("") }
     val hits = remember(query) { searchTheory(query, theory) }
     val focus = remember { FocusRequester() }
@@ -52,6 +57,7 @@ fun SearchScreen(theory: Theory, onBack: () -> Unit, onOpenCard: (topic: TheoryT
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     SearchBar(
+        modifier = modifier,
         inputField = {
             SearchBarDefaults.InputField(
                 query = query,
