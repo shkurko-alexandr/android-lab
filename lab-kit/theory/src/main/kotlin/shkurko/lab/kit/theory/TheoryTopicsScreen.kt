@@ -117,13 +117,8 @@ fun TheoryTopicsScreen(
                         modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
                     ) {
                         Text(
-                            if (nextTopic !=
-                                null
-                            ) {
-                                "Продолжить: ${nextTopic.title}"
-                            } else {
-                                "Следующий раздел: ${nextPart?.title}"
-                            },
+                            nextTopic?.let { "Продолжить: ${it.title}" }
+                                ?: "Следующий раздел: ${nextPart?.title.orEmpty()}",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

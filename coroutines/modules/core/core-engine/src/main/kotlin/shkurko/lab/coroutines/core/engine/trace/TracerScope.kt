@@ -29,7 +29,9 @@ fun Tracer.isBusy(scopeJob: Job): Boolean {
  */
 fun Tracer.crashHandler(): CoroutineExceptionHandler = CoroutineExceptionHandler { context, error ->
     logPlain(
-        "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name}\": ${shortError(error)}",
+        "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name ?: "без имени"}\": ${shortError(
+            error,
+        )}",
         isError = true,
     )
 }

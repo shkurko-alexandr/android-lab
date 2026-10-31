@@ -98,6 +98,9 @@ Compose:
   CompositionLocalAllowlist:
     allowedCompositionLocals: LocalLabColors,LocalCodeTypography # токены темы LabTheme — для того и нужны
 potential-bugs:
+  NullableToStringCall:
+    active: true
+    excludes: ['**/lessons/**'] # опыты показывают null в логе: значения нет в контексте
   ElseCaseInsteadOfExhaustiveWhen:
     active: true
   CastNullableToNonNullableType:
