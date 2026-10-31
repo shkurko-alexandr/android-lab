@@ -6,7 +6,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 9: подставки для опытов. Смотреть не обязательно.
 

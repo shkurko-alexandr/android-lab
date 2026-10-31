@@ -4,7 +4,7 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlinx.coroutines.asCoroutineDispatcher
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
 

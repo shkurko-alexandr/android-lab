@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.lesson.ExperimentAction
-import shkurko.lab.coroutines.core.lesson.Lesson
-import shkurko.lab.coroutines.core.lesson.Scenario
-import shkurko.lab.coroutines.core.lesson.Timeline
-import shkurko.lab.coroutines.core.lesson.TimelineMode
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.model.ExperimentAction
+import shkurko.lab.coroutines.core.engine.model.Lesson
+import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 13: опыты для экрана. Что изучаем — в Combining.kt.
 

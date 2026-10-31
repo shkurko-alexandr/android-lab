@@ -3,7 +3,7 @@ package shkurko.lab.coroutines.lessons.l15_hot_flows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 15: подставки для опытов. Смотреть не обязательно.
 

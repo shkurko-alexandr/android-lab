@@ -6,16 +6,16 @@ import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.lesson.ExperimentAction
-import shkurko.lab.coroutines.core.lesson.ExperimentCode
-import shkurko.lab.coroutines.core.lesson.LessonEnv
-import shkurko.lab.coroutines.core.lesson.Scenario
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.code.ExperimentCode
+import shkurko.lab.coroutines.core.engine.model.ExperimentAction
+import shkurko.lab.coroutines.core.engine.model.LessonEnv
+import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Опыты всех тем: код из исходника совпадает с экраном, заголовки влезают в шапку, id не повторяются. */
 class ExperimentCodeOfLessonsTest {
 
-    private fun scenarios(lesson: shkurko.lab.coroutines.core.lesson.Lesson) =
+    private fun scenarios(lesson: shkurko.lab.coroutines.core.engine.model.Lesson) =
         lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer()))
 
     @Test

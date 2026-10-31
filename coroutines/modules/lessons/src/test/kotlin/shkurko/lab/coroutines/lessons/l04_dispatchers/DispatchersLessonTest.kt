@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.lessons.l04_dispatchers.DispatcherProvider
-import shkurko.lab.coroutines.testutil.TestDispatchers
+import shkurko.lab.coroutines.lessons.testutil.TestDispatchers
 
 class DispatchersLessonTest {
 

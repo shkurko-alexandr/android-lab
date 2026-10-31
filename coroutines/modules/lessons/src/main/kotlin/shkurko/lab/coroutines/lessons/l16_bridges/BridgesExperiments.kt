@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.lesson.ExperimentAction
-import shkurko.lab.coroutines.core.lesson.Lesson
-import shkurko.lab.coroutines.core.lesson.Scenario
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.model.ExperimentAction
+import shkurko.lab.coroutines.core.engine.model.Lesson
+import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
 

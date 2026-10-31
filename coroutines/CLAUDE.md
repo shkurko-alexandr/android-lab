@@ -13,9 +13,11 @@
 app/                     :app — Application (LabApplication), MainActivity (LabActivity + уроки), главный экран
 modules/lessons/         :lessons — уроки (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
-modules/core/core-engine/  :core-engine — пакеты: trace (Tracer — запись), lesson (Lesson, LessonRunner,
-                         ExperimentControl — кнопка опыта), timeline (модель вида таймлайна, без Compose),
-                         ui (Composable — только рисуют)
+modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
+                         model (Lesson, Scenario, Timeline — из чего опыты), trace (Tracer — запись),
+                         progress (ExperimentProgress, PracticeReader — что пройдено), code (ExperimentCode —
+                         вкладка «Код»), run (LessonRunner, ExperimentControl — запуск и кнопка),
+                         timeline (модель вида таймлайна, без Compose), ui (Composable — только рисуют)
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран — LabShell),
@@ -28,7 +30,7 @@ playground/              консольные примеры к урокам (о
 ## Движок опытов: логика отдельно от рисования
 - Решения — в обычных классах с тестами: что рисует таймлайн — `timeline/TimelineModel` (состояние дорожки → вид —
   только в `LaneView`, геометрия полос и значков — только в `TrackGeometry`), кнопка опыта — `lesson/ExperimentControl`.
-  В пакете `timeline` нет Compose — это проверяет `TimelinePackageTest`.
+  Направление пакетов (ui → timeline и run → progress, code, model, trace; в `timeline` и ниже нет Compose) проверяет `PackageRulesTest`.
 - Composable в `ui` только рисуют модель; функция — не сложнее 15 и не длиннее 120 строк (`./gradlew detekt`,
   метрики — `/tech-review arch`).
 

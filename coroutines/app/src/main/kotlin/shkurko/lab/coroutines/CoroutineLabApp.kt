@@ -2,7 +2,7 @@ package shkurko.lab.coroutines
 
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON
-import shkurko.lab.coroutines.core.lesson.ExperimentProgress
+import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.kit.shell.LabApplication
 import shkurko.lab.kit.shell.LabBuildInfo
 

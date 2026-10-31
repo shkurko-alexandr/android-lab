@@ -5,8 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.core.lesson.ExperimentProgress
-import shkurko.lab.coroutines.core.lesson.PracticeReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
+import shkurko.lab.coroutines.core.engine.progress.PracticeReader
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons

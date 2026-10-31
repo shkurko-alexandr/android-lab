@@ -1,0 +1,322 @@
+package shkurko.lab.coroutines.core.engine.code
+
+import shkurko.lab.coroutines.core.engine.model.Scenario
+
+/**
+ * Код опыта для вкладки «Код»: тело `Scenario(…) { … }`, вырезанное из исходника `*Experiments.kt`
+ * (файл кладётся в assets при сборке). Так на экране ровно тот код, что запускается.
+ * Вызовы трассировки, которые нужны только таймлайну, убираются или заменяются обычными.
+ */
+object ExperimentCode {
+
+    /**
+     * Код вкладки «Код» для каждого опыта темы — то же, что на экране и в отзыве. Описание опыта сюда не входит:
+     * экран показывает его над кодом цитатой. Кода нет (исходник не нашёлся) — null.
+     *
+     * @param experiments исходник `XxxExperiments.kt`; @param studied исходник `Xxx.kt` (может быть пустым).
+     */
+    fun forLesson(scenarios: List<Scenario>, experiments: String, studied: String): List<String?> {
+        val bodies = runCatching { extract(experiments) }.getOrDefault(emptyList())
+        return scenarios.mapIndexed { i, scenario ->
+            bodies.getOrNull(i)?.let { body ->
+                render(
+                    labels = scenario.actions.map { it.label },
+                    bodies = body,
+                    studied = studied(body.joinToString("\n"), listOf(studied, experiments)),
+                )
+            }
+        }
+    }
+
+    /**
+     * Тела действий (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают.
+     * `val` — над телами: объявление читается до того, как его используют; функции и классы — ниже.
+     */
+    fun render(labels: List<String>, bodies: List<String>, studied: List<String>): String {
+        val (values, functions) = studied.partition { it.startsWith("val ") }
+        val parts = mutableListOf<String>()
+        if (values.isNotEmpty()) parts += values.joinToString("\n")
+        bodies.forEachIndexed { i, body ->
+            parts += if (bodies.size > 1) "// ▶ ${labels.getOrElse(i) { "" }}\n$body" else body
+        }
+        if (functions.isNotEmpty()) parts += "// — что вызывает опыт —\n" + functions.joinToString("\n\n")
+        return parts.joinToString("\n\n")
+    }
+
+    /** Тела всех опытов файла по порядку: у опыта — по телу на действие, уже очищенные. */
+    fun extract(source: String): List<List<String>> {
+        val experiments = mutableListOf<List<String>>()
+        var from = 0
+        while (true) {
+            val call = SCENARIO.find(source, from) ?: break
+            val argsEnd = matchClose(source, call.range.last)
+            val lambda = trailingLambda(source, argsEnd)
+            experiments += if (lambda != null) {
+                listOf(clean(source.substring(lambda.first + 1, lambda.last)))
+            } else {
+                actionBodies(source.substring(call.range.last, argsEnd + 1))
+            }
+            from = lambda?.last ?: argsEnd
+        }
+        return experiments
+    }
+
+    /**
+     * Объявления из [sources] (функции, классы, `val`), которые вызывает [code], — без KDoc и служебного.
+     * Класс попадает, если код называет его или его функцию (`doorbell.ring(…)` → `class Doorbell`).
+     */
+    fun studied(code: String, sources: List<String>): List<String> {
+        val bare = withoutStrings(code)
+        val called = { name: String -> Regex("""\b$name\b""").containsMatchIn(bare) }
+        val all = sources.flatMap(::declarations)
+        // Класс, найденный по своему имени, забирает свои методы: однофамильцы в других классах не показываются.
+        val byName = all.filter { called(it.names.first()) }
+        val claimed = byName.flatMap { it.names.drop(1) }.toSet()
+        val byMember = all.filter { decl -> decl !in byName && decl.names.drop(1).any { called(it) && it !in claimed } }
+        return all.filter { it in byName || it in byMember }.map { decl ->
+            clean(decl.text.replace(KDOC, ""))
+                .replace(PRIVATE, "")
+                .replace("fun Tracer.", "fun ")
+        }
+    }
+
+    private class Declaration(val names: List<String>, val text: String)
+
+    /** Объявления верхнего уровня и внутри `object …Lesson`; тело `scenarios` (сами опыты) пропускается. */
+    private fun declarations(source: String): List<Declaration> {
+        val found = mutableListOf<Declaration>()
+        var from = 0
+        while (true) {
+            val head = DECLARATION.find(source, from) ?: break
+            val kind = head.groupValues[1].ifEmpty { head.groupValues[2] }
+            val name = head.groupValues[3]
+            val end = declarationEnd(source, head.range.last + 1)
+            when {
+                kind == "object" && name.endsWith("Lesson") -> from = head.range.last + 1
+
+                name == "scenarios" -> from = end
+
+                else -> {
+                    val text = source.substring(head.range.first, end)
+                    val members = if (kind == "interface") {
+                        emptyList()
+                    } else {
+                        MEMBER.findAll(text).map { it.groupValues[1] }.toList()
+                    }
+                    found += Declaration(listOf(name) + members.filter { it != name }, text)
+                    from = end
+                }
+            }
+        }
+        return found
+    }
+
+    /**
+     * Конец объявления: после параметров — блок `{ … }`, если он начинается на этой строке, иначе конец строки.
+     * Строка на `=`, `:` или `(` продолжается на следующей: код опытов переносится, чтобы влезть в 48 символов.
+     * Выражение идёт дальше и после блока: `} catch …`, `}.flowOn(…)` или `.map { … }` на следующей строке.
+     */
+    private fun declarationEnd(s: String, afterName: Int): Int {
+        var i = afterName
+        while (i < s.length && s[i] == ' ') i++
+        if (i < s.length && s[i] == '(') i = matchClose(s, i) + 1
+        while (true) {
+            val brace = s.indexOf('{', i)
+            val eol = s.indexOf('\n', i).let { if (it < 0) s.length else it }
+            val line = s.substring(i, eol).trimEnd()
+            val end = when {
+                brace in 0 until eol -> matchClose(s, brace) + 1
+                line.endsWith("(") -> matchClose(s, i + line.length - 1) + 1
+                else -> eol
+            }
+            i = when {
+                end == eol && eol < s.length && (line.endsWith("=") || line.endsWith(":")) -> eol + 1
+                else -> continuation(s, end) ?: return end
+            }
+        }
+    }
+
+    /** Где продолжается выражение, законченное в [end]: на той же строке или следующей; null — закончилось. */
+    private fun continuation(s: String, end: Int): Int? {
+        val eol = s.indexOf('\n', end).let { if (it < 0) s.length else it }
+        if (CONTINUES.containsMatchIn(s.substring(end, eol))) return end
+        if (eol == s.length) return null
+        val nextEol = s.indexOf('\n', eol + 1).let { if (it < 0) s.length else it }
+        return (eol + 1).takeIf { CHAINED.containsMatchIn(s.substring(eol + 1, nextEol)) }
+    }
+
+    /** [code] без текста строк: `"sender"` — не вызов `sender()`; шаблоны `$x` и `${…}` остаются. */
+    private fun withoutStrings(code: String): String {
+        val out = StringBuilder()
+        var inString = false
+        var i = 0
+        while (i < code.length) {
+            val c = code[i]
+            when {
+                c == '"' -> {
+                    inString = !inString
+                    out.append(c)
+                    i++
+                }
+
+                !inString -> {
+                    out.append(c)
+                    i++
+                }
+
+                c == '\\' -> i += 2
+
+                code.startsWith("\${", i) -> {
+                    val close = matchClose(code, i + 1)
+                    out.append(' ').append(code, i + 2, close).append(' ')
+                    i = close + 1
+                }
+
+                c == '$' -> {
+                    val name = TEMPLATE_NAME.find(code, i + 1)?.takeIf { it.range.first == i + 1 }
+                    out.append(' ').append(name?.value.orEmpty()).append(' ')
+                    i = (name?.range?.last ?: i) + 1
+                }
+
+                else -> i++
+            }
+        }
+        return out.toString()
+    }
+
+    /** `{ … }` сразу после `)` в [argsEnd] — диапазон от `{` до `}`; нет — null. */
+    private fun trailingLambda(s: String, argsEnd: Int): IntRange? {
+        val open = s.indexOfFirstNonSpace(argsEnd + 1)
+        if (open < 0 || s[open] != '{') return null
+        return open..matchClose(s, open)
+    }
+
+    /** Тела `ExperimentAction("…") { … }` внутри аргументов опыта — по порядку. */
+    private fun actionBodies(args: String): List<String> {
+        val bodies = mutableListOf<String>()
+        var from = 0
+        while (true) {
+            val call = ACTION.find(args, from) ?: break
+            val argsEnd = matchClose(args, call.range.last)
+            val lambda = trailingLambda(args, argsEnd) ?: break
+            bodies += clean(args.substring(lambda.first + 1, lambda.last))
+            from = lambda.last
+        }
+        return bodies
+    }
+
+    /** Пауза так, как её пишут в описании: целые секунды — `1.seconds`, остальное — `1500.milliseconds`. */
+    private fun duration(ms: Long) = if (ms % 1000 == 0L) "${ms / 1000}.seconds" else "$ms.milliseconds"
+
+    /** Убрать служебное, выровнять отступ. */
+    fun clean(body: String): String {
+        val lines = unwrapSuspended(body.trimIndent().lines())
+            .filterNot { it.trim() in HIDDEN }
+            .map { line ->
+                line.replace(PAUSE) { "delay(${duration(it.groupValues[1].replace("_", "").toLong())})" }
+                    .replace(BLOCK, "Thread.sleep($1)")
+                    .replace(SUSPENDED_INLINE, "$1")
+                    .replace("logPlain(", "log(")
+                    .trimEnd()
+            }
+        return lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim('\n')
+    }
+
+    /**
+     * `x = suspended("…") {` (или `blocking`) + строки + `}` на том же отступе → `x = <первая строка>`, остальные — на отступ левее.
+     */
+    private fun unwrapSuspended(lines: List<String>): List<String> {
+        val out = mutableListOf<String>()
+        var i = 0
+        while (i < lines.size) {
+            val head = SUSPENDED_OPEN.matchEntire(lines[i])
+            val indent = lines[i].takeWhile { it == ' ' }
+            val end = if (head == null) -1 else (i + 1 until lines.size).firstOrNull { lines[it] == "$indent}" } ?: -1
+            if (head != null && end > i + 1) {
+                val inner = lines.subList(i + 1, end)
+                out += head.groupValues[1] + inner.first().trim()
+                out += inner.drop(1).map { it.removePrefix("    ") }
+                i = end + 1
+            } else {
+                out += lines[i]
+                i++
+            }
+        }
+        return out
+    }
+
+    /** Строка кода на вкладке не длиннее — столько помещается на экране шириной 393 dp (символ кода ~7 dp). */
+    const val WIDTH = 48
+
+    private val SCENARIO = Regex("""\bScenario\(""")
+    private val ACTION = Regex("""\bExperimentAction\(""")
+
+    /** Receiver функции-расширения: `Flow<T>.`, `List<T>?.`. */
+    private const val RECEIVER = """(?:\w+(?:<[^>]*>)?\??\.)?"""
+
+    /** `val` — только верхнего уровня, без отступа: иначе попадали бы локальные переменные функций. */
+    private val DECLARATION = Regex(
+        """(?m)^(?:[ \t]*(?:(?:private|internal|public|override|suspend|inline|data|abstract|open""" +
+            """|fun(?= interface))\s+)*(fun|class|interface|object)|(?:(?:private|internal)\s+)?(val))""" +
+            """\s+(?:<[^>]*>\s*)?$RECEIVER(\w+)""",
+    )
+    private val MEMBER = Regex("""\bfun\s+(?:<[^>]*>\s*)?$RECEIVER(\w+)\(""")
+    private val CONTINUES = Regex("""^\s*(?:\??\.|catch\b|finally\b|else\b)""")
+    private val CHAINED = Regex("""^\s*\??\.\w""")
+    private val TEMPLATE_NAME = Regex("""[A-Za-z_]\w*""")
+    private val KDOC = Regex("""[ \t]*/\*\*[\s\S]*?\*/\n""")
+    private val PRIVATE = Regex("""\bprivate (?!set\b)""")
+    private val HIDDEN = setOf("watch()", "bodyFinished()")
+    private const val STRING = """"(?:[^"\\]|\\.)*""""
+    private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")
+    private val BLOCK = Regex("""\bblockThread\((\d[\d_]*)(?:, $STRING)?\)""")
+    private val SUSPENDED_INLINE = Regex("""\b(?:suspended|blocking)\($STRING\) \{ (.*) \}""")
+    private val SUSPENDED_OPEN = Regex("""(.*)\b(?:suspended|blocking)\($STRING\) \{""")
+
+    private fun String.indexOfFirstNonSpace(from: Int): Int =
+        (from until length).firstOrNull { !this[it].isWhitespace() } ?: -1
+
+    /** Индекс парной скобки к `(` или `{` в [start]; строки, шаблоны `${…}` и комментарии пропускаются. */
+    private fun matchClose(s: String, start: Int): Int {
+        var depth = 0
+        var i = start
+        while (i < s.length) {
+            when {
+                s.startsWith("\"\"\"", i) -> i = skipString(s, i + 3, raw = true)
+
+                s[i] == '"' -> i = skipString(s, i + 1, raw = false)
+
+                s.startsWith("//", i) -> i = s.indexOf('\n', i).let { if (it < 0) s.length else it }
+
+                s[i] == '(' || s[i] == '{' -> {
+                    depth++
+                    i++
+                }
+
+                s[i] == ')' || s[i] == '}' -> {
+                    depth--
+                    if (depth == 0) return i
+                    i++
+                }
+
+                else -> i++
+            }
+        }
+        error("нет парной скобки для позиции $start")
+    }
+
+    /** Позиция сразу после закрывающей кавычки строки, начатой перед [from]. */
+    private fun skipString(s: String, from: Int, raw: Boolean): Int {
+        var i = from
+        while (i < s.length) {
+            when {
+                raw && s.startsWith("\"\"\"", i) -> return i + 3
+                !raw && s[i] == '\\' -> i += 2
+                !raw && s[i] == '"' -> return i + 1
+                s.startsWith("\${", i) -> i = matchClose(s, i + 1) + 1
+                else -> i++
+            }
+        }
+        error("незакрытая строка с позиции $from")
+    }
+}

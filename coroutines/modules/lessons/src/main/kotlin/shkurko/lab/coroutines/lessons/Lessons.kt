@@ -1,6 +1,6 @@
 package shkurko.lab.coroutines.lessons
 
-import shkurko.lab.coroutines.core.lesson.Lesson
+import shkurko.lab.coroutines.core.engine.model.Lesson
 import shkurko.lab.coroutines.lessons.l01_suspend.SuspendLesson
 import shkurko.lab.coroutines.lessons.l02_builders.BuildersLesson
 import shkurko.lab.coroutines.lessons.l03_context.ContextLesson

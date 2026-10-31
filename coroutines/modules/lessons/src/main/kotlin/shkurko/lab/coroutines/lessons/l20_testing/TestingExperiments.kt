@@ -13,10 +13,10 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import shkurko.lab.coroutines.core.lesson.ExperimentAction
-import shkurko.lab.coroutines.core.lesson.Lesson
-import shkurko.lab.coroutines.core.lesson.Scenario
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.model.ExperimentAction
+import shkurko.lab.coroutines.core.engine.model.Lesson
+import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо assert. runTest блокирует поток,
 // поэтому опыты запускают его на Dispatchers.IO. Код, который тестируем, — в Testing.kt.

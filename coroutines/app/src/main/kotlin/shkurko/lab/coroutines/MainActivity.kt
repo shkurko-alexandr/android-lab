@@ -3,8 +3,8 @@ package shkurko.lab.coroutines
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.core.ui.LessonScreen
-import shkurko.lab.coroutines.core.ui.LessonsScreen
+import shkurko.lab.coroutines.core.engine.ui.LessonScreen
+import shkurko.lab.coroutines.core.engine.ui.LessonsScreen
 import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.allLessons
 import shkurko.lab.coroutines.lessons.lessonTitle

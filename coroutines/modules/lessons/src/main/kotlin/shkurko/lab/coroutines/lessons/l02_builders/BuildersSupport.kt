@@ -1,6 +1,6 @@
 package shkurko.lab.coroutines.lessons.l02_builders
 
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 2: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
 

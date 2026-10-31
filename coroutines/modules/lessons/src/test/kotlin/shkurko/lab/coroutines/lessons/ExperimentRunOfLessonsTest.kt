@@ -20,22 +20,22 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.lesson.LessonEnv
-import shkurko.lab.coroutines.core.lesson.Scenario
-import shkurko.lab.coroutines.core.lesson.Screen
-import shkurko.lab.coroutines.core.lesson.TimelineMode
-import shkurko.lab.coroutines.core.lesson.crashHandler
-import shkurko.lab.coroutines.core.lesson.isBusy
-import shkurko.lab.coroutines.core.timeline.TimelineModel
-import shkurko.lab.coroutines.core.timeline.TimelineRow
-import shkurko.lab.coroutines.core.timeline.TrackGeometry
-import shkurko.lab.coroutines.core.timeline.TrackMetrics
-import shkurko.lab.coroutines.core.timeline.timelineWindowMs
-import shkurko.lab.coroutines.core.trace.Lane
-import shkurko.lab.coroutines.core.trace.LaneStatus
-import shkurko.lab.coroutines.core.trace.SegmentKind
-import shkurko.lab.coroutines.core.trace.TraceSnapshot
-import shkurko.lab.coroutines.core.trace.Tracer
+import shkurko.lab.coroutines.core.engine.model.LessonEnv
+import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Screen
+import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.run.crashHandler
+import shkurko.lab.coroutines.core.engine.run.isBusy
+import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
+import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
+import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
+import shkurko.lab.coroutines.core.engine.timeline.TrackMetrics
+import shkurko.lab.coroutines.core.engine.timeline.timelineWindowMs
+import shkurko.lab.coroutines.core.engine.trace.Lane
+import shkurko.lab.coroutines.core.engine.trace.LaneStatus
+import shkurko.lab.coroutines.core.engine.trace.SegmentKind
+import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfLessonsTest {
