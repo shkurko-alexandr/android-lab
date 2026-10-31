@@ -88,7 +88,7 @@ class Scenario(
     }
 }
 
-/** Таймлайн опыта — правила в docs/specs/practice.md (правила 6, 8, 14). */
+/** Таймлайн опыта — правила в docs/specs/experiments.md (правила 6, 8, 14). */
 class Timeline(
     /** Как действия опыта делят таймлайн; у опыта с одним действием не важно. */
     val mode: TimelineMode = TimelineMode.SEPARATE,
@@ -105,7 +105,7 @@ class Timeline(
     val logEnds: Boolean = false,
 )
 
-/** Дорожки таймлайна — `docs/specs/practice.md`, правило 14. */
+/** Дорожки таймлайна — `docs/specs/experiments.md`, правило 14. */
 enum class TimelineLanes {
     /** Дорожка — корутина: как она живёт, приостанавливается, кончается. */
     COROUTINES,
@@ -117,7 +117,7 @@ enum class TimelineLanes {
     BOTH,
 }
 
-/** Как действия опыта делят таймлайн — правила в docs/specs/practice.md. Первое действие всегда начинает его заново. */
+/** Как действия опыта делят таймлайн — правила в docs/specs/experiments.md. Первое действие всегда начинает его заново. */
 enum class TimelineMode {
     /** Действия можно было бы сделать отдельными опытами: каждое начинает таймлайн заново. */
     SEPARATE,

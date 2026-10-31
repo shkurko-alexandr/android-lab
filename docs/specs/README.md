@@ -15,4 +15,24 @@
 | [feedback.md](feedback.md) | Отзывы о карточках: шторка, черновики, отправка, очередь |
 | [updates.md](updates.md) | Автообновление с сервера обновлений |
 | [home.md](home.md) | Главный экран и навигация |
-| [practice.md](practice.md) | Опыты CRL: темы, страницы опытов, вкладки, пульс main |
+| [experiments.md](experiments.md) | Опыты CRL: темы, страницы опытов, вкладки, пульс main |
+
+## Термины
+Одно понятие — одно имя в UI, спеках и коде. Новое понятие — сначала строка здесь. Имена не отличаются одной
+буквой (`…TopicScreen` / `…TopicsScreen`): экран называется по тому, что перечисляет.
+
+| В приложении | В коде | Что это | Прежнее имя |
+|---|---|---|---|
+| Теория | `kit.theory`, префикс `Theory…` | каркас: идеи и устройство | — |
+| раздел теории | `TheoryPart`, `TheoryPartsScreen` | группа тем («Корутины», «Flow») | `PartsScreen` |
+| тема теории | `TheoryTopic`, `TheoryTopicsScreen` (темы раздела), `TheoryTopicReader` | карточки одной темы | `TopicsScreen`, `TopicReader` |
+| карточка | `Card`, `TheoryCardsScreen` (карточки темы) | экран теории | `CardsScreen` |
+| Опыты | `core.engine`, префикс `Experiment…` | закрепление: код и его работа на таймлайне | Practice |
+| тема опытов | `ExperimentTopic`, `ExperimentTopicsScreen` (список тем), `ExperimentTopicReader` | опыты одной темы; номер = номер урока | `Lesson`, `LessonsScreen`, `PracticeReader` |
+| опыт | `Experiment`, `ExperimentsScreen` (опыты темы) | страница: код, таймлайн, лог | `Scenario`, `LessonScreen` |
+| шаг | `ExperimentStep`, `steps`, `Experiment.STEPS_MAX` | одно нажатие кнопки опыта | `ExperimentAction`, «действие» |
+| «Где посмотреть вживую» | `ExperimentsLink`, `experiments(N, focus)` | ссылка с карточки на тему опытов N | `lesson(N, focus)` |
+| — | урок: папка `lessons/lNN_*` | единица репозитория: README, логика, тесты, playground, опыты | — |
+
+«Урок» в UI не показывается, а в коде — только про папку `lNN_*`: её опыты — тема опытов N. «Практику» не используем:
+слово обещает писать код руками. Колонки таблицы отзывов (`part`, `topic`) — данные, их имена не меняются.

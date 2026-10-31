@@ -1,6 +1,6 @@
 # Главный экран и навигация
 
-`lab-kit/shell`: `LabHomeScreen`, `LabShell`, `LabNavigator`, `Route`. Курс добавляет свои разделы (опыты CRL — [practice.md](practice.md)).
+`lab-kit/shell`: `LabHomeScreen`, `LabShell`, `LabNavigator`, `Route`. Курс добавляет свои разделы (опыты CRL — [experiments.md](experiments.md)).
 
 ## Правила
 1. Шапка: название курса плашкой цвета курса, под ним плашка версии «0.16.7 · сборка 158» (у сборки из IDE номера нет).

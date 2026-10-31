@@ -69,7 +69,7 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) : ExperimentHost
         step.run()
     }
 
-    /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/practice.md`, правило 6). */
+    /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/experiments.md`, правило 6). */
     override fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
 
     /** Ушли со страницы идущего опыта: его корутины больше не нужны, scope остаётся рабочим. */

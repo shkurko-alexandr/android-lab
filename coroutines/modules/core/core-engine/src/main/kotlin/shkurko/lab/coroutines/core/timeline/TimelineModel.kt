@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.core.trace.TraceSnapshot
 /**
  * Что рисует таймлайн — готовая модель вида из снимка Tracer: строки сверху вниз, легенда, порядок цветов потоков.
  * Здесь все решения (порядок дорожек, подписи, значки, что объяснять в легенде); Composable только рисует.
- * Правила — `docs/specs/practice.md`, правило 14.
+ * Правила — `docs/specs/experiments.md`, правило 14.
  */
 data class TimelineModel(
     val rows: List<TimelineRow>,
