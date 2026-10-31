@@ -81,7 +81,10 @@ class MainActivity : LabActivity() {
                 )
             }
 
-            else -> HomeScreen(progress)
+            Route.Home -> HomeScreen(progress)
+
+            // теорию рисует каркас — сюда её маршруты не приходят
+            Route.Theory, Route.Search, is Route.TheoryPart, is Route.TheoryTopic -> Unit
         }
     }
 }

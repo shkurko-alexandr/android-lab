@@ -288,22 +288,17 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private fun finish(job: Job, cause: Throwable?) {
         val time = now()
-        val status = when (cause) {
-            null -> LaneStatus.COMPLETED
-            is CancellationException -> LaneStatus.CANCELLED
-            else -> LaneStatus.FAILED
+        val error = cause?.takeUnless { it is CancellationException }?.let(::errorMessage)
+        val (status, text) = when {
+            cause == null -> LaneStatus.COMPLETED to "✓ завершена"
+            error == null -> LaneStatus.CANCELLED to "✕ отменена"
+            else -> LaneStatus.FAILED to "💥 ошибка: $error"
         }
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
-        val error = cause?.takeIf { status == LaneStatus.FAILED }?.let(::errorMessage)
         updateLane(job) {
             it.copy(segments = it.segments.closeLast(time), status = status, endMs = time, cause = error)
         }
         if (logEnds) {
-            val text = when (status) {
-                LaneStatus.COMPLETED -> "✓ завершена"
-                LaneStatus.CANCELLED -> "✕ отменена"
-                else -> "💥 ошибка: ${cause?.let(::errorMessage)}"
-            }
             val end = EndLogQueue.End(lane.id, lane.name, text, isError = status == LaneStatus.FAILED)
             endLog.add(end, _snapshot.value.lanes) { addLog(it.text, it.name, it.isError) }
         }

@@ -89,6 +89,8 @@ Compose:
   CompositionLocalAllowlist:
     allowedCompositionLocals: LocalLabColors,LocalCodeTypography # токены темы LabTheme — для того и нужны
 potential-bugs:
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
   CastNullableToNonNullableType:
     active: true
   DontDowncastCollectionTypes:

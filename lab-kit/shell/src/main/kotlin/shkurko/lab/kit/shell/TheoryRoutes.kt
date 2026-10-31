@@ -88,6 +88,6 @@ internal fun TheoryScreen(
             )
         }
 
-        else -> error("не маршрут теории: $route")
+        Route.Home, Route.ExperimentTopics, is Route.ExperimentTopic -> error("не маршрут теории: $route")
     }
 }
