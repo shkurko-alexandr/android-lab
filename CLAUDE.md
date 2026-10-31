@@ -16,7 +16,7 @@ lab-kit/         общие библиотеки shkurko.lab:design-system, :the
                  10 skills от Google (android-cli, jetpack-compose-performance, navigation-3, …) — копия
                  github.com/android/skills @45fd173, обновлять повторной копией; правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
-docs/            specs/ — что задумано; CARDS.md — правила карточек; DESIGN.md — дизайн экранов;
+docs/            specs/ — что задумано; CARDS.md — правила карточек; DESIGN.md — дизайн экранов; KOTLIN.md — идиомы кода;
                  FEEDBACK.md, DEPLOY.md — отзывы и раздача; BACKLOG.md — идеи для lab-kit
 gradle/          libs.versions.toml — один каталог версий на все сборки
 .editorconfig    правила ktlint для всех сборок
@@ -52,7 +52,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 - Комментарий в коде — только «почему», которое не видно из имён (ограничение платформы, неочевидный выбор).
   Не пересказывать код и не хранить историю («пробовали…», «раньше…») — её место в «Решениях» спеки.
 
-**Код**
+**Код** — идиомы Kotlin для каркаса: `docs/KOTLIN.md`.
 - Логика — в обычных классах с unit-тестами (`TheoryTopicReader`, `FeedbackDraftStore`, `LabNavigator`);
   Composable только рисует и передаёт события.
 - Одно понятие — одно имя: словарь «приложение ↔ код» — `docs/specs/README.md`, «Термины».
