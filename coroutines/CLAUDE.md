@@ -56,8 +56,8 @@ playground/              консольные примеры к урокам (о
   Миграция · Каверзные вопросы (необязательный).
 - Разделы — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
 - Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.
-- Ссылки `lesson(N, focus)` на будущие уроки обещают конкретные сценарии: делая урок N, сверить их
-  (`grep "lesson(N," modules/theory`).
+- Ссылки `experimentTopic(N, focus)` с карточек обещают конкретные опыты: делая тему опытов N, сверить их
+  (`grep "experimentTopic(N," modules/theory`).
 
 ## Сборка и проверка
 Команды — из этой папки (см. `../CLAUDE.md`), плюс:

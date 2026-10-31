@@ -44,7 +44,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Темы одного раздела с прогрессом чтения. */
 @Composable
-fun TopicsScreen(
+fun TheoryTopicsScreen(
     theory: Theory,
     part: TheoryPart,
     progress: ReadProgress,

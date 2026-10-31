@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Главное ожидание, которое корутины не оправдывают, → цена для кода и отладки.
@@ -21,8 +21,8 @@ val coroutinesDownsidesTopic = TheoryTopic(
                 "Общие изменяемые данные по-прежнему требуют Mutex, атомиков или одного потока " +
                 "(`limitedParallelism(1)`).",
             analogy = "Удобный календарь не мешает двум людям записаться на одно время.",
-            lessons = listOf(
-                lesson(9, "Гонка за общий счётчик и три способа её починить"),
+            experiments = listOf(
+                experimentTopic(9, "Гонка за общий счётчик и три способа её починить"),
             ),
         ),
         TheoryCard(
@@ -39,8 +39,8 @@ val coroutinesDownsidesTopic = TheoryTopic(
                     load() // ✗ не компилируется
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "suspend vs обычная функция: кто кого может вызвать"),
+            experiments = listOf(
+                experimentTopic(1, "suspend vs обычная функция: кто кого может вызвать"),
             ),
         ),
         TheoryCard(
@@ -56,8 +56,8 @@ val coroutinesDownsidesTopic = TheoryTopic(
                 delay(10)
                 log(threadName) // worker-4
             """.trimIndent(),
-            lessons = listOf(
-                lesson(3, "ThreadLocal теряется после смены потока"),
+            experiments = listOf(
+                experimentTopic(3, "ThreadLocal теряется после смены потока"),
             ),
         ),
         TheoryCard(

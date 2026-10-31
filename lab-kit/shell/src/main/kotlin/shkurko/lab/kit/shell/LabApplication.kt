@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import shkurko.lab.kit.theory.LessonCatalog
+import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.Theory
 
 /**
@@ -43,7 +43,7 @@ abstract class LabApplication : Application() {
  */
 abstract class LabActivity : ComponentActivity() {
     abstract val theory: Theory
-    open val lessons: LessonCatalog = LessonCatalog.None
+    open val experiments: ExperimentCatalog = ExperimentCatalog.None
 
     @Composable
     abstract fun LabShellScope.Screen(route: Route)
@@ -53,7 +53,7 @@ abstract class LabActivity : ComponentActivity() {
         enableEdgeToEdge()
         val services = (application as LabApplication).services
         setContent {
-            LabShell(theory, services, lessons) { Screen(it) }
+            LabShell(theory, services, experiments) { Screen(it) }
         }
     }
 }

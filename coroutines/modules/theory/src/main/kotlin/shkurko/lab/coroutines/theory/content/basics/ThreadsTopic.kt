@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.basics
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Из чего состоит программа → главный поток и его бюджет → как ждать → как задачи делят время и ядра.
@@ -36,8 +36,8 @@ val threadsTopic = TheoryTopic(
                     println(Thread.currentThread().name)
                 }  // Thread-1
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "Цвет полосы — поток: видно, на каком потоке работает каждая корутина"),
+            experiments = listOf(
+                experimentTopic(4, "Цвет полосы — поток: видно, на каком потоке работает каждая корутина"),
             ),
         ),
         TheoryCard(
@@ -53,9 +53,9 @@ val threadsTopic = TheoryTopic(
                     label.text = "Готово" // на main
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "Пульс \"main\" над таймлайном: бежит, пока главный поток свободен"),
-                lesson(4, "\"Main.immediate\": как задачи встают в очередь главного потока"),
+            experiments = listOf(
+                experimentTopic(1, "Пульс \"main\" над таймлайном: бежит, пока главный поток свободен"),
+                experimentTopic(4, "\"Main.immediate\": как задачи встают в очередь главного потока"),
             ),
         ),
         TheoryCard(
@@ -71,9 +71,9 @@ val threadsTopic = TheoryTopic(
                     Thread.sleep(6_000) // ANR
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"Thread.sleep на main\": интерфейс замирает на 2 с"),
-                lesson(1, "\"Thread.sleep на main\": тот же фриз, что от runBlocking"),
+            experiments = listOf(
+                experimentTopic(1, "\"Thread.sleep на main\": интерфейс замирает на 2 с"),
+                experimentTopic(1, "\"Thread.sleep на main\": тот же фриз, что от runBlocking"),
             ),
         ),
         TheoryCard(
@@ -89,8 +89,8 @@ val threadsTopic = TheoryTopic(
                 loadAsync { b -> use(b) } // ответ потом
                 println("идём дальше сразу")
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "Сравни \"delay не блокирует\" и \"sleep держит поток\": пунктир против штриховки"),
+            experiments = listOf(
+                experimentTopic(1, "Сравни \"delay не блокирует\" и \"sleep держит поток\": пунктир против штриховки"),
             ),
         ),
         TheoryCard(
@@ -108,8 +108,8 @@ val threadsTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"Колбэк → suspend\" и \"Отмена и suspend\""),
+            experiments = listOf(
+                experimentTopic(1, "\"Колбэк → suspend\" и \"Отмена и suspend\""),
             ),
         ),
         TheoryCard(
@@ -127,8 +127,8 @@ val threadsTopic = TheoryTopic(
                 // параллельно: 4 потока на 4 ядрах
                 repeat(4) { thread { work() } }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "\"Default: вычисления\": полосы разного цвета идут одновременно — разные потоки"),
+            experiments = listOf(
+                experimentTopic(4, "\"Default: вычисления\": полосы разного цвета идут одновременно — разные потоки"),
             ),
         ),
         TheoryCard(
@@ -145,8 +145,8 @@ val threadsTopic = TheoryTopic(
                     Executors.newFixedThreadPool(4)
                 pool.submit { work() }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "\"Один пул Default/IO\": у обоих потоки с именами worker-N"),
+            experiments = listOf(
+                experimentTopic(4, "\"Один пул Default/IO\": у обоих потоки с именами worker-N"),
             ),
         ),
     ),

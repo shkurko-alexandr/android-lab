@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.basics
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Что ломается, когда потоков несколько → как защищаются → во что обходится защита.
@@ -28,8 +28,8 @@ val threadProblemsTopic = TheoryTopic(
                 // поток A: пишет 6    поток B: пишет 6
                 // два раза ++, а итог +1
             """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Гонка на count++ и три способа её починить"),
+            experiments = listOf(
+                experimentTopic(9, "Гонка на count++ и три способа её починить"),
             ),
         ),
         TheoryCard(
@@ -45,8 +45,8 @@ val threadProblemsTopic = TheoryTopic(
                     balance -= amount // по одному
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Чем synchronized отличается от Mutex для корутин"),
+            experiments = listOf(
+                experimentTopic(9, "Чем synchronized отличается от Mutex для корутин"),
             ),
         ),
         TheoryCard(
@@ -63,8 +63,8 @@ val threadProblemsTopic = TheoryTopic(
                 // поток B: держит b, ждёт a
                 synchronized(b) { synchronized(a) { } }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"Thread.sleep на main\": так же замирает экран от runBlocking на main"),
+            experiments = listOf(
+                experimentTopic(1, "\"Thread.sleep на main\": так же замирает экран от runBlocking на main"),
             ),
         ),
         TheoryCard(
@@ -80,8 +80,8 @@ val threadProblemsTopic = TheoryTopic(
                     pool.submit { Thread.sleep(5_000) }
                 } // остальные задачи ждут в очереди
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "\"Блокировка в Default\": задачи ждут, пока освободится поток"),
+            experiments = listOf(
+                experimentTopic(4, "\"Блокировка в Default\": задачи ждут, пока освободится поток"),
             ),
         ),
         TheoryCard(
@@ -99,8 +99,8 @@ val threadProblemsTopic = TheoryTopic(
                 // не меняем — создаём новое
                 state = State(state.items + item)
             """.trimIndent(),
-            lessons = listOf(
-                lesson(9, "Сравнение способов: Mutex, atomic, один поток"),
+            experiments = listOf(
+                experimentTopic(9, "Сравнение способов: Mutex, atomic, один поток"),
             ),
         ),
     ),

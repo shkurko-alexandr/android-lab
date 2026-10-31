@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Дерево корутин → отмена и её границы → ошибки и как их изолировать.
@@ -29,8 +29,8 @@ val cancellationTopic = TheoryTopic(
                     launch { loadB() }
                 } // сюда дойдём, когда A и B закончатся
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "Вся тема: вложенность дорожек на таймлайне повторяет дерево Job"),
+            experiments = listOf(
+                experimentTopic(5, "Вся тема: вложенность дорожек на таймлайне повторяет дерево Job"),
             ),
         ),
         TheoryCard(
@@ -46,9 +46,9 @@ val cancellationTopic = TheoryTopic(
                     processNextChunk()
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "\"Отмена идёт вниз\": все дети получили ✕"),
-                lesson(6, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
+            experiments = listOf(
+                experimentTopic(5, "\"Отмена идёт вниз\": все дети получили ✕"),
+                experimentTopic(6, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
             ),
         ),
         TheoryCard(
@@ -66,8 +66,8 @@ val cancellationTopic = TheoryTopic(
                         legacyClient.download(url)
                     }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(6, "Блокирующий вызов: отмена с runInterruptible и без"),
+            experiments = listOf(
+                experimentTopic(6, "Блокирующий вызов: отмена с runInterruptible и без"),
             ),
         ),
         TheoryCard(
@@ -84,9 +84,9 @@ val cancellationTopic = TheoryTopic(
                 }
                 catch (e: Exception) { showError(e) }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "У отменённых дорожек в подписи видна причина — JobCancellationException"),
-                lesson(6, "Сценарий, где catch проглатывает отмену, и корутина не останавливается"),
+            experiments = listOf(
+                experimentTopic(5, "У отменённых дорожек в подписи видна причина — JobCancellationException"),
+                experimentTopic(6, "Сценарий, где catch проглатывает отмену, и корутина не останавливается"),
             ),
         ),
         TheoryCard(
@@ -102,8 +102,8 @@ val cancellationTopic = TheoryTopic(
                     api.loadUser()
                 } ?: cachedUser
             """.trimIndent(),
-            lessons = listOf(
-                lesson(6, "withTimeout и withTimeoutOrNull на таймлайне"),
+            experiments = listOf(
+                experimentTopic(6, "withTimeout и withTimeoutOrNull на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -121,9 +121,9 @@ val cancellationTopic = TheoryTopic(
                     catch (e: IOException) { show(e) }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "\"Ошибка идёт вверх\": кто получил ✕ (отменён), а кто 💥 (упал)"),
-                lesson(7, "launch и async: где на самом деле ловить ошибки"),
+            experiments = listOf(
+                experimentTopic(5, "\"Ошибка идёт вверх\": кто получил ✕ (отменён), а кто 💥 (упал)"),
+                experimentTopic(7, "launch и async: где на самом деле ловить ошибки"),
             ),
         ),
         TheoryCard(
@@ -140,9 +140,9 @@ val cancellationTopic = TheoryTopic(
                     launch { loadNews() } // живёт
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "\"SupervisorJob\" — сравни с \"Ошибка идёт вверх\""),
-                lesson(7, "Ловушка launch(SupervisorJob()): почему так не работает"),
+            experiments = listOf(
+                experimentTopic(5, "\"SupervisorJob\" — сравни с \"Ошибка идёт вверх\""),
+                experimentTopic(7, "Ловушка launch(SupervisorJob()): почему так не работает"),
             ),
         ),
         TheoryCard(
@@ -160,9 +160,9 @@ val cancellationTopic = TheoryTopic(
                     }
                 scope.launch(handler) { risky() }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "красная строка \"💥\" в логе — это он"),
-                lesson(7, "где обработчик срабатывает, а где молчит"),
+            experiments = listOf(
+                experimentTopic(5, "красная строка \"💥\" в логе — это он"),
+                experimentTopic(7, "где обработчик срабатывает, а где молчит"),
             ),
         ),
     ),

@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.kit.designsystem.component.PageTap
 
 /** Правила чтения темы: страница 0 — стартовый экран, карточка `i` — страница `i + 1`. */
-class TopicReaderTest {
+class TheoryTopicReaderTest {
 
     private val topic = testTopic("t", 5)
-    private val reader = TopicReader(topic)
+    private val reader = TheoryTopicReader(topic)
 
     @Test
     fun topicOpensOnIntroOrOnCardFromSearch() {
@@ -105,7 +105,7 @@ class TopicReaderTest {
     @Test
     fun questionIsMarkedOnAnswerNotOnOpen() {
         val withQuestion = TheoryTopic("q", "q", "q", listOf(testCard("q-1"), testCard("q-2", question = "?")))
-        assertEquals(listOf(withQuestion.cards[0]), TopicReader(withQuestion).cardsToMark(previous = 1, page = 2))
+        assertEquals(listOf(withQuestion.cards[0]), TheoryTopicReader(withQuestion).cardsToMark(previous = 1, page = 2))
     }
 
     // --- тапы ---

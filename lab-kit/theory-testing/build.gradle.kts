@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "shkurko.lab.kit.theory.testing"
+    namespace = "shkurko.lab.kit.theorytesting"
 }
 
 dependencies {

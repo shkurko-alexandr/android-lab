@@ -17,19 +17,19 @@ import java.time.Instant
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.FeedbackDraft
-import shkurko.lab.kit.feedback.FeedbackDrafts
+import shkurko.lab.kit.feedback.FeedbackDraftStore
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackSheet
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.feedback.shareFeedbackCsv
-import shkurko.lab.kit.theory.CardsScreen
-import shkurko.lab.kit.theory.LessonCatalog
-import shkurko.lab.kit.theory.PartsScreen
+import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.SearchScreen
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.TheoryCardsScreen
+import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.TopicsScreen
+import shkurko.lab.kit.theory.TheoryTopicsScreen
 import shkurko.lab.kit.updater.UpdateDialog
 
 /**
@@ -47,14 +47,14 @@ class LabShellScope internal constructor(
 
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
- * Экраны теории рисует сам; остальные ([Route.Home], [Route.Lesson]) — [routes] курса.
- * [lessons] — для ссылок «Где посмотреть вживую» на карточках: они открывают [Route.Lesson].
+ * Экраны теории рисует сам; остальные ([Route.Home], [Route.ExperimentTopic]) — [routes] курса.
+ * [experiments] — для ссылок «Где посмотреть вживую» на карточках: они открывают [Route.ExperimentTopic].
  */
 @Composable
 fun LabShell(
     theory: Theory,
     services: LabServices,
-    lessons: LessonCatalog = LessonCatalog.None,
+    experiments: ExperimentCatalog = ExperimentCatalog.None,
     routes: @Composable LabShellScope.(route: Route) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).
@@ -75,8 +75,8 @@ fun LabShell(
         var feedbackSubject by remember { mutableStateOf<FeedbackSubject?>(null) }
         // экраны курса, о которых оставляли черновик: по ключу черновика строится строка таблицы
         val subjects = remember { mutableMapOf<String, FeedbackSubject>() }
-        // Черновики отзывов: правила — в FeedbackDrafts, здесь только отправка
-        val drafts = remember { FeedbackDrafts() }
+        // Черновики отзывов: правила — в FeedbackDraftStore, здесь только отправка
+        val drafts = remember { FeedbackDraftStore() }
         val draftMap by drafts.drafts.collectAsStateWithLifecycle()
         val send: (key: String, draft: FeedbackDraft) -> Unit = { key, draft ->
             val author = services.feedbackUser.author
@@ -120,8 +120,8 @@ fun LabShell(
             )
         }
 
-        val partRoute: (TheoryTopic) -> Route.Part = { Route.Part(theory.parts.indexOf(theory.partOf(it))) }
-        val topicRoute: (TheoryTopic) -> Route.Topic = { Route.Topic(theory.topics.indexOf(it)) }
+        val partRoute: (TheoryTopic) -> Route.TheoryPart = { Route.TheoryPart(theory.parts.indexOf(theory.partOf(it))) }
+        val topicRoute: (TheoryTopic) -> Route.TheoryTopic = { Route.TheoryTopic(theory.topics.indexOf(it)) }
         BackHandler(enabled = nav.canGoBack, onBack = nav::back)
 
         // Автообновление: на старте — тихая проверка (не чаще раза в час), вручную — тап по версии на главном
@@ -132,11 +132,11 @@ fun LabShell(
         val route = nav.route
         nav.stateHolder.SaveableStateProvider(route.path) {
             when (route) {
-                Route.Theory -> PartsScreen(
+                Route.Theory -> TheoryPartsScreen(
                     theory = theory,
                     progress = services.readProgress,
                     onBack = nav::back,
-                    onOpenPart = { nav.open(Route.Part(it)) },
+                    onOpenPart = { nav.open(Route.TheoryPart(it)) },
                     onSearch = { nav.open(Route.Search) },
                     feedbackPending = feedbackPending.size,
                     onExportFeedback = { shareFeedbackCsv(context, feedbackHistory) },
@@ -148,30 +148,30 @@ fun LabShell(
                     onOpenCard = { topic, card -> nav.open(topicRoute(topic).copy(card = card)) },
                 )
 
-                is Route.Part -> TopicsScreen(
+                is Route.TheoryPart -> TheoryTopicsScreen(
                     theory = theory,
                     part = theory.parts[route.index],
                     progress = services.readProgress,
                     onBack = nav::back,
                     onOpenTopic = { nav.open(topicRoute(it)) },
-                    onOpenPart = { nav.showPart(Route.Part(theory.parts.indexOf(it))) },
+                    onOpenPart = { nav.showPart(Route.TheoryPart(theory.parts.indexOf(it))) },
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,
                 )
 
-                is Route.Topic -> {
+                is Route.TheoryTopic -> {
                     val topic = theory.topics[route.index]
                     val topicPart = partRoute(topic)
-                    CardsScreen(
+                    TheoryCardsScreen(
                         theory = theory,
                         topic = topic,
                         initialCard = route.card,
                         onOpenPart = { if (topicPart in nav) nav.backTo(topicPart) else nav.open(topicPart) },
                         progress = services.readProgress,
-                        lessons = lessons,
+                        experiments = experiments,
                         onBack = nav::back,
-                        onOpenLesson = { nav.open(Route.Lesson(it)) },
+                        onOpenExperiments = { nav.open(Route.ExperimentTopic(it)) },
                         onOpenTopic = { nav.showNextTopic(partRoute(it), topicRoute(it)) },
                         onFeedback = { feedbackCard = it },
                         ratings = ratings,

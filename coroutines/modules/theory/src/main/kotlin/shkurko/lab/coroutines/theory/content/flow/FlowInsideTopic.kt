@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.flow
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * collect и emit — вызовы функций → отсюда последовательность → буферы → правило контекста.
@@ -27,8 +27,8 @@ val flowInsideTopic = TheoryTopic(
                 // ≈ выполнить блок flow,
                 // где emit(x) — это println(x)
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "emit и collect на одной дорожке таймлайна — это одна корутина"),
+            experiments = listOf(
+                experimentTopic(11, "emit и collect на одной дорожке таймлайна — это одна корутина"),
             ),
         ),
         TheoryCard(
@@ -45,8 +45,8 @@ val flowInsideTopic = TheoryTopic(
                     .collect { delay(1_000) }
                 // emit(2) — только через 1 с
             """.trimIndent(),
-            lessons = listOf(
-                lesson(12, "Медленный коллектор: источник ждёт, пока его не разведут buffer"),
+            experiments = listOf(
+                experimentTopic(12, "Медленный коллектор: источник ждёт, пока его не разведут buffer"),
             ),
         ),
         TheoryCard(
@@ -62,9 +62,9 @@ val flowInsideTopic = TheoryTopic(
                     .flowOn(Dispatchers.IO)
                     .collect { show(it) } // 2, Main
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "flowOn: источник и коллектор на разных дорожках"),
-                lesson(12, "buffer и conflate: что меняется на таймлайне"),
+            experiments = listOf(
+                experimentTopic(11, "flowOn: источник и коллектор на разных дорожках"),
+                experimentTopic(12, "buffer и conflate: что меняется на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -82,9 +82,9 @@ val flowInsideTopic = TheoryTopic(
                     launch { send(loadB()) }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "emit из withContext падает, flowOn — работает"),
-                lesson(16, "channelFlow: несколько корутин шлют в один поток"),
+            experiments = listOf(
+                experimentTopic(11, "emit из withContext падает, flowOn — работает"),
+                experimentTopic(16, "channelFlow: несколько корутин шлют в один поток"),
             ),
         ),
     ),

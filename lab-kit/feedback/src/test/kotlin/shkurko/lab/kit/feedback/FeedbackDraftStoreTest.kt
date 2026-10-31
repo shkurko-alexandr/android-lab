@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-class FeedbackDraftsTest {
+class FeedbackDraftStoreTest {
 
-    private val drafts = FeedbackDrafts()
+    private val drafts = FeedbackDraftStore()
 
     private fun sent(cardId: String, text: Int?, comment: String) = Feedback(
         timestamp = "2026-10-22T10:00:00Z",

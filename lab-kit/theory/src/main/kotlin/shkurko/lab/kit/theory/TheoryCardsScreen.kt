@@ -61,16 +61,16 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
- * @param lessons уроки курса — для ссылок «Где посмотреть вживую».
+ * @param experiments уроки курса — для ссылок «Где посмотреть вживую».
  */
 @Composable
-fun CardsScreen(
+fun TheoryCardsScreen(
     theory: Theory,
     topic: TheoryTopic,
     progress: ReadProgress,
-    lessons: LessonCatalog,
+    experiments: ExperimentCatalog,
     onBack: () -> Unit,
-    onOpenLesson: (Int) -> Unit,
+    onOpenExperiments: (Int) -> Unit,
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
@@ -83,8 +83,8 @@ fun CardsScreen(
     onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
-    // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TopicReader, тут только экран
-    val reader = remember(topic) { TopicReader(topic) }
+    // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TheoryTopicReader, тут только экран
+    val reader = remember(topic) { TheoryTopicReader(topic) }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var confirmReset by remember { mutableStateOf(false) }
@@ -186,7 +186,7 @@ fun CardsScreen(
                 )
             }
             // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
-            // (зоны — в TopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
+            // (зоны — в TheoryTopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
             // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
             HorizontalPager(
                 state = pager,
@@ -202,8 +202,8 @@ fun CardsScreen(
                 } else {
                     TheoryCardView(
                         topic.cards[page - 1],
-                        lessons,
-                        onOpenLesson,
+                        experiments,
+                        onOpenExperiments,
                         progress::markRead,
                     )
                 }

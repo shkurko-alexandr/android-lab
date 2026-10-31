@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.testing
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Flow в тестах: проверка значений по одному (Turbine) → бесконечные потоки (backgroundScope) →
@@ -28,8 +28,8 @@ val testingFlowTopic = TheoryTopic(
                     cancelAndIgnoreRemainingEvents()
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "Тесты StateFlow во ViewModel через Turbine"),
+            experiments = listOf(
+                experimentTopic(20, "Тесты StateFlow во ViewModel через Turbine"),
             ),
         ),
         TheoryCard(
@@ -48,8 +48,8 @@ val testingFlowTopic = TheoryTopic(
                     counter.value = 1; runCurrent()
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "backgroundScope для бесконечных потоков"),
+            experiments = listOf(
+                experimentTopic(20, "backgroundScope для бесконечных потоков"),
             ),
         ),
         TheoryCard(
@@ -67,8 +67,8 @@ val testingFlowTopic = TheoryTopic(
                     assertEquals(Data(xs), awaitItem())
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "Тесты StateFlow во ViewModel через Turbine"),
+            experiments = listOf(
+                experimentTopic(20, "Тесты StateFlow во ViewModel через Turbine"),
             ),
         ),
     ),

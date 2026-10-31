@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Необязательно: тонкие детали Flow и каналов. Каждая карточка — вопрос со свёрнутым ответом.
@@ -27,8 +27,8 @@ val trickyFlowTopic = TheoryTopic(
                 val ch = Channel<Int>()
                 launch { repeat(5) { ch.send(it) } }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(10, "Типы буферов каналов на таймлайне"),
+            experiments = listOf(
+                experimentTopic(10, "Типы буферов каналов на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -45,8 +45,8 @@ val trickyFlowTopic = TheoryTopic(
                 events.emit(1)
                 events.collect { println(it) } // ?
             """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "replay, буфер и переполнение SharedFlow"),
+            experiments = listOf(
+                experimentTopic(15, "replay, буфер и переполнение SharedFlow"),
             ),
         ),
         TheoryCard(
@@ -65,8 +65,8 @@ val trickyFlowTopic = TheoryTopic(
                     emit(2)
                 }.first()
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
+            experiments = listOf(
+                experimentTopic(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
             ),
         ),
         TheoryCard(
@@ -84,8 +84,8 @@ val trickyFlowTopic = TheoryTopic(
                 }.map { it * 2 }.filter { it > 0 }
                 // collect не вызывали
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
+            experiments = listOf(
+                experimentTopic(11, "Цепочка операторов: какой шаг и когда выполняется"),
             ),
         ),
         TheoryCard(
@@ -104,8 +104,8 @@ val trickyFlowTopic = TheoryTopic(
                     // awaitClose забыли
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(16, "callbackFlow и awaitClose"),
+            experiments = listOf(
+                experimentTopic(16, "callbackFlow и awaitClose"),
             ),
         ),
     ),

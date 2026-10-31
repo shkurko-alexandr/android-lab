@@ -4,15 +4,15 @@ import shkurko.lab.kit.designsystem.component.PageTap
 import shkurko.lab.kit.designsystem.component.pageTap
 
 /**
- * Чтение одной темы — правила без Compose, чтобы их проверяли unit-тесты (TopicReaderTest).
+ * Чтение одной темы — правила без Compose, чтобы их проверяли unit-тесты (TheoryTopicReaderTest).
  * Что задумано — docs/specs/theory-reading.md.
- * Экран [CardsScreen] только рисует и передаёт сюда события.
+ * Экран [TheoryCardsScreen] только рисует и передаёт сюда события.
  *
  * Страницы: 0 — стартовый экран темы, карточка `i` — страница `i + 1`.
  * Прочитана — карточка, которую открыли; вопрос из «Каверзных» — только по «Показать ответ».
  * Где остановился (последняя открытая карточка), хранится отдельно — туда ведёт «Продолжить».
  */
-class TopicReader(val topic: TheoryTopic) {
+class TheoryTopicReader(val topic: TheoryTopic) {
 
     /** Последняя страница — последняя карточка. */
     val lastPage: Int get() = topic.cards.size

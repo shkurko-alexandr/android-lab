@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.flow
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Медленный потребитель → частые значения → Flow из каждого значения → несколько источников.
@@ -26,8 +26,8 @@ val flowOperatorsTopic = TheoryTopic(
                 fast.conflate()  // брать последнее
                 fast.collectLatest { } // бросать старое
             """.trimIndent(),
-            lessons = listOf(
-                lesson(12, "Один быстрый источник и четыре стратегии: сравни, сколько значений дошло"),
+            experiments = listOf(
+                experimentTopic(12, "Один быстрый источник и четыре стратегии: сравни, сколько значений дошло"),
             ),
         ),
         TheoryCard(
@@ -43,9 +43,9 @@ val flowOperatorsTopic = TheoryTopic(
                     .collect { delay(500); show(it) }
                 // покажет, например: 1, 37, 82, 100
             """.trimIndent(),
-            lessons = listOf(
-                lesson(12, "conflate: какие значения пропали по дороге"),
-                lesson(15, "StateFlow: почему он отдаёт не каждое значение"),
+            experiments = listOf(
+                experimentTopic(12, "conflate: какие значения пропали по дороге"),
+                experimentTopic(15, "StateFlow: почему он отдаёт не каждое значение"),
             ),
         ),
         TheoryCard(
@@ -61,9 +61,9 @@ val flowOperatorsTopic = TheoryTopic(
                     .filter { it.length >= 2 }
                     .collect { search(it) }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(12, "debounce и sample на потоке \"нажатий\""),
-                lesson(18, "Поиск: сколько запросов уходит при быстром наборе"),
+            experiments = listOf(
+                experimentTopic(12, "debounce и sample на потоке \"нажатий\""),
+                experimentTopic(18, "Поиск: сколько запросов уходит при быстром наборе"),
             ),
         ),
         TheoryCard(
@@ -79,8 +79,8 @@ val flowOperatorsTopic = TheoryTopic(
                 ids.flatMapConcat { load(it) } // 1 2 3
                 ids.flatMapMerge { load(it) }  // 2 1 3
             """.trimIndent(),
-            lessons = listOf(
-                lesson(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
+            experiments = listOf(
+                experimentTopic(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
             ),
         ),
         TheoryCard(
@@ -96,9 +96,9 @@ val flowOperatorsTopic = TheoryTopic(
                     .flatMapLatest { repo.search(it) }
                     .collect { show(it) }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
-                lesson(18, "Отмена устаревшего запроса видна на таймлайне"),
+            experiments = listOf(
+                experimentTopic(13, "flatMapConcat, flatMapMerge и flatMapLatest на одном примере"),
+                experimentTopic(18, "Отмена устаревшего запроса видна на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -114,9 +114,9 @@ val flowOperatorsTopic = TheoryTopic(
                     items.sumOf { it.price } - off
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(13, "combine и zip: в чём разница"),
-                lesson(18, "UiState экрана поиска собирается через combine"),
+            experiments = listOf(
+                experimentTopic(13, "combine и zip: в чём разница"),
+                experimentTopic(18, "UiState экрана поиска собирается через combine"),
             ),
         ),
         TheoryCard(
@@ -132,8 +132,8 @@ val flowOperatorsTopic = TheoryTopic(
                 // combine — пересчёт на любое
                 // изменение; zip — строго пары
             """.trimIndent(),
-            lessons = listOf(
-                lesson(13, "combine и zip: в чём разница"),
+            experiments = listOf(
+                experimentTopic(13, "combine и zip: в чём разница"),
             ),
         ),
     ),

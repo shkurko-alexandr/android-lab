@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Как корутина засыпает и просыпается → почему это дёшево → как отмена и ошибки идут по дереву.
@@ -29,9 +29,9 @@ val coroutinesInsideTopic = TheoryTopic(
                     delay(100)              // ⤵ уснёт
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "Пунктир на таймлайне — корутина стоит в точке приостановки"),
-                lesson(6, "Почему отмена срабатывает только в точках приостановки"),
+            experiments = listOf(
+                experimentTopic(1, "Пунктир на таймлайне — корутина стоит в точке приостановки"),
+                experimentTopic(6, "Почему отмена срабатывает только в точках приостановки"),
             ),
         ),
         TheoryCard(
@@ -48,8 +48,11 @@ val coroutinesInsideTopic = TheoryTopic(
                 fun f(cont: Continuation<Int>): Any?
                 // результат или COROUTINE_SUSPENDED
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "Playground L01: машина состояний, написанная вручную, — то, что генерирует компилятор"),
+            experiments = listOf(
+                experimentTopic(
+                    1,
+                    "Playground L01: машина состояний, написанная вручную, — то, что генерирует компилятор",
+                ),
             ),
         ),
         TheoryCard(
@@ -66,8 +69,8 @@ val coroutinesInsideTopic = TheoryTopic(
                     launch { delay(1_000) } // ок
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"1000 потоков\" и \"1000 корутин\": сравни число потоков и память"),
+            experiments = listOf(
+                experimentTopic(1, "\"1000 потоков\" и \"1000 корутин\": сравни число потоков и память"),
             ),
         ),
         TheoryCard(
@@ -86,8 +89,8 @@ val coroutinesInsideTopic = TheoryTopic(
                     log(threadName) // worker-3?
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "Подписи потоков на таймлайне меняются после приостановки"),
+            experiments = listOf(
+                experimentTopic(4, "Подписи потоков на таймлайне меняются после приостановки"),
             ),
         ),
         TheoryCard(
@@ -107,8 +110,8 @@ val coroutinesInsideTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(6, "yield в долгом цикле: соседние корутины снова получают поток"),
+            experiments = listOf(
+                experimentTopic(6, "yield в долгом цикле: соседние корутины снова получают поток"),
             ),
         ),
         TheoryCard(
@@ -125,8 +128,8 @@ val coroutinesInsideTopic = TheoryTopic(
                     finally { log("уборка") }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "\"Отмена идёт вниз\": все дети получили ✕"),
+            experiments = listOf(
+                experimentTopic(5, "\"Отмена идёт вниз\": все дети получили ✕"),
             ),
         ),
         TheoryCard(
@@ -144,9 +147,9 @@ val coroutinesInsideTopic = TheoryTopic(
                     launch { delay(1_000) } // ✕
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(5, "\"Ошибка идёт вверх\": кто получил ✕, а кто упал"),
-                lesson(7, "supervisorScope: ошибка остаётся у ребёнка"),
+            experiments = listOf(
+                experimentTopic(5, "\"Ошибка идёт вверх\": кто получил ✕, а кто упал"),
+                experimentTopic(7, "supervisorScope: ошибка остаётся у ребёнка"),
             ),
         ),
     ),

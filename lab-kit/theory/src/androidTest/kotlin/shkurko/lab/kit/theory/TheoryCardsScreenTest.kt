@@ -17,11 +17,11 @@ import org.junit.runner.RunWith
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 
 /**
- * Экран темы на эмуляторе: только то, что не видят unit-тесты TopicReader, — жесты и связка экрана с логикой.
+ * Экран темы на эмуляторе: только то, что не видят unit-тесты TheoryTopicReader, — жесты и связка экрана с логикой.
  * Запуск: ./gradlew :lab-kit:theory:connectedDebugAndroidTest (из папки курса, эмулятор запущен).
  */
 @RunWith(AndroidJUnit4::class)
-class CardsScreenTest {
+class TheoryCardsScreenTest {
 
     @get:Rule
     val rule = createComposeRule()
@@ -67,13 +67,13 @@ class CardsScreenTest {
 
     private fun show(topic: TheoryTopic = topicA, initialCard: Int? = null) = rule.setContent {
         LabAppTheme {
-            CardsScreen(
+            TheoryCardsScreen(
                 theory = theory,
                 topic = topic,
                 progress = progress,
-                lessons = LessonCatalog.None,
+                experiments = ExperimentCatalog.None,
                 onBack = {},
-                onOpenLesson = {},
+                onOpenExperiments = {},
                 initialCard = initialCard,
                 onOpenTopic = { openedTopic = it },
                 onHome = { wentHome = true },

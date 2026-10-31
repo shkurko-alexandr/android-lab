@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.basics
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * О приложении → зачем асинхронность (отзывчивость, ожидание, вычисления) → в чём сложность.
@@ -22,8 +22,8 @@ val introTopic = TheoryTopic(
                 "• Проект coroutines-lab на GitHub — код уроков, тесты, консольный playground и задания в README.\n" +
                 "Цикл темы: карточки → предскажи результат → запусти опыт → разбери код и тесты.",
             analogy = "Учебник и лаборатория: прочитал про реакцию — проверь её сам.",
-            lessons = listOf(
-                lesson(1, "Первая тема опытов. Открой её после тем \"Введение\" и \"Многопоточность\""),
+            experiments = listOf(
+                experimentTopic(1, "Первая тема опытов. Открой её после тем \"Введение\" и \"Многопоточность\""),
             ),
         ),
         TheoryCard(
@@ -40,8 +40,8 @@ val introTopic = TheoryTopic(
                     show(data)        // UI висел 2 с
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"Thread.sleep на main\": пульс \"main\" стоит — так выглядит зависший UI"),
+            experiments = listOf(
+                experimentTopic(1, "\"Thread.sleep на main\": пульс \"main\" стоит — так выглядит зависший UI"),
             ),
         ),
         TheoryCard(
@@ -58,9 +58,9 @@ val introTopic = TheoryTopic(
                 val news = api.news()
                 // поток всё это время просто ждёт
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"По очереди и async\": 2 с против 1 с на тех же запросах"),
-                lesson(8, "Как запускать много запросов сразу и ограничивать их число"),
+            experiments = listOf(
+                experimentTopic(2, "\"По очереди и async\": 2 с против 1 с на тех же запросах"),
+                experimentTopic(8, "Как запускать много запросов сразу и ограничивать их число"),
             ),
         ),
         TheoryCard(
@@ -76,8 +76,11 @@ val introTopic = TheoryTopic(
                 // в отдельном потоке — нет
                 thread { applyFilter(photo) }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "\"Default: вычисления\": сколько задач идёт одновременно и сколько ядер у устройства"),
+            experiments = listOf(
+                experimentTopic(
+                    4,
+                    "\"Default: вычисления\": сколько задач идёт одновременно и сколько ядер у устройства",
+                ),
             ),
         ),
         TheoryCard(
@@ -91,9 +94,9 @@ val introTopic = TheoryTopic(
                 "Корутины не убирают эти вопросы, а дают на них ответы: структуру, отмену, Mutex.",
             analogy = "Готовить вдвоём на одной кухне: приходится договариваться, " +
                 "кто берёт нож и кто следит за плитой.",
-            lessons = listOf(
-                lesson(5, "\"Ошибка идёт вверх\" и \"Отмена идёт вниз\" — ответы на вопросы 2 и 3"),
-                lesson(9, "гонка за общие данные и её починка — вопрос 1"),
+            experiments = listOf(
+                experimentTopic(5, "\"Ошибка идёт вверх\" и \"Отмена идёт вниз\" — ответы на вопросы 2 и 3"),
+                experimentTopic(9, "гонка за общие данные и её починка — вопрос 1"),
             ),
         ),
     ),

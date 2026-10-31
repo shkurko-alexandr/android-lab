@@ -15,7 +15,7 @@ import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
-import shkurko.lab.kit.theory.LessonCatalog
+import shkurko.lab.kit.theory.ExperimentCatalog
 
 /**
  * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
@@ -25,7 +25,7 @@ import shkurko.lab.kit.theory.LessonCatalog
 class MainActivity : LabActivity() {
     override val theory = coroutinesTheory
 
-    override val lessons = object : LessonCatalog {
+    override val experiments = object : ExperimentCatalog {
         override fun title(number: Int) = topicTitle(number)
 
         override fun isAvailable(number: Int) = experimentTopics.any { it.number == number }
@@ -36,16 +36,16 @@ class MainActivity : LabActivity() {
     @Composable
     override fun LabShellScope.Screen(route: Route) {
         when (route) {
-            Route.Lessons -> ExperimentTopicsScreen(
-                lessons = experimentTopics,
+            Route.ExperimentTopics -> ExperimentTopicsScreen(
+                topics = experimentTopics,
                 planned = plannedTopics.map { it.number to it.title },
                 progress = progress,
                 onBack = nav::back,
-                onOpen = { nav.open(Route.Lesson(it.number)) },
+                onOpen = { nav.open(Route.ExperimentTopic(it.number)) },
                 onReset = { forgetFeedback(FeedbackKind.Experiments, null) },
             )
 
-            is Route.Lesson -> {
+            is Route.ExperimentTopic -> {
                 val topic = experimentTopics.first { it.number == route.number }
                 val night by services.themeSettings.night.collectAsStateWithLifecycle()
                 ExperimentsScreen(
@@ -59,7 +59,7 @@ class MainActivity : LabActivity() {
                     // следующая тема — вместо текущей, чтобы «назад» вело к списку тем
                     onOpenTopic = {
                         nav.back()
-                        nav.open(Route.Lesson(it.number))
+                        nav.open(Route.ExperimentTopic(it.number))
                     },
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,

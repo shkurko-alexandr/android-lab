@@ -43,7 +43,7 @@ class LabNavigator internal constructor(
     }
 
     /** Открыть раздел так, чтобы под ним был список разделов «theory», без лишних экранов в стеке. */
-    fun showPart(part: Route.Part) {
+    fun showPart(part: Route.TheoryPart) {
         backTo(Route.Theory)
         open(part)
     }
@@ -52,7 +52,7 @@ class LabNavigator internal constructor(
      * Переход «Следующая тема»: под темой всегда лежит список тем её раздела, поэтому «назад» из следующей
      * темы ведёт к её разделу, а стек не растёт от темы к теме.
      */
-    fun showNextTopic(part: Route.Part, topic: Route.Topic) {
+    fun showNextTopic(part: Route.TheoryPart, topic: Route.TheoryTopic) {
         if (part in this) backTo(part) else showPart(part)
         open(topic)
     }

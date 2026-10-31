@@ -11,12 +11,12 @@ data class FeedbackDraft(val parts: PartRatings = PartRatings(), val comment: St
 }
 
 /**
- * Черновики отзывов по id карточки — правила без Compose (FeedbackDraftsTest):
+ * Черновики отзывов по id карточки — правила без Compose (FeedbackDraftStoreTest):
  * шторка открывается с черновиком или с прошлыми оценками, закрытие сохраняет набранное,
  * а забирает черновик на отправку уход с карточки ([take]) или уход приложения в фон ([takeAll]).
  * Живут в памяти: процесс могут выгрузить, поэтому при уходе в фон отправляется всё.
  */
-class FeedbackDrafts {
+class FeedbackDraftStore {
     private val _drafts = MutableStateFlow<Map<String, FeedbackDraft>>(emptyMap())
     val drafts: StateFlow<Map<String, FeedbackDraft>> = _drafts.asStateFlow()
 

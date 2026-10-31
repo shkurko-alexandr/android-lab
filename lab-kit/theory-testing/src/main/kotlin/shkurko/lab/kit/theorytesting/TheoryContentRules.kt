@@ -1,4 +1,4 @@
-package shkurko.lab.kit.theory.testing
+package shkurko.lab.kit.theorytesting
 
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -134,7 +134,7 @@ abstract class TheoryContentRules {
                     add("${card.title}: у карточки «Плохо / Так лучше» не нужна аналогия")
                 }
                 // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана (docs/ROADMAP.md)
-                card.lessons.filter {
+                card.experiments.filter {
                     it.number !in 1..lastLesson
                 }.forEach { add("${card.title}: нет урока ${it.number}") }
             }
@@ -155,10 +155,10 @@ abstract class TheoryContentRules {
             card.code?.let { add(it.lines().size * 18 + 16) }
             // у «плохо» / «так лучше» есть ещё строка-подпись
             listOfNotNull(card.bad, card.good).forEach { add(it.lines().size * 18 + 16 + 18) }
-            if (card.lessons.isNotEmpty()) {
+            if (card.experiments.isNotEmpty()) {
                 add(
                     20 +
-                        card.lessons.sumOf { link ->
+                        card.experiments.sumOf { link ->
                             16 + lines("Опыты ${link.number} · скоро — ${link.focus}", 36) * 20 +
                                 8
                         },

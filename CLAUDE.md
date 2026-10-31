@@ -53,7 +53,7 @@ gradle/          libs.versions.toml — один каталог версий н�
   Не пересказывать код и не хранить историю («пробовали…», «раньше…») — её место в «Решениях» спеки.
 
 **Код**
-- Логика — в обычных классах с unit-тестами (`TheoryTopicReader`, `FeedbackDrafts`, `LabNavigator`);
+- Логика — в обычных классах с unit-тестами (`TheoryTopicReader`, `FeedbackDraftStore`, `LabNavigator`);
   Composable только рисует и передаёт события.
 - Одно понятие — одно имя: словарь «приложение ↔ код» — `docs/specs/README.md`, «Термины».
 - У каждого модуля свой корень пакета, не вложенный в чужой: `:core-engine` → `shkurko.lab.coroutines.core.engine`.

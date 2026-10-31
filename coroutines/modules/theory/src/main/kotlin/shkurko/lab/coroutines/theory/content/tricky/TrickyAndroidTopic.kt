@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Необязательно: тонкости корутин и Flow в Android. Каждая карточка — вопрос со свёрнутым ответом.
@@ -22,8 +22,8 @@ val trickyAndroidTopic = TheoryTopic(
                 "источник работает, данные копятся, GPS или сокет держатся открытыми.\n" +
                 "`repeatOnLifecycle(STARTED)` отменяет сбор при уходе в фон и запускает заново при возврате.",
             analogy = "Поставить фильм на паузу вместо выключения: экран тёмный, а приставка греется.",
-            lessons = listOf(
-                lesson(17, "repeatOnLifecycle: сбор останавливается в фоне"),
+            experiments = listOf(
+                experimentTopic(17, "repeatOnLifecycle: сбор останавливается в фоне"),
             ),
         ),
         TheoryCard(
@@ -37,8 +37,8 @@ val trickyAndroidTopic = TheoryTopic(
                 "С 0 источник остановится и перезапустит загрузку. 5 секунд с запасом переживают поворот, " +
                 "а при настоящем уходе в фон источник всё равно уснёт.",
             analogy = "Свет на лестнице гаснет не сразу: вышел за почтой — а ещё светло.",
-            lessons = listOf(
-                lesson(17, "Поворот экрана не перезапускает загрузку"),
+            experiments = listOf(
+                experimentTopic(17, "Поворот экрана не перезапускает загрузку"),
             ),
         ),
         TheoryCard(
@@ -62,8 +62,8 @@ val trickyAndroidTopic = TheoryTopic(
                 "`collectAsStateWithLifecycle` останавливает сбор ниже STARTED: в фоне источник с " +
                 "`WhileSubscribed` засыпает. Для Android-экранов — второй вариант.",
             analogy = "Умный кран: перекрывает воду, когда никого нет дома.",
-            lessons = listOf(
-                lesson(17, "Сверни приложение: какой сбор остановился, а какой нет"),
+            experiments = listOf(
+                experimentTopic(17, "Сверни приложение: какой сбор остановился, а какой нет"),
             ),
         ),
     ),

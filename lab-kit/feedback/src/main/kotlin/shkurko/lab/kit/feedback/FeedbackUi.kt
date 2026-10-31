@@ -107,10 +107,10 @@ fun FeedbackSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // Каждая часть — по желанию: повторный тап снимает оценку
-            PartRating(textLabel, textRating) { textRating = it }
-            if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
-            if (hasCode) PartRating("Код", codeRating) { codeRating = it }
-            if (hasTrace) PartRating("Таймлайн и лог", traceRating) { traceRating = it }
+            PartRatingRow(textLabel, textRating) { textRating = it }
+            if (hasAnalogy) PartRatingRow("Аналогия", analogyRating) { analogyRating = it }
+            if (hasCode) PartRatingRow("Код", codeRating) { codeRating = it }
+            if (hasTrace) PartRatingRow("Таймлайн и лог", traceRating) { traceRating = it }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },
@@ -133,7 +133,7 @@ fun FeedbackSheet(
 
 /** Строка оценки части карточки: подпись слева, маленькие кружки 1–5 справа. 0 — не оценено. */
 @Composable
-private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
+private fun PartRatingRow(label: String, value: Int, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {

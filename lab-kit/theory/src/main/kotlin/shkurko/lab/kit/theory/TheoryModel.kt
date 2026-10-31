@@ -14,7 +14,7 @@ package shkurko.lab.kit.theory
  * - [bad] / [good] — пара «Плохо» / «Так лучше» для карточек про ошибки (по 5 строк, только вместе);
  * - [question] — только в «Каверзных вопросах»: вопрос, а [definition] и [analogy] — ответ, свёрнутый
  *   до нажатия; [title] тогда — краткая подсказка темы, [code] относится к вопросу;
- * - [lessons] — где понятие видно вживую и на что там смотреть;
+ * - [experiments] — где понятие видно вживую и на что там смотреть;
  * - [id] — постоянный код латиницей (`launch-vs-async`): ключ статуса «прочитано» и отзывов в таблице.
  *   Заголовок можно переписывать, код — нет.
  *
@@ -30,7 +30,7 @@ data class TheoryCard(
     val bad: String? = null,
     val good: String? = null,
     val question: String? = null,
-    val lessons: List<LessonLink> = emptyList(),
+    val experiments: List<ExperimentTopicLink> = emptyList(),
 )
 
 /** Карточка обычным текстом — для снимка в отзыве: заголовок, суть, аналогия и код. */
@@ -45,9 +45,9 @@ fun TheoryCard.asText(): String = listOfNotNull(
 ).joinToString("\n\n")
 
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
-data class LessonLink(val number: Int, val focus: String)
+data class ExperimentTopicLink(val number: Int, val focus: String)
 
-fun lesson(number: Int, focus: String) = LessonLink(number, focus)
+fun experimentTopic(number: Int, focus: String) = ExperimentTopicLink(number, focus)
 
 /**
  * Тема = набор карточек, которые читают по порядку.
@@ -100,7 +100,7 @@ class TheoryPart(
 
 /**
  * Вся теория курса: разделы по порядку. Курс создаёт один экземпляр из своего контента
- * и передаёт его в экраны теории (PartsScreen, CardsScreen, SearchScreen).
+ * и передаёт его в экраны теории (TheoryPartsScreen, TheoryCardsScreen, SearchScreen).
  */
 class Theory(val parts: List<TheoryPart>) {
     /** Все темы подряд: индекс в этом списке — адрес темы в навигации («theory/topic/5»). */

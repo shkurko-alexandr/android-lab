@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.testing
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Порядок: как запустить тест (runTest) → как управлять временем → как управлять очередью корутин →
@@ -28,9 +28,9 @@ val testingTopic = TheoryTopic(
                     assertEquals("Ann", user.name)
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "SuspendLessonTest — самые простые примеры runTest"),
-                lesson(20, "Сводный гайд по тестированию корутин и Flow"),
+            experiments = listOf(
+                experimentTopic(1, "SuspendLessonTest — самые простые примеры runTest"),
+                experimentTopic(20, "Сводный гайд по тестированию корутин и Flow"),
             ),
         ),
         TheoryCard(
@@ -48,9 +48,9 @@ val testingTopic = TheoryTopic(
                 advanceTimeBy(1); runCurrent()
                 assertTrue(done)
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "BuildersLessonTest: \"параллельно = 1 с\" проверяется через currentTime"),
-                lesson(20, "advanceTimeBy, runCurrent и advanceUntilIdle на примерах"),
+            experiments = listOf(
+                experimentTopic(2, "BuildersLessonTest: \"параллельно = 1 с\" проверяется через currentTime"),
+                experimentTopic(20, "advanceTimeBy, runCurrent и advanceUntilIdle на примерах"),
             ),
         ),
         TheoryCard(
@@ -68,9 +68,9 @@ val testingTopic = TheoryTopic(
                     runCurrent()         // теперь A
                 }          // порядок: B, A
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "DispatchersLessonTest: подмена на StandardTestDispatcher"),
-                lesson(20, "когда какой выбирать"),
+            experiments = listOf(
+                experimentTopic(4, "DispatchersLessonTest: подмена на StandardTestDispatcher"),
+                experimentTopic(20, "когда какой выбирать"),
             ),
         ),
         TheoryCard(
@@ -90,8 +90,8 @@ val testingTopic = TheoryTopic(
                 )
                 Repo(io).load()
             """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "Тест репозитория с подменённым IO"),
+            experiments = listOf(
+                experimentTopic(20, "Тест репозитория с подменённым IO"),
             ),
         ),
         TheoryCard(
@@ -108,8 +108,8 @@ val testingTopic = TheoryTopic(
                 @JvmField @RegisterExtension
                 val main = MainDispatcherExtension()
             """.trimIndent(),
-            lessons = listOf(
-                lesson(20, "MainDispatcherExtension из testutil и тест ViewModel"),
+            experiments = listOf(
+                experimentTopic(20, "MainDispatcherExtension из testutil и тест ViewModel"),
             ),
         ),
     ),

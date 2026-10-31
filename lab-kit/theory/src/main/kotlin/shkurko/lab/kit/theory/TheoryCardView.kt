@@ -40,8 +40,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 @Composable
 internal fun TheoryCardView(
     card: TheoryCard,
-    lessons: LessonCatalog,
-    onOpenLesson: (Int) -> Unit,
+    experiments: ExperimentCatalog,
+    onOpenExperiments: (Int) -> Unit,
     onAnswerShown: (TheoryCard) -> Unit,
 ) {
     Card(
@@ -91,16 +91,20 @@ internal fun TheoryCardView(
             if (card.question == null) card.code?.let { CodeBlock(it) }
             card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
             card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
-            if (card.lessons.isNotEmpty()) {
+            if (card.experiments.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                     Text(
                         "Где посмотреть вживую",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    card.lessons.forEach { link ->
-                        LessonLinkItem(link, lessons.title(link.number), available = lessons.isAvailable(link.number)) {
-                            onOpenLesson(link.number)
+                    card.experiments.forEach { link ->
+                        ExperimentTopicLinkItem(
+                            link,
+                            experiments.title(link.number),
+                            available = experiments.isAvailable(link.number),
+                        ) {
+                            onOpenExperiments(link.number)
                         }
                     }
                 }
@@ -133,7 +137,12 @@ private fun Analogy(text: String) {
  * чтобы не тратить на него строку. Неготовая тема показана, но не нажимается.
  */
 @Composable
-private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Boolean, onClick: () -> Unit) {
+private fun ExperimentTopicLinkItem(
+    link: ExperimentTopicLink,
+    topicTitle: String?,
+    available: Boolean,
+    onClick: () -> Unit,
+) {
     val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val text = buildAnnotatedString {
         withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
@@ -150,7 +159,7 @@ private fun LessonLinkItem(link: LessonLink, lessonTitle: String?, available: Bo
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Опыты, тема ${link.number}. ${lessonTitle.orEmpty()}" },
+            .semantics { contentDescription = "Опыты, тема ${link.number}. ${topicTitle.orEmpty()}" },
     ) {
         Row(
             Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),

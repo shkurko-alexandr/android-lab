@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.flow
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Зачем Flow → что это → как запустить и где выполняется → ошибки → мост от колбэков.
@@ -26,8 +26,8 @@ val flowBasicsTopic = TheoryTopic(
                     .map { it.filter(Order::isPaid) }
                     .collect { show(it) } // каждый раз
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Первая тема по Flow: когда поток значений стартует и когда заканчивается"),
+            experiments = listOf(
+                experimentTopic(11, "Первая тема по Flow: когда поток значений стартует и когда заканчивается"),
             ),
         ),
         TheoryCard(
@@ -44,8 +44,8 @@ val flowBasicsTopic = TheoryTopic(
                 }
                 ticks.collect { println(it) } // 0 1 2
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Первый flow { }: когда он стартует и когда заканчивается"),
+            experiments = listOf(
+                experimentTopic(11, "Первый flow { }: когда он стартует и когда заканчивается"),
             ),
         ),
         TheoryCard(
@@ -61,8 +61,8 @@ val flowBasicsTopic = TheoryTopic(
                 f.collect { }  // старт
                 f.collect { }  // старт — ещё раз
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Два collect одного Flow — два независимых запуска на таймлайне"),
+            experiments = listOf(
+                experimentTopic(11, "Два collect одного Flow — два независимых запуска на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -79,8 +79,8 @@ val flowBasicsTopic = TheoryTopic(
                     .map { it.name }
                 names.toList()    // а вот тут поехали
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Цепочка операторов: какой шаг и когда выполняется"),
+            experiments = listOf(
+                experimentTopic(11, "Цепочка операторов: какой шаг и когда выполняется"),
             ),
         ),
         TheoryCard(
@@ -97,8 +97,8 @@ val flowBasicsTopic = TheoryTopic(
                     .flowOn(Dispatchers.IO) // граница
                     .collect { show(it) } // на Main
             """.trimIndent(),
-            lessons = listOf(
-                lesson(11, "Цвет полосы — поток: источник на IO, сборщик на Main"),
+            experiments = listOf(
+                experimentTopic(11, "Цвет полосы — поток: источник на IO, сборщик на Main"),
             ),
         ),
         TheoryCard(
@@ -114,8 +114,8 @@ val flowBasicsTopic = TheoryTopic(
                     .catch { emit(emptyList()) } // ↑ да
                     .collect { show(it) } // ↓ нет
             """.trimIndent(),
-            lessons = listOf(
-                lesson(14, "catch выше и ниже места ошибки"),
+            experiments = listOf(
+                experimentTopic(14, "catch выше и ниже места ошибки"),
             ),
         ),
         TheoryCard(
@@ -135,8 +135,8 @@ val flowBasicsTopic = TheoryTopic(
                         again
                     }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(14, "retry с паузой на \"нестабильной сети\""),
+            experiments = listOf(
+                experimentTopic(14, "retry с паузой на \"нестабильной сети\""),
             ),
         ),
         TheoryCard(
@@ -155,8 +155,8 @@ val flowBasicsTopic = TheoryTopic(
                     awaitClose { client.unregister(l) }
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(16, "Подписка и отписка слушателя видны на таймлайне"),
+            experiments = listOf(
+                experimentTopic(16, "Подписка и отписка слушателя видны на таймлайне"),
             ),
         ),
     ),

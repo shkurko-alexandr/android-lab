@@ -38,7 +38,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * Акцент экрана разделов — tertiary, чтобы не путать его с экраном тем (там primary).
  */
 @Composable
-fun PartsScreen(
+fun TheoryPartsScreen(
     theory: Theory,
     progress: ReadProgress,
     onBack: () -> Unit,

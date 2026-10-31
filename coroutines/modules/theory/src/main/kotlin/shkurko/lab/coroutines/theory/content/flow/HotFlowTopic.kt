@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.flow
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Горячий поток → состояние и события → как сделать холодный общим → канал → как их не перепутать.
@@ -26,8 +26,8 @@ val hotFlowTopic = TheoryTopic(
                 bus.emit("A") // некому слушать: пропало
                 launch { bus.collect { println(it) } }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "Подписчик, пришедший поздно: горячий поток против холодного"),
+            experiments = listOf(
+                experimentTopic(15, "Подписчик, пришедший поздно: горячий поток против холодного"),
             ),
         ),
         TheoryCard(
@@ -45,8 +45,8 @@ val hotFlowTopic = TheoryTopic(
                 counter.update { it + 1 } // атомарно
                 counter.collect { println(it) } // 2 …
             """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "Новый подписчик сразу получает значение, одинаковые значения не повторяются"),
+            experiments = listOf(
+                experimentTopic(15, "Новый подписчик сразу получает значение, одинаковые значения не повторяются"),
             ),
         ),
         TheoryCard(
@@ -63,8 +63,8 @@ val hotFlowTopic = TheoryTopic(
                     extraBufferCapacity = 16,
                 )
             """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "replay и переполнение буфера"),
+            experiments = listOf(
+                experimentTopic(15, "replay и переполнение буфера"),
             ),
         ),
         TheoryCard(
@@ -82,9 +82,9 @@ val hotFlowTopic = TheoryTopic(
                     initialValue = emptyList(),
                 )
             """.trimIndent(),
-            lessons = listOf(
-                lesson(15, "WhileSubscribed: источник останавливается, когда подписчиков нет"),
-                lesson(17, "stateIn во ViewModel переживает поворот экрана"),
+            experiments = listOf(
+                experimentTopic(15, "WhileSubscribed: источник останавливается, когда подписчиков нет"),
+                experimentTopic(17, "stateIn во ViewModel переживает поворот экрана"),
             ),
         ),
         TheoryCard(
@@ -102,8 +102,8 @@ val hotFlowTopic = TheoryTopic(
                 }
                 for (x in channel) println(x) // 0 1 2
             """.trimIndent(),
-            lessons = listOf(
-                lesson(10, "Типы буферов и конвейер \"производитель → потребитель\""),
+            experiments = listOf(
+                experimentTopic(10, "Типы буферов и конвейер \"производитель → потребитель\""),
             ),
         ),
         TheoryCard(
@@ -115,8 +115,8 @@ val hotFlowTopic = TheoryTopic(
                 "Договорись в команде: горячий отдавай как StateFlow или SharedFlow, холодный — из функции (`fun " +
                 "news(): Flow`), а не из свойства.",
             analogy = "Кино по запросу или прямой эфир: по афише не различить.",
-            lessons = listOf(
-                lesson(15, "Холодный и горячий источник с двумя подписчиками"),
+            experiments = listOf(
+                experimentTopic(15, "Холодный и горячий источник с двумя подписчиками"),
             ),
         ),
     ),

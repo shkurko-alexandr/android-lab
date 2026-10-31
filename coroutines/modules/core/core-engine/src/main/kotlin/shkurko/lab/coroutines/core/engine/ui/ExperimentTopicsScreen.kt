@@ -45,7 +45,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @Composable
 fun ExperimentTopicsScreen(
-    lessons: List<ExperimentTopic>,
+    topics: List<ExperimentTopic>,
     planned: List<Pair<Int, String>>,
     progress: ExperimentProgress,
     onBack: () -> Unit,
@@ -80,7 +80,7 @@ fun ExperimentTopicsScreen(
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),
                 )
             }
-            items(lessons, key = { it.number }) { topic ->
+            items(topics, key = { it.number }) { topic ->
                 val count = topic.experimentIds.size
                 ExperimentTopicCard(topic, ExperimentTopicReader(topic.number, topic.experimentIds), ran, count) {
                     onOpen(topic)

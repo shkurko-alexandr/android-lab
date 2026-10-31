@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.coroutines
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lesson
+import shkurko.lab.kit.theory.experimentTopic
 
 /*
  * Зачем корутины → что это → как запустить → чем управлять → где выполняется.
@@ -27,8 +27,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                 // корутины
                 show(api.orders(api.user()))
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"1000 потоков\" и \"1000 корутин\": сравни потоки и память"),
+            experiments = listOf(
+                experimentTopic(1, "\"1000 потоков\" и \"1000 корутин\": сравни потоки и память"),
             ),
         ),
         TheoryCard(
@@ -47,8 +47,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                     show(feed)
                 } // во время пауз поток свободен
             """.trimIndent(),
-            lessons = listOf(
-                lesson(
+            experiments = listOf(
+                experimentTopic(
                     1,
                     "\"delay не блокирует\": три корутины на одном потоке; \"10 000 корутин\" — потоков не прибавилось",
                 ),
@@ -71,8 +71,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                     return Profile(user, stats)
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"suspend — не фон\": suspend-функция с тяжёлым циклом всё равно блокирует main"),
+            experiments = listOf(
+                experimentTopic(1, "\"suspend — не фон\": suspend-функция с тяжёлым циклом всё равно блокирует main"),
             ),
         ),
         TheoryCard(
@@ -90,8 +90,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                 val user = async { api.user() }
                 show(user.await())
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"launch → Job\", \"По очереди и async\""),
+            experiments = listOf(
+                experimentTopic(2, "\"launch → Job\", \"По очереди и async\""),
             ),
         ),
         TheoryCard(
@@ -108,9 +108,9 @@ val coroutinesBasicsTopic = TheoryTopic(
                 job.cancel()  // попросить остановиться
                 job.join()    // дождаться завершения
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"launch → Job\": что можно сделать с Job"),
-                lesson(5, "\"Состояния Job\": как меняются isActive, isCompleted и isCancelled"),
+            experiments = listOf(
+                experimentTopic(2, "\"launch → Job\": что можно сделать с Job"),
+                experimentTopic(5, "\"Состояния Job\": как меняются isActive, isCompleted и isCancelled"),
             ),
         ),
         TheoryCard(
@@ -127,9 +127,9 @@ val coroutinesBasicsTopic = TheoryTopic(
                     fun release() = scope.cancel()
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"coroutineScope ждёт\": функция-scope не вернётся, пока дети работают"),
-                lesson(5, "\"Отменить всё\" отменяет детей scope экрана — сам scope остаётся рабочим"),
+            experiments = listOf(
+                experimentTopic(2, "\"coroutineScope ждёт\": функция-scope не вернётся, пока дети работают"),
+                experimentTopic(5, "\"Отменить всё\" отменяет детей scope экрана — сам scope остаётся рабочим"),
             ),
         ),
         TheoryCard(
@@ -149,8 +149,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                     log(coroutineContext[CoroutineName])
                 }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(3, "\"Контекст по ключам\", \"Наследование\""),
+            experiments = listOf(
+                experimentTopic(3, "\"Контекст по ключам\", \"Наследование\""),
             ),
         ),
         TheoryCard(
@@ -167,8 +167,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                 launch(Default) { parse(json) }
                 launch(IO) { file.readText() }
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "Вся тема: сравни цвета полос — на каком потоке шла корутина"),
+            experiments = listOf(
+                experimentTopic(4, "Вся тема: сравни цвета полос — на каком потоке шла корутина"),
             ),
         ),
         TheoryCard(
@@ -184,9 +184,9 @@ val coroutinesBasicsTopic = TheoryTopic(
                 }
                 label.text = text // снова на main
             """.trimIndent(),
-            lessons = listOf(
-                lesson(1, "\"suspend — не фон\", «Через withContext»: на фон и обратно"),
-                lesson(4, "\"Main → IO → Default\": полоса одной корутины меняет цвет потока"),
+            experiments = listOf(
+                experimentTopic(1, "\"suspend — не фон\", «Через withContext»: на фон и обратно"),
+                experimentTopic(4, "\"Main → IO → Default\": полоса одной корутины меняет цвет потока"),
             ),
         ),
         TheoryCard(
@@ -205,8 +205,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                     }
                 // можно звать прямо из viewModelScope
             """.trimIndent(),
-            lessons = listOf(
-                lesson(4, "Класс ReportGenerator в коде темы — образец main-safe класса"),
+            experiments = listOf(
+                experimentTopic(4, "Класс ReportGenerator в коде темы — образец main-safe класса"),
             ),
         ),
         TheoryCard(
@@ -224,8 +224,8 @@ val coroutinesBasicsTopic = TheoryTopic(
                 val d = async(start = LAZY) { load() }
                 if (needed) d.await() // только тут
             """.trimIndent(),
-            lessons = listOf(
-                lesson(2, "\"async(start = LAZY)\""),
+            experiments = listOf(
+                experimentTopic(2, "\"async(start = LAZY)\""),
             ),
         ),
     ),
