@@ -7,13 +7,11 @@ complexity:
     allowedComplexity: 15
     excludes:
       - '**/codeextractor/ExperimentCode.kt' # разбор Kotlin по скобкам — сложен по природе; под тестами, вне APK
-      - '**/shell/LabShell.kt' # волна 8: Navigation 3
       - '**/theory/TheoryCardsScreen.kt' # волна 4: экран по зонам
   LongMethod:
     allowedLines: 120
     excludes:
       - '**/lessons/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
-      - '**/shell/LabShell.kt' # волна 8
       - '**/theory/TheoryCardsScreen.kt' # волна 4
   LongParameterList:
     active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh

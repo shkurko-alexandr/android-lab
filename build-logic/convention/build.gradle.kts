@@ -7,6 +7,7 @@ plugins {
 dependencies {
     implementation(libs.android.gradlePlugin)
     implementation(libs.kotlin.gradlePlugin)
+    implementation(libs.kotlin.serializationPlugin) // @Serializable маршруты Navigation 3 (lab-kit/shell)
     implementation(libs.compose.gradlePlugin)
     implementation(libs.spotless.gradlePlugin)
     implementation(libs.detekt.gradlePlugin)

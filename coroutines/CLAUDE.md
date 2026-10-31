@@ -22,7 +22,7 @@ modules/core/code-extractor/ :code-extractor — JVM, при сборке: ко�
                          (ExperimentCode) → assets code/<тема>/<id>.kt; задача :lessons:extractExperimentCode
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
-- Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран — LabShell),
+- Из `../lab-kit`: `shkurko.lab:shell` (навигация на Navigation 3 — `Route`, экраны теории, отзывы, главный экран — LabShell),
   `:design-system`, `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
 - Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → shell`

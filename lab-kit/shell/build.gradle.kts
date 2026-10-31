@@ -2,6 +2,7 @@
 // Курс даёт только свой контент, главный экран и свои маршруты (например, уроки).
 plugins {
     id("lab.android.library") // SDK, Compose, JUnit 5 — ../build-logic
+    id("org.jetbrains.kotlin.plugin.serialization") // маршруты — ключи Navigation 3
 }
 
 android {
@@ -12,6 +13,8 @@ dependencies {
     api(project(":theory"))
     api(project(":feedback"))
     api(project(":updater"))
+    api(libs.androidx.navigation3.runtime) // Route — NavKey: курс рисует свои экраны по маршрутам
+    implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.core)

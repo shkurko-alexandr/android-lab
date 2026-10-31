@@ -3,43 +3,38 @@ package shkurko.lab.kit.shell
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.SavedState
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
 
 /**
- * Навигация намеренно простая: стек экранов [Route] (хранится строками [Route.path]). «Назад» снимает верхний.
- * Теория: Theory → Part → Topic; поиск — Search → Topic с карточкой.
+ * Навигация намеренно простая: стек экранов [Route] — список Navigation 3, «назад» снимает верхний. Его рисует
+ * `NavDisplay` в [LabShell]; состояние закрытого экрана Navigation 3 забывает сам — тема при следующем открытии
+ * начнётся с первой непрочитанной карточки, а не со старой. Теория: Theory → Part → Topic; поиск — Search → Topic.
  */
-class LabNavigator internal constructor(
-    private val backStack: SnapshotStateList<String>,
-    /** Сохраняет состояние экранов в стеке (например, открытую карточку темы), пока поверх открыт другой. */
-    internal val stateHolder: SaveableStateHolder,
-) {
-    /** Верхний экран; незнакомая строка (сохранена старой версией) — главный. */
-    val route: Route get() = Route.parse(backStack.last()) ?: Route.Home
+class LabNavigator internal constructor(internal val backStack: MutableList<NavKey>) {
+    val route: Route get() = backStack.last() as Route
     val canGoBack: Boolean get() = backStack.size > 1
 
-    operator fun contains(route: Route): Boolean = route.path in backStack
+    operator fun contains(route: Route): Boolean = route in backStack
 
     fun open(route: Route) {
-        backStack.add(route.path)
+        backStack += route
     }
 
     fun back() {
-        val closed = backStack.removeAt(backStack.lastIndex)
-        // Экран закрыт насовсем — забываем его состояние, иначе тема при следующем открытии
-        // вернётся на старую карточку, а не на первую непрочитанную.
-        if (closed !in backStack) stateHolder.removeState(closed)
+        if (canGoBack) backStack.removeAt(backStack.lastIndex)
     }
 
     /** Назад до [route]; если его нет в стеке — ничего не делаем (иначе сняли бы всё до пустого стека). */
     fun backTo(route: Route) {
         if (route !in this) return
-        while (backStack.last() != route.path) back()
+        while (backStack.last() != route) back()
     }
 
     /** Открыть раздел так, чтобы под ним был список разделов «theory», без лишних экранов в стеке. */
@@ -60,12 +55,19 @@ class LabNavigator internal constructor(
 
 @Composable
 fun rememberLabNavigator(start: Route = Route.Home): LabNavigator {
-    val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf(start.path) }
-    val stateHolder = rememberSaveableStateHolder()
-    return remember(backStack, stateHolder) { LabNavigator(backStack, stateHolder) }
+    val backStack = rememberSaveable(saver = backStackSaver(start)) { mutableStateListOf<NavKey>(start) }
+    return remember(backStack) { LabNavigator(backStack) }
 }
 
-private val backStackSaver = listSaver<SnapshotStateList<String>, String>(
-    save = { it.toList() },
-    restore = { it.toMutableStateList() },
+/**
+ * Стек сохраняется ключами Navigation 3 (`@Serializable`). Не `rememberNavBackStack`: экран, которого новая версия
+ * не знает (стек сохранила старая), он не прочитал бы и уронил приложение — здесь такой ключ пропускается.
+ */
+private fun backStackSaver(start: Route) = listSaver<SnapshotStateList<NavKey>, SavedState>(
+    save = { stack -> stack.map { encodeToSavedState(Route.serializer(), it as Route) } },
+    restore = { saved ->
+        saved.mapNotNull { runCatching { decodeFromSavedState(Route.serializer(), it) }.getOrNull() }
+            .ifEmpty { listOf(start) }
+            .toMutableStateList<NavKey>()
+    },
 )
