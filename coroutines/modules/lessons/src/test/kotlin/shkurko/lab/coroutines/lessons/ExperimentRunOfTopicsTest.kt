@@ -97,6 +97,27 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
+    fun parentWhoseBodyEndedBeforeChildrenWaitsInCompletingNotSolid() {
+        // 3.2 «Наследование»: тело parent кончилось сразу, а дорожка сплошная до конца детей — будто он работает.
+        // Опыт должен вызвать bodyFinished(): ожидание детей — точками.
+        val solid = allRuns.filter { it.hasTimeline }.flatMap { run ->
+            run.lanes.mapNotNull { parent ->
+                val children = run.lanes.filter { it.parentId == parent.id }
+                val lastChild = children.maxByOrNull { it.endMs ?: Long.MAX_VALUE } ?: return@mapNotNull null
+                val last = parent.segments.lastOrNull() ?: return@mapNotNull null
+                val parentEnd = parent.endMs ?: return@mapNotNull null
+                val childEnd = lastChild.endMs ?: return@mapNotNull null
+                // сплошной отрезок открыт ещё до старта детей, а родитель кончился вместе с последним — ждал, а не работал
+                val waitedSolid = last.kind == SegmentKind.RUNNING &&
+                    last.seq < children.minOf { it.segments.first().seq } &&
+                    parentEnd - childEnd <= SAME_MOMENT_MS
+                "${run.name}: ${parent.name}".takeIf { waitedSolid }
+            }
+        }.distinct()
+        assertTrue(solid.isEmpty(), "родитель ждёт детей сплошной — нет bodyFinished():\n" + solid.joinToString("\n"))
+    }
+
+    @Test
     fun everyExperimentWritesItsOwnLogLine() {
         // «▶ шаг» пишет экран; у опыта, где больше ничего, вкладка «Лог» пустая — смотреть нечего
         val silent = allRuns.filter { it.logLines == 0 }.map { it.name }
@@ -432,7 +453,15 @@ class ExperimentRunOfTopicsTest {
     }
 
     /** Итог прогона опыта: кончился ли сам, какие дорожки, сколько строк лога написал. */
-    private class RunResult(val name: String, val ended: Boolean, val laneNames: Set<String>, val logLines: Int)
+    private class RunResult(
+        val name: String,
+        val ended: Boolean,
+        val lanes: List<Lane>,
+        val logLines: Int,
+        val hasTimeline: Boolean,
+    ) {
+        val laneNames: Set<String> get() = lanes.map { it.name }.toSet()
+    }
 
     private companion object {
         /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
@@ -468,13 +497,22 @@ class ExperimentRunOfTopicsTest {
         /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
         const val LANE_NAME_MAX = 12
 
+        /** Конец родителя и ребёнка ближе этого — одно событие: Job родителя завершил ребёнок. */
+        const val SAME_MOMENT_MS = 5L
+
         /**
          * Все опыты разом, как на экране: хронология — оба шага (её первый шаг ждёт второго), остальные — каждый шаг
          * отдельно. Часть опытов — на настоящих потоках, поэтому ждём и настоящее время, на общем виртуальном.
          */
         val allRuns: List<RunResult> by lazy { runAll() }
 
-        private class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val calls: List<() -> Unit>)
+        private class Run(
+            val name: String,
+            val scopeJob: Job,
+            val tracer: Tracer,
+            val calls: List<() -> Unit>,
+            val hasTimeline: Boolean,
+        )
 
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
@@ -493,7 +531,7 @@ class ExperimentRunOfTopicsTest {
                         val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
                         val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
                         val name = "тема ${topic.number}, ${experiment.id}, шаги $order"
-                        Run(name, scopeJob, tracer, order.map { steps[it].run })
+                        Run(name, scopeJob, tracer, order.map { steps[it].run }, experiment.timeline != null)
                     }
                 }
             }
@@ -514,10 +552,9 @@ class ExperimentRunOfTopicsTest {
                     RunResult(
                         run.name,
                         !run.tracer.isBusy(run.scopeJob),
-                        snapshot.lanes.map {
-                            it.name
-                        }.toSet(),
+                        snapshot.lanes,
                         snapshot.log.size,
+                        run.hasTimeline,
                     )
                 }
             } finally {

@@ -81,6 +81,7 @@ val contextExperiments = ExperimentTopic(
                         log("child2: имя своё, поток — его")
                         pause(700)
                     }
+                    bodyFinished()
                 }
             },
 

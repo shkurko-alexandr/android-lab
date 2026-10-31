@@ -148,6 +148,7 @@ val exceptionsExperiments = ExperimentTopic(
                         watch()
                         pause(1500)
                     }
+                    bodyFinished()
                 }
             },
 
