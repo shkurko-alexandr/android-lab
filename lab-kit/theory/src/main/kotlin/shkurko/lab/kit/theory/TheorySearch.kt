@@ -1,7 +1,13 @@
 package shkurko.lab.kit.theory
 
 /** Найденная карточка: где она лежит ([part] → [topic] → номер [cardIndex]) и насколько точно совпала ([rank]). */
-class SearchHit(val part: TheoryPart, val topic: TheoryTopic, val card: TheoryCard, val cardIndex: Int, val rank: Int)
+data class SearchHit(
+    val part: TheoryPart,
+    val topic: TheoryTopic,
+    val card: TheoryCard,
+    val cardIndex: Int,
+    val rank: Int,
+)
 
 /** Короче — не ищем: на одну букву совпадает почти каждая карточка. */
 const val MIN_QUERY_LENGTH = 2

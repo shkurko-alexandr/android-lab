@@ -32,7 +32,7 @@ internal val MarkSize: Dp = 14.dp
  * Цвета значков из темы: заливка итога, нейтральный — для отмены, [ground] — знак на заливке и фон под контуром
  * (цвет того, на чём значок лежит: на полосе он закрывает пунктир).
  */
-internal class MarkColors(val done: Color, val neutral: Color, val failed: Color, val ground: Color)
+internal data class MarkColors(val done: Color, val neutral: Color, val failed: Color, val ground: Color)
 
 @Composable
 @ReadOnlyComposable

@@ -83,10 +83,10 @@ enum class NightPalette(val key: String, val title: String, val scheme: ColorSch
 }
 
 /** Цвет и его пара: main / onMain / container / onContainer — по правилу M3 «на X текст цветом onX». */
-internal class Tones(val main: Long, val on: Long, val container: Long, val onContainer: Long)
+internal data class Tones(val main: Long, val on: Long, val container: Long, val onContainer: Long)
 
 /** Нейтральные цвета: фон и поверхности от самой тёмной до самой светлой, текст и линии. */
-internal class Neutrals(
+internal data class Neutrals(
     val background: Long,
     val lowest: Long,
     val low: Long,

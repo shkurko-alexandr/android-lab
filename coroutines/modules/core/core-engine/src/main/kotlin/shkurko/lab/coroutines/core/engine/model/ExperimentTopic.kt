@@ -88,7 +88,7 @@ class Experiment(
 }
 
 /** Таймлайн опыта — правила в docs/specs/experiments.md (правила 6, 8, 14). */
-class Timeline(
+data class Timeline(
     /** Как шаги опыта делят таймлайн; у опыта с одним шагом не важно. */
     val mode: TimelineMode = TimelineMode.SEPARATE,
     /**

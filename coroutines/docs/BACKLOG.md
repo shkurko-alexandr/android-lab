@@ -52,3 +52,6 @@
   Матрица: `for f in modules/theory/**/*Topic.kt; grep -oE 'experimentTopic\([0-9]+' $f`.
 - **`Lane` хранит `Job`** (data class с живым объектом внутри): равенство снапшотов зависит от него. Реестр
   `Job → id дорожки` внутри `Tracer`, в снапшоте — только id (разбор идиом 2026-10-31).
+- **detekt `CognitiveComplexMethod`** (не включено): 11 функций сложнее 15 по когнитивной мере — разбор кода
+  (`:code-extractor`), часть Composable. Дублирует `CyclomaticComplexMethod`, но строже к вложенности — включать
+  вместе с разбором этих функций. `PropertyUsedBeforeDeclaration` не включаем: спорит с правилом «сверху вниз».

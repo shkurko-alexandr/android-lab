@@ -74,7 +74,7 @@ object ExperimentCode {
         }
     }
 
-    private class Declaration(val names: List<String>, val text: String)
+    private data class Declaration(val names: List<String>, val text: String)
 
     /** Объявления верхнего уровня, кроме самой темы опытов. */
     private fun declarations(source: String): List<Declaration> {
