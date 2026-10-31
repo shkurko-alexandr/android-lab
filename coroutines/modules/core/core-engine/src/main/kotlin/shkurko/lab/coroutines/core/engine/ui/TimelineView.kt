@@ -338,14 +338,14 @@ internal fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, st
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(h / 3, h / 4)),
         )
 
-        // точка — штрих почти нулевой длины с круглым концом
+        // точка — штрих почти нулевой длины с круглым концом; редко, чтобы точки не сливались в черту
         BarStyle.DOTTED -> drawLine(
             neutral,
             Offset(start, size.height / 2),
             Offset(start + width, size.height / 2),
-            strokeWidth = 3.dp.toPx(),
+            strokeWidth = 2.5.dp.toPx(),
             cap = StrokeCap.Round,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, h / 4)),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, h / 2)),
         )
     }
 }
