@@ -44,6 +44,8 @@ internal fun laneView(lane: Lane): LaneView {
 
         last?.kind == SegmentKind.SUSPENDED -> LaneView(LaneMark.RUNNING, "приостановлена", Tone.NORMAL, Tone.MUTED)
 
+        last?.kind == SegmentKind.COMPLETING -> LaneView(LaneMark.RUNNING, "ждёт детей", Tone.NORMAL, Tone.MUTED)
+
         else -> LaneView(LaneMark.RUNNING, last?.thread.orEmpty(), Tone.NORMAL, Tone.MUTED)
     }
 }
@@ -96,7 +98,7 @@ private fun Segment.isInstant(): Boolean = kind == SegmentKind.RUNNING && endMs 
 
 /** Оба отрезка занимают один поток: работа или блокировка, без ожидания между ними. */
 private fun Segment.sharesThreadWorkWith(other: Segment): Boolean =
-    thread == other.thread && kind != SegmentKind.SUSPENDED && other.kind != SegmentKind.SUSPENDED
+    thread == other.thread && kind.occupiesThread && other.kind.occupiesThread
 
 private fun Lane.wakesAtCancelAndGoesOn(segment: Segment): Boolean {
     val cancel = cancelMs ?: return false

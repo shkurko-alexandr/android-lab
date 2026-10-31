@@ -104,11 +104,15 @@ data class TrackLabel(
 /** Тон подписи — цвет выбирает экран: обычный, приглушённый (отмена), ошибка. */
 enum class Tone { NORMAL, MUTED, FAILED }
 
-/** Как выглядит отрезок: сплошной — работает на потоке, штриховка — заблокировал поток, пунктир — приостановлен. */
+/**
+ * Как выглядит отрезок: сплошной — работает на потоке, штриховка — заблокировал поток, пунктир — приостановлен,
+ * точки — тело кончилось, Job ждёт детей.
+ */
 enum class BarStyle(val label: String) {
     SOLID("работает"),
     HATCHED("поток заблокирован"),
     DASHED("приостановлена, поток свободен"),
+    DOTTED("ждёт детей (Completing)"),
 }
 
 /**
@@ -129,6 +133,7 @@ internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
     SegmentKind.RUNNING -> BarStyle.SOLID
     SegmentKind.BLOCKED -> BarStyle.HATCHED
     SegmentKind.SUSPENDED -> BarStyle.DASHED
+    SegmentKind.COMPLETING -> BarStyle.DOTTED
 }
 
 private fun laneTrack(lane: Lane): TimelineRow.Track {
@@ -227,7 +232,7 @@ internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadW
             listOfNotNull(BarStyle.HATCHED.takeIf { threadWork })
         )
         .toSet()
-        .filter { coroutineLanes || it != BarStyle.DASHED }
+        .filter { coroutineLanes || it.onThreadRows }
     if (!coroutineLanes) return LegendContent(BarStyle.entries.filter { it in styles }, emptyList())
     // «идёт» не объясняем: точка видна только пока опыт идёт, а итог — у каждой дорожки
     // ⊘ на полосе остаётся и у закончившейся дорожки — объясняем его и тогда

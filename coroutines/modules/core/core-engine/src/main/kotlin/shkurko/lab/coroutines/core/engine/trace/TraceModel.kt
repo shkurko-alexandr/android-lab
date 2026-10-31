@@ -12,6 +12,9 @@ enum class SegmentKind {
 
     /** Заблокировала поток (Thread.sleep, блокирующий I/O). Поток занят, но простаивает. */
     BLOCKED,
+
+    /** Тело кончилось, Job ждёт детей (Completing). Корутина ничего не выполняет, поток свободен. */
+    COMPLETING,
 }
 
 data class Segment(

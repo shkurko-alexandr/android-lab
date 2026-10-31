@@ -1,8 +1,10 @@
 package shkurko.lab.coroutines.core.engine.trace
 
+import java.util.concurrent.Executors
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -62,6 +64,50 @@ class TracerLaneTest {
         hold.complete(Unit)
         assertEquals(SegmentKind.RUNNING, last.kind, "после coroutineScope корутина снова работает, а не «ждёт детей»")
         assertEquals(1_000L, last.startMs)
+    }
+
+    @Test
+    fun parentWithFinishedBodyIsCompletingAndEndsOnThreadOfLastChild() = runTest {
+        // parent-waits: родитель ждал пунктиром, как приостановленный, и кончался без засечки — а его Job
+        // завершает последний ребёнок на своём потоке
+        val childThread = Executors.newSingleThreadExecutor { Thread(it, "child-thread") }.asCoroutineDispatcher()
+        val gate = CompletableDeferred<Unit>()
+        val parent = launch(CoroutineName("parent")) {
+            tracer.watch()
+            launch(childThread + CoroutineName("child")) {
+                tracer.watch()
+                gate.await()
+            }
+            tracer.bodyFinished()
+            clock = 1_000
+            gate.complete(Unit)
+        }
+        parent.join()
+        childThread.close()
+
+        val segments = lane("parent").segments
+        assertEquals(SegmentKind.COMPLETING, segments[segments.lastIndex - 1].kind, "тело кончилось — Completing")
+        val end = segments.last()
+        assertEquals(SegmentKind.RUNNING to "child-thread", end.kind to end.thread)
+        assertEquals(1_000L, end.startMs)
+    }
+
+    @Test
+    fun bodyFinishedInsideCoroutineScopeStaysSuspendedNotCompleting() = runTest {
+        // в coroutineScope ждёт приостановленная внешняя корутина — это пунктир, а не Completing
+        val hold = CompletableDeferred<Unit>()
+        launch {
+            tracer.watch()
+            coroutineScope {
+                launch { hold.await() }
+                tracer.bodyFinished()
+            }
+        }
+        testScheduler.runCurrent()
+
+        val last = lane().segments.last()
+        hold.complete(Unit)
+        assertEquals(SegmentKind.SUSPENDED, last.kind)
     }
 
     @Test

@@ -29,7 +29,7 @@ internal data class ThreadRow(val thread: String, val blocks: List<ThreadBlock>)
  */
 internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyList()): List<ThreadRow> {
     val work = lanes.flatMap { lane ->
-        lane.segments.filter { it.kind != SegmentKind.SUSPENDED }
+        lane.segments.filter { it.kind.occupiesThread }
             .map { lane.name to it }
     }
     // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
@@ -59,3 +59,10 @@ internal fun threadDetail(row: ThreadRow): String {
     val current = row.blocks.lastOrNull { it.endMs == null } ?: return "свободен"
     return if (current.kind == SegmentKind.BLOCKED) "${current.coroutine} · заблокирован" else current.coroutine
 }
+
+/** Занимает ли отрезок поток: работа и блокировка — да; ожидание (приостановка, Completing) — корутина в памяти. */
+internal val SegmentKind.occupiesThread: Boolean
+    get() = this == SegmentKind.RUNNING || this == SegmentKind.BLOCKED
+
+/** Бывает ли такой вид на дорожках потоков: ожидание там не рисуется. */
+internal val BarStyle.onThreadRows: Boolean get() = this == BarStyle.SOLID || this == BarStyle.HATCHED

@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
@@ -335,6 +336,16 @@ internal fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, st
             Offset(start + width, size.height / 2),
             strokeWidth = 2.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(h / 3, h / 4)),
+        )
+
+        // точка — штрих почти нулевой длины с круглым концом
+        BarStyle.DOTTED -> drawLine(
+            neutral,
+            Offset(start, size.height / 2),
+            Offset(start + width, size.height / 2),
+            strokeWidth = 3.dp.toPx(),
+            cap = StrokeCap.Round,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.1f, h / 4)),
         )
     }
 }

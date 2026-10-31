@@ -220,11 +220,15 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
     }
 
-    /** Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). */
+    /**
+     * Тело корутины закончилось, но Job ещё ждёт детей (состояние Completing). Внутри `coroutineScope` ждёт
+     * приостановленная внешняя корутина — там это обычная приостановка.
+     */
     suspend fun bodyFinished() {
         val own = currentCoroutineContext().job
         val job = laneJob()
-        mark(job, SegmentKind.SUSPENDED, "ждёт детей", waitsIn = own.takeIf { it !== job })
+        val scope = own.takeIf { it !== job }
+        mark(job, if (scope == null) SegmentKind.COMPLETING else SegmentKind.SUSPENDED, "ждёт детей", waitsIn = scope)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -301,7 +305,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         updateLane(job) {
-            it.copy(segments = it.segments.closeLast(time, seq), status = status, endMs = time, cause = error)
+            it.copy(segments = it.segments.completed(time, seq), status = status, endMs = time, cause = error)
         }
         if (logEnds) {
             val end = EndLogQueue.End(lane.id, lane.name, text, isError = status == LaneStatus.FAILED)
@@ -321,6 +325,18 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             val lanes = snapshot.lanes.map { lane -> if (lane.job === job) transform(lane) else lane }
             snapshot.copy(lanes = lanes)
         }
+    }
+
+    /**
+     * Отрезки законченной корутины. Ждала детей — Job завершил последний ребёнок на своём потоке (здесь мы на нём):
+     * засечка конца на этом потоке, как у детей.
+     */
+    private fun List<Segment>.completed(time: Long, seq: Long): List<Segment> {
+        val waited = lastOrNull()?.let { it.kind == SegmentKind.COMPLETING && it.endMs == null } == true
+        val closed = closeLast(time, seq)
+        if (!waited) return closed
+        return closed +
+            Segment(SegmentKind.RUNNING, currentThreadName(), time, time, seq = seq, endSeq = events.incrementAndGet())
     }
 
     private fun List<Segment>.closeLast(time: Long, seq: Long): List<Segment> {

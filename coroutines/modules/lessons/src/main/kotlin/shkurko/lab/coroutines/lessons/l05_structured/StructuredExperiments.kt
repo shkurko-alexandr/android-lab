@@ -38,7 +38,7 @@ val structuredExperiments = ExperimentTopic(
                 id = "parent-waits",
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
-                    "все дети (пунктир \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
+                    "все дети (точки \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val name = CoroutineName("parent")
