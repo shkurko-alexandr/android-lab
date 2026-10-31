@@ -8,6 +8,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlinx.coroutines.CoroutineDispatcher
@@ -74,14 +75,12 @@ class Updater(
         if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
         prefs.edit { putLong(LAST_CHECK, now) }
         if (manual) _state.value = State.Checking
-        val result = runCatching {
-            val files = DriveFolder.parseListing(String(get(DriveFolder.listingUrl(folder))))
-            val metaId = files[UpdatePolicy.metaName(course, debug)] ?: return@runCatching State.UpToDate
-            val meta = UpdateMeta.parse(String(get(DriveFolder.downloadUrl(metaId))))
-                ?: return@runCatching State.Failed("Не удалось прочитать описание сборки на сервере обновлений")
-            val apkId = files[meta.apk] ?: return@runCatching State.Failed("На сервере обновлений нет файла сборки")
-            if (UpdatePolicy.isNewer(meta, buildTime)) State.Available(meta, apkId) else State.UpToDate
-        }.getOrElse { State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен") }
+        // ловим только сеть: отмена (ушли с экрана) должна пройти дальше, а не стать «нет сети»
+        val result = try {
+            latest(folder)
+        } catch (ignored: IOException) {
+            State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен")
+        }
         // на старте молчим, если нечего показать
         _state.value = if (!manual && result !is State.Available) State.Idle else result
     }
@@ -89,23 +88,40 @@ class Updater(
     /** Скачать APK и проверить контрольную сумму; дальше — [install]. */
     suspend fun download(available: State.Available) {
         _state.value = State.Downloading(0)
-        _state.value = runCatching {
-            val bytes = get(DriveFolder.downloadUrl(available.apkId)) { _state.value = State.Downloading(it) }
-            when {
-                // Диск отдал страницу (предупреждение, вход) вместо файла
-                !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->
-                    State.Failed("Сервер вернул не сборку — попробуй позже")
+        _state.value = try {
+            fetch(available)
+        } catch (ignored: IOException) {
+            State.Failed("Не удалось скачать: нет сети или сервер недоступен")
+        }
+    }
 
-                sha256(bytes) != available.meta.sha256 -> State.Failed("Файл скачался с ошибкой (не совпала сумма)")
+    /** Что лежит в папке обновлений: новее ли сборка, чем эта. */
+    private suspend fun latest(folder: String): State {
+        val files = DriveFolder.parseListing(String(get(DriveFolder.listingUrl(folder))))
+        val metaId = files[UpdatePolicy.metaName(course, debug)] ?: return State.UpToDate
+        val meta = UpdateMeta.parse(String(get(DriveFolder.downloadUrl(metaId))))
+            ?: return State.Failed("Не удалось прочитать описание сборки на сервере обновлений")
+        val apkId = files[meta.apk] ?: return State.Failed("На сервере обновлений нет файла сборки")
+        return if (UpdatePolicy.isNewer(meta, buildTime)) State.Available(meta, apkId) else State.UpToDate
+    }
 
-                else -> State.Ready(
-                    File(context.cacheDir, "updates/update.apk").apply {
-                        parentFile?.mkdirs()
-                        writeBytes(bytes)
-                    },
-                )
-            }
-        }.getOrElse { State.Failed("Не удалось скачать: нет сети или сервер недоступен") }
+    /** Скачать APK и сверить: это архив и сумма та же, что в описании сборки. */
+    private suspend fun fetch(available: State.Available): State {
+        val bytes = get(DriveFolder.downloadUrl(available.apkId)) { _state.value = State.Downloading(it) }
+        return when {
+            // Диск отдал страницу (предупреждение, вход) вместо файла
+            !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->
+                State.Failed("Сервер вернул не сборку — попробуй позже")
+
+            sha256(bytes) != available.meta.sha256 -> State.Failed("Файл скачался с ошибкой (не совпала сумма)")
+
+            else -> State.Ready(
+                File(context.cacheDir, "updates/update.apk").apply {
+                    parentFile?.mkdirs()
+                    writeBytes(bytes)
+                },
+            )
+        }
     }
 
     /** Разрешено ли приложению ставить APK; нет — [openInstallPermission]. */
@@ -138,7 +154,11 @@ class Updater(
         connection.connectTimeout = TIMEOUT_MS
         connection.readTimeout = TIMEOUT_MS
         try {
-            check(connection.responseCode == HttpURLConnection.HTTP_OK) { "HTTP ${connection.responseCode}" }
+            if (connection.responseCode !=
+                HttpURLConnection.HTTP_OK
+            ) {
+                throw IOException("HTTP ${connection.responseCode}")
+            }
             val total = connection.contentLengthLong
             val out = ByteArrayOutputStream()
             connection.inputStream.use { input ->

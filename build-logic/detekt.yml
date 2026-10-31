@@ -23,6 +23,9 @@ complexity:
   ComplexCondition:
     active: true
 coroutines:
+  SuspendFunSwallowedCancellation:
+    active: true
+    excludes: ['**/lessons/**'] # опыт показывает, как runCatching глотает отмену
   GlobalCoroutineUsage:
     active: true
     excludes: ['**/lessons/**'] # опыты показывают, чем опасен GlobalScope
