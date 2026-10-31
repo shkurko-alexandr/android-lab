@@ -63,7 +63,8 @@ val suspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "�
 - Решения — в обычных классах с тестами; Composable рисует (`CLAUDE.md`).
 
 ## 10. Корутины
-- Ждать событие, а не опрашивать: `state.first { !it.busy }`, а не `while (busy()) delay(16)`.
+- Ждать событие, а не опрашивать: `state.first { !it.busy }`, а не `while (busy()) delay(16)`. Опрос — только
+  если у источника нет потока изменений, с причиной в комментарии (конец опыта: дети Job — `ExperimentControl`).
 - Scope с `SupervisorJob` и обработчиком собирается в одной функции.
 - `GlobalScope`, `runBlocking` на main, ловля `CancellationException` — только в учебном коде, который это показывает.
 

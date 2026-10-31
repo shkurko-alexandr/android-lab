@@ -100,6 +100,8 @@ class ExperimentControl(private val host: ExperimentHost) {
         lastRun = null
     }
 
+    // Опрос, а не ожидание StateFlow: «идёт» — это и дорожки таймлайна, и живые дети scope у опыта без watch(),
+    // а у детей Job нет потока изменений. Раз в кадр — столько же, сколько перерисовывается экран.
     private suspend fun awaitEnd(poll: suspend () -> Unit) {
         while (host.isBusy()) poll()
         running = false
