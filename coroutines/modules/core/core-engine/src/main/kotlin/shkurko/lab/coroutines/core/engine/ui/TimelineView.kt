@@ -1,13 +1,10 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,7 +36,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
@@ -55,7 +51,6 @@ import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.timeline.BarStyle
 import shkurko.lab.coroutines.core.engine.timeline.LaneMark
-import shkurko.lab.coroutines.core.engine.timeline.LegendContent
 import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
 import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
 import shkurko.lab.coroutines.core.engine.timeline.Tone
@@ -66,7 +61,7 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Ширина подписи дорожки слева: шкала секунд начинается там же, где полосы. */
-private val LabelWidth = 124.dp
+internal val LabelWidth = 124.dp
 
 /** Дорожка с подписью в две строки (имя + поток). */
 private val FullRowHeight = 42.dp
@@ -285,7 +280,7 @@ private fun RunHeader(label: String) {
 }
 
 /** Полоса отрезка от [start] шириной [width] — та же отрисовка в дорожке и в легенде. */
-private fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, start: Float, width: Float) {
+internal fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, start: Float, width: Float) {
     val h = size.height * 0.8f
     val top = (size.height - h) / 2
     val corner = CornerRadius(h / 4)
@@ -313,95 +308,5 @@ private fun DrawScope.drawBar(style: BarStyle, color: Color, neutral: Color, sta
             strokeWidth = 2.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(h / 3, h / 4)),
         )
-    }
-}
-
-/**
- * Метки секунд над дорожками — у тех же линий сетки, что рисует [TrackRow]. Если все не помещаются,
- * подписана каждая 2-я, 5-я… ([scaleStepSeconds]).
- */
-@Composable
-private fun Scale(windowMs: Long, modifier: Modifier = Modifier) {
-    val seconds = windowMs / 1000
-    val gap = LabTheme.spacing.s
-    Row(modifier) {
-        Spacer(Modifier.width(LabelWidth))
-        Layout(
-            content = {
-                for (second in 0..seconds) {
-                    Text(
-                        "$second с",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            },
-            modifier = Modifier.weight(1f),
-        ) { measurables, constraints ->
-            val labels = measurables.map { it.measure(constraints.copy(minWidth = 0)) }
-            val width = constraints.maxWidth
-            val widest = labels.maxOf { it.width } + gap.roundToPx()
-            val step = scaleStepSeconds(seconds, fits = (width / widest).coerceAtLeast(1))
-            layout(width, labels.maxOf { it.height }) {
-                labels.forEachIndexed { second, label ->
-                    if (second % step != 0L) return@forEachIndexed
-                    // метка по центру своей линии, крайние не выходят за края
-                    val x = (second * width / seconds).toInt() - label.width / 2
-                    label.place(x.coerceIn(0, width - label.width), 0)
-                }
-            }
-        }
-    }
-}
-
-/** Шаг подписей шкалы: каждая секунда, а если [fits] меток не хватает — каждые 2, 5, 10… */
-internal fun scaleStepSeconds(seconds: Long, fits: Int): Long =
-    listOf(1L, 2L, 5L, 10L, 20L, 30L, 60L).firstOrNull { seconds / it + 1 <= fits } ?: 60L
-
-/** Легенда переносится на новые строки, а не уезжает вбок: прокрутку вбок никто не замечал. */
-@Composable
-private fun Legend(content: LegendContent, threads: List<String>, threadColor: (String) -> Color, modifier: Modifier) {
-    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    // Потоки — последней строкой: их бывает много, и они переносятся, не сдвигая остальное.
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-        LegendRow("Полоса") {
-            content.bars.forEach { LegendItem(neutral, it.label, it) }
-        }
-        if (content.marks.isNotEmpty()) {
-            LegendRow("Значки") {
-                content.marks.forEach { mark ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        LaneMarkIcon(mark)
-                        Spacer(Modifier.width(LabTheme.spacing.xs))
-                        Text(mark.label, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-        }
-        LegendRow("Потоки") {
-            threads.forEach { LegendItem(threadColor(it), it, BarStyle.SOLID) }
-        }
-    }
-}
-
-@Composable
-private fun LegendRow(label: String, items: @Composable () -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-        verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        items()
-    }
-}
-
-@Composable
-private fun LegendItem(color: Color, label: String, style: BarStyle) {
-    val neutral = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(width = 16.dp, height = 12.dp)) { drawBar(style, color, neutral, 0f, size.width) }
-        Spacer(Modifier.width(LabTheme.spacing.xs))
-        Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }

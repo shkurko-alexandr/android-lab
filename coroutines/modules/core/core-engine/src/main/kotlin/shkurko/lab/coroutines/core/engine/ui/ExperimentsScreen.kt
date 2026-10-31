@@ -2,44 +2,18 @@ package shkurko.lab.coroutines.core.engine.ui
 
 import android.content.res.Configuration
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonColors
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -52,26 +26,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.LocaleList
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -85,41 +44,18 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.code.ExperimentCode
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.model.Timeline
-import shkurko.lab.coroutines.core.engine.model.TimelineLanes
-import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.StepStyle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.Tab
-import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.run.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
-import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.kit.designsystem.component.CounterText
-import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
-import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PageTap
-import shkurko.lab.kit.designsystem.component.PathLine
-import shkurko.lab.kit.designsystem.component.StepsBar
-import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
-
-/** Номер темы у номера опыта — на 30 % мельче: опознать опыт, не споря с его номером. */
-private const val TOPIC_SCALE = 0.7f
-
-private val Tab.label: String
-    get() = when (this) {
-        Tab.Code -> "Код"
-        Tab.Timeline -> "Таймлайн"
-        Tab.Log -> "Лог"
-    }
 
 /**
  * Тема опытов: страница 0 — стартовый экран (о чём тема, какие опыты), опыт `i` — страница `i + 1`.
@@ -208,7 +144,7 @@ fun ExperimentsScreen(
             }) { p ->
                 // таймлайн и лог — только на опыте, который их записал
                 val trace = snapshot.takeIf { p == page && showsTrace }
-                TopicPage(p, topic, topicCount, reader, ran, codes, reader.shownTab(tab, p), runner, trace)
+                PageContent(p, topic, topicCount, reader, ran, codes, reader.shownTab(tab, p), runner, trace)
             }
 
             val logSize = if (showsTrace) snapshot.log.size else 0
@@ -282,15 +218,6 @@ private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
     return runner
 }
 
-/** Код опытов для вкладки «Код»; null — исходники ещё разбираются. */
-@JvmInline
-private value class ExperimentCodes(private val codes: List<String?>?) {
-    /** Пока исходники разбираются — пустой код, а не «Код опыта не найден». */
-    fun code(index: Int): String? = if (codes == null) "" else codes.getOrNull(index)
-
-    fun feedbackCode(index: Int): String = codes?.getOrNull(index).orEmpty()
-}
-
 /** Исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом. */
 @Composable
 private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Experiment>): ExperimentCodes {
@@ -305,117 +232,13 @@ private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Ex
     return ExperimentCodes(codes)
 }
 
-/** Страница темы [page]: стартовый экран или опыт; [trace] — его запись, если опыт запускали на этой странице. */
-@Composable
-private fun TopicPage(
-    page: Int,
-    topic: ExperimentTopic,
-    topicCount: Int,
-    reader: ExperimentTopicReader,
-    ran: Set<String>,
-    codes: ExperimentCodes,
-    tab: Tab,
-    runner: ExperimentRunner,
-    trace: TraceSnapshot?,
-) {
-    val experiments = runner.experiments
-    if (page == 0) {
-        ExperimentTopicIntro(topic, topicCount, experiments, { reader.isRan(it, ran) })
-        return
-    }
-    ExperimentPage(
-        topic = topic.number,
-        number = page,
-        experiment = experiments[page - 1],
-        code = codes.code(page - 1),
-        tab = tab,
-        tracer = runner.tracer,
-        snapshot = trace ?: TraceSnapshot(),
-        started = trace != null,
-    )
-}
+/** Код опытов для вкладки «Код»; null — исходники ещё разбираются. */
+@JvmInline
+private value class ExperimentCodes(private val codes: List<String?>?) {
+    /** Пока исходники разбираются — пустой код, а не «Код опыта не найден». */
+    fun code(index: Int): String? = if (codes == null) "" else codes.getOrNull(index)
 
-/** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
-@Composable
-private fun IntroTopBarActions(
-    onHome: (() -> Unit)?,
-    nightPalette: NightPalette?,
-    onNightPalette: (NightPalette) -> Unit,
-    resetEnabled: Boolean,
-    onReset: () -> Unit,
-) {
-    HomeButton(onHome)
-    OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = onReset, resetEnabled = resetEnabled)
-}
-
-/** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет), звезда отзыва ([feedback]) и на главный. */
-@Composable
-private fun ExperimentTopBarActions(
-    onHome: (() -> Unit)?,
-    counter: @Composable () -> Unit,
-    feedback: @Composable () -> Unit,
-) {
-    counter()
-    feedback()
-    HomeButton(onHome)
-}
-
-/** Сколько опытов темы запущено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
-@Composable
-private fun ProgressCounter(reader: ExperimentTopicReader, ran: Set<String>, modifier: Modifier = Modifier) {
-    CounterText(
-        reader.progressLabel(ran),
-        widest = reader.widestProgressLabel,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun HomeButton(onHome: (() -> Unit)?) {
-    if (onHome == null) return
-    IconButton(onClick = onHome) {
-        Icon(LabIcons.Home, contentDescription = "На главный", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** Где я в теме: шаги и счётчик. На стартовом экране невидимы, но место держат — экран не скачет. */
-@Composable
-private fun StepsRow(page: Int, reader: ExperimentTopicReader, ran: Set<String>, finishing: Boolean, visible: Boolean) {
-    val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "steps")
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StepsBar(
-            page - 1,
-            reader.lastPage,
-            { reader.isRan(it, ran) },
-            finishing,
-            Modifier.weight(1f),
-            isStarted = { reader.isStarted(it, ran) },
-        )
-        // номер опыта — крупно на странице, здесь — сколько запущено
-        ProgressCounter(reader, ran, Modifier.padding(start = LabTheme.spacing.s))
-    }
-}
-
-/** Куда ведёт » на последнем опыте или › на остальных. */
-private enum class NextKind(val description: String) {
-    NextExperiment("Далее"),
-    NextTopic("Следующая тема"),
-    TopicList("К темам"),
-    ;
-
-    companion object {
-        /** На последнем опыте » — дальше уже следующая тема или список тем. */
-        fun of(last: Boolean, hasNextTopic: Boolean) = when {
-            !last -> NextExperiment
-            hasNextTopic -> NextTopic
-            else -> TopicList
-        }
-    }
+    fun feedbackCode(index: Int): String = codes?.getOrNull(index).orEmpty()
 }
 
 /**
@@ -490,316 +313,32 @@ private fun ExperimentsPager(
     ) { page(it) }
 }
 
-/** Путь в шапке: на стартовом экране тема — в названии, на опыте путь ведёт и к стартовому экрану темы. */
+/** Страница темы [page]: стартовый экран или опыт; [trace] — его запись, если опыт запускали на этой странице. */
 @Composable
-private fun TopicPath(topic: ExperimentTopic, intro: Boolean, onBack: () -> Unit, toTopic: () -> Unit) {
-    PathLine(listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(topic.title, toTopic)))
-}
-
-/**
- * Нижний ряд: на стартовом экране — «К темам» и [start]; на опыте — ‹ кнопка опыта ›, в альбомной ориентации
- * в том же ряду и вкладки ([tabs]): высоты мало.
- */
-@Composable
-private fun BottomBar(
-    intro: Boolean,
-    landscape: Boolean,
-    onBack: () -> Unit,
-    start: @Composable () -> Unit,
-    tabs: @Composable (Modifier) -> Unit,
-    step: @Composable () -> Unit,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    nextKind: NextKind,
-) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (intro) {
-            TextButton(onClick = onBack) { Text("К темам") }
-            Spacer(Modifier.weight(1f))
-            start()
-            return@Row
-        }
-        IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
-        if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
-        Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
-        IconButton(onClick = onNext) {
-            Icon(
-                if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
-                contentDescription = nextKind.description,
-            )
-        }
-    }
-}
-
-@Composable
-private fun StartButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-        IconLabel(label, LabIcons.ChevronRight, iconFirst = false)
-    }
-}
-
-/**
- * Кнопка опыта: шаг, который она предлагает, и «Идёт…», пока опыт идёт ([ExperimentControl]); второй шаг —
- * своим цветом, отмена — красная с ✕.
- */
-@Composable
-private fun ExperimentStepButton(
-    experiment: Experiment?,
+private fun PageContent(
     page: Int,
-    control: ExperimentControl,
-    reader: ExperimentTopicReader,
-    onPress: () -> Unit,
-) {
-    val step = control.step(page)
-    val current = experiment?.steps?.getOrNull(step)
-    val enabled = experiment != null && control.enabled(page, experiment)
-    val style = reader.stepStyle(step, current?.cancels == true)
-    Button(
-        enabled = enabled,
-        onClick = onPress,
-        colors = style.colors(),
-        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-    ) {
-        val icon = if (style == StepStyle.Cancel) LabIcons.Close else LabIcons.Play
-        if (enabled) {
-            IconLabel(current?.label.orEmpty(), icon, iconFirst = true)
-        } else {
-            IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
-        }
-    }
-}
-
-@Composable
-private fun StepStyle.colors(): ButtonColors = when (this) {
-    StepStyle.Primary -> ButtonDefaults.buttonColors()
-
-    StepStyle.Alternative -> ButtonDefaults.buttonColors(LabTheme.colors.secondAction, LabTheme.colors.onSecondAction)
-
-    StepStyle.Cancel -> ButtonDefaults.buttonColors(
-        MaterialTheme.colorScheme.error,
-        MaterialTheme.colorScheme.onError,
-    )
-}
-
-/** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
-@Composable
-private fun ExperimentTopicIntro(
     topic: ExperimentTopic,
     topicCount: Int,
-    experiments: List<Experiment>,
-    isRan: (Int) -> Boolean,
-) {
-    val content = MaterialTheme.colorScheme.onPrimaryContainer
-    val muted = content.copy(alpha = 0.72f)
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = content,
-        ),
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-        ) {
-            Column {
-                Text(
-                    "Тема ${topic.number} из $topicCount",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
-            }
-            Text(topic.summary, style = MaterialTheme.typography.bodyLarge)
-            HorizontalDivider(color = content.copy(alpha = 0.2f))
-            Column {
-                Text(
-                    experimentsCount(experiments.size).replaceFirstChar { it.uppercase() } +
-                        " · пройдено ${experiments.indices.count(isRan)}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = muted,
-                )
-                experiments.forEachIndexed { i, experiment ->
-                    Row(
-                        Modifier.padding(vertical = LabTheme.spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        // номер и галочка — в одной ячейке по центру: названия опытов стоят ровно, «10» влезает
-                        Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                            if (isRan(i)) {
-                                Icon(
-                                    LabIcons.CheckCircle,
-                                    contentDescription = "Пройден",
-                                    tint = LabTheme.colors.running,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            } else {
-                                Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = muted)
-                            }
-                        }
-                        Text(
-                            experiment.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(start = LabTheme.spacing.s),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** Вкладки опыта внизу экрана: у большого телефона их проще достать большим пальцем. Выбранная — залита цветом. */
-@Composable
-private fun ExperimentTabs(
-    tabs: List<Tab>,
+    reader: ExperimentTopicReader,
+    ran: Set<String>,
+    codes: ExperimentCodes,
     tab: Tab,
-    logSize: Int,
-    onTab: (Tab) -> Unit,
-    modifier: Modifier = Modifier,
+    runner: ExperimentRunner,
+    trace: TraceSnapshot?,
 ) {
-    SingleChoiceSegmentedButtonRow(modifier) {
-        tabs.forEachIndexed { i, item ->
-            SegmentedButton(
-                selected = item == tab,
-                onClick = { onTab(item) },
-                shape = SegmentedButtonDefaults.itemShape(i, tabs.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primary,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                icon = {},
-            ) {
-                Text(if (item == Tab.Log && logSize > 0) "Лог · $logSize" else item.label)
-            }
-        }
+    val experiments = runner.experiments
+    if (page == 0) {
+        ExperimentTopicIntro(topic, topicCount, experiments, { reader.isRan(it, ran) })
+        return
     }
-}
-
-/**
- * Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер опыта,
- * перед ним номер темы помельче: «3.7» — опыт 7 темы 3.
- */
-@Composable
-private fun ExperimentPage(
-    topic: Int,
-    number: Int,
-    experiment: Experiment,
-    code: String?,
-    tab: Tab,
-    tracer: Tracer,
-    snapshot: TraceSnapshot,
-    started: Boolean,
-) {
-    val timeline = experiment.timeline
-    val numberStyle = MaterialTheme.typography.displayLarge
-    val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
-    Box(Modifier.fillMaxSize()) {
-        when (tab) {
-            Tab.Code -> CodeView(experiment.description, code, bottomSpace = numberHeight)
-
-            Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                if (timeline?.mainPulse == true) MainThreadHeartbeat()
-                TimelineView(
-                    tracer,
-                    snapshot,
-                    started,
-                    Modifier.weight(1f).fillMaxWidth(),
-                    startWindow = timeline?.startWindow ?: Timeline().startWindow,
-                    view = timeline?.lanes ?: TimelineLanes.COROUTINES,
-                    mode = timeline?.mode ?: TimelineMode.SEPARATE,
-                )
-            }
-
-            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = experiment.logThreads)
-        }
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontSize = numberStyle.fontSize * TOPIC_SCALE)) { append("$topic.") }
-                append("$number")
-            },
-            style = numberStyle,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = LabTheme.spacing.m)
-                .semantics { contentDescription = "Тема $topic, опыт $number" },
-        )
-    }
-}
-
-/**
- * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
- * и код с подсветкой. Строки кода не длиннее [ExperimentCode.WIDTH] — влезают в экран; прокрутка вбок — страховка.
- * [bottomSpace] под кодом — чтобы долистать последние строки выше крупного номера опыта.
- */
-@Composable
-private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
-    val colors = LabTheme.colors.code
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium)
-            .verticalScroll(rememberScrollState())
-            .padding(LabTheme.spacing.m)
-            .padding(bottom = bottomSpace),
-        verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
-    ) {
-        Row(Modifier.height(IntrinsicSize.Min)) {
-            Box(
-                Modifier
-                    .fillMaxHeight()
-                    .width(3.dp)
-                    .background(MaterialTheme.colorScheme.outline, CircleShape),
-            )
-            // переносы слов, но не по ширине: длинные имена API оставляли бы дыры между словами
-            // ✕, 💥 в описании — те же значки, что на таймлайне
-            Text(
-                withLaneMarks(description),
-                inlineContent = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    hyphens = Hyphens.Auto,
-                    localeList = LocaleList("ru"),
-                    lineBreak = LineBreak.Paragraph,
-                ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = LabTheme.spacing.s),
-            )
-        }
-        Text(
-            text = remember(code, colors) { highlightKotlin(code ?: "Код опыта не найден", colors) },
-            style = LabTheme.codeTypography.code,
-            color = MaterialTheme.colorScheme.onSurface,
-            softWrap = false,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-        )
-    }
-}
-
-/** Иконка и текст в кнопке (размеры и отступ — по Material). */
-@Composable
-private fun IconLabel(text: String, icon: Painter, iconFirst: Boolean) {
-    if (iconFirst) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-    }
-    Text(text)
-    if (!iconFirst) {
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-    }
-}
-
-private fun experimentsCount(n: Int): String {
-    val word = when {
-        n % 100 in 11..14 -> "опытов"
-        n % 10 == 1 -> "опыт"
-        n % 10 in 2..4 -> "опыта"
-        else -> "опытов"
-    }
-    return "$n $word"
+    ExperimentPage(
+        topic = topic.number,
+        number = page,
+        experiment = experiments[page - 1],
+        code = codes.code(page - 1),
+        tab = tab,
+        tracer = runner.tracer,
+        snapshot = trace ?: TraceSnapshot(),
+        started = trace != null,
+    )
 }
