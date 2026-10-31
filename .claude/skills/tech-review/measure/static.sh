@@ -32,6 +32,8 @@ for rule in ("CyclomaticComplexMethod", "LongMethod", "TooManyFunctions"):
         value = next((g for g in n.groups() if g), "?") if n else "?"
         where = next((g for g in what.groups() if g), "") if what else ""
         print(f"  {value:>4}  {name.rsplit('/', 1)[-1]}: {where.rsplit('/', 1)[-1]}")
+others = {r: len(v) for r, v in rules.items() if r not in ("CyclomaticComplexMethod", "LongMethod", "TooManyFunctions")}
+print("остальные находки detekt:", ", ".join(f"{r} {n}" for r, n in sorted(others.items())) or "0")
 root = ET.parse(kover_path).getroot()
 def line_cov(node):
     c = next((c for c in node.findall("counter") if c.get("type") == "LINE"), None)
@@ -79,3 +81,30 @@ pairs = sorted(n for ns in names.values() for n in ns
                if n + "s" in ns or (n.endswith("Screen") and n.replace("Screen", "sScreen") in ns))
 print(f"пар имён, различимых одной буквой: {len(pairs)} {pairs}")
 PY2
+
+# Метрики гайдлайна docs/KOTLIN.md — по исходникам модуля
+python3 -I - "$DIR/src/main/kotlin" <<'PY3'
+import os, re, sys
+src = sys.argv[1]
+files = [os.path.join(d, f) for d, _, fs in os.walk(src) for f in fs if f.endswith(".kt")]
+text = {f: open(f).read().replace("->", "→") for f in files}  # стрелка не закрывает <
+def count(pattern): return sum(len(re.findall(pattern, t, re.M)) for t in text.values())
+print("open/abstract членов:", count(r"\b(?:abstract|open) (?:class|fun|val|var)\b"))
+params = []
+for f, t in text.items():
+    for m in re.finditer(r"@Composable\s+(?:(?:private|internal) )?fun (?:[\w.]+\.)?(\w+)\(", t):
+        depth, i, commas, body = 1, m.end(), 0, ""
+        while depth and i < len(t):
+            c = t[i]; depth += c in "([{<"; depth -= c in ")]}>"
+            if depth == 1 and c == ",": commas += 1
+            body += c; i += 1
+        n = 0 if not body.strip(" \n)") else commas + (0 if body.rstrip(" \n)").endswith(",") else 1)
+        params.append((n, m.group(1)))
+params.sort(reverse=True)
+print("Composable с > 7 параметрами:", [f"{name} {n}" for n, name in params if n > 7])
+print("`page - 1`:", count(r"page - 1"), "· `ran: Set<String>`:", count(r"ran: Set<String>"))
+print("fallback `?: TimelineMode.SEPARATE`:", count(r"\?: TimelineMode\.SEPARATE"),
+      "· сборок scope экрана:", count(r"SupervisorJob\(\) \+ Dispatchers\.Main\.immediate"))
+PY3
+cd "$ROOT" || exit 1
+echo "копий русского plural (% 10 in 2..4): $(grep -rlE '% 10 in 2\.\.4' --include=*.kt lab-kit "$COURSE" | grep -v /build/ | wc -l | tr -d ' ')"

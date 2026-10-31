@@ -6,6 +6,7 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("lab.quality")
 }
 
 // Секреты — в local.properties курса (не в git). providers.fileContents — чтобы configuration cache замечал изменения.

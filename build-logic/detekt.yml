@@ -1,16 +1,45 @@
-# Правила detekt поверх стандартных: метрики для /tech-review arch, а не стиль (стиль — ktlint, .editorconfig).
-# Пороги — цели уборки core-engine 2026-10-31: функция не сложнее 15 и не длиннее 120 строк.
+# Правила detekt поверх стандартных — docs/KOTLIN.md. Находка валит `./gradlew detekt`; перед пушем — tools/detekt.sh.
+# Новое правило включаем по одному: включить → исправить все находки в обоих курсах и lab-kit → коммит.
+# Исключение — с причиной; «волна N» — временное, уходит с рефакторингом из плана (docs/KOTLIN.md).
+# Учебный код уроков (lessons/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
 complexity:
   CyclomaticComplexMethod:
     allowedComplexity: 15
+    excludes:
+      - '**/code/ExperimentCode.kt' # волна 7: парсер уходит в сборку
+      - '**/shell/LabShell.kt' # волна 8: Navigation 3
+      - '**/theory/TheoryCardsScreen.kt' # волна 4: экран по зонам
   LongMethod:
     allowedLines: 120
+    excludes:
+      - '**/lessons/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
+      - '**/shell/LabShell.kt' # волна 8
+      - '**/theory/TheoryCardsScreen.kt' # волна 4
   LongParameterList:
-    active: false # Composable с параметрами — норма Compose
+    active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh
+  TooManyFunctions:
+    excludes:
+      - '**/code/ExperimentCode.kt' # волна 7
+      - '**/progress/ExperimentTopicReader.kt' # волна 2: прогресс, вкладки, кнопка — по классам
+      - '**/trace/Tracer.kt' # волна 6
+      - '**/theorytesting/TheoryContentRules.kt' # по функции на правило контента — так задумано
+  ComplexCondition:
+    active: true
+exceptions:
+  TooGenericExceptionCaught:
+    excludes: ['**/lessons/**'] # опыты показывают ловлю ошибок, в том числе неправильную
+  SwallowedException:
+    excludes: ['**/lessons/**']
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
+  PackageNaming:
+    packagePattern: '[a-z]+(\.[a-z][a-z0-9_]*)*' # уроки — lNN_тема: номер для порядка в дереве
+  MatchingDeclarationName:
+    active: false # файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу
 style:
+  LoopWithTooManyJumpStatements:
+    excludes: ['**/code/ExperimentCode.kt'] # волна 7
   MagicNumber:
     active: false # таймингам опытов и dp имена не нужны
   MaxLineLength:

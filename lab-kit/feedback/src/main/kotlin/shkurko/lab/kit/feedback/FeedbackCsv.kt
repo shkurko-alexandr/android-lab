@@ -5,6 +5,8 @@ package shkurko.lab.kit.feedback
  * кавычка внутри удваивается. Тот же формат читают Google Sheets и Excel.
  */
 object FeedbackCsv {
+    /** Символы, из-за которых поле берут в кавычки (RFC 4180). */
+    private const val SPECIAL = ",\"\n\r"
 
     fun header(): String = row(Feedback.COLUMNS)
 
@@ -23,7 +25,7 @@ object FeedbackCsv {
 
     private fun row(values: List<String>) = values.joinToString(",") { escape(it) }
 
-    private fun escape(value: String): String = if (value.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
+    private fun escape(value: String): String = if (value.any { it in SPECIAL }) {
         "\"" + value.replace("\"", "\"\"") + "\""
     } else {
         value

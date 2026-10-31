@@ -1,5 +1,5 @@
-// Метрики кода для /tech-review (режим arch) и замера импакта уборки — только отчёты, сборку не валят:
-// ./gradlew detekt — сложность функций, длинные функции, неиспользуемое (build/reports/detekt);
+// Качество кода: ./gradlew detekt — правила docs/KOTLIN.md и пороги сложности (build/reports/detekt); находка
+// валит задачу, перед пушем проверяет tools/detekt.sh (хук .githooks/pre-push);
 // ./gradlew koverXmlReportDebug — покрытие unit-тестами (build/reports/kover).
 // Правила и пороги — ../build-logic/detekt.yml.
 plugins {
@@ -9,7 +9,7 @@ plugins {
 
 detekt {
     buildUponDefaultConfig.set(true)
-    ignoreFailures.set(true)
+    ignoreFailures.set(false)
     config.setFrom(rootProject.file("../build-logic/detekt.yml"))
     source.setFrom("src/main/kotlin") // метрики — по коду приложения, тесты не считаем
 }

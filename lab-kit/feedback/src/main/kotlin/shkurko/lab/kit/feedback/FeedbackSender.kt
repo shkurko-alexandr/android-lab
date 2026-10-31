@@ -42,7 +42,7 @@ class SheetsFeedbackSender(private val url: String, private val io: CoroutineDis
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             connection.outputStream.use { it.write(body.toByteArray()) }
             connection.responseCode in 200..399
-        } catch (e: java.io.IOException) {
+        } catch (ignored: java.io.IOException) {
             false // нет сети, Google недоступен — отзыв остаётся в очереди
         } finally {
             connection.disconnect()
