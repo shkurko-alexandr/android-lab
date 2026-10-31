@@ -131,6 +131,57 @@ class TimelineModelTest {
         assertEquals(3, onThread.map { it.first }.distinct().size, "засечки одного момента — лесенкой: $onThread")
     }
 
+    @Test
+    fun instantWorkNextToBlockOnSameThreadMergesIntoBlockInsteadOfTick() {
+        // 3.6 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0 мс, читались как работа
+        // посреди ожидания. Старт на main и конец на main — события, они остаются.
+        val lane = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 1),
+            Segment(SegmentKind.RUNNING, "io-1", 1, 2),
+            Segment(SegmentKind.BLOCKED, "io-1", 2, 602),
+            Segment(SegmentKind.RUNNING, "io-1", 602, 603),
+            Segment(SegmentKind.RUNNING, "main", 603, 604),
+        ).copy(status = LaneStatus.COMPLETED, endMs = 604)
+
+        val bars = TimelineModel.of(TraceSnapshot(lanes = listOf(lane)), TimelineLanes.BOTH, TimelineMode.SEPARATE)
+            .rows.filterIsInstance<TimelineRow.Track>().map { track -> track.bars.map { it.startMs to it.endMs } }
+
+        assertEquals(
+            listOf(
+                listOf(0L to 1L, 603L to 604L), // main
+                listOf(1L to 603L), // io-1: одна штриховка
+                listOf(0L to 1L, 1L to 603L, 603L to 604L), // корутина
+            ),
+            bars,
+        )
+    }
+
+    @Test
+    fun wakeUpAtCancelGivesWayToCancelMarkWhenCoroutineGoesOn() {
+        // job-states «Отмена»: в момент cancel() корутина просыпается в finally — засечка ложилась под ⊘
+        val lane = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 0),
+            Segment(SegmentKind.SUSPENDED, "main", 0, 300),
+            Segment(SegmentKind.RUNNING, "main", 300, 300),
+            Segment(SegmentKind.SUSPENDED, "main", 300, 1_100),
+            Segment(SegmentKind.RUNNING, "main", 1_100, 1_100),
+        ).copy(status = LaneStatus.CANCELLED, endMs = 1_100, cancelMs = 300)
+
+        val bars = TimelineModel.of(
+            TraceSnapshot(lanes = listOf(lane)),
+            TimelineLanes.COROUTINES,
+            TimelineMode.SEPARATE,
+        )
+            .rows.filterIsInstance<TimelineRow.Track>().single().bars
+
+        assertEquals(
+            listOf(BarStyle.SOLID, BarStyle.DASHED, BarStyle.DASHED, BarStyle.SOLID),
+            bars.map { it.style },
+            "старт и конец — засечки, в момент отмены — только ⊘",
+        )
+        assertEquals(300L, bars[2].startMs)
+    }
+
     private val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
 
     /** Геометрия всех дорожек по общей оси — как их рисует таймлайн. */

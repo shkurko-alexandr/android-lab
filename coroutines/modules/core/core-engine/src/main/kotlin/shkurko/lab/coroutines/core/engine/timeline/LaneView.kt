@@ -1,7 +1,9 @@
 package shkurko.lab.coroutines.core.engine.timeline
 
+import kotlin.math.abs
 import shkurko.lab.coroutines.core.engine.trace.Lane
 import shkurko.lab.coroutines.core.engine.trace.LaneStatus
+import shkurko.lab.coroutines.core.engine.trace.Segment
 import shkurko.lab.coroutines.core.engine.trace.SegmentKind
 
 /**
@@ -55,4 +57,49 @@ internal fun cancelMarkMs(cancelMs: Long?, endMs: Long?, minGapMs: Float): Long?
     cancelMs ?: return null
     val end = endMs ?: return cancelMs
     return cancelMs.takeIf { end - cancelMs >= minGapMs }
+}
+
+/** Короче этого работа на потоке — мгновение: на экране ей нечем отличаться от засечки. */
+private const val INSTANT_MS = 50L
+
+/**
+ * Отрезки дорожки, как их рисует таймлайн: засечка — только событие рядом с ожиданием (старт, пробуждение, конец).
+ * Мгновенная работа рядом с работой или блокировкой на том же потоке сливается с ней — иначе засечки посреди
+ * Thread.sleep читались как работа. Пробуждение в момент `cancel()`, после которого корутина ещё живёт, уступает
+ * место ⊘. Одни и те же отрезки идут на дорожку корутины и на дорожки потоков — они не расходятся.
+ */
+internal fun eventSegments(lane: Lane): List<Segment> {
+    val result = mutableListOf<Segment>()
+    var carry: Segment? = null // мгновение, которое отдаём следующему отрезку
+    lane.segments.forEachIndexed { i, segment ->
+        val current = carry?.let { segment.copy(startMs = it.startMs, seq = it.seq) } ?: segment
+        carry = null
+        val previous = result.lastOrNull()
+        val next = lane.segments.getOrNull(i + 1)
+        when {
+            !current.isInstant() -> result += current
+
+            previous != null && previous.sharesThreadWorkWith(current) ->
+                result[result.lastIndex] = previous.copy(endMs = current.endMs, endSeq = current.endSeq)
+
+            next != null && current.sharesThreadWorkWith(next) -> carry = current
+
+            next != null && lane.wakesAtCancelAndGoesOn(current) -> carry = current
+
+            else -> result += current
+        }
+    }
+    return result
+}
+
+private fun Segment.isInstant(): Boolean = kind == SegmentKind.RUNNING && endMs != null && endMs - startMs < INSTANT_MS
+
+/** Оба отрезка занимают один поток: работа или блокировка, без ожидания между ними. */
+private fun Segment.sharesThreadWorkWith(other: Segment): Boolean =
+    thread == other.thread && kind != SegmentKind.SUSPENDED && other.kind != SegmentKind.SUSPENDED
+
+private fun Lane.wakesAtCancelAndGoesOn(segment: Segment): Boolean {
+    val cancel = cancelMs ?: return false
+    val stillAlive = (endMs ?: Long.MAX_VALUE) - segment.startMs >= LEGEND_CANCEL_GAP_MS
+    return abs(segment.startMs - cancel) < INSTANT_MS && stillAlive
 }

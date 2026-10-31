@@ -29,7 +29,7 @@ data class TimelineModel(
 
     companion object {
         fun of(snapshot: TraceSnapshot, view: TimelineLanes, mode: TimelineMode): TimelineModel {
-            val lanes = laneTreeOrder(snapshot.lanes)
+            val lanes = laneTreeOrder(snapshot.lanes).map { it.copy(segments = eventSegments(it)) }
             val showThreads = view != TimelineLanes.COROUTINES
             val showCoroutines = view != TimelineLanes.THREADS
             // поток без корутины виден только на дорожках потоков — иначе в легенде был бы цвет, которого нет на экране
@@ -217,7 +217,7 @@ internal fun threadOrder(threads: List<String>): List<String> = threads.sortedBy
 data class LegendContent(val bars: List<BarStyle>, val marks: List<LaneMark>)
 
 /** Отмена, после которой корутина работала дольше этого, видна меткой ⊘ — её объясняет легенда. */
-private const val LEGEND_CANCEL_GAP_MS = 100f
+internal const val LEGEND_CANCEL_GAP_MS = 100L
 
 internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadWork: Boolean = false): LegendContent {
     // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин;
@@ -234,7 +234,7 @@ internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadW
     val marks = lanes.map { laneView(it).mark }.toSet() +
         listOfNotNull(
             LaneMark.CANCELLING.takeIf {
-                lanes.any { lane -> cancelMarkMs(lane.cancelMs, lane.endMs, LEGEND_CANCEL_GAP_MS) != null }
+                lanes.any { lane -> cancelMarkMs(lane.cancelMs, lane.endMs, LEGEND_CANCEL_GAP_MS.toFloat()) != null }
             },
         )
     return LegendContent(
