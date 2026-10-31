@@ -85,7 +85,7 @@ internal fun Legend(
             LegendRow("Значки") {
                 content.marks.forEach { mark ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LaneMarkIcon(mark)
+                        LaneMarkIcon(mark, Modifier.size(MarkSize))
                         Spacer(Modifier.width(LabTheme.spacing.xs))
                         Text(mark.label, style = MaterialTheme.typography.labelMedium)
                     }

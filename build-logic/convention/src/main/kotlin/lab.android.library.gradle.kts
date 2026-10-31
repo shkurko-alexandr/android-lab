@@ -22,3 +22,13 @@ android {
 }
 
 junit5()
+
+// Android Lint — ворота, как detekt: предупреждение — ошибка, без baseline. «Вышла новая версия» не проверяем:
+// обновляемся осознанно, а проверка иначе падала бы сама по себе, когда выходит новая версия.
+android {
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+}

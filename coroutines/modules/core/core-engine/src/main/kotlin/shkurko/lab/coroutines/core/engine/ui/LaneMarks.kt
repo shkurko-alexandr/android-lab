@@ -100,11 +100,11 @@ internal fun DrawScope.drawLaneMark(mark: LaneMark, center: Offset, r: Float, co
     }
 }
 
-/** Значок в подписи и легенде таймлайна (фон — страница) или в тексте ([ground] — фон текста). */
+/** Значок в подписи и легенде таймлайна (фон — страница) или в тексте ([ground] — фон текста); размер — [modifier]. */
 @Composable
 internal fun LaneMarkIcon(
     mark: LaneMark,
-    modifier: Modifier = Modifier.size(MarkSize),
+    modifier: Modifier = Modifier,
     ground: Color = MaterialTheme.colorScheme.background,
 ) {
     val colors = markColors(ground)

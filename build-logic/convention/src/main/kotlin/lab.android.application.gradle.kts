@@ -72,3 +72,13 @@ dependencies {
     "implementation"(libs.findLibrary("androidx-core-ktx").get())
     "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling").get())
 }
+
+// Android Lint — ворота, как detekt: предупреждение — ошибка, без baseline. «Вышла новая версия» не проверяем:
+// обновляемся осознанно, а проверка иначе падала бы сама по себе, когда выходит новая версия.
+android {
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+}
