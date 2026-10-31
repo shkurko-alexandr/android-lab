@@ -6,7 +6,8 @@ import shkurko.lab.coroutines.core.engine.trace.ThreadWork
 
 /**
  * Отрезок работы корутины [coroutine] на потоке — блок на дорожке потока; [endMs] null — ещё идёт.
- * [labeled] — над блоком имя: поток перешёл к другой корутине (отрезок одной корутины рвётся на строках лога).
+ * [labeled] — над блоком имя: поток перешёл к другой корутине (отрезок одной корутины рвётся на строках лога);
+ * [plain] — поток занят не корутиной (`threadWork`): подписан всегда — дорожки корутины для него нет.
  */
 internal data class ThreadBlock(
     val coroutine: String,
@@ -17,6 +18,7 @@ internal data class ThreadBlock(
     val seq: Long = 0,
     val endSeq: Long = 0,
     val run: Int = 0,
+    val plain: Boolean = false,
 )
 
 /** Дорожка потока: кто и когда его занимал. */
@@ -34,8 +36,9 @@ internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyL
             .map { lane to it }
     }
     // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
-    val plain = threadWork.map {
-        it.thread to ThreadBlock(it.label, SegmentKind.BLOCKED, it.startMs, it.endMs, seq = it.seq, endSeq = it.endSeq)
+    val plain = threadWork.map { w ->
+        w.thread to
+            ThreadBlock(w.label, SegmentKind.BLOCKED, w.startMs, w.endMs, seq = w.seq, endSeq = w.endSeq, plain = true)
     }
     val all = work.map { (lane, segment) ->
         segment.thread to

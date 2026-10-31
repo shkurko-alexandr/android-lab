@@ -10,6 +10,7 @@ import shkurko.lab.coroutines.core.engine.trace.Lane
 import shkurko.lab.coroutines.core.engine.trace.LaneStatus
 import shkurko.lab.coroutines.core.engine.trace.Segment
 import shkurko.lab.coroutines.core.engine.trace.SegmentKind
+import shkurko.lab.coroutines.core.engine.trace.ThreadWork
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 
 class TimelineModelTest {
@@ -122,10 +123,10 @@ class TimelineModelTest {
             ).copy(id = i, name = "c$i")
         }
 
-        val (threads, coroutines) = geometries(lanes, widthPx = 500f, windowMs = 1_000, TimelineLanes.BOTH)
-            .partition { it.spans.first().bar.name != null }
-        val onThread = threads.single().spans.map { it.startPx to it.endPx }
-        val onCoroutines = coroutines.map { g -> g.spans.first().let { it.startPx to it.endPx } }
+        // сверху — дорожка потока main, под ней — корутины
+        val rows = geometries(lanes, widthPx = 500f, windowMs = 1_000, TimelineLanes.BOTH)
+        val onThread = rows.first().spans.map { it.startPx to it.endPx }
+        val onCoroutines = rows.drop(1).map { g -> g.spans.first().let { it.startPx to it.endPx } }
 
         assertEquals(onCoroutines, onThread)
         assertEquals(3, onThread.map { it.first }.distinct().size, "засечки одного момента — лесенкой: $onThread")
@@ -248,6 +249,24 @@ class TimelineModelTest {
         val second = geometries(listOf(run(0, seq = 1), run(1, seq = 10)), widthPx = 300f, windowMs = 3_000)[1]
 
         assertEquals(0f, second.spans.first().startPx)
+    }
+
+    @Test
+    fun threadBlocksAreNotLabeledWhenCoroutineRowsAreBelowExceptThreadWithoutCoroutine() {
+        // 1.1 «delay не блокирует»: «C1» над засечками потока смущал — чья работа, видно по дорожкам корутин внизу.
+        // Поток старого API (1.6 «ждёт сервер») корутиной не подписан — его подпись остаётся.
+        val lane = lane(
+            Segment(SegmentKind.RUNNING, "worker", 0, 0),
+            Segment(SegmentKind.SUSPENDED, "worker", 0, 1_000),
+        )
+        val snapshot =
+            TraceSnapshot(lanes = listOf(lane), threadWork = listOf(ThreadWork(9, "legacy-api", "ждёт сервер", 0, 900)))
+        fun names(view: TimelineLanes) = TimelineModel.of(snapshot, view, TimelineMode.SEPARATE).rows
+            .filterIsInstance<TimelineRow.Track>().filter { it.key.startsWith("thread-") }
+            .associate { track -> track.label.title to track.bars.mapNotNull { it.name } }
+
+        assertEquals(mapOf("worker" to emptyList(), "legacy-api" to listOf("ждёт сервер")), names(TimelineLanes.BOTH))
+        assertEquals(listOf("c"), names(TimelineLanes.THREADS)["worker"], "без дорожек корутин — подписаны")
     }
 
     private val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)

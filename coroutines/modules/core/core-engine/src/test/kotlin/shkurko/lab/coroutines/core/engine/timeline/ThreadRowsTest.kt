@@ -24,7 +24,10 @@ class ThreadRowsTest {
         val rows = threadRows(listOf(weather), listOf(api))
 
         assertEquals(listOf("main", "legacy-api"), rows.map { it.thread })
-        assertEquals(listOf(ThreadBlock("ждёт сервер", SegmentKind.BLOCKED, 3, 2003, labeled = true)), rows[1].blocks)
+        assertEquals(
+            listOf(ThreadBlock("ждёт сервер", SegmentKind.BLOCKED, 3, 2003, labeled = true, plain = true)),
+            rows[1].blocks,
+        )
     }
 
     @Test

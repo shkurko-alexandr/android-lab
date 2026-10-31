@@ -385,9 +385,9 @@ class ExperimentRunOfTopicsTest {
                         val axis = TimelineAxis.of(tracks, widthPx, windowMs, metrics.minBarPx)
                         val geometries = tracks.associateWith { TrackGeometry.of(it, axis, end, metrics) }
                         // один момент — один x: блок потока стоит там же, где отрезок корутины из того же события
-                        val coroutineSpans = geometries.filterKeys { !it.namesAbove }.values
+                        val coroutineSpans = geometries.filterKeys { !it.key.startsWith("thread-") }.values
                             .flatMap { it.spans }.associateBy { it.bar.seq to it.bar.endSeq }
-                        val misaligned = geometries.filterKeys { it.namesAbove }.flatMap { (track, g) ->
+                        val misaligned = geometries.filterKeys { it.key.startsWith("thread-") }.flatMap { (track, g) ->
                             g.spans.mapNotNull { span ->
                                 val twin = coroutineSpans[span.bar.seq to span.bar.endSeq] ?: return@mapNotNull null
                                 val same = abs(twin.startPx - span.startPx) < 0.01f &&

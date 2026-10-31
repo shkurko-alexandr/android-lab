@@ -42,7 +42,12 @@ data class TimelineModel(
             )
             val rows = buildList {
                 if (showThreads && showCoroutines) add(TimelineRow.Section("Потоки"))
-                if (showThreads) threadRows(lanes, work).forEach { add(threadTrack(it)) }
+                // чья работа на потоке, видно по дорожкам корутин внизу — подпись над блоком была бы лишней
+                if (showThreads) {
+                    threadRows(lanes, work).forEach {
+                        add(threadTrack(it, labelCoroutines = !showCoroutines))
+                    }
+                }
                 if (showThreads && showCoroutines) add(TimelineRow.Section("Корутины"))
                 if (showCoroutines) {
                     val headers = runHeaders(lanes, snapshot.runs, mode == TimelineMode.COMPARE)
@@ -158,23 +163,26 @@ private fun laneTrack(lane: Lane): TimelineRow.Track {
     )
 }
 
-private fun threadTrack(row: ThreadRow) = TimelineRow.Track(
-    key = "thread-${row.thread}",
-    label = TrackLabel(row.thread, threadDetail(row), Tone.NORMAL, Tone.MUTED),
-    bars = row.blocks.map { block ->
+private fun threadTrack(row: ThreadRow, labelCoroutines: Boolean): TimelineRow.Track {
+    val bars = row.blocks.map { block ->
         Bar(
             block.startMs,
             block.endMs,
             barStyle(block.kind),
             row.thread,
-            block.coroutine.takeIf { block.labeled },
+            block.coroutine.takeIf { block.labeled && (labelCoroutines || block.plain) },
             block.seq,
             block.endSeq,
             block.run,
         )
-    },
-    namesAbove = true,
-)
+    }
+    return TimelineRow.Track(
+        key = "thread-${row.thread}",
+        label = TrackLabel(row.thread, threadDetail(row), Tone.NORMAL, Tone.MUTED),
+        bars = bars,
+        namesAbove = bars.any { it.name != null },
+    )
+}
 
 /**
  * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
