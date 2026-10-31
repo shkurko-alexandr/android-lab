@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.home
+package shkurko.lab.coroutines.app.home
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme

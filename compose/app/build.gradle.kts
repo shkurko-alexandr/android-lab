@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "shkurko.lab.compose"
+    namespace = "shkurko.lab.compose.app"
     defaultConfig {
         applicationId = "shkurko.lab.compose"
         labVersion(appVersion)

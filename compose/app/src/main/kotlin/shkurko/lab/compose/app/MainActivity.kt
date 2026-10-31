@@ -1,4 +1,4 @@
-package shkurko.lab.compose
+package shkurko.lab.compose.app
 
 import androidx.compose.runtime.Composable
 import shkurko.lab.compose.theory.composeTheory

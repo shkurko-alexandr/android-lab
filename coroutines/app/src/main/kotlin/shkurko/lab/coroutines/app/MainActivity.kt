@@ -1,11 +1,11 @@
-package shkurko.lab.coroutines
+package shkurko.lab.coroutines.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.coroutines.app.home.HomeScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
-import shkurko.lab.coroutines.home.HomeScreen
 import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.coroutines.lessons.plannedTopics
 import shkurko.lab.coroutines.lessons.topicTitle

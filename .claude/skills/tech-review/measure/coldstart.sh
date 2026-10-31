@@ -16,7 +16,7 @@ measure() {
   put "$1"
   for r in $(seq $RUNS); do
     A shell am force-stop $PKG; sleep 2; A logcat -c
-    A shell am start -n $PKG/.MainActivity >/dev/null; sleep 28
+    A shell am start -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 28
     pid=$(A shell pidof $PKG)
     shown=$(A logcat -d | grep "Displayed $PKG" | grep -oE '\+[0-9sm]+' | head -1)
     skipped=$(A logcat -d | grep " $pid .*Skipped [0-9]* frames" | grep -oE 'Skipped [0-9]+' | awk '{s+=$2} END {print s+0}')

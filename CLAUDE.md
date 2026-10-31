@@ -56,8 +56,8 @@ gradle/          libs.versions.toml — один каталог версий н�
 - Логика — в обычных классах с unit-тестами (`TheoryTopicReader`, `FeedbackDraftStore`, `LabNavigator`);
   Composable только рисует и передаёт события.
 - Одно понятие — одно имя: словарь «приложение ↔ код» — `docs/specs/README.md`, «Термины».
-- У каждого модуля свой корень пакета, не вложенный в чужой: `:core-engine` → `shkurko.lab.coroutines.core.engine`.
-  Исключение — `:app`: его корень равен `applicationId`, по имени `MainActivity` приложение находят лаунчер и скрипты.
+- У каждого модуля свой корень пакета, не вложенный в чужой: `:core-engine` → `shkurko.lab.coroutines.core.engine`,
+  `:app` → `shkurko.lab.coroutines.app` (`applicationId` — без `.app`; скрипты запускают `$PKG/$PKG.app.MainActivity`).
 - Файл — одна зона экрана или одно понятие: до ~400 строк и 11 функций, иначе резать (исключение — с причиной).
   Читается сверху вниз: точка входа, под ней то, что она вызывает, в порядке вызова; связанное — рядом,
   а не «сначала public, потом private».

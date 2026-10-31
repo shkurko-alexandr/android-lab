@@ -4,7 +4,7 @@ source "$(dirname "$0")/common.sh"
 echo "run app_skipped_frames frozen_frames max_frame_ms"
 for r in $(seq $RUNS); do
   A shell am force-stop $PKG; sleep 1
-  A shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
+  A shell am start -W -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 4
   "$T" "Опыты" >/dev/null; sleep 4
   pid=$(A shell pidof $PKG)
   A logcat -c; A shell dumpsys gfxinfo $PKG reset >/dev/null

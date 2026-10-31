@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "shkurko.lab.coroutines"
+    namespace = "shkurko.lab.coroutines.app"
     defaultConfig {
         applicationId = "shkurko.lab.coroutines"
         labVersion(appVersion)

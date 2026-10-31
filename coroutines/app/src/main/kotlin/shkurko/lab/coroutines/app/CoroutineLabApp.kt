@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines
+package shkurko.lab.coroutines.app
 
 import kotlinx.coroutines.DEBUG_PROPERTY_NAME
 import kotlinx.coroutines.DEBUG_PROPERTY_VALUE_ON

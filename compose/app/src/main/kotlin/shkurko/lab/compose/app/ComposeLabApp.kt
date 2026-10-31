@@ -1,4 +1,4 @@
-package shkurko.lab.compose
+package shkurko.lab.compose.app
 
 import shkurko.lab.kit.shell.LabApplication
 import shkurko.lab.kit.shell.LabBuildInfo

@@ -70,7 +70,7 @@ def common(pkgs):
         if len(set(xs)) > 1: break
         out.append(xs[0])
     return ".".join(out)
-root = {m: common(p) for m, p in roots.items() if not m.endswith("/app")}  # корень :app = applicationId, исключение
+root = {m: common(p) for m, p in roots.items()}
 clash = sorted(m for m in root for o in root if m != o and (root[o] + ".").startswith(root[m] + "."))
 clash += sorted(m for m in root for o in root if m < o and root[m] == root[o])
 print(f"модулей, чей корень пакета вложен в чужой или совпадает: {len(set(clash))}")

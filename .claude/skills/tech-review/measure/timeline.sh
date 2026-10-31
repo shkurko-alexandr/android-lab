@@ -7,7 +7,7 @@ gfx() { A shell dumpsys gfxinfo $PKG | grep -E "$1" | head -1 | grep -oE '[0-9]+
 echo "run during_frames_4s during_janky_pct idle_frames_10s idle_cpu_pct code_tab_cpu_pct idle_cpu_ms_per_frame"
 for r in $(seq $RUNS); do
   A shell am force-stop $PKG; sleep 1
-  A shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 3
+  A shell am start -W -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 3
   "$T" "Опыты" >/dev/null; sleep 2
   "$T" "Dispatchers и потоки" >/dev/null; sleep 3
   A shell input tap 1000 1200; sleep 2

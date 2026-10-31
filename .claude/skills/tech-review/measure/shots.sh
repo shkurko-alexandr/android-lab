@@ -9,7 +9,7 @@ open_topic() { # тема в списке опытов: листаем, пока
   A shell am force-stop $PKG; sleep 1
   # прогресс опытов — с нуля: иначе снимок зависит от прошлых прогонов (полоса шагов, «Продолжить: опыт N»)
   A shell run-as $PKG rm -f shared_prefs/experiments_progress.xml
-  A shell am start -W -n $PKG/.MainActivity >/dev/null; sleep 4
+  A shell am start -W -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 4
   "$T" "Опыты" >/dev/null; sleep 3
   for i in 1 2 3 4 5 6; do "$T" "$1" >/dev/null && break; A shell input swipe 540 1800 540 700 300; sleep 1; done
   sleep 3; A shell input tap 1000 1100; sleep 2   # «Начать» / «Продолжить» — тап по правой части страницы

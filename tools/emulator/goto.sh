@@ -10,7 +10,7 @@ D=$(dirname "$0")
 "$D/wait-idle.sh" >/dev/null
 APP="shkurko.lab.${LAB_COURSE:-coroutines}" # LAB_COURSE=compose — для Compose Lab
 A shell am force-stop "$APP"; sleep 1
-A shell am start -W -n "$APP/.MainActivity" >/dev/null; sleep 4
+A shell am start -W -n "$APP/$APP.app.MainActivity" >/dev/null; sleep 4
 "$D/tap.sh" "Теория" >/dev/null; sleep 3
 # раздел и тема могут быть ниже экрана — листаем, пока не увидим
 scroll_to() {
