@@ -1,5 +1,6 @@
 package shkurko.lab.kit.designsystem.component
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 /* Превью компонентов: открой файл в Android Studio → режим Split / Design. */
 
 @Preview(name = "Светлая", showBackground = true)
-@Preview(name = "Тёмная", showBackground = true, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Preview(name = "Тёмная", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun ComponentsPreview() {
     LabAppTheme {

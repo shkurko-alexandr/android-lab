@@ -1,5 +1,6 @@
 package shkurko.lab.kit.feedback
 
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -42,7 +43,7 @@ class SheetsFeedbackSender(private val url: String, private val io: CoroutineDis
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
             connection.outputStream.use { it.write(body.toByteArray()) }
             connection.responseCode in 200..399
-        } catch (ignored: java.io.IOException) {
+        } catch (ignored: IOException) {
             false // нет сети, Google недоступен — отзыв остаётся в очереди
         } finally {
             connection.disconnect()
