@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons
 
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.PlannedTopic
 import shkurko.lab.coroutines.lessons.l01_suspend.SuspendExperiments
 import shkurko.lab.coroutines.lessons.l02_builders.BuildersExperiments
 import shkurko.lab.coroutines.lessons.l03_context.ContextExperiments
@@ -47,9 +48,6 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     TestingExperiments,
     NoThreadsExperiments,
 )
-
-/** Тема опытов, которая ещё в работе (см. docs/ROADMAP.md). */
-data class PlannedTopic(val number: Int, val title: String)
 
 /** Что будет дальше — в порядке изучения. */
 val plannedTopics: List<PlannedTopic> = listOf()

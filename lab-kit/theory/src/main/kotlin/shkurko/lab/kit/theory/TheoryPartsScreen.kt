@@ -31,6 +31,7 @@ import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.ProgressTitle
+import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -194,15 +195,4 @@ private fun Stat(label: String, done: Int, total: Int, color: Color, modifier: M
         Text(label, style = MaterialTheme.typography.labelLarge, color = color)
         ProgressLine(done, total, Modifier.padding(top = LabTheme.spacing.xs), color = color)
     }
-}
-
-/** «1 тема», «3 темы», «5 тем» — русское склонение по числу. */
-internal fun plural(n: Int, one: String, few: String, many: String): String {
-    val word = when {
-        n % 100 in 11..14 -> many
-        n % 10 == 1 -> one
-        n % 10 in 2..4 -> few
-        else -> many
-    }
-    return "$n $word"
 }

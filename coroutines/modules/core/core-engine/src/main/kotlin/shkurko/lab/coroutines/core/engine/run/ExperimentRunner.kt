@@ -1,12 +1,6 @@
 package shkurko.lab.coroutines.core.engine.run
 
 import android.content.Context
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.job
@@ -16,9 +10,9 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
-import shkurko.lab.coroutines.core.engine.trace.LaneStatus
 import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.coroutines.core.engine.trace.shortError
+import shkurko.lab.coroutines.core.engine.trace.isBusy
+import shkurko.lab.coroutines.core.engine.trace.uiScope
 
 /**
  * Окружение темы опытов: свой CoroutineScope + Tracer, опыты и что кнопка предложит дальше.
@@ -35,13 +29,11 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
     /** Экран темы: пересоздаётся при повороте, а опыт и таймлайн — нет; поворот виден в логе. */
     val screen = Screen { tracer.logPlain("↻ поворот: новый экран") }
 
-    private val crashHandler = tracer.crashHandler()
-
     /**
      * SupervisorJob — падение одного опыта не отменяет scope целиком.
      * Main.immediate — стандарт для UI-кода (так устроен viewModelScope).
      */
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
+    val scope = tracer.uiScope()
 
     val experiments: List<Experiment> = topic.experiments(ExperimentEnv(scope, tracer, screen, appContext))
 
@@ -98,25 +90,4 @@ internal fun Tracer.prepareFor(mode: TimelineMode, step: Int, label: String = ""
         else -> Unit
     }
     startRun(label)
-}
-
-/**
- * Идёт ли опыт. Есть дорожки — по ним: они ловят и корутины вне scope (GlobalScope, `Job()`), а служебные Job
- * в scope (SupervisorJob-родитель, корутина `shareIn`) живут дольше опыта. Дорожек ещё нет (до первого `watch()`,
- * опыт без них) — по живым детям scope экрана [scopeJob].
- */
-fun Tracer.isBusy(scopeJob: Job): Boolean {
-    val lanes = snapshot.value.lanes
-    return if (lanes.isEmpty()) scopeJob.children.any { it.isActive } else lanes.any { it.status == LaneStatus.ACTIVE }
-}
-
-/**
- * Обработчик «необработанных» исключений scope экрана: пишет ошибку в лог. Без него упавшая корутина уронила бы
- * приложение (в уроке 7 разберём, когда он срабатывает, а когда — нет).
- */
-fun Tracer.crashHandler(): CoroutineExceptionHandler = CoroutineExceptionHandler { context, error ->
-    logPlain(
-        "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name}\": ${shortError(error)}",
-        isError = true,
-    )
 }

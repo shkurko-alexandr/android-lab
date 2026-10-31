@@ -2,6 +2,7 @@ package shkurko.lab.kit.theory
 
 import shkurko.lab.kit.designsystem.component.PageTap
 import shkurko.lab.kit.designsystem.component.pageTap
+import shkurko.lab.kit.designsystem.text.plural
 
 /**
  * Чтение одной темы — правила без Compose, чтобы их проверяли unit-тесты (TheoryTopicReaderTest).
@@ -72,15 +73,7 @@ class TheoryTopicReader(val topic: TheoryTopic) {
 }
 
 /** «1 карточка», «3 карточки», «5 карточек» — по правилам русского языка. */
-fun cardsCount(n: Int): String {
-    val word = when {
-        n % 100 in 11..14 -> "карточек"
-        n % 10 == 1 -> "карточка"
-        n % 10 in 2..4 -> "карточки"
-        else -> "карточек"
-    }
-    return "$n $word"
-}
+fun cardsCount(n: Int): String = plural(n, "карточка", "карточки", "карточек")
 
 enum class StartAction(val label: String) {
     Start("Начать"),

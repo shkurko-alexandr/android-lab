@@ -35,19 +35,13 @@ internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyL
     val all = work.map { (name, segment) ->
         segment.thread to ThreadBlock(name, segment.kind, segment.startMs, segment.endMs)
     } + plain
-    return all.map { it.first }.distinct().sortedWith(threadRowOrder).map { thread ->
-        val blocks = all.filter { it.first == thread }
-            .map { it.second }
-            .sortedBy { it.startMs }
-        ThreadRow(
-            thread,
-            blocks.mapIndexed { i, block ->
-                block.copy(
-                    labeled =
-                        blocks.getOrNull(i - 1)?.coroutine != block.coroutine,
-                )
-            },
-        )
+    return all.groupBy({ it.first }, { it.second }).toSortedMap(threadRowOrder).map { (thread, unsorted) ->
+        val blocks = unsorted.sortedBy { it.startMs }
+        // подпись — у первого блока корутины подряд: соседние блоки одной корутины не повторяют имя
+        val labeled = blocks.zip(listOf(null) + blocks) { block, previous ->
+            block.copy(labeled = previous?.coroutine != block.coroutine)
+        }
+        ThreadRow(thread, labeled)
     }
 }
 

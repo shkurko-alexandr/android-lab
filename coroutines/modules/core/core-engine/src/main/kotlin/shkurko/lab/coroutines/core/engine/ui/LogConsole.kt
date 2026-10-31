@@ -44,19 +44,8 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
                 // Префикс — своей колонкой: длинный текст переносится под текст, а не под время
                 val color = if (line.isError) LabTheme.colors.failed else MaterialTheme.colorScheme.onSurface
                 // «▶ шаг» отбит от строк опыта: видно, где кончился один запуск и начался другой
-                val gap = LabTheme.spacing.s
-                Row(
-                    Modifier.padding(
-                        top = if (line.isRun &&
-                            i > 0
-                        ) {
-                            gap
-                        } else {
-                            0.dp
-                        },
-                        bottom = if (line.isRun) gap else 0.dp,
-                    ),
-                ) {
+                val gap = if (line.isRun) LabTheme.spacing.s else 0.dp
+                Row(Modifier.padding(top = if (i > 0) gap else 0.dp, bottom = gap)) {
                     Text(logPrefix(line, showThreads), style = LabTheme.codeTypography.log, color = color)
                     Text(
                         withLaneMarks(logText(line.text)),

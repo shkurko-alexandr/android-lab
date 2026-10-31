@@ -19,12 +19,8 @@ data class TrackGeometry(val spans: List<Span>, val endMarkX: Float?, val cancel
             }
             val drawnEnd = maxOf((track.endMs ?: now) * pxPerMs, spans.maxOfOrNull { it.endPx } ?: 0f)
             val endMarkX = (drawnEnd + metrics.gapPx + metrics.markPx / 2).takeIf { track.mark?.isFinal == true }
-            val cancelMs = cancelMarkMs(
-                track.cancelMs,
-                track.endMs,
-                minGapMs =
-                    (metrics.markPx + metrics.gapPx) / pxPerMs,
-            )
+            val markGapMs = (metrics.markPx + metrics.gapPx) / pxPerMs
+            val cancelMs = cancelMarkMs(track.cancelMs, track.endMs, minGapMs = markGapMs)
             return TrackGeometry(spans, endMarkX, cancelMs?.let { it * pxPerMs })
         }
     }

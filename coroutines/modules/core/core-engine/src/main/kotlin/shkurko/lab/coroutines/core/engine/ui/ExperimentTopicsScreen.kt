@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.PlannedTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 import shkurko.lab.kit.designsystem.component.CounterText
@@ -46,7 +47,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 @Composable
 fun ExperimentTopicsScreen(
     topics: List<ExperimentTopic>,
-    planned: List<Pair<Int, String>>,
+    planned: List<PlannedTopic>,
     progress: ExperimentProgress,
     onBack: () -> Unit,
     onOpen: (ExperimentTopic) -> Unit,

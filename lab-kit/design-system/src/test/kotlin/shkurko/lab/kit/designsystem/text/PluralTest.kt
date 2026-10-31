@@ -1,4 +1,4 @@
-package shkurko.lab.kit.theory
+package shkurko.lab.kit.designsystem.text
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -20,6 +20,6 @@ class PluralTest {
             25 to "25 карточек",
             111 to "111 карточек",
         )
-        cases.forEach { (n, text) -> assertEquals(text, cardsCount(n), "для $n") }
+        cases.forEach { (n, text) -> assertEquals(text, plural(n, "карточка", "карточки", "карточек"), "для $n") }
     }
 }

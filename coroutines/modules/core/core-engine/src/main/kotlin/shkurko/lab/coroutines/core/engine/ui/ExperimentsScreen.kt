@@ -35,7 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -48,8 +47,8 @@ import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.Tab
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
-import shkurko.lab.coroutines.core.engine.run.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
+import shkurko.lab.coroutines.core.engine.trace.uiScope
 import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.PageTap
@@ -206,7 +205,7 @@ private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runner, lifecycle) {
-        val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + runner.tracer.crashHandler())
+        val screenScope = runner.tracer.uiScope()
         runner.screen.attach(screenScope, lifecycle)
         onDispose {
             runner.screen.detach()

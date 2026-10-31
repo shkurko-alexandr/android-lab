@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
@@ -61,7 +62,7 @@ internal fun ExperimentTopicIntro(
             HorizontalDivider(color = content.copy(alpha = 0.2f))
             Column {
                 Text(
-                    experimentsCount(experiments.size).replaceFirstChar { it.uppercase() } +
+                    plural(experiments.size, "опыт", "опыта", "опытов").replaceFirstChar { it.uppercase() } +
                         " · пройдено ${experiments.indices.count(isRan)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
@@ -94,14 +95,4 @@ internal fun ExperimentTopicIntro(
             }
         }
     }
-}
-
-private fun experimentsCount(n: Int): String {
-    val word = when {
-        n % 100 in 11..14 -> "опытов"
-        n % 10 == 1 -> "опыт"
-        n % 10 in 2..4 -> "опыта"
-        else -> "опытов"
-    }
-    return "$n $word"
 }

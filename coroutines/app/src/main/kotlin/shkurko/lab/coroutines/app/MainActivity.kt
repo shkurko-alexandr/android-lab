@@ -38,7 +38,7 @@ class MainActivity : LabActivity() {
         when (route) {
             Route.ExperimentTopics -> ExperimentTopicsScreen(
                 topics = experimentTopics,
-                planned = plannedTopics.map { it.number to it.title },
+                planned = plannedTopics,
                 progress = progress,
                 onBack = nav::back,
                 onOpen = { nav.open(Route.ExperimentTopic(it.number)) },

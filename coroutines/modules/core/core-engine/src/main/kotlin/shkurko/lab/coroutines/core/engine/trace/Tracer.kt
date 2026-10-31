@@ -150,40 +150,32 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * Обернуть любую приостановку (await, join, receive…), чтобы она была видна на таймлайне.
      * `val user = tracer.suspended("await") { deferred.await() }`
      */
-    suspend fun <T> suspended(note: String, block: suspend () -> T): T {
-        val job = laneJob()
-        mark(job, SegmentKind.SUSPENDED, note)
-        try {
-            return block()
-        } finally {
-            mark(job, SegmentKind.RUNNING) // продолжили — возможно, уже на другом потоке
-        }
-    }
+    suspend fun <T> suspended(note: String, block: suspend () -> T): T = segment(SegmentKind.SUSPENDED, note, block)
 
     /**
      * Обернуть блокирующий вызов, чтобы на таймлайне была штриховка: поток занят, но простаивает.
      * `tracer.blocking("runInterruptible") { sleepInterruptible(3000) }`
      */
-    suspend fun <T> blocking(note: String, block: suspend () -> T): T {
-        val job = laneJob()
-        mark(job, SegmentKind.BLOCKED, note)
-        try {
-            return block()
-        } finally {
-            mark(job, SegmentKind.RUNNING)
-        }
-    }
+    suspend fun <T> blocking(note: String, block: suspend () -> T): T = segment(SegmentKind.BLOCKED, note, block)
 
     /**
      * Thread.sleep — блокирует поток. Отмена на него НЕ действует.
      * На таймлайне — оранжевый: поток занят и ничего полезного не делает.
      */
-    suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") {
-        val job = laneJob()
-        mark(job, SegmentKind.BLOCKED, note)
-        @Suppress("SleepInsteadOfDelay") // суть опыта: поток занят, а не корутина ждёт
+    @Suppress("SleepInsteadOfDelay") // суть опыта: поток занят, а не корутина ждёт
+    suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") = segment(SegmentKind.BLOCKED, note) {
         Thread.sleep(ms)
-        mark(job, SegmentKind.RUNNING)
+    }
+
+    /** Отрезок [kind] на время [block]; после — снова «работает», возможно, уже на другом потоке. */
+    private suspend fun <T> segment(kind: SegmentKind, note: String, block: suspend () -> T): T {
+        val job = laneJob()
+        mark(job, kind, note)
+        try {
+            return block()
+        } finally {
+            mark(job, SegmentKind.RUNNING)
+        }
     }
 
     /**
@@ -218,19 +210,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         try {
             return block()
         } finally {
-            val end = now()
+            val ended = work.copy(endMs = now())
             _snapshot.update { snapshot ->
-                snapshot.copy(
-                    threadWork = snapshot.threadWork.map {
-                        if (it.id ==
-                            work.id
-                        ) {
-                            it.copy(endMs = end)
-                        } else {
-                            it
-                        }
-                    },
-                )
+                snapshot.copy(threadWork = snapshot.threadWork.map { if (it.id == work.id) ended else it })
             }
         }
     }
@@ -286,32 +268,21 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private fun cancelling(job: Job) {
         val time = now()
-        _snapshot.update { snapshot ->
-            snapshot.copy(
-                lanes = snapshot.lanes.map { lane ->
-                    if (lane.job === job && lane.cancelMs == null) lane.copy(cancelMs = time) else lane
-                },
-            )
-        }
+        updateLane(job) { lane -> if (lane.cancelMs == null) lane.copy(cancelMs = time) else lane }
     }
 
     private fun mark(job: Job, kind: SegmentKind, note: String? = null, waitsIn: Job? = null) {
         val time = now()
         val thread = currentThreadName()
-        _snapshot.update { snapshot ->
-            snapshot.copy(
-                lanes = snapshot.lanes.map { lane ->
-                    if (lane.job !== job || lane.status != LaneStatus.ACTIVE) {
-                        lane
-                    } else {
-                        lane.copy(
-                            segments =
-                                lane.segments.closeLast(time) +
-                                    Segment(kind, thread, time, note = note, waitsIn = waitsIn),
-                        )
-                    }
-                },
-            )
+        val segment = Segment(kind, thread, time, note = note, waitsIn = waitsIn)
+        updateLane(job) { lane ->
+            if (lane.status !=
+                LaneStatus.ACTIVE
+            ) {
+                lane
+            } else {
+                lane.copy(segments = lane.segments.closeLast(time) + segment)
+            }
         }
     }
 
@@ -323,21 +294,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             else -> LaneStatus.FAILED
         }
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
-        _snapshot.update { snapshot ->
-            snapshot.copy(
-                lanes = snapshot.lanes.map { lane ->
-                    if (lane.job !== job) {
-                        lane
-                    } else {
-                        lane.copy(
-                            segments = lane.segments.closeLast(time),
-                            status = status,
-                            endMs = time,
-                            cause = cause?.takeIf { status == LaneStatus.FAILED }?.let(::errorMessage),
-                        )
-                    }
-                },
-            )
+        val error = cause?.takeIf { status == LaneStatus.FAILED }?.let(::errorMessage)
+        updateLane(job) {
+            it.copy(segments = it.segments.closeLast(time), status = status, endMs = time, cause = error)
         }
         if (logEnds) {
             val text = when (status) {
@@ -362,10 +321,8 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private fun flushEnds() {
         val lanes = _snapshot.value.lanes.associateBy { it.id }
-        fun Int.isBelow(ancestor: Int) = generateSequence(lanes[this]?.parentId) { lanes[it]?.parentId }.any {
-            it ==
-                ancestor
-        }
+        fun Int.ancestors() = generateSequence(lanes[this]?.parentId) { lanes[it]?.parentId }
+        fun Int.isBelow(ancestor: Int) = ancestor in ancestors()
         val active = lanes.values.filter { it.status == LaneStatus.ACTIVE }.map { it.id }
         while (true) {
             val ready = pendingEnds.firstOrNull { end ->
@@ -380,6 +337,22 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false) {
         val line = LogLine(now(), currentThreadName(), lane, text, isError, isRun)
         _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
+    }
+
+    private inline fun updateLane(job: Job, crossinline transform: (Lane) -> Lane) {
+        _snapshot.update { snapshot ->
+            snapshot.copy(
+                lanes = snapshot.lanes.map {
+                    if (it.job ===
+                        job
+                    ) {
+                        transform(it)
+                    } else {
+                        it
+                    }
+                },
+            )
+        }
     }
 
     private fun List<Segment>.closeLast(time: Long): List<Segment> {

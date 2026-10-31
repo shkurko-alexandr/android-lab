@@ -24,8 +24,6 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.run.crashHandler
-import shkurko.lab.coroutines.core.engine.run.isBusy
 import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
 import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
 import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
@@ -36,6 +34,8 @@ import shkurko.lab.coroutines.core.engine.trace.LaneStatus
 import shkurko.lab.coroutines.core.engine.trace.SegmentKind
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.crashHandler
+import shkurko.lab.coroutines.core.engine.trace.isBusy
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
 class ExperimentRunOfTopicsTest {
