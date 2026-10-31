@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.core.engine.timeline
 
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
@@ -94,6 +95,25 @@ class TimelineModelTest {
 
         assertEquals(510f + 2f + 7f, markX(instantEnd), "за чертой 10 px, а не за концом 501")
         assertEquals(1_000f + 2f + 7f, markX(longEnd))
+    }
+
+    @Test
+    fun nextSegmentStartsAfterShortSegmentDrawnWiderThanItLasts() {
+        // 1.4 «Через withContext»: старт на main длится миллисекунды, рисуется 10 px — работа на worker начинается
+        // за ним, а не поверх, иначе старт на main не виден
+        val lane = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 2),
+            Segment(SegmentKind.RUNNING, "worker-1", 2, 2_000),
+            Segment(SegmentKind.RUNNING, "main", 2_000, 2_001),
+        ).copy(status = LaneStatus.COMPLETED, endMs = 2_001)
+        val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
+
+        val spans = TrackGeometry.of(track(lane), pxPerMs = 0.1f, now = 0, metrics).spans
+
+        assertEquals(listOf(0f, 10f, 200f), spans.map { it.startPx })
+        spans.zipWithNext().forEach { (previous, next) ->
+            assertTrue(next.startPx >= previous.endPx, "$previous / $next")
+        }
     }
 
     @Test

@@ -341,7 +341,7 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
-    fun endMarkSitsRightOfBarAndInsideWindowOnPhoneWidth() {
+    fun segmentsAndEndMarkDoNotOverlapAndFitWindowOnPhoneWidth() {
         // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
         // короткий отрезок 4 dp — геометрия в dp, как рисует TrackRow.
         val metrics = TrackMetrics(minBarPx = 4f, markPx = 14f, gapPx = 2f)
@@ -360,9 +360,12 @@ class ExperimentRunOfTopicsTest {
                         val pxPerMs = widthPx / model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
                         model.rows.filterIsInstance<TimelineRow.Track>().mapNotNull { track ->
                             val g = TrackGeometry.of(track, pxPerMs, end, metrics)
+                            val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
+                            // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
+                            val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }
+                            if (overlap != null) return@mapNotNull "$name: отрезок поверх предыдущего"
                             val x = g.endMarkX ?: return@mapNotNull null
                             val barEnd = g.spans.maxOf { it.endPx }
-                            val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
                             val left = x - metrics.markPx / 2
                             val right = x + metrics.markPx / 2
                             when {
@@ -374,7 +377,7 @@ class ExperimentRunOfTopicsTest {
                     }
                 }
         }
-        assertTrue(wrong.isEmpty(), "геометрия значков:\n" + wrong.joinToString("\n"))
+        assertTrue(wrong.isEmpty(), "геометрия дорожек:\n" + wrong.joinToString("\n"))
     }
 
     /** Окно таймлайна, когда идущий опыт дошёл до [endMs]. */

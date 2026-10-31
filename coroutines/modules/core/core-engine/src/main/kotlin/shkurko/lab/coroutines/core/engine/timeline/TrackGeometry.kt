@@ -7,15 +7,19 @@ data class TrackMetrics(val minBarPx: Float, val markPx: Float, val gapPx: Float
 data class Span(val bar: Bar, val startPx: Float, val endPx: Float)
 
 /**
- * Где на дорожке что рисуется, px — одно место для полос и значков: значок итога стоит за нарисованным концом
- * полосы, даже если короткий отрезок нарисован шире своей длительности. [endMarkX], [cancelMarkX] — центры значков.
+ * Где на дорожке что рисуется, px — одно место для полос и значков. Короткий отрезок нарисован шире своей
+ * длительности, поэтому всё, что за ним, — следующий отрезок и значок итога — стоит за его нарисованным концом.
+ * [endMarkX], [cancelMarkX] — центры значков.
  */
 data class TrackGeometry(val spans: List<Span>, val endMarkX: Float?, val cancelMarkX: Float?) {
     companion object {
         fun of(track: TimelineRow.Track, pxPerMs: Float, now: Long, metrics: TrackMetrics): TrackGeometry {
+            // Короткий отрезок рисуется шире своей длительности — следующий начинается за ним, а не поверх
+            var drawnTo = Float.NEGATIVE_INFINITY
             val spans = track.bars.map { bar ->
-                val start = bar.startMs * pxPerMs
-                Span(bar, start, start + maxOf(metrics.minBarPx, ((bar.endMs ?: now) - bar.startMs) * pxPerMs))
+                val start = maxOf(bar.startMs * pxPerMs, drawnTo)
+                val end = maxOf(start + metrics.minBarPx, (bar.endMs ?: now) * pxPerMs)
+                Span(bar, start, end).also { drawnTo = end }
             }
             val drawnEnd = maxOf((track.endMs ?: now) * pxPerMs, spans.maxOfOrNull { it.endPx } ?: 0f)
             val endMarkX = (drawnEnd + metrics.gapPx + metrics.markPx / 2).takeIf { track.mark?.isFinal == true }
