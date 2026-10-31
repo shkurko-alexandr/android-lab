@@ -31,10 +31,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.code.ExperimentCode
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
+import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
@@ -200,25 +200,29 @@ private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
     return runner
 }
 
-/** Исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом. */
+/**
+ * Код опытов для вкладки «Код» — готовые файлы `code/<тема>/<id>.kt` в assets: их вырезает из исходников урока
+ * `:code-extractor` при сборке. Читаем не на main: тема открывается сразу, код появляется следом.
+ */
 @Composable
 private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Experiment>): ExperimentCodes {
-    val context = LocalContext.current
+    val assets = LocalContext.current.assets
     val codes by produceState<List<String?>?>(null, topic) {
-        @Suppress("InjectDispatcher") // волна 7: разбор уходит в сборку
-        value = withContext(Dispatchers.Default) {
-            fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
-                .getOrDefault("")
-            ExperimentCode.forTopic(experiments, asset(topic.experimentsAsset), asset(topic.studiedAsset))
+        @Suppress("InjectDispatcher") // чтение файлов из Composable: подменять диспетчер здесь некому
+        value = withContext(Dispatchers.IO) {
+            experiments.map { experiment ->
+                runCatching { assets.open(topic.codeAsset(experiment)).reader().use { it.readText() } }
+                    .getOrNull()
+            }
         }
     }
     return ExperimentCodes(codes)
 }
 
-/** Код опытов для вкладки «Код»; null — исходники ещё разбираются. */
+/** Код опытов для вкладки «Код»; null — файлы ещё читаются. */
 @JvmInline
 private value class ExperimentCodes(private val codes: List<String?>?) {
-    /** Пока исходники разбираются — пустой код, а не «Код опыта не найден». */
+    /** Пока файлы читаются — пустой код, а не «Код опыта не найден». */
     fun code(page: TopicPage.Experiment): String? = if (codes == null) "" else codes.getOrNull(page.index)
 
     fun feedbackCode(page: TopicPage.Experiment): String = codes?.getOrNull(page.index).orEmpty()

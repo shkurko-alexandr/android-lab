@@ -15,9 +15,11 @@ modules/lessons/         :lessons — уроки (главное, что изу�
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
-                         progress (ExperimentProgress, TopicProgress — что пройдено), code (ExperimentCode —
-                         вкладка «Код»), run (ExperimentRunner, ExperimentControl — запуск и кнопка),
-                         timeline (модель вида таймлайна, без Compose), ui (Composable — только рисуют)
+                         progress (ExperimentProgress, TopicProgress — что пройдено), run (ExperimentRunner,
+                         ExperimentControl — запуск и кнопка), timeline (модель вида таймлайна, без Compose),
+                         ui (Composable и состояние экрана ExperimentsScreenState)
+modules/core/code-extractor/ :code-extractor — JVM, при сборке: код опытов из *Experiments.kt для вкладки «Код»
+                         (ExperimentCode) → assets code/<тема>/<id>.kt; задача :lessons:extractExperimentCode
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран — LabShell),
@@ -36,7 +38,7 @@ playground/              консольные примеры к урокам (о
 
 ## Урок = 4 части
 Опыты урока в приложении — **тема опытов** (`ExperimentTopic`, раздел «Опыты»), каждый — **опыт** (`Experiment`): страница с вкладками
-«Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника (`ExperimentCode`), поэтому в теле
+«Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника, вырезанное при сборке (`:code-extractor`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
 
 1. `modules/lessons/.../lessons/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),

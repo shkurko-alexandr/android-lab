@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * Границы пакетов движка (`coroutines/CLAUDE.md`, «Движок опытов»): решения — в пакетах без рисования, зависимости
- * идут сверху вниз — ui → timeline, run → progress, code, model, trace.
+ * идут сверху вниз — ui → timeline, run → progress, model, trace.
  */
 class PackageRulesTest {
 
@@ -28,7 +28,7 @@ class PackageRulesTest {
 
     @Test
     fun allSourcesLiveInKnownPackages() {
-        val known = setOf("model", "trace", "progress", "code", "run", "timeline", "ui")
+        val known = setOf("model", "trace", "progress", "run", "timeline", "ui")
         val actual = root.listFiles().orEmpty().map { it.name }.toSet()
         assertEquals(known, actual, "новый пакет — сначала правило для него здесь")
     }
@@ -42,7 +42,7 @@ class PackageRulesTest {
     @Test
     fun lowerPackagesKnowNothingAboutRunningOrDrawing() {
         val forbidden = listOf("androidx.compose") + engine("run", "timeline", "ui")
-        for (pkg in listOf("model", "trace", "progress", "code")) {
+        for (pkg in listOf("model", "trace", "progress")) {
             assertEquals(emptyList<String>(), violations(pkg, forbidden), "пакет $pkg")
         }
     }

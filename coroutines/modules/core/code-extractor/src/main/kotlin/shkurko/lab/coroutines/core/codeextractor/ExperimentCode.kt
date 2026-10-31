@@ -1,32 +1,25 @@
-package shkurko.lab.coroutines.core.engine.code
-
-import shkurko.lab.coroutines.core.engine.model.Experiment
+package shkurko.lab.coroutines.core.codeextractor
 
 /**
- * Код опыта для вкладки «Код»: тело `Experiment(…) { … }`, вырезанное из исходника `*Experiments.kt`
- * (файл кладётся в assets при сборке). Так на экране ровно тот код, что запускается.
- * Вызовы трассировки, которые нужны только таймлайну, убираются или заменяются обычными.
+ * Код опыта для вкладки «Код»: тело `Experiment(…) { … }`, вырезанное из исходника `*Experiments.kt` при сборке
+ * ([main] пишет его в assets). Так на экране ровно тот код, что запускается. Вызовы трассировки, которые нужны
+ * только таймлайну, убираются или заменяются обычными.
  */
 object ExperimentCode {
 
     /**
-     * Код вкладки «Код» для каждого опыта темы — то же, что на экране и в отзыве. Описание опыта сюда не входит:
-     * экран показывает его над кодом цитатой. Кода нет (исходник не нашёлся) — null.
+     * Код вкладки «Код» для каждого опыта темы по его id — то же, что на экране и в отзыве. Описание опыта сюда
+     * не входит: экран показывает его над кодом цитатой.
      *
      * @param source исходник `XxxExperiments.kt`; @param studied исходник `Xxx.kt` (может быть пустым).
      */
-    fun forTopic(experiments: List<Experiment>, source: String, studied: String): List<String?> {
-        val bodies = runCatching { extract(source) }.getOrDefault(emptyList())
-        return experiments.mapIndexed { i, experiment ->
-            bodies.getOrNull(i)?.let { body ->
-                render(
-                    labels = experiment.steps.map { it.label },
-                    bodies = body,
-                    studied = studied(body.joinToString("\n"), listOf(studied, source)),
-                )
-            }
-        }
+    fun forTopic(source: String, studied: String): Map<String, String> = extract(source).associate { experiment ->
+        val calls = studied(experiment.bodies.joinToString("\n"), listOf(studied, source))
+        experiment.id to render(experiment.labels, experiment.bodies, calls)
     }
+
+    /** Опыт из исходника: [id], подписи шагов [labels] и тела шагов [bodies] (у опыта без шагов — одно). */
+    data class Extracted(val id: String, val labels: List<String>, val bodies: List<String>)
 
     /**
      * Тела шагов (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают.
@@ -43,22 +36,23 @@ object ExperimentCode {
         return parts.joinToString("\n\n")
     }
 
-    /** Тела всех опытов файла по порядку: у опыта — по телу на шаг, уже очищенные. */
-    fun extract(source: String): List<List<String>> {
-        val found = mutableListOf<List<String>>()
+    /** Опыты файла по порядку: id, подписи шагов и тела, уже очищенные. */
+    fun extract(source: String): List<Extracted> = buildList {
         var from = 0
         while (true) {
             val call = EXPERIMENT.find(source, from) ?: break
             val argsEnd = matchClose(source, call.range.last)
+            val args = source.substring(call.range.last, argsEnd + 1)
             val lambda = trailingLambda(source, argsEnd)
-            found += if (lambda != null) {
-                listOf(clean(source.substring(lambda.first + 1, lambda.last)))
+            val id = ID.find(args)?.groupValues?.get(1) ?: STRING_ARG.find(args)?.groupValues?.get(1).orEmpty()
+            this += if (lambda != null) {
+                Extracted(id, emptyList(), listOf(clean(source.substring(lambda.first + 1, lambda.last))))
             } else {
-                stepBodies(source.substring(call.range.last, argsEnd + 1))
+                val steps = steps(args)
+                Extracted(id, steps.map { it.first }, steps.map { it.second })
             }
             from = lambda?.last ?: argsEnd
         }
-        return found
     }
 
     /**
@@ -191,18 +185,16 @@ object ExperimentCode {
         return open..matchClose(s, open)
     }
 
-    /** Тела `ExperimentStep("…") { … }` внутри аргументов опыта — по порядку. */
-    private fun stepBodies(args: String): List<String> {
-        val bodies = mutableListOf<String>()
-        var from = 0
-        while (true) {
-            val call = STEP.find(args, from) ?: break
+    /** Шаги `ExperimentStep("подпись") { … }` внутри аргументов опыта — по порядку: подпись и тело. */
+    private fun steps(args: String): List<Pair<String, String>> = buildList {
+        var call = STEP.find(args)
+        while (call != null) {
             val argsEnd = matchClose(args, call.range.last)
             val lambda = trailingLambda(args, argsEnd) ?: break
-            bodies += clean(args.substring(lambda.first + 1, lambda.last))
-            from = lambda.last
+            val label = STRING_ARG.find(args.substring(call.range.last, argsEnd + 1))?.groupValues?.get(1).orEmpty()
+            this += label to clean(args.substring(lambda.first + 1, lambda.last))
+            call = STEP.find(args, lambda.last)
         }
-        return bodies
     }
 
     /** Пауза так, как её пишут в описании: целые секунды — `1.seconds`, остальное — `1500.milliseconds`. */
@@ -250,6 +242,8 @@ object ExperimentCode {
 
     private val EXPERIMENT = Regex("""\bExperiment\(""")
     private val STEP = Regex("""\bExperimentStep\(""")
+    private val ID = Regex("""\bid = "([^"]*)"""")
+    private val STRING_ARG = Regex(""""([^"]*)"""")
 
     /** Receiver функции-расширения: `Flow<T>.`, `List<T>?.`. */
     private const val RECEIVER = """(?:\w+(?:<[^>]*>)?\??\.)?"""

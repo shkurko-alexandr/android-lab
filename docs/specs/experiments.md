@@ -1,7 +1,7 @@
 # Опыты (CRL)
 
 `coroutines/modules/core/core-engine`: `ExperimentTopicsScreen`, `ExperimentsScreen`, `ExperimentsScreenState`, `TopicProgress`, `ExperimentControl`, `ExperimentProgress`,
-`ExperimentCode`, `MainThreadHeartbeat`. Сами опыты — `coroutines/modules/lessons/lNN_*/XxxExperiments.kt`.
+`MainThreadHeartbeat`; код для вкладки «Код» — `coroutines/modules/core/code-extractor` (`ExperimentCode`, при сборке). Сами опыты — `coroutines/modules/lessons/lNN_*/XxxExperiments.kt`.
 
 ## Правила
 1. На главном — одна плитка «Опыты» («Код и его работа на таймлайне» / «Пройдено N из M»); за ней темы с прогрессом «пройдено N из M»
@@ -20,7 +20,7 @@
    спрятана, а ‹, вкладки, кнопка и › — одним рядом внизу; таймлайну остаётся почти вся высота. — вручную
    Опыт, которому нечего показать на таймлайне (`Experiment(timeline = null)`: без корутин или без смены потоков), —
    без этой вкладки: «Код · Лог», запуск открывает лог. — `ExperimentRulesTest`
-5. Вкладка «Код»: сверху описание опыта цитатой (обычный шрифт с переносами, нейтральная черта слева), ниже тело из исходника без служебной
+5. Вкладка «Код»: сверху описание опыта цитатой (обычный шрифт с переносами, нейтральная черта слева), ниже тело из исходника (вырезается при сборке, опыт — по `id`) без служебной
    трассировки (`watch()` скрыт, `pause(N)` → `delay(N.milliseconds)`, целые секунды — `delay(N.seconds)`, `suspended { x }` и `blocking { x }` → `x`) и функции, классы и `val` верхнего уровня из `Xxx.kt` и самого урока,
    которые тело вызывает (без KDoc; имя в строке — не вызов): `val` — над телом, остальное — под ним, целиком,
    с продолжением после блока (`} catch`, `}.flowOn(…)`, `.map` на новой строке). Строка кода — не длиннее 48 символов: влезает в экран 393 dp без прокрутки вбок; описание — не длиннее

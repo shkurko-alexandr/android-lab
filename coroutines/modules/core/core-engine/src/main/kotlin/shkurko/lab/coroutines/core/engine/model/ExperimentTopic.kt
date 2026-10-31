@@ -31,15 +31,10 @@ abstract class ExperimentTopic(
     val experimentIds: List<String> by lazy {
         experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).map { it.id }
     }
-
-    /** Исходник опытов в assets — файл, где объявлена тема (`…/l02_builders/BuildersExperiments.kt`): для вкладки «Код». */
-    val experimentsAsset: String
-        get() = javaClass.name.replace('.', '/') + ".kt"
-
-    /** Исходник изучаемой логики (`…/l02_builders/Builders.kt`): функции оттуда, которые вызывает опыт, — тоже на вкладке «Код». */
-    val studiedAsset: String
-        get() = javaClass.name.replace('.', '/').removeSuffix("Experiments") + ".kt"
 }
+
+/** Где в assets код опыта [experiment] для вкладки «Код» — его кладёт туда `:code-extractor` при сборке. */
+fun ExperimentTopic.codeAsset(experiment: Experiment): String = "code/$number/${experiment.id}.kt"
 
 /**
  * Что получают опыты темы: [scope] живёт, пока открыта тема (как viewModelScope — переживает поворот), [tracer],

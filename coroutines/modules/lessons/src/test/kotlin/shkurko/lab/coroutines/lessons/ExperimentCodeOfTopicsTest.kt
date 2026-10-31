@@ -6,29 +6,55 @@ import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.engine.code.ExperimentCode
+import shkurko.lab.coroutines.core.codeextractor.ExperimentCode
+import shkurko.lab.coroutines.core.codeextractor.assetPath
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Опыты всех тем: код из исходника совпадает с экраном, заголовки влезают в шапку, id не повторяются. */
 class ExperimentCodeOfTopicsTest {
 
-    private fun experiments(topic: shkurko.lab.coroutines.core.engine.model.ExperimentTopic) =
-        topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+    private fun experiments(topic: ExperimentTopic) = topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+
+    /** Исходник опытов темы — файл `*Experiments.kt`, где объявлен её номер; рядом — изучаемый код `Xxx.kt`. */
+    private class Sources(val experiments: String, val studied: String)
+
+    private val sources: Map<Int, Sources> = File("src/main/kotlin").walk()
+        .filter { it.name.endsWith("Experiments.kt") }
+        .associate { file ->
+            val text = file.readText()
+            val number = Regex("""\bnumber = (\d+)""").find(text)!!.groupValues[1].toInt()
+            val studied = File(file.parentFile, file.name.removeSuffix("Experiments.kt") + ".kt")
+            number to Sources(text, studied.takeIf { it.exists() }?.readText().orEmpty())
+        }
+
+    private fun sources(topic: ExperimentTopic) = checkNotNull(sources[topic.number]) {
+        "нет файла опытов темы ${topic.number}"
+    }
+
+    private fun codes(topic: ExperimentTopic): Map<String, String> =
+        sources(topic).let { ExperimentCode.forTopic(it.experiments, it.studied) }
 
     @Test
-    fun everyStepHasCodeAndSourceMatchesScreen() {
+    fun everyExperimentHasCodeForEveryStep() {
         experimentTopics.forEach { topic ->
-            val source = File("src/main/kotlin/${topic.experimentsAsset}")
-            assertTrue(source.exists(), "нет файла опытов: $source")
-            val codes = ExperimentCode.extract(source.readText())
+            val extracted = ExperimentCode.extract(sources(topic).experiments).associateBy { it.id }
             val experiments = experiments(topic)
-            assertEquals(experiments.size, codes.size, "тема ${topic.number}: опыты и код не совпадают")
-            codes.forEachIndexed { i, bodies ->
-                val where = "тема ${topic.number}, опыт ${experiments[i].id}"
-                assertEquals(experiments[i].steps.size, bodies.size, "$where: шаги и код не совпадают")
+            assertEquals(
+                experiments.map {
+                    it.id
+                },
+                extracted.keys.toList(),
+                "тема ${topic.number}: опыты и код не совпадают",
+            )
+            experiments.forEach { experiment ->
+                val where = "тема ${topic.number}, опыт ${experiment.id}"
+                val bodies = extracted.getValue(experiment.id).bodies
+                assertEquals(experiment.steps.size, bodies.size, "$where: шаги и код не совпадают")
                 bodies.forEach { code ->
                     assertTrue(code.isNotBlank(), "$where: пустой код")
                     assertTrue("watch()" !in code, "$where: остался watch()")
@@ -38,16 +64,18 @@ class ExperimentCodeOfTopicsTest {
     }
 
     @Test
+    fun appReadsCodeWhereBuildPutsIt() {
+        experimentTopics.forEach { topic ->
+            experiments(topic).forEach { assertEquals(assetPath(topic.number, it.id), topic.codeAsset(it)) }
+        }
+    }
+
+    @Test
     fun codeLinesFitScreenWidth() {
         val tooLong = experimentTopics.flatMap { topic ->
-            val codes = ExperimentCode.forTopic(
-                experiments(topic),
-                File("src/main/kotlin/${topic.experimentsAsset}").readText(),
-                File("src/main/kotlin/${topic.studiedAsset}").takeIf { it.exists() }?.readText().orEmpty(),
-            )
-            experiments(topic).zip(codes).flatMap { (experiment, code) ->
-                code.orEmpty().lines().filter { it.length > ExperimentCode.WIDTH }
-                    .map { "тема ${topic.number}, ${experiment.id}: ${it.length} › $it" }
+            codes(topic).flatMap { (id, code) ->
+                code.lines().filter { it.length > ExperimentCode.WIDTH }
+                    .map { "тема ${topic.number}, $id: ${it.length} › $it" }
             }
         }
         assertTrue(tooLong.isEmpty(), "строки кода шире экрана:\n" + tooLong.joinToString("\n"))
@@ -103,10 +131,9 @@ class ExperimentCodeOfTopicsTest {
     @Test
     fun studiedFunctionsKeepBodyWrappedAfterEquals() {
         val cut = experimentTopics.flatMap { topic ->
-            val experimentsSource = File("src/main/kotlin/${topic.experimentsAsset}").readText()
-            val studied = File("src/main/kotlin/${topic.studiedAsset}").takeIf { it.exists() }?.readText().orEmpty()
-            ExperimentCode.extract(experimentsSource).flatMap { bodies ->
-                ExperimentCode.studied(bodies.joinToString("\n"), listOf(studied, experimentsSource))
+            val source = sources(topic)
+            ExperimentCode.extract(source.experiments).flatMap { experiment ->
+                ExperimentCode.studied(experiment.bodies.joinToString("\n"), listOf(source.studied, source.experiments))
             }.filter { decl -> listOf("=", ":", "(").any { decl.trimEnd().endsWith(it) } }
                 .map { "тема ${topic.number}: ${it.lines().first()}" }
         }
@@ -115,16 +142,10 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun codeTabShowsStudiedFunctionsTheExperimentCalls() {
-        val topic = experimentTopics.first { it.number == 2 }
-        val experimentsSource = File("src/main/kotlin/${topic.experimentsAsset}").readText()
-        val studied = File("src/main/kotlin/${topic.studiedAsset}").readText()
-        val bodies = ExperimentCode.extract(experimentsSource)[
-            experiments(topic).indexOfFirst {
-                it.id == "sequential"
-            },
-        ]
+        val source = sources.getValue(2)
+        val bodies = ExperimentCode.extract(source.experiments).first { it.id == "sequential" }.bodies
 
-        val calls = ExperimentCode.studied(bodies.joinToString("\n"), listOf(studied, experimentsSource))
+        val calls = ExperimentCode.studied(bodies.joinToString("\n"), listOf(source.studied, source.experiments))
 
         assertEquals(
             listOf("suspend fun loadDashboardSequential(", "suspend fun loadDashboardParallel("),

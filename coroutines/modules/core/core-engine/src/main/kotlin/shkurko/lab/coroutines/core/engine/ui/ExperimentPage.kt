@@ -40,7 +40,6 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import shkurko.lab.coroutines.core.engine.code.ExperimentCode
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
@@ -106,7 +105,7 @@ internal fun ExperimentPage(
 
 /**
  * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
- * и код с подсветкой. Строки кода не длиннее [ExperimentCode.WIDTH] — влезают в экран; прокрутка вбок — страховка.
+ * и код с подсветкой. Строки кода не длиннее 48 символов (`ExperimentCode.WIDTH`) — влезают в экран; прокрутка вбок — страховка.
  * [bottomSpace] под кодом — чтобы долистать последние строки выше крупного номера опыта.
  */
 @Composable

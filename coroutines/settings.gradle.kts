@@ -35,6 +35,7 @@ include(":playground") // консольные примеры: запускаю�
 // Модули лежат в modules/, чтобы не разрастался корень проекта.
 // Имя модуля в Gradle — короткое (":lessons"), папка задаётся через projectDir.
 includeModule(":core-engine", "modules/core/core-engine") // движок визуализации: Tracer, таймлайн, экран урока
+includeModule(":code-extractor", "modules/core/code-extractor") // код опытов для вкладки «Код» — при сборке
 includeModule(":lessons", "modules/lessons") // уроки — главное, что здесь изучать
 includeModule(":theory-content", "modules/theory") // теория курса: тексты карточек и список разделов
 

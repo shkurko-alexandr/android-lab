@@ -6,7 +6,7 @@ complexity:
   CyclomaticComplexMethod:
     allowedComplexity: 15
     excludes:
-      - '**/code/ExperimentCode.kt' # волна 7: парсер уходит в сборку
+      - '**/codeextractor/ExperimentCode.kt' # разбор Kotlin по скобкам — сложен по природе; под тестами, вне APK
       - '**/shell/LabShell.kt' # волна 8: Navigation 3
       - '**/theory/TheoryCardsScreen.kt' # волна 4: экран по зонам
   LongMethod:
@@ -19,7 +19,7 @@ complexity:
     active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh
   TooManyFunctions:
     excludes:
-      - '**/code/ExperimentCode.kt' # волна 7
+      - '**/codeextractor/ExperimentCode.kt' # то же
       - '**/trace/Tracer.kt' # волна 6
       - '**/theorytesting/TheoryContentRules.kt' # по функции на правило контента — так задумано
   ComplexCondition:
@@ -47,8 +47,6 @@ naming:
 style:
   UnusedImport:
     active: true
-  LoopWithTooManyJumpStatements:
-    excludes: ['**/code/ExperimentCode.kt'] # волна 7
   AbstractClassCanBeConcreteClass:
     excludes: ['**/model/ExperimentTopic.kt'] # волна 3: тема — обычный класс с фабрикой
   UnusedPrivateFunction:

@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.core.engine.code
+package shkurko.lab.coroutines.core.codeextractor
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -23,7 +23,7 @@ class ExperimentCodeTest {
 
         assertEquals(
             listOf(listOf("""scope.launch { log("один") }"""), listOf("""log("два")""")),
-            ExperimentCode.extract(source),
+            ExperimentCode.extract(source).map { it.bodies },
         )
     }
 
@@ -51,8 +51,11 @@ class ExperimentCodeTest {
                 listOf("scope.launch { doorbell.awaitGuest() }", """doorbell.ring("Курьер")"""),
                 listOf("""log("три")"""),
             ),
-            ExperimentCode.extract(source),
+            ExperimentCode.extract(source).map { it.bodies },
         )
+        // тело ищут по id опыта, а заголовки шагов «// ▶ …» — по подписям кнопки
+        assertEquals(listOf("doorbell", "next"), ExperimentCode.extract(source).map { it.id })
+        assertEquals(listOf("Ждать звонка", "Позвонить"), ExperimentCode.extract(source).first().labels)
     }
 
     @Test
