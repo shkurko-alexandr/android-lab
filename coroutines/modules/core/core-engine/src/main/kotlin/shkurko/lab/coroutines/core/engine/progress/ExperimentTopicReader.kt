@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.core.engine.progress
 
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.kit.designsystem.component.PageTap
 import shkurko.lab.kit.designsystem.component.pageTap

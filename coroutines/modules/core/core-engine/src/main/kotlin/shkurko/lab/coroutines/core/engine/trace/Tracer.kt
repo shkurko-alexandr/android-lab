@@ -181,6 +181,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)") {
         val job = laneJob()
         mark(job, SegmentKind.BLOCKED, note)
+        @Suppress("SleepInsteadOfDelay") // суть опыта: поток занят, а не корутина ждёт
         Thread.sleep(ms)
         mark(job, SegmentKind.RUNNING)
     }

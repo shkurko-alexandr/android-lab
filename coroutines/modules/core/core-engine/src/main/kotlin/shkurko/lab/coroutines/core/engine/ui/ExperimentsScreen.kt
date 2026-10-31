@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -102,7 +101,6 @@ fun ExperimentsScreen(
     val experiment = experiments.getOrNull(page - 1)
     val showsTrace = reader.showsTrace(page, control.lastRun)
     val shownTab = reader.shownTab(tab, page)
-    val step = control.step(page)
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
         if (!showsTrace) tab = Tab.Code
@@ -223,6 +221,7 @@ private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
 private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Experiment>): ExperimentCodes {
     val context = LocalContext.current
     val codes by produceState<List<String?>?>(null, topic) {
+        @Suppress("InjectDispatcher") // волна 7: разбор уходит в сборку
         value = withContext(Dispatchers.Default) {
             fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
                 .getOrDefault("")

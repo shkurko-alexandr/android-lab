@@ -213,7 +213,7 @@ internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadW
     val marks = lanes.map { laneView(it).mark }.toSet() +
         listOfNotNull(
             LaneMark.CANCELLING.takeIf {
-                lanes.any { cancelMarkMs(it.cancelMs, it.endMs, LEGEND_CANCEL_GAP_MS) != null }
+                lanes.any { lane -> cancelMarkMs(lane.cancelMs, lane.endMs, LEGEND_CANCEL_GAP_MS) != null }
             },
         )
     return LegendContent(

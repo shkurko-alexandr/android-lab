@@ -34,7 +34,7 @@ object FeedbackCsv {
     /** Посимвольный разбор: переносы строк внутри кавычек — часть поля, а не конец записи. */
     private fun records(text: String): List<List<String>> {
         val records = mutableListOf<List<String>>()
-        var fields = mutableListOf<String>()
+        val fields = mutableListOf<String>()
         val field = StringBuilder()
         var quoted = false
         var i = 0
@@ -56,8 +56,8 @@ object FeedbackCsv {
                 !quoted && c == '\n' -> {
                     fields += field.toString()
                     field.clear()
-                    records += fields
-                    fields = mutableListOf()
+                    records += fields.toList()
+                    fields.clear()
                 }
 
                 !quoted && c == '\r' -> Unit

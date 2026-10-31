@@ -82,4 +82,4 @@ fun notesText(notes: String): String {
 
 /** Контрольная сумма файла — сверяем скачанный APK с [UpdateMeta.sha256]. */
 fun sha256(bytes: ByteArray): String =
-    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()

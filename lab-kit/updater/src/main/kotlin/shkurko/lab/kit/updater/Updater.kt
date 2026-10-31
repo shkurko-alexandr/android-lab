@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ class Updater(
     private val course: String,
     private val debug: Boolean,
     private val buildTime: Long,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     sealed interface State {
         data object Idle : State
@@ -128,7 +130,7 @@ class Updater(
     }
 
     /** GET с переходами по редиректам; [onProgress] — проценты, если сервер сказал размер. */
-    private suspend fun get(url: String, onProgress: (Int) -> Unit = {}): ByteArray = withContext(Dispatchers.IO) {
+    private suspend fun get(url: String, onProgress: (Int) -> Unit = {}): ByteArray = withContext(io) {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = true
         // без сжатия: со сжатием сервер не сообщает размер, и шкала загрузки стоит на 0 %

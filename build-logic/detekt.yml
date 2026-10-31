@@ -25,6 +25,14 @@ complexity:
       - '**/theorytesting/TheoryContentRules.kt' # по функции на правило контента — так задумано
   ComplexCondition:
     active: true
+coroutines:
+  InjectDispatcher:
+    excludes: ['**/lessons/**'] # опыты про диспетчеры называют их явно — в этом суть
+  SleepInsteadOfDelay:
+    excludes: ['**/lessons/**'] # опыты показывают, чем sleep отличается от delay
+performance:
+  SpreadOperator:
+    excludes: ['**/lessons/**'] # в опытах наглядность важнее копии массива
 exceptions:
   TooGenericExceptionCaught:
     excludes: ['**/lessons/**'] # опыты показывают ловлю ошибок, в том числе неправильную
@@ -38,8 +46,14 @@ naming:
   MatchingDeclarationName:
     active: false # файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу
 style:
+  UnusedImport:
+    active: true
   LoopWithTooManyJumpStatements:
     excludes: ['**/code/ExperimentCode.kt'] # волна 7
+  AbstractClassCanBeConcreteClass:
+    excludes: ['**/model/ExperimentTopic.kt'] # волна 3: тема — обычный класс с фабрикой
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview'] # превью вызывает Android Studio
   MagicNumber:
     active: false # таймингам опытов и dp имена не нужны
   MaxLineLength:

@@ -29,6 +29,7 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
      * Scope приложения: работа, которая должна пережить экран (отправка отзывов).
      * SupervisorJob — сбой одной отправки не отменяет остальные.
      */
+    @Suppress("InjectDispatcher") // корень сборки сервисов: диспетчер выбирают здесь
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("app"))
 
     val feedbackUser: FeedbackUser by lazy { FeedbackUser(app) }

@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.core.engine.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -14,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.util.Locale
 import shkurko.lab.coroutines.core.engine.trace.LogLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -80,5 +80,5 @@ private val UNIT = Regex("(\\d) (мс|с|МБ|КБ)(?!\\p{L})")
 internal fun logPrefix(line: LogLine, showThread: Boolean = true): String {
     val who = line.coroutine?.let { " $it:" }.orEmpty()
     val thread = if (showThread) " [${line.thread}]" else ""
-    return "%5d%s%s ".format(line.timeMs, thread, who)
+    return "%5d%s%s ".format(Locale.ROOT, line.timeMs, thread, who)
 }
