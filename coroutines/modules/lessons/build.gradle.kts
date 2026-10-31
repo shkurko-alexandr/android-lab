@@ -13,8 +13,9 @@ android {
 
 // Вкладка «Код»: код каждого опыта вырезается из *Experiments.kt при сборке (:code-extractor) и кладётся
 // в assets готовым — в приложении нет ни исходников уроков, ни разбора Kotlin.
-val codeExtractor: Configuration by configurations.creating {
-    isCanBeConsumed = false
+val codeExtractorDeps = configurations.dependencyScope("codeExtractor")
+val codeExtractorClasspath = configurations.resolvable("codeExtractorClasspath") {
+    extendsFrom(codeExtractorDeps.get())
     attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
 }
 
@@ -33,7 +34,9 @@ abstract class ExtractExperimentCode : JavaExec() {
 }
 
 val extractExperimentCode = tasks.register<ExtractExperimentCode>("extractExperimentCode") {
-    classpath = codeExtractor
+    group = "build"
+    description = "Код опытов для вкладки «Код» — в assets code/<тема>/<id>.kt"
+    classpath = codeExtractorClasspath.get()
     mainClass.set("shkurko.lab.coroutines.core.codeextractor.MainKt")
     sources.set(layout.projectDirectory.dir("src/main/kotlin"))
     assets.set(layout.buildDirectory.dir("generated/experiment-code"))
@@ -49,7 +52,7 @@ coroutinesTestOptIn() // runTest, runCurrent — экспериментальн�
 
 dependencies {
     api(project(":core-engine"))
-    codeExtractor(project(":code-extractor"))
+    "codeExtractor"(project(":code-extractor"))
     testImplementation(project(":code-extractor"))
     // урок 19: CoroutineWorker
     implementation(libs.androidx.work.runtime.ktx)
