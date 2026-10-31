@@ -83,7 +83,9 @@ val backpressureExperiments = ExperimentTopic(
             ) {
                 scope.launch(CoroutineName("collector")) {
                     watch()
-                    numbers().collectLatest { show(it) }
+                    suspended("collectLatest") {
+                        numbers().collectLatest { show(it) }
+                    }
                     log("готово")
                 }
             },

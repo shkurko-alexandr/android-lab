@@ -79,9 +79,10 @@ class TracerLaneTest {
                 gate.await()
             }
             tracer.bodyFinished()
-            clock = 1_000
-            gate.complete(Unit)
         }
+        testScheduler.runCurrent() // тело родителя кончилось — ребёнок закончит последним
+        clock = 1_000
+        gate.complete(Unit)
         parent.join()
         childThread.close()
 
