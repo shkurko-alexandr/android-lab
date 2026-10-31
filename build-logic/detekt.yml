@@ -20,7 +20,7 @@ complexity:
   TooManyFunctions:
     excludes:
       - '**/codeextractor/ExperimentCode.kt' # то же
-      - '**/trace/Tracer.kt' # волна 6
+      - '**/trace/Tracer.kt' # API опытов: функция на действие урока (watch, log, pause, cpuWork…)
       - '**/theorytesting/TheoryContentRules.kt' # по функции на правило контента — так задумано
   ComplexCondition:
     active: true

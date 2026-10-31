@@ -60,7 +60,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Очистить таймлайн и, если не [keepLog], лог; ось начнёт следующая корутина. */
     fun reset(keepLog: Boolean = false) {
         origin.set(NO_AXIS)
-        synchronized(pendingEnds) { pendingEnds.clear() }
+        endLog.clear()
         retired += _snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
         _snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
@@ -304,35 +304,12 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
                 LaneStatus.CANCELLED -> "✕ отменена"
                 else -> "💥 ошибка: ${cause?.let(::errorMessage)}"
             }
-            synchronized(pendingEnds) {
-                pendingEnds += PendingEnd(lane.id, lane.name, text, status == LaneStatus.FAILED)
-                flushEnds()
-            }
+            val end = EndLogQueue.End(lane.id, lane.name, text, isError = status == LaneStatus.FAILED)
+            endLog.add(end, _snapshot.value.lanes) { addLog(it.text, it.name, it.isError) }
         }
     }
 
-    private class PendingEnd(val laneId: Int, val name: String, val text: String, val isError: Boolean)
-
-    /**
-     * Строки «чем кончилась», которые ждут строк детей. Ребёнок сообщает родителю о конце раньше, чем срабатывает
-     * наш обработчик ребёнка, — без очереди «parent ✕» шла бы в логе перед «child ✕».
-     */
-    private val pendingEnds = mutableListOf<PendingEnd>()
-
-    private fun flushEnds() {
-        val lanes = _snapshot.value.lanes.associateBy { it.id }
-        fun Int.ancestors() = generateSequence(lanes[this]?.parentId) { lanes[it]?.parentId }
-        fun Int.isBelow(ancestor: Int) = ancestor in ancestors()
-        val active = lanes.values.filter { it.status == LaneStatus.ACTIVE }.map { it.id }
-        while (true) {
-            val ready = pendingEnds.firstOrNull { end ->
-                active.none { it.isBelow(end.laneId) } &&
-                    pendingEnds.none { it !== end && it.laneId.isBelow(end.laneId) }
-            } ?: return
-            pendingEnds -= ready
-            addLog(ready.text, ready.name, ready.isError)
-        }
-    }
+    private val endLog = EndLogQueue()
 
     private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false) {
         val line = LogLine(now(), currentThreadName(), lane, text, isError, isRun)
@@ -365,12 +342,3 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         const val NO_AXIS = Long.MIN_VALUE
     }
 }
-
-/**
- * Короткое имя потока. В debug-режиме корутин к имени потока дописывается " @имя#id" — убираем.
- * Dispatchers.Default и Dispatchers.IO используют ОДИН общий пул потоков "DefaultDispatcher-worker-N".
- */
-fun currentThreadName(): String = Thread.currentThread().name
-    .substringBefore(" @")
-    .replace("DefaultDispatcher-worker-", "worker-")
-    .replace("kotlinx.coroutines.DefaultExecutor", "DefaultExecutor")
