@@ -1,9 +1,9 @@
 package shkurko.lab.coroutines.core.engine.code
 
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
 
 /**
- * Код опыта для вкладки «Код»: тело `Scenario(…) { … }`, вырезанное из исходника `*Experiments.kt`
+ * Код опыта для вкладки «Код»: тело `Experiment(…) { … }`, вырезанное из исходника `*Experiments.kt`
  * (файл кладётся в assets при сборке). Так на экране ровно тот код, что запускается.
  * Вызовы трассировки, которые нужны только таймлайну, убираются или заменяются обычными.
  */
@@ -13,23 +13,23 @@ object ExperimentCode {
      * Код вкладки «Код» для каждого опыта темы — то же, что на экране и в отзыве. Описание опыта сюда не входит:
      * экран показывает его над кодом цитатой. Кода нет (исходник не нашёлся) — null.
      *
-     * @param experiments исходник `XxxExperiments.kt`; @param studied исходник `Xxx.kt` (может быть пустым).
+     * @param source исходник `XxxExperiments.kt`; @param studied исходник `Xxx.kt` (может быть пустым).
      */
-    fun forLesson(scenarios: List<Scenario>, experiments: String, studied: String): List<String?> {
-        val bodies = runCatching { extract(experiments) }.getOrDefault(emptyList())
-        return scenarios.mapIndexed { i, scenario ->
+    fun forTopic(experiments: List<Experiment>, source: String, studied: String): List<String?> {
+        val bodies = runCatching { extract(source) }.getOrDefault(emptyList())
+        return experiments.mapIndexed { i, experiment ->
             bodies.getOrNull(i)?.let { body ->
                 render(
-                    labels = scenario.actions.map { it.label },
+                    labels = experiment.steps.map { it.label },
                     bodies = body,
-                    studied = studied(body.joinToString("\n"), listOf(studied, experiments)),
+                    studied = studied(body.joinToString("\n"), listOf(studied, source)),
                 )
             }
         }
     }
 
     /**
-     * Тела действий (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают.
+     * Тела шагов (у нескольких — с заголовком `// ▶ …`) и изучаемый код [studied], который они вызывают.
      * `val` — над телами: объявление читается до того, как его используют; функции и классы — ниже.
      */
     fun render(labels: List<String>, bodies: List<String>, studied: List<String>): String {
@@ -43,22 +43,22 @@ object ExperimentCode {
         return parts.joinToString("\n\n")
     }
 
-    /** Тела всех опытов файла по порядку: у опыта — по телу на действие, уже очищенные. */
+    /** Тела всех опытов файла по порядку: у опыта — по телу на шаг, уже очищенные. */
     fun extract(source: String): List<List<String>> {
-        val experiments = mutableListOf<List<String>>()
+        val found = mutableListOf<List<String>>()
         var from = 0
         while (true) {
-            val call = SCENARIO.find(source, from) ?: break
+            val call = EXPERIMENT.find(source, from) ?: break
             val argsEnd = matchClose(source, call.range.last)
             val lambda = trailingLambda(source, argsEnd)
-            experiments += if (lambda != null) {
+            found += if (lambda != null) {
                 listOf(clean(source.substring(lambda.first + 1, lambda.last)))
             } else {
-                actionBodies(source.substring(call.range.last, argsEnd + 1))
+                stepBodies(source.substring(call.range.last, argsEnd + 1))
             }
             from = lambda?.last ?: argsEnd
         }
-        return experiments
+        return found
     }
 
     /**
@@ -82,7 +82,7 @@ object ExperimentCode {
 
     private class Declaration(val names: List<String>, val text: String)
 
-    /** Объявления верхнего уровня и внутри `object …Lesson`; тело `scenarios` (сами опыты) пропускается. */
+    /** Объявления верхнего уровня и внутри `object …ExperimentTopic`; тело `experiments` (сами опыты) пропускается. */
     private fun declarations(source: String): List<Declaration> {
         val found = mutableListOf<Declaration>()
         var from = 0
@@ -92,9 +92,9 @@ object ExperimentCode {
             val name = head.groupValues[3]
             val end = declarationEnd(source, head.range.last + 1)
             when {
-                kind == "object" && name.endsWith("Lesson") -> from = head.range.last + 1
+                kind == "object" && name.endsWith("Experiments") -> from = head.range.last + 1
 
-                name == "scenarios" -> from = end
+                name == "experiments" -> from = end
 
                 else -> {
                     val text = source.substring(head.range.first, end)
@@ -191,12 +191,12 @@ object ExperimentCode {
         return open..matchClose(s, open)
     }
 
-    /** Тела `ExperimentAction("…") { … }` внутри аргументов опыта — по порядку. */
-    private fun actionBodies(args: String): List<String> {
+    /** Тела `ExperimentStep("…") { … }` внутри аргументов опыта — по порядку. */
+    private fun stepBodies(args: String): List<String> {
         val bodies = mutableListOf<String>()
         var from = 0
         while (true) {
-            val call = ACTION.find(args, from) ?: break
+            val call = STEP.find(args, from) ?: break
             val argsEnd = matchClose(args, call.range.last)
             val lambda = trailingLambda(args, argsEnd) ?: break
             bodies += clean(args.substring(lambda.first + 1, lambda.last))
@@ -248,8 +248,8 @@ object ExperimentCode {
     /** Строка кода на вкладке не длиннее — столько помещается на экране шириной 393 dp (символ кода ~7 dp). */
     const val WIDTH = 48
 
-    private val SCENARIO = Regex("""\bScenario\(""")
-    private val ACTION = Regex("""\bExperimentAction\(""")
+    private val EXPERIMENT = Regex("""\bExperiment\(""")
+    private val STEP = Regex("""\bExperimentStep\(""")
 
     /** Receiver функции-расширения: `Flow<T>.`, `List<T>?.`. */
     private const val RECEIVER = """(?:\w+(?:<[^>]*>)?\??\.)?"""

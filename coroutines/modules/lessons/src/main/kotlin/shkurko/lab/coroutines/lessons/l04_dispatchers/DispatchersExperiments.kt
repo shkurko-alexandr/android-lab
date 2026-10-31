@@ -7,16 +7,16 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 4: опыты для экрана. Что изучаем — в Dispatchers.kt.
 
-object DispatchersLesson : Lesson(
+object DispatchersExperiments : ExperimentTopic(
     number = 4,
     title = "Dispatchers и потоки",
     summary = "Диспетчер решает, на каком потоке выполняется корутина. Default — для вычислений, IO — для " +
@@ -24,9 +24,9 @@ object DispatchersLesson : Lesson(
 ) {
     private val cores = Runtime.getRuntime().availableProcessors()
 
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "default-cpu",
                 title = "Default: вычисления",
                 logThreads = true,
@@ -48,7 +48,7 @@ object DispatchersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "default-blocking",
                 title = "Блокировка в Default",
                 logThreads = true,
@@ -56,8 +56,8 @@ object DispatchersLesson : Lesson(
                     "«На Default»: потоков столько, сколько ядер ($cores), они спят вместо счёта — задачи идут " +
                     "пачками. «На IO»: до 64 потоков, все идут сразу, ~1 с — Dispatchers.IO рассчитан на такое.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
-                actions = listOf(
-                    ExperimentAction("На Default") {
+                steps = listOf(
+                    ExperimentStep("На Default") {
                         repeat(cores + 2) { i ->
                             val name = CoroutineName("default-${i + 1}")
                             scope.launch(Dispatchers.Default + name) {
@@ -67,7 +67,7 @@ object DispatchersLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("На IO") {
+                    ExperimentStep("На IO") {
                         repeat(cores + 2) { i ->
                             val name = CoroutineName("io-${i + 1}")
                             scope.launch(Dispatchers.IO + name) {
@@ -80,7 +80,7 @@ object DispatchersLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "limited-parallelism",
                 title = "limitedParallelism",
                 logThreads = true,
@@ -100,7 +100,7 @@ object DispatchersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "main-immediate",
                 title = "Main.immediate",
                 logThreads = true,
@@ -126,7 +126,7 @@ object DispatchersLesson : Lesson(
                 logPlain("4: после Main.immediate")
             },
 
-            Scenario(
+            Experiment(
                 id = "unconfined",
                 title = "Unconfined",
                 logThreads = true,
@@ -146,7 +146,7 @@ object DispatchersLesson : Lesson(
                 // под вопросом: узкий случай
             },
 
-            Scenario(
+            Experiment(
                 id = "immediate-compare",
                 title = "Три «сразу»",
                 logThreads = true,
@@ -187,7 +187,7 @@ object DispatchersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "pipeline",
                 title = "Main → IO → Default",
                 logThreads = true,
@@ -213,7 +213,7 @@ object DispatchersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "shared-pool",
                 title = "Один пул Default/IO",
                 logThreads = true,

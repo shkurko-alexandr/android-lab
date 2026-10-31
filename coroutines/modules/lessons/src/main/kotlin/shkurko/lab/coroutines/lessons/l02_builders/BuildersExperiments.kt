@@ -8,25 +8,25 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 2: опыты для экрана. Что изучаем — в Builders.kt.
 
-object BuildersLesson : Lesson(
+object BuildersExperiments : ExperimentTopic(
     number = 2,
     title = "Coroutine builders",
     summary = "launch, async/await, coroutineScope, withContext, runBlocking и режимы старта (CoroutineStart).",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         val api = FakeShopApi(tracer)
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "launch-job",
                 title = "launch → Job",
                 description = "launch запускает корутину \"и забывает\": результата нет, возвращается Job — " +
@@ -51,7 +51,7 @@ object BuildersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "sequential",
                 title = "По очереди и async",
                 description = "«Последовательно»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
@@ -59,8 +59,8 @@ object BuildersLesson : Lesson(
                     "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"root\".",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("Последовательно") {
+                steps = listOf(
+                    ExperimentStep("Последовательно") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
                         scope.launch(CoroutineName("root")) {
                             watch()
@@ -68,7 +68,7 @@ object BuildersLesson : Lesson(
                             log("готово: $dashboard")
                         }
                     },
-                    ExperimentAction("Параллельно") {
+                    ExperimentStep("Параллельно") {
                         scope.launch(CoroutineName("root")) {
                             watch()
                             val dashboard = suspended("ждёт детей") {
@@ -80,7 +80,7 @@ object BuildersLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "lazy-async",
                 title = "async(start = LAZY)",
                 description = "Ленивый async НЕ стартует сразу. Он запустится только при await() (или start()). " +
@@ -103,7 +103,7 @@ object BuildersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "coroutine-scope-waits",
                 title = "coroutineScope ждёт",
                 description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
@@ -128,7 +128,7 @@ object BuildersLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "start-undispatched",
                 title = "Старт: UNDISPATCHED",
                 description = "Числа в логе — порядок строк. Обычный launch(Main) кладёт корутину в очередь " +

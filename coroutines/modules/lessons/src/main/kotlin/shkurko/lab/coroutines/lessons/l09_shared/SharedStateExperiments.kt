@@ -10,9 +10,9 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
@@ -21,15 +21,15 @@ import shkurko.lab.coroutines.lessons.l06_cancellation.crunch
 
 // Урок 9: опыты для экрана. Что изучаем — в SharedState.kt.
 
-object SharedStateLesson : Lesson(
+object SharedStateExperiments : ExperimentTopic(
     number = 9,
     title = "Общее состояние: Mutex, atomic",
     summary = "Корутины на разных потоках, которые меняют одно поле, теряют обновления. Три починки: " +
         "Mutex, atomic и один поток (thread confinement). И чем Mutex лучше synchronized.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "race",
                 title = "Гонка на count++",
                 logThreads = true,
@@ -46,15 +46,15 @@ object SharedStateLesson : Lesson(
                 report(scope, jobs) { counter.value }
             },
 
-            Scenario(
+            Experiment(
                 id = "atomic",
                 title = "atomic и один поток",
                 logThreads = true,
                 description = "Два способа без замка. «atomic»: AtomicInteger увеличивает за один неделимый " +
                     "шаг — корутины идут параллельно, в логе ровно 40. «Один поток»: счётчик меняют " +
                     "только на потоке \"counter\" через withContext — короткие вставки другого цвета, тоже 40.",
-                actions = listOf(
-                    ExperimentAction("atomic") {
+                steps = listOf(
+                    ExperimentStep("atomic") {
                         val counter = AtomicCounter()
                         val jobs = workers(scope) {
                             repeat(10) {
@@ -64,7 +64,7 @@ object SharedStateLesson : Lesson(
                         }
                         report(scope, jobs) { counter.value }
                     },
-                    ExperimentAction("Один поток") {
+                    ExperimentStep("Один поток") {
                         val counter = ConfinedCounter(counterThread)
                         val jobs = workers(scope) {
                             repeat(10) {
@@ -77,7 +77,7 @@ object SharedStateLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "mutex",
                 title = "Mutex против lock",
                 logThreads = true,
@@ -85,8 +85,8 @@ object SharedStateLesson : Lesson(
                     "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
                     "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
-                actions = listOf(
-                    ExperimentAction("Mutex") {
+                steps = listOf(
+                    ExperimentStep("Mutex") {
                         val counter = UnsafeCounter()
                         val mutex = Mutex()
                         val jobs = workers(scope) {
@@ -101,7 +101,7 @@ object SharedStateLesson : Lesson(
                         }
                         report(scope, jobs) { counter.value }
                     },
-                    ExperimentAction("ReentrantLock") {
+                    ExperimentStep("ReentrantLock") {
                         val counter = UnsafeCounter()
                         val lock = ReentrantLock()
                         val jobs = workers(scope) {
@@ -119,15 +119,15 @@ object SharedStateLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "nested-lock",
                 title = "withLock дважды",
                 description = "Mutex не реентерабельный: корутина взяла замок и просит его снова — " +
                     "и ждёт сама себя вечно, пунктир не кончается. «Отменить всё»: lock() отменяемый, " +
                     "корутина завершится ✕.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY),
-                actions = listOf(
-                    ExperimentAction("Запустить") {
+                steps = listOf(
+                    ExperimentStep("Запустить") {
                         val mutex = Mutex()
                         scope.launch(CoroutineName("twice")) {
                             watch()
@@ -139,7 +139,7 @@ object SharedStateLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Отменить всё", cancels = true) {
+                    ExperimentStep("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
                     },
                 ),

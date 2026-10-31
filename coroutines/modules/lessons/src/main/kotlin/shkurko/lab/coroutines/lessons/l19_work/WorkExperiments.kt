@@ -9,16 +9,16 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.LessonEnv
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 
 // Урок 19: опыты для экрана. Что изучаем — в Work.kt.
 
-object WorkLesson : Lesson(
+object WorkExperiments : ExperimentTopic(
     number = 19,
     title = "WorkManager: CoroutineWorker",
     summary = "Работа, которая переживёт экран и процесс: CoroutineWorker, прогресс через Flow, отмена. И что " +
@@ -26,14 +26,14 @@ object WorkLesson : Lesson(
 ) {
     override val needsDevice = true
 
-    override fun scenarios(env: LessonEnv): List<Scenario> = with(env.tracer) {
+    override fun experiments(env: ExperimentEnv): List<Experiment> = with(env.tracer) {
         val scope = env.scope
         // WorkManager — только на телефоне: опыты создают и без Context, для списка тем
         val work by lazy { WorkManager.getInstance(checkNotNull(env.appContext)) }
         var lastWork: UUID? = null
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "work-progress",
                 title = "Работа с прогрессом",
                 description = "UploadWorker — 5 шагов по 0,6 с, после каждого setProgress. Экран собирает " +
@@ -59,15 +59,15 @@ object WorkLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "cancel-work",
                 title = "Отмена работы",
                 description = "«Запустить» — та же выгрузка. «Отменить работу» — cancelWorkById: WorkManager " +
                     "отменяет корутину doWork, на экране CANCELLED, прогресс дальше не идёт. Отмена работы — " +
                     "по её id или тегу, а не через scope экрана.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY),
-                actions = listOf(
-                    ExperimentAction("Запустить") {
+                steps = listOf(
+                    ExperimentStep("Запустить") {
                         val request =
                             OneTimeWorkRequestBuilder<UploadWorker>()
                                 .build()
@@ -86,7 +86,7 @@ object WorkLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Отменить работу", cancels = true) {
+                    ExperimentStep("Отменить работу", cancels = true) {
                         lastWork?.let { work.cancelWorkById(it) }
                     },
                 ),

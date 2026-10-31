@@ -29,9 +29,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.core.engine.model.Lesson
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
@@ -44,12 +44,12 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  */
 @Composable
-fun LessonsScreen(
-    lessons: List<Lesson>,
+fun ExperimentTopicsScreen(
+    lessons: List<ExperimentTopic>,
     planned: List<Pair<Int, String>>,
     progress: ExperimentProgress,
     onBack: () -> Unit,
-    onOpen: (Lesson) -> Unit,
+    onOpen: (ExperimentTopic) -> Unit,
     onReset: () -> Unit = {},
 ) {
     val ran by progress.ran.collectAsStateWithLifecycle()
@@ -80,10 +80,10 @@ fun LessonsScreen(
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),
                 )
             }
-            items(lessons, key = { it.number }) { lesson ->
-                val count = lesson.experimentIds.size
-                LessonCard(lesson, PracticeReader(lesson.number, lesson.experimentIds), ran, count) {
-                    onOpen(lesson)
+            items(lessons, key = { it.number }) { topic ->
+                val count = topic.experimentIds.size
+                ExperimentTopicCard(topic, ExperimentTopicReader(topic.number, topic.experimentIds), ran, count) {
+                    onOpen(topic)
                 }
             }
             if (planned.isNotEmpty()) {
@@ -117,7 +117,13 @@ fun LessonsScreen(
 }
 
 @Composable
-private fun LessonCard(lesson: Lesson, reader: PracticeReader, ranIds: Set<String>, count: Int, onClick: () -> Unit) {
+private fun ExperimentTopicCard(
+    topic: ExperimentTopic,
+    reader: ExperimentTopicReader,
+    ranIds: Set<String>,
+    count: Int,
+    onClick: () -> Unit,
+) {
     val ran = reader.ranCount(ranIds)
     val done = count > 0 && ran == count
     Card(
@@ -125,11 +131,11 @@ private fun LessonCard(lesson: Lesson, reader: PracticeReader, ranIds: Set<Strin
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
         Row(Modifier.padding(LabTheme.spacing.l), verticalAlignment = Alignment.CenterVertically) {
-            NumberBadge(lesson.number)
+            NumberBadge(topic.number)
             Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
-                Text(lesson.title, style = MaterialTheme.typography.titleMedium)
+                Text(topic.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    lesson.summary,
+                    topic.summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

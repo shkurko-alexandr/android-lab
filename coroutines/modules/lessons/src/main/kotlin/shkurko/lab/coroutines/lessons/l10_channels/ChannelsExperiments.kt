@@ -8,25 +8,25 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.produce
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 10: опыты для экрана. Что изучаем — в Channels.kt.
 
-object ChannelsLesson : Lesson(
+object ChannelsExperiments : ExperimentTopic(
     number = 10,
     title = "Channels и select",
     summary = "Канал — очередь между корутинами: один отправляет, другой забирает. Буфер решает, " +
         "кто кого ждёт. Конвейеры, fan-out и select по нескольким каналам.",
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "rendezvous",
                 title = "Буфер канала",
                 description = "Отправитель шлёт 5 значений, получатель медленный — 0,5 с на каждое. «Без " +
@@ -34,13 +34,13 @@ object ChannelsLesson : Lesson(
                     "«Буфер 3»: первые 3 значения уходят в буфер сразу. Буфер сглаживает рывки, но не " +
                     "ускоряет получателя.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("Без буфера") {
+                steps = listOf(
+                    ExperimentStep("Без буфера") {
                         val channel = Channel<Int>()
                         sender(scope, channel)
                         receiver(scope, channel, count = 5)
                     },
-                    ExperimentAction("Буфер 3") {
+                    ExperimentStep("Буфер 3") {
                         val channel = Channel<Int>(capacity = 3)
                         sender(scope, channel)
                         receiver(scope, channel, count = 5)
@@ -48,7 +48,7 @@ object ChannelsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "conflated",
                 title = "CONFLATED",
                 description = "Канал хранит одно — последнее — значение. Отправитель шлёт 10 раз " +
@@ -74,7 +74,7 @@ object ChannelsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "unlimited",
                 title = "UNLIMITED",
                 description = "Буфер без предела: send не ждёт никогда, отправитель закончил сразу. " +
@@ -88,7 +88,7 @@ object ChannelsLesson : Lesson(
                 // под вопросом: похож на 10.1 «Буфер канала»
             },
 
-            Scenario(
+            Experiment(
                 id = "pipeline",
                 title = "Конвейер",
                 description = "produce запускает корутину и отдаёт её канал. \"source\" выдаёт числа, " +
@@ -122,7 +122,7 @@ object ChannelsLesson : Lesson(
                 // под вопросом: узкий случай
             },
 
-            Scenario(
+            Experiment(
                 id = "fan-out",
                 title = "fan-out",
                 description = "Один канал задач, три работника читают его через for. Каждую задачу " +
@@ -146,7 +146,7 @@ object ChannelsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "select",
                 title = "select",
                 description = "Два канала: \"fast\" шлёт раз в 0,3 с, \"slow\" — раз в 0,7 с. select ждёт " +

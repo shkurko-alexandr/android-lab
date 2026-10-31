@@ -7,23 +7,23 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 8: опыты для экрана. Что изучаем — в Parallel.kt.
 
-object ParallelLesson : Lesson(
+object ParallelExperiments : ExperimentTopic(
     number = 8,
     title = "Параллельные задачи и лимиты",
     summary = "Много запросов сразу: fan-out / fan-in через async и awaitAll, лимит через Semaphore, " +
         "первый ответ через select, частичные ошибки без отмены всех.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "fan-out",
                 title = "Все сразу",
                 description = "5 файлов по 0,6 с через mapParallel: async на каждый (fan-out), " +
@@ -39,7 +39,7 @@ object ParallelLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "semaphore-limit",
                 title = "Не больше 3",
                 description = "8 файлов через mapLimited(3): Semaphore выдаёт 3 разрешения, остальные " +
@@ -56,7 +56,7 @@ object ParallelLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "first-wins",
                 title = "Первый ответ",
                 description = "Три зеркала с разной скоростью. firstOf через select берёт первый ответ " +
@@ -78,15 +78,15 @@ object ParallelLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "one-error-cancels-all",
                 title = "Ошибка одной задачи",
                 description = "Файл 3 из 5 падает через 0,5 с. «Всё или ничего»: mapParallel (awaitAll) " +
                     "отменяет остальные ✕, \"loader\" падает 💥 — когда без одной части результат не нужен. " +
                     "«По отдельности»: mapSettled — остальные докачиваются ✓, у каждого свой Result.",
                 timeline = Timeline(logEnds = true),
-                actions = listOf(
-                    ExperimentAction("Всё или ничего") {
+                steps = listOf(
+                    ExperimentStep("Всё или ничего") {
                         scope.launch(CoroutineName("loader")) {
                             watch()
                             suspended("awaitAll") {
@@ -97,7 +97,7 @@ object ParallelLesson : Lesson(
                             log("не напечатается")
                         }
                     },
-                    ExperimentAction("По отдельности") {
+                    ExperimentStep("По отдельности") {
                         scope.launch(CoroutineName("loader")) {
                             watch()
                             val results = suspended("await") {

@@ -7,30 +7,30 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 7: опыты для экрана. Что изучаем — в Exceptions.kt.
 
-object ExceptionsLesson : Lesson(
+object ExceptionsExperiments : ExperimentTopic(
     number = 7,
     title = "Исключения и supervisor",
     summary = "Где ловить ошибки корутин: try вокруг launch не работает, async хранит ошибку до await, " +
         "supervisorScope держит соседей, CoroutineExceptionHandler — только у корня.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "try-around-launch",
                 title = "try и launch",
                 description = "«Снаружи»: try/catch вокруг launch ничего не ловит — launch сразу возвращается, " +
                     "а ошибка случится позже, уже в корутине, и уйдёт в обработчик экрана (красная строка). " +
                     "«Внутри»: ловим там, где ошибка случается, — корутина обработала её и завершилась ✓.",
-                actions = listOf(
-                    ExperimentAction("Снаружи") {
+                steps = listOf(
+                    ExperimentStep("Снаружи") {
                         try {
                             scope.launch(CoroutineName("outside")) {
                                 watch()
@@ -42,7 +42,7 @@ object ExceptionsLesson : Lesson(
                         }
                         logPlain("try закончился сразу")
                     },
-                    ExperimentAction("Внутри") {
+                    ExperimentStep("Внутри") {
                         scope.launch(CoroutineName("inside")) {
                             watch()
                             try {
@@ -56,7 +56,7 @@ object ExceptionsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "async-fails-parent",
                 title = "async рушит родителя",
                 description = "async — ребёнок \"parent\". Он падает через 0,5 с, и родитель падает " +
@@ -80,7 +80,7 @@ object ExceptionsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "root-async-await",
                 title = "async ждёт await",
                 description = "Тот же async, но корневой — прямо в scope. Он падает через 0,5 с, " +
@@ -103,7 +103,7 @@ object ExceptionsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "supervisor-scope",
                 title = "supervisorScope",
                 description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0,5 с, " +
@@ -130,7 +130,7 @@ object ExceptionsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "supervisor-job-trap",
                 title = "Ловушка Supervisor",
                 description = "launch(SupervisorJob()) не защищает детей: SupervisorJob становится " +
@@ -153,7 +153,7 @@ object ExceptionsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "handler-where",
                 title = "Где нужен handler",
                 description =
@@ -161,8 +161,8 @@ object ExceptionsLesson : Lesson(
                         "parent, и у child, но срабатывает только у parent — ошибка ребёнка идёт вверх до корня, и " +
                         "ловят её там. Поймать на месте — try/catch внутри ребёнка.",
                 timeline = Timeline(logEnds = true),
-                actions = listOf(
-                    ExperimentAction("У корня") {
+                steps = listOf(
+                    ExperimentStep("У корня") {
                         val handler = errorReporter {
                             logPlain("handler корня: ${it.message}")
                         }
@@ -172,7 +172,7 @@ object ExceptionsLesson : Lesson(
                             throw IOException("упал корень")
                         }
                     },
-                    ExperimentAction("У ребёнка") {
+                    ExperimentStep("У ребёнка") {
                         val parentHandler = errorReporter {
                             logPlain("handler parent: ${it.message}")
                         }

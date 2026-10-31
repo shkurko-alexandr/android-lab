@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
-class LessonRunnerTest {
+class ExperimentRunnerTest {
 
     private val tracer = Tracer()
     private val scopeJob = Job()

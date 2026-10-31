@@ -48,47 +48,47 @@ class TracerAxisTest {
     }
 
     @Test
-    fun separateModeClearsTimelineOnEveryAction() = runTest {
+    fun separateModeClearsTimelineOnEveryStep() = runTest {
         launch { tracer.watch() }.join()
-        tracer.prepareFor(TimelineMode.SEPARATE, action = 1)
+        tracer.prepareFor(TimelineMode.SEPARATE, step = 1)
         assertEquals(emptyList<Long>(), starts())
     }
 
     @Test
     fun compareRunsAreLabeledSoTwoScreenLanesAreTellApart() = runTest {
-        tracer.prepareFor(TimelineMode.COMPARE, action = 0, label = "Последовательно")
+        tracer.prepareFor(TimelineMode.COMPARE, step = 0, label = "Последовательно")
         launch { tracer.watch() }.join()
-        tracer.prepareFor(TimelineMode.COMPARE, action = 1, label = "Параллельно")
+        tracer.prepareFor(TimelineMode.COMPARE, step = 1, label = "Параллельно")
         launch { tracer.watch() }.join()
 
         val snapshot = tracer.snapshot.value
         assertEquals(listOf("Последовательно", "Параллельно"), snapshot.runs)
         assertEquals(listOf(0, 1), snapshot.lanes.map { it.run })
 
-        tracer.prepareFor(TimelineMode.COMPARE, action = 0, label = "Последовательно")
+        tracer.prepareFor(TimelineMode.COMPARE, step = 0, label = "Последовательно")
         assertEquals(listOf("Последовательно"), tracer.snapshot.value.runs, "первый шаг — запуски заново")
     }
 
     @Test
     fun logKeepsFirstStepWhenSecondStepRunsSoTheyCanBeCompared() = runTest {
         TimelineMode.entries.forEach { mode ->
-            tracer.prepareFor(mode, action = 0)
+            tracer.prepareFor(mode, step = 0)
             tracer.logPlain("1000 потоков: +29 МБ")
-            tracer.prepareFor(mode, action = 1)
+            tracer.prepareFor(mode, step = 1)
             tracer.logPlain("1000 корутин: +1 МБ")
             assertEquals(2, tracer.snapshot.value.log.size, "$mode: второй шаг стёр лог первого")
 
-            tracer.prepareFor(mode, action = 0)
+            tracer.prepareFor(mode, step = 0)
             assertTrue(tracer.snapshot.value.log.isEmpty(), "$mode: первый шаг — лог с чистого листа")
         }
     }
 
     @Test
     fun compareModeKeepsPreviousRunAndStartsNextFromZero() = runTest {
-        tracer.prepareFor(TimelineMode.COMPARE, action = 0)
+        tracer.prepareFor(TimelineMode.COMPARE, step = 0)
         launch { tracer.watch() }.join()
         clock = 5_000
-        tracer.prepareFor(TimelineMode.COMPARE, action = 1)
+        tracer.prepareFor(TimelineMode.COMPARE, step = 1)
         clock = 5_030
         launch { tracer.watch() }.join()
 
@@ -97,20 +97,20 @@ class TracerAxisTest {
 
     @Test
     fun chronologyModeKeepsOneRealTimeAxis() = runTest {
-        tracer.prepareFor(TimelineMode.CHRONOLOGY, action = 0)
+        tracer.prepareFor(TimelineMode.CHRONOLOGY, step = 0)
         launch { tracer.watch() }.join()
         clock = 7_000
-        tracer.prepareFor(TimelineMode.CHRONOLOGY, action = 1)
+        tracer.prepareFor(TimelineMode.CHRONOLOGY, step = 1)
         launch { tracer.watch() }.join()
 
-        assertEquals(listOf(0L, 7_000L), starts(), "второе действие — когда нажали")
+        assertEquals(listOf(0L, 7_000L), starts(), "второй шаг — когда нажали")
     }
 
     @Test
-    fun firstActionStartsTimelineAnewInEveryMode() = runTest {
+    fun firstStepStartsTimelineAnewInEveryMode() = runTest {
         TimelineMode.entries.forEach { mode ->
             launch { tracer.watch() }.join()
-            tracer.prepareFor(mode, action = 0)
+            tracer.prepareFor(mode, step = 0)
             assertEquals(emptyList<Long>(), starts(), "$mode")
         }
     }

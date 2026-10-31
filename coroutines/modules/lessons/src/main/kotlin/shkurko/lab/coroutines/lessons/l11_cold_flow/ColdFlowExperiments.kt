@@ -11,22 +11,22 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 11: опыты для экрана. Что изучаем — в ColdFlow.kt.
 
-object ColdFlowLesson : Lesson(
+object ColdFlowExperiments : ExperimentTopic(
     number = 11,
     title = "Flow: холодные потоки",
     summary = "Flow — описание потока значений: пока нет collect, ничего не происходит. emit и collect " +
         "идут в одной корутине, шаг за шагом. Контекст источника меняет только flowOn.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "cold-start",
                 title = "Холодный старт",
                 description = "flow { } создан сразу, но блок не выполняется: в логе тишина 1 с. " +
@@ -50,7 +50,7 @@ object ColdFlowLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "two-collects",
                 title = "Два collect",
                 description = "Один и тот же flow собирают две корутины. Каждый collect — " +
@@ -73,7 +73,7 @@ object ColdFlowLesson : Lesson(
                 // под вопросом: похож на 15.3
             },
 
-            Scenario(
+            Experiment(
                 id = "operator-chain",
                 title = "Цепочка операторов",
                 description = "map и filter не собирают список, а пропускают значения по одному: " +
@@ -99,7 +99,7 @@ object ColdFlowLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "terminal",
                 title = "first() — стоп",
                 description = "Источник обещает 5 значений, но first() берёт первое и отменяет " +
@@ -124,7 +124,7 @@ object ColdFlowLesson : Lesson(
                 // под вопросом: узкий случай
             },
 
-            Scenario(
+            Experiment(
                 id = "emit-wrong-context",
                 title = "emit из withContext",
                 description = "emit внутри withContext(IO) — нарушение правила: flow должен отдавать " +
@@ -143,7 +143,7 @@ object ColdFlowLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "flow-on",
                 title = "flowOn",
                 logThreads = true,

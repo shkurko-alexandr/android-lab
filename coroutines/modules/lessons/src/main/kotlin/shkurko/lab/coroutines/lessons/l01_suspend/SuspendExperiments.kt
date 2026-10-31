@@ -6,9 +6,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
@@ -16,17 +16,17 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 1: опыты для экрана. Что изучаем — в Suspend.kt.
 
-object SuspendLesson : Lesson(
+object SuspendExperiments : ExperimentTopic(
     number = 1,
     title = "suspend и Continuation",
     summary = "Приостановка ≠ блокировка. Continuation — \"закладка\", с которой корутина продолжит работу. " +
         "Как превратить колбэк в suspend-функцию.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         val doorbell = Doorbell()
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "delay-not-blocking",
                 title = "delay не блокирует",
                 logThreads = true,
@@ -47,7 +47,7 @@ object SuspendLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "thread-sleep-blocks",
                 title = "sleep держит поток",
                 logThreads = true,
@@ -68,7 +68,7 @@ object SuspendLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "sleep-freezes-main",
                 title = "Thread.sleep на main",
                 logThreads = true,
@@ -85,7 +85,7 @@ object SuspendLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "suspend-not-background",
                 title = "suspend — не фон",
                 logThreads = true,
@@ -94,8 +94,8 @@ object SuspendLesson : Lesson(
                     "withContext(Default) — работа уходит на фоновый поток (сверху — его дорожка, main " +
                     "свободен) и возвращается на main.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
-                actions = listOf(
-                    ExperimentAction("На main") {
+                steps = listOf(
+                    ExperimentStep("На main") {
                         scope.launch(CoroutineName("heavy")) {
                             watch()
                             log("вызываю heavyCalculation() на main…")
@@ -103,7 +103,7 @@ object SuspendLesson : Lesson(
                             log("готово")
                         }
                     },
-                    ExperimentAction("Через withContext") {
+                    ExperimentStep("Через withContext") {
                         scope.launch(CoroutineName("safe")) {
                             watch()
                             log("вызываю heavyCalculationSafe()")
@@ -114,7 +114,7 @@ object SuspendLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "doorbell",
                 title = "Звонок: Continuation",
                 description =
@@ -123,8 +123,8 @@ object SuspendLesson : Lesson(
                         "Пока она ждёт, пульс main бежит: ждущая корутина на main поток не занимает (так и " +
                         "во viewModelScope).",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
-                actions = listOf(
-                    ExperimentAction("Ждать звонка") {
+                steps = listOf(
+                    ExperimentStep("Ждать звонка") {
                         scope.launch(CoroutineName("guest-waiter")) {
                             watch()
                             log("жду гостя (suspendCoroutine)…")
@@ -134,7 +134,7 @@ object SuspendLesson : Lesson(
                             log("готово")
                         }
                     },
-                    ExperimentAction("Позвонить") {
+                    ExperimentStep("Позвонить") {
                         logPlain("ring(): до resume")
                         if (doorbell.ring("Курьер")) {
                             logPlain("ring(): после resume")
@@ -145,7 +145,7 @@ object SuspendLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "callback-to-suspend",
                 title = "Колбэк → suspend",
                 logThreads = true,
@@ -164,7 +164,7 @@ object SuspendLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "cancel-suspend",
                 title = "Отмена и suspend",
                 description = "Запрос погоды идёт 3 с, через 1 с — cancel(). «suspendCoroutine»: отмену не " +
@@ -172,8 +172,8 @@ object SuspendLesson : Lesson(
                     "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
                     "invokeOnCancellation прерывает запрос.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 4.seconds),
-                actions = listOf(
-                    ExperimentAction("suspendCoroutine") {
+                steps = listOf(
+                    ExperimentStep("suspendCoroutine") {
                         val api = LegacyWeatherApi(3000, tracer)
                         val job = scope.launch(CoroutineName("plain")) {
                             watch()
@@ -189,7 +189,7 @@ object SuspendLesson : Lesson(
                             job.cancel()
                         }
                     },
-                    ExperimentAction("Cancellable") {
+                    ExperimentStep("Cancellable") {
                         val api = LegacyWeatherApi(3000, tracer)
                         val name = CoroutineName("cancellable")
                         val job = scope.launch(name) {
@@ -209,7 +209,7 @@ object SuspendLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "threads-1000",
                 title = "Потоки и корутины",
                 description = "1000 задач, каждая ждёт 1 с. «1000 потоков»: спящий поток не занимает ядро, " +
@@ -217,8 +217,8 @@ object SuspendLesson : Lesson(
                     "«1000 корутин»: delay на Default — потоков и памяти почти не прибавилось. " +
                     "Время в debug на эмуляторе не показательно.",
                 timeline = null,
-                actions = listOf(
-                    ExperimentAction("1000 потоков") {
+                steps = listOf(
+                    ExperimentStep("1000 потоков") {
                         scope.launch(CoroutineName("потоки")) {
                             watch()
                             log("создаю 1000 потоков…")
@@ -230,7 +230,7 @@ object SuspendLesson : Lesson(
                             logReport(res)
                         }
                     },
-                    ExperimentAction("1000 корутин") {
+                    ExperimentStep("1000 корутин") {
                         scope.launch(CoroutineName("корутины")) {
                             watch()
                             log("запускаю 1000 корутин…")

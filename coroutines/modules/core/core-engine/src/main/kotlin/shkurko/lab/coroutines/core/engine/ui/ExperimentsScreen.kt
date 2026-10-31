@@ -83,18 +83,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.code.ExperimentCode
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader.ActionStyle
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader.Tab
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.StepStyle
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.Tab
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
-import shkurko.lab.coroutines.core.engine.run.LessonRunner
-import shkurko.lab.coroutines.core.engine.run.LessonRunners
+import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
+import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.run.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -125,31 +125,31 @@ private val Tab.label: String
  * Тема опытов: страница 0 — стартовый экран (о чём тема, какие опыты), опыт `i` — страница `i + 1`.
  * Все опыты темы — страницы одного экрана с общим scope. Пока опыт идёт, кнопка ждёт его конца; уход со страницы
  * идущего опыта останавливает его, уход с экрана отменяет всё.
- * Правила (что пройдено, куда ведут кнопки, чей таймлайн показывать) — в [PracticeReader].
+ * Правила (что пройдено, куда ведут кнопки, чей таймлайн показывать) — в [ExperimentTopicReader].
  *
  * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
- * @param nextLesson следующая тема — кнопка на последнем опыте; null — «К темам».
+ * @param nextTopic следующая тема — кнопка на последнем опыте; null — «К темам».
  * @param feedback кнопка отзыва об опыте в шапке (опыт и текст его вкладки «Код»); рисует её приложение.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
  */
 @Composable
-fun LessonScreen(
-    lesson: Lesson,
-    lessonCount: Int,
+fun ExperimentsScreen(
+    topic: ExperimentTopic,
+    topicCount: Int,
     progress: ExperimentProgress,
     onBack: () -> Unit,
     initialExperiment: Int? = null,
-    nextLesson: Lesson? = null,
-    onOpenLesson: (Lesson) -> Unit = {},
+    nextTopic: ExperimentTopic? = null,
+    onOpenTopic: (ExperimentTopic) -> Unit = {},
     onHome: (() -> Unit)? = null,
-    feedback: (@Composable (scenario: Scenario, code: String) -> Unit)? = null,
+    feedback: (@Composable (experiment: Experiment, code: String) -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
 ) {
-    val runner = rememberLessonRunner(lesson)
-    val scenarios = runner.scenarios
-    val codes = rememberExperimentCodes(lesson, scenarios)
+    val runner = rememberExperimentRunner(topic)
+    val experiments = runner.experiments
+    val codes = rememberExperimentCodes(topic, experiments)
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val ran by progress.ran.collectAsStateWithLifecycle()
     val reader = runner.reader
@@ -163,17 +163,17 @@ fun LessonScreen(
 
     val page = pager.currentPage
     val intro = page == 0
-    val scenario = scenarios.getOrNull(page - 1)
+    val experiment = experiments.getOrNull(page - 1)
     val showsTrace = reader.showsTrace(page, control.lastRun)
     val shownTab = reader.shownTab(tab, page)
-    val action = control.action(page)
+    val step = control.step(page)
     // новый опыт открывается на коде: сначала прочитать, потом запустить
     LaunchedEffect(page) {
         if (!showsTrace) tab = Tab.Code
         control.onPage(page)
     }
-    val leave by rememberUpdatedState { if (nextLesson != null) onOpenLesson(nextLesson) else onBack() }
-    val nav = remember(lesson) { LessonNavigation(pager, reader, scope) { leave() } }
+    val leave by rememberUpdatedState { if (nextTopic != null) onOpenTopic(nextTopic) else onBack() }
+    val nav = remember(topic) { ExperimentsNavigation(pager, reader, scope) { leave() } }
     val toPage = nav::toPage
     // жест создаётся один раз на тему — через rememberUpdatedState он видит свежий прогресс
     val onTap by rememberUpdatedState { tap: PageTap -> nav.tap(tap, ran) }
@@ -182,20 +182,20 @@ fun LessonScreen(
     // вкладки и кнопки — одним рядом внизу; таймлайну остаётся почти вся высота
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LabScaffold(
-        overline = if (landscape) null else ({ LessonPath(lesson, intro, onBack) { toPage(0) } }),
+        overline = if (landscape) null else ({ TopicPath(topic, intro, onBack) { toPage(0) } }),
         titleContent = {
             // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
-            Text(scenario?.title ?: "Тема ${lesson.number}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(experiment?.title ?: "Тема ${topic.number}", maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         onBack = onBack,
         actions = {
-            if (scenario == null) {
-                IntroActions(onHome, nightPalette, onNightPalette, resetEnabled = reader.anyStarted(ran)) {
+            if (experiment == null) {
+                IntroTopBarActions(onHome, nightPalette, onNightPalette, resetEnabled = reader.anyStarted(ran)) {
                     confirmReset = true
                 }
             } else {
-                ExperimentActions(onHome, counter = { if (landscape) ProgressCounter(reader, ran) }) {
-                    feedback?.invoke(scenario, codes.feedbackCode(page - 1))
+                ExperimentTopBarActions(onHome, counter = { if (landscape) ProgressCounter(reader, ran) }) {
+                    feedback?.invoke(experiment, codes.feedbackCode(page - 1))
                 }
             }
         },
@@ -203,12 +203,12 @@ fun LessonScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
             if (!landscape) StepsRow(page, reader, ran, nav.finishing, visible = !intro)
-            LessonPager(pager, Modifier.weight(1f), onTap = { x ->
+            ExperimentsPager(pager, Modifier.weight(1f), onTap = { x ->
                 onTap(reader.tapAction(x, pager.currentPage))
             }) { p ->
                 // таймлайн и лог — только на опыте, который их записал
                 val trace = snapshot.takeIf { p == page && showsTrace }
-                TopicPage(p, lesson, lessonCount, reader, ran, codes, reader.shownTab(tab, p), runner, trace)
+                TopicPage(p, topic, topicCount, reader, ran, codes, reader.shownTab(tab, p), runner, trace)
             }
 
             val logSize = if (showsTrace) snapshot.log.size else 0
@@ -223,13 +223,13 @@ fun LessonScreen(
                 onBack = onBack,
                 start = { StartButton(reader.startLabel(ran)) { nav.start(ran) } },
                 tabs = tabs,
-                action = {
-                    ExperimentActionButton(scenario, page, control, reader) {
+                step = {
+                    ExperimentStepButton(experiment, page, control, reader) {
                         tab = control.press(
                             page,
-                            scenarios[page - 1],
+                            experiments[page - 1],
                             scope,
-                            markRan = { id, run, actions -> progress.markRan(lesson.number, id, run, actions) },
+                            markRan = { id, run, steps -> progress.markRan(topic.number, id, run, steps) },
                             beforeRun = { repeat(2) { withFrameMillis { } } },
                             poll = { withFrameMillis { } },
                         )
@@ -237,7 +237,7 @@ fun LessonScreen(
                 },
                 onPrevious = { toPage(page - 1) },
                 onNext = { if (last) nav.finish(ran) else toPage(page + 1) },
-                nextKind = NextKind.of(last, hasNextLesson = nextLesson != null),
+                nextKind = NextKind.of(last, hasNextTopic = nextTopic != null),
             )
         }
     }
@@ -245,9 +245,9 @@ fun LessonScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс темы?",
-            text = "Опыты темы \"${lesson.title}\" снова станут непройденными, а прошлые оценки — забытыми.",
+            text = "Опыты темы \"${topic.title}\" снова станут непройденными, а прошлые оценки — забытыми.",
             onReset = {
-                progress.reset(lesson.number)
+                progress.reset(topic.number)
                 onReset()
                 control.reset()
             },
@@ -262,13 +262,13 @@ fun LessonScreen(
  * умирает с экраном, в том числе при повороте.
  */
 @Composable
-private fun rememberLessonRunner(lesson: Lesson): LessonRunner {
+private fun rememberExperimentRunner(topic: ExperimentTopic): ExperimentRunner {
     val context = LocalContext.current
-    val runners: LessonRunners = viewModel()
-    val runner = remember(lesson) { runners.runner(lesson, context) }
+    val runners: ExperimentsViewModel = viewModel()
+    val runner = remember(topic) { runners.runner(topic, context) }
     val activity = LocalActivity.current
     DisposableEffect(runner) {
-        onDispose { if (activity?.isChangingConfigurations != true) runners.release(lesson) }
+        onDispose { if (activity?.isChangingConfigurations != true) runners.release(topic) }
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runner, lifecycle) {
@@ -293,13 +293,13 @@ private value class ExperimentCodes(private val codes: List<String?>?) {
 
 /** Исходники опытов читаем и разбираем не на main: тема открывается сразу, код появляется следом. */
 @Composable
-private fun rememberExperimentCodes(lesson: Lesson, scenarios: List<Scenario>): ExperimentCodes {
+private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Experiment>): ExperimentCodes {
     val context = LocalContext.current
-    val codes by produceState<List<String?>?>(null, lesson) {
+    val codes by produceState<List<String?>?>(null, topic) {
         value = withContext(Dispatchers.Default) {
             fun asset(path: String) = runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }
                 .getOrDefault("")
-            ExperimentCode.forLesson(scenarios, asset(lesson.experimentsAsset), asset(lesson.studiedAsset))
+            ExperimentCode.forTopic(experiments, asset(topic.experimentsAsset), asset(topic.studiedAsset))
         }
     }
     return ExperimentCodes(codes)
@@ -309,24 +309,24 @@ private fun rememberExperimentCodes(lesson: Lesson, scenarios: List<Scenario>): 
 @Composable
 private fun TopicPage(
     page: Int,
-    lesson: Lesson,
-    lessonCount: Int,
-    reader: PracticeReader,
+    topic: ExperimentTopic,
+    topicCount: Int,
+    reader: ExperimentTopicReader,
     ran: Set<String>,
     codes: ExperimentCodes,
     tab: Tab,
-    runner: LessonRunner,
+    runner: ExperimentRunner,
     trace: TraceSnapshot?,
 ) {
-    val scenarios = runner.scenarios
+    val experiments = runner.experiments
     if (page == 0) {
-        LessonIntro(lesson, lessonCount, scenarios, { reader.isRan(it, ran) })
+        ExperimentTopicIntro(topic, topicCount, experiments, { reader.isRan(it, ran) })
         return
     }
     ExperimentPage(
-        topic = lesson.number,
+        topic = topic.number,
         number = page,
-        scenario = scenarios[page - 1],
+        experiment = experiments[page - 1],
         code = codes.code(page - 1),
         tab = tab,
         tracer = runner.tracer,
@@ -337,7 +337,7 @@ private fun TopicPage(
 
 /** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
 @Composable
-private fun IntroActions(
+private fun IntroTopBarActions(
     onHome: (() -> Unit)?,
     nightPalette: NightPalette?,
     onNightPalette: (NightPalette) -> Unit,
@@ -350,7 +350,7 @@ private fun IntroActions(
 
 /** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет), звезда отзыва ([feedback]) и на главный. */
 @Composable
-private fun ExperimentActions(
+private fun ExperimentTopBarActions(
     onHome: (() -> Unit)?,
     counter: @Composable () -> Unit,
     feedback: @Composable () -> Unit,
@@ -362,7 +362,7 @@ private fun ExperimentActions(
 
 /** Сколько опытов темы запущено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
 @Composable
-private fun ProgressCounter(reader: PracticeReader, ran: Set<String>, modifier: Modifier = Modifier) {
+private fun ProgressCounter(reader: ExperimentTopicReader, ran: Set<String>, modifier: Modifier = Modifier) {
     CounterText(
         reader.progressLabel(ran),
         widest = reader.widestProgressLabel,
@@ -382,7 +382,7 @@ private fun HomeButton(onHome: (() -> Unit)?) {
 
 /** Где я в теме: шаги и счётчик. На стартовом экране невидимы, но место держат — экран не скачет. */
 @Composable
-private fun StepsRow(page: Int, reader: PracticeReader, ran: Set<String>, finishing: Boolean, visible: Boolean) {
+private fun StepsRow(page: Int, reader: ExperimentTopicReader, ran: Set<String>, finishing: Boolean, visible: Boolean) {
     val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "steps")
     Row(
         Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
@@ -403,17 +403,17 @@ private fun StepsRow(page: Int, reader: PracticeReader, ran: Set<String>, finish
 
 /** Куда ведёт » на последнем опыте или › на остальных. */
 private enum class NextKind(val description: String) {
-    Experiment("Далее"),
-    Lesson("Следующая тема"),
-    Lessons("К темам"),
+    NextExperiment("Далее"),
+    NextTopic("Следующая тема"),
+    TopicList("К темам"),
     ;
 
     companion object {
         /** На последнем опыте » — дальше уже следующая тема или список тем. */
-        fun of(last: Boolean, hasNextLesson: Boolean) = when {
-            !last -> Experiment
-            hasNextLesson -> Lesson
-            else -> Lessons
+        fun of(last: Boolean, hasNextTopic: Boolean) = when {
+            !last -> NextExperiment
+            hasNextTopic -> NextTopic
+            else -> TopicList
         }
     }
 }
@@ -422,9 +422,9 @@ private enum class NextKind(val description: String) {
  * Листание темы: по страницам, к первому непройденному опыту, к следующей теме. Если пройдены все опыты, полоса
  * шагов перед уходом на миг зеленеет ([finishing]); если нет — уходим сразу ([leave]).
  */
-private class LessonNavigation(
+private class ExperimentsNavigation(
     private val pager: PagerState,
-    private val reader: PracticeReader,
+    private val reader: ExperimentTopicReader,
     private val scope: CoroutineScope,
     private val leave: () -> Unit,
 ) {
@@ -472,7 +472,7 @@ private class LessonNavigation(
  * ширины: левая треть — назад, остальное — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
  */
 @Composable
-private fun LessonPager(
+private fun ExperimentsPager(
     pager: PagerState,
     modifier: Modifier,
     onTap: (Float) -> Unit,
@@ -492,8 +492,8 @@ private fun LessonPager(
 
 /** Путь в шапке: на стартовом экране тема — в названии, на опыте путь ведёт и к стартовому экрану темы. */
 @Composable
-private fun LessonPath(lesson: Lesson, intro: Boolean, onBack: () -> Unit, toTopic: () -> Unit) {
-    PathLine(listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(lesson.title, toTopic)))
+private fun TopicPath(topic: ExperimentTopic, intro: Boolean, onBack: () -> Unit, toTopic: () -> Unit) {
+    PathLine(listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(topic.title, toTopic)))
 }
 
 /**
@@ -507,7 +507,7 @@ private fun BottomBar(
     onBack: () -> Unit,
     start: @Composable () -> Unit,
     tabs: @Composable (Modifier) -> Unit,
-    action: @Composable () -> Unit,
+    step: @Composable () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     nextKind: NextKind,
@@ -524,10 +524,10 @@ private fun BottomBar(
         }
         IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
         if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
-        Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { action() }
+        Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
         IconButton(onClick = onNext) {
             Icon(
-                if (nextKind == NextKind.Experiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
+                if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
                 contentDescription = nextKind.description,
             )
         }
@@ -546,26 +546,26 @@ private fun StartButton(label: String, onClick: () -> Unit) {
  * своим цветом, отмена — красная с ✕.
  */
 @Composable
-private fun ExperimentActionButton(
-    scenario: Scenario?,
+private fun ExperimentStepButton(
+    experiment: Experiment?,
     page: Int,
     control: ExperimentControl,
-    reader: PracticeReader,
+    reader: ExperimentTopicReader,
     onPress: () -> Unit,
 ) {
-    val action = control.action(page)
-    val step = scenario?.actions?.getOrNull(action)
-    val enabled = scenario != null && control.enabled(page, scenario)
-    val style = reader.actionStyle(action, step?.cancels == true)
+    val step = control.step(page)
+    val current = experiment?.steps?.getOrNull(step)
+    val enabled = experiment != null && control.enabled(page, experiment)
+    val style = reader.stepStyle(step, current?.cancels == true)
     Button(
         enabled = enabled,
         onClick = onPress,
         colors = style.colors(),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {
-        val icon = if (style == ActionStyle.Cancel) LabIcons.Close else LabIcons.Play
+        val icon = if (style == StepStyle.Cancel) LabIcons.Close else LabIcons.Play
         if (enabled) {
-            IconLabel(step?.label.orEmpty(), icon, iconFirst = true)
+            IconLabel(current?.label.orEmpty(), icon, iconFirst = true)
         } else {
             IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
         }
@@ -573,12 +573,12 @@ private fun ExperimentActionButton(
 }
 
 @Composable
-private fun ActionStyle.colors(): ButtonColors = when (this) {
-    ActionStyle.Primary -> ButtonDefaults.buttonColors()
+private fun StepStyle.colors(): ButtonColors = when (this) {
+    StepStyle.Primary -> ButtonDefaults.buttonColors()
 
-    ActionStyle.Alternative -> ButtonDefaults.buttonColors(LabTheme.colors.secondAction, LabTheme.colors.onSecondAction)
+    StepStyle.Alternative -> ButtonDefaults.buttonColors(LabTheme.colors.secondAction, LabTheme.colors.onSecondAction)
 
-    ActionStyle.Cancel -> ButtonDefaults.buttonColors(
+    StepStyle.Cancel -> ButtonDefaults.buttonColors(
         MaterialTheme.colorScheme.error,
         MaterialTheme.colorScheme.onError,
     )
@@ -586,7 +586,12 @@ private fun ActionStyle.colors(): ButtonColors = when (this) {
 
 /** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
 @Composable
-private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenario>, isRan: (Int) -> Boolean) {
+private fun ExperimentTopicIntro(
+    topic: ExperimentTopic,
+    topicCount: Int,
+    experiments: List<Experiment>,
+    isRan: (Int) -> Boolean,
+) {
     val content = MaterialTheme.colorScheme.onPrimaryContainer
     val muted = content.copy(alpha = 0.72f)
     Card(
@@ -602,22 +607,22 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
         ) {
             Column {
                 Text(
-                    "Тема ${lesson.number} из $lessonCount",
+                    "Тема ${topic.number} из $topicCount",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(lesson.title, style = MaterialTheme.typography.headlineSmall)
+                Text(topic.title, style = MaterialTheme.typography.headlineSmall)
             }
-            Text(lesson.summary, style = MaterialTheme.typography.bodyLarge)
+            Text(topic.summary, style = MaterialTheme.typography.bodyLarge)
             HorizontalDivider(color = content.copy(alpha = 0.2f))
             Column {
                 Text(
-                    experimentsCount(scenarios.size).replaceFirstChar { it.uppercase() } +
-                        " · пройдено ${scenarios.indices.count(isRan)}",
+                    experimentsCount(experiments.size).replaceFirstChar { it.uppercase() } +
+                        " · пройдено ${experiments.indices.count(isRan)}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
                 )
-                scenarios.forEachIndexed { i, scenario ->
+                experiments.forEachIndexed { i, experiment ->
                     Row(
                         Modifier.padding(vertical = LabTheme.spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -636,7 +641,7 @@ private fun LessonIntro(lesson: Lesson, lessonCount: Int, scenarios: List<Scenar
                             }
                         }
                         Text(
-                            scenario.title,
+                            experiment.title,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = LabTheme.spacing.s),
                         )
@@ -682,19 +687,19 @@ private fun ExperimentTabs(
 private fun ExperimentPage(
     topic: Int,
     number: Int,
-    scenario: Scenario,
+    experiment: Experiment,
     code: String?,
     tab: Tab,
     tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
 ) {
-    val timeline = scenario.timeline
+    val timeline = experiment.timeline
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
     Box(Modifier.fillMaxSize()) {
         when (tab) {
-            Tab.Code -> CodeView(scenario.description, code, bottomSpace = numberHeight)
+            Tab.Code -> CodeView(experiment.description, code, bottomSpace = numberHeight)
 
             Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 if (timeline?.mainPulse == true) MainThreadHeartbeat()
@@ -709,7 +714,7 @@ private fun ExperimentPage(
                 )
             }
 
-            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = scenario.logThreads)
+            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = experiment.logThreads)
         }
         Text(
             buildAnnotatedString {

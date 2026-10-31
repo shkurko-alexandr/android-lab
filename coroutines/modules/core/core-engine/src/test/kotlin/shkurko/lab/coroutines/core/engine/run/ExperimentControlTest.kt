@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 
 /** Кнопка опыта без экрана: опыт «идёт», пока хозяин говорит, что занят. */
 class ExperimentControlTest {
@@ -24,12 +24,12 @@ class ExperimentControlTest {
         val calls = mutableListOf<String>()
         var busy = false
 
-        override fun prepare(scenario: Scenario, action: Int) {
-            calls += "prepare ${scenario.id} $action"
+        override fun prepare(experiment: Experiment, step: Int) {
+            calls += "prepare ${experiment.id} $step"
         }
 
-        override fun run(scenario: Scenario, action: Int) {
-            calls += "run ${scenario.id} $action"
+        override fun run(experiment: Experiment, step: Int) {
+            calls += "run ${experiment.id} $step"
             busy = true
         }
 
@@ -42,23 +42,23 @@ class ExperimentControlTest {
     }
 
     private val host = FakeHost()
-    private val one = Scenario("one", "Один", "", action = {})
-    private val bell = Scenario(
+    private val one = Experiment("one", "Один", "", run = {})
+    private val bell = Experiment(
         "bell",
         "Звонок",
         "",
-        listOf(ExperimentAction("Ждать") {}, ExperimentAction("Позвонить") {}),
+        listOf(ExperimentStep("Ждать") {}, ExperimentStep("Позвонить") {}),
         Timeline(TimelineMode.CHRONOLOGY),
     )
-    private val reader = PracticeReader(lesson = 1, ids = listOf("one", "bell"), withoutTimeline = emptySet())
+    private val reader = ExperimentTopicReader(topic = 1, ids = listOf("one", "bell"), withoutTimeline = emptySet())
     private val control = ExperimentControl(host, reader)
     private val marked = mutableListOf<String>()
 
-    private fun TestScope.press(page: Int, scenario: Scenario, screen: CoroutineScope = this) = control.press(
+    private fun TestScope.press(page: Int, experiment: Experiment, screen: CoroutineScope = this) = control.press(
         page,
-        scenario,
+        experiment,
         screen,
-        markRan = { id, action, _ -> marked += "$id $action" },
+        markRan = { id, step, _ -> marked += "$id $step" },
         poll = { delay(16) },
     )
 
@@ -67,7 +67,7 @@ class ExperimentControlTest {
         val tab = press(1, one)
         testScheduler.runCurrent()
 
-        assertEquals(PracticeReader.Tab.Timeline, tab)
+        assertEquals(ExperimentTopicReader.Tab.Timeline, tab)
         assertEquals(listOf("one 0"), marked)
         assertEquals(listOf("prepare one 0", "run one 0"), host.calls)
         assertTrue(control.running)
@@ -84,7 +84,7 @@ class ExperimentControlTest {
         press(2, bell)
         testScheduler.runCurrent()
 
-        assertEquals(1, control.action(2), "кнопка предлагает «Позвонить»")
+        assertEquals(1, control.step(2), "кнопка предлагает «Позвонить»")
         assertTrue(control.enabled(2, bell), "звонить нужно, пока первый шаг ещё ждёт")
         host.busy = false
         testScheduler.advanceTimeBy(100)
@@ -124,7 +124,7 @@ class ExperimentControlTest {
         testScheduler.advanceTimeBy(100)
 
         control.reset()
-        assertEquals(0, control.action(2))
+        assertEquals(0, control.step(2))
         assertNull(control.lastRun)
     }
 }

@@ -1,6 +1,6 @@
 package shkurko.lab.coroutines.core.engine.progress
 
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.kit.designsystem.component.PageTap
@@ -10,11 +10,11 @@ import shkurko.lab.kit.designsystem.component.pageTap
  * Правила экрана темы опытов: страница 0 — стартовый экран, опыт `i` — страница `i + 1`.
  * Что пройдено, куда ведут кнопки и тапы, что показывать на таймлайне. Экран только рисует.
  *
- * @param ids id опытов темы по порядку ([Scenario.id]).
- * @param withoutTimeline id опытов без вкладки «Таймлайн» ([Scenario.timeline] = null).
+ * @param ids id опытов темы по порядку ([Experiment.id]).
+ * @param withoutTimeline id опытов без вкладки «Таймлайн» ([Experiment.timeline] = null).
  */
-class PracticeReader(
-    private val lesson: Int,
+class ExperimentTopicReader(
+    private val topic: Int,
     private val ids: List<String>,
     private val withoutTimeline: Set<String> = emptySet(),
 ) {
@@ -22,11 +22,11 @@ class PracticeReader(
 
     val lastPage: Int get() = count
 
-    fun isRan(index: Int, ran: Set<String>): Boolean = ExperimentProgress.key(lesson, ids[index]) in ran
+    fun isRan(index: Int, ran: Set<String>): Boolean = ExperimentProgress.key(topic, ids[index]) in ran
 
-    /** Часть действий опыта сделана, но не все — на полосе шагов наполовину зелёный. */
+    /** Часть шагов опыта сделана, но не все — на полосе шагов наполовину зелёный. */
     fun isStarted(index: Int, ran: Set<String>): Boolean =
-        !isRan(index, ran) && ran.any { it.startsWith(ExperimentProgress.key(lesson, ids[index]) + "#") }
+        !isRan(index, ran) && ran.any { it.startsWith(ExperimentProgress.key(topic, ids[index]) + "#") }
 
     /** Сколько опытов темы запускали — одно число для шапки темы, списка тем и главного экрана. */
     fun ranCount(ran: Set<String>): Int = ids.indices.count { isRan(it, ran) }
@@ -72,40 +72,40 @@ class PracticeReader(
 
     private fun hasTimeline(page: Int): Boolean = ids.getOrNull(page - 1) !in withoutTimeline
 
-    /** Какое действие опыта кнопка предложит после действия [done]: следующее, после последнего — снова первое. */
-    fun nextAction(done: Int, actions: Int): Int = (done + 1) % actions
+    /** Какой шаг опыта кнопка предложит после шага [done]: следующее, после последнего — снова первое. */
+    fun nextStep(done: Int, steps: Int): Int = (done + 1) % steps
 
     /**
-     * Можно ли нажать кнопку действия: пока опыт идёт — нет (учимся, а не протыкиваем бегом). Кроме второго шага
+     * Можно ли нажать кнопку шага: пока опыт идёт — нет (учимся, а не протыкиваем бегом). Кроме второго шага
      * хронологии: «Позвонить» или «Отменить всё» и нужны, пока первый шаг ещё идёт.
      */
-    fun actionEnabled(running: Boolean, next: Int, mode: TimelineMode): Boolean =
+    fun stepEnabled(running: Boolean, next: Int, mode: TimelineMode): Boolean =
         !running || (mode == TimelineMode.CHRONOLOGY && next > 0)
 
     /** Вид кнопки: смена вида — знак, что это другой шаг; отмена — красная. */
-    fun actionStyle(action: Int, cancels: Boolean): ActionStyle = when {
-        cancels -> ActionStyle.Cancel
-        action > 0 -> ActionStyle.Alternative
-        else -> ActionStyle.Primary
+    fun stepStyle(step: Int, cancels: Boolean): StepStyle = when {
+        cancels -> StepStyle.Cancel
+        step > 0 -> StepStyle.Alternative
+        else -> StepStyle.Primary
     }
 
-    /** Кнопка запуска на странице [page] предлагает действие [action] из [actions] — что из этого следует. */
-    fun run(page: Int, action: Int, actions: Int): Run =
-        Run(id = ids[page - 1], action = action, next = nextAction(action, actions), tab = tabAfterRun(page))
+    /** Кнопка запуска на странице [page] предлагает шаг [step] из [steps] — что из этого следует. */
+    fun run(page: Int, step: Int, steps: Int): Run =
+        Run(id = ids[page - 1], step = step, next = nextStep(step, steps), tab = tabAfterRun(page))
 
     /**
-     * Запуск опыта: [id] — отметить запущенным, [action] — какое действие выполнить,
+     * Запуск опыта: [id] — отметить запущенным, [step] — какой шаг выполнить,
      * [next] — что кнопка предложит потом, [tab] — где смотреть результат.
      */
-    data class Run(val id: String, val action: Int, val next: Int, val tab: Tab)
+    data class Run(val id: String, val step: Int, val next: Int, val tab: Tab)
 
     /** Тап по странице, как в теории ([pageTap]); на последнем опыте — как кнопка «Следующая тема». */
     fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
 
     private fun firstNotRun(ran: Set<String>): Int? = ids.indices.firstOrNull { !isRan(it, ran) }
 
-    /** Вид кнопки действия: первый шаг, второй шаг, отмена. */
-    enum class ActionStyle { Primary, Alternative, Cancel }
+    /** Вид кнопки шага: первый шаг, второй шаг, отмена. */
+    enum class StepStyle { Primary, Alternative, Cancel }
 
     /** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
     enum class Tab { Code, Timeline, Log }

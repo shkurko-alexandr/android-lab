@@ -11,23 +11,23 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
 
-object HotFlowsLesson : Lesson(
+object HotFlowsExperiments : ExperimentTopic(
     number = 15,
     title = "StateFlow и SharedFlow",
     summary = "Горячий поток живёт сам по себе: collect не заканчивается, поздний подписчик видит только " +
         "текущее. StateFlow хранит состояние, SharedFlow раздаёт события, shareIn делит один источник.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "state-flow",
                 title = "StateFlow",
                 description = "Экран подписан на CounterModel.count. Клики ставят 1, 1, 2, 2, 3, а потом 4 и 5 " +
@@ -53,7 +53,7 @@ object HotFlowsLesson : Lesson(
                 cancelAfter(scope, 2500, screen)
             },
 
-            Scenario(
+            Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
                 description = "Источник раз в 0,5 с меняет состояние и шлёт событие. Подписчики приходят " +
@@ -93,15 +93,15 @@ object HotFlowsLesson : Lesson(
                 cancelAfter(scope, 2500, a, b, c)
             },
 
-            Scenario(
+            Experiment(
                 id = "cold-vs-hot",
                 title = "Холодный и горячий",
                 description = "\"Два на холодный\": каждый подписчик запускает источник заново — " +
                     "\"читаю\" в логе вдвое чаще. \"Два на shareIn\": один источник со своей " +
                     "дорожкой на обоих, значения общие.",
                 timeline = Timeline(startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("Два на холодный") {
+                steps = listOf(
+                    ExperimentStep("Два на холодный") {
                         val cold = sensor()
                         val subs = List(2) { i ->
                             val n = CoroutineName("cold ${i + 1}")
@@ -112,7 +112,7 @@ object HotFlowsLesson : Lesson(
                         }
                         cancelAfter(scope, 2000, *subs.toTypedArray())
                     },
-                    ExperimentAction("Два на shareIn") {
+                    ExperimentStep("Два на shareIn") {
                         val hot = sensor().shareIn(
                             scope,
                             SharingStarted.WhileSubscribed(),
@@ -129,7 +129,7 @@ object HotFlowsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "while-subscribed",
                 title = "WhileSubscribed",
                 description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +

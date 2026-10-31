@@ -12,22 +12,22 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 6: опыты для экрана. Что изучаем — в Cancellation.kt.
 
-object CancellationLesson : Lesson(
+object CancellationExperiments : ExperimentTopic(
     number = 6,
     title = "Отмена: все нюансы",
     summary = "cancel() не останавливает корутину, а просит её остановиться. Корутина замечает просьбу " +
         "только в точках приостановки или при проверке isActive. Как не сломать это catch'ем и finally.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "cpu-loop-ignores-cancel",
                 title = "CPU-цикл и отмена",
                 description = "Два цикла считают 3 с на Default (6 шагов по 0,5 с), через 1 с их отменяют. " +
@@ -58,7 +58,7 @@ object CancellationLesson : Lesson(
                 cancelAfter(scope, 1000, a, b)
             },
 
-            Scenario(
+            Experiment(
                 id = "yield-shares-thread",
                 title = "yield делит поток",
                 logThreads = true,
@@ -80,7 +80,7 @@ object CancellationLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "blocking-cancel",
                 title = "Блокировка и отмена",
                 description = "Две корутины на IO спят 3 с, через 1 с их отменяют. Thread.sleep отмену " +
@@ -102,7 +102,7 @@ object CancellationLesson : Lesson(
                 cancelAfter(scope, 1000, a, b)
             },
 
-            Scenario(
+            Experiment(
                 id = "catch-swallows-cancel",
                 title = "catch глотает отмену",
                 description = "Обе корутины ждут в try, через 1 с их отменяют. \"swallow\" ловит Exception — " +
@@ -132,7 +132,7 @@ object CancellationLesson : Lesson(
                 cancelAfter(scope, 1000, a, b)
             },
 
-            Scenario(
+            Experiment(
                 id = "finally-non-cancellable",
                 title = "Уборка в finally",
                 description = "Через 1 с обе корутины отменяют, в finally они сохраняют данные 0,5 с. " +
@@ -164,7 +164,7 @@ object CancellationLesson : Lesson(
                 cancelAfter(scope, 1000, a, b)
             },
 
-            Scenario(
+            Experiment(
                 id = "with-timeout",
                 title = "withTimeout",
                 description = "Загрузка на 3 с с лимитом 1 с. withTimeout бросает TimeoutCancellationException — " +
@@ -186,7 +186,7 @@ object CancellationLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "cancel-children",
                 title = "cancelChildren",
                 description = "Через 1 с у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +

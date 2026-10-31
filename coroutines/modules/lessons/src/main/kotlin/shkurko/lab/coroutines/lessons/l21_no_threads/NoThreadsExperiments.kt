@@ -5,26 +5,26 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 21: опыты для экрана. Что изучаем — в NoThreads.kt.
 
-object NoThreadsLesson : Lesson(
+object NoThreadsExperiments : ExperimentTopic(
     number = 21,
     title = "Корутины без многопоточности",
     summary = "Приостановка нужна не только для потоков: ленивые генераторы, рекурсия без переполнения стека, " +
         "диалог и конечный автомат, которые читаются сверху вниз.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         val dialog = ConfirmDialog()
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "lazy-sequence",
                 title = "Ленивая sequence",
                 description = "squares() — бесконечная последовательность на sequence { yield }. take(3) берёт " +
@@ -37,15 +37,15 @@ object NoThreadsLesson : Lesson(
                     .forEach { logPlain("взял $it") }
             },
 
-            Scenario(
+            Experiment(
                 id = "deep-recursion",
                 title = "Глубокая рекурсия",
                 description = "Глубина цепочки из 100 000 узлов. «Обычная»: каждый уровень — кадр стека потока, " +
                     "стек кончается — StackOverflowError. «DeepRecursive»: DeepRecursiveFunction приостанавливается " +
                     "на callRecursive и хранит продолжения в куче — досчитывает до конца.",
                 timeline = null,
-                actions = listOf(
-                    ExperimentAction("Обычная") {
+                steps = listOf(
+                    ExperimentStep("Обычная") {
                         val name = CoroutineName("depth")
                         scope.launch(Dispatchers.Default + name) {
                             watch()
@@ -57,7 +57,7 @@ object NoThreadsLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("DeepRecursive") {
+                    ExperimentStep("DeepRecursive") {
                         val name = CoroutineName("depth")
                         scope.launch(Dispatchers.Default + name) {
                             watch()
@@ -68,15 +68,15 @@ object NoThreadsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "confirm-dialog",
                 title = "Диалог как suspend",
                 description = "«Удалить файлы»: корутина спрашивает и ждёт ответа в ask() — пунктир, main " +
                     "свободен. «Ответить «Да»»: ответ возвращается из ask(), и код продолжается следующей " +
                     "строкой. Сценарий с ожиданием пользователя читается сверху вниз, без колбэков.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
-                actions = listOf(
-                    ExperimentAction("Удалить файлы") {
+                steps = listOf(
+                    ExperimentStep("Удалить файлы") {
                         scope.launch(CoroutineName("delete")) {
                             watch()
                             log("спрашиваю: удалить 3 файла?")
@@ -86,7 +86,7 @@ object NoThreadsLesson : Lesson(
                             log(if (yes) "удаляю" else "отмена")
                         }
                     },
-                    ExperimentAction("Ответить «Да»") {
+                    ExperimentStep("Ответить «Да»") {
                         if (!dialog.reply(true)) {
                             logPlain("никто не спрашивал")
                         }
@@ -94,7 +94,7 @@ object NoThreadsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "traffic-light",
                 title = "Светофор-корутина",
                 description = "Конечный автомат без enum и таймеров: состояние — строка кода, переход — " +

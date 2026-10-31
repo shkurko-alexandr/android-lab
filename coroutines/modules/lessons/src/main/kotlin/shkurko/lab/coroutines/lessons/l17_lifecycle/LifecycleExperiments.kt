@@ -12,10 +12,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.LessonEnv
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
@@ -23,18 +23,18 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // scope опыта живёт, пока открыта тема, и переживает поворот — как viewModelScope;
 // screen.onScreen — работа экрана: её scope умирает с экраном, как lifecycleScope.
 
-object LifecycleLesson : Lesson(
+object LifecycleExperiments : ExperimentTopic(
     number = 17,
     title = "ViewModel и жизненный цикл",
     summary = "Что переживает поворот экрана, а что нет: viewModelScope против lifecycleScope, repeatOnLifecycle " +
         "в фоне, one-shot события и stateIn(WhileSubscribed). Опыты — с поворотом телефона и сворачиванием.",
 ) {
-    override fun scenarios(env: LessonEnv): List<Scenario> = with(env.tracer) {
+    override fun experiments(env: ExperimentEnv): List<Experiment> = with(env.tracer) {
         val scope = env.scope
         val screen = env.screen
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "rotation",
                 title = "Поворот экрана",
                 description = "Две загрузки по 6 с: «vm» — в scope, который живёт как viewModelScope, «экран» — " +
@@ -58,7 +58,7 @@ object LifecycleLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "repeat-on-lifecycle",
                 title = "Сверни приложение",
                 description = "Экран собирает тикер двумя способами. Сверни приложение на пару секунд и " +
@@ -91,15 +91,15 @@ object LifecycleLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "one-shot-event",
                 title = "Событие один раз",
                 description = "Через 1 с загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
                     "после него. «StateFlow»: новый экран получает последнее значение — Snackbar ещё раз. " +
                     "«Channel»: событие уже забрали — новый экран его не видит.",
                 timeline = Timeline(startWindow = 10.seconds),
-                actions = listOf(
-                    ExperimentAction("StateFlow") {
+                steps = listOf(
+                    ExperimentStep("StateFlow") {
                         val snackbar = MutableStateFlow<String?>(null)
                         scope.launch(CoroutineName("vm")) {
                             watch()
@@ -116,7 +116,7 @@ object LifecycleLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Channel") {
+                    ExperimentStep("Channel") {
                         val events = Events()
                         scope.launch(CoroutineName("vm")) {
                             watch()
@@ -136,15 +136,15 @@ object LifecycleLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "state-in-rotation",
                 title = "stateIn и поворот",
                 description = "vm держит источник через stateIn, экран 8 с его собирает. Поверни телефон. " +
                     "«Подписка 5 с» (WhileSubscribed(5000)): новый экран подписался быстрее 5 с — источник не " +
                     "заметил поворота. «Подписка 0 с»: источник остановился ✕ и запустился заново.",
                 timeline = Timeline(startWindow = 15.seconds),
-                actions = listOf(
-                    ExperimentAction("Подписка 5 с") {
+                steps = listOf(
+                    ExperimentStep("Подписка 5 с") {
                         val state = source().stateIn(
                             scope,
                             SharingStarted.WhileSubscribed(5000),
@@ -159,7 +159,7 @@ object LifecycleLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Подписка 0 с") {
+                    ExperimentStep("Подписка 0 с") {
                         val state = source().stateIn(
                             scope,
                             SharingStarted.WhileSubscribed(0),

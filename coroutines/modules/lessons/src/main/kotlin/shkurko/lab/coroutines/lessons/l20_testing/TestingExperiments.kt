@@ -13,26 +13,26 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо assert. runTest блокирует поток,
 // поэтому опыты запускают его на Dispatchers.IO. Код, который тестируем, — в Testing.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object TestingLesson : Lesson(
+object TestingExperiments : ExperimentTopic(
     number = 20,
     title = "Тестирование корутин и Flow",
     summary = "runTest и виртуальное время: delay мгновенный, время двигаешь сам. Standard и Unconfined, " +
         "backgroundScope для бесконечных потоков, Turbine для проверки Flow.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         val test = Dispatchers.IO + CoroutineName("тест")
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "virtual-time",
                 title = "Виртуальное время",
                 description = "slowSum ждёт 10 с. Внутри runTest delay не ждёт: планировщик сразу двигает " +
@@ -52,7 +52,7 @@ object TestingLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "advance-time",
                 title = "Шаги времени",
                 description = "Напоминания через 1 и 2 с. advanceTimeBy(1500) — сдвинуть время: сработало " +
@@ -75,15 +75,15 @@ object TestingLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "standard-unconfined",
                 title = "Порядок запуска",
                 description = "launch внутри runTest. «Standard» (по умолчанию): корутина встаёт в очередь — " +
                     "«после launch» раньше «в launch». «Unconfined»: корутина стартует сразу, до первой " +
                     "приостановки — порядок обратный. Unconfined удобен для сбора StateFlow в тесте.",
                 timeline = null,
-                actions = listOf(
-                    ExperimentAction("Standard") {
+                steps = listOf(
+                    ExperimentStep("Standard") {
                         scope.launch(test) {
                             runTest(StandardTestDispatcher()) {
                                 launch { logPlain("в launch") }
@@ -91,7 +91,7 @@ object TestingLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Unconfined") {
+                    ExperimentStep("Unconfined") {
                         scope.launch(test) {
                             runTest(UnconfinedTestDispatcher()) {
                                 launch { logPlain("в launch") }
@@ -102,7 +102,7 @@ object TestingLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "background-scope",
                 title = "backgroundScope",
                 description = "ticker() бесконечный. runTest ждёт всех своих детей — обычный launch с ним " +
@@ -123,7 +123,7 @@ object TestingLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "turbine",
                 title = "Turbine",
                 description = "Counter — StateFlow, как ViewModel. test { } из Turbine подписывается на поток: " +

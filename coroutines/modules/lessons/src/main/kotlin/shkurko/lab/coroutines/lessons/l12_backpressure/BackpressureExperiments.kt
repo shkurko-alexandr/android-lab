@@ -10,22 +10,22 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 12: опыты для экрана. Что изучаем — в Backpressure.kt.
 
-object BackpressureLesson : Lesson(
+object BackpressureExperiments : ExperimentTopic(
     number = 12,
     title = "Flow: backpressure",
     summary = "Быстрый источник и медленный коллектор: без буфера источник ждёт. buffer, conflate, " +
         "collectLatest, debounce и sample — пять способов развести их по-разному.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "slow-collector",
                 title = "Медленный коллектор",
                 description = "Источник даёт значение раз в 0,2 с, коллектор тратит на каждое 0,5 с. " +
@@ -40,7 +40,7 @@ object BackpressureLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "buffer",
                 title = "buffer",
                 description = "buffer() ставит канал между источником и коллектором: источник уходит " +
@@ -57,7 +57,7 @@ object BackpressureLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "conflate",
                 title = "conflate",
                 description = "conflate() — буфер на одно последнее значение. Пока коллектор занят, " +
@@ -74,7 +74,7 @@ object BackpressureLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "collect-latest",
                 title = "collectLatest",
                 description = "Новое значение ОТМЕНЯЕТ обработку старого и начинает заново. Каждое " +
@@ -89,7 +89,7 @@ object BackpressureLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "debounce",
                 title = "debounce",
                 description = "Набор текста: буквы через 0,1 с, потом пауза. searchQueries ждёт 0,3 с " +
@@ -105,7 +105,7 @@ object BackpressureLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "sample",
                 title = "sample",
                 description = "Загрузка сообщает прогресс каждые 0,1 с, а экрану хватит раза в " +

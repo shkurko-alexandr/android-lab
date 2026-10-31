@@ -9,13 +9,13 @@ class ExperimentCodeTest {
     fun extractsBodiesInOrderIgnoringParensAndTemplatesInDescription() {
         val source = """
             listOf(
-                Scenario(
+                Experiment(
                     title = "Первый (1 с)",
                     description = "Скобка ) в тексте и шаблон ${'$'}{if (x) "a" else "b"}",
                 ) {
                     scope.launch { log("один") }
                 },
-                Scenario(title = "Второй", clearTrace = false) {
+                Experiment(title = "Второй", clearTrace = false) {
                     log("два")
                 },
             )
@@ -28,20 +28,20 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun experimentWithSeveralActionsGivesBodyPerAction() {
+    fun experimentWithSeveralStepsGivesBodyPerStep() {
         val source = """
-            Scenario(
+            Experiment(
                 id = "doorbell",
                 title = "Звонок",
                 description = "…",
-                actions = listOf(
-                    ExperimentAction("Ждать звонка") {
+                steps = listOf(
+                    ExperimentStep("Ждать звонка") {
                         scope.launch { doorbell.awaitGuest() }
                     },
-                    ExperimentAction("Позвонить") { doorbell.ring("Курьер") },
+                    ExperimentStep("Позвонить") { doorbell.ring("Курьер") },
                 ),
             ),
-            Scenario(id = "next", title = "Следующий", description = "…") {
+            Experiment(id = "next", title = "Следующий", description = "…") {
                 log("три")
             }
         """.trimIndent()
@@ -72,10 +72,10 @@ class ExperimentCodeTest {
             /** Не вызывается. */
             suspend fun unused(): Int = 1
         """.trimIndent()
-        val experiments = """
-            object DemoLesson : Lesson(number = 1, title = "Демо", summary = "") {
-                override fun scenarios(scope: CoroutineScope, tracer: Tracer) = listOf(
-                    Scenario(id = "a", title = "A", description = "") { fun local() = 1 },
+        val experimentsSource = """
+            object DemoExperiments : ExperimentTopic(number = 1, title = "Демо", summary = "") {
+                override fun experiments(scope: CoroutineScope, tracer: Tracer) = listOf(
+                    Experiment(id = "a", title = "A", description = "") { fun local() = 1 },
                 )
 
                 /** Тяжёлая работа. */
@@ -90,7 +90,7 @@ class ExperimentCodeTest {
                 "class Doorbell {\n    fun ring(guest: String): Boolean {\n        return true\n    }\n}",
                 "suspend fun heavy() = withContext(Dispatchers.Default) {\n    delay(100.milliseconds)\n}",
             ),
-            ExperimentCode.studied("""doorbell.ring("x"); job.cancel(); heavy()""", listOf(studied, experiments)),
+            ExperimentCode.studied("""doorbell.ring("x"); job.cancel(); heavy()""", listOf(studied, experimentsSource)),
         )
     }
 
@@ -141,7 +141,7 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun renderLabelsSeveralActionsAndAddsStudiedCode() {
+    fun renderLabelsSeveralStepsAndAddsStudiedCode() {
         val code = ExperimentCode.render(
             labels = listOf("Ждать", "Позвонить"),
             bodies = listOf("wait()", "ring()"),

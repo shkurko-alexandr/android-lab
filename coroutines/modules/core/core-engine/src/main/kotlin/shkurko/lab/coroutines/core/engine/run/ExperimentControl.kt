@@ -7,15 +7,15 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 
-/** Где идут опыты темы: готовит таймлайн, запускает действие, знает, идёт ли ещё опыт, останавливает его. */
+/** Где идут опыты темы: готовит таймлайн, запускает шаг, знает, идёт ли ещё опыт, останавливает его. */
 interface ExperimentHost {
-    fun prepare(scenario: Scenario, action: Int)
+    fun prepare(experiment: Experiment, step: Int)
 
-    fun run(scenario: Scenario, action: Int)
+    fun run(experiment: Experiment, step: Int)
 
     fun isBusy(): Boolean
 
@@ -24,11 +24,11 @@ interface ExperimentHost {
 
 /**
  * Кнопка опыта — правило 6 `docs/specs/experiments.md`: что она предлагает на странице, идёт ли опыт, какой запускали
- * последним. Живёт в [LessonRunner] и переживает поворот; экран только читает состояние и сообщает о нажатии,
+ * последним. Живёт в [ExperimentRunner] и переживает поворот; экран только читает состояние и сообщает о нажатии,
  * уходе со страницы и сбросе. Состояние — Compose state: экран перерисовывается, когда оно меняется.
  */
-class ExperimentControl(private val host: ExperimentHost, private val reader: PracticeReader) {
-    private val nextActions = mutableStateMapOf<Int, Int>()
+class ExperimentControl(private val host: ExperimentHost, private val reader: ExperimentTopicReader) {
+    private val nextSteps = mutableStateMapOf<Int, Int>()
 
     /** Страница опыта, который запускали последним: его таймлайн и лог показываются только на ней. */
     var lastRun by mutableStateOf<Int?>(null)
@@ -40,12 +40,12 @@ class ExperimentControl(private val host: ExperimentHost, private val reader: Pr
 
     private var watch: Job? = null
 
-    /** Какое действие опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить». */
-    fun action(page: Int): Int = nextActions[page] ?: 0
+    /** Какой шаг опыта предложит кнопка: у «звонка» — «Ждать звонка», потом «Позвонить». */
+    fun step(page: Int): Int = nextSteps[page] ?: 0
 
     /** Кнопку можно нажать: опыт не идёт или это второй шаг хронологии — он нужен, пока первый ещё идёт. */
-    fun enabled(page: Int, scenario: Scenario): Boolean =
-        reader.actionEnabled(running && page == lastRun, action(page), scenario.timeline?.mode ?: TimelineMode.SEPARATE)
+    fun enabled(page: Int, experiment: Experiment): Boolean =
+        reader.stepEnabled(running && page == lastRun, step(page), experiment.timeline?.mode ?: TimelineMode.SEPARATE)
 
     /**
      * Нажали кнопку на странице [page]: отметить в прогрессе ([markRan]), подготовить таймлайн сразу, а запустить —
@@ -54,22 +54,22 @@ class ExperimentControl(private val host: ExperimentHost, private val reader: Pr
      */
     fun press(
         page: Int,
-        scenario: Scenario,
+        experiment: Experiment,
         scope: CoroutineScope,
-        markRan: (id: String, action: Int, actions: Int) -> Unit,
+        markRan: (id: String, step: Int, steps: Int) -> Unit,
         beforeRun: suspend () -> Unit = {},
         poll: suspend () -> Unit,
-    ): PracticeReader.Tab {
-        val run = reader.run(page, action(page), scenario.actions.size)
-        markRan(run.id, run.action, scenario.actions.size)
-        nextActions[page] = run.next
-        host.prepare(scenario, run.action)
+    ): ExperimentTopicReader.Tab {
+        val run = reader.run(page, step(page), experiment.steps.size)
+        markRan(run.id, run.step, experiment.steps.size)
+        nextSteps[page] = run.next
+        host.prepare(experiment, run.step)
         lastRun = page
         running = true
         watch?.cancel()
         watch = scope.launch {
             beforeRun()
-            host.run(scenario, run.action)
+            host.run(experiment, run.step)
             awaitEnd(poll)
         }
         return run.tab
@@ -91,7 +91,7 @@ class ExperimentControl(private val host: ExperimentHost, private val reader: Pr
 
     /** Прогресс темы сброшен: кнопки снова предлагают первые шаги. */
     fun reset() {
-        nextActions.clear()
+        nextSteps.clear()
         lastRun = null
     }
 

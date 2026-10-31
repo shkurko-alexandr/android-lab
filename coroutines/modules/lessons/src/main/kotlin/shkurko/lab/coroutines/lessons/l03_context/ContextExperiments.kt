@@ -11,23 +11,23 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 3: опыты для экрана. Что изучаем — в Context.kt.
 
-object ContextLesson : Lesson(
+object ContextExperiments : ExperimentTopic(
     number = 3,
     title = "CoroutineContext",
     summary = "Контекст — \"паспорт\" корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
         "Как он складывается (+), наследуется и временно меняется.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "context-elements",
                 title = "Контекст по ключам",
                 description = "Контекст — набор элементов по ключам, как map: каждый достаём через " +
@@ -55,7 +55,7 @@ object ContextLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "inheritance",
                 title = "Наследование",
                 logThreads = true,
@@ -86,7 +86,7 @@ object ContextLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "custom-element",
                 title = "Свой элемент",
                 description = "RequestId — наш элемент контекста: класс и его ключ Key (ниже). Положили в " +
@@ -114,7 +114,7 @@ object ContextLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "with-context-temporary",
                 title = "Контекст на время",
                 logThreads = true,
@@ -136,7 +136,7 @@ object ContextLesson : Lesson(
                 // под вопросом: похож на 1.4 «suspend — не фон»
             },
 
-            Scenario(
+            Experiment(
                 id = "thread-local",
                 title = "ThreadLocal теряется",
                 logThreads = true,
@@ -156,7 +156,7 @@ object ContextLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "thread-local-element",
                 title = "asContextElement",
                 logThreads = true,

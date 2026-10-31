@@ -6,13 +6,13 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader.Tab
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.Tab
 import shkurko.lab.kit.designsystem.component.PageTap
 
-class PracticeReaderTest {
+class ExperimentTopicReaderTest {
 
     private val ids = listOf("a", "b", "c")
-    private val reader = PracticeReader(lesson = 2, ids = ids)
+    private val reader = ExperimentTopicReader(topic = 2, ids = ids)
     private fun ran(vararg indexes: Int) = indexes.map { ExperimentProgress.key(2, ids[it]) }.toSet()
 
     @Test
@@ -26,7 +26,7 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun runsOfAnotherLessonDoNotCount() {
+    fun runsOfAnotherTopicDoNotCount() {
         val other = setOf(ExperimentProgress.key(3, "a"))
         assertEquals(0, reader.ranCount(other))
         assertEquals("Начать", reader.startLabel(other))
@@ -41,7 +41,7 @@ class PracticeReaderTest {
 
     @Test
     fun experimentWithoutTimelineHasNoTimelineTabAndRunOpensLog() {
-        val reader = PracticeReader(lesson = 2, ids = ids, withoutTimeline = setOf("b"))
+        val reader = ExperimentTopicReader(topic = 2, ids = ids, withoutTimeline = setOf("b"))
 
         assertEquals(listOf(Tab.Code, Tab.Timeline, Tab.Log), reader.tabs(page = 1))
         assertEquals(Tab.Timeline, reader.tabAfterRun(page = 1))
@@ -60,18 +60,18 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun buttonOffersActionsInOrderThenStartsOver() {
-        assertEquals(1, reader.nextAction(done = 0, actions = 2))
-        assertEquals(0, reader.nextAction(done = 1, actions = 2))
-        assertEquals(0, reader.nextAction(done = 0, actions = 1))
+    fun buttonOffersStepsInOrderThenStartsOver() {
+        assertEquals(1, reader.nextStep(done = 0, steps = 2))
+        assertEquals(0, reader.nextStep(done = 1, steps = 2))
+        assertEquals(0, reader.nextStep(done = 0, steps = 1))
     }
 
     @Test
-    fun runMarksItsExperimentOffersNextActionAndOpensWhereResultIsSeen() {
-        val reader = PracticeReader(lesson = 2, ids = ids, withoutTimeline = setOf("b"))
+    fun runMarksItsExperimentOffersNextStepAndOpensWhereResultIsSeen() {
+        val reader = ExperimentTopicReader(topic = 2, ids = ids, withoutTimeline = setOf("b"))
 
-        assertEquals(PracticeReader.Run(id = "a", action = 1, next = 0, tab = Tab.Timeline), reader.run(1, 1, 2))
-        assertEquals(PracticeReader.Run(id = "b", action = 0, next = 0, tab = Tab.Log), reader.run(2, 0, 1))
+        assertEquals(ExperimentTopicReader.Run(id = "a", step = 1, next = 0, tab = Tab.Timeline), reader.run(1, 1, 2))
+        assertEquals(ExperimentTopicReader.Run(id = "b", step = 0, next = 0, tab = Tab.Log), reader.run(2, 0, 1))
     }
 
     @Test
@@ -97,7 +97,7 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun progressMarksRunAndResetsOnlyItsLesson() {
+    fun progressMarksRunAndResetsOnlyItsTopic() {
         var saved = emptySet<String>()
         val progress = ExperimentProgress(load = { setOf("3/a") }, save = { saved = it })
         progress.markRan(2, "b")
@@ -107,8 +107,8 @@ class PracticeReaderTest {
     }
 
     @Test
-    fun experimentWithSomeActionsDoneIsStartedButNotRan() {
-        val started = setOf(ExperimentProgress.actionKey(2, "a", 0))
+    fun experimentWithSomeStepsDoneIsStartedButNotRan() {
+        val started = setOf(ExperimentProgress.stepKey(2, "a", 0))
         assertTrue(reader.isStarted(0, started))
         assertFalse(reader.isRan(0, started))
         assertEquals("Начать", reader.startLabel(started), "недоделанный опыт — ещё не пройден")
@@ -118,20 +118,20 @@ class PracticeReaderTest {
 
     @Test
     fun buttonIsOffWhileExperimentRunsExceptNextStepOfChronology() {
-        assertTrue(reader.actionEnabled(running = false, next = 0, TimelineMode.SEPARATE))
-        assertFalse(reader.actionEnabled(running = true, next = 1, TimelineMode.SEPARATE), "не протыкивать бегом")
-        assertFalse(reader.actionEnabled(running = true, next = 1, TimelineMode.COMPARE))
-        assertTrue(reader.actionEnabled(running = true, next = 1, TimelineMode.CHRONOLOGY), "«Позвонить», пока ждёт")
+        assertTrue(reader.stepEnabled(running = false, next = 0, TimelineMode.SEPARATE))
+        assertFalse(reader.stepEnabled(running = true, next = 1, TimelineMode.SEPARATE), "не протыкивать бегом")
+        assertFalse(reader.stepEnabled(running = true, next = 1, TimelineMode.COMPARE))
+        assertTrue(reader.stepEnabled(running = true, next = 1, TimelineMode.CHRONOLOGY), "«Позвонить», пока ждёт")
         assertFalse(
-            reader.actionEnabled(running = true, next = 0, TimelineMode.CHRONOLOGY),
+            reader.stepEnabled(running = true, next = 0, TimelineMode.CHRONOLOGY),
             "цикл пройден — ждём конца",
         )
     }
 
     @Test
     fun secondStepLooksDifferentAndCancelIsRed() {
-        assertEquals(PracticeReader.ActionStyle.Primary, reader.actionStyle(action = 0, cancels = false))
-        assertEquals(PracticeReader.ActionStyle.Alternative, reader.actionStyle(action = 1, cancels = false))
-        assertEquals(PracticeReader.ActionStyle.Cancel, reader.actionStyle(action = 1, cancels = true))
+        assertEquals(ExperimentTopicReader.StepStyle.Primary, reader.stepStyle(step = 0, cancels = false))
+        assertEquals(ExperimentTopicReader.StepStyle.Alternative, reader.stepStyle(step = 1, cancels = false))
+        assertEquals(ExperimentTopicReader.StepStyle.Cancel, reader.stepStyle(step = 1, cancels = true))
     }
 }

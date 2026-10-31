@@ -6,22 +6,22 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
 
-object BridgesLesson : Lesson(
+object BridgesExperiments : ExperimentTopic(
     number = 16,
     title = "callbackFlow и channelFlow",
     summary = "Мосты к старому коду: callbackFlow превращает слушателя в Flow и снимает его в awaitClose. " +
         "channelFlow — поток, в который шлют несколько корутин.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "callback-flow",
                 title = "callbackFlow",
                 logThreads = true,
@@ -29,8 +29,8 @@ object BridgesLesson : Lesson(
                     "регистрирует его при collect. Поток кончается — awaitClose снимает слушателя: " +
                     "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1,5 с " +
                     "экран отменяют — GPS останавливается, батарею не тратим.",
-                actions = listOf(
-                    ExperimentAction("take(4)") {
+                steps = listOf(
+                    ExperimentStep("take(4)") {
                         // gps сам пишет в лог: register, unregister
                         val gps = GpsSource { logPlain(it) }
                         scope.launch(CoroutineName("map")) {
@@ -43,7 +43,7 @@ object BridgesLesson : Lesson(
                             log("collect закончился")
                         }
                     },
-                    ExperimentAction("Уйти с экрана") {
+                    ExperimentStep("Уйти с экрана") {
                         val gps = GpsSource { logPlain(it) }
                         val name = CoroutineName("screen")
                         val screen = scope.launch(name) {
@@ -64,7 +64,7 @@ object BridgesLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "no-await-close",
                 title = "Без awaitClose",
                 description = "callbackFlow без awaitClose: блок кончается сразу, а слушатель остался бы " +
@@ -83,7 +83,7 @@ object BridgesLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "channel-flow",
                 title = "channelFlow",
                 description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0,3 с) и сеть " +

@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Какие опыты прошли: опыт пройден, когда сделаны все его действия. Ключ пройденного — «тема/id опыта» ([key]),
- * сделанного действия — «тема/id#номер» ([actionKey]).
+ * Какие опыты прошли: опыт пройден, когда сделаны все его шаги. Ключ пройденного — «тема/id опыта» ([key]),
+ * сделанного шага — «тема/id#номер» ([stepKey]).
  * Один экземпляр на приложение; все вызовы — с главного потока. Хранилище передаётся функциями,
  * чтобы в тестах обойтись без SharedPreferences.
  */
@@ -24,19 +24,19 @@ class ExperimentProgress(private val load: () -> Set<String>, private val save: 
     private val _ran = MutableStateFlow(load())
     val ran: StateFlow<Set<String>> = _ran.asStateFlow()
 
-    /** Сделано действие [action] из [actions]; сделаны все — опыт пройден. */
-    fun markRan(lesson: Int, experiment: String, action: Int = 0, actions: Int = 1) {
+    /** Сделан шаг [step] из [steps]; сделаны все — опыт пройден. */
+    fun markRan(topic: Int, experiment: String, step: Int = 0, steps: Int = 1) {
         val before = _ran.value
         _ran.update { ids ->
-            val withAction = ids + actionKey(lesson, experiment, action)
-            val allDone = (0 until actions).all { actionKey(lesson, experiment, it) in withAction }
-            if (allDone) withAction + key(lesson, experiment) else withAction
+            val withStep = ids + stepKey(topic, experiment, step)
+            val allDone = (0 until steps).all { stepKey(topic, experiment, it) in withStep }
+            if (allDone) withStep + key(topic, experiment) else withStep
         }
         if (_ran.value != before) save(_ran.value)
     }
 
-    fun reset(lesson: Int) {
-        _ran.update { ids -> ids.filterNot { it.startsWith("$lesson/") }.toSet() }
+    fun reset(topic: Int) {
+        _ran.update { ids -> ids.filterNot { it.startsWith("$topic/") }.toSet() }
         save(_ran.value)
     }
 
@@ -48,8 +48,8 @@ class ExperimentProgress(private val load: () -> Set<String>, private val save: 
     companion object {
         private const val KEY = "ran"
 
-        fun key(lesson: Int, experiment: String) = "$lesson/$experiment"
+        fun key(topic: Int, experiment: String) = "$topic/$experiment"
 
-        fun actionKey(lesson: Int, experiment: String, action: Int) = "${key(lesson, experiment)}#$action"
+        fun stepKey(topic: Int, experiment: String, step: Int) = "${key(topic, experiment)}#$step"
     }
 }

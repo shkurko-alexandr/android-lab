@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -24,25 +24,25 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // Урок 18: опыты для экрана. Что изучаем — в Search.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object SearchLesson : Lesson(
+object SearchExperiments : ExperimentTopic(
     number = 18,
     title = "Мини-фича «поиск»",
     summary = "Поиск по мере набора целиком: debounce и flatMapLatest против лишних запросов, UiState через " +
         "combine, сначала кэш — потом сеть, ошибка сети не ломает поиск.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         val cache = mutableMapOf<String, List<String>>()
 
         listOf(
-            Scenario(
+            Experiment(
                 id = "fast-typing",
                 title = "Быстрый набор",
                 description = "Пользователь печатает «поток» по букве раз в 0,1 с, запрос идёт 0,3 с. «Без " +
                     "debounce»: запрос на каждую букву — пять дорожек, старые отменяет flatMapLatest ✕. «С " +
                     "debounce»: searchAs ждёт паузу в наборе — один запрос по готовому слову.",
                 timeline = Timeline(TimelineMode.COMPARE),
-                actions = listOf(
-                    ExperimentAction("Без debounce") {
+                steps = listOf(
+                    ExperimentStep("Без debounce") {
                         scope.launch(CoroutineName("экран")) {
                             watch()
                             suspended("collect") {
@@ -52,7 +52,7 @@ object SearchLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("С debounce") {
+                    ExperimentStep("С debounce") {
                         scope.launch(CoroutineName("экран")) {
                             watch()
                             suspended("collect") {
@@ -65,7 +65,7 @@ object SearchLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "search-state",
                 title = "UiState: combine",
                 description = "Ввод — StateFlow, ответы — searchAs по нему. searchState() собирает их через " +
@@ -88,15 +88,15 @@ object SearchLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "cache-first",
                 title = "Сначала кэш",
                 description = "Поиск «поток» через cachedSearch. «Первый раз»: кэш пуст — экран ждёт сеть 0,3 с. " +
                     "«Второй раз»: результат из кэша сразу, свежий из сети — следом. Так работает " +
                     "offline-first: экран не пустой, даже пока сеть думает или её нет.",
                 timeline = Timeline(TimelineMode.COMPARE),
-                actions = listOf(
-                    ExperimentAction("Первый раз") {
+                steps = listOf(
+                    ExperimentStep("Первый раз") {
                         cache.clear()
                         scope.launch(CoroutineName("экран")) {
                             watch()
@@ -107,7 +107,7 @@ object SearchLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Второй раз") {
+                    ExperimentStep("Второй раз") {
                         scope.launch(CoroutineName("экран")) {
                             watch()
                             suspended("collect") {
@@ -120,14 +120,14 @@ object SearchLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "network-error",
                 title = "Ошибка сети",
                 description = "Запросы «кот» (сеть падает) и через 0,6 с «поток». «catch снаружи»: ошибка " +
                     "доходит до catch за flatMapLatest — поток поиска закончен, «поток» уже не ищется. " +
                     "«catch внутри»: orError ловит ошибку одного запроса — следующий работает.",
-                actions = listOf(
-                    ExperimentAction("catch снаружи") {
+                steps = listOf(
+                    ExperimentStep("catch снаружи") {
                         scope.launch(CoroutineName("экран")) {
                             watch()
                             suspended("collect") {
@@ -138,7 +138,7 @@ object SearchLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("catch внутри") {
+                    ExperimentStep("catch внутри") {
                         scope.launch(CoroutineName("экран")) {
                             watch()
                             suspended("collect") {

@@ -14,9 +14,9 @@ app/                     :app — Application (LabApplication), MainActivity (La
 modules/lessons/         :lessons — уроки (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
-                         model (Lesson, Scenario, Timeline — из чего опыты), trace (Tracer — запись),
-                         progress (ExperimentProgress, PracticeReader — что пройдено), code (ExperimentCode —
-                         вкладка «Код»), run (LessonRunner, ExperimentControl — запуск и кнопка),
+                         model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
+                         progress (ExperimentProgress, ExperimentTopicReader — что пройдено), code (ExperimentCode —
+                         вкладка «Код»), run (ExperimentRunner, ExperimentControl — запуск и кнопка),
                          timeline (модель вида таймлайна, без Compose), ui (Composable — только рисуют)
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
@@ -35,8 +35,8 @@ playground/              консольные примеры к урокам (о
   метрики — `/tech-review arch`).
 
 ## Урок = 4 части
-В приложении урок называется **темой опытов** (раздел «Опыты»), сценарий урока — **опытом**: страница с вкладками
-«Код · Таймлайн · Лог». Код опыта на экране — тело `Scenario { … }` из исходника (`ExperimentCode`), поэтому в теле
+Опыты урока в приложении — **тема опытов** (`ExperimentTopic`, раздел «Опыты»), каждый — **опыт** (`Experiment`): страница с вкладками
+«Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника (`ExperimentCode`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
 
 1. `modules/lessons/.../lessons/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
@@ -45,7 +45,7 @@ playground/              консольные примеры к урокам (о
 3. Тесты в `modules/lessons/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
-После урока: добавить его в `allLessons` (убрать из `plannedLessons`), отметить в `docs/ROADMAP.md`,
+После урока: добавить его в `experimentTopics` (убрать из `plannedTopics`), отметить в `docs/ROADMAP.md`,
 пополнить карточки теории (в т.ч. «Лучшие практики» и «Устранение проблем»).
 
 ## Теория

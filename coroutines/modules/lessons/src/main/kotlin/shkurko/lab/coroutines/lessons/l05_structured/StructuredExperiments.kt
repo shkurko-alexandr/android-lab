@@ -13,9 +13,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -26,16 +26,16 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
  * В этом уроке нет отдельной «логики»: правила structured concurrency проверяются
  * «тестами-исследованиями» в StructuredConcurrencyTest.kt — открой их после экрана.
  */
-object StructuredLesson : Lesson(
+object StructuredExperiments : ExperimentTopic(
     number = 5,
     title = "Structured concurrency и Job",
     summary = "Корутины образуют дерево. Родитель ждёт детей, отмена идёт вниз, ошибка — вверх. " +
         "Благодаря этому корутины не \"теряются\" и не утекают.",
 ) {
     @OptIn(DelicateCoroutinesApi::class)
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "parent-waits",
                 title = "Родитель ждёт детей",
                 description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
@@ -65,7 +65,7 @@ object StructuredLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "cancel-down",
                 title = "Отмена идёт вниз",
                 description = "Через 1 с отменяем родителя. Отмена автоматически распространяется на всех детей " +
@@ -97,7 +97,7 @@ object StructuredLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "error-up",
                 title = "Ошибка идёт вверх",
                 description = "Через 1 с \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
@@ -125,7 +125,7 @@ object StructuredLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "supervisor-job",
                 title = "SupervisorJob",
                 description =
@@ -153,7 +153,7 @@ object StructuredLesson : Lesson(
                     pause(2000)
                 }
             },
-            Scenario(
+            Experiment(
                 id = "child-cancel",
                 title = "Отмена ребёнка",
                 description = "Отменяем только \"child B\". Отмена (в отличие от ошибки) НЕ идёт вверх: " +
@@ -177,15 +177,15 @@ object StructuredLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "job-states",
                 title = "Состояния Job",
                 description = "New → Active → Completing → Completed, при отмене — Cancelling → Cancelled. " +
                     "В логе на каждом этапе все три флага. «Завершение»: тело кончилось, а ребёнок ещё " +
                     "работает — Completing. «Отмена»: cancel(), а finally ещё убирает — Cancelling: " +
                     "isActive уже false, isCompleted ещё false.",
-                actions = listOf(
-                    ExperimentAction("Завершение") {
+                steps = listOf(
+                    ExperimentStep("Завершение") {
                         scope.launch(CoroutineName("observer")) {
                             watch()
                             val job = launch(
@@ -210,7 +210,7 @@ object StructuredLesson : Lesson(
                             log("Completed: ${job.flags()}")
                         }
                     },
-                    ExperimentAction("Отмена") {
+                    ExperimentStep("Отмена") {
                         scope.launch(CoroutineName("observer")) {
                             watch()
                             val job = launch(CoroutineName("job")) {
@@ -235,7 +235,7 @@ object StructuredLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "broken-tree",
                 title = "Job() рвёт дерево",
                 description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
@@ -268,7 +268,7 @@ object StructuredLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "global-scope",
                 title = "GlobalScope — утечка",
                 description =
@@ -277,8 +277,8 @@ object StructuredLesson : Lesson(
                         "и уход с экрана её не остановит (Logcat, тег System.out). Поэтому GlobalScope " +
                         "помечен @DelicateCoroutinesApi.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, startWindow = 6.seconds, logEnds = true),
-                actions = listOf(
-                    ExperimentAction("Запустить") {
+                steps = listOf(
+                    ExperimentStep("Запустить") {
                         scope.launch(CoroutineName("local")) {
                             watch()
                             repeat(5) { second ->
@@ -295,7 +295,7 @@ object StructuredLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Отменить всё", cancels = true) {
+                    ExperimentStep("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
                     },
                 ),

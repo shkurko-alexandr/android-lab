@@ -3,12 +3,12 @@ package shkurko.lab.coroutines
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.core.engine.ui.LessonScreen
-import shkurko.lab.coroutines.core.engine.ui.LessonsScreen
+import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
+import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.home.HomeScreen
-import shkurko.lab.coroutines.lessons.allLessons
-import shkurko.lab.coroutines.lessons.lessonTitle
-import shkurko.lab.coroutines.lessons.plannedLessons
+import shkurko.lab.coroutines.lessons.experimentTopics
+import shkurko.lab.coroutines.lessons.plannedTopics
+import shkurko.lab.coroutines.lessons.topicTitle
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
@@ -26,9 +26,9 @@ class MainActivity : LabActivity() {
     override val theory = coroutinesTheory
 
     override val lessons = object : LessonCatalog {
-        override fun title(number: Int) = lessonTitle(number)
+        override fun title(number: Int) = topicTitle(number)
 
-        override fun isAvailable(number: Int) = allLessons.any { it.number == number }
+        override fun isAvailable(number: Int) = experimentTopics.any { it.number == number }
     }
 
     private val progress get() = (application as CoroutineLabApp).experimentProgress
@@ -36,9 +36,9 @@ class MainActivity : LabActivity() {
     @Composable
     override fun LabShellScope.Screen(route: Route) {
         when (route) {
-            Route.Lessons -> LessonsScreen(
-                lessons = allLessons,
-                planned = plannedLessons.map { it.number to it.title },
+            Route.Lessons -> ExperimentTopicsScreen(
+                lessons = experimentTopics,
+                planned = plannedTopics.map { it.number to it.title },
                 progress = progress,
                 onBack = nav::back,
                 onOpen = { nav.open(Route.Lesson(it.number)) },
@@ -46,34 +46,34 @@ class MainActivity : LabActivity() {
             )
 
             is Route.Lesson -> {
-                val lesson = allLessons.first { it.number == route.number }
+                val topic = experimentTopics.first { it.number == route.number }
                 val night by services.themeSettings.night.collectAsStateWithLifecycle()
-                LessonScreen(
-                    lesson = lesson,
+                ExperimentsScreen(
+                    topic = topic,
                     // «Тема 21 из 21»: номера тем идут по плану, часть ещё не готова
-                    lessonCount = (allLessons.map { it.number } + plannedLessons.map { it.number }).max(),
+                    topicCount = (experimentTopics.map { it.number } + plannedTopics.map { it.number }).max(),
                     progress = progress,
                     onBack = nav::back,
                     initialExperiment = route.experiment,
-                    nextLesson = allLessons.getOrNull(allLessons.indexOf(lesson) + 1),
+                    nextTopic = experimentTopics.getOrNull(experimentTopics.indexOf(topic) + 1),
                     // следующая тема — вместо текущей, чтобы «назад» вело к списку тем
-                    onOpenLesson = {
+                    onOpenTopic = {
                         nav.back()
                         nav.open(Route.Lesson(it.number))
                     },
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,
-                    onReset = { forgetFeedback(FeedbackKind.Experiments, "${lesson.number}") },
-                    feedback = { scenario, code ->
+                    onReset = { forgetFeedback(FeedbackKind.Experiments, "${topic.number}") },
+                    feedback = { experiment, code ->
                         feedbackButton(
                             FeedbackSubject(
                                 kind = FeedbackKind.Experiments,
                                 part = "experiments",
-                                topic = "${lesson.number}",
-                                id = scenario.id,
-                                title = scenario.title,
-                                text = listOf(scenario.title, scenario.description, code).joinToString("\n\n"),
+                                topic = "${topic.number}",
+                                id = experiment.id,
+                                title = experiment.title,
+                                text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
                             ),
                         )
                     },

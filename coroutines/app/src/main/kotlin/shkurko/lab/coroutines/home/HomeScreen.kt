@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
-import shkurko.lab.coroutines.lessons.allLessons
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
+import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
@@ -20,8 +20,8 @@ import shkurko.lab.kit.shell.Route
 @Composable
 fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
     val ran by progress.ran.collectAsStateWithLifecycle()
-    val total = allLessons.sumOf { it.experimentIds.size }
-    val done = allLessons.sumOf { PracticeReader(it.number, it.experimentIds).ranCount(ran) }
+    val total = experimentTopics.sumOf { it.experimentIds.size }
+    val done = experimentTopics.sumOf { ExperimentTopicReader(it.number, it.experimentIds).ranCount(ran) }
     LabHomeScreen(
         title = "Coroutines Lab",
         theory = coroutinesTheory,

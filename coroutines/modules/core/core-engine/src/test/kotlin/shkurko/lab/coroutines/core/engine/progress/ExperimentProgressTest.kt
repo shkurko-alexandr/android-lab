@@ -27,30 +27,30 @@ class ExperimentProgressTest {
     }
 
     @Test
-    fun experimentWithSeveralActionsIsRanOnlyWhenEveryActionWasDone() {
+    fun experimentWithSeveralStepsIsRanOnlyWhenEveryStepWasDone() {
         val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
 
-        fresh.markRan(3, "x", action = 1, actions = 2)
+        fresh.markRan(3, "x", step = 1, steps = 2)
         assertFalse(ExperimentProgress.key(3, "x") in fresh.ran.value, "сделан один шаг из двух")
-        fresh.markRan(3, "x", action = 1, actions = 2)
+        fresh.markRan(3, "x", step = 1, steps = 2)
         assertFalse(ExperimentProgress.key(3, "x") in fresh.ran.value, "тот же шаг ещё раз не считается")
 
-        fresh.markRan(3, "x", action = 0, actions = 2)
+        fresh.markRan(3, "x", step = 0, steps = 2)
         assertTrue(ExperimentProgress.key(3, "x") in fresh.ran.value)
         assertEquals(fresh.ran.value, saved)
     }
 
     @Test
-    fun singleActionExperimentIsRanAtOnce() {
+    fun singleStepExperimentIsRanAtOnce() {
         val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
-        fresh.markRan(3, "x", action = 0, actions = 1)
+        fresh.markRan(3, "x", step = 0, steps = 1)
         assertTrue(ExperimentProgress.key(3, "x") in fresh.ran.value)
     }
 
     @Test
-    fun resetTopicForgetsItsStartedActionsToo() {
+    fun resetTopicForgetsItsStartedStepsToo() {
         val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
-        fresh.markRan(3, "x", action = 0, actions = 2)
+        fresh.markRan(3, "x", step = 0, steps = 2)
         fresh.reset(3)
         assertEquals(emptySet<String>(), fresh.ran.value)
     }

@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -22,23 +22,23 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // Урок 13: опыты для экрана. Что изучаем — в Combining.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object CombiningLesson : Lesson(
+object CombiningExperiments : ExperimentTopic(
     number = 13,
     title = "Flow: комбинирование",
     summary = "Поток из потоков: flatMapConcat по очереди, flatMapMerge сразу, flatMapLatest — только " +
         "последний. Два потока в один: combine — на каждое изменение, zip — строго парами.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "flat-map-concat",
                 title = "flatMapConcat/Merge",
                 description = "Для 3 пользователей грузим детали — 2 шага по 0,4 с. «Concat»: внутренние " +
                     "потоки по очереди, в той же корутине — одна дорожка, 2,4 с, порядок 1, 2, 3. «Merge»: " +
                     "каждый в своей корутине, все сразу — три дорожки, 0,8 с, порядок в логе перемешан.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("Concat") {
+                steps = listOf(
+                    ExperimentStep("Concat") {
                         scope.launch(CoroutineName("concat")) {
                             watch()
                             flowOf(1, 2, 3)
@@ -46,7 +46,7 @@ object CombiningLesson : Lesson(
                                 .collect { log(it) }
                         }
                     },
-                    ExperimentAction("Merge") {
+                    ExperimentStep("Merge") {
                         scope.launch(CoroutineName("merge")) {
                             watch()
                             suspended("collect") {
@@ -59,7 +59,7 @@ object CombiningLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "flat-map-latest",
                 title = "flatMapLatest",
                 description = "Запросы приходят раз в 0,5 с, поиск длится 0,8 с. results " +
@@ -76,15 +76,15 @@ object CombiningLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "combine",
                 title = "combine и zip",
                 description = "Два потока в один. «combine»: пользователь сменился раз, корзина — трижды; " +
                     "новая строка на КАЖДОЕ изменение любого — с последними значениями обоих, так собирают " +
                     "UiState. «zip»: строго парами — быстрый ждёт медленного, лишнее из быстрого пропадает.",
                 timeline = Timeline(startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("combine") {
+                steps = listOf(
+                    ExperimentStep("combine") {
                         scope.launch(CoroutineName("screen")) {
                             watch()
                             suspended("collect") {
@@ -93,7 +93,7 @@ object CombiningLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("zip") {
+                    ExperimentStep("zip") {
                         scope.launch(CoroutineName("pairs")) {
                             watch()
                             val digits = ticks("digits", 300, "1234")

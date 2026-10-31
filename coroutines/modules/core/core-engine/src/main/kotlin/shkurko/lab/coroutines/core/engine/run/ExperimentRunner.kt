@@ -10,12 +10,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.job
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.LessonEnv
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.PracticeReader
+import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 import shkurko.lab.coroutines.core.engine.trace.LaneStatus
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.shortError
@@ -24,11 +24,11 @@ import shkurko.lab.coroutines.core.engine.trace.shortError
  * Окружение темы опытов: свой CoroutineScope + Tracer, опыты и что кнопка предложит дальше.
  *
  * Это пример «самодельного» scope с жизненным циклом:
- * - создаётся при открытии темы и хранится в [LessonRunners] (ViewModel) — переживает поворот экрана;
+ * - создаётся при открытии темы и хранится в [ExperimentsViewModel] (ViewModel) — переживает поворот экрана;
  * - [close] вызывается при уходе с темы → все её корутины отменяются.
  * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (урок 17).
  */
-class LessonRunner(lesson: Lesson, appContext: Context? = null) : ExperimentHost {
+class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : ExperimentHost {
 
     val tracer = Tracer()
 
@@ -43,36 +43,36 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) : ExperimentHost
      */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler)
 
-    val scenarios: List<Scenario> = lesson.scenarios(LessonEnv(scope, tracer, screen, appContext))
+    val experiments: List<Experiment> = topic.experiments(ExperimentEnv(scope, tracer, screen, appContext))
 
     /** Страницы темы: стартовый экран и опыты, вкладки, прогресс по опытам. */
-    val reader = PracticeReader(
-        lesson = lesson.number,
-        ids = scenarios.map { it.id },
-        withoutTimeline = scenarios.filter { it.timeline == null }.map { it.id }.toSet(),
+    val reader = ExperimentTopicReader(
+        topic = topic.number,
+        ids = experiments.map { it.id },
+        withoutTimeline = experiments.filter { it.timeline == null }.map { it.id }.toSet(),
     )
 
     /** Кнопка опыта: шаг, «идёт», последний запуск — переживает поворот вместе с темой. */
     val control = ExperimentControl(this, reader)
 
     /**
-     * Перед действием [action] опыта [scenario] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
+     * Перед шагом [step] опыта [experiment] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
      * опыт, блокирующий main (`Thread.sleep`), иначе показал бы на время фриза таймлайн прошлого опыта.
      */
     override fun prepare(
-        scenario: Scenario,
-        action: Int,
+        experiment: Experiment,
+        step: Int,
     ) {
-        if (action == 0) screen.clear()
-        tracer.prepareFor(scenario.timeline?.mode ?: TimelineMode.SEPARATE, action, scenario.actions[action].label)
-        tracer.logEnds = scenario.timeline?.logEnds == true
+        if (step == 0) screen.clear()
+        tracer.prepareFor(experiment.timeline?.mode ?: TimelineMode.SEPARATE, step, experiment.steps[step].label)
+        tracer.logEnds = experiment.timeline?.logEnds == true
     }
 
-    /** Действие [action] опыта; таймлайн к нему готовит [prepare]. */
-    override fun run(scenario: Scenario, action: Int) {
-        val step = scenario.actions[action]
-        tracer.logRun(if (scenario.actions.size == 1) scenario.title else step.label)
-        step.run()
+    /** Шаг [step] опыта; таймлайн к нему готовит [prepare]. */
+    override fun run(experiment: Experiment, step: Int) {
+        val current = experiment.steps[step]
+        tracer.logRun(if (experiment.steps.size == 1) experiment.title else current.label)
+        current.run()
     }
 
     /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/experiments.md`, правило 6). */
@@ -88,11 +88,11 @@ class LessonRunner(lesson: Lesson, appContext: Context? = null) : ExperimentHost
     fun close() = scope.cancel()
 }
 
-/** Таймлайн и лог перед действием [action] опыта в режиме [mode]. */
-internal fun Tracer.prepareFor(mode: TimelineMode, action: Int, label: String = "") {
+/** Таймлайн и лог перед шагом [step] опыта в режиме [mode]. */
+internal fun Tracer.prepareFor(mode: TimelineMode, step: Int, label: String = "") {
     // Лог копит шаги опыта при любом режиме: «1000 потоков» и «1000 корутин» сравнивают по строкам лога
     when {
-        action == 0 -> reset()
+        step == 0 -> reset()
         mode == TimelineMode.SEPARATE -> reset(keepLog = true)
         mode == TimelineMode.COMPARE -> restartAxis()
         else -> Unit

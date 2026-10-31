@@ -65,7 +65,7 @@ modules/
                              и список разделов CoroutinesTheory.kt
   core/
     core-engine/           :core-engine — «лабораторное оборудование», изучать не обязательно:
-                             trace/ (Tracer), lesson/ (Lesson, LessonRunner), ui/ (таймлайн, лог,
+                             trace/ (Tracer), lesson/ (ExperimentTopic, ExperimentRunner), ui/ (таймлайн, лог,
                              экран урока), demo/ (фейковые API с задержками)
 ../lab-kit/                общие библиотеки всех курсов: design-system (тема M3), theory (экраны, поиск,
                              прогресс), theory-testing, feedback (отзывы, docs/FEEDBACK.md),

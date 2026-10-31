@@ -11,31 +11,31 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.ExperimentAction
-import shkurko.lab.coroutines.core.engine.model.Lesson
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 14: опыты для экрана. Что изучаем — в FlowErrors.kt.
 
-object FlowErrorsLesson : Lesson(
+object FlowErrorsExperiments : ExperimentTopic(
     number = 14,
     title = "Flow: ошибки и retry",
     summary = "catch ловит только то, что выше него. Ловить ошибки коллектора вокруг emit нельзя. " +
         "onCompletion видит любой конец потока. retry и retryWhen перезапускают источник.",
 ) {
-    override fun scenarios(scope: CoroutineScope, tracer: Tracer): List<Scenario> = with(tracer) {
+    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
         listOf(
-            Scenario(
+            Experiment(
                 id = "catch-upstream",
                 title = "Где стоит catch",
                 description = "catch ловит только то, что выше него по цепочке. «Ошибка источника»: источник " +
                     "отдаёт 1, 2 и падает, orDefault (catch) ниже — отдаёт заглушку -1, коллектор завершается ✓. " +
                     "«Ошибка коллектора»: падает сам коллектор на 2 — catch выше его не видит 💥.",
                 timeline = null,
-                actions = listOf(
-                    ExperimentAction("Ошибка источника") {
+                steps = listOf(
+                    ExperimentStep("Ошибка источника") {
                         scope.launch(CoroutineName("source")) {
                             watch()
                             broken().orDefault(-1).collect {
@@ -43,7 +43,7 @@ object FlowErrorsLesson : Lesson(
                             }
                         }
                     },
-                    ExperimentAction("Ошибка коллектора") {
+                    ExperimentStep("Ошибка коллектора") {
                         scope.launch(CoroutineName("collector")) {
                             watch()
                             val safe = numbers()
@@ -57,7 +57,7 @@ object FlowErrorsLesson : Lesson(
                 ),
             ),
 
-            Scenario(
+            Experiment(
                 id = "transparency",
                 title = "try вокруг emit",
                 description = "Источник ловит исключения вокруг emit — а emit вызывает код коллектора. " +
@@ -82,7 +82,7 @@ object FlowErrorsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "on-completion",
                 title = "onCompletion",
                 description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
@@ -117,7 +117,7 @@ object FlowErrorsLesson : Lesson(
                 }
             },
 
-            Scenario(
+            Experiment(
                 id = "retry",
                 title = "retry и retryWhen",
                 description = "Сервер падает на первых двух запросах; повтор запускает источник с начала — " +
@@ -125,15 +125,15 @@ object FlowErrorsLesson : Lesson(
                     "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0,5 с, потом 1 с и " +
                     "повторяет только IOException.",
                 timeline = Timeline(startWindow = 3.seconds),
-                actions = listOf(
-                    ExperimentAction("Сразу") {
+                steps = listOf(
+                    ExperimentStep("Сразу") {
                         val server = flakyServer(failures = 2)
                         scope.launch(CoroutineName("retry")) {
                             watch()
                             server.retry(3).collect { log(it) }
                         }
                     },
-                    ExperimentAction("С паузой") {
+                    ExperimentStep("С паузой") {
                         val server = flakyServer(failures = 2)
                         scope.launch(CoroutineName("backoff")) {
                             watch()

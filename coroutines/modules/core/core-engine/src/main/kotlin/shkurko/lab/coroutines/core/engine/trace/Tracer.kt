@@ -129,7 +129,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Лог из обычного (не suspend) кода — например, из обработчика нажатия кнопки. */
     fun logPlain(text: String, isError: Boolean = false) = addLog(text, null, isError)
 
-    /** «▶ шаг» — экран запустил действие опыта; строки опыта идут под ней. */
+    /** «▶ шаг» — экран запустил шаг опыта; строки опыта идут под ней. */
     fun logRun(label: String) = addLog("▶ $label", null, isError = false, isRun = true)
 
     /**

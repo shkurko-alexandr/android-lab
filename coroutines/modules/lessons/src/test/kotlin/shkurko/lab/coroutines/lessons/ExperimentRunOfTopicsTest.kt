@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.engine.model.LessonEnv
-import shkurko.lab.coroutines.core.engine.model.Scenario
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.run.crashHandler
@@ -38,35 +38,35 @@ import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
-class ExperimentRunOfLessonsTest {
+class ExperimentRunOfTopicsTest {
 
-    /** [action] — номер действия опыта; null — все по очереди, как кнопкой. */
+    /** [step] — номер шага опыта; null — все по очереди, как кнопкой. */
     private fun run(
-        lessonNumber: Int,
+        topicNumber: Int,
         experimentId: String,
-        action: Int? = null,
+        step: Int? = null,
         betweenMs: Long = 0,
     ): Map<String, LaneStatus> =
-        snapshot(lessonNumber, experimentId, action, betweenMs).lanes.associate { it.name to it.status }
+        snapshot(topicNumber, experimentId, step, betweenMs).lanes.associate { it.name to it.status }
 
-    private fun lanes(lessonNumber: Int, experimentId: String, action: Int? = null): List<Lane> =
-        snapshot(lessonNumber, experimentId, action).lanes
+    private fun lanes(topicNumber: Int, experimentId: String, step: Int? = null): List<Lane> =
+        snapshot(topicNumber, experimentId, step).lanes
 
-    private fun log(lessonNumber: Int, experimentId: String, action: Int? = null): List<String> =
-        snapshot(lessonNumber, experimentId, action).log.map { it.text }
+    private fun log(topicNumber: Int, experimentId: String, step: Int? = null): List<String> =
+        snapshot(topicNumber, experimentId, step).log.map { it.text }
 
     private fun snapshot(
-        lessonNumber: Int,
+        topicNumber: Int,
         experimentId: String,
-        action: Int? = null,
+        step: Int? = null,
         betweenMs: Long = 0,
     ): TraceSnapshot {
         val test = TestScope(StandardTestDispatcher())
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
-        val lesson = allLessons.first { it.number == lessonNumber }
-        val actions = lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions
-        (if (action == null) actions else listOf(actions[action])).forEach {
+        val topic = experimentTopics.first { it.number == topicNumber }
+        val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps
+        (if (step == null) steps else listOf(steps[step])).forEach {
             it.run()
             test.advanceTimeBy(betweenMs) // второй шаг человек нажимает не сразу
         }
@@ -79,7 +79,7 @@ class ExperimentRunOfLessonsTest {
     }
 
     @Test
-    fun everyExperimentEndsBySelfSoActionButtonComesBack() {
+    fun everyExperimentEndsBySelfSoStepButtonComesBack() {
         // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда
         val endless = allRuns.filterNot { it.ended }.map { it.name }
         assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
@@ -103,7 +103,7 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
-        // «По очереди и async»: второе действие — параллельное
+        // «По очереди и async»: второй шаг — параллельный
         val root = lanes(2, "sequential").last { it.name == "root" }
 
         // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
@@ -118,10 +118,10 @@ class ExperimentRunOfLessonsTest {
         // Колбэк приходит с настоящего потока через 3 с — виртуальное время его не ждёт: plain всё ещё висит
         assertEquals(
             LaneStatus.ACTIVE,
-            run(1, "cancel-suspend", action = 0)["plain"],
+            run(1, "cancel-suspend", step = 0)["plain"],
             "suspendCoroutine не слышит отмену",
         )
-        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend", action = 1)["cancellable"])
+        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend", step = 1)["cancellable"])
     }
 
     @Test
@@ -143,7 +143,7 @@ class ExperimentRunOfLessonsTest {
                 "Completing: " + all.format(true, false, false),
                 "Completed: " + all.format(false, true, false),
             ),
-            log(5, "job-states", action = 0),
+            log(5, "job-states", step = 0),
         )
         assertEquals(
             listOf(
@@ -151,7 +151,7 @@ class ExperimentRunOfLessonsTest {
                 "Cancelling: " + all.format(false, false, true),
                 "Cancelled: " + all.format(false, true, true),
             ),
-            log(5, "job-states", action = 1),
+            log(5, "job-states", step = 1),
         )
     }
 
@@ -205,8 +205,8 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun childHandlerIsIgnoredAndErrorIsCaughtByRootHandler() {
-        assertTrue("handler корня: упал корень" in log(7, "handler-where", action = 0))
-        val child = log(7, "handler-where", action = 1)
+        assertTrue("handler корня: упал корень" in log(7, "handler-where", step = 0))
+        val child = log(7, "handler-where", step = 1)
         assertTrue("handler parent: упал ребёнок" in child, "ошибку ребёнка ловит корень: $child")
         assertTrue(child.none { it.startsWith("handler child") }, "handler ребёнка не спрашивают: $child")
     }
@@ -217,11 +217,11 @@ class ExperimentRunOfLessonsTest {
         assertEquals(LaneStatus.COMPLETED, first["mirror B"])
         assertEquals(LaneStatus.CANCELLED, first["mirror A"])
         assertEquals(LaneStatus.COMPLETED, first["loader"])
-        val all = run(8, "one-error-cancels-all", action = 0)
+        val all = run(8, "one-error-cancels-all", step = 0)
         assertEquals(LaneStatus.FAILED, all["file 3"])
         assertEquals(LaneStatus.CANCELLED, all["file 1"])
         assertEquals(LaneStatus.FAILED, all["loader"])
-        val partial = run(8, "one-error-cancels-all", action = 1)
+        val partial = run(8, "one-error-cancels-all", step = 1)
         assertEquals(LaneStatus.FAILED, partial["file 3"])
         assertEquals(LaneStatus.COMPLETED, partial["file 1"])
         assertEquals(LaneStatus.COMPLETED, partial["loader"])
@@ -262,13 +262,13 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun combiningExperimentsEndAsDescribed() {
-        assertEquals(null, run(13, "flat-map-concat", action = 0)["user 1"], "concat — в корутине коллектора")
-        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", action = 1)["user 3"])
+        assertEquals(null, run(13, "flat-map-concat", step = 0)["user 1"], "concat — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", step = 1)["user 3"])
         val latest = run(13, "flat-map-latest")
         assertEquals(LaneStatus.CANCELLED, latest["load ko"])
         assertEquals(LaneStatus.COMPLETED, latest["load kotlin"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 0)["screen"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", action = 1)["pairs"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 0)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 1)["pairs"])
     }
 
     @Test
@@ -310,16 +310,16 @@ class ExperimentRunOfLessonsTest {
 
     @Test
     fun startWindowFitsExperimentSoScaleDoesNotGrowAndHasNoBigEmptyTail() {
-        val wrong = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
-            lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).filter { scenario ->
-                val timeline = scenario.timeline
+        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { experiment ->
+                val timeline = experiment.timeline
                 // хронологию задаёт пользователь — её длину опыт не знает
                 timeline != null && timeline.mode != TimelineMode.CHRONOLOGY &&
-                    "${lesson.number}.${scenario.id}" !in REAL_THREADS
-            }.mapNotNull { scenario ->
+                    "${topic.number}.${experiment.id}" !in REAL_THREADS
+            }.mapNotNull { experiment ->
                 // одно окно на все шаги опыта: по самому длинному
-                val runs = scenario.actions.indices.map { virtualLanes(lesson.number, scenario.id, it) }
-                val name = "${lesson.number}.${scenario.id}"
+                val runs = experiment.steps.indices.map { virtualLanes(topic.number, experiment.id, it) }
+                val name = "${topic.number}.${experiment.id}"
                 if (runs.any { lanes ->
                         lanes.any { it.endMs == null }
                     }
@@ -330,7 +330,7 @@ class ExperimentRunOfLessonsTest {
                     ?: return@mapNotNull null
                 // запуск корутин на телефоне добавляет десятки мс: конец впритык к 90 % окна растянул бы шкалу
                 val end = longest.maxOf { it.endMs!! } + JITTER_MS
-                val start = scenario.timeline!!.startWindow.inWholeMilliseconds
+                val start = experiment.timeline!!.startWindow.inWholeMilliseconds
                 // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2 с шкала не бывает)
                 val fits = maxOf(windowAt(end, startMs = 1_000), MIN_WINDOW_MS)
                 val grows = windowAt(end, start) != start
@@ -346,13 +346,13 @@ class ExperimentRunOfLessonsTest {
         // короткий отрезок 4 dp — геометрия в dp, как рисует TrackRow.
         val metrics = TrackMetrics(minBarPx = 4f, markPx = 14f, gapPx = 2f)
         val widthPx = 393f - 124f - 32f
-        val wrong = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
-            lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
-                .flatMap { scenario ->
-                    val timeline = scenario.timeline!!
-                    scenario.actions.indices.flatMap { action ->
+        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
+                .flatMap { experiment ->
+                    val timeline = experiment.timeline!!
+                    experiment.steps.indices.flatMap { step ->
                         val model = TimelineModel.of(
-                            virtualSnapshot(lesson.number, scenario.id, action),
+                            virtualSnapshot(topic.number, experiment.id, step),
                             timeline.lanes,
                             timeline.mode,
                         )
@@ -362,7 +362,7 @@ class ExperimentRunOfLessonsTest {
                             val g = TrackGeometry.of(track, pxPerMs, end, metrics)
                             val x = g.endMarkX ?: return@mapNotNull null
                             val barEnd = g.spans.maxOf { it.endPx }
-                            val name = "${lesson.number}.${scenario.id} [$action] ${track.label.title}"
+                            val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
                             val left = x - metrics.markPx / 2
                             val right = x + metrics.markPx / 2
                             when {
@@ -386,17 +386,17 @@ class ExperimentRunOfLessonsTest {
         )
 
     /** Опыт в виртуальном времени с часами Tracer по нему же: длительность — как на телефоне. */
-    private fun virtualLanes(lessonNumber: Int, experimentId: String, action: Int): List<Lane> =
-        virtualSnapshot(lessonNumber, experimentId, action).lanes
+    private fun virtualLanes(topicNumber: Int, experimentId: String, step: Int): List<Lane> =
+        virtualSnapshot(topicNumber, experimentId, step).lanes
 
-    private fun virtualSnapshot(lessonNumber: Int, experimentId: String, action: Int): TraceSnapshot {
+    private fun virtualSnapshot(topicNumber: Int, experimentId: String, step: Int): TraceSnapshot {
         val test = TestScope(StandardTestDispatcher())
         Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
         try {
             val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
             val tracer = Tracer { test.testScheduler.currentTime }
-            val lesson = allLessons.first { it.number == lessonNumber }
-            lesson.scenarios(screenEnv(scope, tracer)).first { it.id == experimentId }.actions[action].run()
+            val topic = experimentTopics.first { it.number == topicNumber }
+            topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps[step].run()
             test.advanceTimeBy(60_000)
             test.runCurrent()
             val snapshot = tracer.snapshot.value
@@ -412,14 +412,14 @@ class ExperimentRunOfLessonsTest {
 
     private companion object {
         /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
-        fun screenEnv(scope: CoroutineScope, tracer: Tracer): LessonEnv {
+        fun screenEnv(scope: CoroutineScope, tracer: Tracer): ExperimentEnv {
             val owner = object : LifecycleOwner {
                 override val lifecycle = LifecycleRegistry.createUnsafe(this)
             }
             owner.lifecycle.currentState = Lifecycle.State.RESUMED
             val screen = Screen()
             screen.attach(scope, owner.lifecycle)
-            return LessonEnv(scope, tracer, screen)
+            return ExperimentEnv(scope, tracer, screen)
         }
 
         /**
@@ -450,32 +450,32 @@ class ExperimentRunOfLessonsTest {
          */
         val allRuns: List<RunResult> by lazy { runAll() }
 
-        private class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val steps: List<() -> Unit>)
+        private class Run(val name: String, val scopeJob: Job, val tracer: Tracer, val calls: List<() -> Unit>)
 
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
-            val runs = allLessons.filterNot { it.needsDevice }.flatMap { lesson ->
-                lesson.scenarios(LessonEnv(CoroutineScope(Job()), Tracer())).flatMap { scenario ->
-                    val stepSets = if (scenario.timeline?.mode == TimelineMode.CHRONOLOGY) {
-                        listOf(scenario.actions.indices.toList())
+            val runs = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+                topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).flatMap { experiment ->
+                    val orders = if (experiment.timeline?.mode == TimelineMode.CHRONOLOGY) {
+                        listOf(experiment.steps.indices.toList())
                     } else {
-                        scenario.actions.indices.map { listOf(it) }
+                        experiment.steps.indices.map { listOf(it) }
                     }
-                    stepSets.map { steps ->
+                    orders.map { order ->
                         val scopeJob = SupervisorJob()
                         val tracer = Tracer()
                         // как на экране: ошибку ловит обработчик scope и пишет в лог
                         val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
-                        val actions = lesson.scenarios(screenEnv(scope, tracer)).first { it.id == scenario.id }.actions
-                        val name = "тема ${lesson.number}, ${scenario.id}, шаги $steps"
-                        Run(name, scopeJob, tracer, steps.map { actions[it].run })
+                        val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
+                        val name = "тема ${topic.number}, ${experiment.id}, шаги $order"
+                        Run(name, scopeJob, tracer, order.map { steps[it].run })
                     }
                 }
             }
             try {
-                for (step in 0 until Scenario.ACTIONS_MAX) {
-                    runs.forEach { it.steps.getOrNull(step)?.invoke() }
+                for (step in 0 until Experiment.STEPS_MAX) {
+                    runs.forEach { it.calls.getOrNull(step)?.invoke() }
                     scheduler.advanceTimeBy(2_000)
                     scheduler.runCurrent()
                 }
