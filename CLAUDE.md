@@ -81,7 +81,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 - Основная проверка — unit-тесты; UI-тестов минимум (жесты, связка экрана с логикой), без Robolectric.
 
 **Перед коммитом**
-- detekt без находок (`tools/detekt.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
+- detekt, Android Lint и компиляция без предупреждений (`tools/check.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
   в новом клоне подключить: `git config core.hooksPath .githooks`). Новое правило — по одному, с исправлением всех находок.
 - Смотреть код возврата, а не хвост вывода: `./gradlew … | tail` скрывает падение.
 - `git diff --stat`: неожиданные удаления значат, что файл перезаписан, а не поправлен.
@@ -98,7 +98,7 @@ cd coroutines                            # или compose; lab-kit провер�
 ./gradlew testDebugUnitTest              # все тесты курса и lab-kit
 ./gradlew spotlessApply                  # отформатировать код (ktlint, правила — .editorconfig)
 ./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
-../tools/detekt.sh                       # detekt в обоих курсах и lab-kit — его же запускает хук pre-push
+../tools/check.sh                        # detekt, Lint, сборка без предупреждений — оба курса и lab-kit; его же запускает pre-push
 ./gradlew :app:assembleDebug
 ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:theory:connectedDebugAndroidTest   # UI-тесты экрана темы
 ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:feedback:connectedDebugAndroidTest # UI-тест шторки отзыва

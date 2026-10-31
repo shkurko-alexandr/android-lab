@@ -1,5 +1,5 @@
 // Качество кода: ./gradlew detekt — правила docs/KOTLIN.md и пороги сложности (build/reports/detekt); находка
-// валит задачу, перед пушем проверяет tools/detekt.sh (хук .githooks/pre-push);
+// валит задачу, перед пушем проверяет tools/check.sh (хук .githooks/pre-push);
 // ./gradlew koverXmlReportDebug — покрытие unit-тестами (build/reports/kover).
 // Правила и пороги — ../build-logic/detekt.yml.
 plugins {
