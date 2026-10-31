@@ -133,7 +133,7 @@ class TimelineModelTest {
 
     @Test
     fun instantWorkNextToBlockOnSameThreadMergesIntoBlockInsteadOfTick() {
-        // 3.6 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0 мс, читались как работа
+        // 3.4 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0 мс, читались как работа
         // посреди ожидания. Старт на main и конец на main — события, они остаются.
         val lane = lane(
             Segment(SegmentKind.RUNNING, "main", 0, 1),
