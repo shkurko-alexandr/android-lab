@@ -182,6 +182,74 @@ class TimelineModelTest {
         assertEquals(300L, bars[2].startMs)
     }
 
+    @Test
+    fun secondsStayEvenWhenManyTicksHappenAtOneMoment() {
+        // 5.7 «Job() рвёт дерево»: засечки около 1 с растягивали ось — секунда 1→2 была на треть шире
+        val lanes = (1..3).map { i ->
+            lane(
+                Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = i * 10L, endSeq = i * 10L + 1),
+                Segment(SegmentKind.RUNNING, "main", 1_000, 1_000, seq = i * 10L + 1, endSeq = i * 10L + 2),
+            ).copy(id = i, name = "c$i")
+        }
+        val tracks = TimelineModel.of(TraceSnapshot(lanes = lanes), TimelineLanes.COROUTINES, TimelineMode.SEPARATE)
+            .rows.filterIsInstance<TimelineRow.Track>()
+        val axis = TimelineAxis.of(tracks, widthPx = 300f, windowMs = 3_000, minBarPx = metrics.minBarPx)
+
+        val seconds = (0..3).map { axis.x(it * 1_000L, TimelineAxis.BEFORE) }
+
+        assertEquals(listOf(0f, 100f, 200f, 300f), seconds, "сетка — по настоящему времени")
+    }
+
+    @Test
+    fun tickStaysOneTickWideWhenOtherCoroutinesEndInsideIt() {
+        // 5.2 «Отмена идёт вниз»: с Main.immediate дети отменяются прямо внутри cancel() у canceller — его засечка
+        // вбирала их засечки и становилась «жирной»
+        val canceller = lane(
+            Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = 1, endSeq = 2),
+            Segment(SegmentKind.RUNNING, "main", 1_000, 1_002, seq = 2, endSeq = 9),
+        ).copy(id = 1, name = "canceller", status = LaneStatus.COMPLETED, endMs = 1_002)
+        val children = (2..4).map { i ->
+            lane(
+                Segment(SegmentKind.SUSPENDED, "main", 0, 1_001, seq = 10L + i, endSeq = i * 2L - 1),
+                Segment(SegmentKind.RUNNING, "main", 1_001, 1_001, seq = i * 2L - 1, endSeq = i * 2L),
+            ).copy(id = i, name = "c$i", status = LaneStatus.CANCELLED, endMs = 1_001)
+        }
+
+        val tick = geometries(listOf(canceller) + children, widthPx = 300f, windowMs = 3_000).first().spans.last()
+
+        assertEquals(metrics.minBarPx, tick.endPx - tick.startPx, 0.01f, "засечка — одна ширина: $tick")
+    }
+
+    @Test
+    fun endMarkStandsRightAfterOwnBarNotAfterAllEventsOfThatMoment() {
+        // 5.2: значок child B «отъезжал» за засечки соседей той же миллисекунды
+        val first = lane(
+            Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = 1, endSeq = 3),
+            Segment(SegmentKind.RUNNING, "main", 1_000, 1_000, seq = 3, endSeq = 4),
+        ).copy(id = 1, name = "b", status = LaneStatus.CANCELLED, endMs = 1_000)
+        val later = lane(
+            Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = 2, endSeq = 5),
+            Segment(SegmentKind.RUNNING, "main", 1_000, 1_000, seq = 5, endSeq = 6),
+        ).copy(id = 2, name = "c", status = LaneStatus.CANCELLED, endMs = 1_000)
+
+        val g = geometries(listOf(first, later), widthPx = 300f, windowMs = 3_000).first()
+
+        assertEquals(g.spans.last().endPx + metrics.gapPx + metrics.markPx / 2, g.endMarkX)
+    }
+
+    @Test
+    fun secondRunOfComparisonStartsAtZero() {
+        // 1.7 «Отмена и suspend»: засечки первого запуска в те же миллисекунды сдвигали второй вправо
+        fun run(run: Int, seq: Long) = lane(
+            Segment(SegmentKind.RUNNING, "main", 0, 0, seq = seq, endSeq = seq + 1),
+            Segment(SegmentKind.SUSPENDED, "main", 0, 500, seq = seq + 1, endSeq = seq + 2),
+        ).copy(id = run + 1, name = "r$run", run = run)
+
+        val second = geometries(listOf(run(0, seq = 1), run(1, seq = 10)), widthPx = 300f, windowMs = 3_000)[1]
+
+        assertEquals(0f, second.spans.first().startPx)
+    }
+
     private val metrics = TrackMetrics(minBarPx = 10f, markPx = 14f, gapPx = 2f)
 
     /** Геометрия всех дорожек по общей оси — как их рисует таймлайн. */

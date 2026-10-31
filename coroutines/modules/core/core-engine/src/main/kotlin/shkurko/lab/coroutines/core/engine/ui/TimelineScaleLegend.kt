@@ -56,7 +56,7 @@ internal fun Scale(axis: () -> TimelineAxis, modifier: Modifier = Modifier) {
                 labels.forEachIndexed { second, label ->
                     if (second % step != 0L) return@forEachIndexed
                     // метка по центру своей линии, крайние не выходят за края
-                    val x = axis().x(second * 1000L, TimelineAxis.BEFORE).toInt() - label.width / 2
+                    val x = axis().gridX(second * 1000L).toInt() - label.width / 2
                     label.place(x.coerceIn(0, width - label.width), 0)
                 }
             }

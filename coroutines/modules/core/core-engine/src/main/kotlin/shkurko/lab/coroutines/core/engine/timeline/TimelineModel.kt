@@ -117,7 +117,8 @@ enum class BarStyle(val label: String) {
 
 /**
  * Отрезок полосы, мс: [endMs] null — ещё идёт; цвет — поток [thread]; [name] — подпись над блоком дорожки потока.
- * [seq], [endSeq] — события Tracer на его концах ([shkurko.lab.coroutines.core.engine.trace.Segment.seq]).
+ * [seq], [endSeq] — события Tracer на его концах ([shkurko.lab.coroutines.core.engine.trace.Segment.seq]);
+ * [run] — запуск опыта: в сравнении у каждого запуска своя раскладка засечек.
  */
 data class Bar(
     val startMs: Long,
@@ -127,6 +128,7 @@ data class Bar(
     val name: String? = null,
     val seq: Long = 0,
     val endSeq: Long = 0,
+    val run: Int = 0,
 )
 
 internal fun barStyle(kind: SegmentKind): BarStyle = when (kind) {
@@ -148,7 +150,7 @@ private fun laneTrack(lane: Lane): TimelineRow.Track {
             indent = lane.depth,
         ),
         bars = lane.segments.map {
-            Bar(it.startMs, it.endMs, barStyle(it.kind), it.thread, seq = it.seq, endSeq = it.endSeq)
+            Bar(it.startMs, it.endMs, barStyle(it.kind), it.thread, seq = it.seq, endSeq = it.endSeq, run = lane.run)
         },
         mark = view.mark,
         endMs = lane.endMs,
@@ -168,6 +170,7 @@ private fun threadTrack(row: ThreadRow) = TimelineRow.Track(
             block.coroutine.takeIf { block.labeled },
             block.seq,
             block.endSeq,
+            block.run,
         )
     },
     namesAbove = true,

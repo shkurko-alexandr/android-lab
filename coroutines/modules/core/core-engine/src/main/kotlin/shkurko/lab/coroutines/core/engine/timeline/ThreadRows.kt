@@ -16,6 +16,7 @@ internal data class ThreadBlock(
     val labeled: Boolean = false,
     val seq: Long = 0,
     val endSeq: Long = 0,
+    val run: Int = 0,
 )
 
 /** Дорожка потока: кто и когда его занимал. */
@@ -30,15 +31,23 @@ internal data class ThreadRow(val thread: String, val blocks: List<ThreadBlock>)
 internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyList()): List<ThreadRow> {
     val work = lanes.flatMap { lane ->
         lane.segments.filter { it.kind.occupiesThread }
-            .map { lane.name to it }
+            .map { lane to it }
     }
     // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
     val plain = threadWork.map {
         it.thread to ThreadBlock(it.label, SegmentKind.BLOCKED, it.startMs, it.endMs, seq = it.seq, endSeq = it.endSeq)
     }
-    val all = work.map { (name, segment) ->
+    val all = work.map { (lane, segment) ->
         segment.thread to
-            ThreadBlock(name, segment.kind, segment.startMs, segment.endMs, seq = segment.seq, endSeq = segment.endSeq)
+            ThreadBlock(
+                lane.name,
+                segment.kind,
+                segment.startMs,
+                segment.endMs,
+                seq = segment.seq,
+                endSeq = segment.endSeq,
+                run = lane.run,
+            )
     } + plain
     return all.groupBy({ it.first }, { it.second }).toSortedMap(threadRowOrder).map { (thread, unsorted) ->
         val blocks = unsorted.sortedWith(compareBy({ it.startMs }, { it.seq }))

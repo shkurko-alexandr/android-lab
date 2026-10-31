@@ -366,8 +366,8 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun threadAndCoroutineRowsAlignAndEndMarkFitsWindowOnPhoneWidth() {
         // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
-        // короткий отрезок 4 dp — геометрия в dp, как рисует TrackRow.
-        val metrics = TrackMetrics(minBarPx = 4f, markPx = 14f, gapPx = 2f)
+        // засечка 3 dp — геометрия в dp, как рисует TrackRow.
+        val metrics = TrackMetrics(minBarPx = 3f, markPx = 14f, gapPx = 2f)
         val widthPx = 393f - 124f - 32f
         val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
             topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
@@ -406,6 +406,11 @@ class ExperimentRunOfTopicsTest {
                             // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
                             val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }
                             if (overlap != null) return@mapNotNull "$name: отрезок поверх предыдущего"
+                            val wide = g.spans.firstOrNull {
+                                axis.isTick(it.bar) &&
+                                    it.endPx - it.startPx > axis.tickPx + 0.01f
+                            }
+                            if (wide != null) return@mapNotNull "$name: засечка шире одной: $wide"
                             val x = g.endMarkX ?: return@mapNotNull null
                             val barEnd = g.spans.maxOf { it.endPx }
                             val left = x - metrics.markPx / 2

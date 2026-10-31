@@ -70,7 +70,7 @@ internal val LabelWidth = 124.dp
 private val FullRowHeight = 42.dp
 
 /** Самый короткий отрезок: мгновенная работа на потоке (лог, возврат на main) — заметный блок, а не волосок. */
-private val MinBarWidth = 4.dp
+private val MinBarWidth = 3.dp
 
 /** Значок итога — на этом расстоянии за концом полосы. */
 private val MarkGap = 2.dp
@@ -242,7 +242,7 @@ private fun TrackRow(
         Canvas(Modifier.weight(1f).height(canvasHeight).clipToBounds()) {
             val frameAxis = axis()
             for (second in 0..frameAxis.windowMs / 1000) {
-                val x = frameAxis.x(second * 1000, TimelineAxis.BEFORE)
+                val x = frameAxis.gridX(second * 1000)
                 drawLine(gridColor, Offset(x, 0f), Offset(x, size.height))
             }
             val barTop = size.height - barHeight.toPx()
