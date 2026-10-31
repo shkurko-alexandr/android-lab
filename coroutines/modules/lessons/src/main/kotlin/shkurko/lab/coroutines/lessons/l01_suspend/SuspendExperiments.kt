@@ -54,7 +54,7 @@ val suspendExperiments = ExperimentTopic(
                     "поток занят и не может взять следующую корутину. " +
                     "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
-                timeline = Timeline(mainPulse = true, startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
+                timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
                     val name = CoroutineName("C${i + 1}")
