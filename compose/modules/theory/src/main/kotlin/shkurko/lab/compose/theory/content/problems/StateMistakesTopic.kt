@@ -19,15 +19,15 @@ val stateMistakesTopic = TheoryTopic(
             definition = "`mutableStateOf` прямо в теле функции создаётся заново при каждом вызове — " +
                 "значение возвращается к начальному.\n" +
                 "Android Studio подсвечивает это предупреждением.",
-            bad = """
+            bad = $$"""
                 var n by mutableStateOf(0) // сброс
-                Button({ n++ }) { Text("+${'$'}n") }
+                Button({ n++ }) { Text("+$n") }
             """.trimIndent(),
-            good = """
+            good = $$"""
                 var n by remember {
                     mutableStateOf(0)
                 } // переживёт recomposition
-                Button({ n++ }) { Text("+${'$'}n") }
+                Button({ n++ }) { Text("+$n") }
             """.trimIndent(),
         ),
         TheoryCard(

@@ -159,7 +159,7 @@ object ExperimentCode {
 
                 c == '\\' -> i += 2
 
-                code.startsWith("\${", i) -> {
+                code.startsWith($$"${", i) -> {
                     val close = matchClose(code, i + 1)
                     out.append(' ').append(code, i + 2, close).append(' ')
                     i = close + 1
@@ -306,7 +306,7 @@ object ExperimentCode {
                 raw && s.startsWith("\"\"\"", i) -> return i + 3
                 !raw && s[i] == '\\' -> i += 2
                 !raw && s[i] == '"' -> return i + 1
-                s.startsWith("\${", i) -> i = matchClose(s, i + 1) + 1
+                s.startsWith($$"${", i) -> i = matchClose(s, i + 1) + 1
                 else -> i++
             }
         }

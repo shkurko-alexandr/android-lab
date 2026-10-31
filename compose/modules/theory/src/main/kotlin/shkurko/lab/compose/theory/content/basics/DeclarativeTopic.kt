@@ -40,11 +40,11 @@ val declarativeTopic = TheoryTopic(
                 "Поэтому всё, что меняется на экране (текст, видимость, цвет), приходит из состояния, " +
                 "а не хранится в самих виджетах.",
             analogy = "Термометр показывает температуру сейчас и не помнит, какой она была вчера.",
-            code = """
+            code = $$"""
                 @Composable
                 fun Cart(items: Int) {
                     if (items == 0) Text("Пусто")
-                    else Text("Товаров: ${'$'}items")
+                    else Text("Товаров: $items")
                 }
             """.trimIndent(),
         ),

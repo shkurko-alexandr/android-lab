@@ -59,10 +59,10 @@ val debuggingTopic = TheoryTopic(
                 "\"где выполнилось?\" и \"в каком порядке?\".\n" +
                 "С debug-режимом в имени потока будет и имя корутины. Так устроен Tracer в уроках.",
             analogy = "Отметка времени и места на каждой фотографии.",
-            code = """
+            code = $$"""
                 fun log(msg: String) {
                     val thread = Thread.currentThread()
-                    println("${'$'}{thread.name}: ${'$'}msg")
+                    println("${thread.name}: $msg")
                 }
                 // main @load#12: user loaded
             """.trimIndent(),
@@ -78,11 +78,11 @@ val debuggingTopic = TheoryTopic(
                 "что прошло через каждый шаг и чем он закончился.\n" +
                 "`onCompletion` получает причину: `null` — нормально, иначе ошибка или отмена.",
             analogy = "Датчики на каждом участке трубы.",
-            code = """
+            code = $$"""
                 repo.items()
                     .onStart { log("start") }
-                    .onEach { log("item ${'$'}it") }
-                    .onCompletion { log("end ${'$'}it") }
+                    .onEach { log("item $it") }
+                    .onCompletion { log("end $it") }
             """.trimIndent(),
             experiments = listOf(
                 experimentTopic(14, "onCompletion: нормальное завершение, ошибка и отмена"),
