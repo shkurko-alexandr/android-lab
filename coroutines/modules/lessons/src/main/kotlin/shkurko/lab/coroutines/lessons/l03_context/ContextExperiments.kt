@@ -30,7 +30,8 @@ val contextExperiments = ExperimentTopic(
                 title = "Контекст по ключам",
                 description = "Контекст — набор элементов по ключам, как map: каждый достаём через " +
                     "context[Ключ] — Job (сама корутина), имя, обработчик ошибок (его добавил scope экрана), " +
-                    "диспетчер. + заменяет элемент с тем же ключом: имя A → B; minusKey убирает элемент.",
+                    "диспетчер (ключ ContinuationInterceptor). + заменяет элемент с тем же ключом: имя A → B; " +
+                    "minusKey убирает элемент.",
                 timeline = null,
             ) {
                 scope.launch(CoroutineName("A")) {
@@ -42,9 +43,9 @@ val contextExperiments = ExperimentTopic(
                     val handler =
                         context[CoroutineExceptionHandler]
                     log("обработчик ошибок: ${handler != null}")
-                    val dispatcher =
+                    val interceptor =
                         context[ContinuationInterceptor]
-                    log("диспетчер: $dispatcher")
+                    log("ContinuationInterceptor: $interceptor")
                     val renamed = context + CoroutineName("B")
                     val newName = renamed[CoroutineName]?.name
                     log("после +: $newName")
