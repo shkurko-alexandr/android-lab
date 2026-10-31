@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l18_search
 
 import java.io.IOException
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -24,13 +23,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // Урок 18: опыты для экрана. Что изучаем — в Search.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object SearchExperiments : ExperimentTopic(
+val searchExperiments = ExperimentTopic(
     number = 18,
     title = "Мини-фича «поиск»",
     summary = "Поиск по мере набора целиком: debounce и flatMapLatest против лишних запросов, UiState через " +
         "combine, сначала кэш — потом сеть, ошибка сети не ломает поиск.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         val cache = mutableMapOf<String, List<String>>()
 
         listOf(
@@ -152,52 +151,52 @@ object SearchExperiments : ExperimentTopic(
             ),
         )
     }
-
-    /** «Пользователь печатает» [word] по букве раз в 0,1 с. */
-    private fun typing(word: String): Flow<String> = flow {
-        for (i in 1..word.length) {
-            delay(100)
-            emit(word.take(i))
-        }
-    }
-
-    /** Два запроса с паузой длиннее debounce: «кот», через 0,6 с — «поток». */
-    private fun twoQueries(): Flow<String> = flow {
-        emit("кот")
-        delay(600)
-        emit("поток")
-    }
-
-    /** Сеть: 0,3 с; по «кот» падает. */
-    private suspend fun Tracer.network(
-        query: String,
-    ): List<String> {
-        pause(300)
-        if (query == "кот") {
-            throw IOException("сеть упала")
-        }
-        return (1..3).map { "$query $it" }
-    }
-
-    /** Запрос по [query] — своя дорожка: видно, сколько запросов ушло и какие отменены. */
-    private fun Tracer.load(query: String): Flow<Answer> = flow {
-        watch()
-        log("запрос «$query»")
-        emit(Answer(query, network(query)))
-    }.flowOn(CoroutineName("поиск $query"))
-
-    private val Answer.line: String
-        get() = when {
-            error != null -> "«$query»: ошибка — $error"
-            fromCache -> "«$query»: из кэша ${items.size}"
-            else -> "«$query»: найдено ${items.size}"
-        }
-
-    private val SearchState.line: String
-        get() = when {
-            query.isEmpty() -> "поле пустое"
-            loading -> "«$query»: загрузка…"
-            error != null -> "«$query»: ошибка"
-            else -> "«$query»: ${items.size} на экране"
-        }
 }
+
+/** «Пользователь печатает» [word] по букве раз в 0,1 с. */
+private fun typing(word: String): Flow<String> = flow {
+    for (i in 1..word.length) {
+        delay(100)
+        emit(word.take(i))
+    }
+}
+
+/** Два запроса с паузой длиннее debounce: «кот», через 0,6 с — «поток». */
+private fun twoQueries(): Flow<String> = flow {
+    emit("кот")
+    delay(600)
+    emit("поток")
+}
+
+/** Сеть: 0,3 с; по «кот» падает. */
+private suspend fun Tracer.network(
+    query: String,
+): List<String> {
+    pause(300)
+    if (query == "кот") {
+        throw IOException("сеть упала")
+    }
+    return (1..3).map { "$query $it" }
+}
+
+/** Запрос по [query] — своя дорожка: видно, сколько запросов ушло и какие отменены. */
+private fun Tracer.load(query: String): Flow<Answer> = flow {
+    watch()
+    log("запрос «$query»")
+    emit(Answer(query, network(query)))
+}.flowOn(CoroutineName("поиск $query"))
+
+private val Answer.line: String
+    get() = when {
+        error != null -> "«$query»: ошибка — $error"
+        fromCache -> "«$query»: из кэша ${items.size}"
+        else -> "«$query»: найдено ${items.size}"
+    }
+
+private val SearchState.line: String
+    get() = when {
+        query.isEmpty() -> "поле пустое"
+        loading -> "«$query»: загрузка…"
+        error != null -> "«$query»: ошибка"
+        else -> "«$query»: ${items.size} на экране"
+    }

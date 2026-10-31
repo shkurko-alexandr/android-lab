@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l12_backpressure
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.collectLatest
@@ -17,13 +16,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 12: опыты для экрана. Что изучаем — в Backpressure.kt.
 
-object BackpressureExperiments : ExperimentTopic(
+val backpressureExperiments = ExperimentTopic(
     number = 12,
     title = "Flow: backpressure",
     summary = "Быстрый источник и медленный коллектор: без буфера источник ждёт. buffer, conflate, " +
         "collectLatest, debounce и sample — пять способов развести их по-разному.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "slow-collector",
@@ -123,40 +122,40 @@ object BackpressureExperiments : ExperimentTopic(
             },
         )
     }
+}
 
-    /** Источник: 1..6 раз в 0,2 с; при буфере — своя дорожка «source». */
-    private fun Tracer.numbers(): Flow<Int> = flow {
-        watch()
-        for (i in 1..6) {
-            pause(200)
-            log("emit $i")
-            emit(i)
-        }
-    }.flowOn(CoroutineName("source"))
-
-    /** Медленный показ значения — 0,5 с. */
-    private suspend fun Tracer.show(value: Int) {
-        log("начал $value")
-        pause(500)
-        log("показал $value")
+/** Источник: 1..6 раз в 0,2 с; при буфере — своя дорожка «source». */
+private fun Tracer.numbers(): Flow<Int> = flow {
+    watch()
+    for (i in 1..6) {
+        pause(200)
+        log("emit $i")
+        emit(i)
     }
+}.flowOn(CoroutineName("source"))
 
-    /** Набор «kot», пауза, «kotlin», пауза — как человек печатает. */
-    private fun Tracer.typing(): Flow<String> = flow {
-        for (word in listOf("kot", "kotlin")) {
-            for (n in 1..word.length) {
-                emit(word.take(n))
-                pause(100)
-            }
-            pause(500)
-        }
-    }
+/** Медленный показ значения — 0,5 с. */
+private suspend fun Tracer.show(value: Int) {
+    log("начал $value")
+    pause(500)
+    log("показал $value")
+}
 
-    /** Прогресс 5, 10 … 100 % раз в 0,1 с. */
-    private fun Tracer.download(): Flow<Int> = flow {
-        for (p in 5..100 step 5) {
+/** Набор «kot», пауза, «kotlin», пауза — как человек печатает. */
+private fun Tracer.typing(): Flow<String> = flow {
+    for (word in listOf("kot", "kotlin")) {
+        for (n in 1..word.length) {
+            emit(word.take(n))
             pause(100)
-            emit(p)
         }
+        pause(500)
+    }
+}
+
+/** Прогресс 5, 10 … 100 % раз в 0,1 с. */
+private fun Tracer.download(): Flow<Int> = flow {
+    for (p in 5..100 step 5) {
+        pause(100)
+        emit(p)
     }
 }

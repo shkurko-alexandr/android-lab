@@ -47,8 +47,6 @@ naming:
 style:
   UnusedImport:
     active: true
-  AbstractClassCanBeConcreteClass:
-    excludes: ['**/model/ExperimentTopic.kt'] # волна 3: тема — обычный класс с фабрикой
   UnusedPrivateFunction:
     ignoreAnnotated: ['Preview'] # превью вызывает Android Studio
   MagicNumber:

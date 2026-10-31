@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l21_no_threads
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -10,17 +9,16 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 21: опыты для экрана. Что изучаем — в NoThreads.kt.
 
-object NoThreadsExperiments : ExperimentTopic(
+val noThreadsExperiments = ExperimentTopic(
     number = 21,
     title = "Корутины без многопоточности",
     summary = "Приостановка нужна не только для потоков: ленивые генераторы, рекурсия без переполнения стека, " +
         "диалог и конечный автомат, которые читаются сверху вниз.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         val dialog = ConfirmDialog()
 
         listOf(

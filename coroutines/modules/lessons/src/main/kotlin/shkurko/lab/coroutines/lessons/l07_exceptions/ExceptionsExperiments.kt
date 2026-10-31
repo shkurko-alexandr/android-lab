@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l07_exceptions
 
 import java.io.IOException
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -11,17 +10,16 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 7: опыты для экрана. Что изучаем — в Exceptions.kt.
 
-object ExceptionsExperiments : ExperimentTopic(
+val exceptionsExperiments = ExperimentTopic(
     number = 7,
     title = "Исключения и supervisor",
     summary = "Где ловить ошибки корутин: try вокруг launch не работает, async хранит ошибку до await, " +
         "supervisorScope держит соседей, CoroutineExceptionHandler — только у корня.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "try-around-launch",

@@ -5,31 +5,30 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /**
  * Тема опытов = набор опытов, по опыту на страницу; номер — номер урока (папки `lNN_*`), чьи это опыты.
+ * Опыты создаёт [create] в окружении темы ([ExperimentEnv]: scope, tracer, экран) — один раз при открытии экрана,
+ * поэтому её локальные переменные живут, пока открыт экран (удобно хранить, например, Job между нажатиями).
  *
- * [experiments] вызывается один раз при открытии экрана, поэтому локальные переменные
- * внутри него живут, пока открыт экран (удобно, чтобы хранить, например, Job между нажатиями).
+ * @param summary одна-две фразы: о чём тема.
+ * @param needsDevice опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают.
  */
-abstract class ExperimentTopic(
+class ExperimentTopic(
     val number: Int,
     val title: String,
-    /** Одна-две фразы: о чём тема. */
     val summary: String,
+    val needsDevice: Boolean = false,
+    private val create: ExperimentEnv.() -> List<Experiment>,
 ) {
-    /** Опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают, проверка — на эмуляторе. */
-    open val needsDevice: Boolean = false
-
-    open fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = emptyList()
-
-    /** Опыты, которым нужен экран или Context (уроки 17, 19), переопределяют этот вариант. */
-    open fun experiments(env: ExperimentEnv): List<Experiment> = experiments(env.scope, env.tracer)
+    fun experiments(env: ExperimentEnv): List<Experiment> = env.create()
 
     /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
     val experimentIds: List<String> by lazy {
-        experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).map { it.id }
+        val scope = CoroutineScope(Job())
+        experiments(ExperimentEnv(scope, Tracer())).map { it.id }.also { scope.cancel() }
     }
 }
 

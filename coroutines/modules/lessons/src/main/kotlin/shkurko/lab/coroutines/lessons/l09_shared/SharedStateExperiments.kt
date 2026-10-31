@@ -21,13 +21,13 @@ import shkurko.lab.coroutines.lessons.l06_cancellation.crunch
 
 // Урок 9: опыты для экрана. Что изучаем — в SharedState.kt.
 
-object SharedStateExperiments : ExperimentTopic(
+val sharedStateExperiments = ExperimentTopic(
     number = 9,
     title = "Общее состояние: Mutex, atomic",
     summary = "Корутины на разных потоках, которые меняют одно поле, теряют обновления. Три починки: " +
         "Mutex, atomic и один поток (thread confinement). И чем Mutex лучше synchronized.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "race",
@@ -146,16 +146,16 @@ object SharedStateExperiments : ExperimentTopic(
             ),
         )
     }
+}
 
-    /** 4 корутины «C1…C4» на Default с одной и той же работой. */
-    private fun Tracer.workers(
-        scope: CoroutineScope,
-        work: suspend () -> Unit,
-    ): List<Job> = List(4) { i ->
-        val name = CoroutineName("C${i + 1}")
-        scope.launch(Dispatchers.Default + name) {
-            watch()
-            work()
-        }
+/** 4 корутины «C1…C4» на Default с одной и той же работой. */
+private fun Tracer.workers(
+    scope: CoroutineScope,
+    work: suspend () -> Unit,
+): List<Job> = List(4) { i ->
+    val name = CoroutineName("C${i + 1}")
+    scope.launch(Dispatchers.Default + name) {
+        watch()
+        work()
     }
 }

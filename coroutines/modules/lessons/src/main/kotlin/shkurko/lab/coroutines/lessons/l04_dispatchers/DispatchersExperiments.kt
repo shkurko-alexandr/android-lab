@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l04_dispatchers
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -12,19 +11,16 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 4: опыты для экрана. Что изучаем — в Dispatchers.kt.
 
-object DispatchersExperiments : ExperimentTopic(
+val dispatchersExperiments = ExperimentTopic(
     number = 4,
     title = "Dispatchers и потоки",
     summary = "Диспетчер решает, на каком потоке выполняется корутина. Default — для вычислений, IO — для " +
         "блокирующих операций, Main — для UI. Цвет полосы на таймлайне — поток.",
 ) {
-    private val cores = Runtime.getRuntime().availableProcessors()
-
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "default-cpu",
@@ -234,3 +230,6 @@ object DispatchersExperiments : ExperimentTopic(
         )
     }
 }
+
+private val cores =
+    Runtime.getRuntime().availableProcessors()

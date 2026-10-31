@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.lessons.l16_bridges
 
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
@@ -13,13 +12,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
 
-object BridgesExperiments : ExperimentTopic(
+val bridgesExperiments = ExperimentTopic(
     number = 16,
     title = "callbackFlow и channelFlow",
     summary = "Мосты к старому коду: callbackFlow превращает слушателя в Flow и снимает его в awaitClose. " +
         "channelFlow — поток, в который шлют несколько корутин.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "callback-flow",
@@ -102,14 +101,14 @@ object BridgesExperiments : ExperimentTopic(
             },
         )
     }
+}
 
-    /** Загрузка «[name]» за [ms] — своя дорожка. */
-    private suspend fun Tracer.load(
-        name: String,
-        ms: Long,
-    ): String = withContext(CoroutineName(name)) {
-        watch()
-        pause(ms)
-        "данные из $name"
-    }
+/** Загрузка «[name]» за [ms] — своя дорожка. */
+private suspend fun Tracer.load(
+    name: String,
+    ms: Long,
+): String = withContext(CoroutineName(name)) {
+    watch()
+    pause(ms)
+    "данные из $name"
 }

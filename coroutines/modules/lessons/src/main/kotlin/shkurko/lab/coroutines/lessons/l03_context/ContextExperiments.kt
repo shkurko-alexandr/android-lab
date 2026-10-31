@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.l03_context
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
@@ -15,17 +14,16 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 3: опыты для экрана. Что изучаем — в Context.kt.
 
-object ContextExperiments : ExperimentTopic(
+val contextExperiments = ExperimentTopic(
     number = 3,
     title = "CoroutineContext",
     summary = "Контекст — \"паспорт\" корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
         "Как он складывается (+), наследуется и временно меняется.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "context-elements",

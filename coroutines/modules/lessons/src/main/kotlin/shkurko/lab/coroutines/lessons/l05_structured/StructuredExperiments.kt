@@ -18,7 +18,6 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 5: опыты для экрана.
 
@@ -26,14 +25,14 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
  * В этом уроке нет отдельной «логики»: правила structured concurrency проверяются
  * «тестами-исследованиями» в StructuredConcurrencyTest.kt — открой их после экрана.
  */
-object StructuredExperiments : ExperimentTopic(
+@OptIn(DelicateCoroutinesApi::class)
+val structuredExperiments = ExperimentTopic(
     number = 5,
     title = "Structured concurrency и Job",
     summary = "Корутины образуют дерево. Родитель ждёт детей, отмена идёт вниз, ошибка — вверх. " +
         "Благодаря этому корутины не \"теряются\" и не утекают.",
 ) {
-    @OptIn(DelicateCoroutinesApi::class)
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "parent-waits",

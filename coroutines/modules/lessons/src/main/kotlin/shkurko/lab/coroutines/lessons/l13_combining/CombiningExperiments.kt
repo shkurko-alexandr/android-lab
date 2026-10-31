@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l13_combining
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
@@ -22,13 +21,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // Урок 13: опыты для экрана. Что изучаем — в Combining.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object CombiningExperiments : ExperimentTopic(
+val combiningExperiments = ExperimentTopic(
     number = 13,
     title = "Flow: комбинирование",
     summary = "Поток из потоков: flatMapConcat по очереди, flatMapMerge сразу, flatMapLatest — только " +
         "последний. Два потока в один: combine — на каждое изменение, zip — строго парами.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "flat-map-concat",
@@ -108,56 +107,56 @@ object CombiningExperiments : ExperimentTopic(
             ),
         )
     }
-
-    /** Детали пользователя [id]: имя и заказы по 0,4 с. */
-    private fun Tracer.details(id: Int): Flow<String> = flow {
-        watch()
-        pause(400)
-        emit("$id: имя")
-        pause(400)
-        emit("$id: заказы")
-    }.flowOn(CoroutineName("user $id"))
-
-    /** Запросы «ko», «kot», «kotlin» раз в 0,5 с. */
-    private fun Tracer.queries(): Flow<String> = flow {
-        for (q in listOf("ko", "kot", "kotlin")) {
-            emit(q)
-            pause(500)
-        }
-    }
-
-    /** Поиск по [query] — 0,8 с. */
-    private fun Tracer.search(query: String): Flow<String> = flow {
-        watch()
-        pause(800)
-        emit("найдено по \"$query\"")
-    }.flowOn(CoroutineName("load $query"))
-
-    /** Пользователь: Аня, через 1,5 с — Боря. */
-    private fun Tracer.user(): Flow<String> = flow {
-        emit("Аня")
-        pause(1500)
-        emit("Боря")
-    }
-
-    /** Корзина: 1, 2, 3 товара раз в 0,7 с. */
-    private fun Tracer.cart(): Flow<Int> = flow {
-        for (items in 1..3) {
-            pause(700)
-            emit(items)
-        }
-    }
-
-    /** [values] раз в [ms]; своя дорожка [name], если поток идёт в своей корутине. */
-    private fun Tracer.ticks(
-        name: String,
-        ms: Long,
-        values: String,
-    ): Flow<Char> = flow {
-        watch()
-        for (v in values) {
-            pause(ms)
-            emit(v)
-        }
-    }.flowOn(CoroutineName(name))
 }
+
+/** Детали пользователя [id]: имя и заказы по 0,4 с. */
+private fun Tracer.details(id: Int): Flow<String> = flow {
+    watch()
+    pause(400)
+    emit("$id: имя")
+    pause(400)
+    emit("$id: заказы")
+}.flowOn(CoroutineName("user $id"))
+
+/** Запросы «ko», «kot», «kotlin» раз в 0,5 с. */
+private fun Tracer.queries(): Flow<String> = flow {
+    for (q in listOf("ko", "kot", "kotlin")) {
+        emit(q)
+        pause(500)
+    }
+}
+
+/** Поиск по [query] — 0,8 с. */
+private fun Tracer.search(query: String): Flow<String> = flow {
+    watch()
+    pause(800)
+    emit("найдено по \"$query\"")
+}.flowOn(CoroutineName("load $query"))
+
+/** Пользователь: Аня, через 1,5 с — Боря. */
+private fun Tracer.user(): Flow<String> = flow {
+    emit("Аня")
+    pause(1500)
+    emit("Боря")
+}
+
+/** Корзина: 1, 2, 3 товара раз в 0,7 с. */
+private fun Tracer.cart(): Flow<Int> = flow {
+    for (items in 1..3) {
+        pause(700)
+        emit(items)
+    }
+}
+
+/** [values] раз в [ms]; своя дорожка [name], если поток идёт в своей корутине. */
+private fun Tracer.ticks(
+    name: String,
+    ms: Long,
+    values: String,
+): Flow<Char> = flow {
+    watch()
+    for (v in values) {
+        pause(ms)
+        emit(v)
+    }
+}.flowOn(CoroutineName(name))

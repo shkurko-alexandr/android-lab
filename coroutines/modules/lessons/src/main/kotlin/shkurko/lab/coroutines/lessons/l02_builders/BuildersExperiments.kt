@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l02_builders
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -13,16 +12,15 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 2: опыты для экрана. Что изучаем — в Builders.kt.
 
-object BuildersExperiments : ExperimentTopic(
+val buildersExperiments = ExperimentTopic(
     number = 2,
     title = "Coroutine builders",
     summary = "launch, async/await, coroutineScope, withContext, runBlocking и режимы старта (CoroutineStart).",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         val api = FakeShopApi(tracer)
 
         listOf(

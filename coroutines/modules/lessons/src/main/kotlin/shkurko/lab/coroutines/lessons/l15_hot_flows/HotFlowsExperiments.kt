@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l15_hot_flows
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,13 +18,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
 
-object HotFlowsExperiments : ExperimentTopic(
+val hotFlowsExperiments = ExperimentTopic(
     number = 15,
     title = "StateFlow и SharedFlow",
     summary = "Горячий поток живёт сам по себе: collect не заканчивается, поздний подписчик видит только " +
         "текущее. StateFlow хранит состояние, SharedFlow раздаёт события, shareIn делит один источник.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "state-flow",
@@ -153,15 +152,15 @@ object HotFlowsExperiments : ExperimentTopic(
             },
         )
     }
-
-    /** Датчик: «читает» значение раз в 0,4 с, бесконечно. */
-    private fun Tracer.sensor(): Flow<Int> = flow {
-        watch()
-        var i = 0
-        while (true) {
-            pause(400)
-            log("читаю ${++i}")
-            emit(i)
-        }
-    }.flowOn(CoroutineName("sensor"))
 }
+
+/** Датчик: «читает» значение раз в 0,4 с, бесконечно. */
+private fun Tracer.sensor(): Flow<Int> = flow {
+    watch()
+    var i = 0
+    while (true) {
+        pause(400)
+        log("читаю ${++i}")
+        emit(i)
+    }
+}.flowOn(CoroutineName("sensor"))

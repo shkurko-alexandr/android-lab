@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
@@ -18,18 +17,16 @@ import shkurko.lab.coroutines.core.engine.model.TimelineMode
 
 // Урок 19: опыты для экрана. Что изучаем — в Work.kt.
 
-object WorkExperiments : ExperimentTopic(
+val workExperiments = ExperimentTopic(
     number = 19,
     title = "WorkManager: CoroutineWorker",
     summary = "Работа, которая переживёт экран и процесс: CoroutineWorker, прогресс через Flow, отмена. И что " +
         "выбрать — viewModelScope, scope приложения или WorkManager.",
+    needsDevice = true,
 ) {
-    override val needsDevice = true
-
-    override fun experiments(env: ExperimentEnv): List<Experiment> = with(env.tracer) {
-        val scope = env.scope
+    with(tracer) {
         // WorkManager — только на телефоне: опыты создают и без Context, для списка тем
-        val work by lazy { WorkManager.getInstance(checkNotNull(env.appContext)) }
+        val work by lazy { WorkManager.getInstance(checkNotNull(appContext)) }
         var lastWork: UUID? = null
 
         listOf(
@@ -93,11 +90,11 @@ object WorkExperiments : ExperimentTopic(
             ),
         )
     }
-
-    private val WorkInfo.line: String
-        get() = if (state == WorkInfo.State.RUNNING) {
-            "RUNNING: ${progress.getInt(PERCENT, 0)} %"
-        } else {
-            state.name
-        }
 }
+
+private val WorkInfo.line: String
+    get() = if (state == WorkInfo.State.RUNNING) {
+        "RUNNING: ${progress.getInt(PERCENT, 0)} %"
+    } else {
+        state.name
+    }

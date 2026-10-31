@@ -76,7 +76,7 @@ object ExperimentCode {
 
     private class Declaration(val names: List<String>, val text: String)
 
-    /** Объявления верхнего уровня и внутри `object …ExperimentTopic`; тело `experiments` (сами опыты) пропускается. */
+    /** Объявления верхнего уровня, кроме самой темы опытов. */
     private fun declarations(source: String): List<Declaration> {
         val found = mutableListOf<Declaration>()
         var from = 0
@@ -86,9 +86,8 @@ object ExperimentCode {
             val name = head.groupValues[3]
             val end = declarationEnd(source, head.range.last + 1)
             when {
-                kind == "object" && name.endsWith("Experiments") -> from = head.range.last + 1
-
-                name == "experiments" -> from = end
+                // сама тема (`val xxxExperiments = ExperimentTopic(…) { … }`) — это опыты, а не то, что они вызывают
+                kind == "val" && name.endsWith("Experiments") -> from = end
 
                 else -> {
                     val text = source.substring(head.range.first, end)

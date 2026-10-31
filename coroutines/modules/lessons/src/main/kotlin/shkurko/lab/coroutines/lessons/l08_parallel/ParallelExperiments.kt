@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.l08_parallel
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -15,13 +14,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 8: опыты для экрана. Что изучаем — в Parallel.kt.
 
-object ParallelExperiments : ExperimentTopic(
+val parallelExperiments = ExperimentTopic(
     number = 8,
     title = "Параллельные задачи и лимиты",
     summary = "Много запросов сразу: fan-out / fan-in через async и awaitAll, лимит через Semaphore, " +
         "первый ответ через select, частичные ошибки без отмены всех.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "fan-out",
@@ -113,29 +112,29 @@ object ParallelExperiments : ExperimentTopic(
             ),
         )
     }
-
-    /** Загрузка файла [n] — своя дорожка «file n» на таймлайне. */
-    private suspend fun Tracer.download(
-        n: Int,
-        ms: Long,
-        fail: Boolean = false,
-    ): String =
-        withContext(CoroutineName("file $n")) {
-            watch()
-            suspended("загрузка") { delay(ms / 2) }
-            if (fail) throw IOException("файл $n")
-            suspended("загрузка") { delay(ms / 2) }
-            "f$n"
-        }
-
-    /** Ответ зеркала [name] через [ms]. */
-    private suspend fun Tracer.mirror(
-        name: String,
-        ms: Long,
-    ): String =
-        withContext(CoroutineName("mirror $name")) {
-            watch()
-            suspended("ответ") { delay(ms) }
-            name
-        }
 }
+
+/** Загрузка файла [n] — своя дорожка «file n» на таймлайне. */
+private suspend fun Tracer.download(
+    n: Int,
+    ms: Long,
+    fail: Boolean = false,
+): String =
+    withContext(CoroutineName("file $n")) {
+        watch()
+        suspended("загрузка") { delay(ms / 2) }
+        if (fail) throw IOException("файл $n")
+        suspended("загрузка") { delay(ms / 2) }
+        "f$n"
+    }
+
+/** Ответ зеркала [name] через [ms]. */
+private suspend fun Tracer.mirror(
+    name: String,
+    ms: Long,
+): String =
+    withContext(CoroutineName("mirror $name")) {
+        watch()
+        suspended("ответ") { delay(ms) }
+        name
+    }

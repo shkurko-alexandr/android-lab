@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l11_cold_flow
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -14,17 +13,16 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 11: опыты для экрана. Что изучаем — в ColdFlow.kt.
 
-object ColdFlowExperiments : ExperimentTopic(
+val coldFlowExperiments = ExperimentTopic(
     number = 11,
     title = "Flow: холодные потоки",
     summary = "Flow — описание потока значений: пока нет collect, ничего не происходит. emit и collect " +
         "идут в одной корутине, шаг за шагом. Контекст источника меняет только flowOn.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "cold-start",

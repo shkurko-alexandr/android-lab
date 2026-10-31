@@ -15,8 +15,10 @@
 object SuspendExperiments : ExperimentTopic(1, "…", "…") {
     override fun experiments(scope: CoroutineScope, tracer: Tracer) = …
 }
-// так: обычный класс, поведение — лямбда
-val SuspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "…") { listOf(…) }
+// так: обычный класс, поведение — лямбда с окружением темы (scope, tracer, экран) как receiver
+val suspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "…") {
+    with(tracer) { listOf(…) }
+}
 ```
 
 ## 2. Один класс — одна роль
@@ -28,7 +30,8 @@ val SuspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "�
 - Идентификаторы и ключи — `value class`/`data class`, строка — только на границе хранения:
   `StepKey(topic, id, step)`, а не `"$topic/$id#$step"` + `startsWith`.
 - Состояния — `sealed`: `TopicPage.Intro` / `TopicPage.Experiment(index)`, а не `Int` и `page - 1` у каждого вызова.
-- Вместо `Boolean`-параметра — enum или два вызова: `StepKind.Cancel`, а не `cancels = true`.
+- `Boolean`-параметр — только именованным аргументом (`ExperimentStep("Отменить", cancels = true)`); вариантов
+  больше двух или флаги сочетаются — enum или `sealed`.
 - `null` значит «нет значения», а не «другой режим»: режим с умолчанием — свойство в одном месте.
 
 ## 4. Неизменяемость
@@ -37,7 +40,8 @@ val SuspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "�
 
 ## 5. Один конструктор
 Варианты — именованными аргументами с умолчаниями или фабричной функцией с говорящим именем. Вторичные конструкторы
-и перегрузки ради «короткой формы» удваивают способы прочитать один вызов.
+и перегрузки ради «короткой формы» удваивают способы прочитать один вызов. Исключение — короткая форма DSL
+с завершающей лямбдой: `Experiment(id = "…", …) { тело }` — опыт из одного шага; так опыты пишут уроки.
 
 ## 6. stdlib вместо ручных циклов
 `buildList`, `groupBy`, `associate`, `zipWithNext`, `windowed`, `fold`, `generateSequence`, `sequence { }`,

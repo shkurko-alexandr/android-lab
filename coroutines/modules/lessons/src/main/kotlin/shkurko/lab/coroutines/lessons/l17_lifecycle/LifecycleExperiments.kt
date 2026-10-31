@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
@@ -23,15 +22,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 // scope опыта живёт, пока открыта тема, и переживает поворот — как viewModelScope;
 // screen.onScreen — работа экрана: её scope умирает с экраном, как lifecycleScope.
 
-object LifecycleExperiments : ExperimentTopic(
+val lifecycleExperiments = ExperimentTopic(
     number = 17,
     title = "ViewModel и жизненный цикл",
     summary = "Что переживает поворот экрана, а что нет: viewModelScope против lifecycleScope, repeatOnLifecycle " +
         "в фоне, one-shot события и stateIn(WhileSubscribed). Опыты — с поворотом телефона и сворачиванием.",
 ) {
-    override fun experiments(env: ExperimentEnv): List<Experiment> = with(env.tracer) {
-        val scope = env.scope
-        val screen = env.screen
+    with(tracer) {
 
         listOf(
             Experiment(
@@ -178,14 +175,14 @@ object LifecycleExperiments : ExperimentTopic(
             ),
         )
     }
-
-    /** Источник для stateIn: значение раз в 0,5 с, пока есть подписчик, — своя дорожка. */
-    private fun Tracer.source(): Flow<Int> = flow {
-        watch()
-        var i = 0
-        while (true) {
-            pause(500)
-            emit(++i)
-        }
-    }.flowOn(CoroutineName("источник"))
 }
+
+/** Источник для stateIn: значение раз в 0,5 с, пока есть подписчик, — своя дорожка. */
+private fun Tracer.source(): Flow<Int> = flow {
+    watch()
+    var i = 0
+    while (true) {
+        pause(500)
+        emit(++i)
+    }
+}.flowOn(CoroutineName("источник"))

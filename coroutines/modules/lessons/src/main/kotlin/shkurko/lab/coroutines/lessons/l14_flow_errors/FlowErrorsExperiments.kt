@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.l14_flow_errors
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -19,13 +18,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 14: опыты для экрана. Что изучаем — в FlowErrors.kt.
 
-object FlowErrorsExperiments : ExperimentTopic(
+val flowErrorsExperiments = ExperimentTopic(
     number = 14,
     title = "Flow: ошибки и retry",
     summary = "catch ловит только то, что выше него. Ловить ошибки коллектора вокруг emit нельзя. " +
         "onCompletion видит любой конец потока. retry и retryWhen перезапускают источник.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "catch-upstream",
@@ -148,36 +147,36 @@ object FlowErrorsExperiments : ExperimentTopic(
             ),
         )
     }
+}
 
-    /** 1, 2, 3 раз в 0,4 с. */
-    private fun Tracer.numbers(): Flow<Int> = flow {
-        for (i in 1..3) {
-            pause(400)
-            emit(i)
-        }
-    }
-
-    /** 1, 2 и сбой сети. */
-    private fun Tracer.broken(): Flow<Int> = flow {
-        for (i in 1..2) {
-            pause(400)
-            emit(i)
-        }
+/** 1, 2, 3 раз в 0,4 с. */
+private fun Tracer.numbers(): Flow<Int> = flow {
+    for (i in 1..3) {
         pause(400)
-        throw IOException("сеть упала")
+        emit(i)
     }
+}
 
-    /** Сервер, который отвечает ошибкой на первые [failures] запросов. */
-    private fun Tracer.flakyServer(failures: Int): Flow<String> {
-        var attempt = 0
-        return flow {
-            attempt++
-            log("запрос $attempt")
-            pause(300)
-            if (attempt <= failures) {
-                throw IOException("503")
-            }
-            emit("данные с попытки $attempt")
+/** 1, 2 и сбой сети. */
+private fun Tracer.broken(): Flow<Int> = flow {
+    for (i in 1..2) {
+        pause(400)
+        emit(i)
+    }
+    pause(400)
+    throw IOException("сеть упала")
+}
+
+/** Сервер, который отвечает ошибкой на первые [failures] запросов. */
+private fun Tracer.flakyServer(failures: Int): Flow<String> {
+    var attempt = 0
+    return flow {
+        attempt++
+        log("запрос $attempt")
+        pause(300)
+        if (attempt <= failures) {
+            throw IOException("503")
         }
+        emit("данные с попытки $attempt")
     }
 }

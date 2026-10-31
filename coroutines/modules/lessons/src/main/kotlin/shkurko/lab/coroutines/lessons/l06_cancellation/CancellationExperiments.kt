@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l06_cancellation
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
@@ -15,17 +14,16 @@ import kotlinx.coroutines.yield
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 6: опыты для экрана. Что изучаем — в Cancellation.kt.
 
-object CancellationExperiments : ExperimentTopic(
+val cancellationExperiments = ExperimentTopic(
     number = 6,
     title = "Отмена: все нюансы",
     summary = "cancel() не останавливает корутину, а просит её остановиться. Корутина замечает просьбу " +
         "только в точках приостановки или при проверке isActive. Как не сломать это catch'ем и finally.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "cpu-loop-ignores-cancel",

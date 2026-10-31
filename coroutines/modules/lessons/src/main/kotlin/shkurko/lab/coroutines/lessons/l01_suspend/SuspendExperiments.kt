@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l01_suspend
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -16,13 +15,13 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 1: опыты для экрана. Что изучаем — в Suspend.kt.
 
-object SuspendExperiments : ExperimentTopic(
+val suspendExperiments = ExperimentTopic(
     number = 1,
     title = "suspend и Continuation",
     summary = "Приостановка ≠ блокировка. Continuation — \"закладка\", с которой корутина продолжит работу. " +
         "Как превратить колбэк в suspend-функцию.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         val doorbell = Doorbell()
 
         listOf(
@@ -246,16 +245,16 @@ object SuspendExperiments : ExperimentTopic(
             ),
         )
     }
+}
 
-    /** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */
-    private suspend fun Tracer.heavyCalculation() {
+/** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */
+private suspend fun Tracer.heavyCalculation() {
+    cpuWork(2000)
+}
+
+/** Правильный вариант: функция сама решает, где ей работать (main-safe функция). */
+private suspend fun Tracer.heavyCalculationSafe() =
+    withContext(Dispatchers.Default) {
+        log("считаю на фоне")
         cpuWork(2000)
     }
-
-    /** Правильный вариант: функция сама решает, где ей работать (main-safe функция). */
-    private suspend fun Tracer.heavyCalculationSafe() =
-        withContext(Dispatchers.Default) {
-            log("считаю на фоне")
-            cpuWork(2000)
-        }
-}

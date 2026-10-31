@@ -76,15 +76,17 @@ class ExperimentCodeTest {
             suspend fun unused(): Int = 1
         """.trimIndent()
         val experimentsSource = """
-            object DemoExperiments : ExperimentTopic(number = 1, title = "Демо", summary = "") {
-                override fun experiments(scope: CoroutineScope, tracer: Tracer) = listOf(
-                    Experiment(id = "a", title = "A", description = "") { fun local() = 1 },
-                )
-
-                /** Тяжёлая работа. */
-                private suspend fun Tracer.heavy() = withContext(Dispatchers.Default) {
-                    pause(100)
+            val demoExperiments = ExperimentTopic(number = 1, title = "Демо", summary = "") {
+                with(tracer) {
+                    listOf(
+                        Experiment(id = "a", title = "A", description = "") { fun local() = 1 },
+                    )
                 }
+            }
+
+            /** Тяжёлая работа. */
+            private suspend fun Tracer.heavy() = withContext(Dispatchers.Default) {
+                pause(100)
             }
         """.trimIndent()
 

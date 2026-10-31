@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.l20_testing
 
 import app.cash.turbine.test
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -16,19 +15,18 @@ import kotlinx.coroutines.test.runTest
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо assert. runTest блокирует поток,
 // поэтому опыты запускают его на Dispatchers.IO. Код, который тестируем, — в Testing.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-object TestingExperiments : ExperimentTopic(
+val testingExperiments = ExperimentTopic(
     number = 20,
     title = "Тестирование корутин и Flow",
     summary = "runTest и виртуальное время: delay мгновенный, время двигаешь сам. Standard и Unconfined, " +
         "backgroundScope для бесконечных потоков, Turbine для проверки Flow.",
 ) {
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         val test = Dispatchers.IO + CoroutineName("тест")
 
         listOf(

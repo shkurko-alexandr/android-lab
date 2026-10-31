@@ -17,14 +17,14 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 10: опыты для экрана. Что изучаем — в Channels.kt.
 
-object ChannelsExperiments : ExperimentTopic(
+@OptIn(ExperimentalCoroutinesApi::class)
+val channelsExperiments = ExperimentTopic(
     number = 10,
     title = "Channels и select",
     summary = "Канал — очередь между корутинами: один отправляет, другой забирает. Буфер решает, " +
         "кто кого ждёт. Конвейеры, fan-out и select по нескольким каналам.",
 ) {
-    @OptIn(ExperimentalCoroutinesApi::class)
-    override fun experiments(scope: CoroutineScope, tracer: Tracer): List<Experiment> = with(tracer) {
+    with(tracer) {
         listOf(
             Experiment(
                 id = "rendezvous",
@@ -171,45 +171,45 @@ object ChannelsExperiments : ExperimentTopic(
             },
         )
     }
+}
 
-    /** Отправитель: 5 значений подряд, ожидание места в канале видно на дорожке. */
-    private fun Tracer.sender(
-        scope: CoroutineScope,
-        channel: Channel<Int>,
-    ) = scope.launch(CoroutineName("sender")) {
-        watch()
-        for (i in 1..5) {
-            suspended("send") { channel.send(i) }
-            log("отправил $i")
-        }
+/** Отправитель: 5 значений подряд, ожидание места в канале видно на дорожке. */
+private fun Tracer.sender(
+    scope: CoroutineScope,
+    channel: Channel<Int>,
+) = scope.launch(CoroutineName("sender")) {
+    watch()
+    for (i in 1..5) {
+        suspended("send") { channel.send(i) }
+        log("отправил $i")
     }
+}
 
-    /** Медленный получатель: 0,5 с на значение. */
-    private fun Tracer.receiver(
-        scope: CoroutineScope,
-        channel: Channel<Int>,
-        count: Int,
-    ) = scope.launch(CoroutineName("receiver")) {
-        watch()
-        repeat(count) {
-            val x = suspended("receive") { channel.receive() }
-            log("получил $x")
-            pause(500)
-        }
+/** Медленный получатель: 0,5 с на значение. */
+private fun Tracer.receiver(
+    scope: CoroutineScope,
+    channel: Channel<Int>,
+    count: Int,
+) = scope.launch(CoroutineName("receiver")) {
+    watch()
+    repeat(count) {
+        val x = suspended("receive") { channel.receive() }
+        log("получил $x")
+        pause(500)
     }
+}
 
-    /** Канал, который шлёт 1, 2, 3… раз в [ms]. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun Tracer.ticker(
-        scope: CoroutineScope,
-        name: String,
-        ms: Long,
-    ) = scope.produce(CoroutineName(name)) {
-        watch()
-        var i = 0
-        while (true) {
-            pause(ms)
-            suspended("send") { send(++i) }
-        }
+/** Канал, который шлёт 1, 2, 3… раз в [ms]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun Tracer.ticker(
+    scope: CoroutineScope,
+    name: String,
+    ms: Long,
+) = scope.produce(CoroutineName(name)) {
+    watch()
+    var i = 0
+    while (true) {
+        pause(ms)
+        suspended("send") { send(++i) }
     }
 }
