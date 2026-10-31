@@ -88,9 +88,9 @@ val coldFlowExperiments = ExperimentTopic(
                             pause(300)
                         }
                     }
-                        .map {
-                            log("map $it")
-                            it * 10
+                        .map { value ->
+                            log("map $value")
+                            value * 10
                         }
                         .filter { it != 20 }
                         .collect { log("collect $it") }

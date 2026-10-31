@@ -127,8 +127,8 @@ private fun AskNameDialog(user: FeedbackUser, onDone: () -> Unit) {
     val name by user.name.collectAsStateWithLifecycle()
     UserNameDialog(
         initial = name,
-        onSave = {
-            user.saveName(it)
+        onSave = { newName ->
+            user.saveName(newName)
             onDone()
         },
         onSkip = {

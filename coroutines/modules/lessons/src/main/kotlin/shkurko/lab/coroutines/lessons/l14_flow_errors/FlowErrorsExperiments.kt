@@ -47,9 +47,11 @@ val flowErrorsExperiments = ExperimentTopic(
                             watch()
                             val safe = numbers()
                                 .catch { log("catch: не напечатается") }
-                            safe.collect {
-                                log("получил $it")
-                                if (it == 2) throw IOException("показ")
+                            safe.collect { value ->
+                                log("получил $value")
+                                if (value == 2) {
+                                    throw IOException("показ")
+                                }
                             }
                         }
                     },

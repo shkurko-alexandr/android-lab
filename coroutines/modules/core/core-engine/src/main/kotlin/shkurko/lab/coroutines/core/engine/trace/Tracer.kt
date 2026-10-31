@@ -313,17 +313,8 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private inline fun updateLane(job: Job, crossinline transform: (Lane) -> Lane) {
         _snapshot.update { snapshot ->
-            snapshot.copy(
-                lanes = snapshot.lanes.map {
-                    if (it.job ===
-                        job
-                    ) {
-                        transform(it)
-                    } else {
-                        it
-                    }
-                },
-            )
+            val lanes = snapshot.lanes.map { lane -> if (lane.job === job) transform(lane) else lane }
+            snapshot.copy(lanes = lanes)
         }
     }
 

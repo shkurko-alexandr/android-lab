@@ -17,9 +17,9 @@ suspend fun upload(
     stepMs: Long,
     progress: suspend (Int) -> Unit,
 ) {
-    repeat(steps) {
+    repeat(steps) { i ->
         delay(stepMs)
-        progress((it + 1) * 100 / steps)
+        progress((i + 1) * 100 / steps)
     }
 }
 
@@ -32,9 +32,10 @@ class UploadWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        upload(5, 600) {
-            val data = workDataOf(PERCENT to it)
-            setProgress(data)
+        upload(5, 600) { percent ->
+            setProgress(
+                workDataOf(PERCENT to percent),
+            )
         }
         return Result.success()
     }

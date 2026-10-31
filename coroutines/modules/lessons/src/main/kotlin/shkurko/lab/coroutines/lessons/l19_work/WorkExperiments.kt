@@ -47,9 +47,9 @@ val workExperiments = ExperimentTopic(
                     suspended("collect") {
                         work.getWorkInfoByIdFlow(request.id)
                             .filterNotNull()
-                            .transformWhile {
-                                emit(it)
-                                !it.state.isFinished
+                            .transformWhile { update ->
+                                emit(update)
+                                !update.state.isFinished
                             }
                             .collect { log(it.line) }
                     }
@@ -75,9 +75,9 @@ val workExperiments = ExperimentTopic(
                             suspended("collect") {
                                 work.getWorkInfoByIdFlow(request.id)
                                     .filterNotNull()
-                                    .transformWhile {
-                                        emit(it)
-                                        !it.state.isFinished
+                                    .transformWhile { update ->
+                                        emit(update)
+                                        !update.state.isFinished
                                     }
                                     .collect { log(it.line) }
                             }

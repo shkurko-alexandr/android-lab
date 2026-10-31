@@ -48,9 +48,9 @@ suspend fun <T, R> List<T>.mapSettled(
     transform: suspend (T) -> R,
 ): List<Result<R>> = supervisorScope {
     map { item -> async { transform(item) } }
-        .map {
+        .map { deferred ->
             try {
-                Result.success(it.await())
+                Result.success(deferred.await())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

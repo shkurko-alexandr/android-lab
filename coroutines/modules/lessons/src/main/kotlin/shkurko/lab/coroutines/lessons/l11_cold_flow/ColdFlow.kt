@@ -13,9 +13,9 @@ import kotlinx.coroutines.flow.flowOn
  * не выполняется. Каждый collect запускает его заново.
  */
 fun ticks(count: Int, periodMs: Long): Flow<Int> = flow {
-    repeat(count) {
+    repeat(count) { i ->
         delay(periodMs)
-        emit(it + 1)
+        emit(i + 1)
     }
 }
 

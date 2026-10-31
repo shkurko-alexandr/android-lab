@@ -40,11 +40,11 @@ fun depth(node: Node?): Int =
 
 /** Хорошо: та же рекурсия, но продолжения лежат в куче, а не на стеке — глубину ограничивает только память. */
 val deepDepth =
-    DeepRecursiveFunction<Node?, Int> {
-        if (it == null) {
+    DeepRecursiveFunction<Node?, Int> { node ->
+        if (node == null) {
             0
         } else {
-            callRecursive(it.next) + 1
+            callRecursive(node.next) + 1
         }
     }
 
