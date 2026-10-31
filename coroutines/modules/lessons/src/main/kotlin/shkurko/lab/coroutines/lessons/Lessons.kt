@@ -50,7 +50,7 @@ val experimentTopics: List<ExperimentTopic> = listOf(
 )
 
 /** Что будет дальше — в порядке изучения. */
-val plannedTopics: List<PlannedTopic> = listOf()
+val plannedTopics: List<PlannedTopic> = emptyList()
 
 /** Название темы опытов по номеру — готового или запланированного. */
 fun topicTitle(number: Int): String? = experimentTopics.firstOrNull { it.number == number }?.title

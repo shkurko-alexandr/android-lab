@@ -21,6 +21,14 @@ complexity:
   ComplexCondition:
     active: true
 coroutines:
+  GlobalCoroutineUsage:
+    active: true
+    excludes: ['**/lessons/**'] # опыты показывают, чем опасен GlobalScope
+  SuspendFunInFinallySection:
+    active: true
+    excludes: ['**/lessons/**'] # опыты показывают finally после отмены и NonCancellable
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
   InjectDispatcher:
     excludes: ['**/lessons/**'] # опыты про диспетчеры называют их явно — в этом суть
   SleepInsteadOfDelay:
@@ -41,6 +49,28 @@ naming:
   MatchingDeclarationName:
     active: false # файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу
 style:
+  AlsoCouldBeApply:
+    active: true
+  CascadingCallWrapping:
+    active: true
+  CollapsibleIfStatements:
+    active: true
+  DataClassShouldBeImmutable:
+    active: true
+  DoubleNegativeExpression:
+    active: true
+  ExpressionBodySyntax:
+    active: true
+  RangeUntilInsteadOfRangeTo:
+    active: true
+  UnnecessaryAny:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UseEmptyCounterpart:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
   UnusedImport:
     active: true
   UnusedPrivateFunction:
@@ -56,3 +86,12 @@ style:
 Compose:
   CompositionLocalAllowlist:
     allowedCompositionLocals: LocalLabColors,LocalCodeTypography # токены темы LabTheme — для того и нужны
+potential-bugs:
+  CastNullableToNonNullableType:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  LateinitUsage:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true

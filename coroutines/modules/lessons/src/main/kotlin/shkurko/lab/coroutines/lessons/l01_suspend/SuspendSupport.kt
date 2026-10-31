@@ -75,7 +75,8 @@ fun liveThreadCount(): Int = Thread.getAllStackTraces().size
 fun residentMemoryMb(): Long? = runCatching {
     File("/proc/self/status").readLines()
         .first { it.startsWith("VmRSS:") }
-        .filter(Char::isDigit).toLong() / 1024
+        .filter(Char::isDigit)
+        .toLong() / 1024
 }.getOrNull()
 
 /**
