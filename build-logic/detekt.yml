@@ -3,6 +3,8 @@
 # Исключение — только с причиной в комментарии; временных исключений нет.
 # Учебный код уроков (lessons/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
 complexity:
+  NestedScopeFunctions:
+    active: true
   CyclomaticComplexMethod:
     allowedComplexity: 15
     excludes:

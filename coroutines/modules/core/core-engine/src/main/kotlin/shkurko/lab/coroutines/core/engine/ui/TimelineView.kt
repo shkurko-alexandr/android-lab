@@ -250,7 +250,10 @@ private fun TrackRow(
             }
             val markY = barTop + barHeight.toPx() / 2
             // итог — сразу за концом полосы, чтобы не искать его в подписи слева; ⊘ — в момент cancel()
-            geometry.endMarkX?.let { x -> track.mark?.let { drawLaneMark(it, Offset(x, markY), r, markColors) } }
+            val endMark = track.mark
+            if (endMark != null && geometry.endMarkX != null) {
+                drawLaneMark(endMark, Offset(geometry.endMarkX, markY), r, markColors)
+            }
             geometry.cancelMarkX?.let { x -> drawLaneMark(LaneMark.CANCELLING, Offset(x, markY), r, markColors) }
         }
     }
