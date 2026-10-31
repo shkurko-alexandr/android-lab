@@ -21,6 +21,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -57,7 +58,6 @@ import shkurko.lab.coroutines.core.engine.timeline.Tone
 import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
 import shkurko.lab.coroutines.core.engine.timeline.TrackMetrics
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Ширина подписи дорожки слева: шкала секунд начинается там же, где полосы. */
@@ -82,9 +82,9 @@ private val MinRowHeight = 18.dp
  */
 @Composable
 fun TimelineView(
-    tracer: Tracer,
     snapshot: TraceSnapshot,
     started: Boolean,
+    now: () -> Long,
     modifier: Modifier = Modifier,
     startWindow: Duration = 2.seconds,
     view: TimelineLanes = TimelineLanes.COROUTINES,
@@ -93,12 +93,13 @@ fun TimelineView(
     val model = remember(snapshot, view, mode) { TimelineModel.of(snapshot, view, mode) }
     // Пока есть активные корутины, каждый кадр узнаём «текущее время», чтобы их полосы росли. Читают его
     // только рисование полос и шкала (раз в секунду) — иначе экран перекомпоновывался бы 60 раз в секунду.
-    var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(tracer, model.anyActive) {
-        if (model.anyActive) while (true) withFrameMillis { now = tracer.now() }
+    var nowMs by remember { mutableLongStateOf(0L) }
+    val clock by rememberUpdatedState(now)
+    LaunchedEffect(model.anyActive) {
+        if (model.anyActive) while (true) withFrameMillis { nowMs = clock() }
     }
     val windowMs by remember(model, startWindow) {
-        derivedStateOf { model.windowMs(now, startWindow.inWholeMilliseconds) }
+        derivedStateOf { model.windowMs(nowMs, startWindow.inWholeMilliseconds) }
     }
     val threadPalette = LabTheme.colors.threadPalette
     val threadColor = remember(model.threadColors, threadPalette) {
@@ -132,7 +133,7 @@ fun TimelineView(
                         when (row) {
                             is TimelineRow.Section -> SectionLabel(row.title)
                             is TimelineRow.RunHeader -> RunHeader(row.label)
-                            is TimelineRow.Track -> TrackRow(row, { now }, windowMs, threadColor, rowHeight)
+                            is TimelineRow.Track -> TrackRow(row, { nowMs }, windowMs, threadColor, rowHeight)
                         }
                     }
                 }

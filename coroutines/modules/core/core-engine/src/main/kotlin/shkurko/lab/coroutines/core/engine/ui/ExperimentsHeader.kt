@@ -15,7 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
+import shkurko.lab.coroutines.core.engine.model.TopicPage
+import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -27,8 +28,9 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Путь в шапке: на стартовом экране тема — в названии, на опыте путь ведёт и к стартовому экрану темы. */
 @Composable
-internal fun TopicPath(topic: ExperimentTopic, intro: Boolean, onBack: () -> Unit, toTopic: () -> Unit) {
-    PathLine(listOf(Crumb("Опыты", onBack)) + if (intro) emptyList() else listOf(Crumb(topic.title, toTopic)))
+internal fun TopicPath(topic: ExperimentTopic, page: TopicPage, onBack: () -> Unit, toTopic: () -> Unit) {
+    val crumbs = listOf(Crumb("Опыты", onBack))
+    PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 
 /** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
@@ -66,37 +68,31 @@ private fun HomeButton(onHome: (() -> Unit)?) {
 
 /** Где я в теме: шаги и счётчик. На стартовом экране невидимы, но место держат — экран не скачет. */
 @Composable
-internal fun StepsRow(
-    page: Int,
-    reader: ExperimentTopicReader,
-    ran: Set<String>,
-    finishing: Boolean,
-    visible: Boolean,
-) {
-    val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "steps")
+internal fun StepsRow(page: TopicPage, count: Int, progress: TopicProgress, finishing: Boolean) {
+    val alpha by animateFloatAsState(if (page == TopicPage.Intro) 0f else 1f, label = "steps")
     Row(
         Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepsBar(
-            page - 1,
-            reader.lastPage,
-            { reader.isRan(it, ran) },
+            (page as? TopicPage.Experiment)?.index ?: -1,
+            count,
+            progress::isRan,
             finishing,
             Modifier.weight(1f),
-            isStarted = { reader.isStarted(it, ran) },
+            isStarted = progress::isStarted,
         )
         // номер опыта — крупно на странице, здесь — сколько запущено
-        ProgressCounter(reader, ran, Modifier.padding(start = LabTheme.spacing.s))
+        ProgressCounter(progress, Modifier.padding(start = LabTheme.spacing.s))
     }
 }
 
 /** Сколько опытов темы запущено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
 @Composable
-internal fun ProgressCounter(reader: ExperimentTopicReader, ran: Set<String>, modifier: Modifier = Modifier) {
+internal fun ProgressCounter(progress: TopicProgress, modifier: Modifier = Modifier) {
     CounterText(
-        reader.progressLabel(ran),
-        widest = reader.widestProgressLabel,
+        progress.label,
+        widest = progress.widestLabel,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,

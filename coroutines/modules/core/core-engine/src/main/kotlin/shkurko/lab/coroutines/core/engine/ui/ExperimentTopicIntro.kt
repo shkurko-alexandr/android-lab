@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -35,7 +36,7 @@ internal fun ExperimentTopicIntro(
     topic: ExperimentTopic,
     topicCount: Int,
     experiments: List<Experiment>,
-    isRan: (Int) -> Boolean,
+    progress: TopicProgress,
 ) {
     val content = MaterialTheme.colorScheme.onPrimaryContainer
     val muted = content.copy(alpha = 0.72f)
@@ -63,7 +64,7 @@ internal fun ExperimentTopicIntro(
             Column {
                 Text(
                     plural(experiments.size, "опыт", "опыта", "опытов").replaceFirstChar { it.uppercase() } +
-                        " · пройдено ${experiments.indices.count(isRan)}",
+                        " · пройдено ${progress.ranCount}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
                 )
@@ -74,7 +75,7 @@ internal fun ExperimentTopicIntro(
                     ) {
                         // номер и галочка — в одной ячейке по центру: названия опытов стоят ровно, «10» влезает
                         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                            if (isRan(i)) {
+                            if (progress.isRan(i)) {
                                 Icon(
                                     LabIcons.CheckCircle,
                                     contentDescription = "Пройден",

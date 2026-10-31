@@ -8,50 +8,55 @@ import org.junit.jupiter.api.Test
 class ExperimentProgressTest {
 
     private var saved = setOf<String>()
-    private val progress = ExperimentProgress(load = { setOf("1/a", "1/b", "2/a") }, save = { saved = it })
+    private val x = ExperimentKey(3, "x")
+
+    private fun progress(vararg stored: String) = ExperimentProgress(load = { stored.toSet() }, save = { saved = it })
 
     @Test
-    fun resetTopicForgetsOnlyItsExperiments() {
+    fun storedLinesOfOldVersionsAreReadAsIs() {
+        // строки «тема/id» и «тема/id#шаг» на телефоне — с прошлых версий: формат не менялся
+        val read = progress("1/a", "2/b#0", "мусор").progress.value
+        assertEquals(setOf(ExperimentKey(1, "a")), read.ran)
+        assertEquals(mapOf(ExperimentKey(2, "b") to setOf(0)), read.steps)
+    }
+
+    @Test
+    fun resetTopicForgetsOnlyItsExperimentsAndSteps() {
+        val progress = progress("1/a", "1/b#0", "2/a")
         progress.reset(1)
 
-        assertEquals(setOf("2/a"), progress.ran.value)
+        assertEquals(setOf(ExperimentKey(2, "a")), progress.progress.value.ran)
         assertEquals(setOf("2/a"), saved)
     }
 
     @Test
     fun resetAllForgetsEveryTopicAndSaves() {
+        val progress = progress("1/a", "2/a")
         progress.resetAll()
 
-        assertEquals(emptySet<String>(), progress.ran.value)
+        assertTrue(progress.progress.value.isEmpty)
         assertEquals(emptySet<String>(), saved)
     }
 
     @Test
     fun experimentWithSeveralStepsIsRanOnlyWhenEveryStepWasDone() {
-        val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
+        val progress = progress()
 
-        fresh.markRan(3, "x", step = 1, steps = 2)
-        assertFalse(ExperimentProgress.key(3, "x") in fresh.ran.value, "сделан один шаг из двух")
-        fresh.markRan(3, "x", step = 1, steps = 2)
-        assertFalse(ExperimentProgress.key(3, "x") in fresh.ran.value, "тот же шаг ещё раз не считается")
+        progress.markRan(x, step = 1, steps = 2)
+        assertFalse(progress.progress.value.isRan(x), "сделан один шаг из двух")
+        progress.markRan(x, step = 1, steps = 2)
+        assertFalse(progress.progress.value.isRan(x), "тот же шаг ещё раз не считается")
 
-        fresh.markRan(3, "x", step = 0, steps = 2)
-        assertTrue(ExperimentProgress.key(3, "x") in fresh.ran.value)
-        assertEquals(fresh.ran.value, saved)
+        progress.markRan(x, step = 0, steps = 2)
+        assertTrue(progress.progress.value.isRan(x))
+        assertEquals(setOf("3/x", "3/x#0", "3/x#1"), saved)
     }
 
     @Test
     fun singleStepExperimentIsRanAtOnce() {
-        val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
-        fresh.markRan(3, "x", step = 0, steps = 1)
-        assertTrue(ExperimentProgress.key(3, "x") in fresh.ran.value)
-    }
-
-    @Test
-    fun resetTopicForgetsItsStartedStepsToo() {
-        val fresh = ExperimentProgress(load = { emptySet() }, save = { saved = it })
-        fresh.markRan(3, "x", step = 0, steps = 2)
-        fresh.reset(3)
-        assertEquals(emptySet<String>(), fresh.ran.value)
+        val progress = progress("3/a")
+        progress.markRan(x)
+        assertTrue(progress.progress.value.isRan(x))
+        assertEquals(setOf("3/a", "3/x#0", "3/x"), saved)
     }
 }

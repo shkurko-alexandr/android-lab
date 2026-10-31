@@ -72,6 +72,9 @@ class Experiment(
      */
     val logThreads: Boolean = false,
 ) {
+    /** Как шаги делят таймлайн; без таймлайна — как отдельные опыты. Умолчание — здесь, а не у каждого вызова. */
+    val mode: TimelineMode get() = timeline?.mode ?: TimelineMode.SEPARATE
+
     constructor(
         id: String,
         title: String,

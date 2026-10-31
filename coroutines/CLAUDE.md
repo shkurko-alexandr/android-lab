@@ -15,7 +15,7 @@ modules/lessons/         :lessons — уроки (главное, что изу�
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
-                         progress (ExperimentProgress, ExperimentTopicReader — что пройдено), code (ExperimentCode —
+                         progress (ExperimentProgress, TopicProgress — что пройдено), code (ExperimentCode —
                          вкладка «Код»), run (ExperimentRunner, ExperimentControl — запуск и кнопка),
                          timeline (модель вида таймлайна, без Compose), ui (Composable — только рисуют)
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*

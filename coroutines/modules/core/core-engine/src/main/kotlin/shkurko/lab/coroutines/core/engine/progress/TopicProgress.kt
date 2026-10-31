@@ -1,0 +1,48 @@
+package shkurko.lab.coroutines.core.engine.progress
+
+import shkurko.lab.coroutines.core.engine.model.TopicPage
+
+/**
+ * Прогресс одной темы — снимок для экрана: полоса шагов, счётчик, кнопка стартового экрана, список тем, главный.
+ * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись.
+ */
+class TopicProgress(private val topic: Int, private val ids: List<String>, private val progress: Progress) {
+    private val count = ids.size
+
+    private fun key(index: Int) = ExperimentKey(topic, ids[index])
+
+    fun isRan(index: Int): Boolean = progress.isRan(key(index))
+
+    fun isStarted(index: Int): Boolean = progress.isStarted(key(index))
+
+    /** Сколько опытов темы пройдено — одно число для шапки темы, списка тем и главного экрана. */
+    val ranCount: Int = ids.indices.count(::isRan)
+
+    val allRan: Boolean get() = ranCount == count
+
+    /** В теме есть пройденный или начатый опыт — сбрасывать есть что. */
+    val anyStarted: Boolean get() = ids.indices.any { isRan(it) || isStarted(it) }
+
+    val fraction: Float get() = if (count == 0) 0f else ranCount.toFloat() / count
+
+    /** «2 / 3 · 66 %» — в шапке темы и в списке тем, как в теории. */
+    val label: String get() = label(ranCount)
+
+    /** Самое длинное значение [label] — счётчик держит под него место (`CounterText`). */
+    val widestLabel: String get() = label(count)
+
+    private fun label(n: Int) = "$n / $count · ${if (count == 0) 0 else n * 100 / count} %"
+
+    private val firstNotRun: Int? get() = ids.indices.firstOrNull { !isRan(it) }
+
+    /** Кнопка стартового экрана: «Начать», «Продолжить: опыт N» или «Повторить» (всё пройдено). */
+    val startLabel: String
+        get() = when (val next = firstNotRun) {
+            null -> "Повторить"
+            0 -> "Начать"
+            else -> "Продолжить: опыт ${next + 1}"
+        }
+
+    /** Куда ведёт эта кнопка: первый непройденный опыт, а если пройдены все — первый. */
+    val startPage: TopicPage get() = TopicPage.Experiment(firstNotRun ?: 0)
+}

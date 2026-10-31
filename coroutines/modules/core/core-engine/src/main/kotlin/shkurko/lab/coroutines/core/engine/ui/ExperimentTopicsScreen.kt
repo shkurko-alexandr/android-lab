@@ -32,7 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.PlannedTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
+import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
@@ -53,13 +53,13 @@ fun ExperimentTopicsScreen(
     onOpen: (ExperimentTopic) -> Unit,
     onReset: () -> Unit = {},
 ) {
-    val ran by progress.ran.collectAsStateWithLifecycle()
+    val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     LabScaffold(
         title = "Опыты",
         onBack = onBack,
         actions = {
-            IconButton(onClick = { confirmReset = true }, enabled = ran.isNotEmpty()) {
+            IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
                 Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
             }
         },
@@ -82,10 +82,7 @@ fun ExperimentTopicsScreen(
                 )
             }
             items(topics, key = { it.number }) { topic ->
-                val count = topic.experimentIds.size
-                ExperimentTopicCard(topic, ExperimentTopicReader(topic.number, topic.experimentIds), ran, count) {
-                    onOpen(topic)
-                }
+                ExperimentTopicCard(topic, TopicProgress(topic.number, topic.experimentIds, all)) { onOpen(topic) }
             }
             if (planned.isNotEmpty()) {
                 item { SectionHeader("Скоро") }
@@ -118,15 +115,8 @@ fun ExperimentTopicsScreen(
 }
 
 @Composable
-private fun ExperimentTopicCard(
-    topic: ExperimentTopic,
-    reader: ExperimentTopicReader,
-    ranIds: Set<String>,
-    count: Int,
-    onClick: () -> Unit,
-) {
-    val ran = reader.ranCount(ranIds)
-    val done = count > 0 && ran == count
+private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress, onClick: () -> Unit) {
+    val done = progress.ranCount > 0 && progress.allRan
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -142,15 +132,15 @@ private fun ExperimentTopicCard(
                 )
                 Row(Modifier.padding(top = LabTheme.spacing.s), verticalAlignment = Alignment.CenterVertically) {
                     LinearProgressIndicator(
-                        progress = { if (count == 0) 0f else ran.toFloat() / count },
+                        progress = { progress.fraction },
                         trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
                         strokeCap = StrokeCap.Round,
                         drawStopIndicator = {},
                         modifier = Modifier.weight(1f),
                     )
                     CounterText(
-                        reader.progressLabel(ranIds),
-                        widest = reader.widestProgressLabel,
+                        progress.label,
+                        widest = progress.widestLabel,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = LabTheme.spacing.s).widthIn(min = 40.dp),

@@ -20,7 +20,6 @@ complexity:
   TooManyFunctions:
     excludes:
       - '**/code/ExperimentCode.kt' # волна 7
-      - '**/progress/ExperimentTopicReader.kt' # волна 2: прогресс, вкладки, кнопка — по классам
       - '**/trace/Tracer.kt' # волна 6
       - '**/theorytesting/TheoryContentRules.kt' # по функции на правило контента — так задумано
   ComplexCondition:

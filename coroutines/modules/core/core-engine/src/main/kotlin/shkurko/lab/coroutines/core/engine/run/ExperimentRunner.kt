@@ -9,7 +9,6 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 import shkurko.lab.coroutines.core.engine.trace.uiScope
@@ -37,15 +36,8 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
 
     val experiments: List<Experiment> = topic.experiments(ExperimentEnv(scope, tracer, screen, appContext))
 
-    /** Страницы темы: стартовый экран и опыты, вкладки, прогресс по опытам. */
-    val reader = ExperimentTopicReader(
-        topic = topic.number,
-        ids = experiments.map { it.id },
-        withoutTimeline = experiments.filter { it.timeline == null }.map { it.id }.toSet(),
-    )
-
     /** Кнопка опыта: шаг, «идёт», последний запуск — переживает поворот вместе с темой. */
-    val control = ExperimentControl(this, reader)
+    val control = ExperimentControl(this)
 
     /**
      * Перед шагом [step] опыта [experiment] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:
@@ -56,7 +48,7 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
         step: Int,
     ) {
         if (step == 0) screen.clear()
-        tracer.prepareFor(experiment.timeline?.mode ?: TimelineMode.SEPARATE, step, experiment.steps[step].label)
+        tracer.prepareFor(experiment.mode, step, experiment.steps[step].label)
         tracer.logEnds = experiment.timeline?.logEnds == true
     }
 

@@ -55,11 +55,12 @@ class MainActivity : LabActivity() {
                     progress = progress,
                     onBack = nav::back,
                     initialExperiment = route.experiment,
-                    nextTopic = experimentTopics.getOrNull(experimentTopics.indexOf(topic) + 1),
                     // следующая тема — вместо текущей, чтобы «назад» вело к списку тем
-                    onOpenTopic = {
-                        nav.back()
-                        nav.open(Route.ExperimentTopic(it.number))
+                    onNextTopic = experimentTopics.getOrNull(experimentTopics.indexOf(topic) + 1)?.let { next ->
+                        {
+                            nav.back()
+                            nav.open(Route.ExperimentTopic(next.number))
+                        }
                     },
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,

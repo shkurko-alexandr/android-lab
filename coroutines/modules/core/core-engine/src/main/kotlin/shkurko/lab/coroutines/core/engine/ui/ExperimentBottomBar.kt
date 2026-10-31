@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,45 +16,37 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.semantics.contentDescription
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.StepStyle
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/**
- * Нижний ряд: на стартовом экране — «К темам» и [start]; на опыте — ‹ кнопка опыта ›, в альбомной ориентации
- * в том же ряду и вкладки ([tabs]): высоты мало.
- */
+/** Нижний ряд стартового экрана: «К темам» и кнопка «Начать» / «Продолжить» / «Повторить». */
 @Composable
-internal fun BottomBar(
-    intro: Boolean,
+internal fun IntroBottomBar(onBack: () -> Unit, startLabel: String, onStart: () -> Unit) {
+    BarRow {
+        TextButton(onClick = onBack) { Text("К темам") }
+        Spacer(Modifier.weight(1f))
+        Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+            IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
+        }
+    }
+}
+
+/** Нижний ряд опыта: ‹ кнопка опыта ›; в альбомной ориентации в том же ряду и вкладки ([tabs]) — высоты мало. */
+@Composable
+internal fun ExperimentBottomBar(
     landscape: Boolean,
-    onBack: () -> Unit,
-    start: @Composable () -> Unit,
     tabs: @Composable (Modifier) -> Unit,
     step: @Composable () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     nextKind: NextKind,
 ) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (intro) {
-            TextButton(onClick = onBack) { Text("К темам") }
-            Spacer(Modifier.weight(1f))
-            start()
-            return@Row
-        }
+    BarRow {
         IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
         if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
         Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
@@ -64,6 +57,15 @@ internal fun BottomBar(
             )
         }
     }
+}
+
+@Composable
+private fun BarRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }
 
 /** Куда ведёт » на последнем опыте или › на остальных. */
@@ -83,38 +85,49 @@ internal enum class NextKind(val description: String) {
     }
 }
 
-@Composable
-internal fun StartButton(label: String, onClick: () -> Unit) {
-    Button(onClick = onClick, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-        IconLabel(label, LabIcons.ChevronRight, iconFirst = false)
+/** Что показывает кнопка опыта: подпись шага, вид, можно ли нажать — из [ExperimentControl]. */
+internal data class StepButtonState(val label: String, val style: StepStyle, val enabled: Boolean) {
+    companion object {
+        fun of(control: ExperimentControl, index: Int, experiment: Experiment): StepButtonState {
+            val step = control.step(index)
+            val current = experiment.steps[step]
+            return StepButtonState(
+                current.label,
+                StepStyle.of(step, current.cancels),
+                control.enabled(index, experiment),
+            )
+        }
     }
 }
 
-/**
- * Кнопка опыта: шаг, который она предлагает, и «Идёт…», пока опыт идёт ([ExperimentControl]); второй шаг —
- * своим цветом, отмена — красная с ✕.
- */
+/** Вид кнопки шага: смена вида — знак, что это другой шаг; отмена — красная. */
+internal enum class StepStyle {
+    Primary,
+    Alternative,
+    Cancel,
+    ;
+
+    companion object {
+        fun of(step: Int, cancels: Boolean): StepStyle = when {
+            cancels -> Cancel
+            step > 0 -> Alternative
+            else -> Primary
+        }
+    }
+}
+
+/** Кнопка опыта: шаг, который она предлагает, и «Идёт…», пока опыт идёт; второй шаг — своим цветом, отмена — с ✕. */
 @Composable
-internal fun ExperimentStepButton(
-    experiment: Experiment?,
-    page: Int,
-    control: ExperimentControl,
-    reader: ExperimentTopicReader,
-    onPress: () -> Unit,
-) {
-    val step = control.step(page)
-    val current = experiment?.steps?.getOrNull(step)
-    val enabled = experiment != null && control.enabled(page, experiment)
-    val style = reader.stepStyle(step, current?.cancels == true)
+internal fun ExperimentStepButton(state: StepButtonState, onPress: () -> Unit) {
     Button(
-        enabled = enabled,
+        enabled = state.enabled,
         onClick = onPress,
-        colors = style.colors(),
+        colors = state.style.colors(),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {
-        val icon = if (style == StepStyle.Cancel) LabIcons.Close else LabIcons.Play
-        if (enabled) {
-            IconLabel(current?.label.orEmpty(), icon, iconFirst = true)
+        val icon = if (state.style == StepStyle.Cancel) LabIcons.Close else LabIcons.Play
+        if (state.enabled) {
+            IconLabel(state.label, icon, iconFirst = true)
         } else {
             IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
         }

@@ -44,10 +44,7 @@ import shkurko.lab.coroutines.core.engine.code.ExperimentCode
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
-import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader.Tab
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -60,16 +57,16 @@ private const val TOPIC_SCALE = 0.7f
  */
 @Composable
 internal fun ExperimentPage(
+    experiment: Experiment,
     topic: Int,
     number: Int,
-    experiment: Experiment,
     code: String?,
     tab: Tab,
-    tracer: Tracer,
-    snapshot: TraceSnapshot,
-    started: Boolean,
+    trace: TraceSnapshot?,
+    now: () -> Long,
 ) {
     val timeline = experiment.timeline
+    val snapshot = trace ?: TraceSnapshot()
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
     Box(Modifier.fillMaxSize()) {
@@ -79,13 +76,13 @@ internal fun ExperimentPage(
             Tab.Timeline -> Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                 if (timeline?.mainPulse == true) MainThreadHeartbeat()
                 TimelineView(
-                    tracer,
                     snapshot,
-                    started,
-                    Modifier.weight(1f).fillMaxWidth(),
+                    started = trace != null,
+                    now = now,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     startWindow = timeline?.startWindow ?: Timeline().startWindow,
                     view = timeline?.lanes ?: TimelineLanes.COROUTINES,
-                    mode = timeline?.mode ?: TimelineMode.SEPARATE,
+                    mode = experiment.mode,
                 )
             }
 
@@ -181,6 +178,18 @@ internal fun ExperimentTabs(
         }
     }
 }
+
+/** Вкладки опыта: код, что он сделал на таймлайне, и лог. */
+internal enum class Tab { Code, Timeline, Log }
+
+/** Вкладки опыта: у опыта без таймлайна — только код и лог. */
+internal val Experiment.tabs: List<Tab> get() = if (timeline != null) Tab.entries else listOf(Tab.Code, Tab.Log)
+
+/** Куда переключиться после запуска: на таймлайн, а у опыта без него — на лог. */
+internal val Experiment.tabAfterRun: Tab get() = if (timeline != null) Tab.Timeline else Tab.Log
+
+/** Выбранная вкладка [tab] у этого опыта; таймлайна у него нет — лог. */
+internal fun Experiment.shown(tab: Tab): Tab = if (tab in tabs) tab else Tab.Log
 
 private val Tab.label: String
     get() = when (this) {

@@ -1,55 +1,64 @@
 package shkurko.lab.coroutines.core.engine.progress
 
 import android.content.Context
-import android.content.SharedPreferences
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Какие опыты прошли: опыт пройден, когда сделаны все его шаги. Ключ пройденного — «тема/id опыта» ([key]),
- * сделанного шага — «тема/id#номер» ([stepKey]).
- * Один экземпляр на приложение; все вызовы — с главного потока. Хранилище передаётся функциями,
- * чтобы в тестах обойтись без SharedPreferences.
+ * Какие опыты прошли — [Progress] всех тем, сохраняется на телефоне. Один экземпляр на приложение, вызовы — с главного
+ * потока. Хранилище передаётся функциями, чтобы в тестах обойтись без SharedPreferences.
  */
-class ExperimentProgress(private val load: () -> Set<String>, private val save: (Set<String>) -> Unit) {
-    constructor(context: Context) : this(context.getSharedPreferences("experiments_progress", 0))
+class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>) -> Unit) {
+    private val _progress = MutableStateFlow(decode(load()))
+    val progress: StateFlow<Progress> = _progress.asStateFlow()
 
-    private constructor(prefs: SharedPreferences) : this(
-        load = { prefs.getStringSet(KEY, null).orEmpty() },
-        save = { prefs.edit().putStringSet(KEY, it).apply() },
-    )
+    /** Сделан шаг [step] из [steps] опыта [key]. */
+    fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1) = change { it.withStep(key, step, steps) }
 
-    private val _ran = MutableStateFlow(load())
-    val ran: StateFlow<Set<String>> = _ran.asStateFlow()
+    fun reset(topic: Int) = change { it.withoutTopic(topic) }
 
-    /** Сделан шаг [step] из [steps]; сделаны все — опыт пройден. */
-    fun markRan(topic: Int, experiment: String, step: Int = 0, steps: Int = 1) {
-        val before = _ran.value
-        _ran.update { ids ->
-            val withStep = ids + stepKey(topic, experiment, step)
-            val allDone = (0 until steps).all { stepKey(topic, experiment, it) in withStep }
-            if (allDone) withStep + key(topic, experiment) else withStep
-        }
-        if (_ran.value != before) save(_ran.value)
-    }
+    fun resetAll() = change { Progress() }
 
-    fun reset(topic: Int) {
-        _ran.update { ids -> ids.filterNot { it.startsWith("$topic/") }.toSet() }
-        save(_ran.value)
-    }
-
-    fun resetAll() {
-        _ran.value = emptySet()
-        save(_ran.value)
+    private fun change(transform: (Progress) -> Progress) {
+        val before = _progress.value
+        _progress.update(transform)
+        if (_progress.value != before) save(encode(_progress.value))
     }
 
     companion object {
+        private const val PREFS = "experiments_progress"
         private const val KEY = "ran"
 
-        fun key(topic: Int, experiment: String) = "$topic/$experiment"
+        fun of(context: Context): ExperimentProgress {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            return ExperimentProgress(
+                load = { prefs.getStringSet(KEY, null).orEmpty() },
+                save = { prefs.edit { putStringSet(KEY, it) } },
+            )
+        }
 
-        fun stepKey(topic: Int, experiment: String, step: Int) = "${key(topic, experiment)}#$step"
+        // На телефоне — строки «тема/id» (пройден) и «тема/id#шаг» (сделан шаг): так хранили всегда
+        private fun encode(progress: Progress): Set<String> =
+            progress.ran.mapTo(mutableSetOf()) { it.text() } +
+                progress.steps.flatMap { (key, steps) -> steps.map { "${key.text()}#$it" } }
+
+        private fun ExperimentKey.text() = "$topic/$id"
+
+        private fun decode(lines: Set<String>): Progress {
+            val ran = mutableSetOf<ExperimentKey>()
+            val steps = mutableMapOf<ExperimentKey, Set<Int>>()
+            for (line in lines) {
+                val key = line.substringBefore('#').let { text ->
+                    val topic = text.substringBefore('/').toIntOrNull() ?: continue
+                    ExperimentKey(topic, text.substringAfter('/'))
+                }
+                val step = line.substringAfter('#', missingDelimiterValue = "").toIntOrNull()
+                if (step == null) ran += key else steps[key] = steps[key].orEmpty() + step
+            }
+            return Progress(ran, steps)
+        }
     }
 }

@@ -6,7 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.ExperimentTopicReader
+import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -19,9 +19,9 @@ import shkurko.lab.kit.shell.Route
 /** Главный экран из lab-kit; «Опыты» этого курса — одним пунктом рядом с «Теорией», подпись по той же схеме. */
 @Composable
 fun LabShellScope.HomeScreen(progress: ExperimentProgress) {
-    val ran by progress.ran.collectAsStateWithLifecycle()
+    val all by progress.progress.collectAsStateWithLifecycle()
     val total = experimentTopics.sumOf { it.experimentIds.size }
-    val done = experimentTopics.sumOf { ExperimentTopicReader(it.number, it.experimentIds).ranCount(ran) }
+    val done = experimentTopics.sumOf { TopicProgress(it.number, it.experimentIds, all).ranCount }
     LabHomeScreen(
         title = "Coroutines Lab",
         theory = coroutinesTheory,

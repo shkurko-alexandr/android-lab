@@ -22,7 +22,7 @@ class CoroutineLabApp : LabApplication() {
     )
 
     /** Какие опыты запускали — один на приложение, как прогресс чтения теории. */
-    val experimentProgress by lazy { ExperimentProgress(this) }
+    val experimentProgress by lazy { ExperimentProgress.of(this) }
 
     override fun onCreate() {
         // Debug-режим корутин: к имени потока дописывается имя корутины ("main @screen#3"),
