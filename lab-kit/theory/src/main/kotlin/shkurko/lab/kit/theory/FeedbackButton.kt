@@ -20,7 +20,7 @@ internal fun FeedbackButton(draft: Double?, sent: Double?, onClick: () -> Unit) 
     TextButton(onClick = onClick, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
         Icon(
             if (draft != null) LabIcons.StarOutline else LabIcons.Star,
-            contentDescription = if (draft != null) "Сохранено, ещё не отправлено" else null,
+            contentDescription = draft?.let { "Сохранено, ещё не отправлено" },
             modifier = Modifier.size(ButtonDefaults.IconSize),
         )
         Spacer(Modifier.size(ButtonDefaults.IconSpacing))
