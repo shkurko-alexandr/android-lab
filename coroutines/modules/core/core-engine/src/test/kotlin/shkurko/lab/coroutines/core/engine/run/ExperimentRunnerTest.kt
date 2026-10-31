@@ -1,6 +1,8 @@
 package shkurko.lab.coroutines.core.engine.run
 
+import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +22,7 @@ class ExperimentRunnerTest {
     @Test
     fun busyWhileScopeHasLiveChildrenEvenWithoutTimeline() = runTest {
         val done = CompletableDeferred<Unit>()
-        launch(scopeJob) { done.await() }
+        CoroutineScope(coroutineContext + scopeJob).launch { done.await() }
         testScheduler.runCurrent()
         assertTrue(tracer.isBusy(scopeJob), "опыт без watch() — дорожек нет, а корутина жива")
 
@@ -31,7 +33,7 @@ class ExperimentRunnerTest {
 
     @Test
     fun scopeHelperJobOutlivingLanesDoesNotKeepExperimentBusy() = runTest {
-        launch(scopeJob) { tracer.watch() }
+        CoroutineScope(coroutineContext + scopeJob).launch { tracer.watch() }
         testScheduler.runCurrent()
         // SupervisorJob-родитель опыта в scope не кончается сам — а дорожки кончились
         SupervisorJob(scopeJob)
@@ -43,7 +45,7 @@ class ExperimentRunnerTest {
     fun busyWhileWatchedCoroutineOutsideScopeIsAlive() = runTest {
         val done = CompletableDeferred<Unit>()
         @Suppress("OPT_IN_USAGE")
-        GlobalScope.launch(coroutineContext[kotlinx.coroutines.CoroutineDispatcher]!!) {
+        GlobalScope.launch(coroutineContext[ContinuationInterceptor]!!) {
             tracer.watch()
             done.await()
         }

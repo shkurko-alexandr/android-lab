@@ -45,6 +45,8 @@ androidComponents {
     }
 }
 
+coroutinesTestOptIn() // runTest, runCurrent — экспериментальный API тестов корутин
+
 dependencies {
     api(project(":core-engine"))
     codeExtractor(project(":code-extractor"))

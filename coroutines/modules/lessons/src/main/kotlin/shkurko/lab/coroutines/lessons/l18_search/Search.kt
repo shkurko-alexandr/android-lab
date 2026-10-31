@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l18_search
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -34,7 +35,7 @@ data class SearchState(
  * Поиск по мере набора: ждём паузу в наборе, короткие и повторные запросы отбрасываем, новый ввод
  * отменяет запрос по старому ([flatMapLatest]).
  */
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class) // debounce и flatMapLatest — ещё не стабильные
 fun Flow<String>.searchAs(
     load: (String) -> Flow<Answer>,
 ): Flow<Answer> =

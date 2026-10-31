@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l03_context
 
+import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asContextElement
@@ -22,7 +23,7 @@ class ContextLessonTest {
         val context = CoroutineName("first") + Dispatchers.IO + CoroutineName("second")
 
         assertEquals("second", context[CoroutineName]?.name)
-        assertSame(Dispatchers.IO, context[kotlinx.coroutines.CoroutineDispatcher])
+        assertSame(Dispatchers.IO, context[ContinuationInterceptor])
         assertNull(context.minusKey(CoroutineName)[CoroutineName])
     }
 

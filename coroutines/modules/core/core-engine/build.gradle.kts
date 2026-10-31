@@ -11,6 +11,8 @@ android {
     }
 }
 
+coroutinesTestOptIn() // runTest, runCurrent — экспериментальный API тестов корутин
+
 dependencies {
     // api: уроки используют и тему, и корутины напрямую
     api("shkurko.lab:design-system")

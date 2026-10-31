@@ -82,6 +82,7 @@ class ExceptionsTest {
         var siblingFinished = false
         val scope = CoroutineScope(coroutineContext + SupervisorJob() + errorReporter {})
 
+        @Suppress("DEPRECATION") // проверяем сам антипаттерн из опыта: SupervisorJob в launch не защищает детей
         scope.launch(SupervisorJob()) {
             launch { throw IOException("A") }
             launch {

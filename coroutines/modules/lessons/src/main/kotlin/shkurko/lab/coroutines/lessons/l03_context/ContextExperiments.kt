@@ -1,6 +1,6 @@
 package shkurko.lab.coroutines.lessons.l03_context
 
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +43,7 @@ val contextExperiments = ExperimentTopic(
                         context[CoroutineExceptionHandler]
                     log("обработчик ошибок: ${handler != null}")
                     val dispatcher =
-                        context[CoroutineDispatcher]
+                        context[ContinuationInterceptor]
                     log("диспетчер: $dispatcher")
                     val renamed = context + CoroutineName("B")
                     val newName = renamed[CoroutineName]?.name

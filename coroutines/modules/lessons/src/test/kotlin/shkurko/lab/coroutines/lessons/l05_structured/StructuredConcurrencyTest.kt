@@ -112,6 +112,7 @@ class StructuredConcurrencyTest {
     fun launchWithNewJobLeavesTreeAndIsNotCancelledWithParent() = runTest {
         lateinit var orphan: Job
         val parent = launch {
+            @Suppress("DEPRECATION") // проверяем сам антипаттерн из опыта: Job() рвёт дерево
             orphan = launch(Job()) { delay(10_000) }
         }
         runCurrent()
