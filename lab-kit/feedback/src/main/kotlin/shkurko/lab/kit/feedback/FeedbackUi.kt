@@ -1,14 +1,18 @@
 package shkurko.lab.kit.feedback
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -17,6 +21,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -24,24 +30,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import shkurko.lab.kit.designsystem.component.NumberBadge
+import androidx.compose.ui.unit.DpSize
+import kotlin.math.roundToInt
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Оценки от 1 до 5 с подписями — чтобы цифра значила одно и то же у всех. */
-private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 to "нормально", 4 to "хорошо", 5 to "отлично")
+/** Оценки 1–5 эмодзи: значок объясняет цифру сам, подписи к шкале не нужны. */
+private val ratingEmojis = listOf("💩", "🤔", "👌", "👍", "🤩")
+
+private const val RATING_MAX = 5
+
+/** Эмодзи оценки; 0 — часть не оценена. */
+private fun ratingEmoji(value: Int): String = ratingEmojis.getOrNull(value - 1) ?: "—"
 
 /**
- * Нижняя панель отзыва о карточке: оценки текста, аналогии и кода и комментарий — всё по желанию.
+ * Нижняя панель отзыва: оценки текста, аналогии и кода и комментарий — всё по желанию.
+ * [title] — одна строка «Оцените карточку 1.2.3»: название и так видно в шапке экрана.
+ * [subject] — о чём отзыв в предложном падеже («этой карточке», «этом опыте») — для подсказки в комментарии.
  * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки;
  * [hasTrace] — оценка таймлайна и лога (у опыта CRL).
  * [textLabel] — как назвать оценку текста (у опыта текст — его описание).
@@ -51,12 +64,12 @@ private val ratings = listOf(1 to "непонятно", 2 to "сложно", 3 t
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedbackSheet(
-    cardTitle: String,
+    title: String,
     hasCode: Boolean,
     initial: FeedbackDraft,
     onClose: (FeedbackDraft) -> Unit,
+    subject: String = "этой карточке",
     hasAnalogy: Boolean = true,
-    question: String = "Как вам карточка?",
     textLabel: String = "Текст",
     hasTrace: Boolean = false,
 ) {
@@ -93,66 +106,81 @@ fun FeedbackSheet(
                 .padding(horizontal = LabTheme.spacing.screen)
                 .padding(bottom = LabTheme.spacing.l)
                 .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
-            Text(question, style = MaterialTheme.typography.titleLarge)
-            Text(cardTitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-            // Подпись шкалы — одна на все строки: цифра значит одно и то же у всех.
-            // Две ровные строки: 1–3 и 4–5, а не перенос посреди «5 — отлично».
-            Text(
-                ratings.chunked(3).joinToString("\n") { row ->
-                    row.joinToString(" · ") { (value, label) -> "$value — $label" }
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            // Каждая часть — по желанию: повторный тап снимает оценку
-            PartRatingRow(textLabel, textRating) { textRating = it }
-            if (hasAnalogy) PartRatingRow("Аналогия", analogyRating) { analogyRating = it }
-            if (hasCode) PartRatingRow("Код", codeRating) { codeRating = it }
-            if (hasTrace) PartRatingRow("Таймлайн и лог", traceRating) { traceRating = it }
+            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            PartRating(textLabel, textRating) { textRating = it }
+            if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
+            if (hasCode) PartRating("Код", codeRating) { codeRating = it }
+            if (hasTrace) PartRating("Таймлайн и лог", traceRating) { traceRating = it }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },
-                label = { Text("Комментарий (необязательно)") },
+                placeholder = {
+                    Text(
+                        "Что понравилось, а что можно улучшить?\nВ $subject или в приложении в целом.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        // бледнее стандартной подсказки: иначе читается как уже написанный текст
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                },
                 minLines = 2,
                 maxLines = 5,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.s),
             )
             Button(onClick = { onClose(draft) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить") }
-            Text(
-                "Отзыв уйдёт, когда перелистнёшь дальше.",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
 
-/** Строка оценки части карточки: подпись слева, маленькие кружки 1–5 справа. 0 — не оценено. */
+/**
+ * Оценка части: слайдер 0–5 и эмодзи оценки, подпись — под шкалой (сбоку она отнимала у шкалы ширину).
+ * 0 — не оценено, вместо эмодзи «—». Тап по эмодзи снимает оценку.
+ */
+@OptIn(ExperimentalMaterial3Api::class) // слоты thumb и track у Slider — чтобы сделать его меньше
 @Composable
-private fun PartRatingRow(label: String, value: Int, onChange: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-            ratings.forEach { (number, text) ->
-                val selected = value == number
-                NumberBadge(
-                    number = number,
-                    size = LabTheme.spacing.xl + LabTheme.spacing.s, // 32 dp: строк три, кружки поменьше
-                    container = with(MaterialTheme.colorScheme) { if (selected) primary else surfaceContainerHigh },
-                    content = with(MaterialTheme.colorScheme) { if (selected) onPrimary else onSurfaceVariant },
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .selectable(selected = selected, role = Role.RadioButton) {
-                            onChange(if (selected) 0 else number)
-                        }
-                        .semantics { contentDescription = label + ": " + number + ", " + text },
+private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
+    val rated = value > 0
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val interaction = remember { MutableInteractionSource() }
+            // Стандартный слайдер M3, только меньше: 0 слева — «не оценено», поэтому оценка 1 уже закрашивает
+            // пятую часть дорожки (при диапазоне 1–5 единица выглядела пустой дорожкой)
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { onChange(it.roundToInt()) },
+                valueRange = 0f..RATING_MAX.toFloat(),
+                steps = RATING_MAX - 1,
+                interactionSource = interaction,
+                thumb = {
+                    SliderDefaults.Thumb(
+                        interaction,
+                        thumbSize = DpSize(LabTheme.spacing.xs, LabTheme.spacing.xl),
+                    )
+                },
+                track = { SliderDefaults.Track(it, Modifier.height(LabTheme.spacing.s)) },
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics {
+                        contentDescription = if (rated) "$label: $value из $RATING_MAX" else "$label: не оценено"
+                    },
+            )
+            Box(
+                Modifier
+                    .width(LabTheme.spacing.xl * 2) // постоянная ширина: шкала не дёргается при смене эмодзи
+                    .height(LabTheme.spacing.xl + LabTheme.spacing.s) // по высоте шкалы — строка не выше неё
+                    .clip(CircleShape)
+                    .clickable(enabled = rated, onClickLabel = "снять оценку") { onChange(0) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    ratingEmoji(value),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -84,11 +84,13 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
         val history by services.feedback.history.collectAsStateWithLifecycle()
         card?.let { card ->
             val initial = drafts.initialFor(card.id, history)
+            val intro = card.id.startsWith("intro:")
+            val number = theory.cardNumber(card.id).orEmpty()
             FeedbackSheet(
-                cardTitle = card.title,
+                title = if (intro) "Оцените тему $number" else "Оцените карточку $number",
+                subject = if (intro) "этой теме" else "этой карточке",
                 hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
                 hasAnalogy = card.analogy.isNotBlank(),
-                question = if (card.id.startsWith("intro:")) "Как вам тема?" else "Как вам карточка?",
                 initial = initial,
                 onClose = { draft ->
                     drafts.close(card.id, initial, draft)
@@ -99,10 +101,10 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
         subject?.let { subject ->
             val initial = drafts.initialFor(subject.key, history)
             FeedbackSheet(
-                cardTitle = subject.title,
+                title = subject.title,
+                subject = subject.subject,
                 hasCode = subject.hasCode,
                 hasAnalogy = subject.hasAnalogy,
-                question = subject.question,
                 textLabel = subject.textLabel,
                 hasTrace = subject.hasTrace,
                 initial = initial,

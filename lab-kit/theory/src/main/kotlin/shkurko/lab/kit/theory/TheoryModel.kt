@@ -124,4 +124,16 @@ class Theory(val parts: List<TheoryPart>) {
 
     /** Раздел, в котором лежит тема. */
     fun partOf(topic: TheoryTopic): TheoryPart = parts.first { topic in it.topics }
+
+    /**
+     * Номер для заголовка отзыва: «1.2.3» — раздел, тема в разделе, карточка в теме; стартовый экран темы — «1.2».
+     * Нет такого кода — null.
+     */
+    fun cardNumber(cardId: String): String? {
+        val (topic, card) = findCard(cardId) ?: return null
+        val part = partOf(topic)
+        val topicNumber = "${parts.indexOf(part) + 1}.${part.topics.indexOf(topic) + 1}"
+        val index = topic.cards.indexOf(card)
+        return if (index < 0) topicNumber else "$topicNumber.${index + 1}"
+    }
 }

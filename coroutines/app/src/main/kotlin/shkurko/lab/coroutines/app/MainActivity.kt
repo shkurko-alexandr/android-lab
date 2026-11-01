@@ -78,14 +78,14 @@ class MainActivity : LabActivity() {
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,
                     onReset = { forgetFeedback(FeedbackKind.Experiments, "${topic.number}") },
-                    feedback = { experiment, code ->
+                    feedback = { experiment, number, code ->
                         feedbackButton(
                             FeedbackSubject(
                                 kind = FeedbackKind.Experiments,
                                 part = "experiments",
                                 topic = "${topic.number}",
                                 id = experiment.id,
-                                title = experiment.title,
+                                title = "Оцените опыт ${topic.number}.$number",
                                 text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
                             ),
                         )

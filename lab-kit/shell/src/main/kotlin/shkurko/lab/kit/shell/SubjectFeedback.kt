@@ -14,6 +14,8 @@ import shkurko.lab.kit.feedback.FeedbackKind
  * и что записать в строку таблицы. Шторка, черновики и очередь — те же, что у карточек.
  *
  * @param topic код темы (у опыта — номер темы опытов); @param id код опыта.
+ * @param title заголовок шторки в одну строку («Оцените опыт 1.1»); @param subject — о чём отзыв, в предложном
+ * падеже («этом опыте»): для подсказки в комментарии.
  * @param text снимок того, что видел человек (заголовок и код): опыт могут переписать, а отзыв останется понятным.
  */
 data class FeedbackSubject(
@@ -25,7 +27,7 @@ data class FeedbackSubject(
     val text: String,
     val hasCode: Boolean = true,
     val hasAnalogy: Boolean = false,
-    val question: String = "Как вам опыт?",
+    val subject: String = "этом опыте",
     val textLabel: String = "Описание",
     val hasTrace: Boolean = true,
 ) {

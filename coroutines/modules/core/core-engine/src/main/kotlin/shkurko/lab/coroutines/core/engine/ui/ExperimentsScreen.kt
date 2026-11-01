@@ -61,7 +61,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onPreviousTopic жест «назад» со стартового экрана — к последнему опыту прошлой темы; null — [onBack].
  * @param allTopics все темы опытов — для процента в финале (жест «вперёд» на последнем опыте последней темы).
  * @param onOpenTheory «Повторить теорию» в финале опытов; null — кнопки нет.
- * @param feedback кнопка отзыва об опыте в шапке (опыт и текст его вкладки «Код»); рисует её приложение.
+ * @param feedback кнопка отзыва об опыте в шапке (опыт, его номер в теме и текст вкладки «Код»); рисует её приложение.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
  */
 @Composable
@@ -77,7 +77,7 @@ fun ExperimentsScreen(
     allTopics: List<ExperimentTopic> = listOf(topic),
     onOpenTheory: (() -> Unit)? = null,
     onHome: (() -> Unit)? = null,
-    feedback: (@Composable (experiment: Experiment, code: String) -> Unit)? = null,
+    feedback: (@Composable (experiment: Experiment, number: Int, code: String) -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
@@ -117,7 +117,7 @@ fun ExperimentsScreen(
                 is TopicPage.Experiment -> ExperimentTopBarActions(
                     onHome,
                     counter = { if (landscape) ProgressCounter(topicProgress) },
-                ) { feedback?.invoke(experiments[page.index], codes.feedbackCode(page)) }
+                ) { feedback?.invoke(experiments[page.index], page.index + 1, codes.feedbackCode(page)) }
             }
         },
     ) { padding ->
