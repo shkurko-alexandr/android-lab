@@ -46,15 +46,10 @@ internal fun IntroTopBarActions(
     OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = onReset, resetEnabled = resetEnabled)
 }
 
-/** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет), звезда отзыва ([feedback]) и на главный. */
+/** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет) и на главный. Звезда отзыва — в нижней панели. */
 @Composable
-internal fun ExperimentTopBarActions(
-    onHome: (() -> Unit)?,
-    counter: @Composable () -> Unit,
-    feedback: @Composable () -> Unit,
-) {
+internal fun ExperimentTopBarActions(onHome: (() -> Unit)?, counter: @Composable () -> Unit) {
     counter()
-    feedback()
     HomeButton(onHome)
 }
 

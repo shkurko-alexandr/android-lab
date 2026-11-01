@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -37,12 +38,16 @@ internal fun IntroBottomBar(onBack: () -> Unit, startLabel: String, onStart: () 
     }
 }
 
-/** Нижний ряд опыта: ‹ кнопка опыта ›; в альбомной ориентации в том же ряду и вкладки ([tabs]) — высоты мало. */
+/**
+ * Нижний ряд опыта: ‹ звезда отзыва ([feedback]) кнопка опыта ›; в альбомной ориентации в том же ряду и вкладки
+ * ([tabs]) — высоты мало. Звезда здесь, а не в шапке: в шапке её не замечали.
+ */
 @Composable
 internal fun ExperimentBottomBar(
     landscape: Boolean,
     tabs: @Composable (Modifier) -> Unit,
     step: @Composable () -> Unit,
+    feedback: @Composable () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     nextKind: NextKind,
@@ -50,7 +55,10 @@ internal fun ExperimentBottomBar(
     BarRow {
         IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
         if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
+        feedback()
         Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
+        // место под иконку справа — противовес звезде: кнопка опыта остаётся по центру экрана
+        if (!landscape) Spacer(Modifier.width(LabTheme.spacing.xl * 2))
         IconButton(onClick = onNext) {
             Icon(
                 if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
