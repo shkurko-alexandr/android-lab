@@ -29,12 +29,9 @@ playground/              консольные примеры к урокам (о
   (shell подключает плагин `lab.android.application`).
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
-## Движок опытов: логика отдельно от рисования
-- Решения — в обычных классах с тестами: что рисует таймлайн — `timeline/TimelineModel` (состояние дорожки → вид —
-  только в `LaneView`, геометрия полос и значков — только в `TrackGeometry`), кнопка опыта — `lesson/ExperimentControl`.
-  Направление пакетов (ui → timeline и run → progress, code, model, trace; в `timeline` и ниже нет Compose) проверяет `PackageRulesTest`.
-- Composable в `ui` только рисуют модель; функция — не сложнее 15 и не длиннее 120 строк (`./gradlew detekt`,
-  метрики — `/tech-review arch`).
+## Движок опытов
+- Логика отдельно от рисования (общее правило — `../CLAUDE.md`): в `timeline` и ниже нет Compose, направление пакетов
+  проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/tech-review arch`).
 
 ## Урок = 4 части
 Опыты урока в приложении — **тема опытов** (`ExperimentTopic`, раздел «Опыты»), каждый — **опыт** (`Experiment`): страница с вкладками
@@ -53,10 +50,7 @@ playground/              консольные примеры к урокам (о
 ## Теория
 Общие правила карточек — `../docs/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
 - Фокус курса: каждая карточка помогает писать, читать или чинить многопоточный код с корутинами и Flow.
-- 8 разделов: Основы (ликбез по многопоточности) · Корутины · Flow (в каждом своё «Под капотом») ·
-  Лучшие практики · Устранение проблем (ошибки «плохо → так лучше», синхронизация, отладка) · Тестирование ·
-  Миграция · Каверзные вопросы (необязательный).
-- Разделы — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
+- Разделы (список — в `docs/THEORY_PLAN.md`) — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
 - Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.
 - Ссылки `experimentTopic(N, focus)` с карточек обещают конкретные опыты: делая тему опытов N, сверить их
   (`grep "experimentTopic(N," modules/theory`).
