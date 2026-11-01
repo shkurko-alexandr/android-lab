@@ -10,6 +10,7 @@ for r in $(seq $RUNS); do
   A shell am start -W -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 3
   "$T" "Опыты" >/dev/null; sleep 2
   "$T" "Dispatchers и потоки" >/dev/null; sleep 3
+  # два тапа вперёд со стартового экрана — опыт 2 (4.2): тап листает по одной странице, прогресс не влияет
   A shell input tap 1000 1200; sleep 2
   A shell input tap 1000 1200; sleep 2
   A shell dumpsys gfxinfo $PKG reset >/dev/null

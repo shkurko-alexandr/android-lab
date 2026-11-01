@@ -7,21 +7,15 @@ DIR=${1:?папка для снимков}
 mkdir -p "$DIR"
 open_topic() { # тема в списке опытов: листаем, пока не увидим
   A shell am force-stop $PKG; sleep 1
-  # прогресс опытов — с нуля: иначе снимок зависит от прошлых прогонов (полоса шагов, «Продолжить: опыт N»)
+  # прогресс опытов — с нуля: иначе снимок зависит от прошлых прогонов (полоса шагов)
   A shell run-as $PKG rm -f shared_prefs/experiments_progress.xml
   A shell am start -W -n $PKG/$PKG.app.MainActivity >/dev/null; sleep 4
   "$T" "Опыты" >/dev/null; sleep 3
   for i in 1 2 3 4 5 6; do "$T" "$1" >/dev/null && break; A shell input swipe 540 1800 540 700 300; sleep 1; done
-  sleep 3; A shell input tap 1000 1100; sleep 2   # «Начать» / «Продолжить» — тап по правой части страницы
+  sleep 3
 }
-go_to() { # листать тапами к опыту N: номер страницы — в подписи «Тема X, опыт N»
-  for i in $(seq 15); do
-    A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    cur=$(A shell cat /sdcard/ui.xml | grep -oE 'Тема [0-9]+, опыт [0-9]+' | head -1 | grep -oE '[0-9]+$')
-    [ "$cur" = "$1" ] && return
-    if [ -z "$cur" ] || [ "$cur" -lt "$1" ]; then A shell input tap 1000 1100; else A shell input tap 80 1100; fi
-    sleep 1.5
-  done
+go_to() { # к опыту N: со стартового экрана тап вперёд — опыт 1, дальше по одному (без оглядки на прогресс)
+  for i in $(seq "$1"); do A shell input tap 1000 1100; sleep 1.5; done
 }
 shot() { # тема, номер опыта, ждать после запуска (с), имя файла
   open_topic "$1"; go_to "$2"
