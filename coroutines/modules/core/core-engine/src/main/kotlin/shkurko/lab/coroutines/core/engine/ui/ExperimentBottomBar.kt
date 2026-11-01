@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Нижний ряд стартового экрана: «К темам» и кнопка «Начать» / «Продолжить» / «Повторить». */
@@ -119,9 +120,13 @@ internal enum class StepStyle {
 /** Кнопка опыта: шаг, который она предлагает, и «Идёт…», пока опыт идёт; второй шаг — своим цветом, отмена — с ✕. */
 @Composable
 internal fun ExperimentStepButton(state: StepButtonState, onPress: () -> Unit) {
+    val haptic = rememberTapHaptic()
     Button(
         enabled = state.enabled,
-        onClick = onPress,
+        onClick = {
+            haptic()
+            onPress()
+        },
         colors = state.style.colors(),
         contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
     ) {

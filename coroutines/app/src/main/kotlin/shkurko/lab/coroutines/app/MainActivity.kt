@@ -62,6 +62,18 @@ class MainActivity : LabActivity() {
                             nav.open(Route.ExperimentTopic(next.number))
                         }
                     },
+                    // назад со старта — к последнему опыту прошлой темы, тоже вместо текущей
+                    onPreviousTopic = experimentTopics.getOrNull(experimentTopics.indexOf(topic) - 1)?.let { previous ->
+                        {
+                            nav.back()
+                            nav.open(Route.ExperimentTopic(previous.number, previous.experimentIds.lastIndex))
+                        }
+                    },
+                    allTopics = experimentTopics,
+                    onOpenTheory = {
+                        nav.backTo(Route.Home)
+                        nav.open(Route.Theory)
+                    },
                     onHome = { nav.backTo(Route.Home) },
                     nightPalette = night,
                     onNightPalette = services.themeSettings::setNight,

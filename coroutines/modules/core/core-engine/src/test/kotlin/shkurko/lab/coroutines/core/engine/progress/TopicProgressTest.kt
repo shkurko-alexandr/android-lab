@@ -59,4 +59,10 @@ class TopicProgressTest {
         assertEquals(0, started.ranCount)
         assertFalse(progress(0, steps = mapOf(0 to setOf(0))).isStarted(0), "пройденный — уже не «начат»")
     }
+
+    @Test
+    fun coursePercentCountsExperimentsNotTopics() {
+        val small = TopicProgress(1, listOf("x"), Progress(ran = setOf(ExperimentKey(1, "x"))))
+        assertEquals(25, listOf(small, progress()).percent(), "1 из 4 опытов, а не 1 из 2 тем")
+    }
 }

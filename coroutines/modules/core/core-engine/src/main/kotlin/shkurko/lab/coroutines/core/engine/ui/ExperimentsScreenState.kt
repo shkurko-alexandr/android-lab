@@ -22,8 +22,8 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
-import shkurko.lab.kit.designsystem.component.PageTap
-import shkurko.lab.kit.designsystem.component.pageTap
+import shkurko.lab.kit.designsystem.component.PageMove
+import shkurko.lab.kit.designsystem.component.pageMove
 
 /** Состояние экрана темы — страница, вкладка, переход дальше; экран создаёт его через [rememberExperimentsScreenState]. */
 @Composable
@@ -32,19 +32,20 @@ internal fun rememberExperimentsScreenState(
     experiments: List<Experiment>,
     control: ExperimentControl,
     initial: TopicPage,
-    leave: () -> Unit,
+    exits: TopicExits,
 ): ExperimentsScreenState {
     val pager = rememberPagerState(initialPage = initial.pagerIndex) { experiments.size + 1 }
     val scope = rememberCoroutineScope()
     val tab = rememberSaveable { mutableStateOf(Tab.Code) }
-    val currentLeave by rememberUpdatedState(leave)
-    return remember(topic, pager) { ExperimentsScreenState(pager, experiments, control, scope, tab) { currentLeave() } }
+    val currentExits by rememberUpdatedState(exits)
+    return remember(topic, pager) { ExperimentsScreenState(pager, experiments, control, scope, tab) { currentExits } }
 }
 
 /**
- * Листание темы и выбранная вкладка: по страницам, к первому непройденному опыту, к следующей теме. Вкладку пишет
- * только он: выбор пользователя, «новый опыт — на коде», «запустили — на таймлайн». Если пройдены все опыты, полоса
- * шагов перед уходом на миг зеленеет ([finishing]); если нет — уходим сразу ([leave]).
+ * Листание темы и выбранная вкладка: жесты — на соседнюю страницу и через край в соседнюю тему ([gesture]), кнопки —
+ * с оглядкой на прогресс (к первому непройденному опыту). Вкладку пишет только он: выбор пользователя, «новый опыт —
+ * на коде», «запустили — на таймлайн». Если пройдены все опыты, полоса шагов перед уходом на миг зеленеет
+ * ([finishing]); если нет — уходим сразу ([TopicExits.toNext]).
  */
 @Stable
 internal class ExperimentsScreenState(
@@ -53,10 +54,13 @@ internal class ExperimentsScreenState(
     private val control: ExperimentControl,
     private val scope: CoroutineScope,
     selectedTab: MutableState<Tab>,
-    private val leave: () -> Unit,
+    private val exits: () -> TopicExits,
 ) {
     var finishing by mutableStateOf(false)
         private set
+
+    /** Жестом дошли до конца последней темы — открыт финал опытов. */
+    var courseEnd by mutableStateOf(false)
 
     /** Вкладка, которую выбрали; на опыте без неё показывается [tabOn]. */
     var selected: Tab by selectedTab
@@ -97,24 +101,26 @@ internal class ExperimentsScreenState(
 
     fun previous() = move(pager.currentPage - 1)
 
-    fun next(progress: TopicProgress) = if (isLast) finish(progress) else move(pager.currentPage + 1)
+    fun next(progress: TopicProgress) = if (isLast) finish(progress, byGesture = false) else move(pager.currentPage + 1)
 
     fun start(progress: TopicProgress) {
         scope.launch { pager.scrollToPage(progress.startPage.pagerIndex) }
     }
 
-    /** Тап по странице — как в теории ([pageTap]); на последнем опыте — как кнопка «Следующая тема». */
-    fun tap(x: Float, progress: TopicProgress) = when (pageTap(x, pager.currentPage, experiments.size)) {
-        PageTap.Back -> previous()
-        PageTap.Next -> move(pager.currentPage + 1)
-        PageTap.Start -> start(progress)
-        PageTap.Finish -> finish(progress)
-        PageTap.None -> Unit
+    /** Тап или свайп — как в теории ([pageMove]): на соседнюю страницу без оглядки на прогресс, с краёв — в соседнюю тему. */
+    fun gesture(
+        forward: Boolean,
+        progress: TopicProgress,
+    ) = when (pageMove(forward, pager.currentPage, experiments.size)) {
+        PageMove.PreviousPage -> previous()
+        PageMove.NextPage -> move(pager.currentPage + 1)
+        PageMove.PreviousTopic -> exits().toPrevious()
+        PageMove.NextTopic -> finish(progress, byGesture = true)
     }
 
-    private fun finish(progress: TopicProgress) {
+    private fun finish(progress: TopicProgress, byGesture: Boolean) {
         when {
-            !progress.allRan -> leave()
+            !progress.allRan -> exits().toNext(byGesture) { courseEnd = true }
 
             finishing -> Unit
 
@@ -122,7 +128,9 @@ internal class ExperimentsScreenState(
                 finishing = true
                 scope.launch {
                     delay(FINISH_FLASH_MS)
-                    leave()
+                    exits().toNext(byGesture) { courseEnd = true }
+                    // за последней темой экран остаётся (финал опытов) — полоса снова показывает прогресс
+                    finishing = false
                 }
             }
         }
@@ -130,5 +138,18 @@ internal class ExperimentsScreenState(
 
     private fun move(pagerIndex: Int) {
         if (pagerIndex in 0..experiments.size) scope.launch { pager.animateScrollToPage(pagerIndex) }
+    }
+}
+
+/** Куда уходят из темы опытов: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад. */
+internal class TopicExits(val back: () -> Unit, val nextTopic: (() -> Unit)?, val previousTopic: (() -> Unit)?) {
+    /** Назад со стартового экрана: в прошлую тему, у первой — назад из темы. */
+    fun toPrevious() = previousTopic?.invoke() ?: back()
+
+    /** Дальше из темы: в следующую; за последней жест открывает финал ([courseEnd]), кнопка — назад к темам. */
+    fun toNext(byGesture: Boolean, courseEnd: () -> Unit) = when {
+        nextTopic != null -> nextTopic.invoke()
+        byGesture -> courseEnd()
+        else -> back()
     }
 }

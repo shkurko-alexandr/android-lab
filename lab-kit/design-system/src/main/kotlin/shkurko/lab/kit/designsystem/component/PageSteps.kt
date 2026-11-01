@@ -79,20 +79,25 @@ fun StepsBar(
     }
 }
 
-/** Что делает тап по странице листалки. */
-enum class PageTap { Back, Start, Next, Finish, None }
+/** Куда ведёт жест по странице листалки (тап или свайп): на шаг, без оглядки на прогресс — кнопки решают иначе. */
+enum class PageMove { PreviousPage, NextPage, PreviousTopic, NextTopic }
 
 /** Зона «назад» у левого края — доля ширины страницы; правее — «вперёд». */
 private const val BACK_ZONE = 1f / 3
 
 /**
- * Тап по странице, [x] — доля ширины (0 — левый край, 1 — правый). Листание как в читалке и сторис:
- * левая треть — назад, остальное — вперёд (на последней странице — конец темы), без мёртвой зоны.
- * Страница 0 — стартовый экран: левая треть ничего не делает, остальное — [PageTap.Start].
+ * Тап по странице, [x] — доля ширины (0 — левый край, 1 — правый): вперёд ли. Как в читалке и сторис:
+ * левая треть — назад, остальное — вперёд, без мёртвой зоны.
  */
-fun pageTap(x: Float, page: Int, lastPage: Int): PageTap = when {
-    x < BACK_ZONE -> if (page > 0) PageTap.Back else PageTap.None
-    page == 0 -> PageTap.Start
-    page == lastPage -> PageTap.Finish
-    else -> PageTap.Next
+fun isForwardTap(x: Float): Boolean = x >= BACK_ZONE
+
+/**
+ * Жест на странице [page] из `0..`[lastPage]: страница 0 — стартовый экран темы. Листает на соседнюю страницу,
+ * а с краёв — в соседнюю тему: назад со стартового экрана — в прошлую, вперёд с последней страницы — в следующую.
+ */
+fun pageMove(forward: Boolean, page: Int, lastPage: Int): PageMove = when {
+    !forward && page == 0 -> PageMove.PreviousTopic
+    !forward -> PageMove.PreviousPage
+    page == lastPage -> PageMove.NextTopic
+    else -> PageMove.NextPage
 }

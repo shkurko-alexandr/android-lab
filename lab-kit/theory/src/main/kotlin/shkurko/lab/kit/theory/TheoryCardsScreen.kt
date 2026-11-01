@@ -40,18 +40,22 @@ import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.OverflowMenu
-import shkurko.lab.kit.designsystem.component.PageTap
 import shkurko.lab.kit.designsystem.component.StepsBar
+import shkurko.lab.kit.designsystem.component.isForwardTap
+import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
- * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад) или кнопками.
+ * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад) или кнопками. Тап — на соседнюю
+ * страницу и через край в соседнюю тему; кнопки учитывают прогресс («Продолжить» — к месту чтения).
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
- * @param onOpenTopic переход к следующей непройденной теме с последней карточки.
+ * @param onOpenTopic переход к следующей теме с последней карточки.
+ * @param onPreviousTopic жест «назад» со стартового экрана — в предыдущую тему (у первой темы — [onOpenPart]).
+ * @param onOpenAllExperiments к списку опытов — кнопка финала теории; null — у курса нет опытов.
  * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
  * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
  * @param draftRatings черновики отзывов, ещё не отправленные: id карточки → средняя оценка (0 — только комментарий).
@@ -72,6 +76,8 @@ fun TheoryCardsScreen(
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
+    onPreviousTopic: (TheoryTopic) -> Unit = {},
+    onOpenAllExperiments: (() -> Unit)? = null,
     onFeedback: ((TheoryCard) -> Unit)? = null,
     ratings: Map<String, Double> = emptyMap(),
     draftRatings: Map<String, Double> = emptyMap(),
@@ -85,9 +91,21 @@ fun TheoryCardsScreen(
     val reader = remember(topic) { TheoryTopicReader(topic) }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
-    val leave by rememberUpdatedState { theory.nextTopic(topic)?.let(onOpenTopic) ?: onBack() }
-    val state = remember(topic, pager) { TheoryCardsScreenState(pager, reader, scope) { leave() } }
     var confirmReset by remember { mutableStateOf(false) }
+    var courseEnd by remember { mutableStateOf(false) }
+    // за последней темой жест открывает финал курса, а кнопка «К темам» — список тем
+    val toNext by rememberUpdatedState { byGesture: Boolean ->
+        val next = theory.nextTopic(topic)
+        when {
+            next != null -> onOpenTopic(next)
+            byGesture -> courseEnd = true
+            else -> onBack()
+        }
+    }
+    val toPrevious by rememberUpdatedState { theory.previousTopic(topic)?.let(onPreviousTopic) ?: onOpenPart() }
+    val state = remember(topic, pager) {
+        TheoryCardsScreenState(pager, reader, scope, toPreviousTopic = { toPrevious() }, toNextTopic = { toNext(it) })
+    }
 
     // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
     val introCard = remember(topic) { theory.introCard(topic) }
@@ -105,13 +123,15 @@ fun TheoryCardsScreen(
             OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = { confirmReset = true })
         },
     ) { padding ->
-        val act: (PageTap) -> Unit = { state.act(it, readIds, progress.lastCard(topic)) }
         Column(Modifier.padding(padding).fillMaxSize()) {
             CardsProgressRow(state, topic, readIds, reader.percent(readIds))
-            // Листание как в читалке: свайп выключен, тап по левой трети карточки — назад, по остальному — вперёд
-            // (зоны — в TheoryTopicReader.tapAction). На стартовом экране тап правее левой трети открывает карточки.
-            // Ссылки на уроки внутри карточки забирают тап себе, поэтому продолжают работать.
-            val onTap by rememberUpdatedState { x: Float -> act(reader.tapAction(x, state.page)) }
+            // Листание как в читалке: тап по левой трети — назад, по остальному — вперёд (isForwardTap), на соседнюю
+            // страницу без оглядки на прогресс. Ссылки на уроки внутри карточки забирают тап себе.
+            val haptic = rememberTapHaptic()
+            val onTap by rememberUpdatedState { x: Float ->
+                haptic()
+                state.gesture(isForwardTap(x))
+            }
             HorizontalPager(
                 state = pager,
                 userScrollEnabled = false,
@@ -132,7 +152,7 @@ fun TheoryCardsScreen(
                 startLabel = reader.startAction(readIds).label,
                 hasNextTopic = theory.nextTopic(topic) != null,
                 onOpenPart = onOpenPart,
-                act = act,
+                onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
                 feedback = onFeedback?.let { open ->
                     {
                         val card = pageCard(state.page)
@@ -152,6 +172,14 @@ fun TheoryCardsScreen(
                 state.restart()
             },
             onDismiss = { confirmReset = false },
+        )
+    }
+    if (courseEnd) {
+        TheoryEndDialog(
+            percent = theory.percent(readIds),
+            onOpenExperiments = onOpenAllExperiments,
+            onOpenTopics = onOpenPart,
+            onDismiss = { courseEnd = false },
         )
     }
 }
@@ -229,7 +257,7 @@ private fun CardsBottomBar(
     startLabel: String,
     hasNextTopic: Boolean,
     onOpenPart: () -> Unit,
-    act: (PageTap) -> Unit,
+    onPrimary: () -> Unit,
     feedback: (@Composable () -> Unit)?,
 ) {
     val intro = state.isIntro
@@ -239,22 +267,12 @@ private fun CardsBottomBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // на стартовом экране — выйти из темы: так можно прервать чтение
-        TextButton(onClick = { if (intro) onOpenPart() else act(PageTap.Back) }) {
+        TextButton(onClick = { if (intro) onOpenPart() else state.back() }) {
             Text(if (intro) "К темам" else "Назад")
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback?.invoke() }
         Button(
-            onClick = {
-                act(
-                    if (intro) {
-                        PageTap.Start
-                    } else if (last) {
-                        PageTap.Finish
-                    } else {
-                        PageTap.Next
-                    },
-                )
-            },
+            onClick = onPrimary,
             contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
         ) {
             // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем

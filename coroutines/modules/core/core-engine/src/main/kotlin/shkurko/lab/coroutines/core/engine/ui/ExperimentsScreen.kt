@@ -38,10 +38,13 @@ import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
+import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.trace.uiScope
 import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.isForwardTap
+import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
@@ -53,6 +56,9 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  *
  * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
  * @param onNextTopic к следующей теме — кнопка на последнем опыте; null — «К темам».
+ * @param onPreviousTopic жест «назад» со стартового экрана — к последнему опыту прошлой темы; null — [onBack].
+ * @param allTopics все темы опытов — для процента в финале (жест «вперёд» на последнем опыте последней темы).
+ * @param onOpenTheory «Повторить теорию» в финале опытов; null — кнопки нет.
  * @param feedback кнопка отзыва об опыте в шапке (опыт и текст его вкладки «Код»); рисует её приложение.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
  */
@@ -65,6 +71,9 @@ fun ExperimentsScreen(
     modifier: Modifier = Modifier,
     initialExperiment: Int? = null,
     onNextTopic: (() -> Unit)? = null,
+    onPreviousTopic: (() -> Unit)? = null,
+    allTopics: List<ExperimentTopic> = listOf(topic),
+    onOpenTheory: (() -> Unit)? = null,
     onHome: (() -> Unit)? = null,
     feedback: (@Composable (experiment: Experiment, code: String) -> Unit)? = null,
     nightPalette: NightPalette? = null,
@@ -79,8 +88,8 @@ fun ExperimentsScreen(
     val allProgress by progress.progress.collectAsStateWithLifecycle()
     val topicProgress = remember(allProgress) { TopicProgress(topic.number, experiments.map { it.id }, allProgress) }
     val initial = TopicPage.link(initialExperiment, experiments.size)
-    val state =
-        rememberExperimentsScreenState(topic, experiments, control, initial) { onNextTopic?.invoke() ?: onBack() }
+    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic)
+    val state = rememberExperimentsScreenState(topic, experiments, control, initial, exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
     LaunchedEffect(page) { state.onPageShown() }
@@ -113,7 +122,9 @@ fun ExperimentsScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
             if (!landscape) StepsRow(page, experiments.size, topicProgress, state.finishing)
-            ExperimentsPager(state.pager, onTap = { x -> state.tap(x, topicProgress) }, Modifier.weight(1f)) { p ->
+            ExperimentsPager(state.pager, onTap = { x ->
+                state.gesture(isForwardTap(x), topicProgress)
+            }, Modifier.weight(1f)) { p ->
                 when (p) {
                     TopicPage.Intro -> ExperimentTopicIntro(topic, topicCount, experiments, topicProgress)
 
@@ -174,6 +185,14 @@ fun ExperimentsScreen(
                 control.reset()
             },
             onDismiss = { confirmReset = false },
+        )
+    }
+    if (state.courseEnd) {
+        ExperimentsEndDialog(
+            percent = allTopics.map { TopicProgress(it.number, it.experimentIds, allProgress) }.percent(),
+            onOpenTheory = onOpenTheory,
+            onOpenTopics = onBack,
+            onDismiss = { state.courseEnd = false },
         )
     }
 }
@@ -247,12 +266,18 @@ private fun ExperimentsPager(
 ) {
     // жест создаётся один раз — через rememberUpdatedState он вызывает свежий обработчик
     val tap by rememberUpdatedState(onTap)
+    val haptic = rememberTapHaptic()
     HorizontalPager(
         state = pager,
         userScrollEnabled = false,
         contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
         // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
         pageSpacing = LabTheme.spacing.screen,
-        modifier = modifier.pointerInput(pager) { detectTapGestures { tap(it.x / size.width) } },
+        modifier = modifier.pointerInput(pager) {
+            detectTapGestures { offset ->
+                haptic()
+                tap(offset.x / size.width)
+            }
+        },
     ) { page(TopicPage.at(it)) }
 }

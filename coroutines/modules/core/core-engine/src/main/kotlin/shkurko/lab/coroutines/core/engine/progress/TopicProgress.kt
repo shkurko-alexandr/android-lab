@@ -7,7 +7,7 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
  * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись.
  */
 class TopicProgress(private val topic: Int, private val ids: List<String>, private val progress: Progress) {
-    private val count = ids.size
+    val count: Int = ids.size
 
     private fun key(index: Int) = ExperimentKey(topic, ids[index])
 
@@ -45,4 +45,10 @@ class TopicProgress(private val topic: Int, private val ids: List<String>, priva
 
     /** Куда ведёт эта кнопка: первый непройденный опыт, а если пройдены все — первый. */
     val startPage: TopicPage get() = TopicPage.Experiment(firstNotRun ?: 0)
+}
+
+/** Сколько опытов всех тем пройдено, % — для финала опытов. */
+fun List<TopicProgress>.percent(): Int {
+    val total = sumOf { it.count }
+    return if (total == 0) 0 else sumOf { it.ranCount } * 100 / total
 }

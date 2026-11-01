@@ -60,7 +60,7 @@ fun TheoryPartsScreen(
 
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle("Теория", read * 100 / theory.cardCount.coerceAtLeast(1)) },
+        titleContent = { ProgressTitle("Теория", theory.percent(readIds)) },
         onBack = onBack,
         actions = {
             IconButton(onClick = onSearch) {

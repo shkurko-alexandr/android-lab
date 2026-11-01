@@ -119,6 +119,9 @@ class Theory(val parts: List<TheoryPart>) {
      */
     fun nextTopic(current: TheoryTopic): TheoryTopic? = topics.getOrNull(topics.indexOf(current) + 1)
 
+    /** Предыдущая тема по порядку — для жеста «назад» со стартового экрана. Первая тема теории — null. */
+    fun previousTopic(current: TheoryTopic): TheoryTopic? = topics.getOrNull(topics.indexOf(current) - 1)
+
     /** Раздел, в котором лежит тема. */
     fun partOf(topic: TheoryTopic): TheoryPart = parts.first { topic in it.topics }
 }

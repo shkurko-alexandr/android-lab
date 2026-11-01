@@ -38,8 +38,8 @@ class LabNavigatorTest {
     fun nextTopicInSamePartDoesNotGrowStack() {
         nav.open(Route.TheoryPart(0))
         nav.open(Route.TheoryTopic(0))
-        nav.showNextTopic(Route.TheoryPart(0), Route.TheoryTopic(1))
-        nav.showNextTopic(Route.TheoryPart(0), Route.TheoryTopic(2))
+        nav.showTopic(Route.TheoryPart(0), Route.TheoryTopic(1))
+        nav.showTopic(Route.TheoryPart(0), Route.TheoryTopic(2))
         assertEquals(listOf(Route.Home, Route.Theory, Route.TheoryPart(0), Route.TheoryTopic(2)), stack)
     }
 
@@ -47,7 +47,7 @@ class LabNavigatorTest {
     fun nextTopicInAnotherPartHasItsPartBelow() {
         nav.open(Route.TheoryPart(0))
         nav.open(Route.TheoryTopic(2))
-        nav.showNextTopic(Route.TheoryPart(1), Route.TheoryTopic(3))
+        nav.showTopic(Route.TheoryPart(1), Route.TheoryTopic(3))
         assertEquals(listOf(Route.Home, Route.Theory, Route.TheoryPart(1), Route.TheoryTopic(3)), stack)
     }
 
@@ -55,7 +55,23 @@ class LabNavigatorTest {
     fun nextTopicAfterSearchPutsPartBelowTopic() {
         nav.open(Route.Search)
         nav.open(Route.TheoryTopic(4, 1))
-        nav.showNextTopic(Route.TheoryPart(1), Route.TheoryTopic(5))
+        nav.showTopic(Route.TheoryPart(1), Route.TheoryTopic(5))
         assertEquals(listOf(Route.Home, Route.Theory, Route.TheoryPart(1), Route.TheoryTopic(5)), stack)
+    }
+
+    @Test
+    fun previousTopicInAnotherPartHasItsPartBelow() {
+        nav.open(Route.TheoryPart(1))
+        nav.open(Route.TheoryTopic(3))
+        nav.showTopic(Route.TheoryPart(0), Route.TheoryTopic(2, card = 4))
+        assertEquals(listOf(Route.Home, Route.Theory, Route.TheoryPart(0), Route.TheoryTopic(2, card = 4)), stack)
+    }
+
+    @Test
+    fun experimentsFromTheoryEndSitOnHome() {
+        nav.open(Route.TheoryPart(1))
+        nav.open(Route.TheoryTopic(5))
+        nav.showExperiments()
+        assertEquals(listOf(Route.Home, Route.ExperimentTopics), stack)
     }
 }

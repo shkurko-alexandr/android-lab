@@ -63,6 +63,7 @@ class TheoryCardsScreenTest {
 
     private val progress = ReadProgress(MemoryStore())
     private var openedTopic: TheoryTopic? = null
+    private var previousTopic: TheoryTopic? = null
     private var wentHome = false
 
     private fun show(topic: TheoryTopic = topicA, initialCard: Int? = null) = rule.setContent {
@@ -76,6 +77,7 @@ class TheoryCardsScreenTest {
                 onOpenExperiments = {},
                 initialCard = initialCard,
                 onOpenTopic = { openedTopic = it },
+                onPreviousTopic = { previousTopic = it },
                 onHome = { wentHome = true },
             )
         }
@@ -91,17 +93,26 @@ class TheoryCardsScreenTest {
     }
 
     @Test
-    fun tapOnCardListContinuesWhereStoppedInsteadOfOpeningThatCard() {
-        // баг 2026-10-22: тап по строке списка открывал карточку из строки
+    fun tapOnStartScreenOfHalfReadTopicOpensFirstCardButButtonContinues() {
+        // владелец 2026-11-01: тап со старта прыгал на место чтения — к карточке 1 приходилось листать назад
         topicA.cards.take(3).forEach(progress::markRead)
         progress.setLastCard(topicA, topicA.cards[2])
         show()
-        // по строке списка, но не у левого края: левая четверть экрана — «назад», на старте она ничего не делает
+        // по строке списка: тап листает, а не открывает карточку из строки (баг 2026-10-22)
         val row = rule.onNodeWithText("Карточка a5").fetchSemanticsNode().boundsInRoot.center
         rule.onRoot().performTouchInput { click(Offset(width * 0.6f, row.y)) }
+        rule.onNodeWithText("1 / 5 ·", substring = true).assertExists()
+        tapEdge(0.05f)
+        rule.onNodeWithText("Продолжить").performClick()
         rule.onNodeWithText("3 / 5 ·", substring = true).assertExists()
-        rule.waitForIdle()
-        assertEquals(setOf("a1", "a2", "a3"), progress.readIds.value)
+    }
+
+    @Test
+    fun backOnStartScreenOpensPreviousTopic() {
+        // владелец 2026-11-01: вперёд тап уводил в следующую тему, а назад упирался в стартовый экран
+        show(topicB)
+        tapEdge(0.05f)
+        assertEquals(topicA, previousTopic)
     }
 
     @Test
@@ -121,7 +132,7 @@ class TheoryCardsScreenTest {
         repeat(3) { tapEdge(0.95f) }
         rule.onNodeWithText("4 / 5 ·", substring = true).assertExists()
         repeat(4) { tapEdge(0.05f) }
-        tapEdge(0.6f)
+        rule.onNodeWithText("Продолжить").performClick()
         rule.onNodeWithText("4 / 5 ·", substring = true).assertExists()
     }
 

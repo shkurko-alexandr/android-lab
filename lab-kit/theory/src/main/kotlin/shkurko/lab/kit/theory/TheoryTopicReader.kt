@@ -1,7 +1,7 @@
 package shkurko.lab.kit.theory
 
-import shkurko.lab.kit.designsystem.component.PageTap
-import shkurko.lab.kit.designsystem.component.pageTap
+import shkurko.lab.kit.designsystem.component.PageMove
+import shkurko.lab.kit.designsystem.component.pageMove
 import shkurko.lab.kit.designsystem.text.plural
 
 /**
@@ -65,8 +65,8 @@ class TheoryTopicReader(val topic: TheoryTopic) {
         return topic.cards.subList(from - 1, page).filter { it.question == null }
     }
 
-    /** Тап по странице: [pageTap], на последней карточке — конец темы. */
-    fun tapAction(x: Float, page: Int): PageTap = pageTap(x, page, lastPage)
+    /** Тап или свайп со страницы [page]: [pageMove] — на соседнюю страницу, с краёв — в соседнюю тему. */
+    fun move(forward: Boolean, page: Int): PageMove = pageMove(forward, page, lastPage)
 
     /** Сколько темы прочитано, % — одно число для заголовка, галочек и списка тем. */
     fun percent(read: Set<String>): Int = topic.readCount(read) * 100 / topic.cards.size

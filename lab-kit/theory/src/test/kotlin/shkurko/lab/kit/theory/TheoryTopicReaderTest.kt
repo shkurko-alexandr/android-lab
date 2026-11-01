@@ -3,7 +3,7 @@ package shkurko.lab.kit.theory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import shkurko.lab.kit.designsystem.component.PageTap
+import shkurko.lab.kit.designsystem.component.PageMove
 
 /** Правила чтения темы: страница 0 — стартовый экран, карточка `i` — страница `i + 1`. */
 class TheoryTopicReaderTest {
@@ -108,36 +108,28 @@ class TheoryTopicReaderTest {
         assertEquals(listOf(withQuestion.cards[0]), TheoryTopicReader(withQuestion).cardsToMark(previous = 1, page = 2))
     }
 
-    // --- тапы ---
+    // --- жесты ---
 
     @Test
-    fun tapAnywhereButLeftEdgeOnIntroContinues() {
-        // баг 2026-10-22: тап по списку карточек уводил на карточку из строки
-        assertEquals(PageTap.Start, reader.tapAction(0.5f, page = 0))
-        assertEquals(PageTap.Start, reader.tapAction(0.9f, page = 0))
-        assertEquals(PageTap.None, reader.tapAction(0.1f, page = 0))
-        assertEquals(PageTap.None, reader.tapAction(0.3f, page = 0))
+    fun forwardOnIntroOpensFirstCardEvenWhenTopicIsHalfRead() {
+        // владелец 2026-11-01: тап со старта прыгал на место чтения — до карточки 2 приходилось листать назад
+        assertEquals(PageMove.NextPage, reader.move(forward = true, page = 0))
     }
 
     @Test
-    fun onCardLeftThirdGoesBackRestGoesForwardNoDeadZone() {
-        // UX 2026-10-22: тап по центру карточки ничего не делал — казалось, что приложение зависло
-        assertEquals(PageTap.Back, reader.tapAction(0.1f, page = 2))
-        assertEquals(PageTap.Back, reader.tapAction(0.3f, page = 2))
-        assertEquals(PageTap.Next, reader.tapAction(0.4f, page = 2))
-        assertEquals(PageTap.Next, reader.tapAction(0.5f, page = 2))
-        assertEquals(PageTap.Next, reader.tapAction(0.9f, page = 2))
+    fun backOnIntroGoesToPreviousTopic() {
+        // владелец 2026-11-01: вперёд жест уводил в следующую тему, а назад упирался в стартовый экран
+        assertEquals(PageMove.PreviousTopic, reader.move(forward = false, page = 0))
     }
 
     @Test
     fun backFromFirstCardGoesToIntro() {
-        assertEquals(PageTap.Back, reader.tapAction(0.1f, page = 1))
+        assertEquals(PageMove.PreviousPage, reader.move(forward = false, page = 1))
     }
 
     @Test
-    fun rightEdgeOnLastCardFinishesTopic() {
-        assertEquals(PageTap.Finish, reader.tapAction(0.9f, page = reader.lastPage))
-        assertEquals(PageTap.Finish, reader.tapAction(0.5f, page = reader.lastPage))
+    fun forwardOnLastCardGoesToNextTopic() {
+        assertEquals(PageMove.NextTopic, reader.move(forward = true, page = reader.lastPage))
     }
 
     // --- процент ---

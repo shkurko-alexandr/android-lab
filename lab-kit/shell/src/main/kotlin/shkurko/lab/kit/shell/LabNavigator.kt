@@ -44,12 +44,18 @@ class LabNavigator internal constructor(internal val backStack: MutableList<NavK
     }
 
     /**
-     * Переход «Следующая тема»: под темой всегда лежит список тем её раздела, поэтому «назад» из следующей
-     * темы ведёт к её разделу, а стек не растёт от темы к теме.
+     * Переход в соседнюю тему («Следующая тема», жест через край темы): под темой всегда лежит список тем её
+     * раздела, поэтому «назад» из неё ведёт к её разделу, а стек не растёт от темы к теме.
      */
-    fun showNextTopic(part: Route.TheoryPart, topic: Route.TheoryTopic) {
+    fun showTopic(part: Route.TheoryPart, topic: Route.TheoryTopic) {
         if (part in this) backTo(part) else showPart(part)
         open(topic)
+    }
+
+    /** Список тем опытов поверх главного — из финала теории. */
+    fun showExperiments() {
+        backTo(Route.Home)
+        open(Route.ExperimentTopics)
     }
 }
 

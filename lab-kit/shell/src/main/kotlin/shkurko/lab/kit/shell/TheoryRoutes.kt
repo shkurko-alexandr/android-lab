@@ -77,7 +77,11 @@ internal fun TheoryScreen(
                 experiments = experiments,
                 onBack = nav::back,
                 onOpenExperiments = { number -> nav.open(Route.ExperimentTopic(number)) },
-                onOpenTopic = { next -> nav.showNextTopic(partRoute(next), topicRoute(next)) },
+                onOpenTopic = { next -> nav.showTopic(partRoute(next), topicRoute(next)) },
+                onPreviousTopic = { previous ->
+                    nav.showTopic(partRoute(previous), topicRoute(previous).copy(card = previous.cards.lastIndex))
+                },
+                onOpenAllExperiments = nav::showExperiments.takeIf { experiments != ExperimentCatalog.None },
                 onFeedback = { card -> feedback.card = card },
                 ratings = feedback.sentRatings(),
                 draftRatings = feedback.draftRatings(),

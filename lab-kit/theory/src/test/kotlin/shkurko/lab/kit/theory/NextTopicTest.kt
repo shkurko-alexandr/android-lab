@@ -59,3 +59,21 @@ class NextTopicInOrderTest {
         assertNull(testTheory.nextTopic(b1))
     }
 }
+
+/** Жест «назад» со стартового экрана — в предыдущую тему по порядку, через границу раздела. */
+class PreviousTopicTest {
+
+    private val a1 = testTheory.topics[0]
+    private val a2 = testTheory.topics[1]
+    private val b1 = testTheory.topics[2]
+
+    @Test
+    fun atStartOfPartGoesToLastTopicOfPrevious() {
+        assertEquals(a2, testTheory.previousTopic(b1))
+    }
+
+    @Test
+    fun firstTopicOfTheoryHasNothingBefore() {
+        assertNull(testTheory.previousTopic(a1))
+    }
+}
