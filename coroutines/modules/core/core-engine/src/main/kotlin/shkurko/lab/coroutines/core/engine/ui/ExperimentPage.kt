@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +104,8 @@ internal fun ExperimentPage(
 
 /**
  * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
- * и код с подсветкой. Строки кода не длиннее 48 символов (`ExperimentCode.WIDTH`) — влезают в экран; прокрутка вбок — страховка.
+ * и код с подсветкой. Строки кода не длиннее 48 символов (`ExperimentCode.WIDTH`) — влезают в экран; перенос — страховка.
+ * Прокрутки вбок нет: она спорила бы со свайпом между опытами.
  * [bottomSpace] под кодом — чтобы долистать последние строки выше крупного номера опыта.
  */
 @Composable
@@ -145,8 +145,6 @@ private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
             text = remember(code, colors) { highlightKotlin(code ?: "Код опыта не найден", colors) },
             style = LabTheme.codeTypography.code,
             color = MaterialTheme.colorScheme.onSurface,
-            softWrap = false,
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
         )
     }
 }

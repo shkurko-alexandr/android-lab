@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -44,6 +45,7 @@ import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.trace.uiScope
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.isForwardTap
+import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
@@ -122,8 +124,8 @@ fun ExperimentsScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
             if (!landscape) StepsRow(page, experiments.size, topicProgress, state.finishing)
-            ExperimentsPager(state.pager, onTap = { x ->
-                state.gesture(isForwardTap(x), topicProgress)
+            ExperimentsPager(state.pager, { forward ->
+                state.gesture(forward, topicProgress)
             }, Modifier.weight(1f)) { p ->
                 when (p) {
                     TopicPage.Intro -> ExperimentTopicIntro(topic, topicCount, experiments, topicProgress)
@@ -254,29 +256,30 @@ private value class ExperimentCodes(private val codes: List<String?>?) {
 }
 
 /**
- * Страницы темы. Листание как в теории: свайп выключен (он спорил бы с прокруткой кода вбок), тап — [onTap] с долей
- * ширины: левая треть — назад, остальное — вперёд. Кнопки и переключатель на таймлайне забирают тап себе.
+ * Страницы темы. Листание как в теории — [onGesture] (`forward` — вперёд): тап по левой трети — назад, по остальному —
+ * вперёд; свайп — так же, за край темы — в соседнюю ([rememberEdgeSwipe]). Код вбок не прокручивается — свайпу не мешает.
+ * Кнопки и переключатель на таймлайне забирают тап себе.
  */
 @Composable
 private fun ExperimentsPager(
     pager: PagerState,
-    onTap: (Float) -> Unit,
+    onGesture: (forward: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     page: @Composable (TopicPage) -> Unit,
 ) {
     // жест создаётся один раз — через rememberUpdatedState он вызывает свежий обработчик
-    val tap by rememberUpdatedState(onTap)
+    val gesture by rememberUpdatedState(onGesture)
     val haptic = rememberTapHaptic()
+    val edgeSwipe = rememberEdgeSwipe { forward -> gesture(forward) }
     HorizontalPager(
         state = pager,
-        userScrollEnabled = false,
         contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
         // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
         pageSpacing = LabTheme.spacing.screen,
-        modifier = modifier.pointerInput(pager) {
+        modifier = modifier.nestedScroll(edgeSwipe).pointerInput(pager) {
             detectTapGestures { offset ->
                 haptic()
-                tap(offset.x / size.width)
+                gesture(isForwardTap(offset.x / size.width))
             }
         },
     ) { page(TopicPage.at(it)) }

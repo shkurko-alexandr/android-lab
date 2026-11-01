@@ -33,6 +33,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,13 +43,14 @@ import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
+import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
- * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад) или кнопками. Тап — на соседнюю
- * страницу и через край в соседнюю тему; кнопки учитывают прогресс («Продолжить» — к месту чтения).
+ * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад), свайпом или кнопками. Жест — на
+ * соседнюю страницу и через край в соседнюю тему; кнопки учитывают прогресс («Продолжить» — к месту чтения).
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
@@ -126,7 +128,9 @@ fun TheoryCardsScreen(
         Column(Modifier.padding(padding).fillMaxSize()) {
             CardsProgressRow(state, topic, readIds, reader.percent(readIds))
             // Листание как в читалке: тап по левой трети — назад, по остальному — вперёд (isForwardTap), на соседнюю
-            // страницу без оглядки на прогресс. Ссылки на уроки внутри карточки забирают тап себе.
+            // страницу без оглядки на прогресс; свайп — то же, за край темы — в соседнюю тему (EdgeSwipe).
+            // Тап и свайп не спорят: сдвинутый палец отменяет тап. Ссылки на уроки внутри карточки забирают тап себе.
+            val edgeSwipe = rememberEdgeSwipe { forward -> state.gesture(forward) }
             val haptic = rememberTapHaptic()
             val onTap by rememberUpdatedState { x: Float ->
                 haptic()
@@ -134,10 +138,9 @@ fun TheoryCardsScreen(
             }
             HorizontalPager(
                 state = pager,
-                userScrollEnabled = false,
                 contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
                 pageSpacing = LabTheme.spacing.s,
-                modifier = Modifier.weight(1f).pointerInput(topic) {
+                modifier = Modifier.weight(1f).nestedScroll(edgeSwipe).pointerInput(topic) {
                     detectTapGestures { tap -> onTap(tap.x / size.width) }
                 },
             ) { page ->
