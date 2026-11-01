@@ -13,7 +13,6 @@ import shkurko.lab.kit.designsystem.R
 object LabIcons {
     val ArrowBack: Painter @Composable get() = painterResource(R.drawable.ic_arrow_back)
     val Play: Painter @Composable get() = painterResource(R.drawable.ic_play)
-    val Stop: Painter @Composable get() = painterResource(R.drawable.ic_stop)
     val Search: Painter @Composable get() = painterResource(R.drawable.ic_search)
     val Close: Painter @Composable get() = painterResource(R.drawable.ic_close)
     val ChevronLeft: Painter @Composable get() = painterResource(R.drawable.ic_chevron_left)
@@ -22,7 +21,6 @@ object LabIcons {
     /** Дальше — уже в следующий раздел (последняя страница темы). */
     val DoubleChevronRight: Painter @Composable get() = painterResource(R.drawable.ic_double_chevron_right)
 
-    val ExpandMore: Painter @Composable get() = painterResource(R.drawable.ic_expand_more)
     val Book: Painter @Composable get() = painterResource(R.drawable.ic_book)
     val CheckCircle: Painter @Composable get() = painterResource(R.drawable.ic_check_circle)
     val Schedule: Painter @Composable get() = painterResource(R.drawable.ic_schedule)

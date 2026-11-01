@@ -7,7 +7,6 @@ import shkurko.lab.coroutines.app.home.HomeScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.lessons.experimentTopics
-import shkurko.lab.coroutines.lessons.plannedTopics
 import shkurko.lab.coroutines.lessons.topicTitle
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.feedback.FeedbackKind
@@ -38,7 +37,6 @@ class MainActivity : LabActivity() {
         when (route) {
             Route.ExperimentTopics -> ExperimentTopicsScreen(
                 topics = experimentTopics,
-                planned = plannedTopics,
                 progress = progress,
                 onBack = nav::back,
                 onOpen = { nav.open(Route.ExperimentTopic(it.number)) },
@@ -50,8 +48,7 @@ class MainActivity : LabActivity() {
                 val night by services.themeSettings.night.collectAsStateWithLifecycle()
                 ExperimentsScreen(
                     topic = topic,
-                    // «Тема 21 из 21»: номера тем идут по плану, часть ещё не готова
-                    topicCount = (experimentTopics.map { it.number } + plannedTopics.map { it.number }).max(),
+                    topicCount = experimentTopics.maxOf { it.number }, // «Тема 5 из 21»
                     progress = progress,
                     onBack = nav::back,
                     initialExperiment = route.experiment,

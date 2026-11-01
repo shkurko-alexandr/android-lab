@@ -44,7 +44,7 @@ playground/              консольные примеры к урокам (о
 3. Тесты в `modules/lessons/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
-После урока: добавить его в `experimentTopics` (убрать из `plannedTopics`), отметить в `docs/ROADMAP.md`,
+После урока: добавить его в `experimentTopics`, отметить в `docs/ROADMAP.md`,
 пополнить карточки теории (в т.ч. «Лучшие практики» и «Устранение проблем»).
 
 ## Теория

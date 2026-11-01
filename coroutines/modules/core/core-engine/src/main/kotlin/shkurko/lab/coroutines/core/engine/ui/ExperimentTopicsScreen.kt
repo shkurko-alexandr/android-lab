@@ -14,8 +14,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,29 +23,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.model.PlannedTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
-import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * «Опыты» — темы опытов с прогрессом «пройдено N из M», как разделы теории; ниже — какие темы будут.
+ * «Опыты» — темы опытов с прогрессом «пройдено N из M», как разделы теории.
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  */
 @Composable
 fun ExperimentTopicsScreen(
     topics: List<ExperimentTopic>,
-    planned: List<PlannedTopic>,
     progress: ExperimentProgress,
     onBack: () -> Unit,
     onOpen: (ExperimentTopic) -> Unit,
@@ -85,20 +79,6 @@ fun ExperimentTopicsScreen(
             }
             items(topics, key = { it.number }) { topic ->
                 ExperimentTopicCard(topic, TopicProgress(topic.number, topic.experimentIds, all)) { onOpen(topic) }
-            }
-            if (planned.isNotEmpty()) {
-                item { SectionHeader("Скоро") }
-                items(planned) { (number, title) ->
-                    ListItem(
-                        headlineContent = { Text("$number. $title") },
-                        leadingContent = { Icon(LabIcons.Schedule, contentDescription = null) },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                            headlineColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            leadingIconColor = MaterialTheme.colorScheme.outline,
-                        ),
-                    )
-                }
             }
         }
     }

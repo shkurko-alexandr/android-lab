@@ -55,7 +55,7 @@
   имена курсов, третий курс — правка библиотеки. Делать вместе с третьим курсом.
 - **Settings-плагин `lab.settings`.** `settings.gradle.kts` курсов совпадают в первых 26 строках (репозитории, каталог,
   includeBuild, `includeModule`). Плюс convention-плагин для theory-модуля курса (build-файлы одинаковые).
-- **Связать `lastLesson` с уроками.** `TheoryContentTest.lastLesson = 21` в CRL вручную повторяет `plannedLessons.last()`.
+- **Связать `lastLesson` с уроками.** `TheoryContentTest.lastLesson = 21` в CRL вручную повторяет номер последней темы в `experimentTopics`.
 - **core-engine.** Убрать лишний уровень `modules/core/` (demo-фикстуры уже переехали к урокам);
   `testutil` уроков — в test-fixtures, чтобы его видели другие модули.
 - **playground** — свой `lab.jvm` плагин вместо захардкоженного Java 17.

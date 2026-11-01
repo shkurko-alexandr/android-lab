@@ -137,6 +137,3 @@ class ExperimentStep(val label: String, val cancels: Boolean = false, val run: (
         const val LABEL_MAX = 20
     }
 }
-
-/** Тема опытов, которая ещё в работе (`coroutines/docs/ROADMAP.md`). */
-data class PlannedTopic(val number: Int, val title: String)

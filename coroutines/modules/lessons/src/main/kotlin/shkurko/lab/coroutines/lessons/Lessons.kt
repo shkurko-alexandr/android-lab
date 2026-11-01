@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.lessons
 
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.model.PlannedTopic
 import shkurko.lab.coroutines.lessons.l01_suspend.suspendExperiments
 import shkurko.lab.coroutines.lessons.l02_builders.buildersExperiments
 import shkurko.lab.coroutines.lessons.l03_context.contextExperiments
@@ -49,9 +48,5 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     noThreadsExperiments,
 )
 
-/** Что будет дальше — в порядке изучения. */
-val plannedTopics: List<PlannedTopic> = emptyList()
-
-/** Название темы опытов по номеру — готового или запланированного. */
+/** Название темы опытов по номеру. */
 fun topicTitle(number: Int): String? = experimentTopics.firstOrNull { it.number == number }?.title
-    ?: plannedTopics.firstOrNull { it.number == number }?.title
