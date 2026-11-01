@@ -70,18 +70,18 @@ fun LabShell(
             )
         }
 
-        // Экраны сменяются без анимации, как и до Navigation 3: переходы — отдельное решение по дизайну
+        // Экраны сменяются без анимации, кроме перехода в соседнюю тему — сдвиг вбок (screenTransition)
         val noAnimation = EnterTransition.None togetherWith ExitTransition.None
         NavDisplay(
             backStack = nav.backStack,
             onBack = nav::back,
             // состояние экранов в стеке (открытая карточка темы) живёт, пока экран в стеке, и забывается при уходе
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
-            transitionSpec = { noAnimation },
-            popTransitionSpec = { noAnimation },
+            transitionSpec = { screenTransition(initialState, targetState) },
+            popTransitionSpec = { screenTransition(initialState, targetState) },
             predictivePopTransitionSpec = { noAnimation },
             entryProvider = { key ->
-                NavEntry(key) { entry ->
+                NavEntry(key, metadata = mapOf(ROUTE_METADATA to key)) { entry ->
                     val route = entry as Route
                     if (route.isTheory) {
                         TheoryScreen(route, theory, nav, services, experiments, feedback, night)
