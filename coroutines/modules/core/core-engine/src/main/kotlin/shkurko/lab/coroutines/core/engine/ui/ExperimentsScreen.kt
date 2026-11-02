@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -42,6 +43,7 @@ import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
+import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.uiScope
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.isForwardTap
@@ -154,23 +156,23 @@ fun ExperimentsScreen(
                         topicProgress,
                     )
                 }) { p ->
-                    ExperimentPage(
+                    ExperimentWithTabs(
                         experiments[p.index],
-                        topic = topic.number,
-                        number = p.index + 1,
+                        topic.number,
+                        p,
                         code = codes.code(p),
-                        tab = state.tabOn(p),
+                        state = state,
                         // таймлайн и лог — только на опыте, который их записал
                         trace = snapshot.takeIf { control.showsTrace(p) },
                         now = runner.tracer::now,
+                        landscape = landscape,
                     )
                 }
             }
             val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> {
-                    TabsPlaceholder(landscape)
-                    IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) { state.start(topicProgress) }
+                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) {
+                    state.start(topicProgress)
                 }
 
                 is TopicPage.Card -> CardPageBar(state, landscape, { state.next(topicProgress) }, nextKind) {
@@ -230,6 +232,45 @@ private fun TopicPageContent(
     TopicPage.Intro -> intro()
     is TopicPage.Card -> feed?.card?.invoke(page.index)
     is TopicPage.Experiment -> experiment(page)
+}
+
+/**
+ * Страница опыта с вкладками под ним. Вкладки — часть страницы, а не низа экрана: на стартовом экране и карточке
+ * урока их нет, и pager одной высоты на всех страницах — карточка тянется до кнопок. В альбомной ориентации вкладки
+ * в ряду кнопок ([ExperimentPageBar]).
+ */
+@Composable
+private fun ExperimentWithTabs(
+    experiment: Experiment,
+    topic: Int,
+    page: TopicPage.Experiment,
+    code: String?,
+    state: ExperimentsScreenState,
+    trace: TraceSnapshot?,
+    now: () -> Long,
+    landscape: Boolean,
+) {
+    Column {
+        ExperimentPage(
+            experiment,
+            topic = topic,
+            number = page.index + 1,
+            code = code,
+            tab = state.tabOn(page),
+            trace = trace,
+            now = now,
+            modifier = Modifier.weight(1f),
+        )
+        if (!landscape) {
+            ExperimentTabs(
+                experiment.tabs,
+                state.tabOn(page),
+                logSize = trace?.log?.size ?: 0,
+                onTab = { state.selected = it },
+                modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
+            )
+        }
+    }
 }
 
 /**

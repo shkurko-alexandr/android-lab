@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -20,9 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
@@ -73,8 +70,8 @@ internal fun ExperimentBottomBar(
 }
 
 /**
- * Низ страницы опыта: вкладки (в альбомной ориентации — в одном ряду с кнопками) и ‹ звезда отзыва ([feedback])
- * кнопка шага ›. Шаг запускается через [state]; [onMarkStep] — отметить сделанный шаг в прогрессе.
+ * Низ страницы опыта: ‹ звезда отзыва ([feedback]) кнопка шага ›; в альбомной ориентации в том же ряду и вкладки
+ * (в книжной они на самой странице опыта). Шаг запускается через [state]; [onMarkStep] — отметить сделанный шаг в прогрессе.
  */
 @Composable
 internal fun ExperimentPageBar(
@@ -92,7 +89,6 @@ internal fun ExperimentPageBar(
     val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
         ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, { state.selected = it }, tabsModifier)
     }
-    if (!landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
     ExperimentBottomBar(
         landscape = landscape,
         tabs = tabs,
@@ -106,23 +102,6 @@ internal fun ExperimentPageBar(
     )
 }
 
-/**
- * Место под вкладки опыта на странице без них (стартовый экран, карточка урока): иначе на стыке с опытом pager
- * меняет высоту посреди листания и дёргается. В альбомной ориентации вкладки стоят в ряду кнопок — места не нужно.
- */
-@Composable
-internal fun TabsPlaceholder(landscape: Boolean) {
-    if (landscape) return
-    ExperimentTabs(
-        Tab.entries,
-        Tab.Code,
-        logSize = 0,
-        onTab = {},
-        modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(0f)
-            .clearAndSetSemantics {},
-    )
-}
-
 /** Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. */
 @Composable
 internal fun CardPageBar(
@@ -132,18 +111,15 @@ internal fun CardPageBar(
     nextKind: NextKind,
     feedback: @Composable () -> Unit,
 ) {
-    Column {
-        TabsPlaceholder(landscape)
-        ExperimentBottomBar(
-            landscape = landscape,
-            tabs = {},
-            step = {},
-            feedback = feedback,
-            onPrevious = state::previous,
-            onNext = onNext,
-            nextKind = nextKind,
-        )
-    }
+    ExperimentBottomBar(
+        landscape = landscape,
+        tabs = {},
+        step = {},
+        feedback = feedback,
+        onPrevious = state::previous,
+        onNext = onNext,
+        nextKind = nextKind,
+    )
 }
 
 @Composable

@@ -62,12 +62,13 @@ internal fun ExperimentPage(
     tab: Tab,
     trace: TraceSnapshot?,
     now: () -> Long,
+    modifier: Modifier = Modifier,
 ) {
     val timeline = experiment.timeline
     val snapshot = trace ?: TraceSnapshot()
     val numberStyle = MaterialTheme.typography.displayLarge
     val numberHeight = with(LocalDensity.current) { numberStyle.lineHeight.toDp() }
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         when (tab) {
             Tab.Code -> CodeView(experiment.description, code, bottomSpace = numberHeight)
 
