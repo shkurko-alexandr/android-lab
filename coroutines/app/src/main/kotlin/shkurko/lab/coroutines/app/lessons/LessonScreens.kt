@@ -1,9 +1,17 @@
 package shkurko.lab.coroutines.app.lessons
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
@@ -48,6 +56,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, cards[it])) },
     )
+    val timer = rememberLessonTimer(lesson)
     val index = lessons.indexOf(lesson)
     ExperimentsScreen(
         topic = lesson.topic,
@@ -65,8 +74,33 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
         onNightPalette = services.themeSettings::setNight,
         kind = TopicKind.Lesson,
         feed = feed,
+        onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
     )
 }
+
+/**
+ * Замер времени на шагах урока ([LessonTimer]) — в файл на телефоне ([LessonTimeLog]). Заход в урок переживает
+ * поворот (rememberSaveable): посещения до и после поворота — одно прохождение.
+ */
+@Composable
+private fun LabShellScope.rememberLessonTimer(lesson: Lesson): LessonTimer {
+    val filesDir = LocalContext.current.filesDir
+    val session = rememberSaveable(lesson.number) { System.currentTimeMillis() }
+    val timer = remember(lesson, session) {
+        val log = LessonTimeLog(File(filesDir, LessonTimeLog.FILE), services.buildInfo.versionName)
+        LessonTimer(session, lesson.number, lesson.stepIds, System::currentTimeMillis) { visit ->
+            services.appScope.launch(timeLogWriter) { log.append(visit) }
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { timer.onBackground() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { timer.onForeground() }
+    DisposableEffect(timer) { onDispose { timer.onClose() } }
+    return timer
+}
+
+// один поток на запись: строки файла не перемешиваются, а диск не держит main
+@Suppress("InjectDispatcher")
+private val timeLogWriter = Dispatchers.IO.limitedParallelism(1)
 
 private fun LabShellScope.replaceWith(route: Route) {
     nav.back()

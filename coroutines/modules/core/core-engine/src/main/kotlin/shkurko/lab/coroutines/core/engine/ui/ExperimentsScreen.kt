@@ -65,6 +65,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
  * @param kind подписи раздела: «Опыты» или «Уроки».
  * @param feed лента урока — карточки теории между опытами; null — только опыты.
+ * @param onPageShow открылась страница — урок по нему замеряет время на шагах.
  */
 @Composable
 fun ExperimentsScreen(
@@ -85,6 +86,7 @@ fun ExperimentsScreen(
     onReset: () -> Unit = {},
     kind: TopicKind = TopicKind.Experiments,
     feed: LessonFeed? = null,
+    onPageShow: (TopicPage) -> Unit = {},
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -94,15 +96,15 @@ fun ExperimentsScreen(
     val allProgress by progress.progress.collectAsStateWithLifecycle()
     val pages = remember(feed, experiments) { feed?.pages ?: TopicPages.of(experiments.size) }
     val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed?.cardIds.orEmpty()) }
-    val topicProgress = remember(allProgress, stepIds) {
-        TopicProgress(topic.number, stepIds, allProgress, kind.step)
-    }
+    val topicProgress = remember(allProgress, stepIds) { TopicProgress(topic.number, stepIds, allProgress, kind.step) }
     val exits = TopicExits(onBack, onNextTopic, onPreviousTopic, hasCourseEnd = kind == TopicKind.Experiments)
     val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialExperiment), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
+    val pageShown by rememberUpdatedState(onPageShow)
     LaunchedEffect(page) {
         state.onPageShown()
+        pageShown(page)
         // карточка прочитана, как только её открыли — как в теории
         if (page is TopicPage.Card) progress.markRan(ExperimentKey(topic.number, stepIds[pages.stepOf(page)]))
     }
