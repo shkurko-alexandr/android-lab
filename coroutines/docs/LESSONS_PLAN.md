@@ -1,100 +1,120 @@
-# Уроки (эксперимент): теория и опыты одной лентой
+# Уроки (эксперимент): план курса от базы к деталям
 
-Отзывы на 0.40: теория местами дублирует опыты, ссылки «многие ко многим» уводят из раздела в раздел.
-Урок собирает в одну ленту карточки и опыты одной темы: понятие → опыт → понятие → опыт → проверь себя.
-«Теория» и «Опыты» остаются как есть. Урок ссылается на их карточки и опыты по `id`. Копия с правками —
-только если в ленте нужно иначе.
+Отзыв на первую версию уроков (урок «suspend и Continuation», 17 шагов, 5:32): «сумбурная смесь теории и практики,
+большой объём»; «Сила корутин» шла раньше, чем объяснено, что такое корутина. Замер: во второй половине урока шаги
+пролистаны за 1–8 с — внимание кончается к ~8-му шагу. План составлен заново, без оглядки на готовые карточки и опыты;
+сопоставление с ними — в конце.
 
-## Как собран урок
-- **Основа урока — тема опытов N.** Карточки к ней — по смыслу, а не по первой ссылке: по ссылкам в уроки 1 и 4
-  стекаются 18–19 карточек (основы и каверзные), а у уроков 7, 17–21 своих карточек нет.
-- **Карточка перед опытом идёт без кода** (`без кода`), если опыт показывает то же самое: код увидишь через
-  страницу, на вкладке «Код». Код остаётся, если в опытах его нет.
-- **Описание опыта короче** (`коротко`), если оно повторяет карточку перед ним: на вкладке «Код» остаётся только
-  «на что смотреть».
-- **Проверь себя** — в конце: карточки ошибок («Плохо / Так лучше»), практики и каверзные вопросы этой темы.
-  Позже их можно заменить проверочными опытами «предскажи и запусти».
-- **Только справочник, без уроков**: «Миграция» (25 карточек), «Отладка» (`debugprobes`,
-  `android-studio-debugger`), `process`, `process-death`, `visibility`, `truncated-stack-traces`.
+## Принципы
+1. **Сначала что это, потом зачем.** Ценность («сила», «дёшево») — только после определения и первого опыта.
+2. **От ситуации к термину.** Урок открывается случаем из приложения; термин — ответ на него; опыт — тот же случай.
+3. **От базы к деталям — спиралью.** Сначала рабочая модель, механика (Continuation, resume) — в «Под капотом».
+4. **Одна мысль на урок.** Урок отвечает на один вопрос; на стартовом экране — «После урока сможешь: …».
+5. **Практическая польза.** Урок даёт то, что можно сделать или починить в коде.
+6. **Объём: 5–7 шагов, ≤ 5 минут.** Лента: ситуация → понятие → опыт «увидеть» → как правильно → опыт «сравнить» →
+   проверь себя («предскажи»). Не больше 3 карточек подряд без опыта; опытов ≥ 2 (в модуле 0 — ≥ 1).
+7. **Термин — до использования**, в том числе в коде опыта. У урока «вводит» и «опирается на»; «опирается» — только на
+   введённое раньше. Проверяет `LessonPlanTest`.
 
-## Уроки 0–3 — по порядку ленты
+## Модуль 0. Зачем асинхронность
+### У1. Почему экран зависает
+Вводит: главный поток, кадр, jank, ANR. Сможешь: найти в обработчике код, который подвесит экран.
+1. Ситуация: нажал «Загрузить» — экран замер на 2 с
+2. Главный поток рисует кадры и принимает касания; на кадр ~16 мс
+3. Опыт: `Thread.sleep` на главном потоке — пульс main стоит
+4. Jank и ANR: что видит пользователь и когда система предложит закрыть приложение
+5. Проверь себя: какой из трёх обработчиков подвесит экран?
 
-### 0. Потоки (без своей темы опытов)
-`responsive-ui` → `main-thread` → `jank-anr` → опыт `1/sleep-freezes-main` → `thread` → `thread-pool` →
-`sync-async-blocking` → опыт `1/thread-sleep-blocks` → `io-bound-work` → `cpu-bound-work` → опыт `4/default-cpu` →
-`concurrency-parallelism` → `multithreading-is-hard` → `race-condition` → опыт `9/race` → `callback`.
-Проверь себя: `deadlock`, `starvation`, `thread-safety`.
-Урок для проверки идеи «урок из чужих опытов»: опыты берутся из тем 1, 4 и 9.
+### У2. Ждать или считать
+Вводит: поток, блокирующий вызов, I/O-bound, CPU-bound. Опирается: главный поток.
+Сможешь: понять, что нужно долгой задаче — не держать поток или раздать работу ядрам.
+1. Ситуация: две долгие работы — сеть (ждём) и фильтр фото (считаем)
+2. Поток — исполнитель; блокирующий вызов держит его всё время ожидания
+3. Опыт: три задачи со sleep на одном потоке — идут по очереди
+4. I/O-bound и CPU-bound: ожидание и вычисления
+5. Опыт: вычисления на нескольких потоках — сколько ядер, столько одновременно
+6. Проверь себя: запрос в БД, сжатие картинки, парсинг JSON — что из них что?
 
-### 1. suspend и Continuation — в приложении
-1. `why-coroutines` — с кодом (колбэки против корутин в опытах не показаны)
-2. `coroutine` — без кода
-3. опыт `delay-not-blocking`
-4. опыт `thread-sleep-blocks`
-5. опыт `sleep-freezes-main` — пока урока 0 нет
-6. `suspend-function` — без кода
-7. опыт `suspend-not-background`
-8. `suspension-point`
-9. `continuation-state-machine`
-10. опыт `doorbell`
-11. `callback-to-suspend` — без кода
-12. опыт `callback-to-suspend`
-13. опыт `cancel-suspend`
-14. `why-coroutine-is-cheap` — без кода
-15. опыт `threads-1000`
+### У3. Как это делали без корутин
+Вводит: фоновый поток, колбэк, возврат на главный поток. Опирается: поток, главный поток, блокирующий вызов.
+Сможешь: прочитать старый код на потоках и колбэках и увидеть, где он течёт.
+1. Решение «в лоб»: фоновый поток загружает, результат — обратно на главный
+2. Колбэк — «закончишь, позови»; цепочка из трёх запросов
+3. Опыт: 1000 потоков — сколько стоит память и запуск
+4. Что неудобно: вложенность, ошибки в колбэках, отмена при уходе с экрана
+5. Проверь себя: где в этом коде утечёт экран?
 
-Проверь себя: `suspend-is-contagious`, `coroutine-suspended`.
+## Модуль 1. Первая корутина
+### У4. Что такое корутина
+Вводит: корутина, launch, scope («где живёт корутина»), suspend-функция, delay. Опирается: поток, главный поток,
+блокирующий вызов. Сможешь: запустить загрузку с экрана, не подвесив его.
+1. Ситуация: загрузить профиль и показать, не подвесив экран
+2. Корутина — код, который останавливается на ожидании и продолжает, не держа поток
+3. Код: `scope.launch { val user = api.user(); show(user) }` — читается сверху вниз
+4. Опыт: три корутины с `delay` на одном потоке — всё за 1 с
+5. suspend-функция — функция, которая умеет ждать; зовут её из корутины
+6. Опыт: `Thread.sleep` и `delay` в корутинах — поток занят / свободен
+7. Проверь себя: сколько займут три корутины с `delay(1 с)`?
 
-### 2. Coroutine builders — в приложении
-1. `io-bound-work` — без кода (зачем async)
-2. `launch-vs-async` — без кода
-3. опыт `launch-job`
-4. `job` — без кода
-5. опыт `sequential`
-6. `coroutinescope` — с кодом (класс со своим scope в опытах не показан)
-7. опыт `coroutine-scope-waits`
-8. `coroutinestart` — без кода
-9. опыт `lazy-async`
-10. опыт `start-undispatched`
+### У5. suspend — не фон
+Вводит: withContext, Dispatchers.IO (в общих чертах), main-safe. Опирается: У4.
+Сможешь: увести тяжёлую работу с главного потока и вернуть результат.
+1. Ситуация: обернул тяжёлый расчёт в suspend — экран всё равно завис
+2. suspend не переносит код в другой поток
+3. Опыт: suspend-функция с тяжёлым циклом на main — фриз
+4. `withContext(Dispatchers.IO) { … }` — сходить в фон и вернуться
+5. Опыт: тот же расчёт через withContext — main свободен
+6. Main-safe: переключает тот, кто блокирует (репозиторий), ViewModel о потоках не думает
+7. Проверь себя: где поставить withContext в цепочке ViewModel → Repository → Api?
 
-Проверь себя: `suspend-without-leftovers`, `explicit-parallelism`.
+### У6. Чем корутины лучше потоков и колбэков
+Вводит: — (сравнение). Опирается: У3–У5. Сможешь: объяснить, что выигрываешь, переводя код на корутины.
+1. Один сценарий колбэками и корутинами — рядом
+2. Опыт: 1000 потоков и 1000 корутин — память
+3. Почему дёшево: ожидание не занимает поток
+4. Опыт: старое API на колбэках — в одну suspend-функцию
+5. Проверь себя: что корутины НЕ решают (гонка за общие данные)
 
-### 3. CoroutineContext — в приложении
-1. `coroutinecontext` — без кода
-2. опыт `context-elements`
-3. опыт `inheritance`
-4. опыт `custom-element`
-5. опыт `with-context-temporary`
-6. `coroutinename` — с кодом
-7. `invisible-thread-switches` — без кода
-8. опыт `thread-local`
-9. опыт `thread-local-element`
+## Модуль 2. Запуск и ожидание
+- **У7. launch и Job** — вводит: Job, join, cancel. «Запустил и забыл», Job — номер заказа; опыты: launch → Job,
+  родитель ждёт детей через join.
+- **У8. async и await** — вводит: async, Deferred, await. Два запроса по 1 с: по очереди 2 с, вместе 1 с; ошибка в
+  одном async.
+- **У9. Где живут корутины** — вводит: CoroutineScope, viewModelScope, lifecycleScope, coroutineScope. Опыты:
+  coroutineScope ждёт детей; уход с экрана отменяет его корутины.
 
-Проверь себя: `threadlocal-and-ascontextelement`, `debug-mode`.
+## Модули 3–10 — состав
+- **3. Потоки и диспетчеры**: У10 Main / IO / Default — выбрать по задаче; У11 блокировка в пуле и лимиты
+  (limitedParallelism); У12 контекст корутины — Job, диспетчер, имя, наследование.
+- **4. Отмена**: У13 отмена — просьба (isActive, ensureActive); У14 CancellationException и чистка (finally,
+  NonCancellable); У15 таймауты; У16 дерево корутин — родитель ждёт, отмена идёт вниз.
+- **5. Ошибки**: У17 ошибка идёт вверх, try — внутри launch; У18 async и ошибки; У19 SupervisorJob и
+  CoroutineExceptionHandler.
+- **6. Под капотом**: У20 точка приостановки и Continuation; У21 колбэк → suspend изнутри
+  (suspendCancellableCoroutine); У22 как корутина возвращается в поток (Main.immediate, UNDISPATCHED);
+  У23 ThreadLocal и невидимые переключения потоков.
+- **7. Общие данные**: У24 гонка; У25 Mutex и atomic; У26 один поток и неизменяемые данные.
+- **8. Flow**: У27 холодный Flow; У28 операторы; У29 flowOn; У30 медленный коллектор; У31 debounce / sample;
+  У32 комбинирование; У33 ошибки и retry; У34 StateFlow; У35 SharedFlow, stateIn / shareIn; У36 callbackFlow.
+- **9. Android**: У37 жизненный цикл, repeatOnLifecycle; У38 мини-фича «поиск»; У39 WorkManager.
+- **10. Тестирование**: У40 runTest и виртуальное время; У41 диспетчеры в тестах; У42 Turbine.
 
-## Уроки 4–21 — состав, порядок — при сборке
-Опыты — все опыты темы по порядку. Карточки и «проверь себя» — по смыслу; перенесено против первой ссылки:
-отмена (5 → 6) и ошибки (5 → 7), Android-практики (проверь себя → основа 17–19), тесты (→ 20).
+## Сопоставление с готовым контентом (уроки 1–9)
+Готовые опыты все запускаются через корутины: даже опыты про потоки показывают на вкладке «Код» `scope.launch`,
+`CoroutineName`, `Dispatchers.Default`. Для модуля 0 это нарушает принцип 7 — см. «Открытые вопросы».
 
-| Урок | Карточки | Проверь себя |
+| Урок | Опыты (тема/id) | Карточки: готовые / новые |
 |---|---|---|
-| 4. Dispatchers | `dispatcher`, `withcontext`, `main-safety`, `how-coroutine-returns-to-thread`, `limitedparallelism` | `libraries-already-main-safe`, `inject-dispatchers`, `blocking-call-in-coroutine`, `strictmode`, `continuationinterceptor`, `default-and-io-pool`, `dispatchers-unconfined`, `dispatchers-main-immediate` |
-| 5. Structured concurrency | `structured-concurrency`, `how-cancellation-spreads`, `how-error-propagates` | `scope-with-lifecycle`, `coroutinescope-without-cancel`, `job-lifecycle` |
-| 6. Отмена | `cancellation`, `cooperative-scheduling`, `runinterruptible`, `cancellationexception`, `withtimeout-withtimeoutornull` | `timeout-external-calls`, `swallowed-cancellation`, `loop-without-cancel-check`, `suspend-call-in-finally` |
-| 7. Исключения | `exception-propagation`, `supervisorjob-supervisorscope`, `coroutineexceptionhandler` | `try-catch-around-launch`, `try-around-await`, `job-in-launch` |
-| 8. Параллельные задачи | `semaphore` | — (мало теории — проверить, нужен ли урок отдельно от 2) |
-| 9. Общее состояние | `coroutines-not-thread-safe`, `lock-critical-section`, `mutex`, `atomic`, `thread-confinement` | `single-flight`, `lock-across-suspension`, `mutex-reentry` |
-| 10. Channels | `channel` | `channel-types` |
-| 11. Холодный Flow | `why-flow`, `flow`, `cold-flow`, `intermediate-terminal-operators`, `flowon`, `flow-is-one-function`, `context-preservation` | `context-via-flowon`, `how-first-and-take-stop-source`, `operator-is-wrapper` |
-| 12. Backpressure | `flow-is-sequential`, `backpressure`, `buffer-and-flowon-inside`, `conflation`, `debounce` | `process-only-latest` |
-| 13. Комбинирование | `flatmapconcat-flatmapmerge`, `flatmaplatest`, `combine`, `zip` | — |
-| 14. Ошибки Flow | `exception-transparency`, `retry-retrywhen` | `retry-with-backoff`, `debugging-flow`, `catch-in-wrong-place`, `try-catch-around-emit` |
-| 15. StateFlow / SharedFlow | `hot-flow`, `stateflow`, `sharedflow`, `statein-sharein`, `coldness-not-visible`, `immutable-data` | `expose-read-only`, `one-hot-flow-for-all`, `code-after-collect`, `mutated-object-in-stateflow`, `cold-flow-collected-twice`, `sharedflow-buffer` |
-| 16. callbackFlow | `callbackflow` | `callbackflow-inside` |
-| 17. Жизненный цикл | `viewmodelscope`, `lifecyclescope`, `configuration-change`, `lifecycle-aware-collection`, `statein-whilesubscribed-5000`, `one-off-events` | `collect-without-repeatonlifecycle`, `view-reference-in-long-coroutine`, `launch-when-started`, `whilesubscribed-5000`, `collect-as-state-with-lifecycle` |
-| 18. Поиск | `ui-state-udf`, `search-as-you-type`, `state-from-many-sources` | `error-completes-flow` |
-| 19. WorkManager | `workmanager-coroutineworker`, `applicationscope`, `progress-via-flow` | `important-work-in-viewmodelscope` |
-| 20. Тестирование | `runtest`, `virtual-time`, `standardtestdispatcher-unconfinedtestdispatcher`, `dispatchers-setmain`, `backgroundscope`, `turbine`, `test-stateflow` | `one-testscheduler-per-test` |
-| 21. Без многопоточности | — (карточек нет: про sequence и suspend-автоматы — написать 1–2) | — |
+| У1 | `1/sleep-freezes-main` — в коде `scope.launch` | `main-thread`, `jank-anr` (копии); новые: ситуация, проверь себя |
+| У2 | `1/thread-sleep-blocks`, `4/default-cpu` — в коде корутины | `thread`, `sync-async-blocking`, `io-bound-work`, `cpu-bound-work` (без кода); новая: проверь себя |
+| У3 | `1/threads-1000` (шаг «1000 потоков») — в коде и корутины | `callback`, `thread-pool`; новые: решение «в лоб», что неудобно, проверь себя |
+| У4 | `1/delay-not-blocking`, `1/thread-sleep-blocks` | `coroutine`, `suspend-function` (без кода); новые: ситуация, код launch, проверь себя |
+| У5 | `1/suspend-not-background` (оба шага — «увидеть» и «сравнить») | `withcontext`, `main-safety`; новые: ситуация, проверь себя |
+| У6 | `1/threads-1000`, `1/callback-to-suspend` | `why-coroutines`, `why-coroutine-is-cheap`, `coroutines-not-thread-safe` |
+| У7 | `2/launch-job`, `5/parent-waits` | `launch-vs-async` (часть про launch), `job` |
+| У8 | `2/sequential`, `8/one-error-cancels-all` | `launch-vs-async` (часть про async); новая: ситуация |
+| У9 | `2/coroutine-scope-waits`, `17/rotation` | `coroutinescope`, `viewmodelscope`, `lifecyclescope` |
 
-Не вошли никуда — решить при сборке: `who-launches-coroutines`, `stateflow-vs-livedata`, `logs-with-thread`.
+## Открытые вопросы
+- Код опытов модуля 0 (до корутин) и `CoroutineName` во всех опытах — ждёт решения владельца.
+- Попутно: у `4/default-cpu` вкладка «Код» показывает `val cores` дважды — проверить `:code-extractor`.
