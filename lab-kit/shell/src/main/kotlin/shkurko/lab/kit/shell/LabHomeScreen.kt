@@ -52,6 +52,7 @@ import shkurko.lab.kit.designsystem.component.MenuCard
 import shkurko.lab.kit.designsystem.component.NightThemeButton
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
+import shkurko.lab.kit.theory.percent
 import shkurko.lab.kit.theory.readCount
 
 /**
@@ -109,7 +110,9 @@ fun LabShellScope.LabHomeScreen(
             item {
                 MenuCard(
                     title = "Теория",
-                    subtitle = "$theoryHint\nПрочитано $readCount из ${theory.cardCount}",
+                    subtitle = "$theoryHint\nПрочитано $readCount из ${theory.cardCount} · ${theory.percent(
+                        readIds,
+                    )} %",
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },

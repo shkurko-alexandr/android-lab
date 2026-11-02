@@ -9,6 +9,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.app.lessons.lessons
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
+import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -28,11 +29,9 @@ fun LabShellScope.HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
-    val total = experimentTopics.sumOf { it.experimentIds.size }
-    val done = experimentTopics.sumOf { TopicProgress(it.number, it.experimentIds, all).ranCount }
+    val experiments = experimentTopics.map { TopicProgress(it.number, it.experimentIds, all) }
     val allLessons by lessonProgress.progress.collectAsStateWithLifecycle()
-    val lessonSteps = lessons.sumOf { it.stepIds.size }
-    val lessonsDone = lessons.sumOf { TopicProgress(it.number, it.stepIds, allLessons).ranCount }
+    val lessonSteps = lessons.map { TopicProgress(it.number, it.stepIds, allLessons) }
     LabHomeScreen(
         modifier = modifier,
         title = "Coroutines Lab",
@@ -45,15 +44,15 @@ fun LabShellScope.HomeScreen(
         item {
             MenuCard(
                 title = "Опыты",
-                subtitle = "Код и его работа на таймлайне\nПройдено $done из $total",
+                subtitle = "Код и его работа на таймлайне\n${experiments.doneLabel()}",
                 leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 onClick = { nav.open(Route.ExperimentTopics) },
             )
         }
         item {
             MenuCard(
-                title = "Уроки · эксперимент",
-                subtitle = "Теория и опыты одной лентой\nПройдено $lessonsDone из $lessonSteps",
+                title = "Уроки · Beta",
+                subtitle = "Теория и опыты одной лентой\n${lessonSteps.doneLabel()}",
                 leading = {
                     Icon(LabIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 },
@@ -62,3 +61,8 @@ fun LabShellScope.HomeScreen(
         }
     }
 }
+
+/** «Пройдено 12 из 107 · 11 %» — шаги всех тем и процент из одной функции, как в заголовке списка тем. */
+private fun List<TopicProgress>.doneLabel(): String = "Пройдено ${sumOf {
+    it.ranCount
+}} из ${sumOf { it.count }} · ${percent()} %"

@@ -29,10 +29,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
+import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -53,9 +55,10 @@ fun ExperimentTopicsScreen(
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
+    val percent = topics.map { TopicProgress(it.number, stepIds(it), all) }.percent()
     LabScaffold(
         modifier = modifier,
-        title = kind.section,
+        titleContent = { ProgressTitle(kind.listTitle, percent) },
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
