@@ -36,4 +36,12 @@ sealed interface Route : NavKey {
      */
     @Serializable
     data class ExperimentTopic(val number: Int, val experiment: Int? = null) : Route
+
+    /** Уроки курса (эксперимент) — список; экраны уроков рисует курс. */
+    @Serializable
+    data object Lessons : Route
+
+    /** Урок [number]: лента из карточек теории и опытов одной темы. */
+    @Serializable
+    data class Lesson(val number: Int) : Route
 }

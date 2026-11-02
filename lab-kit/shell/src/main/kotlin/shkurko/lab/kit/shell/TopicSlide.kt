@@ -43,5 +43,6 @@ internal fun topicSlide(from: Route?, to: Route?): Int? {
 private fun Route.topicOrder(): Pair<String, Int>? = when (this) {
     is Route.TheoryTopic -> "theory" to index
     is Route.ExperimentTopic -> "experiments" to number
-    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics -> null
+    is Route.Lesson -> "lessons" to number
+    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics, Route.Lessons -> null
 }

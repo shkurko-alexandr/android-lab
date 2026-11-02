@@ -24,6 +24,9 @@ class CoroutineLabApp : LabApplication() {
     /** Какие опыты запускали — один на приложение, как прогресс чтения теории. */
     val experimentProgress by lazy { ExperimentProgress.of(this) }
 
+    /** Что пройдено в уроках (эксперимент) — отдельно от «Опытов»: те же опыты там и тут считаются по-своему. */
+    val lessonProgress by lazy { ExperimentProgress.of(this, name = "lessons_progress") }
+
     override fun onCreate() {
         // Debug-режим корутин: к имени потока дописывается имя корутины ("main @screen#3"),
         // а в toString() Job'а видно имя и id. Очень помогает в Logcat и отладчике.

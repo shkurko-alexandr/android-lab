@@ -32,8 +32,9 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
         private const val PREFS = "experiments_progress"
         private const val KEY = "ran"
 
-        fun of(context: Context): ExperimentProgress {
-            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        /** [name] — файл на телефоне: у уроков свой, чтобы не смешивать их прогресс с «Опытами». */
+        fun of(context: Context, name: String = PREFS): ExperimentProgress {
+            val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
             return ExperimentProgress(
                 load = { prefs.getStringSet(KEY, null).orEmpty() },
                 save = { prefs.edit { putStringSet(KEY, it) } },

@@ -6,6 +6,8 @@ plugins {
     id("lab.android.application") // SDK, Compose, отзывы, подпись, каркас shell — ../build-logic
 }
 
+junit5() // LessonPlanTest: план уроков сверяется с теорией и опытами — их видит только приложение
+
 android {
     namespace = "shkurko.lab.coroutines.app"
     defaultConfig {

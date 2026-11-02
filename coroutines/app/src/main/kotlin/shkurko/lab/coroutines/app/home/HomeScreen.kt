@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.coroutines.app.lessons.lessons
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.lessons.experimentTopics
@@ -17,12 +18,21 @@ import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 
-/** Главный экран из lab-kit; «Опыты» этого курса — одним пунктом рядом с «Теорией», подпись по той же схеме. */
+/**
+ * Главный экран из lab-kit; «Опыты» и «Уроки» этого курса — пунктами рядом с «Теорией», подпись по той же схеме.
+ */
 @Composable
-fun LabShellScope.HomeScreen(progress: ExperimentProgress, modifier: Modifier = Modifier) {
+fun LabShellScope.HomeScreen(
+    progress: ExperimentProgress,
+    lessonProgress: ExperimentProgress,
+    modifier: Modifier = Modifier,
+) {
     val all by progress.progress.collectAsStateWithLifecycle()
     val total = experimentTopics.sumOf { it.experimentIds.size }
     val done = experimentTopics.sumOf { TopicProgress(it.number, it.experimentIds, all).ranCount }
+    val allLessons by lessonProgress.progress.collectAsStateWithLifecycle()
+    val lessonSteps = lessons.sumOf { it.stepIds.size }
+    val lessonsDone = lessons.sumOf { TopicProgress(it.number, it.stepIds, allLessons).ranCount }
     LabHomeScreen(
         modifier = modifier,
         title = "Coroutines Lab",
@@ -38,6 +48,16 @@ fun LabShellScope.HomeScreen(progress: ExperimentProgress, modifier: Modifier = 
                 subtitle = "Код и его работа на таймлайне\nПройдено $done из $total",
                 leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                 onClick = { nav.open(Route.ExperimentTopics) },
+            )
+        }
+        item {
+            MenuCard(
+                title = "Уроки · эксперимент",
+                subtitle = "Теория и опыты одной лентой\nПройдено $lessonsDone из $lessonSteps",
+                leading = {
+                    Icon(LabIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                },
+                onClick = { nav.open(Route.Lessons) },
             )
         }
     }

@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.app.home.HomeScreen
+import shkurko.lab.coroutines.app.lessons.LessonFeedScreen
+import shkurko.lab.coroutines.app.lessons.LessonListScreen
+import shkurko.lab.coroutines.app.lessons.lessons
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.lessons.experimentTopics
@@ -18,7 +21,7 @@ import shkurko.lab.kit.theory.ExperimentCatalog
 
 /**
  * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
- * Здесь — только то, что есть у этого курса: главный экран и опыты.
+ * Здесь — только то, что есть у этого курса: главный экран, опыты и уроки (эксперимент).
  * (Navigation Compose здесь только отвлекал бы от корутин: навигация — простой стек экранов.)
  */
 class MainActivity : LabActivity() {
@@ -31,6 +34,8 @@ class MainActivity : LabActivity() {
     }
 
     private val progress get() = (application as CoroutineLabApp).experimentProgress
+
+    private val lessonProgress get() = (application as CoroutineLabApp).lessonProgress
 
     @Composable
     override fun LabShellScope.Screen(route: Route) {
@@ -90,7 +95,11 @@ class MainActivity : LabActivity() {
                 )
             }
 
-            Route.Home -> HomeScreen(progress)
+            Route.Lessons -> LessonListScreen(lessonProgress)
+
+            is Route.Lesson -> LessonFeedScreen(lessons.first { it.number == route.number }, lessonProgress, theory)
+
+            Route.Home -> HomeScreen(progress, lessonProgress)
 
             // теорию рисует каркас — сюда её маршруты не приходят
             Route.Theory, Route.Search, is Route.TheoryPart, is Route.TheoryTopic -> Unit

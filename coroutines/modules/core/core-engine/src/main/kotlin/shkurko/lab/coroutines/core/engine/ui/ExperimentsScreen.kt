@@ -93,7 +93,7 @@ fun ExperimentsScreen(
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val allProgress by progress.progress.collectAsStateWithLifecycle()
     val pages = remember(feed, experiments) { feed?.pages ?: TopicPages.of(experiments.size) }
-    val stepIds = remember(pages) { pages.steps.map { stepId(it, experiments, feed) } }
+    val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed?.cardIds.orEmpty()) }
     val topicProgress = remember(allProgress, stepIds) {
         TopicProgress(topic.number, stepIds, allProgress, kind.step)
     }

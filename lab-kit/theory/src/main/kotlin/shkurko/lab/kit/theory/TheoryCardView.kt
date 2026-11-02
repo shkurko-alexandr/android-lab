@@ -36,17 +36,21 @@ import shkurko.lab.kit.designsystem.component.CodeTone
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки. */
+/**
+ * Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки.
+ * Открыта курсу: урок показывает карточку в ленте с опытами так же, как теория.
+ */
 @Composable
-internal fun TheoryCardView(
+fun TheoryCardView(
     card: TheoryCard,
     experiments: ExperimentCatalog,
     onOpenExperiments: (Int) -> Unit,
     onShowAnswer: (TheoryCard) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
     ) {
         // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
         Column(

@@ -26,25 +26,26 @@
 Проверь себя: `deadlock`, `starvation`, `thread-safety`.
 Урок для проверки идеи «урок из чужих опытов»: опыты берутся из тем 1, 4 и 9.
 
-### 1. suspend и Continuation — первым
+### 1. suspend и Continuation — в приложении
 1. `why-coroutines` — с кодом (колбэки против корутин в опытах не показаны)
 2. `coroutine` — без кода
 3. опыт `delay-not-blocking`
 4. опыт `thread-sleep-blocks`
-5. `suspend-function` — без кода
-6. опыт `suspend-not-background`
-7. `suspension-point`
-8. `continuation-state-machine`
-9. опыт `doorbell`
-10. `callback-to-suspend` — без кода
-11. опыт `callback-to-suspend`
-12. опыт `cancel-suspend`
-13. `why-coroutine-is-cheap` — без кода
-14. опыт `threads-1000`
+5. опыт `sleep-freezes-main` — пока урока 0 нет
+6. `suspend-function` — без кода
+7. опыт `suspend-not-background`
+8. `suspension-point`
+9. `continuation-state-machine`
+10. опыт `doorbell`
+11. `callback-to-suspend` — без кода
+12. опыт `callback-to-suspend`
+13. опыт `cancel-suspend`
+14. `why-coroutine-is-cheap` — без кода
+15. опыт `threads-1000`
 
 Проверь себя: `suspend-is-contagious`, `coroutine-suspended`.
 
-### 2. Coroutine builders — первым
+### 2. Coroutine builders — в приложении
 1. `io-bound-work` — без кода (зачем async)
 2. `launch-vs-async` — без кода
 3. опыт `launch-job`
@@ -58,7 +59,7 @@
 
 Проверь себя: `suspend-without-leftovers`, `explicit-parallelism`.
 
-### 3. CoroutineContext — первым
+### 3. CoroutineContext — в приложении
 1. `coroutinecontext` — без кода
 2. опыт `context-elements`
 3. опыт `inheritance`

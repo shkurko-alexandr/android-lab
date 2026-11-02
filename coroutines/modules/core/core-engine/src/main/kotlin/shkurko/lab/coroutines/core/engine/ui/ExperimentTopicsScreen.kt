@@ -36,8 +36,9 @@ import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * «Опыты» — темы опытов с прогрессом «пройдено N из M», как разделы теории.
+ * «Опыты» (или «Уроки», [kind]) — темы с прогрессом «пройдено N из M», как разделы теории.
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
+ * [stepIds] — шаги темы для прогресса: у опытов — опыты, у урока — ещё и карточки.
  */
 @Composable
 fun ExperimentTopicsScreen(
@@ -47,12 +48,14 @@ fun ExperimentTopicsScreen(
     onOpen: (ExperimentTopic) -> Unit,
     modifier: Modifier = Modifier,
     onReset: () -> Unit = {},
+    kind: TopicKind = TopicKind.Experiments,
+    stepIds: (ExperimentTopic) -> List<String> = { it.experimentIds },
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     LabScaffold(
         modifier = modifier,
-        title = "Опыты",
+        title = kind.section,
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
@@ -71,22 +74,22 @@ fun ExperimentTopicsScreen(
         ) {
             item {
                 Text(
-                    "Запусти код и смотри на таймлайн: что выполняется, что ждёт, на каком потоке.",
+                    kind.hint,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),
                 )
             }
             items(topics, key = { it.number }) { topic ->
-                ExperimentTopicCard(topic, TopicProgress(topic.number, topic.experimentIds, all)) { onOpen(topic) }
+                ExperimentTopicCard(topic, TopicProgress(topic.number, stepIds(topic), all)) { onOpen(topic) }
             }
         }
     }
 
     if (confirmReset) {
         ResetExperimentsDialog(
-            title = "Сбросить прогресс опытов?",
-            text = "Все опыты снова станут непройденными, а прошлые оценки опытов — забытыми.",
+            title = kind.resetAllTitle,
+            text = kind.resetAllText,
             onReset = {
                 progress.resetAll()
                 onReset()
@@ -131,7 +134,7 @@ private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress,
             }
             Icon(
                 if (done) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                contentDescription = if (done) "Все опыты пройдены" else null,
+                contentDescription = if (done) "Всё пройдено" else null,
                 tint = if (done) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

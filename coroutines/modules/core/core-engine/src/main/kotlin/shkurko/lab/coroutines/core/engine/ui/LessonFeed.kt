@@ -9,7 +9,7 @@ import shkurko.lab.coroutines.core.engine.model.TopicPages
 /**
  * Подписи экрана темы: раздел «Опыты» (тема из опытов) или «Уроки» (лента из карточек и опытов).
  * [section] — первый шаг пути в шапке, [topicWord] — «Тема 5» / «Урок 1», [toList] — кнопка стартового экрана,
- * [step] — как называть шаг: «Продолжить: опыт 2», «8 шагов».
+ * [step] — как называть шаг: «Продолжить: опыт 2», «8 шагов»; [hint] — подсказка над списком тем.
  */
 enum class TopicKind(
     val section: String,
@@ -18,10 +18,40 @@ enum class TopicKind(
     val step: String,
     val steps2to4: String,
     val stepsMany: String,
+    val hint: String,
 ) {
-    Experiments("Опыты", "Тема", "К темам", "опыт", "опыта", "опытов"),
-    Lesson("Уроки", "Урок", "К урокам", "шаг", "шага", "шагов"),
+    Experiments(
+        "Опыты",
+        "Тема",
+        "К темам",
+        "опыт",
+        "опыта",
+        "опытов",
+        "Запусти код и смотри на таймлайн: что выполняется, что ждёт, на каком потоке.",
+    ),
+    Lesson(
+        "Уроки",
+        "Урок",
+        "К урокам",
+        "шаг",
+        "шага",
+        "шагов",
+        "Эксперимент: теория и опыты одной лентой — прочитал карточку, тут же проверил на таймлайне.",
+    ),
     ;
+
+    /** Подтверждение сброса всех тем: заголовок и текст. */
+    val resetAllTitle: String
+        get() = when (this) {
+            Experiments -> "Сбросить прогресс опытов?"
+            Lesson -> "Сбросить прогресс уроков?"
+        }
+
+    val resetAllText: String
+        get() = when (this) {
+            Experiments -> "Все опыты снова станут непройденными, а прошлые оценки опытов — забытыми."
+            Lesson -> "Все уроки снова станут непройденными. Оценки карточек и опытов останутся."
+        }
 
     /** Текст подтверждения сброса: у опытов забываются и оценки, у урока — только пройденное. */
     fun resetText(title: String): String = when (this) {
@@ -43,10 +73,20 @@ class LessonFeed(
     val cardFeedback: @Composable (index: Int) -> Unit,
 ) {
     internal val pages: TopicPages get() = TopicPages(steps)
-
-    /** Ключ прогресса карточки — рядом с опытами темы, но не совпадает с их `id`. */
-    internal fun progressId(card: Int): String = "card:${cardIds[card]}"
 }
+
+/**
+ * Ключи прогресса шагов по порядку: у опыта — его `id` ([experimentIds]), у карточки — `card:<id>` ([cardIds]),
+ * чтобы не совпасть с опытами. Одно место для экрана темы и списка уроков.
+ */
+fun stepIds(steps: List<TopicPage>, experimentIds: List<String>, cardIds: List<String>): List<String> =
+    steps.map { step ->
+        when (step) {
+            is TopicPage.Experiment -> experimentIds[step.index]
+            is TopicPage.Card -> "card:${cardIds[step.index]}"
+            TopicPage.Intro -> error("стартовый экран — не шаг")
+        }
+    }
 
 /**
  * Название в шапке: на стартовом экране — «Тема 5» (полное название рядом, в карточке, а в шапке оно обрезалось),
@@ -58,13 +98,6 @@ internal fun pageTitle(page: TopicPage, kind: TopicKind, topic: ExperimentTopic,
         is TopicPage.Experiment -> experiments[page.index].title
         is TopicPage.Card -> "Теория"
     }
-
-/** Ключ прогресса шага: у опыта — его `id`, у карточки урока — `card:<id>`. */
-internal fun stepId(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): String = when (page) {
-    is TopicPage.Experiment -> experiments[page.index].id
-    is TopicPage.Card -> checkNotNull(feed).progressId(page.index)
-    TopicPage.Intro -> error("стартовый экран — не шаг")
-}
 
 /** Название шага в списке стартового экрана. */
 internal fun stepTitle(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): String = when (page) {
