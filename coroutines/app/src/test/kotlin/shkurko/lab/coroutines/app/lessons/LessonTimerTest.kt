@@ -9,9 +9,10 @@ class LessonTimerTest {
 
     private var now = 0L
     private val visits = mutableListOf<StepVisit>()
-    private val timer = LessonTimer(session = 7, lesson = 1, stepIds = listOf("card:a", "x", "card:b"), { now }) {
-        visits += it
-    }
+    private val timer =
+        LessonTimer(session = 7, lesson = "first-coroutine", stepIds = listOf("card:a", "x", "card:b"), { now }) {
+            visits += it
+        }
 
     private fun after(millis: Long) {
         now += millis
@@ -25,7 +26,10 @@ class LessonTimerTest {
         after(45_000)
         timer.onClose()
         assertEquals(
-            listOf(StepVisit(7, 1, 3, 0, "card:a", 0, 30_000), StepVisit(7, 1, 3, 1, "x", 30_000, 45_000)),
+            listOf(
+                StepVisit(7, "first-coroutine", 3, 0, "card:a", 0, 30_000),
+                StepVisit(7, "first-coroutine", 3, 1, "x", 30_000, 45_000),
+            ),
             visits,
         )
     }
@@ -66,10 +70,14 @@ class LessonTimerTest {
     fun logWritesHeaderOnceThenOneLinePerVisit() {
         val file = File(Files.createTempDirectory("times").toFile(), LessonTimeLog.FILE)
         val log = LessonTimeLog(file, "0.41.0")
-        log.append(StepVisit(7, 1, 3, 0, "card:a", 100, 30_000))
-        log.append(StepVisit(7, 1, 3, 1, "x", 30_100, 45_000))
+        log.append(StepVisit(7, "first-coroutine", 3, 0, "card:a", 100, 30_000))
+        log.append(StepVisit(7, "first-coroutine", 3, 1, "x", 30_100, 45_000))
         assertEquals(
-            listOf(LessonTimeLog.HEADER, "7,1,3,0,card:a,100,30000,0.41.0", "7,1,3,1,x,30100,45000,0.41.0"),
+            listOf(
+                LessonTimeLog.HEADER,
+                "7,first-coroutine,3,0,card:a,100,30000,0.41.0",
+                "7,first-coroutine,3,1,x,30100,45000,0.41.0",
+            ),
             file.readLines(),
         )
     }

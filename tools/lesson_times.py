@@ -59,12 +59,12 @@ def report(rows):
     versions = defaultdict(set)
     size = {}
     for r in rows:
-        lesson, step_id = int(r["lesson"]), r["stepId"]
+        lesson, step_id = r["lesson"], r["stepId"]
         sessions[lesson][r["session"]][step_id] += int(r["millis"])
         order[lesson].setdefault(step_id, int(r["step"]))
         versions[lesson].add(r["version"])
         size[(lesson, r["session"])] = int(r["steps"])
-    for lesson in sorted(sessions):
+    for lesson in sessions:  # в порядке первого появления в файле
         steps = sorted(order[lesson], key=order[lesson].get)
         by_session = sessions[lesson]
         full = [s for key, s in by_session.items()

@@ -4,20 +4,29 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.ui.stepIds
+import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
- * Урок (эксперимент): лента из карточек теории и опытов темы опытов [source]. Номер — как у темы: по нему
- * вкладка «Код» находит код опытов. Шаги ссылаются на карточки и опыты по коду; если в ленте нужно иначе
- * (без кода, описание короче) — правка копии, разделы «Теория» и «Опыты» не меняются. План — docs/LESSONS_PLAN.md.
+ * Урок (эксперимент): лента из карточек и опытов — ответ на один вопрос [question], 5–7 шагов.
+ * [id] — постоянный код урока латиницей (отзывы, время на шагах). [goal] — «После урока сможешь: …».
+ * [introduces] — термины, которые урок вводит; [requires] — на какие опирается: они введены в уроках раньше
+ * (проверяет `LessonPlanTest`). План курса — docs/LESSONS_PLAN.md.
  */
-class Lesson(val source: ExperimentTopic, val title: String, val summary: String, val steps: List<LessonStep>) {
-    val number: Int get() = source.number
-
+class Lesson(
+    val number: Int,
+    val id: String,
+    val title: String,
+    val question: String,
+    val goal: String,
+    val introduces: List<String>,
+    val requires: List<String>,
+    val steps: List<LessonStep>,
+) {
     private val experimentSteps = steps.filterIsInstance<LessonStep.Experiment>()
 
-    val cardSteps: List<LessonStep.Card> = steps.filterIsInstance<LessonStep.Card>()
+    val cardSteps: List<LessonStep.CardStep> = steps.filterIsInstance<LessonStep.CardStep>()
 
     /** Порядок страниц ленты: номер карточки — среди карточек урока, опыта — среди его опытов. */
     val pages: List<TopicPage> = run {
@@ -25,36 +34,70 @@ class Lesson(val source: ExperimentTopic, val title: String, val summary: String
         var experiment = 0
         steps.map { step ->
             when (step) {
-                is LessonStep.Card -> TopicPage.Card(card++)
+                is LessonStep.CardStep -> TopicPage.Card(card++)
                 is LessonStep.Experiment -> TopicPage.Experiment(experiment++)
             }
         }
     }
 
     /** Ключи прогресса шагов — те же, что считает экран урока. */
-    val stepIds: List<String> get() = stepIds(pages, experimentSteps.map { it.id }, cardSteps.map { it.id })
+    val stepIds: List<String> get() = stepIds(pages, experimentSteps.map { it.id }, cardSteps.map { it.cardId })
 
-    /** Тема для экрана: опыты темы [source] в порядке ленты, с описанием урока, где оно своё. */
-    val topic: ExperimentTopic = ExperimentTopic(number, title, summary, source.needsDevice) {
-        val byId = source.experiments(this).associateBy { it.id }
-        experimentSteps.map { step -> byId.getValue(step.id).withDescription(step.description) }
+    /** На стартовом экране: вопрос урока и что он даст. */
+    val summary: String get() = "$question\nПосле урока сможешь: $goal"
+
+    /**
+     * Тема для экрана: опыты урока в порядке ленты — из своих тем опытов, с описанием урока, где оно своё.
+     * Код опыта для вкладки «Код» ищется по номеру его темы ([ExperimentTopic.codeTopic]).
+     */
+    val topic: ExperimentTopic = ExperimentTopic(
+        number,
+        title,
+        summary,
+        needsDevice = experimentSteps.any { source(it.topic).needsDevice },
+        codeTopic = { id -> experimentSteps.first { it.id == id }.topic },
+    ) {
+        val byTopic = experimentSteps.map { it.topic }.distinct()
+            .associateWith { number -> source(number).experiments(this).associateBy { it.id } }
+        experimentSteps.map { step -> byTopic.getValue(step.topic).getValue(step.id).withDescription(step.description) }
     }
 }
 
-/** Шаг урока: карточка теории или опыт. */
+/** Шаг урока: карточка (готовая из теории или своя) или опыт. */
 sealed interface LessonStep {
+    /** Карточка в ленте. */
+    sealed interface CardStep : LessonStep {
+        val cardId: String
+
+        /** Как карточку показать в ленте. */
+        fun shown(theory: Theory): TheoryCard
+    }
+
     /** Карточка теории по коду; [withoutCode] — тот же код покажет опыт рядом, на вкладке «Код». */
-    data class Card(val id: String, val withoutCode: Boolean = false) : LessonStep
+    data class TheoryRef(val id: String, val withoutCode: Boolean = false) : CardStep {
+        override val cardId: String get() = id
 
-    /** Опыт темы урока по коду; [description] — своё, короче: карточка перед опытом уже объяснила суть. */
-    data class Experiment(val id: String, val description: String? = null) : LessonStep
+        override fun shown(theory: Theory): TheoryCard {
+            val card = checkNotNull(theory.findCard(id)) { "нет карточки $id" }.second
+            return card.copy(experiments = emptyList(), code = card.code.takeUnless { withoutCode })
+        }
+    }
+
+    /** Своя карточка урока: ситуация, понятие под словарь уроков, «проверь себя» (с `question`). */
+    data class Own(val card: TheoryCard) : CardStep {
+        override val cardId: String get() = card.id
+
+        override fun shown(theory: Theory): TheoryCard = card
+    }
+
+    /**
+     * Опыт [id] темы опытов [topic]; [description] — своё, для урока: карточка перед опытом уже объяснила суть,
+     * а термины, попавшие в код мимоходом (имя дорожки, свой поток), надо назвать.
+     */
+    data class Experiment(val topic: Int, val id: String, val description: String? = null) : LessonStep
 }
 
-/** Карточка в ленте: без ссылок на опыты (они и так рядом) и, если просили, без кода. */
-fun LessonStep.Card.shown(theory: Theory): TheoryCard {
-    val card = checkNotNull(theory.findCard(id)) { "нет карточки $id" }.second
-    return card.copy(experiments = emptyList(), code = card.code.takeUnless { withoutCode })
-}
+private fun source(number: Int): ExperimentTopic = experimentTopics.first { it.number == number }
 
 private fun Experiment.withDescription(text: String?): Experiment =
     if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads)

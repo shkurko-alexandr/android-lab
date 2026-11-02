@@ -19,6 +19,7 @@ android {
 dependencies {
     implementation(project(":lessons"))
     implementation(project(":theory-content")) // тексты карточек; механика — shkurko.lab:theory через api
+    testImplementation("shkurko.lab:theory-testing") // свои карточки уроков — по правилам карточек теории
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 }

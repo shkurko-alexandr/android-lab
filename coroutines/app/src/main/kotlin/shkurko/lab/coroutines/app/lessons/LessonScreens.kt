@@ -18,6 +18,7 @@ import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
 import shkurko.lab.coroutines.core.engine.ui.TopicKind
+import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
@@ -54,13 +55,13 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
         cardIds = cards.map { it.id },
         cardTitles = cards.map { it.title },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
-        cardFeedback = { feedbackButton(cardSubject(theory, cards[it])) },
+        cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
     )
     val timer = rememberLessonTimer(lesson)
     val index = lessons.indexOf(lesson)
     ExperimentsScreen(
         topic = lesson.topic,
-        topicCount = lessons.size,
+        topicCount = lessons.maxOf { it.number },
         progress = progress,
         onBack = nav::back,
         // соседний урок — вместо текущего, чтобы «назад» вело к списку уроков
@@ -85,10 +86,10 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
 @Composable
 private fun LabShellScope.rememberLessonTimer(lesson: Lesson): LessonTimer {
     val filesDir = LocalContext.current.filesDir
-    val session = rememberSaveable(lesson.number) { System.currentTimeMillis() }
+    val session = rememberSaveable(lesson.id) { System.currentTimeMillis() }
     val timer = remember(lesson, session) {
         val log = LessonTimeLog(File(filesDir, LessonTimeLog.FILE), services.buildInfo.versionName)
-        LessonTimer(session, lesson.number, lesson.stepIds, System::currentTimeMillis) { visit ->
+        LessonTimer(session, lesson.id, lesson.stepIds, System::currentTimeMillis) { visit ->
             services.appScope.launch(timeLogWriter) { log.append(visit) }
         }
     }
@@ -107,15 +108,29 @@ private fun LabShellScope.replaceWith(route: Route) {
     nav.open(route)
 }
 
-/** Отзыв о карточке урока — как из теории: лист теории, коды раздела, темы и карточки. */
-private fun cardSubject(theory: Theory, card: TheoryCard): FeedbackSubject {
-    val (topic, _) = checkNotNull(theory.findCard(card.id))
+/**
+ * Отзыв о карточке урока. Карточка теории — как из теории (лист теории, коды раздела, темы и карточки — общие
+ * черновик и оценка); своя карточка урока — раздел `lessons`, тема — код урока.
+ */
+private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardStep, card: TheoryCard): FeedbackSubject {
+    val (part, topic, number) = when (step) {
+        is LessonStep.TheoryRef -> {
+            val (theoryTopic, _) = checkNotNull(theory.findCard(card.id))
+            Triple(theory.partOf(theoryTopic).id, theoryTopic.id, theory.cardNumber(card.id).orEmpty())
+        }
+
+        is LessonStep.Own -> Triple(
+            "lessons",
+            lesson.id,
+            "урока ${lesson.number}.${lesson.cardSteps.indexOf(step) + 1}",
+        )
+    }
     return FeedbackSubject(
         kind = FeedbackKind.Theory,
-        part = theory.partOf(topic).id,
-        topic = topic.id,
+        part = part,
+        topic = topic,
         id = card.id,
-        title = "Оцените карточку ${theory.cardNumber(card.id).orEmpty()}",
+        title = "Оцените карточку $number",
         text = card.asText(),
         hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
         hasAnalogy = card.analogy.isNotBlank(),
@@ -125,15 +140,16 @@ private fun cardSubject(theory: Theory, card: TheoryCard): FeedbackSubject {
     )
 }
 
-/** Отзыв об опыте урока — как из «Опытов»: номер опыта — его место в теме опытов, а не в ленте урока. */
+/** Отзыв об опыте урока — как из «Опытов»: тема и номер опыта — из его темы опытов, а не из ленты урока. */
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
-    val number = lesson.source.experimentIds.indexOf(experiment.id) + 1
+    val topic = lesson.topic.codeTopic(experiment.id)
+    val number = experimentTopics.first { it.number == topic }.experimentIds.indexOf(experiment.id) + 1
     return FeedbackSubject(
         kind = FeedbackKind.Experiments,
         part = "experiments",
-        topic = "${lesson.number}",
+        topic = "$topic",
         id = experiment.id,
-        title = "Оцените опыт ${lesson.number}.$number",
+        title = "Оцените опыт $topic.$number",
         text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
     )
 }

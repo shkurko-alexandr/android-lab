@@ -3,13 +3,13 @@ package shkurko.lab.coroutines.app.lessons
 import java.io.File
 
 /**
- * Посещение шага урока: [millis] — сколько шаг [step] (`id` — [stepId]) был на экране, начиная с [start].
+ * Посещение шага урока [lesson] (код урока): [millis] — сколько шаг [step] (`id` — [stepId]) был на экране, начиная с [start].
  * [session] — заход в урок (время открытия экрана): шаги одного прохождения складываются в время урока.
  * [steps] — сколько шагов в уроке: по нему видно, пройден ли урок целиком.
  */
 data class StepVisit(
     val session: Long,
-    val lesson: Int,
+    val lesson: String,
     val steps: Int,
     val step: Int,
     val stepId: String,
@@ -24,7 +24,7 @@ data class StepVisit(
  */
 class LessonTimer(
     private val session: Long,
-    private val lesson: Int,
+    private val lesson: String,
     private val stepIds: List<String>,
     private val clock: () -> Long,
     private val record: (StepVisit) -> Unit,

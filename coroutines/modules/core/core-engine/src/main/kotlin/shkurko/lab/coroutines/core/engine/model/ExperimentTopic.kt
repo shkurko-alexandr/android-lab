@@ -15,12 +15,15 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
  *
  * @param summary одна-две фразы: о чём тема.
  * @param needsDevice опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают.
+ * @param codeTopic номер темы, из чьих исходников вырезан код опыта (по `id`): у темы опытов — она сама,
+ *   у урока, собранного из опытов разных тем, — тема, откуда опыт.
  */
 class ExperimentTopic(
     val number: Int,
     val title: String,
     val summary: String,
     val needsDevice: Boolean = false,
+    val codeTopic: (experimentId: String) -> Int = { number },
     private val create: ExperimentEnv.() -> List<Experiment>,
 ) {
     fun experiments(env: ExperimentEnv): List<Experiment> = env.create()
@@ -33,7 +36,7 @@ class ExperimentTopic(
 }
 
 /** Где в assets код опыта [experiment] для вкладки «Код» — его кладёт туда `:code-extractor` при сборке. */
-fun ExperimentTopic.codeAsset(experiment: Experiment): String = "code/$number/${experiment.id}.kt"
+fun ExperimentTopic.codeAsset(experiment: Experiment): String = "code/${codeTopic(experiment.id)}/${experiment.id}.kt"
 
 /**
  * Что получают опыты темы: [scope] живёт, пока открыта тема (как viewModelScope — переживает поворот), [tracer],
