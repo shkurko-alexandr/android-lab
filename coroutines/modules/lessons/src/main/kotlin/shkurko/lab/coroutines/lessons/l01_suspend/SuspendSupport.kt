@@ -64,7 +64,8 @@ private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tr
  * плодят потоков пула (на IO пробуждение после delay добавляло их и путало счёт).
  */
 suspend fun Tracer.measure(label: String, block: suspend () -> Unit) {
-    log("$label…")
+    // строка «▶ замер» отбита в логе от прошлого замера, как запуск шага
+    logRun(label)
     val report = measureSpawn { withContext(measureThread) { block() } }
     log("+ ${plural(report.threads, "поток", "потока", "потоков")}")
     report.memoryMb?.let { log("+ $it МБ памяти") }
