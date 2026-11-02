@@ -7,15 +7,30 @@ class TopicPageTest {
 
     @Test
     fun pagerPageZeroIsIntroAndExperimentsFollow() {
-        assertEquals(TopicPage.Intro, TopicPage.at(0))
-        assertEquals(TopicPage.Experiment(0), TopicPage.at(1))
-        assertEquals(3, TopicPage.Experiment(2).pagerIndex)
+        val pages = TopicPages.of(3)
+        assertEquals(TopicPage.Intro, pages.at(0))
+        assertEquals(TopicPage.Experiment(0), pages.at(1))
+        assertEquals(3, pages.indexOf(TopicPage.Experiment(2)))
+        assertEquals(3, pages.lastIndex)
     }
 
     @Test
     fun cardLinkOpensExperimentAndUnknownIndexOpensIntro() {
-        assertEquals(TopicPage.Intro, TopicPage.link(null, count = 3))
-        assertEquals(TopicPage.Experiment(1), TopicPage.link(1, count = 3))
-        assertEquals(TopicPage.Intro, TopicPage.link(7, count = 3))
+        val pages = TopicPages.of(3)
+        assertEquals(TopicPage.Intro, pages.link(null))
+        assertEquals(TopicPage.Experiment(1), pages.link(1))
+        assertEquals(TopicPage.Intro, pages.link(7))
+    }
+
+    @Test
+    fun lessonPagesMixCardsAndExperimentsInFeedOrder() {
+        val pages = TopicPages(
+            listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1), TopicPage.Experiment(1)),
+        )
+        assertEquals(TopicPage.Card(0), pages.at(1))
+        assertEquals(TopicPage.Experiment(0), pages.at(2))
+        assertEquals(4, pages.indexOf(TopicPage.Experiment(1)))
+        assertEquals(2, pages.stepOf(TopicPage.Card(1)))
+        assertEquals(-1, pages.stepOf(TopicPage.Intro))
     }
 }

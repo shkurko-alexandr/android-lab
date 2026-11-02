@@ -23,19 +23,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Стартовый экран темы — как у теории: номер темы, о чём она и список опытов с ✓ у пройденных. */
+/** Стартовый экран темы — как у теории: номер темы, о чём она и список шагов ([steps] — названия) с ✓ у пройденных. */
 @Composable
 internal fun ExperimentTopicIntro(
     topic: ExperimentTopic,
+    kind: TopicKind,
     topicCount: Int,
-    experiments: List<Experiment>,
+    steps: List<String>,
     progress: TopicProgress,
 ) {
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -53,7 +53,7 @@ internal fun ExperimentTopicIntro(
         ) {
             Column {
                 Text(
-                    "Тема ${topic.number} из $topicCount",
+                    "${kind.topicWord} ${topic.number} из $topicCount",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -63,12 +63,12 @@ internal fun ExperimentTopicIntro(
             HorizontalDivider(color = content.copy(alpha = 0.2f))
             Column {
                 Text(
-                    plural(experiments.size, "опыт", "опыта", "опытов").replaceFirstChar { it.uppercase() } +
+                    plural(steps.size, kind.step, kind.steps2to4, kind.stepsMany).replaceFirstChar { it.uppercase() } +
                         " · пройдено ${progress.ranCount}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
                 )
-                experiments.forEachIndexed { i, experiment ->
+                steps.forEachIndexed { i, title ->
                     Row(
                         Modifier.padding(vertical = LabTheme.spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -87,7 +87,7 @@ internal fun ExperimentTopicIntro(
                             }
                         }
                         Text(
-                            experiment.title,
+                            title,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = LabTheme.spacing.s),
                         )

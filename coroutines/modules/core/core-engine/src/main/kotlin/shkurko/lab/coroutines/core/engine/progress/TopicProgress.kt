@@ -1,12 +1,16 @@
 package shkurko.lab.coroutines.core.engine.progress
 
-import shkurko.lab.coroutines.core.engine.model.TopicPage
-
 /**
  * Прогресс одной темы — снимок для экрана: полоса шагов, счётчик, кнопка стартового экрана, список тем, главный.
- * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись.
+ * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись. [ids] — шаги темы по порядку:
+ * в «Опытах» это опыты, в уроке — опыты и карточки; [stepWord] — как шаг назвать на кнопке «Продолжить».
  */
-class TopicProgress(private val topic: Int, private val ids: List<String>, private val progress: Progress) {
+class TopicProgress(
+    private val topic: Int,
+    private val ids: List<String>,
+    private val progress: Progress,
+    private val stepWord: String = "опыт",
+) {
     val count: Int = ids.size
 
     private fun key(index: Int) = ExperimentKey(topic, ids[index])
@@ -15,12 +19,12 @@ class TopicProgress(private val topic: Int, private val ids: List<String>, priva
 
     fun isStarted(index: Int): Boolean = progress.isStarted(key(index))
 
-    /** Сколько опытов темы пройдено — одно число для шапки темы, списка тем и главного экрана. */
+    /** Сколько шагов темы пройдено — одно число для шапки темы, списка тем и главного экрана. */
     val ranCount: Int = ids.indices.count(::isRan)
 
     val allRan: Boolean get() = ranCount == count
 
-    /** В теме есть пройденный или начатый опыт — сбрасывать есть что. */
+    /** В теме есть пройденный или начатый шаг — сбрасывать есть что. */
     val anyStarted: Boolean get() = ids.indices.any { isRan(it) || isStarted(it) }
 
     val fraction: Float get() = if (count == 0) 0f else ranCount.toFloat() / count
@@ -40,11 +44,11 @@ class TopicProgress(private val topic: Int, private val ids: List<String>, priva
         get() = when (val next = firstNotRun) {
             null -> "Повторить"
             0 -> "Начать"
-            else -> "Продолжить: опыт ${next + 1}"
+            else -> "Продолжить: $stepWord ${next + 1}"
         }
 
-    /** Куда ведёт эта кнопка: первый непройденный опыт, а если пройдены все — первый. */
-    val startPage: TopicPage get() = TopicPage.Experiment(firstNotRun ?: 0)
+    /** Куда ведёт эта кнопка: первый непройденный шаг, а если пройдены все — первый. */
+    val startStep: Int get() = firstNotRun ?: 0
 }
 
 /** Сколько опытов всех тем пройдено, % — для финала опытов. */

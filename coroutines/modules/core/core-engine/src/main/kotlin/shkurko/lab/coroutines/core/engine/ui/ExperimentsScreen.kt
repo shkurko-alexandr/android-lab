@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -35,6 +34,7 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
+import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
@@ -63,6 +63,8 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onOpenTheory «Повторить теорию» в финале опытов; null — кнопки нет.
  * @param feedback кнопка отзыва об опыте в нижней панели (опыт, его номер в теме и текст вкладки «Код»); рисует её приложение.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
+ * @param kind подписи раздела: «Опыты» или «Уроки».
+ * @param feed лента урока — карточки теории между опытами; null — только опыты.
  */
 @Composable
 fun ExperimentsScreen(
@@ -81,6 +83,8 @@ fun ExperimentsScreen(
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
+    kind: TopicKind = TopicKind.Experiments,
+    feed: LessonFeed? = null,
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -88,13 +92,20 @@ fun ExperimentsScreen(
     val codes = rememberExperimentCodes(topic, experiments)
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val allProgress by progress.progress.collectAsStateWithLifecycle()
-    val topicProgress = remember(allProgress) { TopicProgress(topic.number, experiments.map { it.id }, allProgress) }
-    val initial = TopicPage.link(initialExperiment, experiments.size)
-    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic)
-    val state = rememberExperimentsScreenState(topic, experiments, control, initial, exits)
+    val pages = remember(feed, experiments) { feed?.pages ?: TopicPages.of(experiments.size) }
+    val stepIds = remember(pages) { pages.steps.map { stepId(it, experiments, feed) } }
+    val topicProgress = remember(allProgress, stepIds) {
+        TopicProgress(topic.number, stepIds, allProgress, kind.step)
+    }
+    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic, hasCourseEnd = kind == TopicKind.Experiments)
+    val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialExperiment), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
-    LaunchedEffect(page) { state.onPageShown() }
+    LaunchedEffect(page) {
+        state.onPageShown()
+        // карточка прочитана, как только её открыли — как в теории
+        if (page is TopicPage.Card) progress.markRan(ExperimentKey(topic.number, stepIds[pages.stepOf(page)]))
+    }
     var confirmReset by remember { mutableStateOf(false) }
 
     // В альбомной ориентации высоты мало: шапка в одну строку, полоса шагов спрятана (счётчик — в шапке),
@@ -102,10 +113,13 @@ fun ExperimentsScreen(
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     LabScaffold(
         modifier = modifier,
-        overline = if (landscape) null else ({ TopicPath(topic, page, onBack) { state.toPage(TopicPage.Intro) } }),
+        overline = if (landscape) {
+            null
+        } else {
+            { TopicPath(topic, kind, page, onBack) { state.toPage(TopicPage.Intro) } }
+        },
         titleContent = {
-            // на стартовом экране — «Тема 5»: полное название рядом, в карточке, а в шапке оно обрезалось
-            Text(state.experiment?.title ?: "Тема ${topic.number}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(pageTitle(page, kind, topic, experiments), maxLines = 1, overflow = TextOverflow.Ellipsis)
         },
         onBack = onBack,
         actions = {
@@ -114,7 +128,7 @@ fun ExperimentsScreen(
                     confirmReset = true
                 }
 
-                is TopicPage.Experiment -> ExperimentTopBarActions(onHome) {
+                is TopicPage.Experiment, is TopicPage.Card -> ExperimentTopBarActions(onHome) {
                     if (landscape) ProgressCounter(topicProgress)
                 }
             }
@@ -122,14 +136,22 @@ fun ExperimentsScreen(
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             // где я в теме; на стартовом экране невидимо, но место держит — экран не скачет
-            if (!landscape) StepsRow(page, experiments.size, topicProgress, state.finishing)
+            if (!landscape) StepsRow(pages.stepOf(page), pages.steps.size, topicProgress, state.finishing)
             ExperimentsPager(state.pager, { forward ->
                 state.gesture(forward, topicProgress)
-            }, Modifier.weight(1f)) { p ->
-                when (p) {
-                    TopicPage.Intro -> ExperimentTopicIntro(topic, topicCount, experiments, topicProgress)
-
-                    is TopicPage.Experiment -> ExperimentPage(
+            }, Modifier.weight(1f)) { pagerIndex ->
+                TopicPageContent(pages.at(pagerIndex), feed, intro = {
+                    ExperimentTopicIntro(
+                        topic,
+                        kind,
+                        topicCount,
+                        pages.steps.map {
+                            stepTitle(it, experiments, feed)
+                        },
+                        topicProgress,
+                    )
+                }) { p ->
+                    ExperimentPage(
                         experiments[p.index],
                         topic = topic.number,
                         number = p.index + 1,
@@ -141,37 +163,31 @@ fun ExperimentsScreen(
                     )
                 }
             }
+            val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> IntroBottomBar(onBack, topicProgress.startLabel) { state.start(topicProgress) }
+                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) {
+                    state.start(topicProgress)
+                }
+
+                is TopicPage.Card -> CardPageBar(state, landscape, { state.next(topicProgress) }, nextKind) {
+                    feed?.cardFeedback?.invoke(page.index)
+                }
 
                 is TopicPage.Experiment -> {
                     val experiment = experiments[page.index]
-                    val logSize = if (control.showsTrace(page)) snapshot.log.size else 0
-                    val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
-                        ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, {
-                            state.selected = it
-                        }, tabsModifier)
-                    }
-                    if (!landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
-                    ExperimentBottomBar(
+                    ExperimentPageBar(
+                        page = page,
+                        experiment = experiment,
+                        state = state,
+                        control = control,
+                        logSize = if (control.showsTrace(page)) snapshot.log.size else 0,
                         landscape = landscape,
-                        tabs = tabs,
-                        step = {
-                            ExperimentStepButton(StepButtonState.of(control, page.index, experiment)) {
-                                state.press(page) { step ->
-                                    progress.markRan(
-                                        ExperimentKey(topic.number, experiment.id),
-                                        step,
-                                        experiment.steps.size,
-                                    )
-                                }
-                            }
+                        onMarkStep = { step ->
+                            progress.markRan(ExperimentKey(topic.number, experiment.id), step, experiment.steps.size)
                         },
-                        feedback = { feedback?.invoke(experiment, page.index + 1, codes.feedbackCode(page)) },
-                        onPrevious = state::previous,
                         onNext = { state.next(topicProgress) },
-                        nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null),
-                    )
+                        nextKind = nextKind,
+                    ) { feedback?.invoke(experiment, page.index + 1, codes.feedbackCode(page)) }
                 }
             }
         }
@@ -180,7 +196,7 @@ fun ExperimentsScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс темы?",
-            text = "Опыты темы \"${topic.title}\" снова станут непройденными, а прошлые оценки — забытыми.",
+            text = kind.resetText(topic.title),
             onReset = {
                 progress.reset(topic.number)
                 onReset()
@@ -197,6 +213,19 @@ fun ExperimentsScreen(
             onDismiss = { state.courseEnd = false },
         )
     }
+}
+
+/** Содержимое страницы pager: стартовый экран ([intro]), карточка урока (рисует [feed]) или опыт ([experiment]). */
+@Composable
+private fun TopicPageContent(
+    page: TopicPage,
+    feed: LessonFeed?,
+    intro: @Composable () -> Unit,
+    experiment: @Composable (TopicPage.Experiment) -> Unit,
+) = when (page) {
+    TopicPage.Intro -> intro()
+    is TopicPage.Card -> feed?.card?.invoke(page.index)
+    is TopicPage.Experiment -> experiment(page)
 }
 
 /**
@@ -265,7 +294,7 @@ private fun ExperimentsPager(
     pager: PagerState,
     onGesture: (forward: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    page: @Composable (TopicPage) -> Unit,
+    page: @Composable (pagerIndex: Int) -> Unit,
 ) {
     // жест создаётся один раз — через rememberUpdatedState он вызывает свежий обработчик
     val gesture by rememberUpdatedState(onGesture)
@@ -282,5 +311,5 @@ private fun ExperimentsPager(
                 gesture(isForwardTap(offset.x / size.width))
             }
         },
-    ) { page(TopicPage.at(it)) }
+    ) { page(it) }
 }

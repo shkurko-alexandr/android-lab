@@ -26,10 +26,16 @@ import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
-/** Путь в шапке: на стартовом экране тема — в названии, на опыте путь ведёт и к стартовому экрану темы. */
+/** Путь в шапке: на стартовом экране тема — в названии, на шаге путь ведёт и к стартовому экрану темы. */
 @Composable
-internal fun TopicPath(topic: ExperimentTopic, page: TopicPage, onBack: () -> Unit, toTopic: () -> Unit) {
-    val crumbs = listOf(Crumb("Опыты", onBack))
+internal fun TopicPath(
+    topic: ExperimentTopic,
+    kind: TopicKind,
+    page: TopicPage,
+    onBack: () -> Unit,
+    toTopic: () -> Unit,
+) {
+    val crumbs = listOf(Crumb(kind.section, onBack))
     PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 
@@ -61,28 +67,31 @@ private fun HomeButton(onHome: (() -> Unit)?) {
     }
 }
 
-/** Где я в теме: шаги и счётчик. На стартовом экране невидимы, но место держат — экран не скачет. */
+/**
+ * Где я в теме: шаги и счётчик; [step] — текущий шаг (с нуля), -1 — стартовый экран. На нём полоса невидима,
+ * но место держит — экран не скачет.
+ */
 @Composable
-internal fun StepsRow(page: TopicPage, count: Int, progress: TopicProgress, finishing: Boolean) {
-    val alpha by animateFloatAsState(if (page == TopicPage.Intro) 0f else 1f, label = "steps")
+internal fun StepsRow(step: Int, count: Int, progress: TopicProgress, finishing: Boolean) {
+    val alpha by animateFloatAsState(if (step < 0) 0f else 1f, label = "steps")
     Row(
         Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(alpha),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StepsBar(
-            (page as? TopicPage.Experiment)?.index ?: -1,
+            step,
             count,
             progress::isRan,
             finishing,
             Modifier.weight(1f),
             isStarted = progress::isStarted,
         )
-        // номер опыта — крупно на странице, здесь — сколько запущено
+        // номер шага — крупно на странице, здесь — сколько пройдено
         ProgressCounter(progress, Modifier.padding(start = LabTheme.spacing.s))
     }
 }
 
-/** Сколько опытов темы запущено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
+/** Сколько шагов темы пройдено: «4 / 10 · 40 %», держит ширину самого длинного значения. */
 @Composable
 internal fun ProgressCounter(progress: TopicProgress, modifier: Modifier = Modifier) {
     CounterText(

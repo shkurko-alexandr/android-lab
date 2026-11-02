@@ -9,13 +9,14 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
  * дальше. Тему закрывают ([release]) — её корутины отменяются.
  */
 class ExperimentsViewModel : ViewModel() {
-    private val runners = mutableMapOf<Int, ExperimentRunner>()
+    // по самой теме, а не по номеру: у урока N свой набор опытов, а номер — как у темы опытов N
+    private val runners = mutableMapOf<ExperimentTopic, ExperimentRunner>()
 
     fun runner(topic: ExperimentTopic, context: Context): ExperimentRunner =
-        runners.getOrPut(topic.number) { ExperimentRunner(topic, context.applicationContext) }
+        runners.getOrPut(topic) { ExperimentRunner(topic, context.applicationContext) }
 
     fun release(topic: ExperimentTopic) {
-        runners.remove(topic.number)?.close()
+        runners.remove(topic)?.close()
     }
 
     override fun onCleared() {

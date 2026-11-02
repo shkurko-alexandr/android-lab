@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
+import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
@@ -30,15 +31,18 @@ import shkurko.lab.kit.designsystem.component.pageMove
 internal fun rememberExperimentsScreenState(
     topic: ExperimentTopic,
     experiments: List<Experiment>,
+    pages: TopicPages,
     control: ExperimentControl,
     initial: TopicPage,
     exits: TopicExits,
 ): ExperimentsScreenState {
-    val pager = rememberPagerState(initialPage = initial.pagerIndex) { experiments.size + 1 }
+    val pager = rememberPagerState(initialPage = pages.indexOf(initial)) { pages.size }
     val scope = rememberCoroutineScope()
     val tab = rememberSaveable { mutableStateOf(Tab.Code) }
     val currentExits by rememberUpdatedState(exits)
-    return remember(topic, pager) { ExperimentsScreenState(pager, experiments, control, scope, tab) { currentExits } }
+    return remember(topic, pager) {
+        ExperimentsScreenState(pager, experiments, pages, control, scope, tab) { currentExits }
+    }
 }
 
 /**
@@ -51,6 +55,7 @@ internal fun rememberExperimentsScreenState(
 internal class ExperimentsScreenState(
     val pager: PagerState,
     private val experiments: List<Experiment>,
+    val pages: TopicPages,
     private val control: ExperimentControl,
     private val scope: CoroutineScope,
     selectedTab: MutableState<Tab>,
@@ -65,11 +70,11 @@ internal class ExperimentsScreenState(
     /** Вкладка, которую выбрали; на опыте без неё показывается [tabOn]. */
     var selected: Tab by selectedTab
 
-    val page: TopicPage get() = TopicPage.at(pager.currentPage)
+    val page: TopicPage get() = pages.at(pager.currentPage)
 
     val experiment: Experiment? get() = (page as? TopicPage.Experiment)?.let { experiments[it.index] }
 
-    val isLast: Boolean get() = pager.currentPage == experiments.size
+    val isLast: Boolean get() = pager.currentPage == pages.lastIndex
 
     /** Вкладка на странице опыта: выбранная, а если её у опыта нет (таймлайн) — лог. */
     fun tabOn(page: TopicPage.Experiment): Tab = experiments[page.index].shown(selected)
@@ -97,21 +102,21 @@ internal class ExperimentsScreenState(
         selected = experiment.tabAfterRun
     }
 
-    fun toPage(target: TopicPage) = move(target.pagerIndex)
+    fun toPage(target: TopicPage) = move(pages.indexOf(target))
 
     fun previous() = move(pager.currentPage - 1)
 
     fun next(progress: TopicProgress) = if (isLast) finish(progress, byGesture = false) else move(pager.currentPage + 1)
 
     fun start(progress: TopicProgress) {
-        scope.launch { pager.scrollToPage(progress.startPage.pagerIndex) }
+        scope.launch { pager.scrollToPage(pages.indexOf(pages.steps[progress.startStep])) }
     }
 
     /** Тап или свайп — как в теории ([pageMove]): на соседнюю страницу без оглядки на прогресс, с краёв — в соседнюю тему. */
     fun gesture(
         forward: Boolean,
         progress: TopicProgress,
-    ) = when (pageMove(forward, pager.currentPage, experiments.size)) {
+    ) = when (pageMove(forward, pager.currentPage, pages.lastIndex)) {
         PageMove.PreviousPage -> previous()
         PageMove.NextPage -> move(pager.currentPage + 1)
         PageMove.PreviousTopic -> exits().toPrevious()
@@ -137,19 +142,27 @@ internal class ExperimentsScreenState(
     }
 
     private fun move(pagerIndex: Int) {
-        if (pagerIndex in 0..experiments.size) scope.launch { pager.animateScrollToPage(pagerIndex) }
+        if (pagerIndex in 0..pages.lastIndex) scope.launch { pager.animateScrollToPage(pagerIndex) }
     }
 }
 
-/** Куда уходят из темы опытов: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад. */
-internal class TopicExits(val back: () -> Unit, val nextTopic: (() -> Unit)?, val previousTopic: (() -> Unit)?) {
+/**
+ * Куда уходят из темы: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад;
+ * [hasCourseEnd] — за последней темой жест открывает финал (у опытов), иначе ведёт назад (у уроков).
+ */
+internal class TopicExits(
+    val back: () -> Unit,
+    val nextTopic: (() -> Unit)?,
+    val previousTopic: (() -> Unit)?,
+    val hasCourseEnd: Boolean = true,
+) {
     /** Назад со стартового экрана: в прошлую тему, у первой — назад из темы. */
     fun toPrevious() = previousTopic?.invoke() ?: back()
 
     /** Дальше из темы: в следующую; за последней жест открывает финал ([courseEnd]), кнопка — назад к темам. */
     fun toNext(byGesture: Boolean, courseEnd: () -> Unit) = when {
         nextTopic != null -> nextTopic.invoke()
-        byGesture -> courseEnd()
+        byGesture && hasCourseEnd -> courseEnd()
         else -> back()
     }
 }

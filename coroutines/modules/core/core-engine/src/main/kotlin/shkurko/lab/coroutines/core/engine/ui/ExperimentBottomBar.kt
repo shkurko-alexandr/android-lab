@@ -21,16 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Нижний ряд стартового экрана: «К темам» и кнопка «Начать» / «Продолжить» / «Повторить». */
+/** Нижний ряд стартового экрана: «К темам» ([backLabel]) и кнопка «Начать» / «Продолжить» / «Повторить». */
 @Composable
-internal fun IntroBottomBar(onBack: () -> Unit, startLabel: String, onStart: () -> Unit) {
+internal fun IntroBottomBar(onBack: () -> Unit, backLabel: String, startLabel: String, onStart: () -> Unit) {
     BarRow {
-        TextButton(onClick = onBack) { Text("К темам") }
+        TextButton(onClick = onBack) { Text(backLabel) }
         Spacer(Modifier.weight(1f))
         Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
@@ -67,6 +68,58 @@ internal fun ExperimentBottomBar(
         }
     }
 }
+
+/**
+ * Низ страницы опыта: вкладки (в альбомной ориентации — в одном ряду с кнопками) и ‹ звезда отзыва ([feedback])
+ * кнопка шага ›. Шаг запускается через [state]; [onMarkStep] — отметить сделанный шаг в прогрессе.
+ */
+@Composable
+internal fun ExperimentPageBar(
+    page: TopicPage.Experiment,
+    experiment: Experiment,
+    state: ExperimentsScreenState,
+    control: ExperimentControl,
+    logSize: Int,
+    landscape: Boolean,
+    onMarkStep: (step: Int) -> Unit,
+    onNext: () -> Unit,
+    nextKind: NextKind,
+    feedback: @Composable () -> Unit,
+) {
+    val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
+        ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, { state.selected = it }, tabsModifier)
+    }
+    if (!landscape) tabs(Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen))
+    ExperimentBottomBar(
+        landscape = landscape,
+        tabs = tabs,
+        step = {
+            ExperimentStepButton(StepButtonState.of(control, page.index, experiment)) { state.press(page, onMarkStep) }
+        },
+        feedback = feedback,
+        onPrevious = state::previous,
+        onNext = onNext,
+        nextKind = nextKind,
+    )
+}
+
+/** Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. */
+@Composable
+internal fun CardPageBar(
+    state: ExperimentsScreenState,
+    landscape: Boolean,
+    onNext: () -> Unit,
+    nextKind: NextKind,
+    feedback: @Composable () -> Unit,
+) = ExperimentBottomBar(
+    landscape = landscape,
+    tabs = {},
+    step = {},
+    feedback = feedback,
+    onPrevious = state::previous,
+    onNext = onNext,
+    nextKind = nextKind,
+)
 
 @Composable
 private fun BarRow(content: @Composable RowScope.() -> Unit) {
