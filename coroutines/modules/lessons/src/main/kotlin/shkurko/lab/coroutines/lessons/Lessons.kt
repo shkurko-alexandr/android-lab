@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.lessons
 
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.lessons.l00_threads.threadsExperiments
 import shkurko.lab.coroutines.lessons.l01_suspend.suspendExperiments
 import shkurko.lab.coroutines.lessons.l02_builders.buildersExperiments
 import shkurko.lab.coroutines.lessons.l03_context.contextExperiments
@@ -47,6 +48,12 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     testingExperiments,
     noThreadsExperiments,
 )
+
+/**
+ * Темы опытов только для уроков (раздел «Уроки», эксперимент) — в «Опытах» их нет: опыты на обычных потоках для
+ * уроков до корутин.
+ */
+val lessonOnlyTopics: List<ExperimentTopic> = listOf(threadsExperiments)
 
 /** Название темы опытов по номеру. */
 fun topicTitle(number: Int): String? = experimentTopics.firstOrNull { it.number == number }?.title

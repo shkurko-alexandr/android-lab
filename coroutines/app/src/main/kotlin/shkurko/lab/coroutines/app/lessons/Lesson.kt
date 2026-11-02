@@ -5,6 +5,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.ui.stepIds
 import shkurko.lab.coroutines.lessons.experimentTopics
+import shkurko.lab.coroutines.lessons.lessonOnlyTopics
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -97,7 +98,8 @@ sealed interface LessonStep {
     data class Experiment(val topic: Int, val id: String, val description: String? = null) : LessonStep
 }
 
-private fun source(number: Int): ExperimentTopic = experimentTopics.first { it.number == number }
+/** Тема опытов по номеру — из «Опытов» или только для уроков (опыты на обычных потоках). */
+fun source(number: Int): ExperimentTopic = (experimentTopics + lessonOnlyTopics).first { it.number == number }
 
 private fun Experiment.withDescription(text: String?): Experiment =
     if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads)

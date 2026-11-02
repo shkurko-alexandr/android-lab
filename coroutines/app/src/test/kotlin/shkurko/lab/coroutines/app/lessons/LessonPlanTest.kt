@@ -4,14 +4,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.coroutines.theory.coroutinesTheory
 
 /** Правила плана уроков — docs/LESSONS_PLAN.md, «Принципы». */
 class LessonPlanTest {
-
-    // Модуль 0 (уроки 1–3) ещё не собран: его термины считаем введёнными, пока уроков нет
-    private val notBuiltYet = setOf("поток", "главный поток", "блокирующий вызов", "колбэк", "I/O-bound", "CPU-bound")
 
     @Test
     fun everyCardAndExperimentOfLessonExists() {
@@ -23,7 +19,7 @@ class LessonPlanTest {
                     is LessonStep.Own -> null
 
                     is LessonStep.Experiment -> "${step.topic}/${step.id}".takeIf {
-                        step.id !in experimentTopics.first { it.number == step.topic }.experimentIds
+                        step.id !in source(step.topic).experimentIds
                     }
                 }?.let { "урок ${lesson.number}: $it" }
             }
@@ -56,7 +52,7 @@ class LessonPlanTest {
 
     @Test
     fun termIsIntroducedBeforeItIsUsed() {
-        val known = notBuiltYet.toMutableSet()
+        val known = mutableSetOf<String>()
         val problems = buildList {
             for (lesson in lessons) {
                 lesson.requires.filter { it !in known }.forEach { add("урок ${lesson.number} опирается на «$it»") }

@@ -100,21 +100,23 @@
 - **10. Тестирование**: У40 runTest и виртуальное время; У41 диспетчеры в тестах; У42 Turbine.
 
 ## Сопоставление с готовым контентом (уроки 1–9)
-Готовые опыты все запускаются через корутины: даже опыты про потоки показывают на вкладке «Код» `scope.launch`,
-`CoroutineName`, `Dispatchers.Default`. Для модуля 0 это нарушает принцип 7 — см. «Открытые вопросы».
+Готовые опыты все запускаются через корутины (`scope.launch`, `CoroutineName`) — для модуля 0 это нарушало бы
+принцип 7. Поэтому у уроков 1–3 свои опыты на обычных потоках: тема 0 `l00_threads`, только для уроков. Карточки уроков
+1–6 — свои, под словарь уроков: готовые карточки теории забегают вперёд по терминам.
 
 | Урок | Опыты (тема/id) | Карточки: готовые / новые |
 |---|---|---|
-| У1 | `1/sleep-freezes-main` — в коде `scope.launch` | `main-thread`, `jank-anr` (копии); новые: ситуация, проверь себя |
-| У2 | `1/thread-sleep-blocks`, `4/default-cpu` — в коде корутины | `thread`, `sync-async-blocking`, `io-bound-work`, `cpu-bound-work` (без кода); новая: проверь себя |
-| У3 | `1/threads-1000` (шаг «1000 потоков») — в коде и корутины | `callback`, `thread-pool`; новые: решение «в лоб», что неудобно, проверь себя |
-| У4 | `1/delay-not-blocking`, `1/thread-sleep-blocks` | `coroutine`, `suspend-function` (без кода); новые: ситуация, код launch, проверь себя |
-| У5 | `1/suspend-not-background` (оба шага — «увидеть» и «сравнить») | `withcontext`, `main-safety`; новые: ситуация, проверь себя |
-| У6 | `1/threads-1000`, `1/callback-to-suspend` | `why-coroutines`, `why-coroutine-is-cheap`, `coroutines-not-thread-safe` |
+| У1 ✓ | `0/main-freeze` | свои: ситуация, главный поток, jank и ANR, проверь себя |
+| У2 ✓ | `0/one-thread-queue`, `0/cpu-pool` | свои: ситуация, поток, I/O- и CPU-bound, проверь себя |
+| У3 ✓ | `0/back-to-main`, `0/thousand-threads` | свои: фоновый поток, колбэк, что неудобно, проверь себя |
+| У4 ✓ | `1/delay-not-blocking`, `1/thread-sleep-blocks` (описания урока) | свои: ситуация, корутина, suspend-функция, проверь себя |
+| У5 ✓ | `1/suspend-not-background`, `4/pipeline` | свои: ситуация, withContext, main-safe, проверь себя |
+| У6 ✓ | `1/threads-1000`, `1/callback-to-suspend` (описания урока) | свои: колбэки и корутины, почему дёшево, проверь себя |
 | У7 | `2/launch-job`, `5/parent-waits` | `launch-vs-async` (часть про launch), `job` |
 | У8 | `2/sequential`, `8/one-error-cancels-all` | `launch-vs-async` (часть про async); новая: ситуация |
 | У9 | `2/coroutine-scope-waits`, `17/rotation` | `coroutinescope`, `viewmodelscope`, `lifecyclescope` |
 
 ## Открытые вопросы
-- Код опытов модуля 0 (до корутин) и `CoroutineName` во всех опытах — ждёт решения владельца.
+- `CoroutineName` и свои диспетчеры (`worker`) в коде готовых опытов: пока поясняем в описании урока
+  («подпись дорожки»), позже — решить, скрывать ли их на вкладке «Код».
 - Попутно: у `4/default-cpu` вкладка «Код» показывает `val cores` дважды — проверить `:code-extractor`.

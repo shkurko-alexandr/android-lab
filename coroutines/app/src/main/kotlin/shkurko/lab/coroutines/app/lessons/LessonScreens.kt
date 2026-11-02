@@ -18,7 +18,6 @@ import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
 import shkurko.lab.coroutines.core.engine.ui.TopicKind
-import shkurko.lab.coroutines.lessons.experimentTopics
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
@@ -143,7 +142,7 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
 /** Отзыв об опыте урока — как из «Опытов»: тема и номер опыта — из его темы опытов, а не из ленты урока. */
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
     val topic = lesson.topic.codeTopic(experiment.id)
-    val number = experimentTopics.first { it.number == topic }.experimentIds.indexOf(experiment.id) + 1
+    val number = source(topic).experimentIds.indexOf(experiment.id) + 1
     return FeedbackSubject(
         kind = FeedbackKind.Experiments,
         part = "experiments",
