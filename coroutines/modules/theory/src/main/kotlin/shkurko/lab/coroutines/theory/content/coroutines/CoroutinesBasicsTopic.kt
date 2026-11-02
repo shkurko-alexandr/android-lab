@@ -11,7 +11,7 @@ val coroutinesBasicsTopic = TheoryTopic(
     id = "coroutines-basics",
     title = "Основы корутин",
     subtitle = "suspend, launch и async, Job, scope, контекст, диспетчеры",
-    about = "Главные инструменты: suspend-функции, launch и async, Job, scope, контекст и диспетчеры.",
+    about = "Главные инструменты, с которых начинается любой код на корутинах.",
     cards = listOf(
         TheoryCard(
             id = "why-coroutines",
@@ -138,7 +138,7 @@ val coroutinesBasicsTopic = TheoryTopic(
             subtitle = "контекст корутины",
             definition = "Настройки корутины, как Map по ключам:\n" +
                 "• Job — жизнь и отмена;\n" +
-                "• Dispatcher — на каком потоке;\n" +
+                "• ContinuationInterceptor — обычно диспетчер: на каком потоке;\n" +
                 "• CoroutineName — имя для логов;\n" +
                 "• CoroutineExceptionHandler — непойманные ошибки.\n" +
                 "Складываются через +, дети наследуют контекст родителя.",
@@ -157,11 +157,12 @@ val coroutinesBasicsTopic = TheoryTopic(
             id = "dispatcher",
             title = "Dispatcher",
             subtitle = "диспетчер",
-            definition = "Решает, на каком потоке продолжится корутина. В точке приостановки она отпускает поток, " +
-                "а при возобновлении диспетчер ставит продолжение в очередь своих потоков:\n" +
-                "• Main — UI-поток, его очередь — event loop (Looper);\n" +
-                "• Default — вычисления, потоков по числу ядер;\n" +
-                "• IO — ожидание: сеть, диск, база (до 64 задач).",
+            definition =
+                "Решает, на каком потоке продолжится корутина: после паузы ставит её в очередь своих потоков. " +
+                    "В контексте лежит под ключом `ContinuationInterceptor`.\n" +
+                    "• Main — UI-поток, его очередь — event loop (Looper);\n" +
+                    "• Default — вычисления, потоков по числу ядер;\n" +
+                    "• IO — ожидание: сеть, диск, база (до 64 задач).",
             analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
             code = """
                 launch(Default) { parse(json) }

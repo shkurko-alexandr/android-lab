@@ -58,6 +58,7 @@ val coroutinesDownsidesTopic = TheoryTopic(
             """.trimIndent(),
             experiments = listOf(
                 experimentTopic(3, "ThreadLocal теряется после смены потока"),
+                experimentTopic(9, "\"Mutex против lock\": почему synchronized не дружит с suspend"),
             ),
         ),
         TheoryCard(

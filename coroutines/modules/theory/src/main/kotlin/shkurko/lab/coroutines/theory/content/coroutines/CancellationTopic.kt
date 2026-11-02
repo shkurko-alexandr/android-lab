@@ -74,15 +74,16 @@ val cancellationTopic = TheoryTopic(
             id = "cancellationexception",
             title = "CancellationException",
             subtitle = "исключение отмены",
-            definition = "Исключение, которым корутина выходит при отмене. Это нормальное завершение, а не ошибка.\n" +
-                "Его не логируют как сбой и не \"проглатывают\" в `catch` — иначе отмена сломается.",
+            definition =
+                "Им корутина выходит при отмене — это не ошибка. В логах — подвид `JobCancellationException`.\n" +
+                    "Его не глотают в `catch`: поймал `Exception` — `ensureActive()` пробросит отмену дальше.",
             analogy = "Свисток \"конец игры\": это не травма, лечить её не нужно.",
             code = """
                 try { load() }
-                catch (e: CancellationException) {
-                    throw e // отмену пропускаем дальше
+                catch (e: Exception) {
+                    coroutineContext.ensureActive()
+                    showError(e)
                 }
-                catch (e: Exception) { showError(e) }
             """.trimIndent(),
             experiments = listOf(
                 experimentTopic(5, "У отменённых дорожек в подписи видна причина — JobCancellationException"),
@@ -94,8 +95,7 @@ val cancellationTopic = TheoryTopic(
             title = "withTimeout / withTimeoutOrNull",
             subtitle = "ограничение по времени",
             definition = "• `withTimeout(5_000) { … }` — не успели: отмена блока и TimeoutCancellationException.\n" +
-                "• `withTimeoutOrNull` — вместо исключения вернёт `null`. Удобнее, если таймаут — обычный исход.\n" +
-                "Блок отменяется кооперативно — как любая отмена.",
+                "• `withTimeoutOrNull` — вместо исключения вернёт `null`. Удобнее, если таймаут — обычный исход.",
             analogy = "Ждать автобус до 9:00, а потом идти пешком.",
             code = """
                 val user = withTimeoutOrNull(3_000) {
