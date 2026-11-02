@@ -167,8 +167,9 @@ fun ExperimentsScreen(
             }
             val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) {
-                    state.start(topicProgress)
+                TopicPage.Intro -> {
+                    TabsPlaceholder(landscape)
+                    IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) { state.start(topicProgress) }
                 }
 
                 is TopicPage.Card -> CardPageBar(state, landscape, { state.next(topicProgress) }, nextKind) {

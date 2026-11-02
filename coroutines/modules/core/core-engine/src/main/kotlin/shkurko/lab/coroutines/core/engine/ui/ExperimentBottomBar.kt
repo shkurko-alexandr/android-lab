@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -106,9 +107,23 @@ internal fun ExperimentPageBar(
 }
 
 /**
- * Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. Место под вкладки
- * опыта держит невидимая заглушка: иначе на стыке карточки и опыта pager меняет высоту посреди листания и дёргается.
+ * Место под вкладки опыта на странице без них (стартовый экран, карточка урока): иначе на стыке с опытом pager
+ * меняет высоту посреди листания и дёргается. В альбомной ориентации вкладки стоят в ряду кнопок — места не нужно.
  */
+@Composable
+internal fun TabsPlaceholder(landscape: Boolean) {
+    if (landscape) return
+    ExperimentTabs(
+        Tab.entries,
+        Tab.Code,
+        logSize = 0,
+        onTab = {},
+        modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(0f)
+            .clearAndSetSemantics {},
+    )
+}
+
+/** Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. */
 @Composable
 internal fun CardPageBar(
     state: ExperimentsScreenState,
@@ -117,25 +132,18 @@ internal fun CardPageBar(
     nextKind: NextKind,
     feedback: @Composable () -> Unit,
 ) {
-    if (!landscape) {
-        ExperimentTabs(
-            Tab.entries,
-            Tab.Code,
-            logSize = 0,
-            onTab = {},
-            modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(0f)
-                .clearAndSetSemantics {},
+    Column {
+        TabsPlaceholder(landscape)
+        ExperimentBottomBar(
+            landscape = landscape,
+            tabs = {},
+            step = {},
+            feedback = feedback,
+            onPrevious = state::previous,
+            onNext = onNext,
+            nextKind = nextKind,
         )
     }
-    ExperimentBottomBar(
-        landscape = landscape,
-        tabs = {},
-        step = {},
-        feedback = feedback,
-        onPrevious = state::previous,
-        onNext = onNext,
-        nextKind = nextKind,
-    )
 }
 
 @Composable
