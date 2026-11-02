@@ -1,8 +1,11 @@
 package shkurko.lab.coroutines.lessons.l01_suspend
 
+import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -211,38 +214,28 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "threads-1000",
                 title = "Потоки и корутины",
-                description = "1000 задач, каждая ждёт 1 с. «1000 потоков»: спящий поток не занимает ядро, " +
-                    "но стоит памяти под стек и времени на запуск — в логе, сколько стало потоков и памяти. " +
-                    "«1000 корутин»: delay на Default — потоков и памяти почти не прибавилось. " +
-                    "Время в debug на эмуляторе не показательно.",
+                description = "1000 задач, каждая ждёт 1 с: сначала потоками, потом корутинами. measure — замер: " +
+                    "в логе, сколько прибавилось потоков и памяти. Спящий поток не занимает ядро, но стоит стека; " +
+                    "корутина на delay — почти ничего. Время в debug на эмуляторе не показательно.",
                 timeline = null,
-                steps = listOf(
-                    ExperimentStep("1000 потоков") {
-                        scope.launch(CoroutineName("потоки")) {
-                            watch()
-                            log("создаю 1000 потоков…")
-                            val res = suspended("withContext(IO): ждём потоки") {
-                                withContext(Dispatchers.IO) {
-                                    spawnThreads(1000, waitMs = 1000)
-                                }
-                            }
-                            logReport(res)
+            ) {
+                scope.launch(CoroutineName("сравнение")) {
+                    watch()
+                    measure("1000 потоков") {
+                        val threads = List(1000) {
+                            thread { Thread.sleep(1000) }
                         }
-                    },
-                    ExperimentStep("1000 корутин") {
-                        scope.launch(CoroutineName("корутины")) {
-                            watch()
-                            log("запускаю 1000 корутин…")
-                            val res = suspended("ждём корутины") {
-                                withContext(Dispatchers.Default) {
-                                    spawnCoroutines(1000, waitMs = 1000)
-                                }
+                        threads.forEach { it.join() }
+                    }
+                    measure("1000 корутин") {
+                        coroutineScope {
+                            repeat(1000) {
+                                launch { delay(1000) }
                             }
-                            logReport(res)
                         }
-                    },
-                ),
-            ),
+                    }
+                }
+            },
         )
     }
 }

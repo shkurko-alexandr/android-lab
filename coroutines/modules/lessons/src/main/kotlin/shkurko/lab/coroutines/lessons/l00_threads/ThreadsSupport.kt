@@ -5,8 +5,6 @@ import android.os.Looper
 import java.util.concurrent.Executor
 import java.util.concurrent.ThreadFactory
 import java.util.concurrent.atomic.AtomicInteger
-import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.coroutines.lessons.l01_suspend.SpawnReport
 
 // Урок 0: подставки для опытов. Смотреть не обязательно.
 
@@ -34,12 +32,3 @@ fun blur(ms: Long) {
 
 @Volatile
 private var sink = 0L
-
-/** Итог замера в лог — с любого потока, без корутин. */
-fun Tracer.logReport(report: SpawnReport) {
-    logPlain("потоков в процессе: ${report.threadsBefore} → ${report.threadsPeak}")
-    if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
-        logPlain("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
-    }
-    logPlain("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
-}

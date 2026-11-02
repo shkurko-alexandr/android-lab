@@ -4,6 +4,12 @@ import java.io.File
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
@@ -51,19 +57,55 @@ private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tr
 }
 
 /**
- * Замер «N задач, каждая ждёт [waitMs]»: потоками или корутинами.
- * threads* — сколько потоков было в процессе до старта и сразу после него;
- * memory* — физическая память процесса в МБ (null, если система её не сообщает, например на macOS).
+ * Замер для опыта «Потоки и корутины»: сколько потоков и физической памяти (RSS) прибавилось на пике, пока
+ * работает [block], и сколько он шёл. Пик ловит опрос раз в 100 мс — блок о замере не знает, и в коде опыта
+ * видна только суть. [block] идёт на своём потоке: потоки он ждёт блокирующим join, а корутины на нём не
+ * плодят потоков пула (на IO пробуждение после delay добавляло их и путало счёт).
  */
-data class SpawnReport(
-    val count: Int,
-    val startMs: Long,
-    val totalMs: Long,
-    val threadsBefore: Int,
-    val threadsPeak: Int,
-    val memoryBeforeMb: Long?,
-    val memoryPeakMb: Long?,
-)
+suspend fun Tracer.measure(label: String, block: suspend () -> Unit) {
+    log("$label…")
+    val report = measureSpawn { withContext(measureThread) { block() } }
+    val memory = report.memoryMb?.let { ", память +$it МБ" }.orEmpty()
+    log("$label: потоков +${report.threads}$memory, ${report.totalMs} мс")
+}
+
+/** Итог замера: прибавка потоков и памяти на пике (память — null, если система её не сообщает). */
+data class SpawnReport(val threads: Int, val memoryMb: Long?, val totalMs: Long)
+
+private suspend fun measureSpawn(block: suspend () -> Unit): SpawnReport = coroutineScope {
+    // потоки замера заводятся при первой задаче — заводим до отсчёта, чтобы не попали в прибавку
+    withContext(measureThread) {}
+    withContext(samplerThread) {}
+    val threadsBefore = liveThreadCount()
+    val memoryBefore = residentMemoryMb()
+    val startedAt = System.nanoTime()
+    var threadsPeak = threadsBefore
+    var memoryPeak = memoryBefore
+    val sampler = launch(samplerThread) {
+        while (isActive) {
+            threadsPeak = maxOf(threadsPeak, liveThreadCount())
+            memoryPeak = listOfNotNull(memoryPeak, residentMemoryMb()).maxOrNull()
+            delay(SAMPLE_MS)
+        }
+    }
+    block()
+    sampler.cancelAndJoin()
+    val memoryAtPeak = memoryPeak
+    SpawnReport(
+        threads = threadsPeak - threadsBefore,
+        memoryMb = if (memoryBefore != null && memoryAtPeak != null) memoryAtPeak - memoryBefore else null,
+        totalMs = (System.nanoTime() - startedAt) / 1_000_000,
+    )
+}
+
+private const val SAMPLE_MS = 100L
+
+private val measureThread = singleThread("measure")
+
+private val samplerThread = singleThread("measure-sampler")
+
+private fun singleThread(name: String) =
+    Executors.newSingleThreadExecutor { Thread(it, name).apply { isDaemon = true } }.asCoroutineDispatcher()
 
 /** Сколько потоков сейчас живёт в процессе (включая системные). */
 fun liveThreadCount(): Int = Thread.getAllStackTraces().size
@@ -78,36 +120,3 @@ fun residentMemoryMb(): Long? = runCatching {
         .filter(Char::isDigit)
         .toLong() / 1024
 }.getOrNull()
-
-/**
- * Замер запуска задач: создан — запомнил потоки и память до старта,
- * [peak] — сразу после запуска, [report] — итог, когда задачи закончились.
- */
-class SpawnMeter(private val count: Int) {
-    private val threadsBefore = liveThreadCount()
-    private val memoryBefore = residentMemoryMb()
-    private val startedAt = System.nanoTime()
-    private var startMs = 0L
-    private var threadsPeak = threadsBefore
-    private var memoryPeak = memoryBefore
-
-    fun peak() {
-        startMs = elapsedMs()
-        threadsPeak = liveThreadCount()
-        memoryPeak = residentMemoryMb()
-    }
-
-    fun report(): SpawnReport =
-        SpawnReport(count, startMs, elapsedMs(), threadsBefore, threadsPeak, memoryBefore, memoryPeak)
-
-    private fun elapsedMs() = (System.nanoTime() - startedAt) / 1_000_000
-}
-
-/** Итог замера в лог. */
-suspend fun Tracer.logReport(report: SpawnReport) {
-    log("потоков в процессе: ${report.threadsBefore} → ${report.threadsPeak}")
-    if (report.memoryBeforeMb != null && report.memoryPeakMb != null) {
-        log("память: +${report.memoryPeakMb - report.memoryBeforeMb} МБ")
-    }
-    log("запуск: ${report.startMs} мс, всего: ${report.totalMs} мс")
-}

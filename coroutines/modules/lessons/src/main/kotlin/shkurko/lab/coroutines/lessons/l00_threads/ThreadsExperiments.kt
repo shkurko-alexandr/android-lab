@@ -90,22 +90,6 @@ val threadsExperiments = ExperimentTopic(
             },
 
             Experiment(
-                id = "thousand-threads",
-                title = "1000 потоков",
-                description = "1000 задач, каждой — свой поток, все ждут по 1 с. В логе — сколько стало потоков " +
-                    "в процессе и памяти: у каждого потока свой стек, и тысяча заметна даже без работы.",
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
-                logThreads = true,
-                plainThreads = true,
-            ) {
-                thread(name = "starter") {
-                    threadBusy("запускает и ждёт") {
-                        logReport(startThreads(1000, 1000))
-                    }
-                }
-            },
-
-            Experiment(
                 id = "back-to-main",
                 title = "Обратно на main",
                 description = "Фоновый поток loader «загружает» 1 с. Показать результат можно только с главного " +

@@ -1,8 +1,10 @@
 package shkurko.lab.coroutines.lessons.l01_suspend
 
+import kotlin.concurrent.thread
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -118,21 +120,29 @@ class SuspendLessonTest {
 
     @Test
     fun tenThousandCoroutinesWithDelayFinishInOneSecondWithoutThreads() = runTest {
-        val report = spawnCoroutines(count = 10_000, waitMs = 1000)
+        val threadsBefore = liveThreadCount()
+        repeat(10_000) { launch { delay(1000) } }
+        runCurrent()
+        val threadsWhileWaiting = liveThreadCount()
+        advanceUntilIdle()
 
-        assertEquals(10_000, report.count)
         // все ждали ОДНОВРЕМЕННО: виртуальное время — 1 с, а не 10 000 с
         assertEquals(1000, currentTime)
         // runTest работает на одном потоке теста — новых потоков не появилось
-        assertEquals(report.threadsBefore, report.threadsPeak)
+        assertEquals(threadsBefore, threadsWhileWaiting)
     }
 
     @Test
     fun eachThreadIsARealNewThreadInProcess() {
         // Обычный тест без runTest: тут реальные потоки и реальное время.
-        val report = spawnThreads(count = 50, waitMs = 300)
+        val threadsBefore = liveThreadCount()
+        val startedAt = System.nanoTime()
+        val threads = List(50) { thread { Thread.sleep(300) } }
+        val threadsWhileWaiting = liveThreadCount()
+        threads.forEach { it.join() }
+        val totalMs = (System.nanoTime() - startedAt) / 1_000_000
 
-        assertTrue(report.threadsPeak > report.threadsBefore, "потоков стало больше: $report")
-        assertTrue(report.totalMs < 50 * 300, "ждали параллельно, а не 50 × 300 мс: $report")
+        assertTrue(threadsWhileWaiting > threadsBefore, "потоков стало больше: $threadsBefore → $threadsWhileWaiting")
+        assertTrue(totalMs < 50 * 300, "ждали параллельно, а не 50 × 300 мс: $totalMs мс")
     }
 }
