@@ -28,7 +28,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 show(api.orders(api.user()))
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "\"1000 потоков\" и \"1000 корутин\": сравни потоки и память"),
+                experimentTopic(1, "\"Потоки и корутины\": шаги \"1000 потоков\" и \"1000 корутин\" — сравни память"),
             ),
         ),
         TheoryCard(
@@ -50,7 +50,7 @@ val coroutinesBasicsTopic = TheoryTopic(
             experiments = listOf(
                 experimentTopic(
                     1,
-                    "\"delay не блокирует\": три корутины на одном потоке; \"10 000 корутин\" — потоков не прибавилось",
+                    "\"delay не блокирует\": три корутины на одном потоке; \"Потоки и корутины\" — 1000 корутин без новых потоков",
                 ),
             ),
         ),
@@ -186,7 +186,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 label.text = text // снова на main
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "\"suspend — не фон\", «Через withContext»: на фон и обратно"),
+                experimentTopic(1, "\"suspend — не фон\", шаг \"Через withContext\": на фон и обратно"),
                 experimentTopic(4, "\"Main → IO → Default\": полоса одной корутины меняет цвет потока"),
             ),
         ),

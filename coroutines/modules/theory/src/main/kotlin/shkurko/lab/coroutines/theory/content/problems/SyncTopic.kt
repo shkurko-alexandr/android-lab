@@ -162,7 +162,7 @@ val syncTopic = TheoryTopic(
                 }.awaitAll()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(8, "Загрузки \"не больше 3 одновременно\": полосы идут тройками"),
+                experimentTopic(8, "\"Не больше 3\": загрузки идут тройками"),
             ),
         ),
         TheoryCard(

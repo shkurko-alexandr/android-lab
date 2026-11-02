@@ -70,7 +70,10 @@ val coroutinesInsideTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "\"1000 потоков\" и \"1000 корутин\": сравни число потоков и память"),
+                experimentTopic(
+                    1,
+                    "\"Потоки и корутины\": шаги \"1000 потоков\" и \"1000 корутин\" — число потоков и память",
+                ),
             ),
         ),
         TheoryCard(
