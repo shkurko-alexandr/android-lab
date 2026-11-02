@@ -36,7 +36,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.ProgressLine
 
 /**
- * «Уроки · Beta» — модули, как разделы теории: номер, название, о чём, «3 урока · 16 шагов», прогресс шагов.
+ * «Уроки · Beta» — модули, как разделы теории: номер, название, о чём, «3 урока: 1–3 · 16 шагов», прогресс шагов.
  * Акцент — tertiary, как у разделов теории: не путать со списком уроков модуля (primary).
  */
 @Composable
@@ -115,8 +115,7 @@ private fun ModuleCard(module: LessonModule, lessons: List<TopicProgress>, onCli
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "${plural(module.lessons.size, "урок", "урока", "уроков")} · " +
-                        plural(total, "шаг", "шага", "шагов"),
+                    "${module.lessonsLabel} · ${plural(total, "шаг", "шага", "шагов")}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = LabTheme.spacing.xs),
