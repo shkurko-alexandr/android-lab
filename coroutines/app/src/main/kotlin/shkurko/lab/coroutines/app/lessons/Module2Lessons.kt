@@ -169,7 +169,7 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "sequential",
-            description = "«Последовательно»: user(), потом orders() — ~2 с. «Параллельно»: два async под " +
+            description = "«По очереди»: user(), потом orders() — ~2 с. «Вместе»: два async под " +
                 "\"root\" — ~1 с. coroutineScope вокруг них — рамка, которая ждёт оба async (урок 9). " +
                 "CoroutineName — подпись дорожки.",
         ),

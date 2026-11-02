@@ -52,13 +52,13 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "sequential",
                 title = "По очереди и async",
-                description = "«Последовательно»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
+                description = "«По очереди»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
-                    "«Параллельно»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
+                    "«Вместе»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"root\".",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 steps = listOf(
-                    ExperimentStep("Последовательно") {
+                    ExperimentStep("По очереди") {
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
                         scope.launch(CoroutineName("root")) {
                             watch()
@@ -66,7 +66,7 @@ val buildersExperiments = ExperimentTopic(
                             log("готово: $dashboard")
                         }
                     },
-                    ExperimentStep("Параллельно") {
+                    ExperimentStep("Вместе") {
                         scope.launch(CoroutineName("root")) {
                             watch()
                             val dashboard = suspended("ждёт детей") {
