@@ -134,7 +134,7 @@ fun FeedbackSheet(
 }
 
 /**
- * Оценка части: слайдер 0–5 и эмодзи оценки, подпись — под шкалой (сбоку она отнимала у шкалы ширину).
+ * Оценка части: подпись над шкалой (сбоку она отнимала у шкалы ширину), под ней слайдер 0–5 и эмодзи оценки.
  * 0 — не оценено, вместо эмодзи «—». Тап по эмодзи снимает оценку.
  */
 @OptIn(ExperimentalMaterial3Api::class) // слоты thumb и track у Slider — чтобы сделать его меньше
@@ -142,6 +142,7 @@ fun FeedbackSheet(
 private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
     val rated = value > 0
     Column {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically) {
             val interaction = remember { MutableInteractionSource() }
             // Стандартный слайдер M3, только меньше: 0 слева — «не оценено», поэтому оценка 1 уже закрашивает
@@ -180,7 +181,6 @@ private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
                 )
             }
         }
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
