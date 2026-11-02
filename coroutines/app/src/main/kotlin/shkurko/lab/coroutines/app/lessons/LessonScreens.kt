@@ -59,7 +59,6 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         steps = lesson.pages,
         cardIds = cards.map { it.id },
         cardTitles = cards.map { it.title },
-        cardNumbers = lesson.cardSteps.map { lesson.cardNumber(it, theory) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
     )
@@ -149,16 +148,19 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
     )
 }
 
-/** Отзыв об опыте урока — как из «Опытов»: тема и номер опыта — из его темы опытов, а не из ленты урока. */
+/**
+ * Отзыв об опыте урока — на лист опытов под его темой опытов (черновик и оценка общие с «Опытами»); в заголовке —
+ * номер шага урока, как в углу страницы.
+ */
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
     val topic = lesson.topic.codeTopic(experiment.id)
-    val number = source(topic).experimentIds.indexOf(experiment.id) + 1
+    val step = lesson.steps.indexOfFirst { it is LessonStep.Experiment && it.id == experiment.id } + 1
     return FeedbackSubject(
         kind = FeedbackKind.Experiments,
         part = "experiments",
         topic = "$topic",
         id = experiment.id,
-        title = "Оцените опыт $topic.$number",
+        title = "Оцените опыт урока ${lesson.number}.$step",
         text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
     )
 }

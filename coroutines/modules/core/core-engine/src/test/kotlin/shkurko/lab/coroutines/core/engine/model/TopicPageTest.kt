@@ -31,6 +31,13 @@ class TopicPageTest {
     }
 
     @Test
+    fun pageNumberCountsCardsAndExperimentsTogetherInLesson() {
+        val pages = TopicPages(listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1)))
+        assertEquals(listOf("7.1", "7.2", "7.3"), pages.steps.map { pages.numberOf(7, it) })
+        assertEquals("3.2", TopicPages.of(3).numberOf(3, TopicPage.Experiment(1)), "в теме опытов шаг — опыт")
+    }
+
+    @Test
     fun lessonPagesMixCardsAndExperimentsInFeedOrder() {
         val pages = TopicPages(
             listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1), TopicPage.Experiment(1)),

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
+import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -50,14 +51,13 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 private const val TOPIC_SCALE = 0.7f
 
 /**
- * Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер опыта,
- * перед ним номер темы помельче: «3.7» — опыт 7 темы 3.
+ * Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер страницы [number]
+ * ([TopicPages.numberOf]): «3.7» — опыт 7 темы 3, в уроке — шаг 7 урока 3.
  */
 @Composable
 internal fun ExperimentPage(
     experiment: Experiment,
-    topic: Int,
-    number: Int,
+    number: String,
     code: String?,
     tab: Tab,
     trace: TraceSnapshot?,
@@ -87,7 +87,7 @@ internal fun ExperimentPage(
 
             Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = experiment.logThreads)
         }
-        PageNumber("$topic.$number", "Тема $topic, опыт $number", Modifier.align(Alignment.BottomEnd))
+        PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
     }
 }
 

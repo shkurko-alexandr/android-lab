@@ -73,7 +73,6 @@ class LessonFeed(
     val steps: List<TopicPage>,
     val cardIds: List<String>,
     val cardTitles: List<String>,
-    val cardNumbers: List<String>,
     val card: @Composable (index: Int) -> Unit,
     val cardFeedback: @Composable (index: Int) -> Unit,
 ) {

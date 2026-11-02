@@ -147,7 +147,7 @@ fun ExperimentsScreen(
             ExperimentsPager(state.pager, { forward ->
                 state.gesture(forward, topicProgress)
             }, Modifier.weight(1f)) { pagerIndex ->
-                TopicPageContent(pages.at(pagerIndex), feed, intro = {
+                TopicPageContent(pages.at(pagerIndex), feed, { pages.numberOf(topic.number, it) }, intro = {
                     ExperimentTopicIntro(
                         topic,
                         kind,
@@ -160,7 +160,7 @@ fun ExperimentsScreen(
                 }) { p ->
                     ExperimentWithTabs(
                         experiments[p.index],
-                        topic.number,
+                        pages.numberOf(topic.number, p),
                         p,
                         code = codes.code(p),
                         state = state,
@@ -228,6 +228,7 @@ fun ExperimentsScreen(
 private fun TopicPageContent(
     page: TopicPage,
     feed: LessonFeed?,
+    numberOf: (TopicPage) -> String,
     intro: @Composable () -> Unit,
     experiment: @Composable (TopicPage.Experiment) -> Unit,
 ) = when (page) {
@@ -237,8 +238,8 @@ private fun TopicPageContent(
         // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве
         Box(Modifier.fillMaxSize()) {
             feed.card(page.index)
-            val number = feed.cardNumbers[page.index]
-            PageNumber(number, "Карточка $number", Modifier.align(Alignment.BottomEnd))
+            val number = numberOf(page)
+            PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
         }
     } else {
         Unit
@@ -255,7 +256,7 @@ private fun TopicPageContent(
 @Composable
 private fun ExperimentWithTabs(
     experiment: Experiment,
-    topic: Int,
+    number: String,
     page: TopicPage.Experiment,
     code: String?,
     state: ExperimentsScreenState,
@@ -266,8 +267,7 @@ private fun ExperimentWithTabs(
     Column {
         ExperimentPage(
             experiment,
-            topic = topic,
-            number = page.index + 1,
+            number = number,
             code = code,
             tab = state.tabOn(page),
             trace = trace,
