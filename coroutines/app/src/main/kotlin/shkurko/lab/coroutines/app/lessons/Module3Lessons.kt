@@ -4,32 +4,124 @@ import shkurko.lab.coroutines.app.lessons.LessonStep.Experiment
 import shkurko.lab.coroutines.app.lessons.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 3 — на каком потоке идёт корутина, сколько их идёт одновременно и что она несёт с собой. */
+/** Модуль 3 — на каком потоке идёт корутина и сколько их идёт одновременно. */
 internal val dispatchersModule: LessonModule by lazy {
     LessonModule(
         number = 3,
         title = "Потоки и диспетчеры",
-        subtitle = "Main, IO, Default, лимиты и контекст корутины",
-        lessons = listOf(chooseDispatcher, howManyAtOnce, contextAndInheritance),
+        subtitle = "withContext, Main, IO, Default и лимиты",
+        lessons = listOf(suspendIsNotBackground, chooseDispatcher, howManyAtOnce),
     )
 }
 
 /*
- * Ситуация «файл, расчёт, экран» → три диспетчера → опыт: Default по числу ядер → блокирующее — в IO → опыт:
- * сон на Default и на IO → проверь себя.
+ * Ситуация «suspend не помог» → withContext и диспетчеры → опыт: фриз и его починка → опыт: IO и Default в одной
+ * корутине → main-safe → проверь себя.
+ */
+private val suspendIsNotBackground = Lesson(
+    number = 10,
+    id = "suspend-not-background",
+    title = "suspend — не фон",
+    question = "Почему suspend-функция всё равно подвешивает экран и как увести работу с главного потока?",
+    goal = "перенести тяжёлую работу в фон через withContext и сделать функцию безопасной для главного потока.",
+    introduces = listOf("диспетчер", "withContext", "Dispatchers.Default", "Dispatchers.IO", "main-safe"),
+    requires = listOf("корутина", "suspend-функция", "главный поток", "блокирующий вызов", "I/O-bound", "CPU-bound"),
+    steps = listOf(
+        Own(
+            TheoryCard(
+                id = "suspend-did-not-help-situation",
+                title = "suspend не помог",
+                subtitle = "ситуация",
+                definition = "Фильтр для фото считается 2 секунды. Функцию пометили `suspend` и вызвали из " +
+                    "корутины экрана — а экран всё равно замер.\n" +
+                    "`suspend` говорит только, что функция **может** ждать. В другой поток он код не " +
+                    "переносит: расчёт идёт там, где его вызвали, — на главном.",
+                analogy = "Привычка прерываться — не навык делегировать: отложить задачу можешь, а делать её " +
+                    "всё равно тебе.",
+                code = """
+                    suspend fun applyFilter(p: Photo) =
+                        blur(p) // 2 с на главном
+                """.trimIndent(),
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "withcontext-first-look",
+                title = "withContext",
+                subtitle = "сходить в фон и вернуться",
+                definition = "`withContext(диспетчер) { … }` выполняет блок на другом потоке; корутина ждёт " +
+                    "результат и продолжает там, где была. Диспетчер — одна из настроек корутины (её " +
+                    "контекста), весь контекст — в уроке 13.\n" +
+                    "• `Dispatchers.Default` — вычисления (CPU-bound): фильтры, сортировка, JSON.\n" +
+                    "• `Dispatchers.IO` — блокирующее ожидание (I/O-bound): файлы, база, старые клиенты.",
+                analogy = "Сходить в соседний отдел за справкой и вернуться к своему столу.",
+                code = """
+                    suspend fun applyFilter(p: Photo) =
+                        withContext(Dispatchers.Default) {
+                            blur(p) // на фоне
+                        }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(
+            1,
+            "suspend-not-background",
+            description = "Шаг «На main»: suspend-функция считает 2 с прямо на главном потоке — пульс main " +
+                "стоит, экран завис. Шаг «Через withContext»: тот же расчёт идёт на Default, main свободен, " +
+                "результат показываем снова на main. CoroutineName — подпись дорожки.",
+        ),
+        Experiment(4, "pipeline"),
+        Own(
+            TheoryCard(
+                id = "main-safe-first-look",
+                title = "Main-Safe Function",
+                subtitle = "можно звать с главного потока",
+                definition = "Функция main-safe, если её можно вызвать с главного потока и он не замрёт: " +
+                    "в фон она уходит сама.\n" +
+                    "Переключает тот, кто делает долгую работу: репозиторий (сеть, база) или `PhotoFilters` " +
+                    "(расчёт). " +
+                    "Экран просто зовёт `applyFilter(photo)` в корутине и о потоках не думает.",
+                analogy = "Курьер сам выбирает маршрут: тебе нужно только дождаться посылку.",
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "where-withcontext-check",
+                title = "Где переключать",
+                subtitle = "проверь себя",
+                question = "`download` — блокирующий вызов. Где поставить `withContext` и с каким " +
+                    "диспетчером?",
+                code = """
+                    // экран
+                    scope.launch { show(repo.load()) }
+                    // репозиторий
+                    fun load() = api.download()
+                """.trimIndent(),
+                definition = "В репозитории, вокруг `api.download()`: `withContext(Dispatchers.IO)`. Тогда " +
+                    "`load()` main-safe, и экран зовёт её прямо из корутины.\n" +
+                    "Переключать на экране — значит повторять это в каждом месте вызова.",
+                analogy = "Розетку меняют в стене один раз, а не носят переходник к каждому прибору.",
+            ),
+        ),
+    ),
+)
+
+/*
+ * Ситуация «фильтры затормозили» → сколько потоков у диспетчеров → опыт: Default по числу ядер → блокирующее — в IO
+ * → опыт: сон на Default и на IO → проверь себя. Как выбирать между Default и IO, урок 10 уже сказал.
  */
 private val chooseDispatcher = Lesson(
-    number = 10,
+    number = 11,
     id = "choose-dispatcher",
     title = "Main, IO, Default",
-    question = "На каком потоке выполнять чтение файла, расчёт и обновление экрана?",
-    goal = "выбрать диспетчер под задачу: экран, вычисления или блокирующее ожидание.",
-    introduces = listOf("диспетчер", "Dispatchers.Main"),
+    question = "Почему чтение файлов на Default тормозит вычисления и сколько потоков у каждого диспетчера?",
+    goal = "выбрать диспетчер под задачу и не занять блокирующими вызовами потоки для вычислений.",
+    introduces = listOf("Dispatchers.Main"),
     requires = listOf(
+        "диспетчер",
         "главный поток",
         "пул потоков",
         "блокирующий вызов",
-        "I/O-bound",
         "CPU-bound",
         "withContext",
         "Dispatchers.Default",
@@ -38,14 +130,14 @@ private val chooseDispatcher = Lesson(
     steps = listOf(
         Own(
             TheoryCard(
-                id = "report-screen-situation",
-                title = "Файл, расчёт, экран",
+                id = "filters-slowed-down-situation",
+                title = "Фильтры затормозили",
                 subtitle = "ситуация",
-                definition = "Экран отчёта: прочитать файл старой библиотекой (она блокирует поток), " +
-                    "посчитать статистику (2 с работы процессора) и показать.\n" +
-                    "Три куска работы — три разных нужды: ждать, считать, рисовать. Какой поток дать " +
-                    "каждому?",
-                analogy = "Курьер, бухгалтер и продавец за прилавком — каждому своё рабочее место.",
+                definition = "Фильтры фото шли на `Dispatchers.Default` и работали быстро. Потом туда же " +
+                    "добавили чтение файлов старой библиотекой — она блокирует поток.\n" +
+                    "Теперь фильтр иногда стартует с задержкой в секунды, хотя процессор почти не занят. Куда " +
+                    "делись потоки?",
+                analogy = "Бухгалтерам поручили ждать курьеров — считать стало некому.",
             ),
         ),
         Own(
@@ -53,20 +145,12 @@ private val chooseDispatcher = Lesson(
                 id = "dispatchers-first-look",
                 title = "Dispatcher",
                 subtitle = "диспетчер",
-                definition = "Диспетчер решает, на каком потоке идёт корутина:\n" +
-                    "• `Dispatchers.Main` — один главный поток: экран.\n" +
-                    "• `Dispatchers.Default` — потоков по числу ядер: вычисления.\n" +
-                    "• `Dispatchers.IO` — до 64 потоков: блокирующее ожидание.",
-                analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
-                code = """
-                    val text = withContext(Dispatchers.IO) {
-                        file.readText()
-                    }
-                    val stats =
-                        withContext(Dispatchers.Default) {
-                            count(text)
-                        }
-                """.trimIndent(),
+                definition = "Диспетчер решает, на каком потоке идёт корутина. У каждого своё число потоков:\n" +
+                    "• `Dispatchers.Main` — один, главный: экран.\n" +
+                    "• `Dispatchers.Default` — по числу ядер: вычисления.\n" +
+                    "• `Dispatchers.IO` — до 64: блокирующее ожидание.\n" +
+                    "Как выбирать между Default и IO — урок 10; здесь — почему их не путают.",
+                analogy = "Диспетчер такси: решает, какая машина повезёт заказ, а машин у него столько, сколько есть.",
             ),
         ),
         Experiment(
@@ -119,7 +203,7 @@ private val chooseDispatcher = Lesson(
  * не больше 3 → проверь себя.
  */
 private val howManyAtOnce = Lesson(
-    number = 11,
+    number = 12,
     id = "how-many-at-once",
     title = "Сколько одновременно",
     question = "Как ограничить, сколько задач идёт одновременно?",
@@ -208,104 +292,6 @@ private val howManyAtOnce = Lesson(
                     "успевает начать все загрузки.\n" +
                     "Для suspend-кода лимит ставят `Semaphore(3)` и `withPermit`.",
                 analogy = "Три кассира могут принять хоть сто заказов, если еду готовят не они.",
-            ),
-        ),
-    ),
-)
-
-/*
- * Ситуация «какая корутина упала» → CoroutineContext → опыт: элементы по ключам → наследование → опыт: дети
- * берут контекст родителя → проверь себя.
- */
-private val contextAndInheritance = Lesson(
-    number = 12,
-    id = "coroutine-context",
-    title = "Контекст корутины",
-    question = "Что корутина несёт с собой и что передаёт детям?",
-    goal = "собрать контекст корутины через + и предсказать, что получит дочерняя корутина.",
-    introduces = listOf("CoroutineContext", "CoroutineName", "наследование контекста"),
-    requires = listOf("Job", "диспетчер", "launch", "дочерняя корутина", "withContext", "cancel"),
-    steps = listOf(
-        Own(
-            TheoryCard(
-                id = "which-coroutine-situation",
-                title = "Чья это корутина",
-                subtitle = "ситуация",
-                definition = "В логе: \"DefaultDispatcher-worker-3 @coroutine#17\". Какая из двадцати корутин " +
-                    "экрана это написала — непонятно.\n" +
-                    "Хочется подписать корутину и знать заранее, на каком потоке пойдёт `launch` внутри " +
-                    "неё и отменится ли он вместе с ней.",
-                analogy = "Посылка без накладной: что внутри и куда везти — не узнать.",
-            ),
-        ),
-        Own(
-            TheoryCard(
-                id = "coroutine-context-first-look",
-                title = "CoroutineContext",
-                subtitle = "контекст корутины",
-                definition = "Настройки корутины, по одному элементу на ключ:\n" +
-                    "• `Job` — сама корутина: ждать, отменять;\n" +
-                    "• диспетчер — на каком потоке;\n" +
-                    "• `CoroutineName` — имя для логов и отладки.\n" +
-                    "Элементы складывают через `+`, читают по ключу: `context[Job]`.",
-                analogy = "Накладная посылки: номер, маршрут, получатель.",
-                code = """
-                    scope.launch(
-                        Dispatchers.IO +
-                            CoroutineName("sync"),
-                    ) {
-                        val job = coroutineContext[Job]
-                    }
-                """.trimIndent(),
-            ),
-        ),
-        Experiment(
-            3,
-            "context-elements",
-            description = "Корутина A читает свой контекст по ключам. Диспетчер лежит под ключом " +
-                "ContinuationInterceptor; обработчик ошибок добавил scope экрана — он из модуля «Ошибки». " +
-                "+ заменяет имя A на B, minusKey убирает элемент.",
-        ),
-        Own(
-            TheoryCard(
-                id = "context-inheritance-first-look",
-                title = "Наследование",
-                subtitle = "что получает дочерняя корутина",
-                definition = "`launch` внутри корутины берёт её контекст: диспетчер, имя, свои элементы.\n" +
-                    "• Что передал в `launch` — заменяет элемент родителя.\n" +
-                    "• `Job` всегда новый — дочерний: отменят родителя — отменят и его.",
-                analogy = "Ребёнок живёт по адресу родителей, но паспорт у него свой.",
-                code = """
-                    scope.launch(CoroutineName("feed")) {
-                        launch { } // имя feed
-                        launch(CoroutineName("img")) { }
-                    }
-                """.trimIndent(),
-            ),
-        ),
-        Experiment(
-            3,
-            "inheritance",
-            description = "Родитель \"parent\" на Default. Первый ребёнок без своего имени — его дорожка и " +
-                "строки лога тоже \"parent\", но Job свой. Второй задаёт имя child2, остальное — от родителя.",
-        ),
-        Own(
-            TheoryCard(
-                id = "child-context-check",
-                title = "Что у ребёнка",
-                subtitle = "проверь себя",
-                question = "На каком диспетчере, с каким именем и с чьим Job идёт `save()`?",
-                code = """
-                    val ctx = Dispatchers.Main +
-                        CoroutineName("feed")
-                    scope.launch(ctx) {
-                        launch(Dispatchers.IO) { save() }
-                    }
-                """.trimIndent(),
-                definition = "• Диспетчер — `IO`: его передали в `launch`.\n" +
-                    "• Имя — \"feed\": унаследовано.\n" +
-                    "• `Job` — свой, дочерний от \"feed\": отменят \"feed\" — остановится и `save()`.",
-                analogy = "Командировка: отдел и начальник прежние, а город — новый.",
             ),
         ),
     ),

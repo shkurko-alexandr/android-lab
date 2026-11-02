@@ -4,13 +4,13 @@ import shkurko.lab.coroutines.app.lessons.LessonStep.Experiment
 import shkurko.lab.coroutines.app.lessons.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 1 — что такое корутина, suspend и withContext, чем это лучше потоков. */
+/** Модуль 1 — что такое корутина, как её запустить и чем это лучше потоков. */
 internal val firstCoroutineModule: LessonModule by lazy {
     LessonModule(
         number = 1,
         title = "Первая корутина",
-        subtitle = "launch, suspend, withContext — и чем это лучше потоков",
-        lessons = listOf(whatIsCoroutine, suspendIsNotBackground, whyCoroutinesWin),
+        subtitle = "launch, suspend, runBlocking — и чем это лучше потоков",
+        lessons = listOf(whatIsCoroutine, howToStartCoroutine, whyCoroutinesWin),
     )
 }
 
@@ -113,92 +113,89 @@ private val whatIsCoroutine = Lesson(
 )
 
 /*
- * Ситуация «suspend не помог» → withContext и диспетчеры → опыт: фриз и его починка → опыт: IO и Default в одной
- * корутине → main-safe → проверь себя.
+ * Ситуация «suspend не вызвать из onClick» → два моста: launch и runBlocking → опыт: delay против runBlocking на
+ * main → где runBlocking уместен → опыт: блокирующий вызов в корутине на main → проверь себя.
  */
-private val suspendIsNotBackground = Lesson(
+private val howToStartCoroutine = Lesson(
     number = 5,
-    id = "suspend-not-background",
-    title = "suspend — не фон",
-    question = "Почему suspend-функция всё равно подвешивает экран и как увести работу с главного потока?",
-    goal = "перенести тяжёлую работу в фон через withContext и сделать функцию безопасной для главного потока.",
-    introduces = listOf("withContext", "Dispatchers.Default", "Dispatchers.IO", "main-safe"),
-    requires = listOf("корутина", "suspend-функция", "главный поток", "блокирующий вызов", "I/O-bound", "CPU-bound"),
+    id = "how-to-start-coroutine",
+    title = "Как запустить корутину",
+    question = "Как вызвать suspend-функцию из обычного кода и не подвесить поток?",
+    goal = "запустить корутину из обычной функции через launch и понять, почему runBlocking на экране — фриз.",
+    introduces = listOf("runBlocking"),
+    requires = listOf("корутина", "launch", "scope", "suspend-функция", "delay", "главный поток", "блокирующий вызов"),
     steps = listOf(
         Own(
             TheoryCard(
-                id = "suspend-did-not-help-situation",
-                title = "suspend не помог",
+                id = "call-suspend-from-click-situation",
+                title = "Из обычной функции",
                 subtitle = "ситуация",
-                definition = "Фильтр для фото считается 2 секунды. Функцию пометили `suspend` и вызвали из " +
-                    "корутины экрана — а экран всё равно замер.\n" +
-                    "`suspend` говорит только, что функция **может** ждать. В другой поток он код не " +
-                    "переносит: расчёт идёт там, где его вызвали, — на главном.",
-                analogy = "Привычка прерываться — не навык делегировать: отложить задачу можешь, а делать её " +
-                    "всё равно тебе.",
+                definition = "`api.user()` — suspend-функция, а обработчик нажатия — обычная функция. Вызвать " +
+                    "одну из другой напрямую компилятор не даст: suspend-функцию зовут только из корутины.\n" +
+                    "Нужен мост: запустить корутину из обычного кода.",
+                analogy = "В служебный лифт не войти с улицы — нужен пропуск на вахте.",
                 code = """
-                    suspend fun applyFilter(p: Photo) =
-                        blur(p) // 2 с на главном
+                    fun onClick() {
+                        val user = api.user() // ошибка:
+                        // suspend — только из корутины
+                    }
                 """.trimIndent(),
             ),
         ),
         Own(
             TheoryCard(
-                id = "withcontext-first-look",
-                title = "withContext",
-                subtitle = "сходить в фон и вернуться",
-                definition = "`withContext(диспетчер) { … }` выполняет блок на другом потоке; корутина ждёт " +
-                    "результат и продолжает там, где была. Диспетчер — одна из настроек корутины (её " +
-                    "контекста), весь контекст — в уроке 12.\n" +
-                    "• `Dispatchers.Default` — вычисления (CPU-bound): фильтры, сортировка, JSON.\n" +
-                    "• `Dispatchers.IO` — блокирующее ожидание (I/O-bound): файлы, база, старые клиенты.",
-                analogy = "Сходить в соседний отдел за справкой и вернуться к своему столу.",
+                id = "launch-vs-runblocking-first-look",
+                title = "launch и runBlocking",
+                subtitle = "два моста",
+                definition = "• `scope.launch { … }` запускает корутину и сразу возвращается: поток свободен, " +
+                    "корутина живёт в scope.\n" +
+                    "• `runBlocking { … }` запускает и держит поток, пока корутина не закончится. `delay` " +
+                    "внутри поток отпускает, а сам `runBlocking` — нет.",
+                analogy = "Отдать посылку курьеру — или стоять у двери, пока её не доставят.",
                 code = """
-                    suspend fun applyFilter(p: Photo) =
-                        withContext(Dispatchers.Default) {
-                            blur(p) // на фоне
-                        }
+                    fun onClick() {
+                        scope.launch { show(api.user()) }
+                    }
+                    fun main() = runBlocking {
+                        println(api.user())
+                    }
                 """.trimIndent(),
             ),
         ),
         Experiment(
-            1,
-            "suspend-not-background",
-            description = "Шаг «На main»: suspend-функция считает 2 с прямо на главном потоке — пульс main " +
-                "стоит, экран завис. Шаг «Через withContext»: тот же расчёт идёт на Default, main свободен, " +
-                "результат показываем снова на main. CoroutineName — подпись дорожки.",
+            2,
+            "run-blocking",
+            description = "Корутина на main. Сначала delay(1 с) — пульс main идёт, поток свободен. Потом " +
+                "runBlocking { delay(1 с) } — пульс стоит: runBlocking держит main, пока блок не кончится. " +
+                "CoroutineName — подпись дорожки.",
         ),
-        Experiment(4, "pipeline"),
         Own(
             TheoryCard(
-                id = "main-safe-first-look",
-                title = "Main-Safe Function",
-                subtitle = "можно звать с главного потока",
-                definition = "Функция main-safe, если её можно вызвать с главного потока и он не замрёт: " +
-                    "в фон она уходит сама.\n" +
-                    "Переключает тот, кто делает долгую работу: репозиторий (сеть, база) или `PhotoFilters` " +
-                    "(расчёт). " +
-                    "Экран просто зовёт `applyFilter(photo)` в корутине и о потоках не думает.",
-                analogy = "Курьер сам выбирает маршрут: тебе нужно только дождаться посылку.",
+                id = "where-runblocking-fits",
+                title = "Где runBlocking уместен",
+                subtitle = "мост в обычный код",
+                definition = "• `fun main()` консольной программы: без него она закончится, не дождавшись " +
+                    "корутин.\n" +
+                    "• Старый код, который умеет только ждать, — и только на фоновом потоке.\n" +
+                    "На главном потоке Android — никогда: экран замрёт так же, как от `Thread.sleep`.",
+                analogy = "Стоять у двери можно дома в выходной, но не на кассе, где ждёт очередь.",
             ),
         ),
+        Experiment(1, "sleep-freezes-main"),
         Own(
             TheoryCard(
-                id = "where-withcontext-check",
-                title = "Где переключать",
+                id = "which-start-freezes-check",
+                title = "Что подвесит экран",
                 subtitle = "проверь себя",
-                question = "`download` — блокирующий вызов. Где поставить `withContext` и с каким " +
-                    "диспетчером?",
-                code = """
-                    // экран
-                    scope.launch { show(repo.load()) }
-                    // репозиторий
-                    fun load() = api.download()
-                """.trimIndent(),
-                definition = "В репозитории, вокруг `api.download()`: `withContext(Dispatchers.IO)`. Тогда " +
-                    "`load()` main-safe, и экран зовёт её прямо из корутины.\n" +
-                    "Переключать на экране — значит повторять это в каждом месте вызова.",
-                analogy = "Розетку меняют в стене один раз, а не носят переходник к каждому прибору.",
+                question = "Обработчик нажатия на главном потоке. Какой вариант подвесит экран на секунду?\n" +
+                    "1. `scope.launch { delay(1_000) }`\n" +
+                    "2. `runBlocking { delay(1_000) }`\n" +
+                    "3. `scope.launch { Thread.sleep(1_000) }`",
+                definition = "2 и 3.\n" +
+                    "• `runBlocking` держит main, пока блок не кончится, хоть внутри и `delay`.\n" +
+                    "• `Thread.sleep` — блокирующий вызов: корутина на main держит поток.\n" +
+                    "Не подвесит только 1: `launch` вернулся сразу, а `delay` отпускает поток.",
+                analogy = "Ждать звонка можно и за работой, а вот держать трубку у уха — уже нет.",
             ),
         ),
     ),
@@ -215,16 +212,7 @@ private val whyCoroutinesWin = Lesson(
     question = "Что выигрываешь, переводя код с потоков и колбэков на корутины, — и чего это не решает?",
     goal = "объяснить, чем корутины лучше потоков и колбэков, и где по-прежнему нужна осторожность.",
     introduces = listOf("гонка"),
-    requires = listOf(
-        "корутина",
-        "launch",
-        "suspend-функция",
-        "delay",
-        "поток",
-        "колбэк",
-        "withContext",
-        "Dispatchers.Default",
-    ),
+    requires = listOf("корутина", "launch", "suspend-функция", "delay", "поток", "колбэк"),
     steps = listOf(
         Own(
             TheoryCard(
@@ -279,20 +267,20 @@ private val whyCoroutinesWin = Lesson(
                 id = "coroutines-limits-check",
                 title = "Чего не решают",
                 subtitle = "проверь себя",
-                question = "Две корутины на `Dispatchers.Default` делают `count++` по 1000 раз. " +
-                    "Сколько будет в `count`?",
+                question = "Две корутины на главном потоке по 1000 раз прибавляют единицу к `count` (сначала 0). " +
+                    "Сколько получится?",
                 code = """
-                    var count = 0
-                    repeat(2) {
-                        scope.launch(Dispatchers.Default) {
-                            repeat(1000) { count++ }
+                    repeat(2) { scope.launch {
+                        repeat(1000) {
+                            val v = count
+                            delay(1) // пауза
+                            count = v + 1
                         }
-                    }
+                    } }
                 """.trimIndent(),
-                definition = "Скорее всего меньше 2000 — это гонка. На Default корутины идут на разных " +
-                    "потоках одновременно, а `count++` — три действия: прочитать, прибавить, записать. Обе " +
-                    "прочли 5, обе записали 6 — прибавление пропало.\n" +
-                    "Корутины упрощают ожидание и отмену, а общие данные надо защищать.",
+                definition = "Около 1000, а не 2000 — это гонка, хотя поток один. На `delay` корутина отдаёт " +
+                    "поток, вторая читает то же значение; обе записывают `v + 1` — прибавление пропало.\n" +
+                    "Корутины упрощают ожидание и отмену, а общие данные по-прежнему надо защищать.",
                 analogy = "Удобный календарь не мешает двум людям записаться на одно время.",
             ),
         ),
