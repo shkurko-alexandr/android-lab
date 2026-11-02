@@ -235,6 +235,17 @@ class ExperimentCodeTest {
     }
 
     @Test
+    fun topLevelValShadowedByLocalValOfBodyIsNotShownTwice() {
+        val studied = """
+            private val cores =
+                Runtime.getRuntime().availableProcessors()
+        """.trimIndent()
+        val body = "val cores = 4\nlog(\"ядер: ${'$'}cores\")"
+
+        assertEquals(emptyList<String>(), ExperimentCode.studied(body, listOf(studied)))
+    }
+
+    @Test
     fun unwrapsThreadBusyOfPlainThreadExperiments() {
         val body = """
             threadBusy("Thread.sleep") { Thread.sleep(2000) }

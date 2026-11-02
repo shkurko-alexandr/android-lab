@@ -62,7 +62,9 @@ object ExperimentCode {
     fun studied(code: String, sources: List<String>): List<String> {
         val bare = withoutStrings(code)
         val called = { name: String -> Regex("""\b$name\b""").containsMatchIn(bare) }
-        val all = sources.flatMap(::declarations)
+        // `val` верхнего уровня, который код объявляет у себя заново, — другая переменная: показывать его — дубль
+        val local = LOCAL_VAL.findAll(bare).map { it.groupValues[1] }.toSet()
+        val all = sources.flatMap(::declarations).filterNot { it.isVal && it.names.first() in local }
         // Класс, найденный по своему имени, забирает свои методы: однофамильцы в других классах не показываются.
         val byName = all.filter { called(it.names.first()) }
         val claimed = byName.flatMap { it.names.drop(1) }.toSet()
@@ -74,7 +76,7 @@ object ExperimentCode {
         }
     }
 
-    private data class Declaration(val names: List<String>, val text: String)
+    private data class Declaration(val names: List<String>, val text: String, val isVal: Boolean = false)
 
     /** Объявления верхнего уровня, кроме самой темы опытов. */
     private fun declarations(source: String): List<Declaration> {
@@ -96,7 +98,7 @@ object ExperimentCode {
                     } else {
                         MEMBER.findAll(text).map { it.groupValues[1] }.toList()
                     }
-                    found += Declaration(listOf(name) + members.filter { it != name }, text)
+                    found += Declaration(listOf(name) + members.filter { it != name }, text, isVal = kind == "val")
                     from = end
                 }
             }
@@ -261,6 +263,7 @@ object ExperimentCode {
     private val KDOC = Regex("""[ \t]*/\*\*[\s\S]*?\*/\n""")
     private val PRIVATE = Regex("""\bprivate (?!set\b)""")
     private val HIDDEN = setOf("watch()", "bodyFinished()")
+    private val LOCAL_VAL = Regex("""\b(?:val|var)\s+(\w+)""")
     private const val STRING = """"(?:[^"\\]|\\.)*""""
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")
     private val BLOCK = Regex("""\bblockThread\((\d[\d_]*)(?:, $STRING)?\)""")
