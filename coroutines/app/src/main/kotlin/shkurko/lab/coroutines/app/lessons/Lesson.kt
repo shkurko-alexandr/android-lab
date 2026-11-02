@@ -44,6 +44,15 @@ class Lesson(
     /** Ключи прогресса шагов — те же, что считает экран урока. */
     val stepIds: List<String> get() = stepIds(pages, experimentSteps.map { it.id }, cardSteps.map { it.cardId })
 
+    /**
+     * Номер карточки — в углу её страницы и в заголовке отзыва: у карточки теории — её номер в теории («2.3.4»),
+     * у своей — номер урока и место среди карточек урока («7.3»).
+     */
+    fun cardNumber(step: LessonStep.CardStep, theory: Theory): String = when (step) {
+        is LessonStep.TheoryRef -> theory.cardNumber(step.id).orEmpty()
+        is LessonStep.Own -> "$number.${cardSteps.indexOf(step) + 1}"
+    }
+
     /** На стартовом экране: вопрос урока и что он даст. */
     val summary: String get() = "$question\nПосле урока сможешь: $goal"
 

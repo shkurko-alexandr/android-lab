@@ -59,6 +59,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         steps = lesson.pages,
         cardIds = cards.map { it.id },
         cardTitles = cards.map { it.title },
+        cardNumbers = lesson.cardSteps.map { lesson.cardNumber(it, theory) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
     )
@@ -124,24 +125,21 @@ private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
  * черновик и оценка); своя карточка урока — раздел `lessons`, тема — код урока.
  */
 private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardStep, card: TheoryCard): FeedbackSubject {
-    val (part, topic, number) = when (step) {
+    val number = lesson.cardNumber(step, theory)
+    val (part, topic, title) = when (step) {
         is LessonStep.TheoryRef -> {
             val (theoryTopic, _) = checkNotNull(theory.findCard(card.id))
-            Triple(theory.partOf(theoryTopic).id, theoryTopic.id, theory.cardNumber(card.id).orEmpty())
+            Triple(theory.partOf(theoryTopic).id, theoryTopic.id, number)
         }
 
-        is LessonStep.Own -> Triple(
-            "lessons",
-            lesson.id,
-            "урока ${lesson.number}.${lesson.cardSteps.indexOf(step) + 1}",
-        )
+        is LessonStep.Own -> Triple("lessons", lesson.id, "урока $number")
     }
     return FeedbackSubject(
         kind = FeedbackKind.Theory,
         part = part,
         topic = topic,
         id = card.id,
-        title = "Оцените карточку $number",
+        title = "Оцените карточку $title",
         text = card.asText(),
         hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
         hasAnalogy = card.analogy.isNotBlank(),

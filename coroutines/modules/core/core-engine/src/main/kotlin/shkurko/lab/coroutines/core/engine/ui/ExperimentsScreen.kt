@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.core.engine.ui
 import android.content.res.Configuration
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
@@ -230,7 +232,18 @@ private fun TopicPageContent(
     experiment: @Composable (TopicPage.Experiment) -> Unit,
 ) = when (page) {
     TopicPage.Intro -> intro()
-    is TopicPage.Card -> feed?.card?.invoke(page.index)
+
+    is TopicPage.Card -> if (feed != null) {
+        // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве
+        Box(Modifier.fillMaxSize()) {
+            feed.card(page.index)
+            val number = feed.cardNumbers[page.index]
+            PageNumber(number, "Карточка $number", Modifier.align(Alignment.BottomEnd))
+        }
+    } else {
+        Unit
+    }
+
     is TopicPage.Experiment -> experiment(page)
 }
 

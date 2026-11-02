@@ -87,20 +87,34 @@ internal fun ExperimentPage(
 
             Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = experiment.logThreads)
         }
-        Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(fontSize = numberStyle.fontSize * TOPIC_SCALE)) { append("$topic.") }
-                append("$number")
-            },
-            style = numberStyle,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = LabTheme.spacing.m)
-                .semantics { contentDescription = "Тема $topic, опыт $number" },
-        )
+        PageNumber("$topic.$number", "Тема $topic, опыт $number", Modifier.align(Alignment.BottomEnd))
     }
+}
+
+/**
+ * Крупный бледный номер страницы в правом нижнем углу — у опыта и у карточки урока: «3.7», «2.3.4». Последнее
+ * число крупно, всё до него — мельче ([TOPIC_SCALE]): опознать страницу, не споря с её номером.
+ */
+@Composable
+internal fun PageNumber(number: String, description: String, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.displayLarge
+    val prefix = number.substringBeforeLast('.', missingDelimiterValue = "")
+    Text(
+        buildAnnotatedString {
+            if (prefix.isNotEmpty()) {
+                withStyle(SpanStyle(fontSize = style.fontSize * TOPIC_SCALE)) {
+                    append("$prefix.")
+                }
+            }
+            append(number.substringAfterLast('.'))
+        },
+        style = style,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
+        modifier = modifier
+            .padding(end = LabTheme.spacing.m)
+            .semantics { contentDescription = description },
+    )
 }
 
 /**
