@@ -7,11 +7,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 
 // Урок 2: опыты для экрана. Что изучаем — в Builders.kt.
@@ -25,6 +28,28 @@ val buildersExperiments = ExperimentTopic(
         val api = FakeShopApi(tracer)
 
         listOf(
+            Experiment(
+                id = "run-blocking",
+                title = "launch и runBlocking",
+                logThreads = true,
+                description =
+                    "Корутина на main. Сначала delay(1 с) — пульс main идёт: корутина ждёт, поток свободен. " +
+                        "Потом runBlocking { delay(1 с) } — пульс стоит: delay внутри отпускает поток, но сам " +
+                        "runBlocking держит main, пока блок не кончится.",
+                timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
+            ) {
+                scope.launch(CoroutineName("кнопка")) {
+                    watch()
+                    log("delay: main свободен")
+                    pause(1000)
+                    log("runBlocking: main занят")
+                    blocking("runBlocking") {
+                        runBlocking { delay(1000) }
+                    }
+                    log("main снова свободен")
+                }
+            },
+
             Experiment(
                 id = "launch-job",
                 title = "launch → Job",

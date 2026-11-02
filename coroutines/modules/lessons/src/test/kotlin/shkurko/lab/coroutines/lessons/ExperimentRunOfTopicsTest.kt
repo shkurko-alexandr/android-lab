@@ -485,7 +485,7 @@ class ExperimentRunOfTopicsTest {
          * время не показывает — окно подбирать на эмуляторе. Ключ — «тема.опыт»: id в разных темах повторяются.
          */
         val REAL_THREADS = setOf(
-            "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
+            "1.sleep-freezes-main", "1.suspend-not-background", "2.run-blocking", "1.callback-to-suspend", "1.cancel-suspend",
             "3.with-context-temporary", "4.default-cpu", "4.default-blocking", "4.unconfined", "4.immediate-compare",
             "4.limited-parallelism", "4.pipeline",
             "6.cpu-loop-ignores-cancel", "6.blocking-cancel", "6.catch-swallows-cancel",
