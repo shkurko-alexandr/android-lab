@@ -16,6 +16,8 @@ import kotlin.math.abs
  * Свайп за край листалки: пейджер на первой или последней странице не может сдвинуться, и остаток жеста приходит
  * сюда (`Modifier.nestedScroll` над пейджером). Отпустили палец, протянув дальше [threshold] px, — [onEdge]:
  * `forward` — тянули влево (вперёд). Сам переход — тот же, что у тапа ([pageMove]).
+ * Срабатывает сразу при отпускании (`onPreFling`), а не после броска: иначе соседняя тема ждала бы, пока пейджер
+ * доиграет отскок края, — пауза между жестом и сдвигом выглядела как подвисание.
  */
 class EdgeSwipe(private val threshold: Float, private val onEdge: (forward: Boolean) -> Unit) : NestedScrollConnection {
     private var pulled = 0f
@@ -25,7 +27,7 @@ class EdgeSwipe(private val threshold: Float, private val onEdge: (forward: Bool
         return Offset.Zero
     }
 
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+    override suspend fun onPreFling(available: Velocity): Velocity {
         val distance = pulled
         pulled = 0f
         if (abs(distance) > threshold) onEdge(distance < 0)

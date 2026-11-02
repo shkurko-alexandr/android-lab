@@ -14,7 +14,18 @@ class EdgeSwipeTest {
 
     private fun swipe(vararg leftovers: Float, source: NestedScrollSource = NestedScrollSource.UserInput) {
         leftovers.forEach { edge.onPostScroll(Offset.Zero, Offset(it, 0f), source) }
-        runBlocking { edge.onPostFling(Velocity.Zero, Velocity.Zero) }
+        runBlocking {
+            edge.onPreFling(Velocity.Zero)
+            edge.onPostFling(Velocity.Zero, Velocity.Zero)
+        }
+    }
+
+    @Test
+    fun edgeMoveFiresWhenFingerLiftsNotAfterPagerSettles() {
+        edge.onPostScroll(Offset.Zero, Offset(-150f, 0f), NestedScrollSource.UserInput)
+        // палец отпущен: дальше пейджер доигрывает отскок, и только потом пришёл бы onPostFling — переход ждал бы его
+        runBlocking { edge.onPreFling(Velocity.Zero) }
+        assertEquals(listOf(true), moves)
     }
 
     @Test
