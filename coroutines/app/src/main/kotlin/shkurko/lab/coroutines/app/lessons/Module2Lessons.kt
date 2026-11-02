@@ -97,18 +97,23 @@ private val launchAndJob = Lesson(
                 id = "refresh-job-check",
                 title = "Одна загрузка",
                 subtitle = "проверь себя",
-                question = "Как переписать `onRefresh`, чтобы при повторном нажатии старая загрузка " +
-                    "останавливалась, а новая начиналась?",
-                code = """
+                question = "`onRefresh` просто делает `scope.launch { loadFeed() }`. Как переписать, чтобы " +
+                    "повторное нажатие останавливало старую загрузку?",
+                definition = "Хранить `Job` последней загрузки полем класса и отменять перед новым `launch` — " +
+                    "список не мигает.\n" +
+                    "Фильтр быстрых кликов (throttle) спасёт от двойного тапа, но не от нажатия через 3 с.",
+                bad = """
                     fun onRefresh() {
                         scope.launch { loadFeed() }
                     }
                 """.trimIndent(),
-                definition = "Хранить `Job` последней загрузки и отменять его перед новым `launch`:\n" +
-                    "`job?.cancel()`\n" +
-                    "`job = scope.launch { loadFeed() }`\n" +
-                    "Список больше не мигает: пишет только последняя загрузка.",
-                analogy = "Перезаказал такси — первую машину отменил, а не ждёшь две.",
+                good = """
+                    private var job: Job? = null
+                    fun onRefresh() {
+                        job?.cancel()
+                        job = scope.launch { loadFeed() }
+                    }
+                """.trimIndent(),
             ),
         ),
     ),
