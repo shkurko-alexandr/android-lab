@@ -52,7 +52,7 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
  * из теории (тот же код — те же черновик и оценка), отзыв об опыте — как из «Опытов».
  */
 @Composable
-fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress, theory: Theory) {
+fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: ExperimentProgress, theory: Theory) {
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
     val cards = remember(lesson) { lesson.cardSteps.map { it.shown(theory) } }
     val feed = LessonFeed(
@@ -69,8 +69,12 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
         topicCount = lessons.maxOf { it.number },
         progress = progress,
         onBack = nav::back,
+        initialStep = step,
         onNextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
-        onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous -> { showLesson(previous) } },
+        // назад со старта — на последний шаг прошлого урока, как в «Опытах»
+        onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous ->
+            { showLesson(previous, previous.steps.lastIndex) }
+        },
         onHome = { nav.backTo(Route.Home) },
         feedback = { experiment, _, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
         nightPalette = night,
@@ -109,10 +113,10 @@ private val timeLogWriter = Dispatchers.IO.limitedParallelism(1)
  * Соседний урок — вместо текущего, а под ним — список уроков его модуля: «назад» ведёт к модулю урока, даже если
  * листание перешло в другой модуль, а стек не растёт от урока к уроку.
  */
-private fun LabShellScope.showLesson(lesson: Lesson) {
+private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
     nav.backTo(Route.Lessons)
     nav.open(Route.LessonModule(moduleOf(lesson).number))
-    nav.open(Route.Lesson(lesson.number))
+    nav.open(Route.Lesson(lesson.number, step))
 }
 
 /**

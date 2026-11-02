@@ -58,7 +58,7 @@ class MainActivity : LabActivity() {
                     topicCount = experimentTopics.maxOf { it.number }, // «Тема 5 из 21»
                     progress = progress,
                     onBack = nav::back,
-                    initialExperiment = route.experiment,
+                    initialStep = route.experiment,
                     // следующая тема — вместо текущей, чтобы «назад» вело к списку тем
                     onNextTopic = experimentTopics.getOrNull(experimentTopics.indexOf(topic) + 1)?.let { next ->
                         {
@@ -111,7 +111,14 @@ class MainActivity : LabActivity() {
                 lessonProgress,
             )
 
-            is Route.Lesson -> LessonFeedScreen(lessons.first { it.number == route.number }, lessonProgress, theory)
+            is Route.Lesson -> LessonFeedScreen(
+                lessons.first {
+                    it.number == route.number
+                },
+                route.step,
+                lessonProgress,
+                theory,
+            )
 
             Route.Home -> HomeScreen(progress, lessonProgress)
 

@@ -56,9 +56,10 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * идущего опыта останавливает его, уход с экрана отменяет всё. Решения — в [ExperimentsScreenState], [TopicProgress]
  * и [shkurko.lab.coroutines.core.engine.run.ExperimentControl]; здесь — раскладка.
  *
- * @param initialExperiment с какого опыта открыть (ссылка с карточки теории); null — со стартового экрана.
+ * @param initialStep с какого шага открыть (с нуля: ссылка с карточки теории, «назад» из следующей темы); null —
+ *   со стартового экрана.
  * @param onNextTopic к следующей теме — кнопка на последнем опыте; null — «К темам».
- * @param onPreviousTopic жест «назад» со стартового экрана — к последнему опыту прошлой темы; null — [onBack].
+ * @param onPreviousTopic жест «назад» со стартового экрана — к последнему шагу прошлой темы; null — [onBack].
  * @param allTopics все темы опытов — для процента в финале (жест «вперёд» на последнем опыте последней темы).
  * @param onOpenTheory «Повторить теорию» в финале опытов; null — кнопки нет.
  * @param feedback кнопка отзыва об опыте в нижней панели (опыт, его номер в теме и текст вкладки «Код»); рисует её приложение.
@@ -74,7 +75,7 @@ fun ExperimentsScreen(
     progress: ExperimentProgress,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    initialExperiment: Int? = null,
+    initialStep: Int? = null,
     onNextTopic: (() -> Unit)? = null,
     onPreviousTopic: (() -> Unit)? = null,
     allTopics: List<ExperimentTopic> = listOf(topic),
@@ -98,7 +99,7 @@ fun ExperimentsScreen(
     val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed?.cardIds.orEmpty()) }
     val topicProgress = remember(allProgress, stepIds) { TopicProgress(topic.number, stepIds, allProgress, kind.step) }
     val exits = TopicExits(onBack, onNextTopic, onPreviousTopic, hasCourseEnd = kind == TopicKind.Experiments)
-    val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialExperiment), exits)
+    val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialStep), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
     val pageShown by rememberUpdatedState(onPageShow)

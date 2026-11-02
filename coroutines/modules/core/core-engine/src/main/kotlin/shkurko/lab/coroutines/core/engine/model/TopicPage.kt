@@ -31,9 +31,11 @@ class TopicPages(val steps: List<TopicPage>) {
     /** Номер шага (с нуля) — место на полосе шагов; у стартового экрана — -1. */
     fun stepOf(page: TopicPage): Int = steps.indexOf(page)
 
-    /** Ссылка с карточки ведёт на опыт [experiment]; нет такого — на стартовый экран. */
-    fun link(experiment: Int?): TopicPage =
-        experiment?.let { TopicPage.Experiment(it) }?.takeIf { it in steps } ?: TopicPage.Intro
+    /**
+     * Открыть тему сразу на шаге [step] (с нуля; в теме опытов это номер опыта): ссылка с карточки теории, «назад»
+     * со старта — на последний шаг прошлой темы или урока. Нет такого шага — стартовый экран.
+     */
+    fun link(step: Int?): TopicPage = step?.let(steps::getOrNull) ?: TopicPage.Intro
 
     companion object {
         /** Тема опытов: стартовый экран и [count] опытов подряд. */

@@ -23,6 +23,14 @@ class TopicPageTest {
     }
 
     @Test
+    fun linkToLastStepOfLessonOpensThatStepEvenIfItIsCard() {
+        // «назад» со старта урока — на последний шаг прошлого урока, а там обычно карточка «проверь себя»
+        val pages = TopicPages(listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1)))
+        assertEquals(TopicPage.Card(1), pages.link(2))
+        assertEquals(TopicPage.Experiment(0), pages.link(1))
+    }
+
+    @Test
     fun lessonPagesMixCardsAndExperimentsInFeedOrder() {
         val pages = TopicPages(
             listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1), TopicPage.Experiment(1)),
