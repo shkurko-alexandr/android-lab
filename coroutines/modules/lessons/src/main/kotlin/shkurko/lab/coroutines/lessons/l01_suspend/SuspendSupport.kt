@@ -11,6 +11,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.kit.designsystem.text.plural
 
 // Урок 1: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
 
@@ -65,8 +66,9 @@ private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tr
 suspend fun Tracer.measure(label: String, block: suspend () -> Unit) {
     log("$label…")
     val report = measureSpawn { withContext(measureThread) { block() } }
-    val memory = report.memoryMb?.let { ", память +$it МБ" }.orEmpty()
-    log("$label: потоков +${report.threads}$memory, ${report.totalMs} мс")
+    log("+ ${plural(report.threads, "поток", "потока", "потоков")}")
+    report.memoryMb?.let { log("+ $it МБ памяти") }
+    log("${report.totalMs} мс")
 }
 
 /** Итог замера: прибавка потоков и памяти на пике (память — null, если система её не сообщает). */
