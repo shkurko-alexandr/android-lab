@@ -65,6 +65,7 @@ private val whyScreenFreezes = Lesson(
                 analogy = "Jank — заикание в разговоре, ANR — собеседник замолчал, и ты кладёшь трубку.",
             ),
         ),
+        Experiment(0, "anr"),
         Own(
             TheoryCard(
                 id = "freezing-handler-check",

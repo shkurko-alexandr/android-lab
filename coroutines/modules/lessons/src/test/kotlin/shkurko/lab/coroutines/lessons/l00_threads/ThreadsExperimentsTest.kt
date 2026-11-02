@@ -42,7 +42,7 @@ class ThreadsExperimentsTest {
     }
 
     private companion object {
-        const val MAX_MS = 6_000L
+        const val MAX_MS = 15_000L // ANR вживую — 12 с сна на главном потоке
         const val POLL_MS = 20L
     }
 }

@@ -33,6 +33,21 @@ val threadsExperiments = ExperimentTopic(
             },
 
             Experiment(
+                id = "anr",
+                title = "ANR вживую",
+                description = "Главный поток уснёт на 12 с. Сразу коснись заголовка вверху экрана: касание ждёт " +
+                    "ответа, и через ~5 с система покажет «Приложение не отвечает» — это ANR. «Подождать» — " +
+                    "поток проснётся, и диалог уйдёт сам. «Закрыть» тоже можно: прогресс сохранён.",
+                timeline = Timeline(mainPulse = true, startWindow = 13.seconds, lanes = TimelineLanes.THREADS),
+                logThreads = true,
+                plainThreads = true,
+            ) {
+                logPlain("main засыпает — коснись заголовка")
+                threadBusy("Thread.sleep(12000)") { Thread.sleep(12_000) }
+                logPlain("проснулся: касания снова обрабатываются")
+            },
+
+            Experiment(
                 id = "one-thread-queue",
                 title = "Очередь на поток",
                 description = "Три запроса по 1 с отдали одному фоновому потоку loader. Thread.sleep — " +
