@@ -19,7 +19,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
@@ -103,7 +105,10 @@ internal fun ExperimentPageBar(
     )
 }
 
-/** Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. */
+/**
+ * Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. Место под вкладки
+ * опыта держит невидимая заглушка: иначе на стыке карточки и опыта pager меняет высоту посреди листания и дёргается.
+ */
 @Composable
 internal fun CardPageBar(
     state: ExperimentsScreenState,
@@ -111,15 +116,27 @@ internal fun CardPageBar(
     onNext: () -> Unit,
     nextKind: NextKind,
     feedback: @Composable () -> Unit,
-) = ExperimentBottomBar(
-    landscape = landscape,
-    tabs = {},
-    step = {},
-    feedback = feedback,
-    onPrevious = state::previous,
-    onNext = onNext,
-    nextKind = nextKind,
-)
+) {
+    if (!landscape) {
+        ExperimentTabs(
+            Tab.entries,
+            Tab.Code,
+            logSize = 0,
+            onTab = {},
+            modifier = Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.screen).alpha(0f)
+                .clearAndSetSemantics {},
+        )
+    }
+    ExperimentBottomBar(
+        landscape = landscape,
+        tabs = {},
+        step = {},
+        feedback = feedback,
+        onPrevious = state::previous,
+        onNext = onNext,
+        nextKind = nextKind,
+    )
+}
 
 @Composable
 private fun BarRow(content: @Composable RowScope.() -> Unit) {
