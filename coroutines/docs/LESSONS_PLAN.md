@@ -91,7 +91,7 @@
 2. async и await: запустить сразу, забрать результат
 3. Опыт: по очереди 2 с, через async 1 с
 4. Ошибка в async: всё или ничего, `runCatching` — по отдельности
-5. Опыт: ошибка одного из пяти файлов
+5. Опыт: ошибка в async — «всё или ничего» и «по отдельности» в одном запуске
 6. Проверь себя: `async { }.await()` подряд — сколько займёт?
 
 ### У9. Где живут корутины
@@ -163,7 +163,7 @@
 | У5 ✓ | `1/suspend-not-background`, `4/pipeline` | свои: ситуация, withContext, main-safe, проверь себя |
 | У6 ✓ | `1/threads-1000`, `1/callback-to-suspend` (описания урока) | свои: колбэки и корутины, почему дёшево, проверь себя |
 | У7 ✓ | `2/launch-job`, `5/parent-waits` (описания урока) | свои: ситуация, Job, дочерняя корутина, проверь себя |
-| У8 ✓ | `2/sequential`, `8/one-error-cancels-all` (описания урока) | свои: ситуация, async и await, ошибка в async, проверь себя |
+| У8 ✓ | `2/sequential`, `2/async-error` (описания урока; `8/one-error-cancels-all` — громоздкий для урока) | свои: ситуация, async и await, ошибка в async, проверь себя |
 | У9 ✓ | `17/rotation`, `2/coroutine-scope-waits` (описания урока) | свои: ситуация, scope ViewModel и экрана, coroutineScope, проверь себя |
 | У10 ✓ | `4/default-cpu`, `4/default-blocking` (описания урока) | свои: ситуация, диспетчер, блокировка — в IO, проверь себя |
 | У11 ✓ | `4/limited-parallelism`, `8/semaphore-limit` (описания урока) | свои: ситуация, limitedParallelism, Semaphore, проверь себя |

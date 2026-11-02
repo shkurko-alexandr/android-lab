@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.l02_builders
 
+import java.io.IOException
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 2: подставки для опытов (фейковые API, замеры). Смотреть не обязательно.
@@ -15,6 +16,14 @@ class FakeShopApi(private val tracer: Tracer, private val latencyMs: Long = 1000
     suspend fun user(): String = call("getUser", "Алиса")
 
     suspend fun orders(): List<String> = call("getOrders", listOf("#101", "#102"))
+
+    /** Заказы без сети: запрос падает на полпути с IOException. */
+    suspend fun ordersOffline(): List<String> {
+        tracer.watch()
+        tracer.log("→ getOrders: запрос")
+        tracer.pause(latencyMs / 2, "getOrders")
+        throw IOException("нет сети")
+    }
 
     suspend fun recommendations(): List<String> = call("getRecommendations", listOf("книга", "чай"), latencyMs * 3 / 2)
 

@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -77,6 +78,43 @@ val buildersExperiments = ExperimentTopic(
                     },
                 ),
             ),
+
+            Experiment(
+                id = "async-error",
+                title = "Ошибка в async",
+                description =
+                    "Без сети orders падает через 0,5 с. \"целиком\" (всё или ничего): соседний user отменён ✕, " +
+                        "родитель упал 💥. \"по частям\": runCatching внутри async — у каждого свой Result, " +
+                        "user пришёл ✓. awaitAll — дождаться всех.",
+                timeline = Timeline(logEnds = true),
+            ) {
+                scope.launch(CoroutineName("целиком")) {
+                    watch()
+                    val u = async(CoroutineName("user")) {
+                        api.user()
+                    }
+                    val o = async(CoroutineName("orders")) {
+                        api.ordersOffline()
+                    }
+                    val all = suspended("awaitAll") {
+                        awaitAll(u, o)
+                    }
+                    log("готово: $all") // не напечатается
+                }
+                scope.launch(CoroutineName("по частям")) {
+                    watch()
+                    val u = async(CoroutineName("user")) {
+                        runCatching { api.user() }
+                    }
+                    val o = async(CoroutineName("orders")) {
+                        runCatching { api.ordersOffline() }
+                    }
+                    val all = suspended("awaitAll") {
+                        awaitAll(u, o)
+                    }
+                    all.forEach { log("$it") }
+                }
+            },
 
             Experiment(
                 id = "lazy-async",

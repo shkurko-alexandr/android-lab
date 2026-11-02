@@ -190,11 +190,11 @@ private val asyncAndAwait = Lesson(
             ),
         ),
         Experiment(
-            8,
-            "one-error-cancels-all",
-            description = "Пять файлов, третий падает через 0,5 с. mapParallel — async на каждый и awaitAll " +
-                "(дождаться всех): остальные отменены ✕, \"loader\" упал 💥. mapSettled — у каждого свой " +
-                "результат: четыре докачались ✓.",
+            2,
+            "async-error",
+            description = "Два запуска рядом, orders без сети падает через 0,5 с. \"целиком\" — всё или ничего: " +
+                "user отменён ✕, родитель упал 💥. \"по частям\": runCatching — у каждого свой Result, user ✓. " +
+                "awaitAll — дождаться всех, CoroutineName — подпись дорожки.",
         ),
         Own(
             TheoryCard(
