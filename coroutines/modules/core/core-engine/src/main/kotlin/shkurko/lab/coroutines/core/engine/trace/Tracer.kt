@@ -204,11 +204,25 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private var sink = 0L
 
     /**
-     * Обычный поток (не корутина) занят [block] — на дорожке потоков штриховка с подписью [label].
+     * Обычный поток (не корутина) ждёт в [block] — на дорожке потоков штриховка с подписью [label].
      * `tracer.threadBusy("ждёт сервер") { Thread.sleep(2000) }` — так видно поток старого API рядом с корутинами.
+     * В опыте без корутин ось времени начинает первая такая работа (иначе её начинает [watch]).
      */
-    fun <T> threadBusy(label: String, block: () -> T): T {
-        val work = ThreadWork(ids.incrementAndGet(), currentThreadName(), label, now(), seq = events.incrementAndGet())
+    fun <T> threadBusy(label: String, block: () -> T): T = threadSegment(label, SegmentKind.BLOCKED, block)
+
+    /** Обычный поток считает в [block] — сплошная полоса: поток занят работой, а не ожиданием. */
+    fun <T> threadComputes(label: String, block: () -> T): T = threadSegment(label, SegmentKind.RUNNING, block)
+
+    private fun <T> threadSegment(label: String, kind: SegmentKind, block: () -> T): T {
+        origin.compareAndSet(NO_AXIS, clock())
+        val work = ThreadWork(
+            ids.incrementAndGet(),
+            currentThreadName(),
+            label,
+            now(),
+            seq = events.incrementAndGet(),
+            kind = kind,
+        )
         _snapshot.update { it.copy(threadWork = it.threadWork + work) }
         try {
             return block()

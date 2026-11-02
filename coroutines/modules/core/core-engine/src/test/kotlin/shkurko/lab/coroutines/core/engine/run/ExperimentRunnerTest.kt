@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.isBusy
+import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
 
 class ExperimentRunnerTest {
 
@@ -55,5 +56,22 @@ class ExperimentRunnerTest {
         done.complete(Unit)
         testScheduler.runCurrent()
         assertFalse(tracer.isBusy(scopeJob))
+    }
+
+    @Test
+    fun plainThreadExperimentIsBusyWhileThreadWorksAndShortlyAfter() {
+        var now = 0L
+        val clocked = Tracer { now }
+        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 0), "потоки ещё стартуют")
+        assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "ни один поток не работал")
+
+        val worker = Thread { clocked.threadBusy("sleep") { Thread.sleep(200) } }.apply { start() }
+        Thread.sleep(50)
+        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "поток занят")
+        worker.join()
+        now += 50
+        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "пауза между задачами одного потока")
+        now += 1_000
+        assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 2_000))
     }
 }

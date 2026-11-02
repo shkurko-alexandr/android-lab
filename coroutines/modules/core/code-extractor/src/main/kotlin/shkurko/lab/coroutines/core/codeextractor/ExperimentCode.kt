@@ -214,7 +214,8 @@ object ExperimentCode {
     }
 
     /**
-     * `x = suspended("…") {` (или `blocking`) + строки + `}` на том же отступе → `x = <первая строка>`, остальные — на отступ левее.
+     * `x = suspended("…") {` (или `blocking`, `threadBusy`) + строки + `}` на том же отступе → `x = <первая строка>`,
+     * остальные — на отступ левее.
      */
     private fun unwrapSuspended(lines: List<String>): List<String> {
         val out = mutableListOf<String>()
@@ -263,8 +264,10 @@ object ExperimentCode {
     private const val STRING = """"(?:[^"\\]|\\.)*""""
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")
     private val BLOCK = Regex("""\bblockThread\((\d[\d_]*)(?:, $STRING)?\)""")
-    private val SUSPENDED_INLINE = Regex("""\b(?:suspended|blocking)\($STRING\) \{ (.*) \}""")
-    private val SUSPENDED_OPEN = Regex("""(.*)\b(?:suspended|blocking)\($STRING\) \{""")
+
+    // threadBusy, threadComputes — запись работы обычного потока (опыты без корутин): на вкладке виден только блок
+    private val SUSPENDED_INLINE = Regex("""\b(?:suspended|blocking|threadBusy|threadComputes)\($STRING\) \{ (.*) \}""")
+    private val SUSPENDED_OPEN = Regex("""(.*)\b(?:suspended|blocking|threadBusy|threadComputes)\($STRING\) \{""")
 
     private fun String.indexOfFirstNonSpace(from: Int): Int =
         (from until length).firstOrNull { !this[it].isWhitespace() } ?: -1

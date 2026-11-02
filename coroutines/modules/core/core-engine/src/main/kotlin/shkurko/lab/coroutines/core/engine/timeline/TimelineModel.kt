@@ -6,6 +6,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Lane
 import shkurko.lab.coroutines.core.engine.trace.LaneStatus
 import shkurko.lab.coroutines.core.engine.trace.SegmentKind
+import shkurko.lab.coroutines.core.engine.trace.ThreadWork
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 
 /**
@@ -21,11 +22,13 @@ data class TimelineModel(
     /** Потоки в легенде — как дорожки потоков: main, потом по номеру. */
     val legendThreads: List<String>,
     private val lanes: List<Lane>,
+    /** Работа обычных потоков, которую видно на дорожках потоков: в опыте без корутин — всё, что есть на таймлайне. */
+    private val work: List<ThreadWork> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = lanes.isEmpty()
-    val anyActive: Boolean get() = lanes.any { it.status == LaneStatus.ACTIVE }
+    val isEmpty: Boolean get() = lanes.isEmpty() && work.isEmpty()
+    val anyActive: Boolean get() = lanes.any { it.status == LaneStatus.ACTIVE } || work.any { it.endMs == null }
 
-    fun windowMs(now: Long, startMs: Long): Long = timelineWindowMs(lanes, now, startMs)
+    fun windowMs(now: Long, startMs: Long): Long = timelineWindowMs(lanes, now, startMs, work)
 
     companion object {
         fun of(snapshot: TraceSnapshot, view: TimelineLanes, mode: TimelineMode): TimelineModel {
@@ -59,10 +62,11 @@ data class TimelineModel(
             }
             return TimelineModel(
                 rows = rows,
-                legend = legendOf(lanes, showCoroutines, threadWork = work.isNotEmpty()),
+                legend = legendOf(lanes, showCoroutines, threadKinds = work.map { it.kind }.toSet()),
                 threadColors = threads,
                 legendThreads = threads.sortedWith(threadRowOrder),
                 lanes = lanes,
+                work = work,
             )
         }
     }
@@ -188,11 +192,11 @@ private fun threadTrack(row: ThreadRow, labelCoroutines: Boolean): TimelineRow.T
  * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
  * Начинается с [startMs] — окна, которое опыт задал с первого кадра ([Timeline.startWindow]), вверх до секунды.
  */
-fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L): Long {
-    val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE }) {
+fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L, work: List<ThreadWork> = emptyList()): Long {
+    val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE } || work.any { it.endMs == null }) {
         now
     } else {
-        lanes.maxOfOrNull { it.endMs ?: 0L } ?: 0L
+        maxOf(lanes.maxOfOrNull { it.endMs ?: 0L } ?: 0L, work.maxOfOrNull { it.endMs ?: 0L } ?: 0L)
     }
     // Ступени Фибоначчи: окно растёт в ~1,6 раза — редко и без большой пустоты справа. Конец — не дальше 90 % окна:
     // полоса видна целиком, с меткой конца, а не срезана краем.
@@ -235,12 +239,16 @@ data class LegendContent(val bars: List<BarStyle>, val marks: List<LaneMark>)
 /** Отмена, после которой корутина работала дольше этого, видна меткой ⊘ — её объясняет легенда. */
 internal const val LEGEND_CANCEL_GAP_MS = 100L
 
-internal fun legendOf(lanes: List<Lane>, coroutineLanes: Boolean = true, threadWork: Boolean = false): LegendContent {
+internal fun legendOf(
+    lanes: List<Lane>,
+    coroutineLanes: Boolean = true,
+    threadKinds: Set<SegmentKind> = emptySet(),
+): LegendContent {
     // на дорожках потоков нет ни пунктира (приостановленная корутина — ни на одном потоке), ни значков корутин;
-    // поток без корутины ([threadWork]) — штриховка
+    // поток без корутины ([threadKinds]) — штриховка, если ждёт, и сплошная, если считает
     val styles = (
         lanes.flatMap { lane -> lane.segments.map { barStyle(it.kind) } } +
-            listOfNotNull(BarStyle.HATCHED.takeIf { threadWork })
+            threadKinds.map(::barStyle)
         )
         .toSet()
         .filter { coroutineLanes || it.onThreadRows }

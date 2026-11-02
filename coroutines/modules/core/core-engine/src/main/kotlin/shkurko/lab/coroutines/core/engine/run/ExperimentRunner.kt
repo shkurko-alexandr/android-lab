@@ -11,6 +11,7 @@ import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.isBusy
+import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
 import shkurko.lab.coroutines.core.engine.trace.uiScope
 
 /**
@@ -52,18 +53,24 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
         tracer.logEnds = experiment.timeline?.logEnds == true
     }
 
+    /** Когда запустили опыт на обычных потоках ([Experiment.plainThreads]); null — опыт на корутинах. */
+    private var plainThreadsSince: Long? = null
+
     /** Шаг [step] опыта; таймлайн к нему готовит [prepare]. */
     override fun run(experiment: Experiment, step: Int) {
         val current = experiment.steps[step]
         tracer.logRun(if (experiment.steps.size == 1) experiment.title else current.label)
+        plainThreadsSince = if (experiment.plainThreads) System.currentTimeMillis() else null
         current.run()
     }
 
     /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/experiments.md`, правило 6). */
-    override fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job)
+    override fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job) ||
+        plainThreadsSince?.let { tracer.isThreadWorkBusy(System.currentTimeMillis() - it) } == true
 
     /** Ушли со страницы идущего опыта: его корутины больше не нужны, scope остаётся рабочим. */
     override fun stop() {
+        plainThreadsSince = null
         screen.clear()
         scope.coroutineContext.cancelChildren()
     }

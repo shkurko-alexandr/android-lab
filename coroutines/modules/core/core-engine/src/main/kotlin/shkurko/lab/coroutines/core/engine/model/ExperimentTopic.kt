@@ -68,6 +68,11 @@ class Experiment(
      * в каждой строке читалось бы как работа на main.
      */
     val logThreads: Boolean = false,
+    /**
+     * Опыт на обычных потоках, без корутин (уроки до корутин): scope их не видит, поэтому «идёт» — пока поток
+     * занят в `threadBusy` или `threadComputes` ([shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy]).
+     */
+    val plainThreads: Boolean = false,
 ) {
     /** Как шаги делят таймлайн; без таймлайна — как отдельные опыты. Умолчание — здесь, а не у каждого вызова. */
     val mode: TimelineMode get() = timeline?.mode ?: TimelineMode.SEPARATE
@@ -78,8 +83,9 @@ class Experiment(
         description: String,
         timeline: Timeline? = Timeline(),
         logThreads: Boolean = false,
+        plainThreads: Boolean = false,
         run: () -> Unit,
-    ) : this(id, title, description, listOf(ExperimentStep("Запустить", run = run)), timeline, logThreads)
+    ) : this(id, title, description, listOf(ExperimentStep("Запустить", run = run)), timeline, logThreads, plainThreads)
 
     companion object {
         const val TITLE_MAX = 20

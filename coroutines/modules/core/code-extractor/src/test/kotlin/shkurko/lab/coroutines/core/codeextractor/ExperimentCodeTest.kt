@@ -235,6 +235,20 @@ class ExperimentCodeTest {
     }
 
     @Test
+    fun unwrapsThreadBusyOfPlainThreadExperiments() {
+        val body = """
+            threadBusy("Thread.sleep") { Thread.sleep(2000) }
+            thread {
+                threadComputes("считает") {
+                    compute(1000)
+                }
+            }
+        """
+
+        assertEquals("Thread.sleep(2000)\nthread {\n    compute(1000)\n}", ExperimentCode.clean(body))
+    }
+
+    @Test
     fun classWithSameMethodNameIsNotShownWhenCalledClassIsFoundByName() {
         val studied = """
             class UnsafeCounter {

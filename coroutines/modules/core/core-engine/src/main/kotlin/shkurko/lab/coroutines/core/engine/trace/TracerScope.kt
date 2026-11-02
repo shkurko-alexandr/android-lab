@@ -24,6 +24,22 @@ fun Tracer.isBusy(scopeJob: Job): Boolean {
 }
 
 /**
+ * Идёт ли опыт на обычных потоках (`Experiment.plainThreads`): их не видно ни в дорожках, ни в scope. Идёт, пока
+ * какой-то поток занят ([Tracer.threadBusy], [Tracer.threadComputes]), и ещё [THREAD_GAP_MS] после — пауза между
+ * задачами одного потока;
+ * а первые [THREAD_START_MS] после запуска ([sinceRunMs] — сколько прошло) — пока потоки стартуют.
+ */
+fun Tracer.isThreadWorkBusy(sinceRunMs: Long): Boolean {
+    if (sinceRunMs < THREAD_START_MS) return true
+    val work = snapshot.value.threadWork
+    val lastEnd = work.maxOfOrNull { it.endMs ?: return true } ?: return false
+    return now() - lastEnd < THREAD_GAP_MS
+}
+
+const val THREAD_START_MS = 300L
+const val THREAD_GAP_MS = 100L
+
+/**
  * Обработчик «необработанных» исключений scope экрана: пишет ошибку в лог. Без него упавшая корутина уронила бы
  * приложение (в уроке 7 разберём, когда он срабатывает, а когда — нет).
  */

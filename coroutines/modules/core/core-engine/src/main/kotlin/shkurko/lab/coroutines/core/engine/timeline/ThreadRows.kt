@@ -35,10 +35,9 @@ internal fun threadRows(lanes: List<Lane>, threadWork: List<ThreadWork> = emptyL
         lane.segments.filter { it.kind.occupiesThread }
             .map { lane to it }
     }
-    // поток без корутины (колбэк старого API) занят и простаивает — как блокировка
+    // поток без корутины: ждёт (колбэк старого API, sleep) — как блокировка, считает — как работа
     val plain = threadWork.map { w ->
-        w.thread to
-            ThreadBlock(w.label, SegmentKind.BLOCKED, w.startMs, w.endMs, seq = w.seq, endSeq = w.endSeq, plain = true)
+        w.thread to ThreadBlock(w.label, w.kind, w.startMs, w.endMs, seq = w.seq, endSeq = w.endSeq, plain = true)
     }
     val all = work.map { (lane, segment) ->
         segment.thread to

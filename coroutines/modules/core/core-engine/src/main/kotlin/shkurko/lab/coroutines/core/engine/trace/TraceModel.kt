@@ -72,7 +72,8 @@ data class LogLine(
 
 /**
  * Поток, занятый не корутиной (колбэк старого API на своём потоке): блок [label] на дорожке потока [thread].
- * [endMs] null — ещё занят.
+ * [endMs] null — ещё занят. [kind] — как занят: ждёт ([SegmentKind.BLOCKED], штриховка) или считает
+ * ([SegmentKind.RUNNING], сплошная полоса).
  */
 data class ThreadWork(
     val id: Int,
@@ -82,6 +83,7 @@ data class ThreadWork(
     val endMs: Long? = null,
     val seq: Long = 0,
     val endSeq: Long = 0,
+    val kind: SegmentKind = SegmentKind.BLOCKED,
 )
 
 /** [runs] — подписи запусков на таймлайне по порядку: в сравнении их два, и дорожки подписаны по запускам. */

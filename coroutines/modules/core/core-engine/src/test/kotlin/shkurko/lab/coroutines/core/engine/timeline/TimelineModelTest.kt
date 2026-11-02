@@ -16,6 +16,27 @@ import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 class TimelineModelTest {
 
     @Test
+    fun plainThreadWorkWithoutCoroutinesIsDrawnAndStretchesWindow() {
+        val work = listOf(
+            ThreadWork(1, "loader", "Thread.sleep(1000)", startMs = 0, endMs = 4_500),
+            ThreadWork(2, "main", "показ", startMs = 4_500),
+        )
+        val model = TimelineModel.of(TraceSnapshot(threadWork = work), TimelineLanes.THREADS, TimelineMode.SEPARATE)
+
+        assertTrue(!model.isEmpty, "опыт на обычных потоках: дорожек корутин нет, а работа потоков есть")
+        assertTrue(model.anyActive, "работа на main ещё идёт")
+        assertTrue(model.windowMs(now = 4_600, startMs = 2_000) >= 5_000, "шкала дотягивается до конца работы")
+    }
+
+    @Test
+    fun computingThreadIsSolidNotBlockedInLegend() {
+        val work = listOf(ThreadWork(1, "cpu-1", "фото 1", startMs = 0, endMs = 1_000, kind = SegmentKind.RUNNING))
+        val model = TimelineModel.of(TraceSnapshot(threadWork = work), TimelineLanes.THREADS, TimelineMode.SEPARATE)
+
+        assertEquals(listOf(BarStyle.SOLID), model.legend.bars, "поток считает — работает, а не заблокирован")
+    }
+
+    @Test
     fun barStyleShowsThreadWorkSolidBlockedHatchedAndSuspendedDashed() {
         assertEquals(BarStyle.SOLID, barStyle(SegmentKind.RUNNING))
         assertEquals(BarStyle.HATCHED, barStyle(SegmentKind.BLOCKED))
