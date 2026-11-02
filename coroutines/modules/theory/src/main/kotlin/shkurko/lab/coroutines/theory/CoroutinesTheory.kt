@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.theory
 
+import shkurko.lab.coroutines.theory.content.basics.aboutTopic
 import shkurko.lab.coroutines.theory.content.basics.introTopic
 import shkurko.lab.coroutines.theory.content.basics.threadProblemsTopic
 import shkurko.lab.coroutines.theory.content.basics.threadsTopic
@@ -38,8 +39,9 @@ val coroutinesTheory = Theory(
             id = "basics",
             title = "Основы",
             subtitle = "многопоточность: ликбез",
-            about = "Ликбез по многопоточности: потоки, главный поток и что ломается, когда потоков несколько.",
-            topics = listOf(introTopic, threadsTopic, threadProblemsTopic),
+            about = "Как устроено приложение и ликбез по многопоточности: потоки, главный поток и что ломается, " +
+                "когда потоков несколько.",
+            topics = listOf(aboutTopic, introTopic, threadsTopic, threadProblemsTopic),
         ),
         TheoryPart(
             id = "coroutines",
