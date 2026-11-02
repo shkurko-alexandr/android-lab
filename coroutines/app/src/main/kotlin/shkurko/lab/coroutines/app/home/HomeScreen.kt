@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.app.lessons.lessons
+import shkurko.lab.coroutines.app.lessons.progress
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
@@ -31,7 +32,7 @@ fun LabShellScope.HomeScreen(
     val all by progress.progress.collectAsStateWithLifecycle()
     val experiments = experimentTopics.map { TopicProgress(it.number, it.experimentIds, all) }
     val allLessons by lessonProgress.progress.collectAsStateWithLifecycle()
-    val lessonSteps = lessons.map { TopicProgress(it.number, it.stepIds, allLessons) }
+    val lessonSteps = lessons.map { it.progress(allLessons) }
     LabHomeScreen(
         modifier = modifier,
         title = "Coroutines Lab",

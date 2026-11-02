@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.app.home.HomeScreen
 import shkurko.lab.coroutines.app.lessons.LessonFeedScreen
-import shkurko.lab.coroutines.app.lessons.LessonListScreen
+import shkurko.lab.coroutines.app.lessons.LessonModuleScreen
+import shkurko.lab.coroutines.app.lessons.LessonModulesScreen
+import shkurko.lab.coroutines.app.lessons.lessonModules
 import shkurko.lab.coroutines.app.lessons.lessons
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
@@ -95,7 +97,19 @@ class MainActivity : LabActivity() {
                 )
             }
 
-            Route.Lessons -> LessonListScreen(lessonProgress)
+            Route.Lessons -> LessonModulesScreen(
+                modules = lessonModules,
+                progress = lessonProgress,
+                onBack = nav::back,
+                onOpen = { nav.open(Route.LessonModule(it.number)) },
+            )
+
+            is Route.LessonModule -> LessonModuleScreen(
+                lessonModules.first {
+                    it.number == route.number
+                },
+                lessonProgress,
+            )
 
             is Route.Lesson -> LessonFeedScreen(lessons.first { it.number == route.number }, lessonProgress, theory)
 

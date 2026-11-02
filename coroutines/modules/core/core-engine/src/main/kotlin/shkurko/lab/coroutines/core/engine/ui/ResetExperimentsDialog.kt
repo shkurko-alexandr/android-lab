@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 
 /** Подтверждение сброса: [title] — вопрос, [text] — что станет незапущенным. Сброс закрывает диалог. */
 @Composable
-internal fun ResetExperimentsDialog(title: String, text: String, onReset: () -> Unit, onDismiss: () -> Unit) {
+fun ResetExperimentsDialog(title: String, text: String, onReset: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

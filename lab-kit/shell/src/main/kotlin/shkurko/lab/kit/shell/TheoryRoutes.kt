@@ -92,7 +92,9 @@ internal fun TheoryScreen(
             )
         }
 
-        Route.Home, Route.ExperimentTopics, is Route.ExperimentTopic, Route.Lessons, is Route.Lesson ->
+        Route.Home, Route.ExperimentTopics, is Route.ExperimentTopic, Route.Lessons, is Route.LessonModule,
+        is Route.Lesson,
+        ->
             error("не маршрут теории: $route")
     }
 }

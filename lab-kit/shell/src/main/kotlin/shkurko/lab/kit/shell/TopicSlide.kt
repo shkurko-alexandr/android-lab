@@ -42,7 +42,12 @@ internal fun topicSlide(from: Route?, to: Route?): Int? {
 /** Вид темы и её место по порядку; не тема — null. */
 private fun Route.topicOrder(): Pair<String, Int>? = when (this) {
     is Route.TheoryTopic -> "theory" to index
+
     is Route.ExperimentTopic -> "experiments" to number
+
     is Route.Lesson -> "lessons" to number
-    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics, Route.Lessons -> null
+
+    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics, Route.Lessons,
+    is Route.LessonModule,
+    -> null
 }

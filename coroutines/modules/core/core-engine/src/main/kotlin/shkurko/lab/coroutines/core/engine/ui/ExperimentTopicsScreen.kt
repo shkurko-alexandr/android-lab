@@ -41,6 +41,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * «Опыты» (или «Уроки», [kind]) — темы с прогрессом «пройдено N из M», как разделы теории.
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  * [stepIds] — шаги темы для прогресса: у опытов — опыты, у урока — ещё и карточки.
+ * Уроки одного модуля — тот же экран: [title] и [hint] модуля, [overline] — путь к списку модулей, без сброса
+ * ([canReset]): он сбросил бы все модули.
  */
 @Composable
 fun ExperimentTopicsScreen(
@@ -52,17 +54,24 @@ fun ExperimentTopicsScreen(
     onReset: () -> Unit = {},
     kind: TopicKind = TopicKind.Experiments,
     stepIds: (ExperimentTopic) -> List<String> = { it.experimentIds },
+    title: String = kind.listTitle,
+    hint: String = kind.hint,
+    overline: (@Composable () -> Unit)? = null,
+    canReset: Boolean = true,
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     val percent = topics.map { TopicProgress(it.number, stepIds(it), all) }.percent()
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle(kind.listTitle, percent) },
+        titleContent = { ProgressTitle(title, percent) },
         onBack = onBack,
+        overline = overline,
         actions = {
-            IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
-                Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
+            if (canReset) {
+                IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
+                    Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
+                }
             }
         },
     ) { padding ->
@@ -77,7 +86,7 @@ fun ExperimentTopicsScreen(
         ) {
             item {
                 Text(
-                    kind.hint,
+                    hint,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),

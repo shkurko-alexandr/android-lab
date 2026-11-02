@@ -34,7 +34,8 @@
 | шаг | `ExperimentStep`, `steps`, `Experiment.STEPS_MAX` | одно нажатие кнопки опыта | `ExperimentAction`, «действие» |
 | «Где посмотреть вживую» | `ExperimentTopicLink`, `experimentTopic(N, focus)`, поле карточки `experiments` | ссылка с карточки на тему опытов N | `experimentTopic(N, focus)` |
 | — | урок: папка `lessons/lNN_*` | единица репозитория: README, логика, тесты, playground, опыты | — |
-| Уроки · Beta | `app.lessons`: `Lesson`, `LessonStep`, `LessonListScreen`, `LessonFeedScreen`; `LessonFeed`, `TopicKind.Lesson` | лента урока N: карточки теории и опыты темы N ([lessons.md](lessons.md)) | — |
+| Уроки · Beta | `app.lessons`: `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `TopicKind.Lesson` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
+| модуль (уроков) | `LessonModule`, `lessonModules`, `LessonModulesScreen`, `LessonModuleScreen`, `Route.LessonModule` | уроки на одну большую тему, как раздел теории; номер с 0 | — |
 
 «Урок» в UI — только в разделе «Уроки» (эксперимент): урок N показывает теорию и опыты папки `lNN_*`. В остальном коде
 «урок» — про папку `lNN_*`, её опыты — тема опытов N. Прежние имена `Lesson…` у темы опытов не возвращаем. «Практику» не используем:

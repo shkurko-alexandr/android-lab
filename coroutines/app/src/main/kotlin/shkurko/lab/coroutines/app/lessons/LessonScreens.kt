@@ -18,6 +18,8 @@ import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
 import shkurko.lab.coroutines.core.engine.ui.TopicKind
+import shkurko.lab.kit.designsystem.component.Crumb
+import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
@@ -28,16 +30,20 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryCardView
 import shkurko.lab.kit.theory.asText
 
-/** «Уроки» — список уроков с прогрессом, тем же экраном, что «Опыты». */
+/** Уроки модуля с прогрессом — тем же экраном, что «Опыты»; путь наверху ведёт к модулям. */
 @Composable
-fun LabShellScope.LessonListScreen(progress: ExperimentProgress) {
+fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
     ExperimentTopicsScreen(
-        topics = lessons.map { it.topic },
+        topics = module.lessons.map { it.topic },
         progress = progress,
         onBack = nav::back,
         onOpen = { nav.open(Route.Lesson(it.number)) },
         kind = TopicKind.Lesson,
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
+        title = module.title,
+        hint = module.subtitle,
+        overline = { PathLine(listOf(Crumb(TopicKind.Lesson.listTitle, nav::back))) },
+        canReset = false,
     )
 }
 
@@ -63,11 +69,8 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, progress: ExperimentProgress,
         topicCount = lessons.maxOf { it.number },
         progress = progress,
         onBack = nav::back,
-        // соседний урок — вместо текущего, чтобы «назад» вело к списку уроков
-        onNextTopic = lessons.getOrNull(index + 1)?.let { next -> { replaceWith(Route.Lesson(next.number)) } },
-        onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous ->
-            { replaceWith(Route.Lesson(previous.number)) }
-        },
+        onNextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
+        onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous -> { showLesson(previous) } },
         onHome = { nav.backTo(Route.Home) },
         feedback = { experiment, _, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
         nightPalette = night,
@@ -102,9 +105,14 @@ private fun LabShellScope.rememberLessonTimer(lesson: Lesson): LessonTimer {
 @Suppress("InjectDispatcher")
 private val timeLogWriter = Dispatchers.IO.limitedParallelism(1)
 
-private fun LabShellScope.replaceWith(route: Route) {
-    nav.back()
-    nav.open(route)
+/**
+ * Соседний урок — вместо текущего, а под ним — список уроков его модуля: «назад» ведёт к модулю урока, даже если
+ * листание перешло в другой модуль, а стек не растёт от урока к уроку.
+ */
+private fun LabShellScope.showLesson(lesson: Lesson) {
+    nav.backTo(Route.Lessons)
+    nav.open(Route.LessonModule(moduleOf(lesson).number))
+    nav.open(Route.Lesson(lesson.number))
 }
 
 /**

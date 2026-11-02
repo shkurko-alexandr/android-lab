@@ -44,7 +44,7 @@ class LessonPlanTest {
     @Test
     fun lessonHasTwoExperimentsExceptModuleZero() {
         val wrong = lessons.filter { lesson ->
-            val needed = if (lesson.number <= MODULE_ZERO_LAST) 1 else 2
+            val needed = if (moduleOf(lesson).number == 0) 1 else 2
             lesson.steps.count { it is LessonStep.Experiment } < needed
         }.map { "урок ${it.number}" }
         assertEquals(emptyList<String>(), wrong, "мало опытов")
@@ -103,7 +103,10 @@ class LessonPlanTest {
         assertTrue(pointless.isEmpty(), "\"без кода\" у карточки, где кода и так нет: $pointless")
     }
 
-    private companion object {
-        const val MODULE_ZERO_LAST = 3
+    @Test
+    fun modulesGoFromZeroAndKeepLessonsInOrder() {
+        assertEquals(lessonModules.indices.toList(), lessonModules.map { it.number }, "модули — по порядку с нуля")
+        assertTrue(lessonModules.none { it.lessons.isEmpty() }, "пустой модуль")
+        assertEquals((1..lessons.size).toList(), lessons.map { it.number }, "уроки — сквозь модули, с 1 подряд")
     }
 }
