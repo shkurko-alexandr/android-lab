@@ -5,9 +5,12 @@
   python3 deploy.py --dry-run    # собрать и подготовить файлы в <курс>/build/deploy, без загрузки
   python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями (без git-тега)
   python3 deploy.py --debug-only   # только debug-сборка для телефона владельца: без CHANGELOG, версии и тега
+  python3 deploy.py --legacy-folder  # ещё и в update.folder — папку, которую знают версии без конфига
+  python3 deploy.py --config       # только config.json из config.* в local.properties, без сборки
 
-Выкладывает две сборки: release (<курс>-lab-latest.apk, для знакомых) и debug (<курс>-lab-latest-debug.apk,
-для владельца — подпись другая, поверх release не встанет). Рядом с каждой — .update с версией, временем
+Выкладывает две сборки: release (<курс>-lab-latest.apk, для знакомых) в папку config.updates.release
+и debug (<курс>-lab-latest-debug.apk, для владельца — подпись другая, поверх release не встанет)
+в config.updates.debug; без них — обе в update.folder. Рядом с каждой — .update с версией, временем
 сборки и sha256: по нему приложение находит обновление (lab-kit/updater).
 
 После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его
@@ -91,10 +94,12 @@ def update_meta(version, build_time, build_number, commit, apk_bytes, apk_name, 
     )
 
 
-def upload(url, files):
-    """POST файлов в Apps Script папки курса; одноимённые прежние уходят в корзину."""
+def upload(url, folder_id, files):
+    """POST файлов в Apps Script: кладёт их в папку folder_id, одноимённые прежние уходят в корзину."""
     request = urllib.request.Request(
-        url, data=json.dumps({"files": files}).encode(), headers={"Content-Type": "application/json"}
+        url,
+        data=json.dumps({"folderId": folder_id, "files": files}).encode(),
+        headers={"Content-Type": "application/json"},
     )
     # Apps Script отвечает редиректом; urllib сам идёт по нему GET-запросом и получает JSON
     # APK ~12 МБ в base64 Apps Script принимает долго: 300 с бывало мало (debug-сборка 0.16.2 не дошла)
@@ -104,8 +109,39 @@ def upload(url, files):
         result = json.loads(body)
     except json.JSONDecodeError:
         sys.exit("Скрипт ответил не JSON (доступ «Все»? новая версия развёрнута?):\n" + body[:300])
+    # старый скрипт не знает folderId и молча кладёт всё в свою папку
+    if result.get("folderId") != folder_id:
+        sys.exit("Скрипт не знает folderId — разверни новую версию кода из docs/DEPLOY.md")
     for f in result["files"]:
         print(f"  {f['name']}: {f['url']}")
+
+
+def folders(props):
+    """Куда класть сборки: папки из конфига курса, без них — прежняя общая update.folder."""
+    legacy = props.get("update.folder")
+    release = props.get("config.updates.release") or legacy
+    debug = props.get("config.updates.debug") or legacy
+    if not release or not debug:
+        sys.exit("Нет config.updates.release/debug и update.folder в local.properties — см. docs/DEPLOY.md")
+    return release, debug, legacy
+
+
+def course_config(props):
+    """config.json — его читает приложение (lab-kit/config/CourseConfig); поля только добавляем."""
+    updates = {k: props[f"config.updates.{k}"] for k in ("release", "debug") if props.get(f"config.updates.{k}")}
+    return json.dumps({"updates": updates}, indent=2, ensure_ascii=False) + "\n"
+
+
+def deploy_config(url, props, dry_run):
+    folder = props.get("config.folder")
+    if not folder:
+        sys.exit("Нет config.folder в local.properties — см. docs/DEPLOY.md")
+    text = course_config(props)
+    print(text, end="")
+    if dry_run:
+        return
+    upload(url, folder, [file_entry("config.json", "application/json", text.encode())])
+    print("Конфиг выложен: приложения прочитают его при следующей проверке обновлений.")
 
 
 def file_entry(name, mime, data):
@@ -137,8 +173,20 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--allow-dirty", action="store_true")
     parser.add_argument("--debug-only", action="store_true")
+    parser.add_argument("--legacy-folder", action="store_true")
+    parser.add_argument("--config", action="store_true")
     args = parser.parse_args()
     use_course(args.course)
+    props = local_properties()
+    url = props.get("deploy.url")
+    if not url and not args.dry_run:
+        sys.exit("Нет deploy.url в local.properties — см. docs/DEPLOY.md")
+    if args.config:
+        deploy_config(url, props, args.dry_run)
+        return
+    release_folder, debug_folder, legacy_folder = folders(props)
+    if args.legacy_folder and not legacy_folder:
+        sys.exit("--legacy-folder: нет update.folder в local.properties")
 
     version = app_version()
     dirty = bool(git("status", "--porcelain"))
@@ -154,9 +202,6 @@ def main():
             sys.exit("Есть незакоммиченные изменения — закоммить или запусти с --allow-dirty")
         if tagged and tagged != git("rev-parse", "HEAD"):
             sys.exit(f"Тег {tag} уже стоит на другом коммите — подними appVersion и допиши CHANGELOG")
-    url = local_properties().get("deploy.url")
-    if not url and not args.dry_run:
-        sys.exit("Нет deploy.url в local.properties — см. docs/DEPLOY.md")
 
     build_time = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
     print(f"Сборка {'debug' if args.debug_only else 'debug и release'} {version}…")
@@ -169,10 +214,10 @@ def main():
     debug_name = f"{NAME}-debug"
     debug_bytes = DEBUG_APK.read_bytes()
     debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk", notes)
-    groups = [[
+    groups = [(debug_folder, [
         file_entry(f"{debug_name}.apk", APK_MIME, debug_bytes),
         file_entry(f"{debug_name}.update", "text/plain", debug_update.encode()),
-    ]]
+    ])]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{debug_name}.apk").write_bytes(debug_bytes)
     (OUT / f"{debug_name}.update").write_text(debug_update)
@@ -183,19 +228,22 @@ def main():
         (OUT / f"{NAME}.apk").write_bytes(release_bytes)
         (OUT / f"{NAME}.update").write_text(release_update)
         (OUT / f"{NAME}.md").write_text(md)
-        groups.insert(0, [
+        groups.insert(0, (release_folder, [
             file_entry(f"{NAME}.apk", APK_MIME, release_bytes),
             file_entry(f"{NAME}.update", "text/plain", release_update.encode()),
             file_entry(f"{NAME}.md", "text/markdown", md.encode()),
-        ])
+        ]))
+    if args.legacy_folder:
+        # версии без конфига смотрят только в update.folder: дублируем туда, чтобы они обновились до этой
+        groups += [(legacy_folder, files) for folder, files in groups if folder != legacy_folder]
     print(f"Готово к загрузке: {OUT}")
     if args.dry_run:
         return
 
     print("Загрузка в Google Диск…")
     # по группе на сборку: один запрос с двумя APK был бы тяжёлым для Apps Script
-    for files in groups:
-        upload(url, files)
+    for folder, files in groups:
+        upload(url, folder, files)
     if args.debug_only:
         print(f"Debug-сборка {version} ({commit}) выложена: телефон найдёт её при старте или по тапу на версию.")
         return

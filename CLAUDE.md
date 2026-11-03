@@ -9,9 +9,9 @@ production-архитектура. Правила конкретного кур�
 coroutines/      Coroutines Lab — Kotlin Coroutines и Flow (своя Gradle-сборка)
 compose/         Compose Lab — Jetpack Compose (своя Gradle-сборка)
 build-logic/     convention-плагины Gradle: lab.android.library, lab.android.application, lab.course, lab.spotless
-lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :updater, :shell
+lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :config, :updater, :shell
                  (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран;
-                 updater — автообновление с сервера обновлений, docs/DEPLOY.md)
+                 updater — автообновление с сервера обновлений, config — конфиг курса на Диске, docs/DEPLOY.md)
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки;
                  skills от Google — копия github.com/android/skills; правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)

@@ -6,10 +6,10 @@ description: Тестовый деплой курса (Coroutines Lab или Com
 # Тестовый деплой
 
 Скрипт собирает `:app:assembleRelease` (подпись — `release.*` в `<курс>/local.properties`) и через Apps Script
-(`deploy.url` в `<курс>/local.properties`, настройка — `docs/DEPLOY.md`) кладёт в общую папку Диска:
-- `<курс>-lab-latest.apk` (`coroutines-lab-latest.apk`, `compose-lab-latest.apk`);
-- `<курс>-lab-latest.md` — версия, дата, коммит, «что нового» из `CHANGELOG.md` и вся история;
-- `<курс>-lab-latest-debug.apk` и файлы `.update` — для автообновления (`docs/specs/updates.md`).
+(`deploy.url` в `<курс>/local.properties`, настройка и раскладка папок — `docs/DEPLOY.md`) кладёт на Диск:
+- в `courses/<курс>` (`config.updates.release`): `<курс>-lab-latest.apk`, `.md` — версия, дата, коммит,
+  «что нового» из `CHANGELOG.md` и вся история, `.update` — для автообновления (`docs/specs/updates.md`);
+- в `data/<курс>/debug` (`config.updates.debug`): `<курс>-lab-latest-debug.apk` и его `.update`.
 
 После выкладки скрипт ставит git-тег `<курс>/vX.Y.Z` на текущий коммит и пушит его вместе с веткой. Если такой тег уже стоит
 на другом коммите — откажется: значит, версию забыли поднять.
@@ -29,12 +29,15 @@ python3 .claude/skills/test-deploy/deploy.py            # собрать и вы
 python3 .claude/skills/test-deploy/deploy.py --course compose   # то же для Compose Lab
 python3 .claude/skills/test-deploy/deploy.py --dry-run  # только собрать в build/deploy/, посмотреть .md
 python3 .claude/skills/test-deploy/deploy.py --course compose --debug-only  # только debug для телефона владельца
+python3 .claude/skills/test-deploy/deploy.py --legacy-folder  # ещё и в update.folder — для версий без конфига
+python3 .claude/skills/test-deploy/deploy.py --config  # только config.json курса (без сборки), --dry-run — показать
 ```
 
 После — сообщить владельцу версию, коммит и ссылки на файлы из вывода.
 
 ## Если что-то не так
-- «нет deploy.url» / «не JSON» — шаги из `docs/DEPLOY.md` (доступ «Все», новая версия развёртывания).
+- «нет deploy.url» / «не JSON» / «не знает folderId» — шаги из `docs/DEPLOY.md` (доступ «Все», новая версия
+  развёртывания).
 - APK не ставится поверх старого — у старого другая подпись (debug-сборка). Удаление стирает прогресс и очередь
   отзывов: только с согласия владельца, а на его телефоне — только debug-сборки (`--debug-only`).
 - Ключ подписи — `~/.android/android-lab-release.jks`; потерять его нельзя (см. `docs/DEPLOY.md`).
