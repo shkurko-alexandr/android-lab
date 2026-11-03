@@ -14,6 +14,11 @@ import kotlinx.serialization.json.Json
  */
 @Serializable
 data class CourseConfig(val updates: Updates = Updates()) {
+    /** Папка обновлений для этой сборки; нет значения или пустая строка — null, автообновлению некуда смотреть. */
+    fun updateFolder(
+        debug: Boolean,
+    ): String? = (if (debug) updates.debug else updates.release)?.takeIf { it.isNotBlank() }
+
     /** Папки Диска со сборками: release и debug подписаны разными ключами, следят каждая за своей. */
     @Serializable
     data class Updates(val release: String? = null, val debug: String? = null)
@@ -30,13 +35,4 @@ data class CourseConfig(val updates: Updates = Updates()) {
             null
         }
     }
-}
-
-/**
- * Папка обновлений для этой сборки: из конфига, а если там нет — зашитая в APK ([builtIn], `update.folder`).
- * Пустая строка — как нет значения. Ничего нет — null, автообновлению некуда смотреть.
- */
-fun CourseConfig?.updateFolder(debug: Boolean, builtIn: String): String? {
-    val fromConfig = this?.updates?.let { if (debug) it.debug else it.release }
-    return fromConfig?.takeIf { it.isNotBlank() } ?: builtIn.takeIf { it.isNotBlank() }
 }

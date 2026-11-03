@@ -5,12 +5,11 @@
   python3 deploy.py --dry-run    # собрать и подготовить файлы в <курс>/build/deploy, без загрузки
   python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями (без git-тега)
   python3 deploy.py --debug-only   # только debug-сборка для телефона владельца: без CHANGELOG, версии и тега
-  python3 deploy.py --legacy-folder  # ещё и в update.folder — папку, которую знают версии без конфига
   python3 deploy.py --config       # только config.json из config.* в local.properties, без сборки
 
 Выкладывает две сборки: release (<курс>-lab-latest.apk, для знакомых) в папку config.updates.release
 и debug (<курс>-lab-latest-debug.apk, для владельца — подпись другая, поверх release не встанет)
-в config.updates.debug; без них — обе в update.folder. Рядом с каждой — .update с версией, временем
+в config.updates.debug. Рядом с каждой — .update с версией, временем
 сборки и sha256: по нему приложение находит обновление (lab-kit/updater).
 
 После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его
@@ -119,13 +118,12 @@ def upload(url, folder_id, files):
 
 
 def folders(props):
-    """Куда класть сборки: папки из конфига курса, без них — прежняя общая update.folder."""
-    legacy = props.get("update.folder")
-    release = props.get("config.updates.release") or legacy
-    debug = props.get("config.updates.debug") or legacy
+    """Куда класть сборки: папки release и debug из конфига курса — их же приложение читает в config.json."""
+    release = props.get("config.updates.release")
+    debug = props.get("config.updates.debug")
     if not release or not debug:
-        sys.exit("Нет config.updates.release/debug и update.folder в local.properties — см. docs/DEPLOY.md")
-    return release, debug, legacy
+        sys.exit("Нет config.updates.release/debug в local.properties — см. docs/DEPLOY.md")
+    return release, debug
 
 
 def course_config(props):
@@ -175,7 +173,6 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--allow-dirty", action="store_true")
     parser.add_argument("--debug-only", action="store_true")
-    parser.add_argument("--legacy-folder", action="store_true")
     parser.add_argument("--config", action="store_true")
     args = parser.parse_args()
     use_course(args.course)
@@ -186,9 +183,7 @@ def main():
     if args.config:
         deploy_config(url, props, args.dry_run)
         return
-    release_folder, debug_folder, legacy_folder = folders(props)
-    if args.legacy_folder and not legacy_folder:
-        sys.exit("--legacy-folder: нет update.folder в local.properties")
+    release_folder, debug_folder = folders(props)
 
     version = app_version()
     dirty = bool(git("status", "--porcelain"))
@@ -235,9 +230,6 @@ def main():
             file_entry(f"{NAME}.update", "text/plain", release_update.encode()),
             file_entry(f"{NAME}.md", "text/markdown", md.encode()),
         ]))
-    if args.legacy_folder:
-        # версии без конфига смотрят только в update.folder: дублируем туда, чтобы они обновились до этой
-        groups += [(legacy_folder, files) for folder, files in groups if folder != legacy_folder]
     print(f"Готово к загрузке: {OUT}")
     if args.dry_run:
         return

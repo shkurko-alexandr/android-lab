@@ -23,9 +23,9 @@ class UpdateFileProvider : FileProvider()
  * Автообновление из папки курса на Google Диске (docs/DEPLOY.md).
  * Правила — в [UpdatePolicy], [UpdateMeta], [DriveFolder]; здесь сеть, файлы и системный установщик.
  *
- * @param enabled есть ли откуда обновляться (конфиг или `update.folder`); нет — плашка версии не нажимается.
- * @param folder id папки Диска со сборками этого типа — из конфига курса или зашитый в APK
- *   (LabServices); спрашиваем при каждой проверке: конфиг мог поменяться. null — проверять негде.
+ * @param enabled есть ли откуда обновляться (у сборки есть конфиг курса); нет — плашка версии не нажимается.
+ * @param folder id папки Диска со сборками этого типа — из конфига курса (LabServices); спрашиваем при каждой
+ *   проверке: конфиг мог поменяться. null — проверять негде.
  * @param course код курса: по нему имена файлов в папке (`compose-lab-latest-debug.update`).
  * @param debug debug-сборка следит за debug-сборками в папке, release — за release: подписи разные.
  * @param buildTime время сборки установленного приложения (BuildConfig), секунды.

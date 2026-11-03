@@ -17,16 +17,13 @@ data/<курс>/debug/            та же версия в debug-сборке, 
 data/<курс>/feedback/         таблица отзывов (docs/FEEDBACK.md; перенос в папку адрес скрипта не меняет)
 ```
 Id папок — в `<курс>/local.properties`: `config.folder` (зашит в APK), `config.updates.release` → `courses/<курс>`,
-`config.updates.debug` → `data/<курс>/debug`. Без `config.updates.*` обе сборки уходят в `update.folder`.
+`config.updates.debug` → `data/<курс>/debug`.
 
 ## Конфиг курса
 `config.json` читают и уже раздаваемые версии — так их можно перенаправить, не выпуская новую сборку.
 Что в нём и как приложение его ищет — [specs/updates.md](specs/updates.md), «Конфиг курса».
 Поменять: поправить `config.*` в `local.properties` и `deploy.py --course <курс> --config` (`--dry-run` — только
 показать JSON). Приложения подхватят его при следующей проверке обновлений.
-
-Переезд версий без конфига (они знают только `update.folder`): первый деплой версии с конфигом —
-`deploy.py --legacy-folder`, он дублирует сборки в `update.folder`. Когда все обновились, старую папку можно удалить.
 
 ## Автообновление
 Как приложение находит и ставит обновление — [specs/updates.md](specs/updates.md).
@@ -130,8 +127,8 @@ function reply(value) {
 
 ## Секреты
 Только в `<курс>/local.properties` (не в git): `feedback.url`, `feedback.sheetUrl`, `deploy.url`, `config.*`,
-`update.folder`, `release.*`. Ключи — группами по первой части имени (`sdk`, `feedback`, `deploy`, `config`, `update`,
-`release`), группы разделены пустой строкой. У каждого курса свои `feedback.*`, `deploy.*` и `config.*`, `release.*` — общий.
+`release.*`. Ключи — группами по первой части имени (`sdk`, `feedback`, `deploy`, `config`, `release`), группы
+разделены пустой строкой. У каждого курса свои `feedback.*` и `config.*`; `deploy.url` и `release.*` — общие.
 
 ## Подпись
 

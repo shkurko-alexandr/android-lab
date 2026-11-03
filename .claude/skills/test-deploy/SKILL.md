@@ -29,7 +29,6 @@ python3 .claude/skills/test-deploy/deploy.py            # собрать и вы
 python3 .claude/skills/test-deploy/deploy.py --course compose   # то же для Compose Lab
 python3 .claude/skills/test-deploy/deploy.py --dry-run  # только собрать в build/deploy/, посмотреть .md
 python3 .claude/skills/test-deploy/deploy.py --course compose --debug-only  # только debug для телефона владельца
-python3 .claude/skills/test-deploy/deploy.py --legacy-folder  # ещё и в update.folder — для версий без конфига
 python3 .claude/skills/test-deploy/deploy.py --config  # только config.json курса (без сборки), --dry-run — показать
 ```
 

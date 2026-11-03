@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.config.RemoteConfig
-import shkurko.lab.kit.config.updateFolder
 import shkurko.lab.kit.feedback.FeedbackOutbox
 import shkurko.lab.kit.feedback.FeedbackStore
 import shkurko.lab.kit.feedback.FeedbackUser
@@ -28,10 +27,10 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
 
     val updater = Updater(
         context = app,
-        enabled = buildInfo.configFolder.isNotBlank() || buildInfo.updateFolder.isNotBlank(),
+        enabled = buildInfo.configFolder.isNotBlank(),
         folder = {
             config.refresh()
-            config.current.updateFolder(buildInfo.debug, builtIn = buildInfo.updateFolder)
+            config.current?.updateFolder(buildInfo.debug)
         },
         course = buildInfo.course,
         debug = buildInfo.debug,

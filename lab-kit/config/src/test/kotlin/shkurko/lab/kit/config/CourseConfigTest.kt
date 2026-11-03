@@ -32,19 +32,13 @@ class CourseConfigTest {
     @Test
     fun debugBuildTakesDebugFolderReleaseTakesRelease() {
         val config = CourseConfig(CourseConfig.Updates(release = "rel", debug = "dbg"))
-        assertEquals("dbg", config.updateFolder(debug = true, builtIn = "old"))
-        assertEquals("rel", config.updateFolder(debug = false, builtIn = "old"))
+        assertEquals("dbg", config.updateFolder(debug = true))
+        assertEquals("rel", config.updateFolder(debug = false))
     }
 
     @Test
-    fun withoutValueInConfigBuiltInFolderIsUsed() {
-        assertEquals("old", null.updateFolder(debug = false, builtIn = "old"))
-        assertEquals("old", CourseConfig().updateFolder(debug = true, builtIn = "old"))
-        assertEquals("old", CourseConfig(CourseConfig.Updates(debug = " ")).updateFolder(debug = true, builtIn = "old"))
-    }
-
-    @Test
-    fun noFolderAnywhereGivesNull() {
-        assertNull(CourseConfig().updateFolder(debug = false, builtIn = ""))
+    fun missingOrBlankFolderGivesNull() {
+        assertNull(CourseConfig().updateFolder(debug = false))
+        assertNull(CourseConfig(CourseConfig.Updates(release = "rel", debug = " ")).updateFolder(debug = true))
     }
 }

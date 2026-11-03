@@ -26,9 +26,8 @@ android {
         // Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/FEEDBACK.md.
         buildConfigField("String", "FEEDBACK_URL", "\"${localProperties.getProperty("feedback.url", "")}\"")
         // Конфиг курса на Диске (docs/DEPLOY.md): id папки с config.json — config.folder. В конфиге — откуда
-        // брать обновления; update.folder — запасная папка, если конфига нет. Нет обоих — обновления выключены.
+        // брать обновления; нет config.folder — обновления выключены.
         buildConfigField("String", "CONFIG_FOLDER", "\"${localProperties.getProperty("config.folder", "")}\"")
-        buildConfigField("String", "UPDATE_FOLDER", "\"${localProperties.getProperty("update.folder", "")}\"")
         // Время сборки, секунды: передают deploy.py и install.sh (-Plab.buildTime=…), из IDE — 0.
         // Не считаем его в Gradle: значение застряло бы в configuration cache.
         buildConfigField("long", "BUILD_TIME", "${providers.gradleProperty("lab.buildTime").getOrElse("0")}L")
