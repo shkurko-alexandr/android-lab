@@ -6,17 +6,15 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.net.toUri
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.withContext
+import shkurko.lab.kit.config.DriveFolder
+import shkurko.lab.kit.config.httpGet
 
 /** Свой класс FileProvider — только чтобы не конфликтовать в манифесте с провайдером отзывов. */
 class UpdateFileProvider : FileProvider()
@@ -97,9 +95,9 @@ class Updater(
 
     /** Что лежит в папке обновлений: новее ли сборка, чем эта. */
     private suspend fun latest(folder: String): State {
-        val files = DriveFolder.parseListing(String(get(DriveFolder.listingUrl(folder))))
+        val files = DriveFolder.parseListing(String(httpGet(DriveFolder.listingUrl(folder), io)))
         val metaId = files[UpdatePolicy.metaName(course, debug)] ?: return State.UpToDate
-        val meta = UpdateMeta.parse(String(get(DriveFolder.downloadUrl(metaId))))
+        val meta = UpdateMeta.parse(String(httpGet(DriveFolder.downloadUrl(metaId), io)))
             ?: return State.Failed("Не удалось прочитать описание сборки на сервере обновлений")
         val apkId = files[meta.apk] ?: return State.Failed("На сервере обновлений нет файла сборки")
         return if (UpdatePolicy.isNewer(meta, buildTime)) State.Available(meta, apkId) else State.UpToDate
@@ -107,7 +105,7 @@ class Updater(
 
     /** Скачать APK и сверить: это архив и сумма та же, что в описании сборки. */
     private suspend fun fetch(available: State.Available): State {
-        val bytes = get(DriveFolder.downloadUrl(available.apkId)) { _state.value = State.Downloading(it) }
+        val bytes = httpGet(DriveFolder.downloadUrl(available.apkId), io) { _state.value = State.Downloading(it) }
         return when {
             // Диск отдал страницу (предупреждение, вход) вместо файла
             !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->
@@ -145,39 +143,7 @@ class Updater(
         )
     }
 
-    /** GET с переходами по редиректам; [onProgress] — проценты, если сервер сказал размер. */
-    private suspend fun get(url: String, onProgress: (Int) -> Unit = {}): ByteArray = withContext(io) {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.instanceFollowRedirects = true
-        // без сжатия: со сжатием сервер не сообщает размер, и шкала загрузки стоит на 0 %
-        connection.setRequestProperty("Accept-Encoding", "identity")
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        try {
-            if (connection.responseCode !=
-                HttpURLConnection.HTTP_OK
-            ) {
-                throw IOException("HTTP ${connection.responseCode}")
-            }
-            val total = connection.contentLengthLong
-            val out = ByteArrayOutputStream()
-            connection.inputStream.use { input ->
-                val buffer = ByteArray(64 * 1024)
-                var read = input.read(buffer)
-                while (read >= 0) {
-                    out.write(buffer, 0, read)
-                    if (total > 0) onProgress((out.size() * 100 / total).toInt())
-                    read = input.read(buffer)
-                }
-            }
-            out.toByteArray()
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private companion object {
         const val LAST_CHECK = "last_check_ms"
-        const val TIMEOUT_MS = 20_000
     }
 }

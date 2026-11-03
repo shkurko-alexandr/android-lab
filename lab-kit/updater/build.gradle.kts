@@ -10,6 +10,7 @@ android {
 
 dependencies {
     api(project(":design-system"))
+    implementation(project(":config")) // DriveFolder, httpGet
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
 }

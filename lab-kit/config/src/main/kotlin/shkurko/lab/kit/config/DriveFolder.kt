@@ -1,4 +1,4 @@
-package shkurko.lab.kit.updater
+package shkurko.lab.kit.config
 
 /**
  * Папка курса на Google Диске, открытая всем на чтение. Ключи API не нужны:

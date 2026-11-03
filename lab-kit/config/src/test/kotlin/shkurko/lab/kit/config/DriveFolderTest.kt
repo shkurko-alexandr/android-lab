@@ -1,4 +1,4 @@
-package shkurko.lab.kit.updater
+package shkurko.lab.kit.config
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
