@@ -46,3 +46,14 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
         PlannedLesson(43, 11, "Turbine", listOf(turbine)),
     )
 }
+
+/** Названия модулей плана — для графа курса. */
+val plannedModuleTitles: Map<Int, String> = mapOf(
+    5 to "Отмена",
+    6 to "Ошибки",
+    7 to "Под капотом",
+    8 to "Общие данные",
+    9 to "Flow",
+    10 to "Android",
+    11 to "Тестирование",
+)
