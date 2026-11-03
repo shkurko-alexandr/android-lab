@@ -17,7 +17,7 @@ fun stem(start: String): Regex = Regex("""(?<![\p{L}\p{N}_])${Regex.escape(start
 
 /**
  * Понятия готовых уроков, в порядке введения: понятие ссылается только на объявленные выше — граф без циклов
- * получается сам. Понятия уроков из плана (ещё не сделанных) — в тестах, `PlannedLessons.kt`.
+ * получается сам. Понятия уроков из плана (ещё не сделанных) — в [PlannedConcepts].
  */
 object Concepts {
     private val registered = mutableListOf<Concept>()
@@ -33,11 +33,12 @@ object Concepts {
     val frame = concept("кадр", mainThread, markers = listOf(stem("кадр")))
     val jank = concept("jank", frame, markers = listOf(stem("jank")))
     val anr = concept("ANR", mainThread, markers = listOf(api("ANR")))
-    val thread = concept("поток", mainThread, markers = listOf(api("Thread")))
+    val thread =
+        concept("поток", mainThread, markers = listOf(Regex("""\bThread\s*[.(]"""), Regex("""\bthread\s*[({]""")))
     val blockingCall = concept("блокирующий вызов", thread, markers = listOf(stem("блокирующ"), api("sleep")))
     val ioBound = concept("I/O-bound", blockingCall, markers = listOf(stem("I/O-bound")))
     val cpuBound = concept("CPU-bound", thread, markers = listOf(stem("CPU-bound")))
-    val threadPool = concept("пул потоков", thread, cpuBound, markers = listOf(stem("пул")))
+    val threadPool = concept("пул потоков", thread, cpuBound, markers = listOf(stem("пул поток"), stem("пула поток")))
     val backgroundThread = concept("фоновый поток", thread, mainThread, markers = listOf(stem("фонов")))
     val runOnUiThread = concept("runOnUiThread", backgroundThread, markers = listOf(api("runOnUiThread")))
     val callback = concept("колбэк", backgroundThread, markers = listOf(stem("колбэк"), stem("callback")))
@@ -71,7 +72,7 @@ object Concepts {
     val dispatchersDefault = concept("Dispatchers.Default", dispatcher, cpuBound, markers = listOf(api("Default")))
     val dispatchersIo = concept("Dispatchers.IO", dispatcher, ioBound, markers = listOf(api("IO")))
     val mainSafe = concept("main-safe", withContext, mainThread, markers = listOf(stem("main-safe")))
-    val dispatchersMain = concept("Dispatchers.Main", dispatcher, mainThread, markers = listOf(api("Main")))
+    val dispatchersMain = concept("Dispatchers.Main", dispatcher, mainThread, markers = listOf(api("Dispatchers.Main")))
     val limitedParallelism = concept(
         "limitedParallelism",
         dispatcher,

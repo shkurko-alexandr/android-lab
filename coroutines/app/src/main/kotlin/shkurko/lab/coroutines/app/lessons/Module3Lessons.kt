@@ -31,6 +31,7 @@ private val suspendIsNotBackground = Lesson(
         Concepts.dispatchersIo,
         Concepts.mainSafe,
     ),
+    mentions = listOf(Concepts.coroutineContext, Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -122,6 +123,7 @@ private val chooseDispatcher = Lesson(
     question = "Почему чтение файлов на Default тормозит вычисления и сколько потоков у каждого диспетчера?",
     goal = "выбрать диспетчер под задачу и не занять блокирующими вызовами потоки для вычислений.",
     introduces = listOf(Concepts.dispatchersMain),
+    mentions = listOf(Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -204,6 +206,7 @@ private val howManyAtOnce = Lesson(
     question = "Как ограничить, сколько задач идёт одновременно?",
     goal = "поставить лимит: limitedParallelism — для блокирующих вызовов, Semaphore — для suspend.",
     introduces = listOf(Concepts.limitedParallelism, Concepts.semaphore),
+    mentions = listOf(Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(

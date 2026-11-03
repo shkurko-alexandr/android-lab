@@ -24,6 +24,7 @@ private val whatIsCoroutine = Lesson(
     question = "Как загрузить данные с сервера и не подвесить экран?",
     goal = "запустить загрузку с экрана корутиной и объяснить, почему поток при этом свободен.",
     introduces = listOf(Concepts.coroutine, Concepts.launch, Concepts.scope, Concepts.suspendFunction, Concepts.delay),
+    mentions = listOf(Concepts.lifecycleScope, Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -122,6 +123,7 @@ private val howToStartCoroutine = Lesson(
     question = "Как вызвать suspend-функцию из обычного кода и не подвесить поток?",
     goal = "запустить корутину из обычной функции через launch и понять, почему runBlocking на экране — фриз.",
     introduces = listOf(Concepts.runBlocking),
+    mentions = listOf(Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -210,6 +212,14 @@ private val whyCoroutinesWin = Lesson(
     question = "Что выигрываешь, переводя код с потоков и колбэков на корутины, — и чего это не решает?",
     goal = "объяснить, чем корутины лучше потоков и колбэков, и где по-прежнему нужна осторожность.",
     introduces = listOf(Concepts.race),
+    mentions = listOf(
+        Concepts.join,
+        Concepts.cancel,
+        Concepts.coroutineScope,
+        Concepts.coroutineName,
+        PlannedConcepts.continuation,
+        PlannedConcepts.suspendCancellable,
+    ),
     steps = listOf(
         Own(
             TheoryCard(
@@ -237,8 +247,8 @@ private val whyCoroutinesWin = Lesson(
             1,
             "threads-1000",
             description = "1000 задач по 1 с: сначала потоками, потом корутинами — в одном запуске. measure — " +
-                "замер: в логе, сколько прибавилось потоков и памяти. coroutineScope — \"дождаться всех " +
-                "корутин внутри\", разберём в уроке 9.",
+                "замер: в логе, сколько прибавилось потоков и памяти. join — дождаться потока. coroutineScope — " +
+                "\"дождаться всех корутин внутри\", разберём в уроке 9.",
         ),
         Own(
             TheoryCard(

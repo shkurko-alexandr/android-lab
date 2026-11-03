@@ -28,6 +28,7 @@ private val contextAndInheritance = Lesson(
     question = "Что корутина несёт с собой и что передаёт детям?",
     goal = "собрать контекст корутины через + и предсказать, что получит дочерняя корутина.",
     introduces = listOf(Concepts.coroutineContext, Concepts.coroutineName, Concepts.contextInheritance),
+    mentions = listOf(PlannedConcepts.exceptionHandler, PlannedConcepts.interceptor),
     steps = listOf(
         Own(
             TheoryCard(

@@ -24,6 +24,7 @@ private val whyScreenFreezes = Lesson(
     question = "Отчего приложение замирает после нажатия кнопки?",
     goal = "найти в обработчике код, который подвесит экран, и объяснить почему.",
     introduces = listOf(Concepts.mainThread, Concepts.frame, Concepts.jank, Concepts.anr),
+    mentions = listOf(Concepts.thread, Concepts.blockingCall),
     steps = listOf(
         Own(
             TheoryCard(
@@ -109,6 +110,7 @@ private val waitOrCompute = Lesson(
         Concepts.cpuBound,
         Concepts.threadPool,
     ),
+    mentions = listOf(Concepts.backgroundThread),
     steps = listOf(
         Own(
             TheoryCard(
@@ -184,6 +186,7 @@ private val beforeCoroutines = Lesson(
     question = "Как асинхронность писали на потоках и колбэках и что в этом неудобно?",
     goal = "прочитать старый код на потоках и колбэках и увидеть, где он течёт.",
     introduces = listOf(Concepts.backgroundThread, Concepts.runOnUiThread, Concepts.callback),
+    mentions = listOf(Concepts.coroutine),
     steps = listOf(
         Own(
             TheoryCard(

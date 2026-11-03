@@ -24,6 +24,7 @@ private val launchAndJob = Lesson(
     question = "Как дождаться запущенной корутины или остановить её?",
     goal = "держать Job корутины, чтобы дождаться её (join) или отменить (cancel).",
     introduces = listOf(Concepts.job, Concepts.join, Concepts.cancel, Concepts.childCoroutine),
+    mentions = listOf(Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -129,6 +130,7 @@ private val asyncAndAwait = Lesson(
     question = "Как выполнить два независимых запроса одновременно и получить оба результата?",
     goal = "запустить независимые запросы через async и собрать результаты через await.",
     introduces = listOf(Concepts.async, Concepts.deferred, Concepts.await),
+    mentions = listOf(Concepts.coroutineScope, Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
@@ -226,6 +228,7 @@ private val whereCoroutinesLive = Lesson(
     question = "В каком scope запускать корутину, чтобы она не пережила экран и не оборвалась при повороте?",
     goal = "выбрать между viewModelScope, lifecycleScope и coroutineScope по тому, сколько должна жить работа.",
     introduces = listOf(Concepts.viewModelScope, Concepts.lifecycleScope, Concepts.coroutineScope),
+    mentions = listOf(Concepts.coroutineName),
     steps = listOf(
         Own(
             TheoryCard(
