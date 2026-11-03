@@ -36,36 +36,95 @@ Id папок — в `<курс>/local.properties`: `config.folder` (зашит 
 
 В git после деплоя появляется тег `<курс>/vX.Y.Z` на выложенном коммите:
 `git log coroutines/v0.14.0..coroutines/v0.15.0` — что вошло в версию (до 0.13.0 включительно теги — `vX.Y.Z`).
-Скрипт кладёт файлы в папку, которую называет `deploy.py` (`folderId`), поэтому код у всех курсов один:
-`deploy.url` — в `local.properties` курса, `deploy.py --course <курс>` берёт его оттуда.
+Скрипт кладёт файлы в папку, которую называет `deploy.py` (`folderId`), поэтому он один на все курсы:
+`deploy.url` — в `local.properties` каждого курса, `deploy.py --course <курс>` берёт его оттуда.
 
 ## Настройка (один раз)
 
-1. Открой https://script.google.com → **Новый проект**, назови «<Курс> Lab — deploy» (на каждый курс — свой).
-2. Вставь код ниже, сохрани. Id папок (часть ссылки после `/folders/`) — в `local.properties`, см. выше.
+1. Открой https://script.google.com → **Новый проект**, назови «Android Lab — deploy» (один на все курсы).
+2. Вставь код ниже, в `PERMISSIONS_FOLDER_ID` — id папки с `permissions.json` (часть ссылки после `/folders/`),
+   сохрани.
 3. **Начать развёртывание → Новое развёртывание → Веб-приложение**: выполнять от имени **меня**, доступ — **Все**.
    Разреши доступ к Диску («непроверенное приложение» → «Дополнительно» → «Перейти»).
-4. URL `…/exec` добавь в `<курс>/local.properties`: `deploy.url=https://script.google.com/macros/s/…/exec`.
+4. URL `…/exec` добавь в `local.properties` каждого курса: `deploy.url=https://script.google.com/macros/s/…/exec`.
 
-Адрес этого скрипта знает только этот Mac (`local.properties` не в git, в приложение он не попадает),
-поэтому подменить APK в папке никто другой не сможет. Не путать со скриптом отзывов — у того адрес зашит в APK.
-Скрипт пишет в любую папку владельца по id: адрес держать в секрете, как и раньше.
+**Правишь код — разверни новую версию**: «Управление развёртываниями» → карандаш → «Версия: **Новая версия**» →
+«Развернуть». Без этого по `…/exec` отвечает прежний код, адрес не меняется. Проверить:
+`curl -sL -H 'Content-Type: application/json' -d '{"folderId":"probe","files":[]}' <deploy.url>` —
+ответ `{"ok":false,"error":"Папка probe …"}`.
+
+Адрес скрипта знает только этот Mac (`local.properties` не в git, в приложение он не попадает).
+Не путать со скриптом отзывов — у того адрес зашит в APK.
+
+### Что скрипту разрешено — `permissions.json`
+Скрипт работает от имени владельца и мог бы писать в любую папку Диска. Поэтому кладёт файлы только в папки из
+`folders` (id → примечание, какая это папка; скрипт смотрит только на id) и только с именами по маскам из `files` (`*` — любые символы); одноимённые прежние файлы уходят в корзину —
+значит, удалить он может тоже только такие. Не прошла проверку хоть одна часть запроса — не пишет ничего.
+```json
+{
+  "folders": {
+    "<id>": "courses/coroutines",
+    "<id>": "data/coroutines/debug",
+    "<id>": "data/coroutines/config"
+  },
+  "files": ["*-lab-latest.apk", "*-lab-latest.md", "*-lab-latest.update",
+            "*-lab-latest-debug.apk", "*-lab-latest-debug.update", "config.json"]
+}
+```
+- Лежит в своей папке, **закрытой** (скрипт читает её от имени владельца) и **не из `folders`**: иначе тот, кто
+  узнал адрес, переписал бы правила. В git его нет.
+- Новая папка курса — дописать её id с примечанием в `folders`, перезагрузить файл (в папке должен остаться один `permissions.json`).
+  Код скрипта при этом не меняется.
 
 ```js
+const PERMISSIONS_FOLDER_ID = 'ID_ПАПКИ_С_PERMISSIONS';
+
 // POST {folderId, files: [{name, mimeType, base64}]} → файлы в папке; одноимённые прежние — в корзину.
 // folderId в ответе: deploy.py по нему видит, что развёрнута эта версия, а не старая с одной папкой.
 function doPost(e) {
-  const body = JSON.parse(e.postData.contents);
-  const files = body.files;
-  const folder = DriveApp.getFolderById(body.folderId);
-  const saved = files.map(f => {
-    const old = folder.getFilesByName(f.name);
-    while (old.hasNext()) old.next().setTrashed(true);
-    const blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType, f.name);
-    return { name: f.name, url: folder.createFile(blob).getUrl() };
-  });
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, folderId: body.folderId, files: saved }))
-    .setMimeType(ContentService.MimeType.JSON);
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const denied = check(permissions(), body);
+    if (denied) return reply({ ok: false, error: denied });
+    const folder = DriveApp.getFolderById(body.folderId);
+    const saved = body.files.map(f => {
+      const old = folder.getFilesByName(f.name);
+      while (old.hasNext()) old.next().setTrashed(true);
+      const blob = Utilities.newBlob(Utilities.base64Decode(f.base64), f.mimeType, f.name);
+      return { name: f.name, url: folder.createFile(blob).getUrl() };
+    });
+    return reply({ ok: true, folderId: body.folderId, files: saved });
+  } catch (err) {
+    return reply({ ok: false, error: String(err) });
+  }
+}
+
+// правила — permissions.json в закрытой папке PERMISSIONS_FOLDER_ID
+function permissions() {
+  const files = DriveApp.getFolderById(PERMISSIONS_FOLDER_ID).getFilesByName('permissions.json');
+  if (!files.hasNext()) throw new Error('Нет permissions.json в папке правил');
+  return JSON.parse(files.next().getBlob().getDataAsString());
+}
+
+// весь запрос проверяется до записи: null — можно, иначе — что нельзя
+function check(rules, body) {
+  // folders — {id: примечание}: решает только id
+  if (!Object.prototype.hasOwnProperty.call(rules.folders || {}, body.folderId)) {
+    return 'Папка ' + body.folderId + ' не разрешена в permissions.json';
+  }
+  const names = (body.files || []).map(f => String(f.name));
+  const bad = names.filter(name => !(rules.files || []).some(mask => matches(mask, name)));
+  return bad.length ? 'Имена не разрешены в permissions.json: ' + bad.join(', ') : null;
+}
+
+// маска с * — как в шелле: «*-lab-latest.apk»; остальные символы — буквально
+function matches(mask, name) {
+  const pattern = mask.split('*').map(part => part.replace(/[.+?^${}()|[\]\\\/]/g, '\\$&')).join('.*');
+  return new RegExp('^' + pattern + '$').test(name);
+}
+
+function reply(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
 }
 ```
 

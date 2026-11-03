@@ -109,6 +109,8 @@ def upload(url, folder_id, files):
         result = json.loads(body)
     except json.JSONDecodeError:
         sys.exit("Скрипт ответил не JSON (доступ «Все»? новая версия развёрнута?):\n" + body[:300])
+    if not result.get("ok"):
+        sys.exit("Скрипт отказал: " + result.get("error", body[:300]) + " — см. docs/DEPLOY.md, permissions.json")
     # старый скрипт не знает folderId и молча кладёт всё в свою папку
     if result.get("folderId") != folder_id:
         sys.exit("Скрипт не знает folderId — разверни новую версию кода из docs/DEPLOY.md")
