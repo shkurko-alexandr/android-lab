@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import shkurko.lab.kit.config.RemoteConfig
+import shkurko.lab.kit.config.updateFolder
 import shkurko.lab.kit.feedback.FeedbackOutbox
 import shkurko.lab.kit.feedback.FeedbackStore
 import shkurko.lab.kit.feedback.FeedbackUser
@@ -20,7 +22,20 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
     /** Палитра тёмной темы, выбранная на главном экране. */
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
-    val updater = Updater(app, buildInfo.updateFolder, buildInfo.course, buildInfo.debug, buildInfo.buildTime)
+    /** Конфиг курса с Диска: откуда брать обновления (docs/specs/updates.md). */
+    val config = RemoteConfig(app, buildInfo.configFolder)
+
+    val updater = Updater(
+        context = app,
+        enabled = buildInfo.configFolder.isNotBlank() || buildInfo.updateFolder.isNotBlank(),
+        folder = {
+            config.refresh()
+            config.current.updateFolder(buildInfo.debug, builtIn = buildInfo.updateFolder)
+        },
+        course = buildInfo.course,
+        debug = buildInfo.debug,
+        buildTime = buildInfo.buildTime,
+    )
 
     /** Статус прочтения карточек теории. */
     val readProgress: ReadProgress by lazy { ReadProgress(app) }

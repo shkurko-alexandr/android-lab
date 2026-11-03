@@ -23,14 +23,17 @@ class UpdateFileProvider : FileProvider()
  * Автообновление из папки курса на Google Диске (docs/DEPLOY.md).
  * Правила — в [UpdatePolicy], [UpdateMeta], [DriveFolder]; здесь сеть, файлы и системный установщик.
  *
- * @param folderId id папки Диска (`update.folder` в local.properties курса); null — обновление выключено.
+ * @param enabled есть ли откуда обновляться (конфиг или `update.folder`); нет — плашка версии не нажимается.
+ * @param folder id папки Диска со сборками этого типа — из конфига курса или зашитый в APK
+ *   (LabServices); спрашиваем при каждой проверке: конфиг мог поменяться. null — проверять негде.
  * @param course код курса: по нему имена файлов в папке (`compose-lab-latest-debug.update`).
  * @param debug debug-сборка следит за debug-сборками в папке, release — за release: подписи разные.
  * @param buildTime время сборки установленного приложения (BuildConfig), секунды.
  */
 class Updater(
     private val context: Context,
-    private val folderId: String?,
+    val enabled: Boolean,
+    private val folder: suspend () -> String?,
     private val course: String,
     private val debug: Boolean,
     private val buildTime: Long,
@@ -56,8 +59,6 @@ class Updater(
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
-    val enabled: Boolean get() = !folderId.isNullOrBlank()
-
     /** Закрыть диалог: вернуться в покой. */
     fun dismiss() {
         _state.value = State.Idle
@@ -68,14 +69,14 @@ class Updater(
      * вручную (тап по версии) — всегда и с ответом «Последняя версия» или ошибкой.
      */
     suspend fun check(manual: Boolean) {
-        val folder = folderId?.takeIf { it.isNotBlank() } ?: return
+        if (!enabled) return
         val now = System.currentTimeMillis()
         if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
         prefs.edit { putLong(LAST_CHECK, now) }
         if (manual) _state.value = State.Checking
         // ловим только сеть: отмена (ушли с экрана) должна пройти дальше, а не стать «нет сети»
         val result = try {
-            latest(folder)
+            folder()?.let { latest(it) } ?: State.Failed("Не задана папка обновлений")
         } catch (ignored: IOException) {
             State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен")
         }

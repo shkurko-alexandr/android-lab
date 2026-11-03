@@ -12,13 +12,15 @@ import shkurko.lab.kit.theory.Theory
 /**
  * Параметры сборки курса — из его BuildConfig (поля задаёт плагин lab.android.application).
  * [course] — код курса: по нему имена файлов на сервере обновлений (`compose-lab-latest.update`).
- * [feedbackUrl] пустой — отзывы только копятся; [updateFolder] пустой — автообновление выключено.
+ * [feedbackUrl] пустой — отзывы только копятся. [configFolder] — папка конфига курса на Диске, [updateFolder] —
+ * папка обновлений на случай, если в конфиге её нет; пустые оба — автообновление выключено.
  * [buildNumber] — число коммитов, его показывает главный экран; 0 — сборка из IDE.
  */
 data class LabBuildInfo(
     val course: String,
     val versionName: String,
     val feedbackUrl: String = "",
+    val configFolder: String = "",
     val updateFolder: String = "",
     val buildTime: Long = 0,
     val buildNumber: Int = 0,
