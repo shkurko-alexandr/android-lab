@@ -65,14 +65,14 @@ class Updater(
     }
 
     /**
-     * Проверить папку. На старте ([manual] = false) — не чаще раза в час и молча, если обновлений нет;
-     * вручную (тап по версии) — всегда и с ответом «Последняя версия» или ошибкой.
+     * Проверить папку. На старте ([manual] = false) — не чаще раза в час после удачной проверки
+     * ([UpdatePolicy.countsAsCheck]) и молча, если обновлений нет; вручную (тап по версии) — всегда
+     * и с ответом «Последняя версия» или ошибкой.
      */
     suspend fun check(manual: Boolean) {
         if (!enabled) return
         val now = System.currentTimeMillis()
         if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
-        prefs.edit { putLong(LAST_CHECK, now) }
         if (manual) _state.value = State.Checking
         // ловим только сеть: отмена (ушли с экрана) должна пройти дальше, а не стать «нет сети»
         val result = try {
@@ -80,6 +80,7 @@ class Updater(
         } catch (ignored: IOException) {
             State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен")
         }
+        if (UpdatePolicy.countsAsCheck(result)) prefs.edit { putLong(LAST_CHECK, now) }
         // на старте молчим, если нечего показать
         _state.value = if (!manual && result !is State.Available) State.Idle else result
     }
