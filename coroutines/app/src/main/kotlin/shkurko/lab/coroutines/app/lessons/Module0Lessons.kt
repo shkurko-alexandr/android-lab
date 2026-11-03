@@ -23,8 +23,7 @@ private val whyScreenFreezes = Lesson(
     title = "Почему экран зависает",
     question = "Отчего приложение замирает после нажатия кнопки?",
     goal = "найти в обработчике код, который подвесит экран, и объяснить почему.",
-    introduces = listOf("главный поток", "кадр", "jank", "ANR"),
-    requires = emptyList(),
+    introduces = listOf(Concepts.mainThread, Concepts.frame, Concepts.jank, Concepts.anr),
     steps = listOf(
         Own(
             TheoryCard(
@@ -103,8 +102,13 @@ private val waitOrCompute = Lesson(
     title = "Ждать или считать",
     question = "Чем долгое ожидание отличается от долгих вычислений и что нужно каждому?",
     goal = "понять по задаче, что ей нужно: не держать поток ожиданием или раздать работу ядрам.",
-    introduces = listOf("поток", "блокирующий вызов", "I/O-bound", "CPU-bound", "пул потоков"),
-    requires = listOf("главный поток"),
+    introduces = listOf(
+        Concepts.thread,
+        Concepts.blockingCall,
+        Concepts.ioBound,
+        Concepts.cpuBound,
+        Concepts.threadPool,
+    ),
     steps = listOf(
         Own(
             TheoryCard(
@@ -179,8 +183,7 @@ private val beforeCoroutines = Lesson(
     title = "Как жили без корутин",
     question = "Как асинхронность писали на потоках и колбэках и что в этом неудобно?",
     goal = "прочитать старый код на потоках и колбэках и увидеть, где он течёт.",
-    introduces = listOf("фоновый поток", "runOnUiThread", "колбэк"),
-    requires = listOf("поток", "главный поток", "блокирующий вызов"),
+    introduces = listOf(Concepts.backgroundThread, Concepts.runOnUiThread, Concepts.callback),
     steps = listOf(
         Own(
             TheoryCard(

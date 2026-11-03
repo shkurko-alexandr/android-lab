@@ -23,8 +23,7 @@ private val whatIsCoroutine = Lesson(
     title = "Что такое корутина",
     question = "Как загрузить данные с сервера и не подвесить экран?",
     goal = "запустить загрузку с экрана корутиной и объяснить, почему поток при этом свободен.",
-    introduces = listOf("корутина", "launch", "scope", "suspend-функция", "delay"),
-    requires = listOf("поток", "главный поток", "блокирующий вызов", "колбэк"),
+    introduces = listOf(Concepts.coroutine, Concepts.launch, Concepts.scope, Concepts.suspendFunction, Concepts.delay),
     steps = listOf(
         Own(
             TheoryCard(
@@ -122,8 +121,7 @@ private val howToStartCoroutine = Lesson(
     title = "Как запустить корутину",
     question = "Как вызвать suspend-функцию из обычного кода и не подвесить поток?",
     goal = "запустить корутину из обычной функции через launch и понять, почему runBlocking на экране — фриз.",
-    introduces = listOf("runBlocking"),
-    requires = listOf("корутина", "launch", "scope", "suspend-функция", "delay", "главный поток", "блокирующий вызов"),
+    introduces = listOf(Concepts.runBlocking),
     steps = listOf(
         Own(
             TheoryCard(
@@ -211,8 +209,7 @@ private val whyCoroutinesWin = Lesson(
     title = "Чем корутины лучше",
     question = "Что выигрываешь, переводя код с потоков и колбэков на корутины, — и чего это не решает?",
     goal = "объяснить, чем корутины лучше потоков и колбэков, и где по-прежнему нужна осторожность.",
-    introduces = listOf("гонка"),
-    requires = listOf("корутина", "launch", "suspend-функция", "delay", "поток", "колбэк"),
+    introduces = listOf(Concepts.race),
     steps = listOf(
         Own(
             TheoryCard(

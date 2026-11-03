@@ -24,8 +24,13 @@ private val suspendIsNotBackground = Lesson(
     title = "suspend — не фон",
     question = "Почему suspend-функция всё равно подвешивает экран и как увести работу с главного потока?",
     goal = "перенести тяжёлую работу в фон через withContext и сделать функцию безопасной для главного потока.",
-    introduces = listOf("диспетчер", "withContext", "Dispatchers.Default", "Dispatchers.IO", "main-safe"),
-    requires = listOf("корутина", "suspend-функция", "главный поток", "блокирующий вызов", "I/O-bound", "CPU-bound"),
+    introduces = listOf(
+        Concepts.dispatcher,
+        Concepts.withContext,
+        Concepts.dispatchersDefault,
+        Concepts.dispatchersIo,
+        Concepts.mainSafe,
+    ),
     steps = listOf(
         Own(
             TheoryCard(
@@ -116,17 +121,7 @@ private val chooseDispatcher = Lesson(
     title = "Main, IO, Default",
     question = "Почему чтение файлов на Default тормозит вычисления и сколько потоков у каждого диспетчера?",
     goal = "выбрать диспетчер под задачу и не занять блокирующими вызовами потоки для вычислений.",
-    introduces = listOf("Dispatchers.Main"),
-    requires = listOf(
-        "диспетчер",
-        "главный поток",
-        "пул потоков",
-        "блокирующий вызов",
-        "CPU-bound",
-        "withContext",
-        "Dispatchers.Default",
-        "Dispatchers.IO",
-    ),
+    introduces = listOf(Concepts.dispatchersMain),
     steps = listOf(
         Own(
             TheoryCard(
@@ -208,8 +203,7 @@ private val howManyAtOnce = Lesson(
     title = "Сколько одновременно",
     question = "Как ограничить, сколько задач идёт одновременно?",
     goal = "поставить лимит: limitedParallelism — для блокирующих вызовов, Semaphore — для suspend.",
-    introduces = listOf("limitedParallelism", "Semaphore"),
-    requires = listOf("диспетчер", "Dispatchers.IO", "блокирующий вызов", "suspend-функция", "launch", "async"),
+    introduces = listOf(Concepts.limitedParallelism, Concepts.semaphore),
     steps = listOf(
         Own(
             TheoryCard(

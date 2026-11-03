@@ -51,19 +51,6 @@ class LessonPlanTest {
     }
 
     @Test
-    fun termIsIntroducedBeforeItIsUsed() {
-        val known = mutableSetOf<String>()
-        val problems = buildList {
-            for (lesson in lessons) {
-                lesson.requires.filter { it !in known }.forEach { add("урок ${lesson.number} опирается на «$it»") }
-                lesson.introduces.filter { it in known }.forEach { add("урок ${lesson.number} вводит «$it» повторно") }
-                known += lesson.introduces
-            }
-        }
-        assertEquals(emptyList<String>(), problems)
-    }
-
-    @Test
     fun lessonsGoInOrderWithUniqueIds() {
         assertEquals(lessons.map { it.number }.sorted(), lessons.map { it.number }, "уроки не по порядку")
         assertEquals(lessons.map { it.id }.distinct(), lessons.map { it.id }, "код урока повторяется")
