@@ -3,7 +3,7 @@ package shkurko.lab.kit.config
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
  */
 suspend fun httpGet(url: String, io: CoroutineDispatcher, onProgress: (Int) -> Unit = {}): ByteArray =
     withContext(io) {
-        val connection = URL(url).openConnection() as HttpURLConnection
+        val connection = URI(url).toURL().openConnection() as HttpURLConnection
         connection.instanceFollowRedirects = true
         // без сжатия: со сжатием сервер не сообщает размер, и шкала загрузки стоит на 0 %
         connection.setRequestProperty("Accept-Encoding", "identity")

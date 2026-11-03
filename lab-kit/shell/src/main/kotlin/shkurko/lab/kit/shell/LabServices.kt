@@ -1,6 +1,7 @@
 package shkurko.lab.kit.shell
 
 import android.app.Application
+import java.io.File
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,7 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
     /** Конфиг курса с Диска: откуда брать обновления (docs/specs/updates.md). */
-    val config = RemoteConfig(app, buildInfo.configFolder)
+    val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
 
     val updater = Updater(
         context = app,
