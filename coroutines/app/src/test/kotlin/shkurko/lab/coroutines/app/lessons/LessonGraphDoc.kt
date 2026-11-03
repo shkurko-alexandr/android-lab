@@ -4,7 +4,7 @@ import shkurko.lab.coroutines.app.lessons.Course.lessonOf
 
 /** docs/LESSON_GRAPH.md — граф курса из словаря понятий и уроков; сверяет `LessonGraphDocTest`. */
 object LessonGraphDoc {
-    const val CONTEXT_MODULE = 4
+    const val CONTEXT_MODULE = 3
 
     fun render(): String = buildString {
         appendLine("# Граф уроков Coroutines Lab")
@@ -13,10 +13,10 @@ object LessonGraphDoc {
             "Генерирует `LessonGraphDocTest` из `Concepts.kt`, `PlannedConcepts.kt` и уроков — руками не править.",
         )
         appendLine("Обновить: `UPDATE_DOCS=1 ./gradlew :app:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.")
-        appendLine("Правила — `docs/LESSONS_PLAN.md`, принцип 7.")
+        appendLine("Правила — `docs/LESSONS.md`.")
         appendLine()
         lessonsSection()
-        mentionsSection()
+        magicSection()
         contextSection()
         tableSection()
     }
@@ -58,15 +58,18 @@ object LessonGraphDoc {
         }
     }
 
-    private fun StringBuilder.mentionsSection() {
-        appendLine("## Упоминания наперёд")
+    private fun StringBuilder.magicSection() {
+        appendLine("## Магия")
         appendLine()
-        appendLine("Понятие названо раньше своего урока, с пояснением на месте (`mentions` урока).")
+        appendLine("Форма понятия, показанная до его урока с пояснением «зачем» на месте; дальше она знакома.")
         appendLine()
-        appendLine("| Урок | Упоминает | Вводит урок |")
+        appendLine("| Урок | Форма | Понятия (вводит урок) |")
         appendLine("|---|---|---|")
         Course.lessons.forEach { lesson ->
-            lesson.mentions.forEach { appendLine("| ${lesson.number} | $it | ${Course.introducedIn[it] ?: "—"} |") }
+            lesson.magic.forEach { form ->
+                val concepts = form.concepts.joinToString { "$it (${Course.introducedIn[it] ?: "—"})" }
+                appendLine("| ${lesson.number} | ${form.title} | $concepts |")
+            }
         }
         appendLine()
     }
@@ -79,21 +82,22 @@ object LessonGraphDoc {
         appendLine("## Модуль ${CONTEXT_MODULE}. ${module.first().moduleTitle}")
         appendLine()
         appendLine("Понятия модуля (рамка) и понятия курса, которым они нужны напрямую; в скобках — урок.")
-        appendLine("Пунктир — упоминание до урока модуля.")
+        appendLine("Пунктир от понятия — ссылка вперёд на второстепенное (`later`); от урока — магия до урока модуля.")
         appendLine()
         appendLine("```mermaid")
         appendLine("flowchart LR")
         appendLine("  subgraph ctx[\"модуль $CONTEXT_MODULE\"]")
         own.forEach { appendLine("    ${node(it)}") }
         appendLine("  end")
-        dependents.forEach { appendLine("  ${node(it)}") }
+        val later = own.flatMap { it.later }.distinct()
+        (dependents + later).forEach { appendLine("  ${node(it)}") }
         (own + dependents).forEach { c ->
             c.needs.filter { it in own }.forEach { appendLine("  ${id(it)} --> ${id(c)}") }
         }
+        own.forEach { c -> c.later.forEach { appendLine("  ${id(c)} -.-> ${id(it)}") } }
         Course.lessons.forEach { lesson ->
-            lesson.mentions.filter {
-                it in own
-            }.forEach { appendLine("  U${lesson.number}([\"урок ${lesson.number}\"]) -.-> ${id(it)}") }
+            lesson.magic.flatMap { it.concepts }.filter { it in own }.distinct()
+                .forEach { appendLine("  U${lesson.number}([\"урок ${lesson.number}\"]) -.-> ${id(it)}") }
         }
         appendLine("```")
         appendLine()

@@ -6,8 +6,9 @@ import shkurko.lab.coroutines.app.lessons.Course.lessonOf
 import shkurko.lab.coroutines.app.lessons.Course.where
 
 /**
- * Граф понятий: урок опирается только на введённое раньше — docs/LESSONS_PLAN.md, принцип 7. Курс — готовые уроки
- * и уроки из плана ([plannedLessons]); содержимое сканируется у готовых.
+ * Граф понятий: урок опирается только на введённое раньше, а до своего урока понятие встречается только в знакомой
+ * форме («магия» с пояснением на месте) — docs/LESSONS.md. Курс — готовые уроки и уроки из плана
+ * ([plannedLessons]); содержимое сканируется у готовых.
  */
 class LessonConceptsTest {
 
@@ -42,27 +43,55 @@ class LessonConceptsTest {
     }
 
     @Test
-    fun lessonUsesOnlyConceptsIntroducedBefore() {
-        val problems = lessons.flatMap { lesson ->
-            pieces(lesson).flatMap { piece ->
-                found(piece.text).filter { lessonOf(it) > lesson.number && it !in lesson.mentions }
-                    .map { "урок ${lesson.number}, ${piece.where}: «$it» (${where(it)})" }
-            }
-        }.distinct()
-        assertEquals(emptyList<String>(), problems, "урок опирается на то, что ещё не введено")
+    fun laterConceptsAreReallyIntroducedLater() {
+        val problems = allConcepts.flatMap { concept ->
+            concept.later.filter { lessonOf(it) <= lessonOf(concept) }
+                .map { "«$concept» ссылается вперёд на «$it», а оно ${where(it)} — это needs" }
+        }
+        assertEquals(emptyList<String>(), problems)
     }
 
     @Test
-    fun mentionsAreFoundInLessonAndPointToLaterLessons() {
-        val problems = Course.lessons.flatMap { lesson ->
-            lesson.mentions.mapNotNull {
-                when {
-                    lessonOf(it) <= lesson.number -> "урок ${lesson.number}: «$it» уже введено (${where(it)})"
-                    it !in lesson.found -> "урок ${lesson.number}: «$it» в уроке не встречается"
-                    else -> null
+    fun conceptBeforeItsLessonAppearsOnlyInFamiliarForm() {
+        val problems = lessons.flatMap { lesson ->
+            val familiar = lessons.filter { it.number <= lesson.number }.flatMap { it.magic }
+            pieces(lesson).flatMap { piece ->
+                allConcepts.filter { lessonOf(it) > lesson.number }.flatMap { concept ->
+                    occurrences(concept, piece.text)
+                        .filter { at -> familiar.none { it.covers(concept, at, piece.text) } }
+                        .map { at ->
+                            "урок ${lesson.number}, ${piece.where}: «$concept» (${where(concept)}) — " +
+                                "…${snippet(piece.text, at)}…"
+                        }
                 }
             }
+        }.distinct()
+        assertEquals(emptyList<String>(), problems, "понятие до своего урока — не в знакомой форме")
+    }
+
+    @Test
+    fun magicIsShownInLessonAndPointsForward() {
+        val problems = lessons.flatMap { lesson ->
+            val texts = pieces(lesson).map { it.text }
+            val earlier = lessons.filter { it.number < lesson.number }.flatMap { it.magic }.map { it.title }
+            lesson.magic.flatMap { form ->
+                listOfNotNull(
+                    "урок ${lesson.number}: «$form» в уроке нет".takeIf { texts.none { form.isIn(it) } },
+                    "урок ${lesson.number}: «$form» уже знакома".takeIf { form.title in earlier },
+                ) + form.concepts.filter { lessonOf(it) <= lesson.number }
+                    .map { "урок ${lesson.number}: «$form» — «$it» уже введено (${where(it)})" }
+            }
         }
-        assertEquals(emptyList<String>(), problems, "лишнее упоминание")
+        assertEquals(emptyList<String>(), problems, "лишняя магия")
+    }
+
+    @Test
+    fun lessonHasFewNewMagicForms() {
+        val many = lessons.filter { it.magic.size > MAGIC_MAX }.map { "урок ${it.number}: ${it.magic}" }
+        assertEquals(emptyList<String>(), many, "больше $MAGIC_MAX магий в уроке — механики не видно за ними")
+    }
+
+    private companion object {
+        const val MAGIC_MAX = 3
     }
 }

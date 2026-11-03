@@ -49,3 +49,19 @@ private val codes: Map<Int, Map<String, String>> by lazy {
 }
 
 private fun code(topic: Int, id: String): String = codes.getValue(topic).getValue(id)
+
+/** Где в тексте встречается понятие: участки, на которых сработали его метки. */
+fun occurrences(concept: Concept, text: String): List<IntRange> =
+    concept.markers.flatMap { marker -> marker.findAll(text).map { it.range } }
+
+/** Форма прикрывает вхождение понятия: знакома по имени или её шаблон накрывает участок целиком. */
+fun Form.covers(concept: Concept, at: IntRange, text: String): Boolean = concept in concepts &&
+    (pattern == null || pattern.findAll(text).any { at.first >= it.range.first && at.last <= it.range.last })
+
+/** Форма есть в тексте. */
+fun Form.isIn(text: String): Boolean =
+    pattern?.containsMatchIn(text) ?: concepts.any { occurrences(it, text).isNotEmpty() }
+
+/** Участок с соседними словами — для сообщения теста. */
+fun snippet(text: String, at: IntRange): String =
+    text.substring((at.first - 20).coerceAtLeast(0), (at.last + 21).coerceAtMost(text.length)).replace('\n', ' ')

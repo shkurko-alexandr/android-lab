@@ -30,7 +30,7 @@ object PlannedConcepts {
     val all: List<Concept> get() = registered
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
-        Concept(title, needs.toList(), markers).also { registered += it }
+        Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
 
     // 5. Отмена
     val cooperativeCancellation = concept("кооперативная отмена", cancel, job, markers = listOf(stem("кооператив")))

@@ -12,9 +12,10 @@ import shkurko.lab.kit.theory.TheoryCard
 /**
  * Урок (эксперимент): лента из карточек и опытов — ответ на один вопрос [question], 5–7 шагов.
  * [id] — постоянный код урока латиницей (отзывы, время на шагах). [goal] — «После урока сможешь: …».
- * [introduces] — понятия, которые урок вводит ([Concepts]); опирается он на то, что нашлось в его тексте и коде опытов, —
- * это должно быть введено раньше. [mentions] — понятия из уроков дальше, названные мимоходом с пояснением на месте
- * («CoroutineName — подпись дорожки»). Проверяет `LessonPlanTest`; план курса — docs/LESSONS_PLAN.md.
+ * [introduces] — понятия, механику которых урок объясняет ([Concepts]); опирается он на то, что нашлось в его тексте
+ * и коде опытов, — это должно быть введено раньше. [magic] — формы понятий из уроков дальше, которые урок впервые
+ * показывает с пояснением «зачем» на месте ([Form]); дальше они знакомы. Правила — docs/LESSONS.md, проверяет
+ * `LessonConceptsTest`; план курса — docs/LESSONS_PLAN.md.
  */
 class Lesson(
     val number: Int,
@@ -24,7 +25,7 @@ class Lesson(
     val goal: String,
     val introduces: List<Concept>,
     val steps: List<LessonStep>,
-    val mentions: List<Concept> = emptyList(),
+    val magic: List<Form> = emptyList(),
 ) {
     private val experimentSteps = steps.filterIsInstance<LessonStep.Experiment>()
 

@@ -1,13 +1,27 @@
 package shkurko.lab.coroutines.app.lessons
 
 /**
- * Понятие курса — узел графа: [needs] — без каких понятий его не объяснить, [markers] — как узнать его в тексте
- * карточки, описании и коде опыта. По меткам `LessonPlanTest` проверяет, что урок опирается только на изученное.
- * Понятие без меток проверяется только по графу.
+ * Понятие курса — узел графа. [needs] — без чего его не объяснить: введено раньше. [later] — второстепенное, на
+ * что понятие может сослаться вперёд, пояснив на месте «зачем» (контекст → диспетчер: «уведёт на фоновый поток,
+ * подробнее — в модуле 4»). [markers] — как узнать понятие в тексте карточки, описании и коде опыта.
+ * Правила — docs/LESSONS.md, проверяет `LessonConceptsTest`.
  */
-class Concept(val title: String, val needs: List<Concept>, val markers: List<Regex>) {
+class Concept(val title: String, val needs: List<Concept>, val later: List<Concept>, val markers: List<Regex>) {
     override fun toString(): String = title
 }
+
+/**
+ * Форма — как понятие встречается до своего урока, «магия»: урок, где форма впервые появляется, поясняет на месте,
+ * зачем она, а механику оставляет на потом; дальше форма знакома. [pattern] — где форма в тексте: каждое вхождение
+ * понятия должно лежать внутри неё; `null` — понятие знакомо по имени, в любом виде. Одна форма может прикрыть
+ * несколько понятий одним пояснением (мост из колбэка — Continuation и suspendCancellableCoroutine).
+ */
+class Form(val title: String, val concepts: List<Concept>, val pattern: Regex? = null) {
+    override fun toString(): String = title
+}
+
+/** Понятие знакомо по имени: можно встречать в любом виде, механика — в его уроке. */
+fun Concept.byName(): Form = Form(title, listOf(this))
 
 /** Метка API: идентификатор целиком (`Job`, но не `SupervisorJob`). */
 fun api(name: String): Regex = Regex("""(?<![\p{L}\p{N}_])${Regex.escape(name)}(?![\p{L}\p{N}_])""")
@@ -16,8 +30,8 @@ fun api(name: String): Regex = Regex("""(?<![\p{L}\p{N}_])${Regex.escape(name)}(
 fun stem(start: String): Regex = Regex("""(?<![\p{L}\p{N}_])${Regex.escape(start)}""", RegexOption.IGNORE_CASE)
 
 /**
- * Понятия готовых уроков, в порядке введения: понятие ссылается только на объявленные выше — граф без циклов
- * получается сам. Понятия уроков из плана (ещё не сделанных) — в [PlannedConcepts].
+ * Понятия готовых уроков. Понятие ссылается только на объявленные выше — граф без циклов получается сам; поэтому
+ * диспетчеры объявлены до контекста, хотя урок о контексте раньше. Понятия уроков из плана — в [PlannedConcepts].
  */
 object Concepts {
     private val registered = mutableListOf<Concept>()
@@ -25,8 +39,12 @@ object Concepts {
     /** Все понятия словаря — по ним тест ищет метки. */
     val all: List<Concept> get() = registered
 
-    private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
-        Concept(title, needs.toList(), markers).also { registered += it }
+    private fun concept(
+        title: String,
+        vararg needs: Concept,
+        later: List<Concept> = emptyList(),
+        markers: List<Regex> = emptyList(),
+    ) = Concept(title, needs.toList(), later, markers).also { registered += it }
 
     // Модуль 0. Зачем асинхронность
     val mainThread = concept("главный поток", markers = listOf(stem("главный поток"), stem("главном поток")))
@@ -65,28 +83,18 @@ object Concepts {
     val coroutineScope =
         concept("coroutineScope", scope, childCoroutine, suspendFunction, markers = listOf(api("coroutineScope")))
 
-    // Модуль 3. Потоки и диспетчеры
+    // Диспетчеры — до контекста: контекст ссылается на них вперёд ([Concept.later])
     val dispatcher =
         concept("диспетчер", coroutine, threadPool, markers = listOf(stem("диспетчер"), api("Dispatchers")))
-    val withContext = concept("withContext", dispatcher, suspendFunction, markers = listOf(api("withContext")))
     val dispatchersDefault = concept("Dispatchers.Default", dispatcher, cpuBound, markers = listOf(api("Default")))
     val dispatchersIo = concept("Dispatchers.IO", dispatcher, ioBound, markers = listOf(api("IO")))
-    val mainSafe = concept("main-safe", withContext, mainThread, markers = listOf(stem("main-safe")))
     val dispatchersMain = concept("Dispatchers.Main", dispatcher, mainThread, markers = listOf(api("Dispatchers.Main")))
-    val limitedParallelism = concept(
-        "limitedParallelism",
-        dispatcher,
-        dispatchersIo,
-        blockingCall,
-        markers = listOf(api("limitedParallelism")),
-    )
-    val semaphore = concept("Semaphore", suspendFunction, launch, markers = listOf(api("Semaphore")))
 
-    // Модуль 4. Контекст корутины
+    // Модуль 3. Контекст корутины
     val coroutineContext = concept(
         "CoroutineContext",
         job,
-        dispatcher,
+        later = listOf(dispatcher),
         markers = listOf(stem("контекст"), api("CoroutineContext"), api("coroutineContext")),
     )
     val coroutineName = concept("CoroutineName", coroutineContext, markers = listOf(api("CoroutineName")))
@@ -96,4 +104,17 @@ object Concepts {
         childCoroutine,
         markers = listOf(stem("наслед"), stem("унаслед")),
     )
+
+    // Модуль 4. Потоки и диспетчеры
+    val withContext =
+        concept("withContext", coroutineContext, dispatcher, suspendFunction, markers = listOf(api("withContext")))
+    val mainSafe = concept("main-safe", withContext, mainThread, markers = listOf(stem("main-safe")))
+    val limitedParallelism = concept(
+        "limitedParallelism",
+        dispatcher,
+        dispatchersIo,
+        blockingCall,
+        markers = listOf(api("limitedParallelism")),
+    )
+    val semaphore = concept("Semaphore", suspendFunction, launch, markers = listOf(api("Semaphore")))
 }

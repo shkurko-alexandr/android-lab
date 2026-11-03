@@ -25,7 +25,7 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
         PlannedLesson(22, 7, "Колбэк → suspend изнутри", listOf(suspendCancellable)),
         PlannedLesson(23, 7, "Как корутина возвращается в поток", listOf(interceptor, immediate)),
         PlannedLesson(24, 7, "ThreadLocal и невидимые переключения", listOf(threadLocal)),
-        PlannedLesson(25, 8, "Гонка", listOf(sharedState)),
+        PlannedLesson(25, 8, "Общее изменяемое состояние", listOf(sharedState)),
         PlannedLesson(26, 8, "Mutex и atomic", listOf(mutex, atomic)),
         PlannedLesson(27, 8, "Один поток и неизменяемые данные", listOf(confinement)),
         PlannedLesson(28, 9, "Холодный Flow", listOf(flow)),

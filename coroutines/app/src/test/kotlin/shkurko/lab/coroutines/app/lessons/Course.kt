@@ -9,7 +9,7 @@ class CourseLesson(
     val moduleTitle: String,
     val title: String,
     val introduces: List<Concept>,
-    val mentions: List<Concept>,
+    val magic: List<Form>,
     val found: Set<Concept>,
     val planned: Boolean,
 )
@@ -25,7 +25,7 @@ object Course {
                 module.title,
                 lesson.title,
                 lesson.introduces,
-                lesson.mentions,
+                lesson.magic,
                 pieces(lesson).flatMap { found(it.text) }.toSet(),
                 planned = false,
             )
