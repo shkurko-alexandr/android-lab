@@ -4,9 +4,9 @@
 - Источник: /tech-review arch coroutines app
 - Область: lab-kit/shell
 - Версия: CRL 0.42.2
+- Влияние: 2 — новый экран курса — правки в lab-kit (оценка Claude)
+- Уверенность: 3 (оценка Claude)
 - Сложность: L
-- Уверенность: средняя
-- Приоритет: низкий
 
 ## Детали
 `Route` в lab-kit — закрытый sealed-интерфейс: маршруты опытов и уроков CRL (`ExperimentTopics`, `Lessons`,

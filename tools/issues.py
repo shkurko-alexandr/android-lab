@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Список задач docs/issues по оценке ICE (правило — docs/issues/README.md).
+
+  python3 tools/issues.py          # пересобрать раздел «Список» в docs/issues/README.md
+  python3 tools/issues.py --check  # только проверить: поля задач и список актуален (tools/check.sh)
+
+Оценка = Влияние × Уверенность × Лёгкость (1–5); Лёгкость — из Сложности, приоритет — из оценки. Считаются здесь,
+в задачах не хранятся: одно значение — одно место.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "docs/issues"
+README = ROOT / "README.md"
+FOLDERS = {"labkit": "lab-kit и общее для курсов", "coroutines": "Coroutines Lab", "compose": "Compose Lab"}
+EASE = {"S": 5, "M": 3, "L": 1}
+LIST_START = "# Список"
+
+
+def main():
+    check = "--check" in sys.argv[1:]
+    issues, errors = read_issues()
+    if errors:
+        sys.exit("Задачи с ошибками в полях (шаблон и «Оценка — ICE» — docs/issues/README.md):\n" + "\n".join(errors))
+    text = README.read_text()
+    head = text.split(LIST_START)[0].rstrip() + "\n\n"
+    fresh = head + render(issues)
+    if check:
+        if fresh != text:
+            sys.exit("docs/issues/README.md: список задач устарел — python3 tools/issues.py")
+        return
+    README.write_text(fresh)
+    print(f"Задач: {len(issues)} — список в {README.relative_to(ROOT.parents[1])}")
+
+
+def read_issues():
+    """Задачи всех папок: поля и ошибки (нет поля, число вне 1–5, лишний файл)."""
+    issues, errors = [], []
+    for folder in FOLDERS:
+        for path in sorted((ROOT / folder).glob("*.md")):
+            name = f"{folder}/{path.name}"
+            if not re.fullmatch(rf"{folder}-\d{{3}}-[a-z0-9-]+\.md", path.name):
+                errors.append(f"{name}: имя не по шаблону {folder}-NNN-slug.md")
+                continue
+            text = path.read_text()
+            fields = dict(re.findall(r"^- ([^:\n]+): (.*)$", text.split("\n## ")[0], re.M))
+            issue = {"file": name, "folder": folder, "title": text.splitlines()[0].removeprefix("# ")}
+            for key, field in (("impact", "Влияние"), ("confidence", "Уверенность")):
+                value = re.match(r"([1-5])\b", fields.get(field, ""))
+                if not value:
+                    errors.append(f"{name}: «{field}» — число 1–5 в начале поля")
+                issue[key] = int(value.group(1)) if value else 0
+            size = fields.get("Сложность", "").strip()
+            if size not in EASE:
+                errors.append(f"{name}: «Сложность» — S, M или L")
+            issue["ease"] = EASE.get(size, 0)
+            issue["condition"] = fields.get("Условие", "").strip()
+            issues.append(issue)
+    return issues, errors
+
+
+def score(issue):
+    return issue["impact"] * issue["confidence"] * issue["ease"]
+
+
+def priority(points):
+    """Порог — docs/issues/README.md, «Оценка»."""
+    return "высокий" if points >= 45 else "средний" if points >= 20 else "низкий"
+
+
+def render(issues):
+    lines = [LIST_START, "По убыванию оценки ICE: оценка (влияние·уверенность·лёгкость) — приоритет.", ""]
+    for folder, title in FOLDERS.items():
+        own = [i for i in issues if i["folder"] == folder]
+        ready = sorted((i for i in own if not i["condition"]), key=lambda i: (-score(i), i["file"]))
+        waiting = [i for i in own if i["condition"]]
+        lines += [f"## {title} — `{folder}/`", ""]
+        for i in ready:
+            points = score(i)
+            parts = f"{i['impact']}·{i['confidence']}·{i['ease']}"
+            lines.append(f"- [{i['title']}]({i['file']}) — **{points}** ({parts}), {priority(points)}")
+        if waiting:
+            lines += ["", "Ждут условия:"]
+            lines += [f"- [{i['title']}]({i['file']}) — {i['condition']}" for i in waiting]
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+if __name__ == "__main__":
+    main()
