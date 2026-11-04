@@ -16,6 +16,8 @@ import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackSheet
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.hasAnalogy
+import shkurko.lab.kit.theory.hasCode
 
 @Composable
 internal fun rememberShellFeedback(theory: Theory, services: LabServices): ShellFeedback =
@@ -89,8 +91,8 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
             FeedbackSheet(
                 title = if (intro) "Оцените тему $number" else "Оцените карточку $number",
                 subject = if (intro) "этой теме" else "этой карточке",
-                hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
-                hasAnalogy = card.analogy.isNotBlank(),
+                hasCode = card.hasCode,
+                hasAnalogy = card.hasAnalogy,
                 initial = initial,
                 onClose = { draft ->
                     drafts.close(card.id, initial, draft)

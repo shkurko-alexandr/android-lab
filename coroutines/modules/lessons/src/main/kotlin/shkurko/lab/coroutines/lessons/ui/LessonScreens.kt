@@ -28,7 +28,6 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.PathLine
-import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -36,7 +35,6 @@ import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryCardView
-import shkurko.lab.kit.theory.asText
 
 /** Уроки модуля с прогрессом — тем же экраном, что «Опыты»; путь наверху ведёт к модулям. */
 @Composable
@@ -141,19 +139,7 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
 
         is LessonStep.Own -> Triple("lessons", lesson.id, "урока $number")
     }
-    return FeedbackSubject(
-        kind = FeedbackKind.Theory,
-        part = part,
-        topic = topic,
-        id = card.id,
-        title = "Оцените карточку $title",
-        text = card.asText(),
-        hasCode = listOfNotNull(card.code, card.bad, card.good).isNotEmpty(),
-        hasAnalogy = card.analogy.isNotBlank(),
-        subject = "этой карточке",
-        textLabel = "Текст",
-        hasTrace = false,
-    )
+    return FeedbackSubject.card(card, part, topic, title = "Оцените карточку $title")
 }
 
 /**
@@ -163,12 +149,12 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
     val topic = lesson.topic.codeTopic(experiment.id)
     val step = lesson.steps.indexOfFirst { it is LessonStep.Experiment && it.id == experiment.id } + 1
-    return FeedbackSubject(
-        kind = FeedbackKind.Experiments,
-        part = "experiments",
-        topic = "$topic",
+    return FeedbackSubject.experiment(
+        topic = topic,
         id = experiment.id,
         title = "Оцените опыт урока ${lesson.number}.$step",
-        text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
+        experimentTitle = experiment.title,
+        description = experiment.description,
+        code = code,
     )
 }

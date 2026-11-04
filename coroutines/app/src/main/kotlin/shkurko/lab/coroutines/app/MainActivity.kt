@@ -84,13 +84,13 @@ class MainActivity : LabActivity() {
                     onReset = { forgetFeedback(FeedbackKind.Experiments, "${topic.number}") },
                     feedback = { experiment, number, code ->
                         feedbackButton(
-                            FeedbackSubject(
-                                kind = FeedbackKind.Experiments,
-                                part = "experiments",
-                                topic = "${topic.number}",
+                            FeedbackSubject.experiment(
+                                topic = topic.number,
                                 id = experiment.id,
                                 title = "Оцените опыт ${topic.number}.$number",
-                                text = listOf(experiment.title, experiment.description, code).joinToString("\n\n"),
+                                experimentTitle = experiment.title,
+                                description = experiment.description,
+                                code = code,
                             ),
                         )
                     },

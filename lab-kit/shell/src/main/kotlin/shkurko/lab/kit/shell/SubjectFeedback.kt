@@ -8,6 +8,10 @@ import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.feedback.Feedback
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackKind
+import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.kit.theory.asText
+import shkurko.lab.kit.theory.hasAnalogy
+import shkurko.lab.kit.theory.hasCode
 
 /**
  * Отзыв не о карточке теории, а о другом экране курса — например, об опыте CRL: что показать в шторке
@@ -25,12 +29,54 @@ data class FeedbackSubject(
     val id: String,
     val title: String,
     val text: String,
-    val hasCode: Boolean = true,
-    val hasAnalogy: Boolean = false,
-    val subject: String = "этом опыте",
-    val textLabel: String = "Описание",
-    val hasTrace: Boolean = true,
+    val hasCode: Boolean,
+    val hasAnalogy: Boolean,
+    val subject: String,
+    val textLabel: String,
+    val hasTrace: Boolean,
 ) {
+    companion object {
+        /**
+         * Отзыв об опыте CRL — на лист опытов под номером его темы [topic]. В снимок — заголовок, описание и код опыта:
+         * так отзыв понятен, даже когда опыт перепишут.
+         */
+        fun experiment(
+            topic: Int,
+            id: String,
+            title: String,
+            experimentTitle: String,
+            description: String,
+            code: String,
+        ) = FeedbackSubject(
+            kind = FeedbackKind.Experiments,
+            part = "experiments",
+            topic = "$topic",
+            id = id,
+            title = title,
+            text = listOf(experimentTitle, description, code).joinToString("\n\n"),
+            hasCode = true,
+            hasAnalogy = false,
+            subject = "этом опыте",
+            textLabel = "Описание",
+            hasTrace = true,
+        )
+
+        /** Отзыв о карточке вне экрана теории (лента урока): что оценивать — по самой карточке. */
+        fun card(card: TheoryCard, part: String, topic: String, title: String) = FeedbackSubject(
+            kind = FeedbackKind.Theory,
+            part = part,
+            topic = topic,
+            id = card.id,
+            title = title,
+            text = card.asText(),
+            hasCode = card.hasCode,
+            hasAnalogy = card.hasAnalogy,
+            subject = "этой карточке",
+            textLabel = "Текст",
+            hasTrace = false,
+        )
+    }
+
     /** Ключ черновика и оценки — как [Feedback.key] у отправленного отзыва. */
     val key: String get() = Feedback.key(kind, topic, id)
 

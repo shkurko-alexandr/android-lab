@@ -13,7 +13,9 @@ object LessonGraphDoc {
         appendLine(
             "Генерирует `LessonGraphDocTest` из `Concepts.kt`, `PlannedConcepts.kt` и уроков — руками не править.",
         )
-        appendLine("Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.")
+        appendLine(
+            "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.",
+        )
         appendLine("Правила — `docs/LESSONS.md`.")
         appendLine()
         lessonsSection()

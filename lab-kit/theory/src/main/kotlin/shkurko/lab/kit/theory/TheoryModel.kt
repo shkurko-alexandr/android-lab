@@ -33,6 +33,12 @@ data class TheoryCard(
     val experiments: List<ExperimentTopicLink> = emptyList(),
 )
 
+/** Есть ли у карточки код — оценивать ли его в отзыве. */
+val TheoryCard.hasCode: Boolean get() = listOfNotNull(code, bad, good).isNotEmpty()
+
+/** Есть ли у карточки аналогия — оценивать ли её в отзыве. */
+val TheoryCard.hasAnalogy: Boolean get() = analogy.isNotBlank()
+
 /** Карточка обычным текстом — для снимка в отзыве: заголовок, суть, аналогия и код. */
 fun TheoryCard.asText(): String = listOfNotNull(
     listOfNotNull(title, subtitle).joinToString(" — "),
