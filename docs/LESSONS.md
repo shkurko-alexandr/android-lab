@@ -50,5 +50,5 @@ Coroutines Lab (`coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs
 ## Новый курс
 Сейчас механизм — в Coroutines Lab: `Concepts.kt`, `PlannedConcepts.kt`, `Lesson.magic` в `coroutines/app/.../lessons/`,
 проверки — `LessonConceptsTest`, граф — `LessonGraphDocTest`. Второму курсу (Compose Lab) — вынести модель и
-проверки в lab-kit (`docs/BACKLOG.md`), словарь и уроки оставить в курсе. Начинать с графа: понятия курса с `needs`,
+проверки в lab-kit (`docs/issues/008-concept-graph-to-lab-kit.md`), словарь и уроки оставить в курсе. Начинать с графа: понятия курса с `needs`,
 состав модулей планом — и только потом писать уроки.
