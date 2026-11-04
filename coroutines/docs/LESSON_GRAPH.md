@@ -46,10 +46,10 @@ flowchart TD
     L20["20. SupervisorJob и обработчик"]
   end
   subgraph m7["7. Под капотом"]
-    L21["21. Точка приостановки и Continuation"]
+    L21["21. Точка приостановки"]
     L22["22. Колбэк → suspend изнутри"]
-    L23["23. Как корутина возвращается в поток"]
-    L24["24. ThreadLocal и невидимые переключения"]
+    L23["23. Возврат в поток"]
+    L24["24. ThreadLocal в корутинах"]
   end
   subgraph m8["8. Общие данные"]
     L25["25. Общее изменяемое состояние"]
@@ -99,9 +99,10 @@ flowchart TD
   L17 --> L18
   L18 --> L19
   L18 --> L20
-  L4 --> L21
-  L7 --> L22
+  L8 --> L21
+  L10 --> L21
   L21 --> L22
+  L9 --> L23
   L12 --> L23
   L21 --> L23
   L11 --> L24
@@ -130,7 +131,7 @@ flowchart TD
   L28 --> L43
   L41 --> L43
   classDef planned stroke-dasharray: 5 5
-  class L21,L22,L23,L24,L25,L26,L27,L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
+  class L25,L26,L27,L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
 ```
 
 ## Магия
@@ -210,10 +211,10 @@ flowchart LR
 | 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), CoroutineName (10), дерево корутин (17) |
 | 19 | async и ошибки | ошибка в await | scope (4), launch (4), корутина (4), delay (4), дочерняя корутина (7), async (8), await (8), coroutineScope (9), CoroutineName (10), ошибка идёт вверх (18) |
 | 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), launch (4), suspend-функция (4), scope (4), delay (4), Job (7), дочерняя корутина (7), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |
-| 21 | Точка приостановки и Continuation *(план)* | Continuation | suspend-функция (4) |
-| 22 | Колбэк → suspend изнутри *(план)* | suspendCancellableCoroutine | колбэк (3), cancel (7), Continuation (21) |
-| 23 | Как корутина возвращается в поток *(план)* | ContinuationInterceptor, Main.immediate | CoroutineContext (10), диспетчер (11), Dispatchers.Main (12), Continuation (21) |
-| 24 | ThreadLocal и невидимые переключения *(план)* | ThreadLocal | CoroutineContext (10), withContext (11) |
+| 21 | Точка приостановки | Continuation | главный поток (1), кадр (1), suspend-функция (4), корутина (4), scope (4), launch (4), delay (4), await (8), CoroutineName (10) |
+| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Continuation (21) |
+| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), кадр (1), корутина (4), launch (4), scope (4), delay (4), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12), Continuation (21) |
+| 24 | ThreadLocal в корутинах | ThreadLocal | корутина (4), scope (4), launch (4), delay (4), CoroutineContext (10), CoroutineName (10), наследование контекста (10), withContext (11), диспетчер (11), Dispatchers.IO (11), Dispatchers.Default (11) |
 | 25 | Общее изменяемое состояние *(план)* | общее изменяемое состояние | гонка (6) |
 | 26 | Mutex и atomic *(план)* | Mutex, atomic | suspend-функция (4), общее изменяемое состояние (25) |
 | 27 | Один поток и неизменяемые данные *(план)* | один поток | limitedParallelism (13), общее изменяемое состояние (25) |

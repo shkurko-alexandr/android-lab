@@ -220,7 +220,7 @@ private val whyCoroutinesWin = Lesson(
         Concepts.coroutineScope.byName(),
         Form(
             "мост из колбэка в suspend",
-            listOf(Concepts.cancel, PlannedConcepts.continuation, PlannedConcepts.suspendCancellable),
+            listOf(Concepts.cancel, Concepts.continuation, Concepts.suspendCancellable),
         ),
     ),
     steps = listOf(

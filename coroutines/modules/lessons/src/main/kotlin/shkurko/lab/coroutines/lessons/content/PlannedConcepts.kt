@@ -1,12 +1,10 @@
 package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.content.Concepts.callback
-import shkurko.lab.coroutines.lessons.content.Concepts.cancel
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutine
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutineContext
 import shkurko.lab.coroutines.lessons.content.Concepts.delay
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatcher
-import shkurko.lab.coroutines.lessons.content.Concepts.dispatchersMain
 import shkurko.lab.coroutines.lessons.content.Concepts.errorPropagation
 import shkurko.lab.coroutines.lessons.content.Concepts.lifecycleScope
 import shkurko.lab.coroutines.lessons.content.Concepts.limitedParallelism
@@ -14,13 +12,12 @@ import shkurko.lab.coroutines.lessons.content.Concepts.race
 import shkurko.lab.coroutines.lessons.content.Concepts.runBlocking
 import shkurko.lab.coroutines.lessons.content.Concepts.scope
 import shkurko.lab.coroutines.lessons.content.Concepts.suspendFunction
-import shkurko.lab.coroutines.lessons.content.Concepts.withContext
 import shkurko.lab.coroutines.lessons.model.Concept
 import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 21–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 7–11»). В словаре — чтобы
+ * Понятия уроков 25–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 8–11»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -31,39 +28,6 @@ object PlannedConcepts {
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
-
-    // 7. Под капотом
-    val continuation = concept(
-        "Continuation",
-        suspendFunction,
-        markers = listOf(api("Continuation"), api("resume"), stem("точк приостановки")),
-    )
-    val suspendCancellable = concept(
-        "suspendCancellableCoroutine",
-        continuation,
-        callback,
-        cancel,
-        markers = listOf(api("suspendCancellableCoroutine"), api("suspendCoroutine")),
-    )
-    val interceptor = concept(
-        "ContinuationInterceptor",
-        continuation,
-        coroutineContext,
-        dispatcher,
-        markers = listOf(api("ContinuationInterceptor")),
-    )
-    val immediate = concept(
-        "Main.immediate",
-        dispatchersMain,
-        interceptor,
-        markers = listOf(api("immediate"), api("UNDISPATCHED"), api("CoroutineStart")),
-    )
-    val threadLocal = concept(
-        "ThreadLocal",
-        coroutineContext,
-        withContext,
-        markers = listOf(api("ThreadLocal"), api("asContextElement")),
-    )
 
     // 8. Общие данные
     val sharedState = concept("общее изменяемое состояние", race, markers = listOf(stem("общее состояние")))

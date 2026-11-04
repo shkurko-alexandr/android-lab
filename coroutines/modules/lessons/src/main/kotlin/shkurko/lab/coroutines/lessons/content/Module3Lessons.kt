@@ -38,7 +38,7 @@ private val contextAndInheritance = Lesson(
             listOf(Concepts.dispatcher, Concepts.dispatchersDefault, Concepts.dispatchersIo, Concepts.dispatchersMain),
         ),
         Concepts.exceptionHandler.byName(),
-        PlannedConcepts.interceptor.byName(),
+        Concepts.interceptor.byName(),
     ),
     steps = listOf(
         Own(

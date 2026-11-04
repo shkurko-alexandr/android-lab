@@ -135,4 +135,37 @@ object Concepts {
         errorPropagation,
         markers = listOf(api("CoroutineExceptionHandler"), stem("обработчик ошибок")),
     )
+
+    // Модуль 7. Под капотом
+    val continuation = concept(
+        "Continuation",
+        suspendFunction,
+        markers = listOf(api("Continuation"), api("resume"), stem("точк приостановки")),
+    )
+    val suspendCancellable = concept(
+        "suspendCancellableCoroutine",
+        continuation,
+        callback,
+        cancel,
+        markers = listOf(api("suspendCancellableCoroutine"), api("suspendCoroutine")),
+    )
+    val interceptor = concept(
+        "ContinuationInterceptor",
+        continuation,
+        coroutineContext,
+        dispatcher,
+        markers = listOf(api("ContinuationInterceptor")),
+    )
+    val immediate = concept(
+        "Main.immediate",
+        dispatchersMain,
+        interceptor,
+        markers = listOf(api("immediate"), api("UNDISPATCHED"), api("CoroutineStart")),
+    )
+    val threadLocal = concept(
+        "ThreadLocal",
+        coroutineContext,
+        withContext,
+        markers = listOf(api("ThreadLocal"), api("asContextElement")),
+    )
 }
