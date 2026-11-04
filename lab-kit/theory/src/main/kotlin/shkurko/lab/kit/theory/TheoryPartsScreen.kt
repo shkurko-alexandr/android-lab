@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,13 +21,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -105,7 +101,17 @@ fun TheoryPartsScreen(
                 }
             }
             itemsIndexed(theory.parts, key = { _, part -> part.id }) { index, part ->
-                PartCard(index + 1, part, part.readCount(readIds)) { onOpenPart(index) }
+                SectionCard(
+                    number = index + 1,
+                    title = part.title,
+                    subtitle = if (part.optional) "${part.subtitle} · необязательно" else part.subtitle,
+                    contents = "${plural(part.topics.size, "тема", "темы", "тем")} · " +
+                        plural(part.cardCount, "карточка", "карточки", "карточек"),
+                    done = part.readCount(readIds),
+                    total = part.cardCount,
+                    doneDescription = "Прочитано",
+                    onClick = { onOpenPart(index) },
+                )
             }
             // Запасной канал отзывов: если до Google-таблицы не достучаться — отправить файлом
             if (onExportFeedback != null) {
@@ -142,51 +148,6 @@ fun TheoryPartsScreen(
                 TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
             },
         )
-    }
-}
-
-/** Раздел: название, о чём он, «5 тем · 63 карточки», прогресс в процентах. */
-@Composable
-private fun PartCard(number: Int, part: TheoryPart, read: Int, onClick: () -> Unit) {
-    val done = read == part.cardCount
-    Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Row(Modifier.padding(LabTheme.spacing.l), verticalAlignment = Alignment.CenterVertically) {
-            NumberBadge(
-                number,
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-            Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
-                Text(part.title, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    if (part.optional) "${part.subtitle} · необязательно" else part.subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    "${plural(part.topics.size, "тема", "темы", "тем")} · " +
-                        plural(part.cardCount, "карточка", "карточки", "карточек"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = LabTheme.spacing.xs),
-                )
-                ProgressLine(
-                    read,
-                    part.cardCount,
-                    Modifier.padding(top = LabTheme.spacing.s),
-                    percent = true,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            Icon(
-                if (done) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                contentDescription = if (done) "Прочитано" else null,
-                tint = if (done) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 
