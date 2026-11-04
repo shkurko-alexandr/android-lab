@@ -185,6 +185,38 @@ val cancellationExperiments = ExperimentTopic(
             },
 
             Experiment(
+                id = "timeout-deaf-loop",
+                title = "Таймаут и цикл",
+                description = "Оба цикла считают 3 с на Default под withTimeout(1 с). \"deaf\" отмену не " +
+                    "проверяет: досчитывает все 3 с, и withTimeout возвращает результат, будто таймаута не " +
+                    "было. \"checked\" с ensureActive() обрывается на 1-й секунде.",
+                timeline = Timeline(startWindow = 4.seconds),
+            ) {
+                val cpu = Dispatchers.Default
+                scope.launch(cpu + CoroutineName("deaf")) {
+                    watch()
+                    val data = withTimeout(1000) {
+                        repeat(6) { i ->
+                            crunch(500)
+                            log("шаг ${i + 1}")
+                        }
+                        "данные"
+                    }
+                    log("результат: $data")
+                }
+                scope.launch(cpu + CoroutineName("checked")) {
+                    watch()
+                    withTimeout(1000) {
+                        repeat(6) { i ->
+                            crunchCancellable(500)
+                            log("шаг ${i + 1}")
+                        }
+                    }
+                    log("не выполнится")
+                }
+            },
+
+            Experiment(
                 id = "cancel-children",
                 title = "cancelChildren",
                 description = "Через 1 с у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +

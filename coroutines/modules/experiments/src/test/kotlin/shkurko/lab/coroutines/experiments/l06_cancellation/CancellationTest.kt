@@ -135,6 +135,29 @@ class CancellationTest {
     }
 
     @Test
+    fun withTimeoutOverDeafLoopReturnsResultAsIfNoTimeout() = runBlocking(Dispatchers.Default) {
+        var result: String? = null
+        val took = measureTimeMillis {
+            result = withTimeout(100) {
+                repeat(3) { crunch(100) }
+                "данные"
+            }
+        }
+
+        assertEquals("данные", result, "блок досчитал — withTimeout вернул его результат")
+        assertTrue(took >= 300, "цикл без проверок таймаут не прервал: $took мс")
+    }
+
+    @Test
+    fun withTimeoutStopsCooperativeLoopOnTime() = runBlocking(Dispatchers.Default) {
+        val took = measureTimeMillis {
+            runCatching { withTimeout(100) { crunchCancellable(3000) } }
+        }
+
+        assertTrue(took < 1000, "ensureActive слышит таймаут: $took мс")
+    }
+
+    @Test
     fun withTimeoutOrNullReturnsNullAndWithTimeoutThrows() = runTest {
         assertNull(withTimeoutOrNull(1000) { delay(3000) })
         val error = runCatching { withTimeout(1000) { delay(3000) } }.exceptionOrNull()
