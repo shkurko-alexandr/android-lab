@@ -118,4 +118,21 @@ object Concepts {
         coroutineScope,
         markers = listOf(stem("structured concurrency"), stem("структурн")),
     )
+
+    // Модуль 6. Ошибки
+    val errorPropagation = concept("ошибка идёт вверх", coroutineTree, markers = listOf(stem("ошибка идёт вверх")))
+    val asyncErrors = concept("ошибка в await", async, errorPropagation)
+    val supervisorJob = concept(
+        "SupervisorJob",
+        job,
+        coroutineContext,
+        errorPropagation,
+        markers = listOf(api("SupervisorJob"), api("supervisorScope")),
+    )
+    val exceptionHandler = concept(
+        "CoroutineExceptionHandler",
+        coroutineContext,
+        errorPropagation,
+        markers = listOf(api("CoroutineExceptionHandler"), stem("обработчик ошибок")),
+    )
 }

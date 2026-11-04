@@ -43,7 +43,7 @@ flowchart TD
   subgraph m6["6. Ошибки"]
     L18["18. Ошибка идёт вверх"]
     L19["19. async и ошибки"]
-    L20["20. SupervisorJob и CoroutineExceptionHandler"]
+    L20["20. SupervisorJob и обработчик"]
   end
   subgraph m7["7. Под капотом"]
     L21["21. Точка приостановки и Continuation"]
@@ -130,7 +130,7 @@ flowchart TD
   L28 --> L43
   L41 --> L43
   classDef planned stroke-dasharray: 5 5
-  class L18,L19,L20,L21,L22,L23,L24,L25,L26,L27,L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
+  class L21,L22,L23,L24,L25,L26,L27,L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
 ```
 
 ## Магия
@@ -207,9 +207,9 @@ flowchart LR
 | 15 | CancellationException и чистка | CancellationException, чистка в finally, NonCancellable | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), Job (7), CoroutineContext (10), CoroutineName (10), withContext (11), диспетчер (11), Dispatchers.Default (11), кооперативная отмена (14) |
 | 16 | Таймауты | withTimeout | блокирующий вызов (2), корутина (4), launch (4), scope (4), delay (4), suspend-функция (4), cancel (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), ensureActive (14), CancellationException (15) |
 | 17 | Дерево корутин | дерево корутин | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (9), viewModelScope (9), CoroutineName (10) |
-| 18 | Ошибка идёт вверх *(план)* | ошибка идёт вверх | дерево корутин (17) |
-| 19 | async и ошибки *(план)* | ошибка в await | async (8), ошибка идёт вверх (18) |
-| 20 | SupervisorJob и CoroutineExceptionHandler *(план)* | SupervisorJob, CoroutineExceptionHandler | Job (7), CoroutineContext (10), ошибка идёт вверх (18) |
+| 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), CoroutineName (10), дерево корутин (17) |
+| 19 | async и ошибки | ошибка в await | scope (4), launch (4), корутина (4), delay (4), дочерняя корутина (7), async (8), await (8), coroutineScope (9), CoroutineName (10), ошибка идёт вверх (18) |
+| 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), launch (4), suspend-функция (4), scope (4), delay (4), Job (7), дочерняя корутина (7), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |
 | 21 | Точка приостановки и Continuation *(план)* | Continuation | suspend-функция (4) |
 | 22 | Колбэк → suspend изнутри *(план)* | suspendCancellableCoroutine | колбэк (3), cancel (7), Continuation (21) |
 | 23 | Как корутина возвращается в поток *(план)* | ContinuationInterceptor, Main.immediate | CoroutineContext (10), диспетчер (11), Dispatchers.Main (12), Continuation (21) |

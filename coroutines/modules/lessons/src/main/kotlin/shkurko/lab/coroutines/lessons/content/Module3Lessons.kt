@@ -37,7 +37,7 @@ private val contextAndInheritance = Lesson(
             "диспетчер — на каком потоке",
             listOf(Concepts.dispatcher, Concepts.dispatchersDefault, Concepts.dispatchersIo, Concepts.dispatchersMain),
         ),
-        PlannedConcepts.exceptionHandler.byName(),
+        Concepts.exceptionHandler.byName(),
         PlannedConcepts.interceptor.byName(),
     ),
     steps = listOf(

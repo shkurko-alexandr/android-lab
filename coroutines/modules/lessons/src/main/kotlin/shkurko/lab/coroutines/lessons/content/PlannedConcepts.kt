@@ -1,15 +1,13 @@
 package shkurko.lab.coroutines.lessons.content
 
-import shkurko.lab.coroutines.lessons.content.Concepts.async
 import shkurko.lab.coroutines.lessons.content.Concepts.callback
 import shkurko.lab.coroutines.lessons.content.Concepts.cancel
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutine
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutineContext
-import shkurko.lab.coroutines.lessons.content.Concepts.coroutineTree
 import shkurko.lab.coroutines.lessons.content.Concepts.delay
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatcher
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatchersMain
-import shkurko.lab.coroutines.lessons.content.Concepts.job
+import shkurko.lab.coroutines.lessons.content.Concepts.errorPropagation
 import shkurko.lab.coroutines.lessons.content.Concepts.lifecycleScope
 import shkurko.lab.coroutines.lessons.content.Concepts.limitedParallelism
 import shkurko.lab.coroutines.lessons.content.Concepts.race
@@ -22,7 +20,7 @@ import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 18–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 6–11»). В словаре — чтобы
+ * Понятия уроков 21–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 7–11»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -33,23 +31,6 @@ object PlannedConcepts {
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
-
-    // 6. Ошибки
-    val errorPropagation = concept("ошибка идёт вверх", coroutineTree, markers = listOf(stem("ошибка идёт вверх")))
-    val asyncErrors = concept("ошибка в await", async, errorPropagation)
-    val supervisorJob = concept(
-        "SupervisorJob",
-        job,
-        coroutineContext,
-        errorPropagation,
-        markers = listOf(api("SupervisorJob"), api("supervisorScope")),
-    )
-    val exceptionHandler = concept(
-        "CoroutineExceptionHandler",
-        coroutineContext,
-        errorPropagation,
-        markers = listOf(api("CoroutineExceptionHandler"), stem("обработчик ошибок")),
-    )
 
     // 7. Под капотом
     val continuation = concept(

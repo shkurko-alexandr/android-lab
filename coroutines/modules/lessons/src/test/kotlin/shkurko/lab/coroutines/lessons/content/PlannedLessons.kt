@@ -3,17 +3,14 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Concept
 
 /**
- * Уроки 18–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 6–11»). Здесь — что каждый
+ * Уроки 21–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 7–11»). Здесь — что каждый
  * вводит, чтобы граф проверял порядок разделов целиком. Понятия — в [PlannedConcepts].
  */
 class PlannedLesson(val number: Int, val module: Int, val title: String, val introduces: List<Concept>)
 
-/** План модулей 6–11: номер урока, модуль, название, что вводит. */
+/** План модулей 7–11: номер урока, модуль, название, что вводит. */
 val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
     listOf(
-        PlannedLesson(18, 6, "Ошибка идёт вверх", listOf(errorPropagation)),
-        PlannedLesson(19, 6, "async и ошибки", listOf(asyncErrors)),
-        PlannedLesson(20, 6, "SupervisorJob и CoroutineExceptionHandler", listOf(supervisorJob, exceptionHandler)),
         PlannedLesson(21, 7, "Точка приостановки и Continuation", listOf(continuation)),
         PlannedLesson(22, 7, "Колбэк → suspend изнутри", listOf(suspendCancellable)),
         PlannedLesson(23, 7, "Как корутина возвращается в поток", listOf(interceptor, immediate)),
@@ -42,7 +39,6 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
 
 /** Названия модулей плана — для графа курса. */
 val plannedModuleTitles: Map<Int, String> = mapOf(
-    6 to "Ошибки",
     7 to "Под капотом",
     8 to "Общие данные",
     9 to "Flow",

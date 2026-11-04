@@ -12,6 +12,7 @@ val lessonModules: List<LessonModule> by lazy {
         contextModule,
         dispatchersModule,
         cancellationModule,
+        errorsModule,
     )
 }
 
