@@ -212,6 +212,27 @@ val suspendExperiments = ExperimentTopic(
             ),
 
             Experiment(
+                id = "callback-error",
+                title = "Ошибка колбэка",
+                logThreads = true,
+                description = "Пустой город — API зовёт onError на своём потоке. Мост передаёт ошибку через " +
+                    "resumeWithException: loadAwait бросает её, как обычная функция, и try ловит её на main. " +
+                    "Колбэк ошибки превратился в catch.",
+                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.BOTH),
+            ) {
+                val api = LegacyWeatherApi(1000, tracer)
+                scope.launch(CoroutineName("weather")) {
+                    watch()
+                    try {
+                        val weather = suspended("loadAwait") { api.loadAwait("") }
+                        log("$weather") // не выполнится
+                    } catch (e: IllegalArgumentException) {
+                        log("поймал: ${e.message}")
+                    }
+                }
+            },
+
+            Experiment(
                 id = "threads-1000",
                 title = "Потоки и корутины",
                 description = "1000 задач, каждая ждёт 1 с: сначала потоками, потом корутинами. measure — замер: " +

@@ -486,6 +486,7 @@ class ExperimentRunOfTopicsTest {
          */
         val REAL_THREADS = setOf(
             "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
+            "1.callback-error",
             "2.run-blocking",
             "3.with-context-temporary", "4.default-cpu", "4.default-blocking", "4.unconfined", "4.immediate-compare",
             "4.limited-parallelism", "4.pipeline",
