@@ -17,7 +17,7 @@ lab-kit/         общие библиотеки shkurko.lab:design-system, :the
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
 docs/            specs/ — что задумано; CARDS.md — правила карточек; DESIGN.md — дизайн экранов; KOTLIN.md — идиомы кода;
                  LESSONS.md — граф понятий уроков; FEEDBACK.md, DEPLOY.md — отзывы и раздача;
-                 issues/ — задачи файлами (BACKLOG.md здесь и в курсах — только ссылки); reports/ — история развития
+                 issues/ — все задачи (labkit/, coroutines/, compose/; список — issues/README.md); reports/ — история развития
 gradle/          libs.versions.toml — один каталог версий на все сборки
 .editorconfig    правила ktlint для всех сборок
 ```
