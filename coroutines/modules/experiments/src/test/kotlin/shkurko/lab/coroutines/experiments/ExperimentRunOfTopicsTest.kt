@@ -1,0 +1,572 @@
+package shkurko.lab.coroutines.experiments
+
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import kotlin.math.abs
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.Screen
+import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
+import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
+import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
+import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
+import shkurko.lab.coroutines.core.engine.timeline.TrackMetrics
+import shkurko.lab.coroutines.core.engine.timeline.timelineWindowMs
+import shkurko.lab.coroutines.core.engine.trace.Lane
+import shkurko.lab.coroutines.core.engine.trace.LaneStatus
+import shkurko.lab.coroutines.core.engine.trace.SegmentKind
+import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
+import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.crashHandler
+import shkurko.lab.coroutines.core.engine.trace.isBusy
+
+/** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
+class ExperimentRunOfTopicsTest {
+
+    /** [step] — номер шага опыта; null — все по очереди, как кнопкой. */
+    private fun run(
+        topicNumber: Int,
+        experimentId: String,
+        step: Int? = null,
+        betweenMs: Long = 0,
+    ): Map<String, LaneStatus> =
+        snapshot(topicNumber, experimentId, step, betweenMs).lanes.associate { it.name to it.status }
+
+    private fun lanes(topicNumber: Int, experimentId: String, step: Int? = null): List<Lane> =
+        snapshot(topicNumber, experimentId, step).lanes
+
+    private fun log(topicNumber: Int, experimentId: String, step: Int? = null): List<String> =
+        snapshot(topicNumber, experimentId, step).log.map { it.text }
+
+    private fun snapshot(
+        topicNumber: Int,
+        experimentId: String,
+        step: Int? = null,
+        betweenMs: Long = 0,
+    ): TraceSnapshot {
+        val test = TestScope(StandardTestDispatcher())
+        val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+        val tracer = Tracer()
+        val topic = experimentTopics.first { it.number == topicNumber }
+        val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps
+        (if (step == null) steps else listOf(steps[step])).forEach {
+            it.run()
+            test.advanceTimeBy(betweenMs) // второй шаг человек нажимает не сразу
+        }
+        // До предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
+        test.advanceTimeBy(30_000)
+        test.runCurrent()
+        val snapshot = tracer.snapshot.value
+        scope.cancel()
+        return snapshot
+    }
+
+    @Test
+    fun everyExperimentEndsBySelfSoStepButtonComesBack() {
+        // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда
+        val endless = allRuns.filterNot { it.ended }.map { it.name }
+        assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
+    }
+
+    @Test
+    fun laneNamesFitLabelColumnOfTimeline() {
+        val long = allRuns.flatMap { run ->
+            run.laneNames.filter { it.length > LANE_NAME_MAX }.map { "${run.name}: «$it»" }
+        }
+            .distinct()
+        assertTrue(long.isEmpty(), "имя дорожки обрежется (колонка 124 dp):\n" + long.joinToString("\n"))
+    }
+
+    @Test
+    fun parentWhoseBodyEndedBeforeChildrenWaitsInCompletingNotSolid() {
+        // 3.2 «Наследование»: тело parent кончилось сразу, а дорожка сплошная до конца детей — будто он работает.
+        // Опыт должен вызвать bodyFinished(): ожидание детей — точками.
+        val solid = allRuns.filter { it.hasTimeline }.flatMap { run ->
+            run.lanes.mapNotNull { parent ->
+                val children = run.lanes.filter { it.parentId == parent.id }
+                val lastChild = children.maxByOrNull { it.endMs ?: Long.MAX_VALUE } ?: return@mapNotNull null
+                val last = parent.segments.lastOrNull() ?: return@mapNotNull null
+                val parentEnd = parent.endMs ?: return@mapNotNull null
+                val childEnd = lastChild.endMs ?: return@mapNotNull null
+                // сплошной отрезок открыт ещё до старта детей, а родитель кончился вместе с последним — ждал, а не работал
+                val waitedSolid = last.kind == SegmentKind.RUNNING &&
+                    last.seq < children.minOf { it.segments.first().seq } &&
+                    parentEnd - childEnd <= SAME_MOMENT_MS
+                "${run.name}: ${parent.name}".takeIf { waitedSolid }
+            }
+        }.distinct()
+        assertTrue(solid.isEmpty(), "родитель ждёт детей сплошной — нет bodyFinished():\n" + solid.joinToString("\n"))
+    }
+
+    @Test
+    fun everyExperimentWritesItsOwnLogLine() {
+        // «▶ шаг» пишет экран; у опыта, где больше ничего, вкладка «Лог» пустая — смотреть нечего
+        val silent = allRuns.filter { it.logLines == 0 }.map { it.name }
+        assertTrue(silent.isEmpty(), "лог пуст:\n" + silent.joinToString("\n"))
+    }
+
+    @Test
+    fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
+        // «По очереди и async»: второй шаг — параллельный
+        val root = lanes(2, "sequential").last { it.name == "root" }
+
+        // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
+        assertTrue(
+            root.segments.any { it.kind == SegmentKind.SUSPENDED },
+            "root ждёт await() — должна быть приостановлена, а не работать: ${root.segments.map { it.kind }}",
+        )
+    }
+
+    @Test
+    fun cancelSuspendPlainWaitsForCallbackAndCancellableEndsAtCancel() {
+        // Колбэк приходит с настоящего потока через 3 с — виртуальное время его не ждёт: plain всё ещё висит
+        assertEquals(
+            LaneStatus.ACTIVE,
+            run(1, "cancel-suspend", step = 0)["plain"],
+            "suspendCoroutine не слышит отмену",
+        )
+        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend", step = 1)["cancellable"])
+    }
+
+    @Test
+    fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
+        val lanes = run(5, "error-up")
+
+        assertEquals(LaneStatus.FAILED, lanes["child B"])
+        assertEquals(LaneStatus.CANCELLED, lanes["child A"])
+        assertEquals(LaneStatus.FAILED, lanes["parent"])
+    }
+
+    @Test
+    fun jobStatesShowCompletingAndCancellingWithAllThreeFlags() {
+        val all = "isActive=%s, isCompleted=%s, isCancelled=%s"
+        assertEquals(
+            listOf(
+                "New: " + all.format(false, false, false),
+                "Active: " + all.format(true, false, false),
+                "Completing: " + all.format(true, false, false),
+                "Completed: " + all.format(false, true, false),
+            ),
+            log(5, "job-states", step = 0),
+        )
+        assertEquals(
+            listOf(
+                "Active: " + all.format(true, false, false),
+                "Cancelling: " + all.format(false, false, true),
+                "Cancelled: " + all.format(false, true, true),
+            ),
+            log(5, "job-states", step = 1),
+        )
+    }
+
+    @Test
+    fun orphanOfBrokenTreeOutlivesCancelledParentAndGlobalOutlivesCancelAll() {
+        val tree = run(5, "broken-tree")
+        assertEquals(LaneStatus.CANCELLED, tree["parent"])
+        assertEquals(LaneStatus.CANCELLED, tree["normal child"])
+        assertEquals(LaneStatus.COMPLETED, tree["orphan"])
+        val global = run(5, "global-scope", betweenMs = 1_500)
+        assertEquals(LaneStatus.CANCELLED, global["local"])
+        // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
+        assertNotEquals(LaneStatus.CANCELLED, global["global"], "«Отменить всё» не трогает GlobalScope")
+    }
+
+    @Test
+    fun supervisorJobChildReallyFailsAndNeighboursFinish() {
+        val lanes = run(5, "supervisor-job")
+
+        assertEquals(LaneStatus.FAILED, lanes["child B"])
+        assertEquals(LaneStatus.COMPLETED, lanes["child A"])
+        assertEquals(LaneStatus.COMPLETED, lanes["child C"])
+    }
+
+    @Test
+    fun cancellationExperimentsEndAsDescribed() {
+        // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
+        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout")["orNull"])
+        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout")["timeout"])
+        val children = run(6, "cancel-children")
+        assertEquals(LaneStatus.CANCELLED, children["child A"])
+        assertEquals(LaneStatus.COMPLETED, children["new child"])
+        assertEquals(LaneStatus.COMPLETED, children["parent"])
+    }
+
+    @Test
+    fun exceptionExperimentsEndAsDescribed() {
+        val tries = run(7, "try-around-launch")
+        assertEquals(LaneStatus.FAILED, tries["outside"])
+        assertEquals(LaneStatus.COMPLETED, tries["inside"])
+        assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["parent"])
+        assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
+        val supervised = run(7, "supervisor-scope")
+        assertEquals(LaneStatus.FAILED, supervised["A"])
+        assertEquals(LaneStatus.COMPLETED, supervised["B"])
+        assertEquals(LaneStatus.COMPLETED, supervised["parent"])
+        val trap = run(7, "supervisor-job-trap")
+        assertEquals(LaneStatus.CANCELLED, trap["B"])
+        assertEquals(LaneStatus.FAILED, trap["parent"])
+    }
+
+    @Test
+    fun childHandlerIsIgnoredAndErrorIsCaughtByRootHandler() {
+        assertTrue("handler корня: упал корень" in log(7, "handler-where", step = 0))
+        val child = log(7, "handler-where", step = 1)
+        assertTrue("handler parent: упал ребёнок" in child, "ошибку ребёнка ловит корень: $child")
+        assertTrue(child.none { it.startsWith("handler child") }, "handler ребёнка не спрашивают: $child")
+    }
+
+    @Test
+    fun parallelExperimentsEndAsDescribed() {
+        val first = run(8, "first-wins")
+        assertEquals(LaneStatus.COMPLETED, first["mirror B"])
+        assertEquals(LaneStatus.CANCELLED, first["mirror A"])
+        assertEquals(LaneStatus.COMPLETED, first["loader"])
+        val all = run(8, "one-error-cancels-all", step = 0)
+        assertEquals(LaneStatus.FAILED, all["file 3"])
+        assertEquals(LaneStatus.CANCELLED, all["file 1"])
+        assertEquals(LaneStatus.FAILED, all["loader"])
+        val partial = run(8, "one-error-cancels-all", step = 1)
+        assertEquals(LaneStatus.FAILED, partial["file 3"])
+        assertEquals(LaneStatus.COMPLETED, partial["file 1"])
+        assertEquals(LaneStatus.COMPLETED, partial["loader"])
+    }
+
+    @Test
+    fun channelExperimentsFinish() {
+        listOf("rendezvous", "conflated", "unlimited").forEach { id ->
+            val lanes = run(10, id)
+            assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
+            assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
+        }
+        assertEquals(LaneStatus.COMPLETED, run(10, "pipeline")["printer"])
+        val fanOut = run(10, "fan-out")
+        assertEquals(LaneStatus.COMPLETED, fanOut["worker 3"])
+        val select = run(10, "select")
+        assertEquals(LaneStatus.COMPLETED, select["collector"])
+        assertEquals(LaneStatus.CANCELLED, select["slow"])
+    }
+
+    @Test
+    fun coldFlowExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.COMPLETED, run(11, "cold-start")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(11, "terminal")["collector"])
+        // emit-wrong-context и flow-on уходят на настоящий IO — их проверяет ColdFlowTest
+    }
+
+    @Test
+    fun backpressureExperimentsFinishAndSourceGetsOwnLaneOnlyWithBuffer() {
+        assertEquals(null, run(12, "slow-collector")["source"], "без буфера источник — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(12, "buffer")["source"])
+        listOf("slow-collector", "buffer", "conflate", "collect-latest").forEach { id ->
+            assertEquals(LaneStatus.COMPLETED, run(12, id)["collector"], id)
+        }
+        assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
+        assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
+    }
+
+    @Test
+    fun combiningExperimentsEndAsDescribed() {
+        assertEquals(null, run(13, "flat-map-concat", step = 0)["user 1"], "concat — в корутине коллектора")
+        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", step = 1)["user 3"])
+        val latest = run(13, "flat-map-latest")
+        assertEquals(LaneStatus.CANCELLED, latest["load ko"])
+        assertEquals(LaneStatus.COMPLETED, latest["load kotlin"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 0)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 1)["pairs"])
+    }
+
+    @Test
+    fun flowErrorExperimentsEndAsDescribed() {
+        val catches = run(14, "catch-upstream")
+        assertEquals(LaneStatus.COMPLETED, catches["source"])
+        assertEquals(LaneStatus.FAILED, catches["collector"])
+        assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
+        val completion = run(14, "on-completion")
+        assertEquals(LaneStatus.COMPLETED, completion["normal"])
+        assertEquals(LaneStatus.COMPLETED, completion["error"])
+        assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
+        val retries = run(14, "retry")
+        assertEquals(LaneStatus.COMPLETED, retries["retry"])
+        assertEquals(LaneStatus.COMPLETED, retries["backoff"])
+    }
+
+    @Test
+    fun hotFlowExperimentsEndAsDescribed() {
+        assertEquals(LaneStatus.CANCELLED, run(15, "state-flow")["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(15, "state-flow")["clicks"])
+        val hot = run(15, "cold-vs-hot")
+        assertEquals(LaneStatus.CANCELLED, hot["hot 2"])
+        val subscribed = run(15, "while-subscribed")
+        assertEquals(LaneStatus.CANCELLED, subscribed["A"])
+        assertEquals(LaneStatus.CANCELLED, subscribed["B"])
+        assertEquals(LaneStatus.CANCELLED, subscribed["sensor"], "источник заснул после ухода B")
+    }
+
+    @Test
+    fun bridgeExperimentsEndAsDescribed() {
+        // callback-flow и unsubscribe идут от настоящего потока «gps» — их проверяет BridgesTest
+        assertEquals(LaneStatus.FAILED, run(16, "no-await-close")["map"])
+        val channel = run(16, "channel-flow")
+        assertEquals(LaneStatus.COMPLETED, channel["cache"])
+        assertEquals(LaneStatus.COMPLETED, channel["network"])
+        assertEquals(LaneStatus.COMPLETED, channel["screen"])
+    }
+
+    @Test
+    fun startWindowFitsExperimentSoScaleDoesNotGrowAndHasNoBigEmptyTail() {
+        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { experiment ->
+                val timeline = experiment.timeline
+                // хронологию задаёт пользователь — её длину опыт не знает
+                timeline != null && timeline.mode != TimelineMode.CHRONOLOGY &&
+                    "${topic.number}.${experiment.id}" !in REAL_THREADS
+            }.mapNotNull { experiment ->
+                // одно окно на все шаги опыта: по самому длинному
+                val runs = experiment.steps.indices.map { virtualLanes(topic.number, experiment.id, it) }
+                val name = "${topic.number}.${experiment.id}"
+                if (runs.any { lanes ->
+                        lanes.any { it.endMs == null }
+                    }
+                ) {
+                    return@mapNotNull "$name: не кончился в виртуальном времени"
+                }
+                val longest = runs.filter { it.isNotEmpty() }.maxByOrNull { lanes -> lanes.maxOf { it.endMs!! } }
+                    ?: return@mapNotNull null
+                // запуск корутин на телефоне добавляет десятки мс: конец впритык к 90 % окна растянул бы шкалу
+                val end = longest.maxOf { it.endMs!! } + JITTER_MS
+                val start = experiment.timeline!!.startWindow.inWholeMilliseconds
+                // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2 с шкала не бывает)
+                val fits = maxOf(windowAt(end, startMs = 1_000), MIN_WINDOW_MS)
+                val grows = windowAt(end, start) != start
+                if (grows || start > fits) "$name: конец $end мс, окно $start, по опыту $fits" else null
+            }
+        }
+        assertTrue(wrong.isEmpty(), "стартовое окно не по опыту:\n" + wrong.joinToString("\n"))
+    }
+
+    @Test
+    fun threadAndCoroutineRowsAlignAndEndMarkFitsWindowOnPhoneWidth() {
+        // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
+        // засечка 3 dp — геометрия в dp, как рисует TrackRow.
+        val metrics = TrackMetrics(minBarPx = 3f, markPx = 14f, gapPx = 2f)
+        val widthPx = 393f - 124f - 32f
+        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
+                .flatMap { experiment ->
+                    val timeline = experiment.timeline!!
+                    experiment.steps.indices.flatMap { step ->
+                        val model = TimelineModel.of(
+                            virtualSnapshot(topic.number, experiment.id, step),
+                            timeline.lanes,
+                            timeline.mode,
+                        )
+                        val tracks = model.rows.filterIsInstance<TimelineRow.Track>()
+                        val end = tracks.maxOfOrNull { it.endMs ?: 0 } ?: 0
+                        val windowMs = model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
+                        val axis = TimelineAxis.of(tracks, widthPx, windowMs, metrics.minBarPx)
+                        val geometries = tracks.associateWith { TrackGeometry.of(it, axis, end, metrics) }
+                        // один момент — один x: блок потока стоит там же, где отрезок корутины из того же события
+                        val coroutineSpans = geometries.filterKeys { !it.key.startsWith("thread-") }.values
+                            .flatMap { it.spans }.associateBy { it.bar.seq to it.bar.endSeq }
+                        val misaligned = geometries.filterKeys { it.key.startsWith("thread-") }.flatMap { (track, g) ->
+                            g.spans.mapNotNull { span ->
+                                val twin = coroutineSpans[span.bar.seq to span.bar.endSeq] ?: return@mapNotNull null
+                                val same = abs(twin.startPx - span.startPx) < 0.01f &&
+                                    abs(twin.endPx - span.endPx) < 0.01f
+                                if (same) {
+                                    null
+                                } else {
+                                    "${topic.number}.${experiment.id} [$step] ${track.label.title}: блок " +
+                                        "${span.startPx}..${span.endPx} ≠ корутина ${twin.startPx}..${twin.endPx}"
+                                }
+                            }
+                        }
+                        misaligned + tracks.mapNotNull { track ->
+                            val g = geometries.getValue(track)
+                            val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
+                            // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
+                            val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }
+                            if (overlap != null) return@mapNotNull "$name: отрезок поверх предыдущего"
+                            val wide = g.spans.firstOrNull {
+                                axis.isTick(it.bar) &&
+                                    it.endPx - it.startPx > axis.tickPx + 0.01f
+                            }
+                            if (wide != null) return@mapNotNull "$name: засечка шире одной: $wide"
+                            val x = g.endMarkX ?: return@mapNotNull null
+                            val barEnd = g.spans.maxOf { it.endPx }
+                            val left = x - metrics.markPx / 2
+                            val right = x + metrics.markPx / 2
+                            when {
+                                left < barEnd + metrics.gapPx - 0.01f -> "$name: значок налезает на полосу"
+                                right > widthPx + 0.01f -> "$name: значок за краем окна ($right > $widthPx)"
+                                else -> null
+                            }
+                        }
+                    }
+                }
+        }
+        assertTrue(wrong.isEmpty(), "геометрия дорожек:\n" + wrong.joinToString("\n"))
+    }
+
+    /** Окно таймлайна, когда идущий опыт дошёл до [endMs]. */
+    private fun windowAt(endMs: Long, startMs: Long): Long =
+        timelineWindowMs(
+            listOf(Lane(id = 0, name = "", depth = 0, job = Job(), segments = emptyList())),
+            endMs,
+            startMs,
+        )
+
+    /** Опыт в виртуальном времени с часами Tracer по нему же: длительность — как на телефоне. */
+    private fun virtualLanes(topicNumber: Int, experimentId: String, step: Int): List<Lane> =
+        virtualSnapshot(topicNumber, experimentId, step).lanes
+
+    private fun virtualSnapshot(topicNumber: Int, experimentId: String, step: Int): TraceSnapshot {
+        val test = TestScope(StandardTestDispatcher())
+        Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
+        try {
+            val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+            val tracer = Tracer { test.testScheduler.currentTime }
+            val topic = experimentTopics.first { it.number == topicNumber }
+            topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps[step].run()
+            test.advanceTimeBy(60_000)
+            test.runCurrent()
+            val snapshot = tracer.snapshot.value
+            scope.cancel()
+            return snapshot
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    /** Итог прогона опыта: кончился ли сам, какие дорожки, сколько строк лога написал. */
+    private class RunResult(
+        val name: String,
+        val ended: Boolean,
+        val lanes: List<Lane>,
+        val logLines: Int,
+        val hasTimeline: Boolean,
+    ) {
+        val laneNames: Set<String> get() = lanes.map { it.name }.toSet()
+    }
+
+    private companion object {
+        /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
+        fun screenEnv(scope: CoroutineScope, tracer: Tracer): ExperimentEnv {
+            val owner = object : LifecycleOwner {
+                override val lifecycle = LifecycleRegistry.createUnsafe(this)
+            }
+            owner.lifecycle.currentState = Lifecycle.State.RESUMED
+            val screen = Screen()
+            screen.attach(scope, owner.lifecycle)
+            return ExperimentEnv(scope, tracer, screen)
+        }
+
+        /**
+         * Опыты на настоящих потоках (Default, IO, свой пул, Thread.sleep, колбэк-API): их длительность виртуальное
+         * время не показывает — окно подбирать на эмуляторе. Ключ — «тема.опыт»: id в разных темах повторяются.
+         */
+        val REAL_THREADS = setOf(
+            "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
+            "2.run-blocking",
+            "3.with-context-temporary", "4.default-cpu", "4.default-blocking", "4.unconfined", "4.immediate-compare",
+            "4.limited-parallelism", "4.pipeline",
+            "6.cpu-loop-ignores-cancel", "6.blocking-cancel", "6.catch-swallows-cancel",
+            "9.race", "9.atomic", "9.mutex", "11.flow-on",
+            "16.callback-flow",
+        )
+
+        /** Запас на запуск корутин на телефоне. */
+        const val JITTER_MS = 150L
+
+        /** Самое узкое окно таймлайна — как у опыта по умолчанию. */
+        const val MIN_WINDOW_MS = 2_000L
+
+        /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
+        const val LANE_NAME_MAX = 12
+
+        /** Конец родителя и ребёнка ближе этого — одно событие: Job родителя завершил ребёнок. */
+        const val SAME_MOMENT_MS = 5L
+
+        /**
+         * Все опыты разом, как на экране: хронология — оба шага (её первый шаг ждёт второго), остальные — каждый шаг
+         * отдельно. Часть опытов — на настоящих потоках, поэтому ждём и настоящее время, на общем виртуальном.
+         */
+        val allRuns: List<RunResult> by lazy { runAll() }
+
+        private class Run(
+            val name: String,
+            val scopeJob: Job,
+            val tracer: Tracer,
+            val calls: List<() -> Unit>,
+            val hasTimeline: Boolean,
+        )
+
+        private fun runAll(): List<RunResult> {
+            val scheduler = TestCoroutineScheduler()
+            Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
+            val runs = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+                topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).flatMap { experiment ->
+                    val orders = if (experiment.timeline?.mode == TimelineMode.CHRONOLOGY) {
+                        listOf(experiment.steps.indices.toList())
+                    } else {
+                        experiment.steps.indices.map { listOf(it) }
+                    }
+                    orders.map { order ->
+                        val scopeJob = SupervisorJob()
+                        val tracer = Tracer()
+                        // как на экране: ошибку ловит обработчик scope и пишет в лог
+                        val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
+                        val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
+                        val name = "тема ${topic.number}, ${experiment.id}, шаги $order"
+                        Run(name, scopeJob, tracer, order.map { steps[it].run }, experiment.timeline != null)
+                    }
+                }
+            }
+            try {
+                for (step in 0 until Experiment.STEPS_MAX) {
+                    runs.forEach { it.calls.getOrNull(step)?.invoke() }
+                    scheduler.advanceTimeBy(2_000)
+                    scheduler.runCurrent()
+                }
+                val deadline = System.currentTimeMillis() + 15_000
+                while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
+                    scheduler.advanceTimeBy(1_000)
+                    scheduler.runCurrent()
+                    Thread.sleep(20)
+                }
+                return runs.map { run ->
+                    val snapshot = run.tracer.snapshot.value
+                    RunResult(
+                        run.name,
+                        !run.tracer.isBusy(run.scopeJob),
+                        snapshot.lanes,
+                        snapshot.log.size,
+                        run.hasTimeline,
+                    )
+                }
+            } finally {
+                runs.forEach { it.scopeJob.cancel() }
+                Dispatchers.resetMain()
+            }
+        }
+    }
+}

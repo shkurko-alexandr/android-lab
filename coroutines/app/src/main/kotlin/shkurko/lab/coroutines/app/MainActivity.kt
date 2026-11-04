@@ -11,8 +11,8 @@ import shkurko.lab.coroutines.app.lessons.lessonModules
 import shkurko.lab.coroutines.app.lessons.lessons
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
-import shkurko.lab.coroutines.lessons.experimentTopics
-import shkurko.lab.coroutines.lessons.topicTitle
+import shkurko.lab.coroutines.experiments.experimentTopics
+import shkurko.lab.coroutines.experiments.topicTitle
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject

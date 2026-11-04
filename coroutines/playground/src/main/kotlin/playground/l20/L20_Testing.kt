@@ -9,7 +9,7 @@ import playground.section
 
 /**
  * Урок 20 в консоли: ./gradlew :playground:run -Pmain=playground.l20.L20_TestingKt
- * runTest — в тестах (modules/lessons/src/test/.../l20_testing); здесь — для сравнения настоящее время.
+ * runTest — в тестах (modules/experiments/src/test/.../l20_testing); здесь — для сравнения настоящее время.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun main(): Unit = runBlocking {

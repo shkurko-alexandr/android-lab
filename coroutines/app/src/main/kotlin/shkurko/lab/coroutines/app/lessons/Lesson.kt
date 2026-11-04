@@ -4,8 +4,8 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.ui.stepIds
-import shkurko.lab.coroutines.lessons.experimentTopics
-import shkurko.lab.coroutines.lessons.lessonOnlyTopics
+import shkurko.lab.coroutines.experiments.experimentTopics
+import shkurko.lab.coroutines.experiments.lessonOnlyTopics
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 

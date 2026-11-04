@@ -11,7 +11,7 @@
 ## Структура
 ```
 app/                     :app — Application (LabApplication), MainActivity (LabActivity + уроки), главный экран
-modules/lessons/         :lessons — уроки (главное, что изучается)
+modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
@@ -19,13 +19,13 @@ modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.
                          ExperimentControl — запуск и кнопка), timeline (модель вида таймлайна, без Compose),
                          ui (Composable и состояние экрана ExperimentsScreenState)
 modules/core/code-extractor/ :code-extractor — JVM, при сборке: код опытов из *Experiments.kt для вкладки «Код»
-                         (ExperimentCode) → assets code/<тема>/<id>.kt; задача :lessons:extractExperimentCode
+                         (ExperimentCode) → assets code/<тема>/<id>.kt; задача :experiments:extractExperimentCode
 playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
 ```
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация на Navigation 3 — `Route`, экраны теории, отзывы, главный экран — LabShell),
   `:design-system`, `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
-- Зависимости: `app → lessons → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
+- Зависимости: `app → experiments → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
   (shell подключает плагин `lab.android.application`).
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 
@@ -38,10 +38,10 @@ playground/              консольные примеры к урокам (о
 «Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника, вырезанное при сборке (`:code-extractor`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
 
-1. `modules/lessons/.../lessons/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
+1. `modules/experiments/.../experiments/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
    `XxxExperiments.kt` — опыты для экрана, `XxxSupport.kt` — подставки (фейковые API, замеры).
 2. `README.md` рядом: цель, как изучать, под капотом, идиомы, частые ошибки, задания, вопросы для самопроверки в `<details>`.
-3. Тесты в `modules/lessons/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
+3. Тесты в `modules/experiments/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
 После урока: добавить его в `experimentTopics`, отметить в `docs/ROADMAP.md`,

@@ -13,7 +13,7 @@
 ```bash
 export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew :app:installDebug                 # собрать и установить приложение
-./gradlew :lessons:testDebugUnitTest        # тесты к урокам
+./gradlew :experiments:testDebugUnitTest    # тесты к урокам (опыты lNN_*)
 ./gradlew testDebugUnitTest                 # все тесты проекта
 ./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt   # консольный пример урока 2
 ```
@@ -21,12 +21,12 @@ export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Ho
 ## Как устроен урок
 
 ```
-modules/lessons/src/main/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
+modules/experiments/src/main/kotlin/shkurko/lab/coroutines/experiments/l02_builders/
     Builders.kt              ← что изучаем: логика, её проверяют тесты
     BuildersExperiments.kt   ← опыты для экрана
     BuildersSupport.kt       ← подставки (фейковый API) — смотреть не обязательно
     README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
-modules/lessons/src/test/kotlin/shkurko/lab/coroutines/lessons/l02_builders/
+modules/experiments/src/test/kotlin/shkurko/lab/coroutines/experiments/l02_builders/
     BuildersLessonTest.kt
 playground/src/main/kotlin/playground/l02/
     L02_Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
@@ -58,8 +58,8 @@ playground/src/main/kotlin/playground/l02/
 
 ```
 modules/
-  lessons/                 :lessons — УРОКИ, главное, что здесь изучать
-    lessons/lNN_*/           код урока + README;  src/test — тесты к урокам
+  experiments/             :experiments — опыты по темам (папки lNN_*), главное, что здесь изучать
+    experiments/lNN_*/       код урока + README;  src/test — тесты к урокам
   theory/                  :theory-content — тексты карточек (content/*Topic.kt, по папке на раздел: basics,
                              coroutines, flow, practices, problems, testing, migration, tricky)
                              и список разделов CoroutinesTheory.kt

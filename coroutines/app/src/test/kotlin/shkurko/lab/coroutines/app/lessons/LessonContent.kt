@@ -39,7 +39,7 @@ val allConcepts: List<Concept> = Concepts.all + PlannedConcepts.all
 
 /** Код опытов по темам — как на вкладке «Код»: из исходников `*Experiments.kt` и изучаемого `Xxx.kt` рядом. */
 private val codes: Map<Int, Map<String, String>> by lazy {
-    File("../modules/lessons/src/main/kotlin").walk().filter { it.name.endsWith("Experiments.kt") }
+    File("../modules/experiments/src/main/kotlin").walk().filter { it.name.endsWith("Experiments.kt") }
         .associate { file ->
             val text = file.readText()
             val number = Regex("""\bnumber = (\d+)""").find(text)!!.groupValues[1].toInt()

@@ -1,0 +1,166 @@
+package shkurko.lab.coroutines.experiments.l15_hot_flows
+
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.launch
+import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.trace.Tracer
+
+// Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
+
+val hotFlowsExperiments = ExperimentTopic(
+    number = 15,
+    title = "StateFlow и SharedFlow",
+    summary = "Горячий поток живёт сам по себе: collect не заканчивается, поздний подписчик видит только " +
+        "текущее. StateFlow хранит состояние, SharedFlow раздаёт события, shareIn делит один источник.",
+) {
+    with(tracer) {
+        listOf(
+            Experiment(
+                id = "state-flow",
+                title = "StateFlow",
+                description = "Экран подписан на CounterModel.count. Клики ставят 1, 1, 2, 2, 3, а потом 4 и 5 " +
+                    "подряд. Экран видит 0, 1, 2, 3, 5: повторы StateFlow пропускает, промежуточное 4 " +
+                    "затёрто. Сам collect не кончается — экран отписываем.",
+                timeline = Timeline(startWindow = 3.seconds),
+            ) {
+                val model = CounterModel()
+                val name = CoroutineName("screen")
+                val screen = scope.launch(name) {
+                    watch()
+                    model.count.collect { log("показываю $it") }
+                }
+                scope.launch(CoroutineName("clicks")) {
+                    watch()
+                    for (v in listOf(1, 1, 2, 2, 3)) {
+                        pause(300)
+                        model.set(v)
+                    }
+                    model.set(4)
+                    model.set(5)
+                }
+                cancelAfter(scope, 2500, screen)
+            },
+
+            Experiment(
+                id = "late-subscriber",
+                title = "Поздний подписчик",
+                description = "Источник раз в 0,5 с меняет состояние и шлёт событие. Подписчики приходят " +
+                    "через 1,2 с. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
+                    "получит только e3. SharedFlow(replay = 2) сразу отдаёт два последних: e1, e2, потом e3.",
+                timeline = Timeline(startWindow = 3.seconds),
+            ) {
+                val state = MutableStateFlow("s0")
+                val events = MutableSharedFlow<String>()
+                val replayed = MutableSharedFlow<String>(
+                    replay = 2,
+                )
+                scope.launch(CoroutineName("source")) {
+                    watch()
+                    for (i in 1..3) {
+                        pause(500)
+                        state.value = "s$i"
+                        events.emit("e$i")
+                        replayed.emit("e$i")
+                    }
+                }
+                val a = scope.launch(CoroutineName("state")) {
+                    watch()
+                    pause(1200)
+                    state.collect { log("получил $it") }
+                }
+                val b = scope.launch(CoroutineName("shared")) {
+                    watch()
+                    pause(1200)
+                    events.collect { log("получил $it") }
+                }
+                val c = scope.launch(CoroutineName("replay")) {
+                    watch()
+                    pause(1200)
+                    replayed.collect { log("получил $it") }
+                }
+                cancelAfter(scope, 2500, a, b, c)
+            },
+
+            Experiment(
+                id = "cold-vs-hot",
+                title = "Холодный и горячий",
+                description = "\"Два на холодный\": каждый подписчик запускает источник заново — " +
+                    "\"читаю\" в логе вдвое чаще. \"Два на shareIn\": один источник со своей " +
+                    "дорожкой на обоих, значения общие.",
+                timeline = Timeline(startWindow = 3.seconds),
+                steps = listOf(
+                    ExperimentStep("Два на холодный") {
+                        val cold = sensor()
+                        val subs = List(2) { i ->
+                            val n = CoroutineName("cold ${i + 1}")
+                            scope.launch(n) {
+                                watch()
+                                cold.collect { log("получил $it") }
+                            }
+                        }
+                        cancelAfter(scope, 2000, *subs.toTypedArray())
+                    },
+                    ExperimentStep("Два на shareIn") {
+                        val hot = sensor().shareIn(
+                            scope,
+                            SharingStarted.WhileSubscribed(),
+                        )
+                        val subs = List(2) { i ->
+                            val n = CoroutineName("hot ${i + 1}")
+                            scope.launch(n) {
+                                watch()
+                                hot.collect { log("получил $it") }
+                            }
+                        }
+                        cancelAfter(scope, 2000, *subs.toTypedArray())
+                    },
+                ),
+            ),
+
+            Experiment(
+                id = "while-subscribed",
+                title = "WhileSubscribed",
+                description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +
+                    "A уходит в 1,5 с — источник ещё секунду работает и засыпает ✕. " +
+                    "Подписчик \"B\" в 3,5 с будит его снова — новая дорожка источника.",
+                timeline = Timeline(startWindow = 7.seconds),
+            ) {
+                val shared = sensor()
+                    .sharedWhileSubscribed(scope, 1000)
+                val a = scope.launch(CoroutineName("A")) {
+                    watch()
+                    shared.collect { log("получил $it") }
+                }
+                cancelAfter(scope, 1500, a)
+                val b = scope.launch(CoroutineName("B")) {
+                    watch()
+                    pause(3500)
+                    shared.collect { log("получил $it") }
+                }
+                cancelAfter(scope, 4500, b)
+            },
+        )
+    }
+}
+
+/** Датчик: «читает» значение раз в 0,4 с, бесконечно. */
+private fun Tracer.sensor(): Flow<Int> = flow {
+    watch()
+    var i = 0
+    while (true) {
+        pause(400)
+        log("читаю ${++i}")
+        emit(i)
+    }
+}.flowOn(CoroutineName("sensor"))

@@ -17,7 +17,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":lessons"))
+    implementation(project(":experiments"))
     implementation(project(":theory-content")) // тексты карточек; механика — shkurko.lab:theory через api
     testImplementation("shkurko.lab:theory-testing") // свои карточки уроков — по правилам карточек теории
     testImplementation(project(":code-extractor")) // LessonConceptsTest: понятия в коде опытов на вкладке «Код»

@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.app.lessons.progress
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
-import shkurko.lab.coroutines.lessons.experimentTopics
+import shkurko.lab.coroutines.experiments.experimentTopics
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard

@@ -16,7 +16,7 @@ argument-hint: "[arch] [область: lab-kit | coroutines | compose | tools |
 
 ## 0. Учебный код — не техдолг
 Приложения учебные: часть кода **нарочно плохая**, чтобы показать проблему. Её не «чинить» и в находки не включать.
-- **Демонстрационный код** — опыты `coroutines/modules/lessons/` (`*Experiments.kt`, `Xxx.kt`, `*Support.kt`: `Thread.sleep`
+- **Демонстрационный код** — опыты `coroutines/modules/experiments/` (`*Experiments.kt`, `Xxx.kt`, `*Support.kt`: `Thread.sleep`
   на main, гонки, CPU-цикл без проверки отмены, `GlobalScope`, ловля `CancellationException`) и примеры кода
   в карточках теории (`*/modules/theory`, раздел «плохо → хорошо»). Признак — описание опыта или карточки говорит
   о проблеме, которую код показывает.

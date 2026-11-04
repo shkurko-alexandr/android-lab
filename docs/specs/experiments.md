@@ -1,7 +1,7 @@
 # Опыты (CRL)
 
 `coroutines/modules/core/core-engine`: `ExperimentTopicsScreen`, `ExperimentsScreen`, `ExperimentsScreenState`, `TopicProgress`, `ExperimentControl`, `ExperimentProgress`,
-`MainThreadHeartbeat`; код для вкладки «Код» — `coroutines/modules/core/code-extractor` (`ExperimentCode`, при сборке). Сами опыты — `coroutines/modules/lessons/lNN_*/XxxExperiments.kt`.
+`MainThreadHeartbeat`; код для вкладки «Код» — `coroutines/modules/core/code-extractor` (`ExperimentCode`, при сборке). Сами опыты — `coroutines/modules/experiments/lNN_*/XxxExperiments.kt`.
 
 ## Правила
 1. На главном — одна плитка «Опыты» («Код и его работа на таймлайне» / «Пройдено N из M · P %»); за ней темы с прогрессом
