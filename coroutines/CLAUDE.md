@@ -10,7 +10,8 @@
 
 ## Структура
 ```
-app/                     :app — Application (LabApplication), MainActivity (LabActivity + уроки), главный экран
+app/                     :app — Application (LabApplication), MainActivity (LabActivity: маршруты курса), главный экран
+modules/lessons/         :lessons — Уроки · Beta: model (урок, граф понятий), content (уроки по модулям), ui (экраны)
 modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
 modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
@@ -25,7 +26,7 @@ playground/              консольные примеры к урокам (о
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация на Navigation 3 — `Route`, экраны теории, отзывы, главный экран — LabShell),
   `:design-system`, `:theory-testing` (правила карточек для теста).
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
-- Зависимости: `app → experiments → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
+- Зависимости: `app → lessons → experiments → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
   (shell подключает плагин `lab.android.application`).
   Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
 

@@ -6,12 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.app.lessons.lessons
-import shkurko.lab.coroutines.app.lessons.progress
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.experiments.experimentTopics
+import shkurko.lab.coroutines.lessons.content.lessons
+import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard

@@ -1,7 +1,7 @@
 # Уроки (CRL, эксперимент)
 
-`coroutines/app/.../app/lessons`: `Lesson`, `LessonStep`, `LessonModule`, `lessonModules` (по файлу на модуль),
-`LessonModulesScreen`, `LessonModuleScreen`, `LessonFeedScreen`; лента —
+Модуль `coroutines/modules/lessons`: `model` — `Lesson`, `LessonStep`, `LessonModule`; `content` — `lessonModules`
+(по файлу на модуль); `ui` — `LessonModulesScreen`, `LessonModuleScreen`, `LessonFeedScreen`; лента —
 `ExperimentsScreen` с `LessonFeed` и `TopicKind.Lesson` (`core-engine`, [experiments.md](experiments.md)).
 План курса и принципы — `coroutines/docs/LESSONS_PLAN.md`. Раздел — эксперимент по отзывам 0.40 («теория местами
 дублирует опыты»): «Теория» и «Опыты» остаются как есть.

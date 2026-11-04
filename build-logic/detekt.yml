@@ -1,7 +1,7 @@
 # Правила detekt поверх стандартных — docs/KOTLIN.md. Находка валит `./gradlew detekt`; перед пушем — tools/check.sh.
 # Новое правило включаем по одному: включить → исправить все находки в обоих курсах и lab-kit → коммит.
 # Исключение — только с причиной в комментарии; временных исключений нет.
-# Учебный код уроков (lessons/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
+# Учебный код опытов (experiments/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
 complexity:
   NestedScopeFunctions:
     active: true
@@ -12,7 +12,7 @@ complexity:
   LongMethod:
     allowedLines: 120
     excludes:
-      - '**/lessons/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
+      - '**/experiments/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
   LongParameterList:
     active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh
   TooManyFunctions:
@@ -25,27 +25,27 @@ complexity:
 coroutines:
   SuspendFunSwallowedCancellation:
     active: true
-    excludes: ['**/lessons/**'] # опыт показывает, как runCatching глотает отмену
+    excludes: ['**/experiments/**'] # опыт показывает, как runCatching глотает отмену
   GlobalCoroutineUsage:
     active: true
-    excludes: ['**/lessons/**'] # опыты показывают, чем опасен GlobalScope
+    excludes: ['**/experiments/**'] # опыты показывают, чем опасен GlobalScope
   SuspendFunInFinallySection:
     active: true
-    excludes: ['**/lessons/**'] # опыты показывают finally после отмены и NonCancellable
+    excludes: ['**/experiments/**'] # опыты показывают finally после отмены и NonCancellable
   SuspendFunWithCoroutineScopeReceiver:
     active: true
   InjectDispatcher:
-    excludes: ['**/lessons/**'] # опыты про диспетчеры называют их явно — в этом суть
+    excludes: ['**/experiments/**'] # опыты про диспетчеры называют их явно — в этом суть
   SleepInsteadOfDelay:
-    excludes: ['**/lessons/**'] # опыты показывают, чем sleep отличается от delay
+    excludes: ['**/experiments/**'] # опыты показывают, чем sleep отличается от delay
 performance:
   SpreadOperator:
-    excludes: ['**/lessons/**'] # в опытах наглядность важнее копии массива
+    excludes: ['**/experiments/**'] # в опытах наглядность важнее копии массива
 exceptions:
   TooGenericExceptionCaught:
-    excludes: ['**/lessons/**'] # опыты показывают ловлю ошибок, в том числе неправильную
+    excludes: ['**/experiments/**'] # опыты показывают ловлю ошибок, в том числе неправильную
   SwallowedException:
-    excludes: ['**/lessons/**']
+    excludes: ['**/experiments/**']
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
@@ -102,7 +102,7 @@ potential-bugs:
     active: true
   NullableToStringCall:
     active: true
-    excludes: ['**/lessons/**'] # опыты показывают null в логе: значения нет в контексте
+    excludes: ['**/experiments/**'] # опыты показывают null в логе: значения нет в контексте
   ElseCaseInsteadOfExhaustiveWhen:
     active: true
   CastNullableToNonNullableType:
