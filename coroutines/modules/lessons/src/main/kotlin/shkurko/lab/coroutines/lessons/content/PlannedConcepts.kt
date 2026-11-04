@@ -3,10 +3,9 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.content.Concepts.async
 import shkurko.lab.coroutines.lessons.content.Concepts.callback
 import shkurko.lab.coroutines.lessons.content.Concepts.cancel
-import shkurko.lab.coroutines.lessons.content.Concepts.childCoroutine
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutine
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutineContext
-import shkurko.lab.coroutines.lessons.content.Concepts.coroutineScope
+import shkurko.lab.coroutines.lessons.content.Concepts.coroutineTree
 import shkurko.lab.coroutines.lessons.content.Concepts.delay
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatcher
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatchersMain
@@ -23,7 +22,7 @@ import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 14–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 5–11»). В словаре — чтобы
+ * Понятия уроков 18–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 6–11»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -34,32 +33,6 @@ object PlannedConcepts {
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
-
-    // 5. Отмена
-    val cooperativeCancellation = concept("кооперативная отмена", cancel, job, markers = listOf(stem("кооператив")))
-    val ensureActive = concept("ensureActive", cooperativeCancellation, markers = listOf(api("ensureActive")))
-    val cancellationException =
-        concept("CancellationException", cooperativeCancellation, markers = listOf(api("CancellationException")))
-    val finallyCleanup = concept("чистка в finally", cancellationException, markers = listOf(api("finally")))
-    val nonCancellable = concept(
-        "NonCancellable",
-        finallyCleanup,
-        coroutineContext,
-        withContext,
-        markers = listOf(api("NonCancellable")),
-    )
-    val timeout = concept(
-        "withTimeout",
-        cancellationException,
-        markers = listOf(api("withTimeout"), api("withTimeoutOrNull")),
-    )
-    val coroutineTree = concept(
-        "дерево корутин",
-        childCoroutine,
-        cancel,
-        coroutineScope,
-        markers = listOf(stem("structured concurrency"), stem("структурн")),
-    )
 
     // 6. Ошибки
     val errorPropagation = concept("ошибка идёт вверх", coroutineTree, markers = listOf(stem("ошибка идёт вверх")))

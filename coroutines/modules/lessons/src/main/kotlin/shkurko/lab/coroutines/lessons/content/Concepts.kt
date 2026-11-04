@@ -92,4 +92,30 @@ object Concepts {
         markers = listOf(api("limitedParallelism")),
     )
     val semaphore = concept("Semaphore", suspendFunction, launch, markers = listOf(api("Semaphore")))
+
+    // Модуль 5. Отмена
+    val cooperativeCancellation = concept("кооперативная отмена", cancel, job, markers = listOf(stem("кооператив")))
+    val ensureActive = concept("ensureActive", cooperativeCancellation, markers = listOf(api("ensureActive")))
+    val cancellationException =
+        concept("CancellationException", cooperativeCancellation, markers = listOf(api("CancellationException")))
+    val finallyCleanup = concept("чистка в finally", cancellationException, markers = listOf(api("finally")))
+    val nonCancellable = concept(
+        "NonCancellable",
+        finallyCleanup,
+        coroutineContext,
+        withContext,
+        markers = listOf(api("NonCancellable")),
+    )
+    val timeout = concept(
+        "withTimeout",
+        cancellationException,
+        markers = listOf(api("withTimeout"), api("withTimeoutOrNull")),
+    )
+    val coroutineTree = concept(
+        "дерево корутин",
+        childCoroutine,
+        cancel,
+        coroutineScope,
+        markers = listOf(stem("structured concurrency"), stem("структурн")),
+    )
 }

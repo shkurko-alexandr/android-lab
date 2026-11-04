@@ -3,23 +3,14 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Concept
 
 /**
- * Уроки 14–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 5–11»). Здесь — что каждый
+ * Уроки 18–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 6–11»). Здесь — что каждый
  * вводит, чтобы граф проверял порядок разделов целиком. Понятия — в [PlannedConcepts].
  */
 class PlannedLesson(val number: Int, val module: Int, val title: String, val introduces: List<Concept>)
 
-/** План модулей 5–11: номер урока, модуль, название, что вводит. */
+/** План модулей 6–11: номер урока, модуль, название, что вводит. */
 val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
     listOf(
-        PlannedLesson(14, 5, "Отмена — просьба", listOf(cooperativeCancellation, ensureActive)),
-        PlannedLesson(
-            15,
-            5,
-            "CancellationException и чистка",
-            listOf(cancellationException, finallyCleanup, nonCancellable),
-        ),
-        PlannedLesson(16, 5, "Таймауты", listOf(timeout)),
-        PlannedLesson(17, 5, "Дерево корутин", listOf(coroutineTree)),
         PlannedLesson(18, 6, "Ошибка идёт вверх", listOf(errorPropagation)),
         PlannedLesson(19, 6, "async и ошибки", listOf(asyncErrors)),
         PlannedLesson(20, 6, "SupervisorJob и CoroutineExceptionHandler", listOf(supervisorJob, exceptionHandler)),
@@ -51,7 +42,6 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
 
 /** Названия модулей плана — для графа курса. */
 val plannedModuleTitles: Map<Int, String> = mapOf(
-    5 to "Отмена",
     6 to "Ошибки",
     7 to "Под капотом",
     8 to "Общие данные",
