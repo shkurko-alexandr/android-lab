@@ -7,8 +7,8 @@
 опыт — `Scenario` / `Experiment…`, шаг — `ExperimentAction` / «действие» / «шаг»; у `:core-engine` нет своего корня
 пакета; экран темы — 800 строк. Словарь — `docs/specs/README.md`, «Термины».
 
-**Как мерили.** `../measure/static.sh` (прежние имена, корни пакетов, пары имён через букву, файлы > 400 строк,
-detekt `TooManyFunctions`) до и после; вид — `../measure/shots.sh` (6 опытов) и ссылка с карточки теории на эмуляторе;
+**Как мерили.** `.claude/skills/tech-review/measure/static.sh` (прежние имена, корни пакетов, пары имён через букву, файлы > 400 строк,
+detekt `TooManyFunctions`) до и после; вид — `.claude/skills/tech-review/measure/shots.sh` (6 опытов) и ссылка с карточки теории на эмуляторе;
 холодный старт — 5 запусков, медиана.
 
 ## Итог: структура

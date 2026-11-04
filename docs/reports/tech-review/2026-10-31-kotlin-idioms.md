@@ -3,9 +3,9 @@
 > Снимок, не норма: эмулятор Medium Phone API 37, debug. «Было» — `55f4c39` (гайдлайн), «стало» — `887e23a`.
 > Пример отчёта `/tech-review arch` по `docs/KOTLIN.md`: гайдлайн → detekt как ворота перед пушем → рефакторинг волнами.
 
-**Как мерили.** `../measure/static.sh` (detekt, kover, метрики гайдлайна) до и после; detekt `tools/detekt.sh` во всех
-сборках; вид — `../measure/shots.sh` и ручные проверки навигации на эмуляторе; скорость — серия A-B-A
-(`../measure/series.sh`, CPU на кадр во время опыта 4.2).
+**Как мерили.** `.claude/skills/tech-review/measure/static.sh` (detekt, kover, метрики гайдлайна) до и после; detekt `tools/detekt.sh` во всех
+сборках; вид — `.claude/skills/tech-review/measure/shots.sh` и ручные проверки навигации на эмуляторе; скорость — серия A-B-A
+(`.claude/skills/tech-review/measure/series.sh`, CPU на кадр во время опыта 4.2).
 
 ## Итог: структура (core-engine, если не сказано иначе)
 | метрика | было | стало | цель |
