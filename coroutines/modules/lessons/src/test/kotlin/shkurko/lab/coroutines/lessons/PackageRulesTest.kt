@@ -33,7 +33,9 @@ class PackageRulesTest {
 
     @Test
     fun modelKnowsNothingAboutContentOrDrawing() {
-        assertEquals(emptyList<String>(), violations("model", listOf("androidx.compose") + lessons("content", "ui")))
+        // экраны движка опытов — тоже рисование: модели урока хватает его model и progress
+        val forbidden = listOf("androidx.compose", "shkurko.lab.coroutines.core.engine.ui.") + lessons("content", "ui")
+        assertEquals(emptyList<String>(), violations("model", forbidden))
     }
 
     @Test

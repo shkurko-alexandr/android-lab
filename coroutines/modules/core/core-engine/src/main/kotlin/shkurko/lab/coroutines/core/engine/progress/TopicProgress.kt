@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.core.engine.progress
 
+import shkurko.lab.coroutines.core.engine.model.TopicPage
+
 /**
  * Прогресс одной темы — снимок для экрана: полоса шагов, счётчик, кнопка стартового экрана, список тем, главный.
  * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись. [ids] — шаги темы по порядку:
@@ -56,3 +58,16 @@ fun List<TopicProgress>.percent(): Int {
     val total = sumOf { it.count }
     return if (total == 0) 0 else sumOf { it.ranCount } * 100 / total
 }
+
+/**
+ * Ключи прогресса шагов по порядку: у опыта — его `id` ([experimentIds]), у карточки — `card:<id>` ([cardIds]),
+ * чтобы не совпасть с опытами. Одно место для экрана темы и списка уроков.
+ */
+fun stepIds(steps: List<TopicPage>, experimentIds: List<String>, cardIds: List<String>): List<String> =
+    steps.map { step ->
+        when (step) {
+            is TopicPage.Experiment -> experimentIds[step.index]
+            is TopicPage.Card -> "card:${cardIds[step.index]}"
+            TopicPage.Intro -> error("стартовый экран — не шаг")
+        }
+    }

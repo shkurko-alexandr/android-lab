@@ -80,19 +80,6 @@ class LessonFeed(
 }
 
 /**
- * Ключи прогресса шагов по порядку: у опыта — его `id` ([experimentIds]), у карточки — `card:<id>` ([cardIds]),
- * чтобы не совпасть с опытами. Одно место для экрана темы и списка уроков.
- */
-fun stepIds(steps: List<TopicPage>, experimentIds: List<String>, cardIds: List<String>): List<String> =
-    steps.map { step ->
-        when (step) {
-            is TopicPage.Experiment -> experimentIds[step.index]
-            is TopicPage.Card -> "card:${cardIds[step.index]}"
-            TopicPage.Intro -> error("стартовый экран — не шаг")
-        }
-    }
-
-/**
  * Название в шапке: на стартовом экране — «Тема 5» (полное название рядом, в карточке, а в шапке оно обрезалось),
  * на опыте — его заголовок, на карточке урока — «Теория» (её заголовок крупно в самой карточке).
  */

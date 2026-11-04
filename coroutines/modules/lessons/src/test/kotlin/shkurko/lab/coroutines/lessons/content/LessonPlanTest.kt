@@ -4,8 +4,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.experiments.experimentTopic
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.coroutines.lessons.model.source
 import shkurko.lab.coroutines.theory.coroutinesTheory
 
 /** Правила плана уроков — docs/LESSONS_PLAN.md, «Принципы». */
@@ -21,7 +21,7 @@ class LessonPlanTest {
                     is LessonStep.Own -> null
 
                     is LessonStep.Experiment -> "${step.topic}/${step.id}".takeIf {
-                        step.id !in source(step.topic).experimentIds
+                        step.id !in experimentTopic(step.topic).experimentIds
                     }
                 }?.let { "урок ${lesson.number}: $it" }
             }

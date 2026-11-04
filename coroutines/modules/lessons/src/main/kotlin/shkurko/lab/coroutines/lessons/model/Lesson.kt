@@ -3,9 +3,8 @@ package shkurko.lab.coroutines.lessons.model
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
-import shkurko.lab.coroutines.core.engine.ui.stepIds
-import shkurko.lab.coroutines.experiments.experimentTopics
-import shkurko.lab.coroutines.experiments.lessonOnlyTopics
+import shkurko.lab.coroutines.core.engine.progress.stepIds
+import shkurko.lab.coroutines.experiments.experimentTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -66,11 +65,11 @@ class Lesson(
         number,
         title,
         summary,
-        needsDevice = experimentSteps.any { source(it.topic).needsDevice },
+        needsDevice = experimentSteps.any { experimentTopic(it.topic).needsDevice },
         codeTopic = { id -> experimentSteps.first { it.id == id }.topic },
     ) {
         val byTopic = experimentSteps.map { it.topic }.distinct()
-            .associateWith { number -> source(number).experiments(this).associateBy { it.id } }
+            .associateWith { number -> experimentTopic(number).experiments(this).associateBy { it.id } }
         experimentSteps.map { step -> byTopic.getValue(step.topic).getValue(step.id).withDescription(step.description) }
     }
 }
@@ -108,9 +107,6 @@ sealed interface LessonStep {
      */
     data class Experiment(val topic: Int, val id: String, val description: String? = null) : LessonStep
 }
-
-/** Тема опытов по номеру — из «Опытов» или только для уроков (опыты на обычных потоках). */
-fun source(number: Int): ExperimentTopic = (experimentTopics + lessonOnlyTopics).first { it.number == number }
 
 private fun Experiment.withDescription(text: String?): Experiment =
     if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads)

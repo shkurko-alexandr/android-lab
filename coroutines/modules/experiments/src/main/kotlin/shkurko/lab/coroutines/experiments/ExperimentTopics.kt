@@ -55,5 +55,11 @@ val experimentTopics: List<ExperimentTopic> = listOf(
  */
 val lessonOnlyTopics: List<ExperimentTopic> = listOf(threadsExperiments)
 
+/**
+ * Тема опытов по номеру — из «Опытов» или только для уроков: так её ищет лента урока. Списку «Опытов» и ссылкам
+ * с карточек — только [experimentTopics].
+ */
+fun experimentTopic(number: Int): ExperimentTopic = (experimentTopics + lessonOnlyTopics).first { it.number == number }
+
 /** Название темы опытов по номеру. */
 fun topicTitle(number: Int): String? = experimentTopics.firstOrNull { it.number == number }?.title
