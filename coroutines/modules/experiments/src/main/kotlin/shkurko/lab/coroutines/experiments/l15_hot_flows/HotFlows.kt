@@ -39,3 +39,24 @@ fun <T> Flow<T>.sharedWhileSubscribed(
     scope,
     SharingStarted.WhileSubscribed(stopMs),
 )
+
+/** Лайки экрана в StateFlow: менять с разных потоков можно только целым шагом. */
+class LikesState {
+    private val _likes = MutableStateFlow(0)
+    val likes = _likes.asStateFlow()
+
+    /** Плохо: прочитать и записать — два шага, между ними соседи успевают записать своё. */
+    fun addUnsafe(work: () -> Unit) {
+        val read = _likes.value
+        work()
+        _likes.value = read + 1
+    }
+
+    /** update записывает, только если значение не поменяли, иначе повторяет блок с новым. */
+    fun add(work: () -> Unit) {
+        _likes.update { likes ->
+            work()
+            likes + 1
+        }
+    }
+}

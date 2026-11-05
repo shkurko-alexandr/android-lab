@@ -491,6 +491,7 @@ class ExperimentRunOfTopicsTest {
             "3.with-context-temporary", "4.default-cpu", "4.default-blocking", "4.unconfined", "4.immediate-compare",
             "4.limited-parallelism", "4.pipeline",
             "6.cpu-loop-ignores-cancel", "6.blocking-cancel", "6.catch-swallows-cancel",
+            "15.state-update",
             "9.race", "9.token-race", "9.atomic", "9.one-thread", "9.mutex", "9.immutable-snapshot", "11.flow-on",
             "16.callback-flow",
         )

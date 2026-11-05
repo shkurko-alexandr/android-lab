@@ -15,6 +15,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.experiments.l06_cancellation.crunch
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
 
@@ -51,6 +52,32 @@ val hotFlowsExperiments = ExperimentTopic(
                 }
                 cancelAfter(scope, 2500, screen)
             },
+
+            Experiment(
+                id = "state-update",
+                title = "update и гонка",
+                logThreads = true,
+                description = "4 корутины на Default по 10 раз прибавляют лайк в StateFlow, между чтением и " +
+                    "записью — 50 мс работы. «value = value + 1»: соседи пишут поверх — меньше 40. " +
+                    "«update»: запись проходит, только если значение не поменяли, — ровно 40.",
+                timeline = Timeline(startWindow = 2.seconds),
+                steps = listOf(
+                    ExperimentStep("value = value + 1") {
+                        val state = LikesState()
+                        val jobs = likers(scope) {
+                            state.addUnsafe { crunch(50) }
+                        }
+                        report(scope, jobs) { state.likes.value }
+                    },
+                    ExperimentStep("update") {
+                        val state = LikesState()
+                        val jobs = likers(scope) {
+                            state.add { crunch(50) }
+                        }
+                        report(scope, jobs) { state.likes.value }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "late-subscriber",

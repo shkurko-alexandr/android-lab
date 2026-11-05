@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments.l15_hot_flows
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -7,10 +8,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class HotFlowsTest {
@@ -85,5 +88,34 @@ class HotFlowsTest {
         for (i in 1..5) events.emit(i)
 
         assertEquals(listOf(4, 5), events.take(2).toList())
+    }
+
+    // Гонка — на настоящих потоках Default: в runTest всё на одном потоке.
+
+    private val work = {
+        val end = System.nanoTime() + 5_000
+        while (System.nanoTime() < end) Unit
+    }
+
+    private fun hammer(add: () -> Unit) = runBlocking {
+        repeat(4) { launch(Dispatchers.Default) { repeat(1000) { add() } } }
+    }
+
+    @Test
+    fun readThenWriteStateFlowLosesUpdatesOnSeveralThreads() {
+        val state = LikesState()
+
+        hammer { state.addUnsafe(work) }
+
+        assertTrue(state.likes.value < 4000, "ожидали потерь, получили ${state.likes.value}")
+    }
+
+    @Test
+    fun updateKeepsEveryChangeOnSeveralThreads() {
+        val state = LikesState()
+
+        hammer { state.add(work) }
+
+        assertEquals(4000, state.likes.value)
     }
 }
