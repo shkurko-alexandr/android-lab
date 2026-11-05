@@ -65,7 +65,7 @@ flowchart TD
     L33["33. Комбинирование"]
     L34["34. Ошибки и retry"]
     L35["35. StateFlow"]
-    L36["36. SharedFlow, stateIn и shareIn"]
+    L36["36. SharedFlow, stateIn, shareIn"]
     L37["37. callbackFlow"]
   end
   subgraph m10["10. Android"]
@@ -112,16 +112,20 @@ flowchart TD
   L25 --> L26
   L13 --> L27
   L26 --> L27
-  L4 --> L28
+  L10 --> L28
+  L15 --> L29
   L28 --> L29
   L11 --> L30
   L28 --> L30
-  L28 --> L31
+  L30 --> L31
   L29 --> L32
-  L29 --> L33
+  L30 --> L33
+  L32 --> L33
   L18 --> L34
-  L28 --> L34
+  L29 --> L34
+  L27 --> L35
   L28 --> L35
+  L30 --> L36
   L35 --> L36
   L28 --> L37
   L9 --> L38
@@ -133,7 +137,7 @@ flowchart TD
   L28 --> L43
   L41 --> L43
   classDef planned stroke-dasharray: 5 5
-  class L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
+  class L38,L39,L40,L41,L42,L43 planned
 ```
 
 ## Магия
@@ -220,16 +224,16 @@ flowchart LR
 | 25 | Общее изменяемое состояние | общее изменяемое состояние | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), гонка (6), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12) |
 | 26 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (4), launch (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (25) |
 | 27 | Один поток и неизменяемые данные | один поток | фоновый поток (3), корутина (4), scope (4), launch (4), suspend-функция (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.Main (12), limitedParallelism (13), общее изменяемое состояние (25), Mutex (26) |
-| 28 | Холодный Flow *(план)* | Flow | suspend-функция (4), корутина (4) |
-| 29 | Операторы *(план)* | операторы Flow | Flow (28) |
-| 30 | flowOn *(план)* | flowOn | CoroutineContext (10), диспетчер (11), Flow (28) |
-| 31 | Медленный коллектор *(план)* | медленный коллектор | Flow (28) |
-| 32 | debounce и sample *(план)* | debounce | delay (4), операторы Flow (29) |
-| 33 | Комбинирование *(план)* | комбинирование Flow | операторы Flow (29) |
-| 34 | Ошибки и retry *(план)* | ошибки Flow | ошибка идёт вверх (18), Flow (28) |
-| 35 | StateFlow *(план)* | StateFlow | Flow (28) |
-| 36 | SharedFlow, stateIn и shareIn *(план)* | SharedFlow | scope (4), StateFlow (35) |
-| 37 | callbackFlow *(план)* | callbackFlow | колбэк (3), Flow (28) |
+| 28 | Холодный Flow | Flow | suspend-функция (4), корутина (4), delay (4), scope (4), launch (4), CoroutineName (10) |
+| 29 | Операторы | операторы Flow | scope (4), launch (4), delay (4), suspend-функция (4), CoroutineName (10), чистка в finally (15), Flow (28) |
+| 30 | flowOn | flowOn | блокирующий вызов (2), корутина (4), scope (4), launch (4), delay (4), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11), Flow (28) |
+| 31 | Медленный коллектор | медленный коллектор | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), CoroutineName (10), Flow (28), flowOn (30) |
+| 32 | debounce и sample | debounce | delay (4), scope (4), launch (4), CoroutineName (10), Flow (28), операторы Flow (29) |
+| 33 | Комбинирование | комбинирование Flow | scope (4), launch (4), delay (4), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32) |
+| 34 | Ошибки и retry | ошибки Flow | корутина (4), scope (4), launch (4), delay (4), suspend-функция (4), CoroutineName (10), ошибка идёт вверх (18), Flow (28), операторы Flow (29) |
+| 35 | StateFlow | StateFlow | scope (4), launch (4), delay (4), корутина (4), гонка (6), CoroutineName (10), Dispatchers.Default (11), один поток (27), Flow (28) |
+| 36 | SharedFlow, stateIn, shareIn | SharedFlow | scope (4), launch (4), delay (4), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), StateFlow (35) |
+| 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Flow (28) |
 | 38 | Жизненный цикл *(план)* | repeatOnLifecycle | lifecycleScope (9), Flow (28) |
 | 39 | Мини-фича «поиск» *(план)* |  |  |
 | 40 | WorkManager *(план)* | WorkManager | корутина (4) |

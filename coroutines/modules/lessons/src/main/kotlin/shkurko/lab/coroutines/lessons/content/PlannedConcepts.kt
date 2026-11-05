@@ -1,21 +1,17 @@
 package shkurko.lab.coroutines.lessons.content
 
-import shkurko.lab.coroutines.lessons.content.Concepts.callback
 import shkurko.lab.coroutines.lessons.content.Concepts.coroutine
-import shkurko.lab.coroutines.lessons.content.Concepts.coroutineContext
 import shkurko.lab.coroutines.lessons.content.Concepts.delay
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatcher
-import shkurko.lab.coroutines.lessons.content.Concepts.errorPropagation
+import shkurko.lab.coroutines.lessons.content.Concepts.flow
 import shkurko.lab.coroutines.lessons.content.Concepts.lifecycleScope
 import shkurko.lab.coroutines.lessons.content.Concepts.runBlocking
-import shkurko.lab.coroutines.lessons.content.Concepts.scope
-import shkurko.lab.coroutines.lessons.content.Concepts.suspendFunction
 import shkurko.lab.coroutines.lessons.model.Concept
 import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 28–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 9–11»). В словаре — чтобы
+ * Понятия уроков 38–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 10–11»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -26,36 +22,6 @@ object PlannedConcepts {
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
-
-    // 9. Flow
-    val flow = concept(
-        "Flow",
-        suspendFunction,
-        coroutine,
-        markers = listOf(api("Flow"), api("flow"), api("collect"), api("emit")),
-    )
-    val flowOperators = concept("операторы Flow", flow, markers = listOf(api("onEach")))
-    val flowOn = concept("flowOn", flow, dispatcher, coroutineContext, markers = listOf(api("flowOn")))
-    val backpressure = concept(
-        "медленный коллектор",
-        flow,
-        markers = listOf(api("buffer"), api("conflate"), api("collectLatest")),
-    )
-    val debounce = concept("debounce", flowOperators, delay, markers = listOf(api("debounce"), api("sample")))
-    val combining = concept(
-        "комбинирование Flow",
-        flowOperators,
-        markers = listOf(api("combine"), api("zip"), api("flatMapLatest")),
-    )
-    val flowErrors = concept("ошибки Flow", flow, errorPropagation, markers = listOf(api("retry"), api("retryWhen")))
-    val stateFlow = concept("StateFlow", flow, markers = listOf(api("StateFlow"), api("MutableStateFlow")))
-    val sharedFlow = concept(
-        "SharedFlow",
-        stateFlow,
-        scope,
-        markers = listOf(api("SharedFlow"), api("stateIn"), api("shareIn")),
-    )
-    val callbackFlow = concept("callbackFlow", flow, callback, markers = listOf(api("callbackFlow"), api("awaitClose")))
 
     // 10. Android
     val repeatOnLifecycle =

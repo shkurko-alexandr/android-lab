@@ -3,24 +3,14 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Concept
 
 /**
- * Уроки 28–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 9–11»). Здесь — что каждый
+ * Уроки 38–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 10–11»). Здесь — что каждый
  * вводит, чтобы граф проверял порядок разделов целиком. Понятия — в [PlannedConcepts].
  */
 class PlannedLesson(val number: Int, val module: Int, val title: String, val introduces: List<Concept>)
 
-/** План модулей 9–11: номер урока, модуль, название, что вводит. */
+/** План модулей 10–11: номер урока, модуль, название, что вводит. */
 val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
     listOf(
-        PlannedLesson(28, 9, "Холодный Flow", listOf(flow)),
-        PlannedLesson(29, 9, "Операторы", listOf(flowOperators)),
-        PlannedLesson(30, 9, "flowOn", listOf(flowOn)),
-        PlannedLesson(31, 9, "Медленный коллектор", listOf(backpressure)),
-        PlannedLesson(32, 9, "debounce и sample", listOf(debounce)),
-        PlannedLesson(33, 9, "Комбинирование", listOf(combining)),
-        PlannedLesson(34, 9, "Ошибки и retry", listOf(flowErrors)),
-        PlannedLesson(35, 9, "StateFlow", listOf(stateFlow)),
-        PlannedLesson(36, 9, "SharedFlow, stateIn и shareIn", listOf(sharedFlow)),
-        PlannedLesson(37, 9, "callbackFlow", listOf(callbackFlow)),
         PlannedLesson(38, 10, "Жизненный цикл", listOf(repeatOnLifecycle)),
         PlannedLesson(39, 10, "Мини-фича «поиск»", emptyList()),
         PlannedLesson(40, 10, "WorkManager", listOf(workManager)),
@@ -32,7 +22,6 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
 
 /** Названия модулей плана — для графа курса. */
 val plannedModuleTitles: Map<Int, String> = mapOf(
-    9 to "Flow",
     10 to "Android",
     11 to "Тестирование",
 )

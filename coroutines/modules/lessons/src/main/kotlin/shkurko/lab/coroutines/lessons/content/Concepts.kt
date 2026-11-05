@@ -174,4 +174,34 @@ object Concepts {
     val mutex = concept("Mutex", sharedState, suspendFunction, markers = listOf(api("Mutex"), api("withLock")))
     val atomic = concept("atomic", sharedState, markers = listOf(Regex("""\bAtomic\w+""")))
     val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("неизменяем")))
+
+    // Модуль 9. Flow
+    val flow = concept(
+        "Flow",
+        suspendFunction,
+        coroutine,
+        markers = listOf(api("Flow"), api("flow"), api("collect"), api("emit")),
+    )
+    val flowOperators = concept("операторы Flow", flow, markers = listOf(api("onEach")))
+    val flowOn = concept("flowOn", flow, dispatcher, coroutineContext, markers = listOf(api("flowOn")))
+    val backpressure = concept(
+        "медленный коллектор",
+        flow,
+        markers = listOf(api("buffer"), api("conflate"), api("collectLatest")),
+    )
+    val debounce = concept("debounce", flowOperators, delay, markers = listOf(api("debounce"), api("sample")))
+    val combining = concept(
+        "комбинирование Flow",
+        flowOperators,
+        markers = listOf(api("combine"), api("zip"), api("flatMapLatest")),
+    )
+    val flowErrors = concept("ошибки Flow", flow, errorPropagation, markers = listOf(api("retry"), api("retryWhen")))
+    val stateFlow = concept("StateFlow", flow, markers = listOf(api("StateFlow"), api("MutableStateFlow")))
+    val sharedFlow = concept(
+        "SharedFlow",
+        stateFlow,
+        scope,
+        markers = listOf(api("SharedFlow"), api("stateIn"), api("shareIn")),
+    )
+    val callbackFlow = concept("callbackFlow", flow, callback, markers = listOf(api("callbackFlow"), api("awaitClose")))
 }

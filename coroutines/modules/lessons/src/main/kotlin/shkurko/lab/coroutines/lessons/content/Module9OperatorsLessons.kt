@@ -1,0 +1,236 @@
+package shkurko.lab.coroutines.lessons.content
+
+import shkurko.lab.coroutines.lessons.model.Lesson
+import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
+import shkurko.lab.coroutines.lessons.model.LessonStep.Own
+import shkurko.lab.kit.theory.TheoryCard
+
+/*
+ * Модуль 9, уроки 32–34: темп потока, комбинирование и ошибки. Модуль — в Module9Lessons.kt.
+ *
+ * Урок 32. Ситуация «запрос на каждую букву» → debounce → опыт: набор текста → sample → опыт: прогресс → проверь
+ * себя.
+ */
+internal val debounceAndSample = Lesson(
+    number = 32,
+    id = "debounce-sample",
+    title = "debounce и sample",
+    question = "Как не отвечать на каждое значение, когда их слишком много?",
+    goal = "проредить поток: debounce — дождаться паузы, sample — брать последнее раз в период.",
+    introduces = listOf(Concepts.debounce),
+    steps = listOf(
+        Own(
+            TheoryCard(
+                id = "request-per-letter-situation",
+                title = "Запрос на каждую букву",
+                subtitle = "ситуация",
+                definition = "Поиск отправляет запрос на каждое изменение текста: набрал \"kotlin\" — шесть " +
+                    "запросов, пять из них никому не нужны.\n" +
+                    "А индикатор загрузки получает прогресс 100 раз в секунду и перерисовывается зря.",
+                analogy = "Переспрашивать продавца после каждого слова, а не после всей фразы.",
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "debounce-first-look",
+                title = "debounce",
+                subtitle = "дождаться паузы",
+                definition = "`debounce(300)` отдаёт значение, только если за ним 300 мс не пришло нового. " +
+                    "Пока пользователь печатает, ничего не уходит; остановился — уходит последний текст.\n" +
+                    "Если значения идут без пауз, `debounce` не отдаст ничего.",
+                analogy = "Лифт ждёт, пока перестанут заходить люди, и только потом закрывает двери.",
+                code = """
+                    queries
+                        .debounce(300)
+                        .filter { it.length >= 2 }
+                        .collect { search(it) }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(12, "debounce"),
+        Own(
+            TheoryCard(
+                id = "sample-first-look",
+                title = "sample",
+                subtitle = "раз в период",
+                definition = "`sample(500)` раз в 500 мс отдаёт последнее значение за этот период — не " +
+                    "дожидаясь тишины.\n" +
+                    "Для частых обновлений, где важно свежее: прогресс, скорость, позиция ползунка.\n" +
+                    "`debounce` ждёт паузы, `sample` — тикает по часам.",
+                analogy = "Фотограф снимает трибуны раз в минуту, а не каждый крик болельщиков.",
+            ),
+        ),
+        Experiment(12, "sample"),
+        Own(
+            TheoryCard(
+                id = "debounce-or-sample-check",
+                title = "debounce или sample",
+                subtitle = "проверь себя",
+                question = "Что поставить?\n" +
+                    "1. автосохранение черновика, когда перестал печатать;\n" +
+                    "2. скорость скачивания на экране;\n" +
+                    "3. поиск по адресам на карте.",
+                definition = "1. `debounce` — сохранить после паузы.\n" +
+                    "2. `sample` — значения идут без пауз, `debounce` бы молчал.\n" +
+                    "3. `debounce` — запрос по готовому слову, а не по букве.",
+                analogy = "Лифт ждёт тишины, фотограф — минуты.",
+            ),
+        ),
+    ),
+)
+
+/*
+ * Урок 33. Ситуация «экран из двух потоков, старый ответ перетёр новый» → combine и zip → опыт → flatMapLatest →
+ * опыт: старый поиск отменён → проверь себя.
+ */
+internal val combiningFlows = Lesson(
+    number = 33,
+    id = "combining-flows",
+    title = "Комбинирование",
+    question = "Как собрать один поток из нескольких и переключаться на новый поток по значению?",
+    goal = "собрать состояние экрана через combine и отменять устаревшие запросы через flatMapLatest.",
+    introduces = listOf(Concepts.combining),
+    steps = listOf(
+        Own(
+            TheoryCard(
+                id = "two-flows-one-screen-situation",
+                title = "Два потока — один экран",
+                subtitle = "ситуация",
+                definition = "Экран магазина: пользователь приходит одним потоком, корзина — другим. Показать " +
+                    "надо оба вместе и обновлять при любом изменении.\n" +
+                    "А в поиске каждый запрос — свой поток ответов, и ответ на старый запрос иногда приходит " +
+                    "позже и перетирает новый.",
+                analogy = "Табло в аэропорту: рейсы от одной службы, погода — от другой, а экран один.",
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "combine-zip-first-look",
+                title = "combine и zip",
+                subtitle = "два потока в один",
+                definition = "• `combine(a, b) { x, y -> … }` — новое значение на каждое изменение любого " +
+                    "потока, с последними значениями обоих. Так собирают состояние экрана.\n" +
+                    "• `zip` — строго парами: первое с первым, второе со вторым; быстрый ждёт медленного.",
+                analogy = "combine — табло, где обновляется любая строка; zip — танцы парами.",
+                code = """
+                    combine(user, cart) { u, c ->
+                        ShopUi(u.name, c.size)
+                    }.collect { render(it) }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(13, "combine"),
+        Own(
+            TheoryCard(
+                id = "flat-map-latest-first-look",
+                title = "flatMapLatest",
+                subtitle = "переключиться на новый поток",
+                definition = "`flatMapLatest { q -> search(q) }` на каждое значение запускает новый внутренний " +
+                    "поток, а прошлый отменяет. Старый ответ уже не придёт.\n" +
+                    "Соседи: `flatMapConcat` — внутренние потоки по очереди, `flatMapMerge` — все сразу.",
+                analogy = "Переключил канал — старый уже не показывает.",
+                code = """
+                    queries
+                        .debounce(300)
+                        .flatMapLatest { search(it) }
+                        .collect { show(it) }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(13, "flat-map-latest"),
+        Own(
+            TheoryCard(
+                id = "combine-or-zip-check",
+                title = "combine или zip",
+                subtitle = "проверь себя",
+                question = "Состояние экрана — из пользователя и корзины. Корзина меняется часто, пользователь " +
+                    "— раз за сеанс. Что будет с `zip`?",
+                definition = "Экран застынет после первой пары: `zip` ждёт новое значение пользователя для " +
+                    "каждой новой корзины.\n" +
+                    "Нужен `combine`: на каждое изменение корзины — с последним пользователем.",
+                analogy = "Танцы парами, когда парень один, а девушек очередь.",
+            ),
+        ),
+    ),
+)
+
+/*
+ * Урок 34. Ситуация «сеть упала — экран упал» → catch → опыт: где стоит catch → retry → опыт: повтор с паузой →
+ * проверь себя.
+ */
+internal val flowErrors = Lesson(
+    number = 34,
+    id = "flow-errors",
+    title = "Ошибки и retry",
+    question = "Как поймать ошибку в потоке и повторить запрос?",
+    goal = "поставить catch в нужное место цепочки и повторять с паузой через retryWhen.",
+    introduces = listOf(Concepts.flowErrors),
+    steps = listOf(
+        Own(
+            TheoryCard(
+                id = "flow-network-failed-situation",
+                title = "Сеть упала — поток тоже",
+                subtitle = "ситуация",
+                definition = "Лента — поток из сети. Сеть пропала на секунду — исключение прошло через " +
+                    "`collect`, и корутина экрана упала (урок 18).\n" +
+                    "Хочется показать заглушку, а через пару секунд попробовать снова.",
+                analogy = "Перебой в трансляции — не повод выключать телевизор.",
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "flow-catch-first-look",
+                title = "catch",
+                subtitle = "ловит то, что выше",
+                definition = "`.catch { e -> emit(заглушка) }` ловит ошибки выше по цепочке: источника и " +
+                    "операторов. Ошибку в `collect` ниже он не видит.\n" +
+                    "После `catch` поток заканчивается: источник упал и уже не продолжит.\n" +
+                    "`onCompletion { cause -> }` — узнать, чем кончился поток.",
+                analogy = "Сетка натянута под артистом, а не над ним.",
+                code = """
+                    feed()
+                        .catch { emit(Feed.Empty) }
+                        .collect { show(it) }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(14, "catch-upstream"),
+        Own(
+            TheoryCard(
+                id = "retry-first-look",
+                title = "retry и retryWhen",
+                subtitle = "запустить источник заново",
+                definition = "`retry(3)` при ошибке запускает источник с начала — до 3 раз.\n" +
+                    "`retryWhen { cause, n -> … }` решает сам: повторять ли и после какой паузы. " +
+                    "Повторять только сетевые ошибки и с растущей паузой — иначе повтор долбит сервер.",
+                analogy = "Не дозвонился — перезвони через минуту, потом через пять, а не каждую секунду.",
+                code = """
+                    feed().retryWhen { e, n ->
+                        val net = e is IOException
+                        if (net) delay(500L * (n + 1))
+                        net && n < 3
+                    }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(14, "retry"),
+        Own(
+            TheoryCard(
+                id = "flow-catch-where-check",
+                title = "Что поймает catch",
+                subtitle = "проверь себя",
+                question = "Падают иногда `parse`, иногда `show`. Какую ошибку поймает `catch`?",
+                code = """
+                    feed()
+                        .map { parse(it) }
+                        .catch { emit(Empty) }
+                        .collect { show(it) }
+                """.trimIndent(),
+                definition = "Только `parse`: она выше `catch`. Ошибка `show` в `collect` ниже — уронит " +
+                    "корутину.\n" +
+                    "Чтобы ловить и её: `.onEach { show(it) }.catch { … }.collect()` — обработка выше `catch`.",
+                analogy = "Сетка ловит только тех, кто над ней.",
+            ),
+        ),
+    ),
+)
