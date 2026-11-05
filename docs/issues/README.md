@@ -67,12 +67,12 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Теория отстаёт от опытов](coroutines/coroutines-012-theory-behind-experiments.md) — **75** (3·5·5), высокий
 - [Опыты «под вопросом» — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
 - [Нестабильные тесты опытов на настоящих потоках](coroutines/coroutines-018-flaky-real-thread-tests.md) — **60** (4·5·3), высокий
-- [Правки уроков 1–6 по отзывам 0.43.1 — решения владельца приняты](coroutines/coroutines-026-feedback-modules-0-1.md) — **60** (4·5·3), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний
+- [Уроки 31, 36, 42 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — **30** (2·3·5), средний
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний
