@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Отладка — проверка вручную, когда что-то пошло не так. Порядок: сделать корутины видимыми (debug-режим, имена, стек) → логи → Flow → зависания. Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».
@@ -31,7 +31,7 @@ val debuggingTopic = TheoryTopic(
                 // at (Coroutine boundary)
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(3, "Имена корутин в логе и на таймлайне"),
+                lessonLink(10, "Имена корутин в логе и на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -48,7 +48,7 @@ val debuggingTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(3, "CoroutineName — элемент контекста"),
+                lessonLink(10, "CoroutineName — элемент контекста"),
             ),
         ),
         TheoryCard(
@@ -67,7 +67,7 @@ val debuggingTopic = TheoryTopic(
                 // main @load#12: user loaded
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "Лог опыта: поток и корутина у каждой строки"),
+                lessonLink(4, "Лог опыта: поток и корутина у каждой строки"),
             ),
         ),
         TheoryCard(
@@ -85,7 +85,7 @@ val debuggingTopic = TheoryTopic(
                     .onCompletion { log("end $it") }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(14, "onCompletion: нормальное завершение, ошибка и отмена"),
+                lessonLink(34, "onCompletion: нормальное завершение, ошибка и отмена"),
             ),
         ),
         TheoryCard(
@@ -127,7 +127,7 @@ val debuggingTopic = TheoryTopic(
                 )
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "Main-safety: кто отвечает за переключение потока"),
+                lessonLink(11, "Main-safety: кто отвечает за переключение потока"),
             ),
         ),
     ),

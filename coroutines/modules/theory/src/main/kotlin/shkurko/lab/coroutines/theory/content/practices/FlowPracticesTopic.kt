@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.practices
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Порядок: как отдавать поток наружу → где менять контекст → как обрабатывать «только свежее» →
@@ -29,7 +29,7 @@ val flowPracticesTopic = TheoryTopic(
                     _state.asStateFlow()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "MutableStateFlow внутри, StateFlow наружу"),
+                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(
@@ -49,7 +49,7 @@ val flowPracticesTopic = TheoryTopic(
                     .flowOn(io) // read и parse — на IO
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(11, "emit из withContext падает, flowOn — работает"),
+                lessonLink(30, "emit из withContext падает, flowOn — работает"),
             ),
         ),
         TheoryCard(
@@ -67,7 +67,7 @@ val flowPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(12, "collectLatest и conflate на медленном коллекторе"),
+                lessonLink(31, "collectLatest и conflate на медленном коллекторе"),
             ),
         ),
         TheoryCard(
@@ -84,7 +84,7 @@ val flowPracticesTopic = TheoryTopic(
                     .flatMapLatest { repo.search(it) }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(18, "Мини-фича \"поиск\": отмена устаревшего запроса на таймлайне"),
+                lessonLink(42, "Мини-фича \"поиск\": отмена устаревшего запроса на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -102,7 +102,7 @@ val flowPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(19, "Прогресс CoroutineWorker на экране"),
+                lessonLink(43, "Прогресс CoroutineWorker на экране"),
             ),
         ),
         TheoryCard(
@@ -120,7 +120,7 @@ val flowPracticesTopic = TheoryTopic(
                     UiState())
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(18, "UiState экрана поиска собирается через combine"),
+                lessonLink(42, "UiState экрана поиска собирается через combine"),
             ),
         ),
         TheoryCard(
@@ -141,7 +141,7 @@ val flowPracticesTopic = TheoryTopic(
                     .shareIn(scope, Lazily)
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "shareIn: один источник на несколько подписчиков"),
+                lessonLink(36, "shareIn: один источник на несколько подписчиков"),
             ),
         ),
     ),

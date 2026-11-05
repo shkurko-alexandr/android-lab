@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.practices
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Порядок: где запускать (viewModelScope, lifecycleScope) → почему именно там (configuration change) →
@@ -30,7 +30,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Поворот экрана: загрузка во ViewModel продолжается"),
+                lessonLink(9, "Поворот экрана: загрузка во ViewModel продолжается"),
             ),
         ),
         TheoryCard(
@@ -47,7 +47,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Та же загрузка в lifecycleScope обрывается при повороте"),
+                lessonLink(9, "Та же загрузка в lifecycleScope обрывается при повороте"),
             ),
         ),
         TheoryCard(
@@ -65,7 +65,7 @@ val androidTopic = TheoryTopic(
                 vm.state.collectAsStateWithLifecycle()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Поверни эмулятор во время загрузки и сравни ViewModel с lifecycleScope"),
+                lessonLink(9, "Поверни эмулятор во время загрузки и сравни ViewModel с lifecycleScope"),
             ),
         ),
         TheoryCard(
@@ -85,7 +85,7 @@ val androidTopic = TheoryTopic(
                 // или collectAsStateWithLifecycle()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Сверни приложение: какой сбор остановился, а какой нет"),
+                lessonLink(41, "Сверни приложение: какой сбор остановился, а какой нет"),
             ),
         ),
         TheoryCard(
@@ -102,8 +102,8 @@ val androidTopic = TheoryTopic(
                         WhileSubscribed(5_000), Loading)
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "WhileSubscribed: источник засыпает после ухода подписчиков"),
-                experimentTopic(17, "Поворот экрана не перезапускает загрузку"),
+                lessonLink(36, "WhileSubscribed: источник засыпает после ухода подписчиков"),
+                lessonLink(41, "Поворот экрана не перезапускает загрузку"),
             ),
         ),
         TheoryCard(
@@ -122,8 +122,8 @@ val androidTopic = TheoryTopic(
                 )
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "один UiState вместо разрозненных полей"),
-                experimentTopic(18, "экран поиска целиком на UDF"),
+                lessonLink(41, "один UiState вместо разрозненных полей"),
+                lessonLink(42, "экран поиска целиком на UDF"),
             ),
         ),
         TheoryCard(
@@ -141,7 +141,7 @@ val androidTopic = TheoryTopic(
                     _state.asStateFlow()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
+                lessonLink(41, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
             ),
         ),
         TheoryCard(
@@ -161,7 +161,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "ViewModel и репозиторий: кто запускает, кто отменяет"),
+                lessonLink(9, "ViewModel и репозиторий: кто запускает, кто отменяет"),
             ),
         ),
         TheoryCard(
@@ -178,7 +178,7 @@ val androidTopic = TheoryTopic(
                 api.user(id) // Retrofit, main-safe
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "Main-safety: кто отвечает за переключение потока"),
+                lessonLink(11, "Main-safety: кто отвечает за переключение потока"),
             ),
         ),
         TheoryCard(
@@ -198,7 +198,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(17, "Ошибка загрузки → Snackbar ровно один раз, даже после поворота"),
+                lessonLink(38, "Ошибка загрузки → Snackbar ровно один раз, даже после поворота"),
             ),
         ),
         TheoryCard(
@@ -217,7 +217,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(19, "Прогресс и отмена фоновой работы"),
+                lessonLink(43, "Прогресс и отмена фоновой работы"),
             ),
         ),
         TheoryCard(
@@ -236,7 +236,7 @@ val androidTopic = TheoryTopic(
                 appScope.launch { drafts.save(text) }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(19, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+                lessonLink(43, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
     ),

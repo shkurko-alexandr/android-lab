@@ -1,17 +1,5 @@
 package shkurko.lab.coroutines.theory
 
-import shkurko.lab.coroutines.theory.content.basics.aboutTopic
-import shkurko.lab.coroutines.theory.content.basics.introTopic
-import shkurko.lab.coroutines.theory.content.basics.threadProblemsTopic
-import shkurko.lab.coroutines.theory.content.basics.threadsTopic
-import shkurko.lab.coroutines.theory.content.coroutines.cancellationTopic
-import shkurko.lab.coroutines.theory.content.coroutines.coroutinesBasicsTopic
-import shkurko.lab.coroutines.theory.content.coroutines.coroutinesDownsidesTopic
-import shkurko.lab.coroutines.theory.content.coroutines.coroutinesInsideTopic
-import shkurko.lab.coroutines.theory.content.flow.flowBasicsTopic
-import shkurko.lab.coroutines.theory.content.flow.flowInsideTopic
-import shkurko.lab.coroutines.theory.content.flow.flowOperatorsTopic
-import shkurko.lab.coroutines.theory.content.flow.hotFlowTopic
 import shkurko.lab.coroutines.theory.content.migration.bridgesTopic
 import shkurko.lab.coroutines.theory.content.migration.layersTopic
 import shkurko.lab.coroutines.theory.content.migration.migrationMistakesTopic
@@ -24,40 +12,20 @@ import shkurko.lab.coroutines.theory.content.problems.coroutinesMistakesTopic
 import shkurko.lab.coroutines.theory.content.problems.debuggingTopic
 import shkurko.lab.coroutines.theory.content.problems.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.problems.syncTopic
-import shkurko.lab.coroutines.theory.content.testing.testingFlowTopic
-import shkurko.lab.coroutines.theory.content.testing.testingTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyAndroidTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyCoroutinesTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyFlowTopic
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 
-/** Теория курса: разделы в порядке изучения, от простого к сложному. План — docs/THEORY_PLAN.md. */
+/**
+ * «На практике» — книга практик поверх уроков: как применять, чинить и переводить проект на корутины. Понятия
+ * объясняют уроки, карточки ссылаются на них («Урок 26»). Каверзные вопросы — ещё и в справочнике.
+ * План — docs/THEORY_PLAN.md; прежние разделы-дубли уроков — в пакете `unused`.
+ */
 val coroutinesTheory = Theory(
-    listOf(
-        TheoryPart(
-            id = "basics",
-            title = "Основы",
-            subtitle = "многопоточность: ликбез",
-            about = "Как устроено приложение и ликбез по многопоточности: потоки, главный поток и что ломается, " +
-                "когда потоков несколько.",
-            topics = listOf(aboutTopic, introTopic, threadsTopic, threadProblemsTopic),
-        ),
-        TheoryPart(
-            id = "coroutines",
-            title = "Корутины",
-            subtitle = "suspend, scope, отмена, ошибки",
-            about = "Корутины от инструментов до устройства: как запускать, отменять, " +
-                "ловить ошибки и чем за это платить.",
-            topics = listOf(coroutinesBasicsTopic, cancellationTopic, coroutinesInsideTopic, coroutinesDownsidesTopic),
-        ),
-        TheoryPart(
-            id = "flow",
-            title = "Flow",
-            subtitle = "потоки значений",
-            about = "Потоки значений: холодные и горячие, операторы для реальных задач и как всё устроено внутри.",
-            topics = listOf(flowBasicsTopic, flowOperatorsTopic, hotFlowTopic, flowInsideTopic),
-        ),
+    title = "На практике",
+    parts = listOf(
         TheoryPart(
             id = "practices",
             title = "Лучшие практики",
@@ -77,13 +45,6 @@ val coroutinesTheory = Theory(
                 syncTopic,
                 debuggingTopic,
             ),
-        ),
-        TheoryPart(
-            id = "testing",
-            title = "Тестирование",
-            subtitle = "проверка кодом",
-            about = "Как проверить асинхронный код тестами — быстро и без sleep.",
-            topics = listOf(testingTopic, testingFlowTopic),
         ),
         TheoryPart(
             id = "migration",

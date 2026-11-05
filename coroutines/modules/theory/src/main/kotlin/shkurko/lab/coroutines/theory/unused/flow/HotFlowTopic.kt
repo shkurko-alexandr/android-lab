@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.theory.content.flow
+package shkurko.lab.coroutines.theory.unused.flow
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic

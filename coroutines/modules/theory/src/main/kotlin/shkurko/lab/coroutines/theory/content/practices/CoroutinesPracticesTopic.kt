@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.practices
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Порядок: где запускать → как устроить suspend-функцию → параллельность и её пределы →
@@ -30,7 +30,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 viewModelScope.launch { load() }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(5, "Утечки: корутина переживает свой экран"),
+                lessonLink(17, "Утечки: корутина переживает свой экран"),
             ),
         ),
         TheoryCard(
@@ -51,7 +51,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(2, "coroutineScope ждёт всех детей"),
+                lessonLink(9, "coroutineScope ждёт всех детей"),
             ),
         ),
         TheoryCard(
@@ -69,8 +69,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(2, "\"По очереди и async\": 1 с вместо 2"),
-                experimentTopic(8, "fan-out / fan-in и awaitAll"),
+                lessonLink(8, "\"По очереди и async\": 1 с вместо 2"),
             ),
         ),
         TheoryCard(
@@ -90,8 +89,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "DispatcherProvider в ReportGenerator"),
-                experimentTopic(20, "Тест репозитория с подменённым IO"),
+                lessonLink(11, "DispatcherProvider в ReportGenerator"),
+                lessonLink(46, "Тест репозитория с подменённым IO"),
             ),
         ),
         TheoryCard(
@@ -112,7 +111,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                     }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "LegacyWeatherApi.loadAwait: колбэк превращается в suspend"),
+                lessonLink(22, "LegacyWeatherApi.loadAwait: колбэк превращается в suspend"),
             ),
         ),
         TheoryCard(
@@ -129,7 +128,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 } ?: Config.DEFAULT
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(6, "withTimeout и withTimeoutOrNull на таймлайне"),
+                lessonLink(16, "withTimeout и withTimeoutOrNull на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -149,7 +148,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(14, "retryWhen с задержкой для Flow"),
+                lessonLink(34, "retryWhen с задержкой для Flow"),
             ),
         ),
     ),

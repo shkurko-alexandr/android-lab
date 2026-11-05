@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Топ ошибок с Flow: бесконечный collect → StateFlow и изменяемые данные → холодность → обработка ошибок. Ошибки с контекстом (withContext внутри flow) и stateIn в функции уже показаны в «Лучших практиках».
@@ -30,7 +30,7 @@ val flowMistakesTopic = TheoryTopic(
                 launch { events.collect { show(it) } }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "Горячий поток: collect не заканчивается"),
+                lessonLink(35, "Горячий поток: collect не заканчивается"),
             ),
         ),
         TheoryCard(
@@ -50,7 +50,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "StateFlow пропускает одинаковые и промежуточные значения"),
+                lessonLink(35, "StateFlow пропускает одинаковые и промежуточные значения"),
             ),
         ),
         TheoryCard(
@@ -70,7 +70,7 @@ val flowMistakesTopic = TheoryTopic(
                 // один запрос на обоих подписчиков
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "Холодный и горячий источник с двумя подписчиками"),
+                lessonLink(36, "Холодный и горячий источник с двумя подписчиками"),
             ),
         ),
         TheoryCard(
@@ -89,7 +89,7 @@ val flowMistakesTopic = TheoryTopic(
                     .launchIn(scope)
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(14, "catch ловит только то, что выше него"),
+                lessonLink(34, "catch ловит только то, что выше него"),
             ),
         ),
         TheoryCard(
@@ -109,7 +109,7 @@ val flowMistakesTopic = TheoryTopic(
                     .catch { emit(Error) }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(14, "Exception transparency: почему нельзя ловить вокруг emit"),
+                lessonLink(34, "Exception transparency: почему нельзя ловить вокруг emit"),
             ),
         ),
         TheoryCard(
@@ -128,7 +128,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(18, "Поиск переживает ошибку сети"),
+                lessonLink(42, "Поиск переживает ошибку сети"),
             ),
         ),
     ),

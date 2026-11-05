@@ -1,4 +1,4 @@
-package shkurko.lab.coroutines.theory.content.basics
+package shkurko.lab.coroutines.theory.unused.basics
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic

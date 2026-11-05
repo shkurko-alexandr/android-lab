@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Необязательно: тонкости корутин и Flow в Android. Каждая карточка — вопрос со свёрнутым ответом.
@@ -23,7 +23,7 @@ val trickyAndroidTopic = TheoryTopic(
                 "`repeatOnLifecycle(STARTED)` отменяет сбор при уходе в фон и запускает заново при возврате.",
             analogy = "Поставить фильм на паузу вместо выключения: экран тёмный, а приставка греется.",
             experiments = listOf(
-                experimentTopic(17, "repeatOnLifecycle: сбор останавливается в фоне"),
+                lessonLink(41, "repeatOnLifecycle: сбор останавливается в фоне"),
             ),
         ),
         TheoryCard(
@@ -38,7 +38,7 @@ val trickyAndroidTopic = TheoryTopic(
                 "а при настоящем уходе в фон источник всё равно уснёт.",
             analogy = "Свет на лестнице гаснет не сразу: вышел за почтой — а ещё светло.",
             experiments = listOf(
-                experimentTopic(17, "Поворот экрана не перезапускает загрузку"),
+                lessonLink(41, "Поворот экрана не перезапускает загрузку"),
             ),
         ),
         TheoryCard(
@@ -63,7 +63,7 @@ val trickyAndroidTopic = TheoryTopic(
                 "`WhileSubscribed` засыпает. Для Android-экранов — второй вариант.",
             analogy = "Умный кран: перекрывает воду, когда никого нет дома.",
             experiments = listOf(
-                experimentTopic(17, "Сверни приложение: какой сбор остановился, а какой нет"),
+                lessonLink(41, "Сверни приложение: какой сбор остановился, а какой нет"),
             ),
         ),
     ),

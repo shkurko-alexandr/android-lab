@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Замки → атомики → один поток → неизменяемость → типовые задачи → ловушки → ограничение нагрузки.
@@ -28,7 +28,7 @@ val syncTopic = TheoryTopic(
                     }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
+                lessonLink(26, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
             ),
         ),
         TheoryCard(
@@ -47,7 +47,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Гонка за общий счётчик и три способа её починить"),
+                lessonLink(26, "Гонка за общий счётчик и три способа её починить"),
             ),
         ),
         TheoryCard(
@@ -66,7 +66,7 @@ val syncTopic = TheoryTopic(
                     withContext(serial) { cache[k] = v }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Thread confinement: все изменения на одном потоке"),
+                lessonLink(27, "Thread confinement: все изменения на одном потоке"),
             ),
         ),
         TheoryCard(
@@ -84,7 +84,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "MutableStateFlow внутри, StateFlow наружу"),
+                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(
@@ -103,7 +103,7 @@ val syncTopic = TheoryTopic(
                 }.await()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Mutex вокруг общего состояния"),
+                lessonLink(26, "Mutex вокруг общего состояния"),
             ),
         ),
         TheoryCard(
@@ -124,7 +124,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Mutex вместо synchronized"),
+                lessonLink(26, "Mutex вместо synchronized"),
             ),
         ),
         TheoryCard(
@@ -143,7 +143,7 @@ val syncTopic = TheoryTopic(
                 // saveLocked — без своего лока
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(9, "Повторный withLock зависает"),
+                lessonLink(26, "Повторный withLock зависает"),
             ),
         ),
         TheoryCard(
@@ -162,7 +162,7 @@ val syncTopic = TheoryTopic(
                 }.awaitAll()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(8, "\"Не больше 3\": загрузки идут тройками"),
+                lessonLink(13, "\"Не больше 3\": загрузки идут тройками"),
             ),
         ),
         TheoryCard(
@@ -180,7 +180,7 @@ val syncTopic = TheoryTopic(
                     withContext(db) { dao.get(id) }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "limitedParallelism: свой лимит потоков"),
+                lessonLink(13, "limitedParallelism: свой лимит потоков"),
             ),
         ),
     ),

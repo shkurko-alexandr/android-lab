@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Необязательно: тонкие детали, о которых спрашивают на собеседованиях.
@@ -29,7 +29,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 fun load(c: Continuation<User>): Any?
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(1, "Playground L01: машина состояний, написанная вручную"),
+                lessonLink(21, "Playground L01: машина состояний, написанная вручную"),
             ),
         ),
         TheoryCard(
@@ -44,7 +44,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 "тогда продолжение идёт сразу.",
             analogy = "Секретарь: звонок не идёт прямо к директору, а записывается в очередь.",
             experiments = listOf(
-                experimentTopic(4, "Main и Main.immediate: когда продолжение выполняется сразу"),
+                lessonLink(23, "Main и Main.immediate: когда продолжение выполняется сразу"),
             ),
         ),
         TheoryCard(
@@ -65,7 +65,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "Default и IO: подписи потоков на таймлайне"),
+                lessonLink(12, "Default и IO: подписи потоков на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -84,7 +84,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 println(job.isActive) // ?
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(5, "\"Состояния Job\": как меняются isActive, isCompleted, isCancelled"),
+                lessonLink(7, "\"Состояния Job\": как меняются isActive, isCompleted, isCancelled"),
             ),
         ),
         TheoryCard(
@@ -105,7 +105,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "Unconfined: поток меняется после delay"),
+                lessonLink(23, "Unconfined: поток меняется после delay"),
             ),
         ),
         TheoryCard(
@@ -125,7 +125,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 log("C")
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "\"Main.immediate\": порядок букв A…F в логе"),
+                lessonLink(23, "\"Main.immediate\": порядок букв A…F в логе"),
             ),
         ),
         TheoryCard(
@@ -164,7 +164,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(3, "ThreadLocal теряется после смены потока"),
+                lessonLink(24, "ThreadLocal теряется после смены потока"),
             ),
         ),
     ),

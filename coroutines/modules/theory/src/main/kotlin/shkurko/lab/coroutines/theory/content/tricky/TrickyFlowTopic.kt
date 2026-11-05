@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Необязательно: тонкие детали Flow и каналов. Каждая карточка — вопрос со свёрнутым ответом.
@@ -28,7 +28,7 @@ val trickyFlowTopic = TheoryTopic(
                 launch { repeat(5) { ch.send(it) } }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(10, "Типы буферов каналов на таймлайне"),
+                lessonLink(38, "Типы буферов каналов на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -46,7 +46,7 @@ val trickyFlowTopic = TheoryTopic(
                 events.collect { println(it) } // ?
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(15, "replay, буфер и переполнение SharedFlow"),
+                lessonLink(36, "replay, буфер и переполнение SharedFlow"),
             ),
         ),
         TheoryCard(
@@ -66,7 +66,7 @@ val trickyFlowTopic = TheoryTopic(
                 }.first()
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(11, "Терминальные операторы: что запускает поток и когда он останавливается"),
+                lessonLink(29, "Терминальные операторы: что запускает поток и когда он останавливается"),
             ),
         ),
         TheoryCard(
@@ -85,7 +85,7 @@ val trickyFlowTopic = TheoryTopic(
                 // collect не вызывали
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(11, "Цепочка операторов: какой шаг и когда выполняется"),
+                lessonLink(29, "Цепочка операторов: какой шаг и когда выполняется"),
             ),
         ),
         TheoryCard(
@@ -105,7 +105,7 @@ val trickyFlowTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(16, "callbackFlow и awaitClose"),
+                lessonLink(37, "callbackFlow и awaitClose"),
             ),
         ),
     ),

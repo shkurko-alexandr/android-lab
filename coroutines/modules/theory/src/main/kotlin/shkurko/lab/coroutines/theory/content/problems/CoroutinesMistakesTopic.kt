@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.experimentTopic
+import shkurko.lab.kit.theory.lessonLink
 
 /*
  * Топ ошибок с корутинами: отмена → ошибки → структура → потоки и блокировки → общее состояние. Каждая карточка — «плохо → так лучше».
@@ -31,7 +31,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 } catch (e: Exception) { show(e) }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(6, "catch проглатывает отмену, и корутина не останавливается"),
+                lessonLink(15, "catch проглатывает отмену, и корутина не останавливается"),
             ),
         ),
         TheoryCard(
@@ -53,7 +53,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(7, "launch и async: где на самом деле ловить ошибки"),
+                lessonLink(18, "launch и async: где на самом деле ловить ошибки"),
             ),
         ),
         TheoryCard(
@@ -73,7 +73,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 } catch (e: IOException) { … }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(7, "async: ошибка отменяет родителя раньше await"),
+                lessonLink(19, "async: ошибка отменяет родителя раньше await"),
             ),
         ),
         TheoryCard(
@@ -93,7 +93,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(7, "Ловушка launch(SupervisorJob())"),
+                lessonLink(20, "Ловушка launch(SupervisorJob())"),
             ),
         ),
         TheoryCard(
@@ -115,7 +115,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(4, "Блокирующий код на Default и на IO"),
+                lessonLink(12, "Блокирующий код на Default и на IO"),
             ),
         ),
         TheoryCard(
@@ -138,7 +138,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(6, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
+                lessonLink(14, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
             ),
         ),
         TheoryCard(
@@ -160,7 +160,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(6, "Очистка в finally с NonCancellable и без"),
+                lessonLink(15, "Очистка в finally с NonCancellable и без"),
             ),
         ),
         TheoryCard(
@@ -181,7 +181,7 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                experimentTopic(5, "Утечки: корутина переживает свой экран"),
+                lessonLink(17, "Утечки: корутина переживает свой экран"),
             ),
         ),
     ),

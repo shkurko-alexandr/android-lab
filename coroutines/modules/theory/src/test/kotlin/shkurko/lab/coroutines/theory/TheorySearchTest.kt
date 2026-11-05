@@ -8,11 +8,10 @@ import shkurko.lab.kit.theory.searchTheory
 class TheorySearchTest {
 
     @Test
-    fun coroutineContextIsFirstHitInCoroutines() {
-        val hits = searchTheory("coroutinecontext", coroutinesTheory)
-        val first = hits.first()
-        assertEquals("Корутины", first.part.title)
-        assertEquals("CoroutineContext", first.card.title)
+    fun mutexIsFirstHitInProblems() {
+        val first = searchTheory("mutex", coroutinesTheory).first()
+        assertEquals("Устранение проблем", first.part.title)
+        assertEquals("Mutex", first.card.title)
     }
 
     @Test
