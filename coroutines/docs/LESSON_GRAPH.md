@@ -107,9 +107,11 @@ flowchart TD
   L21 --> L23
   L11 --> L24
   L6 --> L25
+  L12 --> L25
+  L15 --> L26
   L25 --> L26
   L13 --> L27
-  L25 --> L27
+  L26 --> L27
   L4 --> L28
   L28 --> L29
   L11 --> L30
@@ -131,7 +133,7 @@ flowchart TD
   L28 --> L43
   L41 --> L43
   classDef planned stroke-dasharray: 5 5
-  class L25,L26,L27,L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
+  class L28,L29,L30,L31,L32,L33,L34,L35,L36,L37,L38,L39,L40,L41,L42,L43 planned
 ```
 
 ## Магия
@@ -215,9 +217,9 @@ flowchart LR
 | 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Continuation (21) |
 | 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), кадр (1), корутина (4), launch (4), scope (4), delay (4), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12), Continuation (21) |
 | 24 | ThreadLocal в корутинах | ThreadLocal | корутина (4), scope (4), launch (4), delay (4), CoroutineContext (10), CoroutineName (10), наследование контекста (10), withContext (11), диспетчер (11), Dispatchers.IO (11), Dispatchers.Default (11) |
-| 25 | Общее изменяемое состояние *(план)* | общее изменяемое состояние | гонка (6) |
-| 26 | Mutex и atomic *(план)* | Mutex, atomic | suspend-функция (4), общее изменяемое состояние (25) |
-| 27 | Один поток и неизменяемые данные *(план)* | один поток | limitedParallelism (13), общее изменяемое состояние (25) |
+| 25 | Общее изменяемое состояние | общее изменяемое состояние | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), гонка (6), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12) |
+| 26 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (4), launch (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (25) |
+| 27 | Один поток и неизменяемые данные | один поток | фоновый поток (3), корутина (4), scope (4), launch (4), suspend-функция (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.Main (12), limitedParallelism (13), общее изменяемое состояние (25), Mutex (26) |
 | 28 | Холодный Flow *(план)* | Flow | suspend-функция (4), корутина (4) |
 | 29 | Операторы *(план)* | операторы Flow | Flow (28) |
 | 30 | flowOn *(план)* | flowOn | CoroutineContext (10), диспетчер (11), Flow (28) |

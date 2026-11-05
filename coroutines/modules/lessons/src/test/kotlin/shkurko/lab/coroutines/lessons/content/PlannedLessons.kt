@@ -3,17 +3,14 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Concept
 
 /**
- * Уроки 25–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 8–11»). Здесь — что каждый
+ * Уроки 28–43 — ещё не сделаны, есть только составом в docs/LESSONS_PLAN.md («Модули 9–11»). Здесь — что каждый
  * вводит, чтобы граф проверял порядок разделов целиком. Понятия — в [PlannedConcepts].
  */
 class PlannedLesson(val number: Int, val module: Int, val title: String, val introduces: List<Concept>)
 
-/** План модулей 8–11: номер урока, модуль, название, что вводит. */
+/** План модулей 9–11: номер урока, модуль, название, что вводит. */
 val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
     listOf(
-        PlannedLesson(25, 8, "Общее изменяемое состояние", listOf(sharedState)),
-        PlannedLesson(26, 8, "Mutex и atomic", listOf(mutex, atomic)),
-        PlannedLesson(27, 8, "Один поток и неизменяемые данные", listOf(confinement)),
         PlannedLesson(28, 9, "Холодный Flow", listOf(flow)),
         PlannedLesson(29, 9, "Операторы", listOf(flowOperators)),
         PlannedLesson(30, 9, "flowOn", listOf(flowOn)),
@@ -35,7 +32,6 @@ val plannedLessons: List<PlannedLesson> = with(PlannedConcepts) {
 
 /** Названия модулей плана — для графа курса. */
 val plannedModuleTitles: Map<Int, String> = mapOf(
-    8 to "Общие данные",
     9 to "Flow",
     10 to "Android",
     11 to "Тестирование",

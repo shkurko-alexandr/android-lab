@@ -14,6 +14,7 @@ val lessonModules: List<LessonModule> by lazy {
         cancellationModule,
         errorsModule,
         insideModule,
+        sharedDataModule,
     )
 }
 

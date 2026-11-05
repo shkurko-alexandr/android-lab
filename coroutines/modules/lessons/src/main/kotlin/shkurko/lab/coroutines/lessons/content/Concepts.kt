@@ -168,4 +168,10 @@ object Concepts {
         withContext,
         markers = listOf(api("ThreadLocal"), api("asContextElement")),
     )
+
+    // Модуль 8. Общие данные
+    val sharedState = concept("общее изменяемое состояние", race, markers = listOf(stem("общее состояние")))
+    val mutex = concept("Mutex", sharedState, suspendFunction, markers = listOf(api("Mutex"), api("withLock")))
+    val atomic = concept("atomic", sharedState, markers = listOf(Regex("""\bAtomic\w+""")))
+    val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("неизменяем")))
 }

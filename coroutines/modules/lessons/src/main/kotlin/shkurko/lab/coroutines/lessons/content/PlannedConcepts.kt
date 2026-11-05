@@ -7,8 +7,6 @@ import shkurko.lab.coroutines.lessons.content.Concepts.delay
 import shkurko.lab.coroutines.lessons.content.Concepts.dispatcher
 import shkurko.lab.coroutines.lessons.content.Concepts.errorPropagation
 import shkurko.lab.coroutines.lessons.content.Concepts.lifecycleScope
-import shkurko.lab.coroutines.lessons.content.Concepts.limitedParallelism
-import shkurko.lab.coroutines.lessons.content.Concepts.race
 import shkurko.lab.coroutines.lessons.content.Concepts.runBlocking
 import shkurko.lab.coroutines.lessons.content.Concepts.scope
 import shkurko.lab.coroutines.lessons.content.Concepts.suspendFunction
@@ -17,7 +15,7 @@ import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 25–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 8–11»). В словаре — чтобы
+ * Понятия уроков 28–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 9–11»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -28,12 +26,6 @@ object PlannedConcepts {
 
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
-
-    // 8. Общие данные
-    val sharedState = concept("общее изменяемое состояние", race, markers = listOf(stem("общее состояние")))
-    val mutex = concept("Mutex", sharedState, suspendFunction, markers = listOf(api("Mutex"), api("withLock")))
-    val atomic = concept("atomic", sharedState, markers = listOf(Regex("""\bAtomic\w+""")))
-    val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("неизменяем")))
 
     // 9. Flow
     val flow = concept(
