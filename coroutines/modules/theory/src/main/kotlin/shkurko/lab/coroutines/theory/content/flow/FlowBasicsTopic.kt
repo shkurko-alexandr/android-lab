@@ -89,7 +89,7 @@ val flowBasicsTopic = TheoryTopic(
             subtitle = "сменить контекст источника",
             definition = "Flow выполняется в контексте того, кто вызвал `collect`.\n" +
                 "Чтобы источник работал на другом диспетчере, ставят `flowOn` — он действует только на операторы " +
-                "выше себя. `withContext` внутри `flow { }` запрещён.",
+                "выше себя. `emit` из `withContext` внутри `flow { }` запрещён.",
             analogy = "Конвейер через два цеха: всё, что до `flowOn`, делают в цехе IO, дальше — у тебя.",
             code = """
                 flow { emit(readFile()) } // на IO

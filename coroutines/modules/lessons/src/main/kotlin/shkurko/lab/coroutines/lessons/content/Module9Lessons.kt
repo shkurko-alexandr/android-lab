@@ -91,7 +91,7 @@ private val coldFlow = Lesson(
         Own(
             TheoryCard(
                 id = "cold-flow-order-check",
-                title = "Порядок строк",
+                title = "Когда стартует блок",
                 subtitle = "проверь себя",
                 question = "В каком порядке напечатаются строки?",
                 code = """

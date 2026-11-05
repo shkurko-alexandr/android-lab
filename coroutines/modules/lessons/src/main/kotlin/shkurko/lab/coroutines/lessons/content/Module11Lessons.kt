@@ -68,7 +68,7 @@ private val channelAndEvents = Lesson(
                 subtitle = "одноразовые события",
                 definition = "Событие экрана (Snackbar, переход) — в `Channel(BUFFERED)` во ViewModel, наружу — " +
                     "`receiveAsFlow()`. Пока экрана нет, событие ждёт в буфере; экран забрал — его больше " +
-                    "нет, поворот его не повторит.\n" +
+                    "нет, поворот его не повторит. Ещё надёжнее — событие в UiState со сбросом после показа.\n" +
                     "Получатель должен быть один: два экрана на один канал поделят события между собой.",
                 analogy = "Заказное письмо: ждёт на почте и выдаётся одному адресату.",
                 code = """
@@ -90,7 +90,7 @@ private val channelAndEvents = Lesson(
         Own(
             TheoryCard(
                 id = "state-or-channel-check",
-                title = "Состояние или событие",
+                title = "StateFlow или Channel",
                 subtitle = "проверь себя",
                 question = "Что из этого — в `StateFlow`, а что — в `Channel`?\n" +
                     "1. список товаров;\n" +

@@ -83,7 +83,7 @@ val coroutinesBasicsTopic = TheoryTopic(
                 "Корутину создаёт builder — функция у `CoroutineScope`:\n" +
                     "• `launch` — работа без результата: сохранить, отправить. Вернёт Job, дождаться — `join()`.\n" +
                     "• `async` — нужен результат. Вернёт Deferred, забрать — `await()`.\n" +
-                    "• `runBlocking` — блокирует поток: только для `main()` и тестов.",
+                    "• `runBlocking` — блокирует поток: только для `main()` и старого блокирующего кода; в тестах — `runTest`.",
             analogy = "Отправить письмо или заказать справку: справку потом придётся забрать.",
             code = """
                 launch { analytics.send(event) }

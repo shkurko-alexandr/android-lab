@@ -155,7 +155,7 @@ private val sharedFlowLesson = Lesson(
         Own(
             TheoryCard(
                 id = "state-or-shared-check",
-                title = "Что выбрать",
+                title = "Состояние или событие",
                 subtitle = "проверь себя",
                 question = "Что взять?\n" +
                     "1. состояние экрана из репозитория;\n" +
