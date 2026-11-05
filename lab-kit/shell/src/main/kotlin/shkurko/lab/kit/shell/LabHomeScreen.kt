@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
 import shkurko.lab.kit.designsystem.component.NightThemeButton
+import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.percent
@@ -64,7 +65,8 @@ import shkurko.lab.kit.theory.readCount
 fun LabShellScope.LabHomeScreen(
     title: String,
     theory: Theory,
-    /** Что в теории — одной короткой строкой («Карточки по Jetpack Compose»); под ней — прогресс. */
+    /** Что в теории — одной короткой строкой («Карточки по Jetpack Compose»), до ~26 символов: на 393 dp длиннее
+     *  переносится, и прогресс под ней обрежется. */
     theoryHint: String,
     /** Название плашкой, как версия: фон и цвет текста из темы курса; не задан — обычный текст. */
     modifier: Modifier = Modifier,
@@ -112,9 +114,8 @@ fun LabShellScope.LabHomeScreen(
             item {
                 MenuCard(
                     title = theory.title,
-                    subtitle = "$theoryHint\nПрочитано $readCount из ${theory.cardCount} · ${theory.percent(
-                        readIds,
-                    )} %",
+                    subtitle = "$theoryHint\nПрочитано $readCount из ${cardsOf(theory.cardCount)} · " +
+                        "${theory.percent(readIds)} %",
                     leading = {
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
@@ -234,6 +235,9 @@ private fun TitleBadge(title: String, titleColor: Color, titleContentColor: Colo
         }
     }
 }
+
+/** «из 101 карточки», «из 182 карточек» — без единицы непонятно, сколько чего. */
+private fun cardsOf(n: Int): String = plural(n, "карточки", "карточек", "карточек")
 
 /** «0.16.7 · сборка 158»; у сборки из IDE номера нет. */
 internal fun versionLabel(info: LabBuildInfo): String =
