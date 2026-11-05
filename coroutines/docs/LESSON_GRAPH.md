@@ -146,14 +146,17 @@ flowchart TD
   L37 --> L41
   L33 --> L42
   L36 --> L42
-  L4 --> L43
+  L9 --> L43
+  L15 --> L43
+  L28 --> L43
+  L41 --> L44
   L5 --> L45
   L11 --> L46
   L45 --> L46
   L28 --> L47
   L45 --> L47
   classDef planned stroke-dasharray: 5 5
-  class L43,L44,L45,L46,L47 planned
+  class L45,L46,L47 planned
 ```
 
 ## Магия
@@ -255,8 +258,8 @@ flowchart LR
 | 40 | select и channelFlow | select, channelFlow | колбэк (3), launch (4), корутина (4), scope (4), suspend-функция (4), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), callbackFlow (37), Channel (38), produce (39) |
 | 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), launch (4), delay (4), scope (4), корутина (4), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), SharedFlow (36), callbackFlow (37) |
 | 42 | Мини-фича «поиск» |  | scope (4), launch (4), delay (4), viewModelScope (9), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32), комбинирование Flow (33), StateFlow (35), SharedFlow (36) |
-| 43 | WorkManager *(план)* | WorkManager | корутина (4) |
-| 44 | Корутины в Compose *(план)* |  |  |
+| 43 | WorkManager | WorkManager | корутина (4), scope (4), suspend-функция (4), launch (4), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (28) |
+| 44 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | launch (4), scope (4), корутина (4), suspend-функция (4), delay (4), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), repeatOnLifecycle (41) |
 | 45 | runTest и виртуальное время *(план)* | runTest | delay (4), runBlocking (5) |
 | 46 | Диспетчеры в тестах *(план)* | тестовые диспетчеры | диспетчер (11), runTest (45) |
 | 47 | Turbine *(план)* | Turbine | Flow (28), runTest (45) |

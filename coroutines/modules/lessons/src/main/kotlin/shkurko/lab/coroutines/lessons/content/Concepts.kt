@@ -220,4 +220,13 @@ object Concepts {
     // Модуль 12. Android
     val repeatOnLifecycle =
         concept("repeatOnLifecycle", lifecycleScope, flow, markers = listOf(api("repeatOnLifecycle")))
+
+    // Модуль 13. Android: фон и Compose
+    val workManager = concept("WorkManager", coroutine, markers = listOf(api("WorkManager"), api("CoroutineWorker")))
+    val launchedEffect = concept("LaunchedEffect", launch, scope, markers = listOf(api("LaunchedEffect")))
+    val rememberCoroutineScope = concept(
+        "rememberCoroutineScope",
+        launchedEffect,
+        markers = listOf(api("rememberCoroutineScope")),
+    )
 }
