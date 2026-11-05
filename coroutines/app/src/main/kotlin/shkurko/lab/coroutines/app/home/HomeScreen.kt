@@ -9,9 +9,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
-import shkurko.lab.coroutines.experiments.experimentTopics
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.progress
+import shkurko.lab.coroutines.lessons.ui.ReferenceRoutes
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
@@ -21,49 +21,48 @@ import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 
 /**
- * Главный экран из lab-kit; «Опыты» и «Уроки» этого курса — пунктами рядом с «Теорией», подпись по той же схеме.
+ * Главный экран из lab-kit, три раздела: «Уроки» — над теорией, теория курса — «На практике», под ней — «Справочник».
+ * Спека — docs/specs/home.md.
  */
 @Composable
-fun LabShellScope.HomeScreen(
-    progress: ExperimentProgress,
-    lessonProgress: ExperimentProgress,
-    modifier: Modifier = Modifier,
-) {
-    val all by progress.progress.collectAsStateWithLifecycle()
-    val experiments = experimentTopics.map { TopicProgress(it.number, it.experimentIds, all) }
+fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modifier = Modifier) {
     val allLessons by lessonProgress.progress.collectAsStateWithLifecycle()
     val lessonSteps = lessons.map { it.progress(allLessons) }
     LabHomeScreen(
         modifier = modifier,
         title = "Coroutines Lab",
         theory = coroutinesTheory,
-        theoryHint = "Карточки по корутинам и Flow",
+        theoryHint = "Практики, миграция, ошибки и отладка",
         // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
         titleColor = LabTheme.colors.coroutinesBadge,
         titleContentColor = LabTheme.colors.onCoroutinesBadge,
+        before = {
+            item {
+                MenuCard(
+                    title = "Уроки",
+                    subtitle = "${lessons.size} уроков: от потоков до тестов\n${lessonSteps.doneLabel()}",
+                    leading = {
+                        Icon(LabIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    },
+                    onClick = { nav.open(Route.Lessons) },
+                )
+            }
+        },
     ) {
         item {
             MenuCard(
-                title = "Опыты",
-                subtitle = "Код и его работа на таймлайне\n${experiments.doneLabel()}",
-                leading = { Icon(LabIcons.Play, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                onClick = { nav.open(Route.ExperimentTopics) },
-            )
-        }
-        item {
-            MenuCard(
-                title = "Уроки · Beta",
-                subtitle = "Теория и опыты одной лентой\n${lessonSteps.doneLabel()}",
+                title = "Справочник",
+                subtitle = "Понятия, опыты, каверзные вопросы\nвсё — со ссылкой на урок",
                 leading = {
-                    Icon(LabIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(LabIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 },
-                onClick = { nav.open(Route.Lessons) },
+                onClick = { nav.open(ReferenceRoutes.Root) },
             )
         }
     }
 }
 
-/** «Пройдено 12 из 107 · 11 %» — шаги всех тем и процент из одной функции, как в заголовке списка тем. */
+/** «Пройдено 12 из 107 · 11 %» — шаги всех уроков и процент из одной функции, как в заголовке списка уроков. */
 private fun List<TopicProgress>.doneLabel(): String = "Пройдено ${sumOf {
     it.ranCount
 }} из ${sumOf { it.count }} · ${percent()} %"

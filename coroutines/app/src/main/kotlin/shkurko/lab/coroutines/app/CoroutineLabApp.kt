@@ -21,10 +21,10 @@ class CoroutineLabApp : LabApplication() {
         debug = BuildConfig.DEBUG,
     )
 
-    /** Какие опыты запускали — один на приложение, как прогресс чтения теории. */
+    /** Прогресс прежнего раздела «Опыты» — его код лежит в app/unused, на экранах прогресс не показан. */
     val experimentProgress by lazy { ExperimentProgress.of(this) }
 
-    /** Что пройдено в уроках (эксперимент) — отдельно от «Опытов»: те же опыты там и тут считаются по-своему. */
+    /** Что пройдено в уроках: опыты открываются только из уроков, поэтому прогресс у них один — этот. */
     val lessonProgress by lazy { ExperimentProgress.of(this, name = "lessons_progress") }
 
     override fun onCreate() {

@@ -29,9 +29,15 @@ class ExperimentTopic(
     fun experiments(env: ExperimentEnv): List<Experiment> = env.create()
 
     /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
-    val experimentIds: List<String> by lazy {
+    val experimentIds: List<String> by lazy { heads.map { it.first } }
+
+    /** Заголовки опытов в том же порядке — для справочника. */
+    val experimentTitles: List<String> by lazy { heads.map { it.second } }
+
+    // опыты создаются на пустом scope и сразу забываются: нужны только id и заголовки
+    private val heads: List<Pair<String, String>> by lazy {
         val scope = CoroutineScope(Job())
-        experiments(ExperimentEnv(scope, Tracer())).map { it.id }.also { scope.cancel() }
+        experiments(ExperimentEnv(scope, Tracer())).map { it.id to it.title }.also { scope.cancel() }
     }
 }
 
