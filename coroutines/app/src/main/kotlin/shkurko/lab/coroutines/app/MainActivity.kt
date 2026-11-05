@@ -63,7 +63,7 @@ class MainActivity : LabActivity() {
 
             is Route.CourseScreen -> ReferenceRoute(route)
 
-            // раздела «Опыты» больше нет (код — app/unused): сохранённый стек старой версии попадёт в справочник
+            // раздела «Опыты» больше нет: сохранённый стек старой версии попадёт в справочник
             Route.ExperimentTopics, is Route.ExperimentTopic -> ReferenceExperimentsScreen()
 
             Route.Home -> HomeScreen(lessonProgress)

@@ -15,7 +15,7 @@ modules/lessons/         :lessons — Уроки и Справочник: model 
                          ui (экраны уроков и справочника)
 modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
 modules/theory/          :theory-content — «На практике»: тексты карточек (content/) и список разделов (CoroutinesTheory.kt);
-                         unused/ — убранные из приложения разделы-дубли уроков (для просмотра)
+                         unused/ — карточки убранных разделов, не вошедшие в уроки (на разбор, coroutines-024)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
                          progress (ExperimentProgress, TopicProgress — что пройдено), run (ExperimentRunner,

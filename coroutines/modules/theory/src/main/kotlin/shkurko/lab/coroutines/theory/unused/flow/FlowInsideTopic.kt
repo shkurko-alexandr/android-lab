@@ -67,25 +67,5 @@ val flowInsideTopic = TheoryTopic(
                 experimentTopic(12, "buffer и conflate: что меняется на таймлайне"),
             ),
         ),
-        TheoryCard(
-            id = "context-preservation",
-            title = "Context Preservation",
-            subtitle = "сохранение контекста",
-            definition = "`collect` выполняется в контексте того, кто его вызвал. Поэтому `emit` из `withContext` " +
-                "или `launch` внутри `flow { }` запрещён.\n" +
-                "Увидел IllegalStateException \"Flow invariant is violated\" — ищи такой `emit`. Сменить поток " +
-                "источника — `flowOn`, слать из нескольких корутин — `channelFlow`.",
-            analogy = "Посылка с адресом: курьер не может отдать её по другому адресу.",
-            code = """
-                channelFlow {
-                    launch { send(loadA()) }
-                    launch { send(loadB()) }
-                }
-            """.trimIndent(),
-            experiments = listOf(
-                experimentTopic(11, "emit из withContext падает, flowOn — работает"),
-                experimentTopic(16, "channelFlow: несколько корутин шлют в один поток"),
-            ),
-        ),
     ),
 )

@@ -1,7 +1,8 @@
 # Coroutines Lab: «Уроки · На практике · Справочник» (2026-11-05)
 
 Решение владельца: уроки — база о технологии, теория — книга практик, справочник — указатель со ссылками на уроки.
-Опыты — только в уроках. Удалённое из приложения **в коде оставлено** для просмотра (пакеты `unused`), разбор —
+Опыты — только в уроках. Что уже есть в уроках — удалено; что в уроки не вошло — **оставлено в коде** на просмотр
+(17 карточек — пакет `theory/unused`, 27 опытов — в своих темах), разбор —
 `docs/issues/coroutines/coroutines-024-unused-after-three-sections.md`.
 
 ## Было → стало
@@ -24,10 +25,11 @@
   `Route.CourseScreen`. Compose Lab не изменился.
 
 ## Убрано из приложения, лежит в коде
-### Теория: 80 карточек — `coroutines/modules/theory/.../theory/unused/` (`unusedTheoryParts`)
-Покрытие уроками — по поиску в текстах уроков; «частично» — есть рядом, но без своей карточки.
+### Теория: 80 карточек убрано, 17 лежат в `coroutines/modules/theory/.../theory/unused/` (`unusedTheoryParts`)
+Покрытие уроками — по поиску в текстах уроков; «частично» — есть рядом, но без своей карточки. Карточки, покрытые
+уроками, удалены; в `unused` — выделенные жирным и «частично» из последней колонки.
 
-| Раздел · тема | Карточки | Не покрыто уроками |
+| Раздел · тема | Карточки | Не покрыто уроками — оставлено в `unused` |
 |---|---|---|
 | Основы · Введение (4) | Отзывчивый интерфейс, I/O-Bound Work, CPU-Bound Work, Многопоточность сложна | — (уроки 1, 2, 25) |
 | Основы · Потоки (8) | Process, Thread, Main Thread, Jank / ANR, Sync / Async и Blocking, Callback, Concurrency / Parallelism, Thread Pool | **Process**; Concurrency / Parallelism — частично (урок 2) |
@@ -81,9 +83,10 @@
 (supervisor-job-trap), `job-lifecycle` → 7 (job-states), `dispatchers-unconfined` → 23 (unconfined), `channel-types` → 38
 (conflated, unlimited), `explicit-parallelism` — вторая ссылка (fan-out / awaitAll) убрана.
 
-### Раздел «Опыты» — `coroutines/app/.../unused/ExperimentsSection.kt`
-Список тем и тема опытов целиком, `CoroutineLabApp.experimentProgress`. Экраны движка (`ExperimentTopicsScreen`,
-`ExperimentsScreen`) живы — их рисует урок. Старый стек со экраном опытов открывает список опытов справочника.
+### Раздел «Опыты» — удалён
+Список тем и тема опытов целиком, `CoroutineLabApp.experimentProgress` (прогресс на телефоне остаётся, его никто не
+читает). Экраны движка (`ExperimentTopicsScreen`, `ExperimentsScreen`) живы — их рисует урок. Старый стек со экраном
+опытов открывает список опытов справочника.
 
 ## Проверка
 - `./gradlew testDebugUnitTest` обоих курсов, `tools/check.sh` (detekt, Lint, сборка без предупреждений) — зелёные.

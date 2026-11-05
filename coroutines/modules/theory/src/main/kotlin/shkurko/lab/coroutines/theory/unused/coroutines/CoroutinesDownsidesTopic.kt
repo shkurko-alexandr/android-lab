@@ -14,18 +14,6 @@ val coroutinesDownsidesTopic = TheoryTopic(
     about = "Чем приходится платить за корутины — честно о минусах.",
     cards = listOf(
         TheoryCard(
-            id = "coroutines-not-thread-safe",
-            title = "Корутины не дают потокобезопасности",
-            subtitle = "параллельность никуда не делась",
-            definition = "Корутины на Default и IO выполняются в разных потоках одновременно.\n" +
-                "Общие изменяемые данные по-прежнему требуют Mutex, атомиков или одного потока " +
-                "(`limitedParallelism(1)`).",
-            analogy = "Удобный календарь не мешает двум людям записаться на одно время.",
-            experiments = listOf(
-                experimentTopic(9, "Гонка за общий счётчик и три способа её починить"),
-            ),
-        ),
-        TheoryCard(
             id = "suspend-is-contagious",
             title = "suspend \"заражает\" код",
             subtitle = "цветные функции",
