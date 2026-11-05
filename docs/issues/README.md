@@ -63,7 +63,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Уроки 11 и 12 дублируют Main / IO / Default](coroutines/coroutines-023-module4-overlap.md) — **80** (4·4·5), высокий
 - [Теория отстаёт от опытов](coroutines/coroutines-012-theory-behind-experiments.md) — **75** (3·5·5), высокий
 - [Опыты «под вопросом» — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
 - [Нестабильные тесты опытов на настоящих потоках](coroutines/coroutines-018-flaky-real-thread-tests.md) — **60** (4·5·3), высокий
