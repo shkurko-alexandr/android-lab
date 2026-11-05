@@ -44,10 +44,12 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отправлять очередь отзывов, когда появилась сеть](labkit/labkit-005-feedback-send-on-network.md) — **100** (4·5·5), высокий
 - [Шторка отзыва пропадает при повороте экрана](labkit/labkit-007-feedback-sheet-rotation.md) — **75** (3·5·5), высокий
 - [Индикатор очереди отзывов и «Отправить сейчас»](labkit/labkit-004-feedback-queue-indicator.md) — **60** (4·5·3), высокий
+- [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
+- [Стандарт качества уроков: ловить 90 % проблем контента без владельца](labkit/labkit-017-content-quality-standard.md) — **20** (5·4·1), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
 - [Пустая звезда на кнопке отзыва вместо «Оценить»](labkit/labkit-003-feedback-empty-star.md) — **10** (1·2·5), низкий
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий
@@ -65,7 +67,9 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Теория отстаёт от опытов](coroutines/coroutines-012-theory-behind-experiments.md) — **75** (3·5·5), высокий
 - [Опыты «под вопросом» — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
 - [Нестабильные тесты опытов на настоящих потоках](coroutines/coroutines-018-flaky-real-thread-tests.md) — **60** (4·5·3), высокий
+- [Правки уроков 1–6 по отзывам 0.43.1 — решения владельца приняты](coroutines/coroutines-026-feedback-modules-0-1.md) — **60** (4·5·3), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
+- [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний
