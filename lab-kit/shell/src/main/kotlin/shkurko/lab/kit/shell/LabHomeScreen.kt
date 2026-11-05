@@ -56,8 +56,8 @@ import shkurko.lab.kit.theory.percent
 import shkurko.lab.kit.theory.readCount
 
 /**
- * Главный экран курса: название с версией, «Теория», [more] — разделы курса (например, «Опыты»)
- * и внизу мелкой строкой — имя для отзывов.
+ * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
+ * ([Theory.title]), [more] — разделы под ней и внизу мелкой строкой — имя для отзывов.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +70,7 @@ fun LabShellScope.LabHomeScreen(
     modifier: Modifier = Modifier,
     titleColor: Color = Color.Unspecified,
     titleContentColor: Color = Color.Unspecified,
+    before: LazyListScope.() -> Unit = {},
     more: LazyListScope.() -> Unit = {},
 ) {
     val readIds by services.readProgress.readIds.collectAsStateWithLifecycle()
@@ -107,9 +108,10 @@ fun LabShellScope.LabHomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
+            before()
             item {
                 MenuCard(
-                    title = "Теория",
+                    title = theory.title,
                     subtitle = "$theoryHint\nПрочитано $readCount из ${theory.cardCount} · ${theory.percent(
                         readIds,
                     )} %",

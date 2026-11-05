@@ -55,6 +55,9 @@ data class ExperimentTopicLink(val number: Int, val focus: String)
 
 fun experimentTopic(number: Int, focus: String) = ExperimentTopicLink(number, focus)
 
+/** Ссылка на урок [number] — у курса, где опыты живут в уроках (подпись ссылки — [ExperimentCatalog.linkLabel]). */
+fun lessonLink(number: Int, focus: String) = ExperimentTopicLink(number, focus)
+
 /**
  * Тема = набор карточек, которые читают по порядку.
  * [id] — постоянный код латиницей (`cancellation`): уходит в отзывы, не меняется при переименовании темы.
@@ -107,8 +110,9 @@ class TheoryPart(
 /**
  * Вся теория курса: разделы по порядку. Курс создаёт один экземпляр из своего контента
  * и передаёт его в экраны теории (TheoryPartsScreen, TheoryCardsScreen, SearchScreen).
+ * [title] — имя раздела на главном и в заголовках: у курса с уроками теория — уже не учебник, а «На практике».
  */
-class Theory(val parts: List<TheoryPart>) {
+class Theory(val parts: List<TheoryPart>, val title: String = "Теория") {
     /** Все темы подряд: индекс в этом списке — адрес темы в навигации («theory/topic/5»). */
     val topics: List<TheoryTopic> = parts.flatMap { it.topics }
 

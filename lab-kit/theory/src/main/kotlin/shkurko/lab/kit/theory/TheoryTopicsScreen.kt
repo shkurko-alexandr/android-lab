@@ -66,7 +66,7 @@ fun TheoryTopicsScreen(
         modifier = modifier,
         // разделы теории точками — видно, сколько разделов впереди
         overline = {
-            PathLine(listOf(Crumb("Теория", onBack))) {
+            PathLine(listOf(Crumb(theory.title, onBack))) {
                 PartDots(theory, part, readIds, Modifier.padding(start = LabTheme.spacing.s))
             }
         },

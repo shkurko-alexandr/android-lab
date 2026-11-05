@@ -48,6 +48,6 @@ private fun Route.topicOrder(): Pair<String, Int>? = when (this) {
     is Route.Lesson -> "lessons" to number
 
     Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics, Route.Lessons,
-    is Route.LessonModule,
+    is Route.LessonModule, is Route.CourseScreen,
     -> null
 }

@@ -11,6 +11,9 @@ interface ExperimentCatalog {
     /** Урок готов: на него можно перейти. Неготовый показан с пометкой «скоро». */
     fun isAvailable(number: Int): Boolean
 
+    /** Подпись ссылки перед номером: «Опыты 4» — тема опытов, «Урок 12» — урок. */
+    val linkLabel: String get() = "Опыты"
+
     /** У курса нет уроков. */
     object None : ExperimentCatalog {
         override fun title(number: Int): String? = null

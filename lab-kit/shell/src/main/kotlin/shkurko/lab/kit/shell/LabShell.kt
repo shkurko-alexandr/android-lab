@@ -41,13 +41,14 @@ class LabShellScope internal constructor(
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
  * Экраны теории рисует сам; остальные ([Route.Home], [Route.ExperimentTopic]) — [routes] курса.
- * [experiments] — для ссылок «Где посмотреть вживую» на карточках: они открывают [Route.ExperimentTopic].
+ * [experiments] — для ссылок «Где посмотреть вживую» на карточках: они открывают маршрут из [links].
  */
 @Composable
 fun LabShell(
     theory: Theory,
     services: LabServices,
     experiments: ExperimentCatalog = ExperimentCatalog.None,
+    links: TheoryLinks = TheoryLinks.Experiments,
     routes: @Composable LabShellScope.(route: Route) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).
@@ -84,7 +85,7 @@ fun LabShell(
                 NavEntry(key, metadata = mapOf(ROUTE_METADATA to key)) { entry ->
                     val route = entry as Route
                     if (route.isTheory) {
-                        TheoryScreen(route, theory, nav, services, experiments, feedback, night)
+                        TheoryScreen(route, theory, nav, services, experiments, links, feedback, night)
                     } else {
                         scope.routes(route)
                     }

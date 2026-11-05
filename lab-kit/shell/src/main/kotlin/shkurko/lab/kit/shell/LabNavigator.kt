@@ -52,10 +52,10 @@ class LabNavigator internal constructor(internal val backStack: MutableList<NavK
         open(topic)
     }
 
-    /** Список тем опытов поверх главного — из финала теории. */
-    fun showExperiments() {
+    /** Раздел курса поверх главного — из финала теории («К опытам»). */
+    fun showOverHome(route: Route) {
         backTo(Route.Home)
-        open(Route.ExperimentTopics)
+        open(route)
     }
 }
 

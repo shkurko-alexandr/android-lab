@@ -51,4 +51,8 @@ sealed interface Route : NavKey {
      */
     @Serializable
     data class Lesson(val number: Int, val step: Int? = null) : Route
+
+    /** Свой экран курса [id] (справочник, «О приложении») — каркасу его знать не нужно, рисует курс. */
+    @Serializable
+    data class CourseScreen(val id: String) : Route
 }

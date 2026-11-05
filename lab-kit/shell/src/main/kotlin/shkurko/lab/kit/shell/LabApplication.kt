@@ -46,6 +46,9 @@ abstract class LabActivity : ComponentActivity() {
     abstract val theory: Theory
     open val experiments: ExperimentCatalog = ExperimentCatalog.None
 
+    /** Куда ведут ссылки с карточек теории — по умолчанию в темы опытов. */
+    open val theoryLinks: TheoryLinks = TheoryLinks.Experiments
+
     @Composable
     abstract fun LabShellScope.Screen(route: Route)
 
@@ -54,7 +57,7 @@ abstract class LabActivity : ComponentActivity() {
         enableEdgeToEdge()
         val services = (application as LabApplication).services
         setContent {
-            LabShell(theory, services, experiments) { Screen(it) }
+            LabShell(theory, services, experiments, theoryLinks) { Screen(it) }
         }
     }
 }

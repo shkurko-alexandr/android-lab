@@ -56,7 +56,7 @@ fun TheoryPartsScreen(
 
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle("Теория", theory.percent(readIds)) },
+        titleContent = { ProgressTitle(theory.title, theory.percent(readIds)) },
         onBack = onBack,
         actions = {
             IconButton(onClick = onSearch) {
