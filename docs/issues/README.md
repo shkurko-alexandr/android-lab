@@ -72,6 +72,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний
+- [Разобрать убранное из приложения: теория-дубли, опыты без урока, раздел «Опыты»](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий
 - [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий
@@ -82,10 +83,10 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [ExperimentCode — самописный разбор Kotlin](coroutines/coroutines-017-experiment-code-parser.md) — **6** (1·2·3), низкий
 - [detekt CognitiveComplexMethod](coroutines/coroutines-022-detekt-cognitive-complexity.md) — **6** (1·2·3), низкий
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий
-- [Урок = теория + опыты рядом](coroutines/coroutines-020-lesson-theory-plus-experiments.md) — **4** (2·2·1), низкий
 
 Ждут условия:
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — после раздела уроков
+- [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024`
 
 ## Compose Lab — `compose/`
 

@@ -11,9 +11,11 @@
 ## Структура
 ```
 app/                     :app — Application (LabApplication), MainActivity (LabActivity: маршруты курса), главный экран
-modules/lessons/         :lessons — Уроки · Beta: model (урок, граф понятий), content (уроки по модулям), ui (экраны)
+modules/lessons/         :lessons — Уроки и Справочник: model (урок, граф понятий, справочник), content (уроки по модулям),
+                         ui (экраны уроков и справочника)
 modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
-modules/theory/          :theory-content — тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
+modules/theory/          :theory-content — «На практике»: тексты карточек (content/) и список разделов (CoroutinesTheory.kt);
+                         unused/ — убранные из приложения разделы-дубли уроков (для просмотра)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
                          progress (ExperimentProgress, TopicProgress — что пройдено), run (ExperimentRunner,
@@ -35,7 +37,8 @@ playground/              консольные примеры к урокам (о
   проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/tech-review arch`).
 
 ## Урок = 4 части
-Опыты урока в приложении — **тема опытов** (`ExperimentTopic`, раздел «Опыты»), каждый — **опыт** (`Experiment`): страница с вкладками
+Опыты урока в коде — **тема опытов** (`ExperimentTopic`; в приложении отдельного раздела нет — опыты открываются из уроков
+и справочника), каждый — **опыт** (`Experiment`): страница с вкладками
 «Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника, вырезанное при сборке (`:code-extractor`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
 
@@ -45,16 +48,18 @@ playground/              консольные примеры к урокам (о
 3. Тесты в `modules/experiments/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
-После урока: добавить его в `experimentTopics`, отметить в `docs/ROADMAP.md`,
-пополнить карточки теории (в т.ч. «Лучшие практики» и «Устранение проблем»).
+После урока: добавить его в `experimentTopics`, отметить в `docs/ROADMAP.md`; опыт виден в приложении, только если
+он стоит в уроке (`modules/lessons`). Рецепты и ошибки — карточками «На практике» со ссылкой на урок.
 
-## Теория
+## «На практике» (теория курса)
 Общие правила карточек — `../docs/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
+Понятие объясняет урок, карточка «На практике» — как применять, чинить, переводить проект; справочник собирается из
+уроков сам (`../docs/specs/reference.md`).
 - Фокус курса: каждая карточка помогает писать, читать или чинить многопоточный код с корутинами и Flow.
 - Разделы (список — в `docs/THEORY_PLAN.md`) — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
 - Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.
-- Ссылки `experimentTopic(N, focus)` с карточек обещают конкретные опыты: делая тему опытов N, сверить их
-  (`grep "experimentTopic(N," modules/theory`).
+- Ссылки `lessonLink(N, focus)` с карточек ведут в урок N и обещают в нём конкретный опыт: меняя опыты урока N,
+  сверить их (`grep "lessonLink(N," modules/theory/src/main/kotlin/shkurko/lab/coroutines/theory/content`).
 
 ## Сборка и проверка
 Команды — из этой папки (см. `../CLAUDE.md`), плюс:
