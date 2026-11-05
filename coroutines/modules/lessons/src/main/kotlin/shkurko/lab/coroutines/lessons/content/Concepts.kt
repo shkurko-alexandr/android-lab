@@ -216,4 +216,8 @@ object Concepts {
     val fanOut = concept("fan-out", channel, markers = listOf(stem("fan-out")))
     val select = concept("select", channel, markers = listOf(api("select"), api("onReceive")))
     val channelFlow = concept("channelFlow", flow, channel, launch, markers = listOf(api("channelFlow")))
+
+    // Модуль 12. Android
+    val repeatOnLifecycle =
+        concept("repeatOnLifecycle", lifecycleScope, flow, markers = listOf(api("repeatOnLifecycle")))
 }

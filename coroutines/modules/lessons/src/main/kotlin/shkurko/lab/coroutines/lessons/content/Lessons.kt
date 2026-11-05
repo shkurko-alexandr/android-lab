@@ -18,6 +18,7 @@ val lessonModules: List<LessonModule> by lazy {
         flowModule,
         hotFlowsModule,
         channelsModule,
+        androidModule,
     )
 }
 
