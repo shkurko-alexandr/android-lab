@@ -1,6 +1,8 @@
 package shkurko.lab.coroutines.experiments.l20_testing
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -8,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Урок 20: код, который тестируем. Тесты — src/test/.../l20_testing, опыты экрана — в TestingExperiments.kt.
 
@@ -50,4 +53,19 @@ class Counter {
     fun increment() {
         _count.value++
     }
+}
+
+/**
+ * Репозиторий с диспетчером-параметром: в приложении — IO, в тесте — тестовый на планировщике runTest, и тогда
+ * его delay тоже виртуальный.
+ */
+class ProfileRepository(
+    private val io: CoroutineDispatcher =
+        Dispatchers.IO,
+) {
+    suspend fun load(): String =
+        withContext(io) {
+            delay(1_000) // сеть
+            "профиль"
+        }
 }

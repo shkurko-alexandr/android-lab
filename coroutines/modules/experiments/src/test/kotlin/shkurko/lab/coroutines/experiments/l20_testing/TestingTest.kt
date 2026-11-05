@@ -1,8 +1,10 @@
 package shkurko.lab.coroutines.experiments.l20_testing
 
 import app.cash.turbine.test
+import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -10,6 +12,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,5 +70,27 @@ class TestingTest {
             counter.increment()
             assertEquals(1, awaitItem())
         }
+    }
+
+    @Test
+    fun repositoryOnRealIoWaitsRealTimeEvenInsideRunTest() {
+        var virtual = -1L
+        val real = measureTimeMillis {
+            runTest {
+                ProfileRepository().load()
+                virtual = currentTime
+            }
+        }
+
+        assertTrue(real >= 1_000, "delay на настоящем IO ждёт по-настоящему: $real мс")
+        assertEquals(0, virtual, "виртуальные часы не сдвинулись")
+    }
+
+    @Test
+    fun repositoryWithTestDispatcherRunsInVirtualTime() = runTest {
+        val repo = ProfileRepository(StandardTestDispatcher(testScheduler))
+
+        assertEquals("профиль", repo.load())
+        assertEquals(1_000, currentTime)
     }
 }

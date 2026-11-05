@@ -101,6 +101,36 @@ val testingExperiments = ExperimentTopic(
             ),
 
             Experiment(
+                id = "inject-dispatcher",
+                title = "Диспетчер — параметр",
+                description = "ProfileRepository ходит в «сеть» на 1 с внутри withContext(io). «Dispatchers.IO»: " +
+                    "delay на настоящем IO ждёт по-настоящему — тест идёт 1 с, а виртуальные часы стоят на 0. " +
+                    "«Тестовый»: StandardTestDispatcher(testScheduler) — та же 1 с виртуально и мгновенно.",
+                timeline = null,
+                steps = listOf(
+                    ExperimentStep("Dispatchers.IO") {
+                        timed(scope, test) {
+                            runTest {
+                                ProfileRepository().load()
+                                logPlain("виртуально: $currentTime мс")
+                            }
+                        }
+                    },
+                    ExperimentStep("Тестовый") {
+                        timed(scope, test) {
+                            runTest {
+                                val io = StandardTestDispatcher(
+                                    testScheduler,
+                                )
+                                ProfileRepository(io).load()
+                                logPlain("виртуально: $currentTime мс")
+                            }
+                        }
+                    },
+                ),
+            ),
+
+            Experiment(
                 id = "background-scope",
                 title = "backgroundScope",
                 description = "ticker() бесконечный. runTest ждёт всех своих детей — обычный launch с ним " +

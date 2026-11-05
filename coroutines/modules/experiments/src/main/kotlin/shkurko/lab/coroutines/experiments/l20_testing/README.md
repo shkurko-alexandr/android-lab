@@ -23,11 +23,14 @@
 ## Как изучать
 
 1. Теория: раздел «Тестирование».
-2. Открой `Testing.kt` — код, который тестируем: `slowSum`, `reminders`, `ticker`, `Counter`. Опыты — в
+2. Открой `Testing.kt` — код, который тестируем: `slowSum`, `reminders`, `ticker`, `Counter`,
+   `ProfileRepository`. Опыты — в
    `TestingExperiments.kt`: те же тесты, но с логом вместо `assert`.
 3. В приложении:
    - «Виртуальное время»: виртуально 10 000 мс, на самом деле — доли секунды (первый `runTest` дольше: грузятся классы).
    - «Шаги времени»: после `advanceTimeBy(1500)` — одно напоминание, после `advanceUntilIdle()` — оба.
+   - «Диспетчер — параметр»: на настоящем IO тест идёт секунду, а `currentTime` — 0; с
+     `StandardTestDispatcher(testScheduler)` та же секунда виртуальная (`ProfileRepository`).
    - «Порядок запуска»: «Standard» и «Unconfined» — строки в обратном порядке.
    - «backgroundScope»: три тика, и тест закончен, хотя тикер бесконечный.
    - «Turbine»: `awaitItem` — 0, потом 1.
