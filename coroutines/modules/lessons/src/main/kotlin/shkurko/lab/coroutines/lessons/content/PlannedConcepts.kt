@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 38–47 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 11–14»). В словаре — чтобы
+ * Понятия уроков 41–47 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 12–14»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */

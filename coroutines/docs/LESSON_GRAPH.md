@@ -138,6 +138,10 @@ flowchart TD
   L30 --> L36
   L35 --> L36
   L28 --> L37
+  L36 --> L38
+  L38 --> L39
+  L37 --> L40
+  L39 --> L40
   L9 --> L41
   L28 --> L41
   L4 --> L43
@@ -147,7 +151,7 @@ flowchart TD
   L28 --> L47
   L45 --> L47
   classDef planned stroke-dasharray: 5 5
-  class L38,L39,L40,L41,L42,L43,L44,L45,L46,L47 planned
+  class L41,L42,L43,L44,L45,L46,L47 planned
 ```
 
 ## Магия
@@ -244,9 +248,9 @@ flowchart LR
 | 35 | StateFlow | StateFlow | scope (4), launch (4), delay (4), корутина (4), гонка (6), CoroutineName (10), Dispatchers.Default (11), один поток (27), Flow (28) |
 | 36 | SharedFlow, stateIn, shareIn | SharedFlow | scope (4), launch (4), delay (4), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), StateFlow (35) |
 | 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Flow (28) |
-| 38 | Channel и события *(план)* |  |  |
-| 39 | produce и fan-out *(план)* |  |  |
-| 40 | select и channelFlow *(план)* |  |  |
+| 38 | Channel и события | Channel | launch (4), suspend-функция (4), корутина (4), scope (4), delay (4), CoroutineName (10), Flow (28), StateFlow (35), SharedFlow (36) |
+| 39 | produce и fan-out | produce, fan-out | scope (4), корутина (4), launch (4), delay (4), CoroutineName (10), Semaphore (13), SharedFlow (36), Channel (38) |
+| 40 | select и channelFlow | select, channelFlow | колбэк (3), launch (4), корутина (4), scope (4), suspend-функция (4), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), callbackFlow (37), Channel (38), produce (39) |
 | 41 | Жизненный цикл *(план)* | repeatOnLifecycle | lifecycleScope (9), Flow (28) |
 | 42 | Мини-фича «поиск» *(план)* |  |  |
 | 43 | WorkManager *(план)* | WorkManager | корутина (4) |

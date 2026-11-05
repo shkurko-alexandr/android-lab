@@ -204,4 +204,16 @@ object Concepts {
         markers = listOf(api("SharedFlow"), api("stateIn"), api("shareIn")),
     )
     val callbackFlow = concept("callbackFlow", flow, callback, markers = listOf(api("callbackFlow"), api("awaitClose")))
+
+    // Модуль 11. Каналы
+    val channel = concept(
+        "Channel",
+        launch,
+        suspendFunction,
+        markers = listOf(api("Channel"), api("receive"), api("receiveAsFlow")),
+    )
+    val produce = concept("produce", channel, scope, markers = listOf(api("produce")))
+    val fanOut = concept("fan-out", channel, markers = listOf(stem("fan-out")))
+    val select = concept("select", channel, markers = listOf(api("select"), api("onReceive")))
+    val channelFlow = concept("channelFlow", flow, channel, launch, markers = listOf(api("channelFlow")))
 }
