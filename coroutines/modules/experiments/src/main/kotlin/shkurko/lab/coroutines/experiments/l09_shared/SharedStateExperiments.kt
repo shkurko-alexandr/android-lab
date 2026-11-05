@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,35 +48,60 @@ val sharedStateExperiments = ExperimentTopic(
             },
 
             Experiment(
+                id = "token-race",
+                title = "Токен четыре раза",
+                description = "4 корутины на Default просят токен у ленивого кэша: «есть — отдать, нет — " +
+                    "загрузить». Загрузка идёт 0,5 с, и все четыре успевают увидеть пустой кэш — в логе 4 " +
+                    "загрузки вместо одной.",
+                timeline = Timeline(startWindow = 2.seconds),
+            ) {
+                val cache = UnsafeTokenCache {
+                    pause(500, "загрузка")
+                    "token"
+                }
+                val jobs = workers(scope) {
+                    log("токен: ${cache.token()}")
+                }
+                scope.launch {
+                    jobs.joinAll()
+                    logPlain("загрузок: ${cache.loads}")
+                }
+            },
+
+            Experiment(
                 id = "atomic",
-                title = "atomic и один поток",
+                title = "atomic",
                 logThreads = true,
-                description = "Два способа без замка. «atomic»: AtomicInteger увеличивает за один неделимый " +
-                    "шаг — корутины идут параллельно, в логе ровно 40. «Один поток»: счётчик меняют " +
-                    "только на потоке \"counter\" через withContext — короткие вставки другого цвета, тоже 40.",
-                steps = listOf(
-                    ExperimentStep("atomic") {
-                        val counter = AtomicCounter()
-                        val jobs = workers(scope) {
-                            repeat(10) {
-                                crunch(50)
-                                counter.increment()
-                            }
-                        }
-                        report(scope, jobs) { counter.value }
-                    },
-                    ExperimentStep("Один поток") {
-                        val counter = ConfinedCounter(counterThread)
-                        val jobs = workers(scope) {
-                            repeat(10) {
-                                crunch(50)
-                                counter.increment()
-                            }
-                        }
-                        report(scope, jobs) { counter.value }
-                    },
-                ),
-            ),
+                description = "Счётчик из гонки на AtomicInteger: incrementAndGet увеличивает за один " +
+                    "неделимый шаг. Корутины идут параллельно, замка нет — в логе ровно 40.",
+            ) {
+                val counter = AtomicCounter()
+                val jobs = workers(scope) {
+                    repeat(10) {
+                        crunch(50)
+                        counter.increment()
+                    }
+                }
+                report(scope, jobs) { counter.value }
+            },
+
+            Experiment(
+                id = "one-thread",
+                title = "Один поток",
+                logThreads = true,
+                description = "Счётчик меняют только на потоке \"counter\": корутины считают параллельно, а " +
+                    "прибавляют через withContext(counterThread) — короткие вставки другого цвета. Гонке " +
+                    "неоткуда взяться: в логе ровно 40.",
+            ) {
+                val counter = ConfinedCounter(counterThread)
+                val jobs = workers(scope) {
+                    repeat(10) {
+                        crunch(50)
+                        counter.increment()
+                    }
+                }
+                report(scope, jobs) { counter.value }
+            },
 
             Experiment(
                 id = "mutex",
@@ -141,6 +167,43 @@ val sharedStateExperiments = ExperimentTopic(
                     },
                     ExperimentStep("Отменить всё", cancels = true) {
                         scope.coroutineContext.cancelChildren()
+                    },
+                ),
+            ),
+
+            Experiment(
+                id = "immutable-snapshot",
+                title = "Неизменяемый снимок",
+                description = "\"reader\" обходит ленту 0,6 с, \"writer\" тем временем добавляет посты. " +
+                    "«Изменяемый»: список меняют посреди обхода — ConcurrentModificationException 💥. " +
+                    "«Неизменяемый»: add кладёт новую копию, читатель дочитывает свой снимок ✓.",
+                timeline = Timeline(startWindow = 2.seconds),
+                steps = listOf(
+                    ExperimentStep("Изменяемый") {
+                        val feed = MutableFeed()
+                        repeat(6) { feed.add("пост $it") }
+                        val reader = Dispatchers.Default +
+                            CoroutineName("reader")
+                        scope.launch(reader) {
+                            watch()
+                            feed.posts.forEach { crunch(100) } // читаю
+                            log("прочитал все") // не дойдёт
+                        }
+                        writer(scope) { feed.add(it) }
+                    },
+                    ExperimentStep("Неизменяемый") {
+                        val feed = SnapshotFeed()
+                        repeat(6) { feed.add("пост $it") }
+                        val reader = Dispatchers.Default +
+                            CoroutineName("reader")
+                        scope.launch(reader) {
+                            watch()
+                            val posts = feed.posts
+                            posts.forEach { crunch(100) } // читаю
+                            log("прочитал ${posts.size} поста")
+                            log("в ленте уже ${feed.posts.size}")
+                        }
+                        writer(scope) { feed.add(it) }
                     },
                 ),
             ),

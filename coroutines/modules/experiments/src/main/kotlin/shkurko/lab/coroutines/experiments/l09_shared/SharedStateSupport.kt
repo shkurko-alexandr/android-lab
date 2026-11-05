@@ -1,7 +1,9 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
 import java.util.concurrent.Executors
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.joinAll
@@ -25,4 +27,17 @@ fun Tracer.report(
 ) = scope.launch {
     jobs.joinAll()
     logPlain("ожидали 40, получили ${value()}")
+}
+
+/** Писатель ленты на своём потоке: три поста по одному раз в 150 мс, пока читатель обходит ленту. */
+fun Tracer.writer(
+    scope: CoroutineScope,
+    add: (String) -> Unit,
+) = scope.launch(Dispatchers.Default + CoroutineName("writer")) {
+    watch()
+    repeat(3) { i ->
+        pause(150)
+        add("новый $i")
+        log("добавил пост")
+    }
 }

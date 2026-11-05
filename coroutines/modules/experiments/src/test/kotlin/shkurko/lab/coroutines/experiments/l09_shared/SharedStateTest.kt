@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.experiments.l09_shared
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class SharedStateTest {
 
@@ -75,6 +77,59 @@ class SharedStateTest {
         owner.close()
 
         assertEquals(workers * times, counter.value)
+    }
+
+    @Test
+    fun unsafeTokenCacheLoadsTokenForEveryoneWhoCameBeforeFirstAnswer() = runTest {
+        val cache = UnsafeTokenCache {
+            delay(300)
+            "token"
+        }
+
+        repeat(workers) { launch { cache.token() } }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(workers, cache.loads, "между проверкой и сохранением все увидели null")
+    }
+
+    @Test
+    fun tokenCacheUnderMutexLoadsOnce() = runTest {
+        val mutex = Mutex()
+        val cache = UnsafeTokenCache {
+            delay(300)
+            "token"
+        }
+
+        repeat(workers) { launch { mutex.withLock { cache.token() } } }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(1, cache.loads)
+    }
+
+    @Test
+    fun mutableFeedFailsWhenPostAddedDuringIteration() {
+        val feed = MutableFeed()
+        repeat(3) { feed.add("пост $it") }
+
+        assertThrows<ConcurrentModificationException> {
+            for (post in feed.posts) feed.add("новый")
+        }
+    }
+
+    @Test
+    fun snapshotFeedKeepsReaderSnapshotWhilePostsAreAdded() {
+        val feed = SnapshotFeed()
+        repeat(3) { feed.add("пост $it") }
+
+        val snapshot = feed.posts
+        var read = 0
+        for (post in snapshot) {
+            feed.add("новый")
+            read++
+        }
+
+        assertEquals(3, read)
+        assertEquals(6, feed.posts.size)
     }
 
     // Тест-исследование: Mutex не реентерабельный.

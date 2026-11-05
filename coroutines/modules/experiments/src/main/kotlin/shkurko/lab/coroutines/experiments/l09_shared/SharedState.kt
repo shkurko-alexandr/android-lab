@@ -65,3 +65,48 @@ class ConfinedCounter(
     suspend fun increment() =
         withContext(owner) { value++ }
 }
+
+/**
+ * Ленивый токен без защиты: «проверить, загрузить, сохранить» — между проверкой и сохранением другие корутины
+ * тоже видят null и грузят свой. [loads] — сколько раз ходили за токеном.
+ */
+class UnsafeTokenCache(
+    private val load: suspend () -> String,
+) {
+    private var token: String? = null
+    var loads = 0
+        private set
+
+    suspend fun token(): String {
+        val ready = token
+        if (ready != null) return ready
+        loads++
+        // пока ждём, другие тоже видят null
+        val fresh = load()
+        token = fresh
+        return fresh
+    }
+}
+
+/** Лента в изменяемом списке: пока один обходит, другой добавляет — обход падает. */
+class MutableFeed {
+    val posts = mutableListOf<String>()
+
+    fun add(post: String) {
+        posts += post
+    }
+}
+
+/**
+ * Лента на неизменяемых списках: add кладёт новую копию, а читатель обходит свой снимок — его никто не меняет.
+ * Писатель здесь один; несколько писателей — через атомарную замену ссылки.
+ */
+class SnapshotFeed {
+    @Volatile
+    var posts: List<String> = emptyList()
+        private set
+
+    fun add(post: String) {
+        posts = posts + post
+    }
+}
