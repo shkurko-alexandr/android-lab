@@ -229,4 +229,19 @@ object Concepts {
         launchedEffect,
         markers = listOf(api("rememberCoroutineScope")),
     )
+
+    // Модуль 14. Тестирование
+    val runTest = concept(
+        "runTest",
+        runBlocking,
+        delay,
+        markers = listOf(api("runTest"), stem("виртуальное время"), stem("виртуальном времени")),
+    )
+    val testDispatchers = concept(
+        "тестовые диспетчеры",
+        runTest,
+        dispatcher,
+        markers = listOf(api("StandardTestDispatcher"), api("UnconfinedTestDispatcher"), api("setMain")),
+    )
+    val turbine = concept("Turbine", flow, runTest, markers = listOf(api("Turbine")))
 }
