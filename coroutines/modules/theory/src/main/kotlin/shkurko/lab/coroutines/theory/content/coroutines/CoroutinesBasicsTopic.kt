@@ -159,7 +159,8 @@ val coroutinesBasicsTopic = TheoryTopic(
             subtitle = "диспетчер",
             definition =
                 "Решает, на каком потоке продолжится корутина: после паузы ставит её в очередь своих потоков. " +
-                    "В контексте лежит под ключом `ContinuationInterceptor`.\n" +
+                    "В контексте лежит под ключом `ContinuationInterceptor` (ключ `CoroutineDispatcher` " +
+                    "устарел в 1.11).\n" +
                     "• Main — UI-поток, его очередь — event loop (Looper);\n" +
                     "• Default — вычисления, потоков по числу ядер;\n" +
                     "• IO — ожидание: сеть, диск, база (до 64 задач).",

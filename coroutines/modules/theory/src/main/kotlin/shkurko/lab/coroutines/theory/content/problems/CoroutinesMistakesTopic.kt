@@ -81,7 +81,7 @@ val coroutinesMistakesTopic = TheoryTopic(
             title = "Job() в launch",
             subtitle = "связь с родителем разорвана",
             definition = "launch(`Job()`) или launch(`SupervisorJob()`) делают новый Job родителем корутины. " +
-                "Отмена scope её не остановит, а supervisor не действует на её детей.",
+                "Отмена scope её не остановит, а supervisor не действует на её детей. С 1.11 IDE это подсвечивает.",
             bad = """
                 scope.launch(SupervisorJob()) {
                     launch { a() } // не supervised

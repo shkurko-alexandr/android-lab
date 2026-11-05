@@ -1,8 +1,8 @@
 package playground.l03
 
 import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +43,8 @@ fun plusAndKeys() {
 
     log("context = $context")
     log("context[CoroutineName] = ${context[CoroutineName]}") // b — правый перезаписал левый
-    log("context[CoroutineDispatcher] = ${context[CoroutineDispatcher]}")
+    // диспетчер; ключ CoroutineDispatcher устарел в 1.11
+    log("context[ContinuationInterceptor] = ${context[ContinuationInterceptor]}")
     log("context[Job] = ${context[Job]}") // null — Job появится при запуске
     log("minusKey(CoroutineName) = ${context.minusKey(CoroutineName)}")
 }

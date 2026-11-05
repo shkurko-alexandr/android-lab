@@ -53,6 +53,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий
 - [Разные модели карточек теории](labkit/labkit-001-typed-theory-cards.md) — **6** (2·3·1), низкий
 - [Маршруты экранов курса — не в закрытом Route lab-kit](labkit/labkit-014-course-routes-in-lab-kit.md) — **6** (2·3·1), низкий
+- [Значок «i» у названия курса: версии и как пользоваться](labkit/labkit-015-course-info-icon.md) — **6** (1·2·3), низкий
 
 Ждут условия:
 - [Граф понятий уроков — в lab-kit](labkit/labkit-008-concept-graph-to-lab-kit.md) — когда Compose Lab начнёт уроки
