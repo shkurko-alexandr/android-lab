@@ -6,15 +6,12 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/**
- * Модуль 9 — поток значений: холодный Flow и операторы (здесь), темп и комбинирование (`Module9OperatorsLessons`),
- * горячие потоки и мост из колбэков (`Module9HotLessons`).
- */
+/** Модуль 9 — холодный поток значений: Flow и операторы (здесь), темп, комбинирование и ошибки (`Module9OperatorsLessons`). */
 internal val flowModule: LessonModule by lazy {
     LessonModule(
         number = 9,
         title = "Flow",
-        subtitle = "холодный поток, операторы, StateFlow и SharedFlow",
+        subtitle = "холодный поток, операторы, темп, комбинирование, ошибки",
         lessons = listOf(
             coldFlow,
             flowOperators,
@@ -23,9 +20,6 @@ internal val flowModule: LessonModule by lazy {
             debounceAndSample,
             combiningFlows,
             flowErrors,
-            stateFlowLesson,
-            sharedFlowLesson,
-            callbackFlowLesson,
         ),
     )
 }

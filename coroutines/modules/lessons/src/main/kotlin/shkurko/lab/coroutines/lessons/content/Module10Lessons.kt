@@ -1,17 +1,26 @@
 package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
+import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
+/** Модуль 10 — горячие потоки: состояние, события, общий источник и мост из многоразового колбэка. */
+internal val hotFlowsModule: LessonModule by lazy {
+    LessonModule(
+        number = 10,
+        title = "Горячие потоки",
+        subtitle = "StateFlow, SharedFlow, stateIn и shareIn, callbackFlow",
+        lessons = listOf(stateFlowLesson, sharedFlowLesson, callbackFlowLesson),
+    )
+}
+
 /*
- * Модуль 9, уроки 35–37: горячие потоки и мост из многоразового колбэка. Модуль — в Module9Lessons.kt.
- *
  * Урок 35. Ситуация «после поворота экран пуст» → StateFlow → опыт: повторы и затёртое → update → опыт: гонка и
  * update → проверь себя: тот же список.
  */
-internal val stateFlowLesson = Lesson(
+private val stateFlowLesson = Lesson(
     number = 35,
     id = "state-flow",
     title = "StateFlow",
@@ -91,7 +100,7 @@ internal val stateFlowLesson = Lesson(
  * Урок 36. Ситуация «тост после поворота и два GPS» → SharedFlow → опыт: поздний подписчик → shareIn и stateIn →
  * опыты: один источник на двоих, WhileSubscribed → проверь себя.
  */
-internal val sharedFlowLesson = Lesson(
+private val sharedFlowLesson = Lesson(
     number = 36,
     id = "shared-flow",
     title = "SharedFlow, stateIn, shareIn",
@@ -166,7 +175,7 @@ internal val sharedFlowLesson = Lesson(
  * Урок 37. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: GPS → без awaitClose → опыт: падает
  * → проверь себя. Мост для одного ответа — урок 22.
  */
-internal val callbackFlowLesson = Lesson(
+private val callbackFlowLesson = Lesson(
     number = 37,
     id = "callback-flow",
     title = "callbackFlow",

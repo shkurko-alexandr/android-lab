@@ -16,6 +16,7 @@ val lessonModules: List<LessonModule> by lazy {
         insideModule,
         sharedDataModule,
         flowModule,
+        hotFlowsModule,
     )
 }
 

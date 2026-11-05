@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.lessons.model.api
 import shkurko.lab.coroutines.lessons.model.stem
 
 /**
- * Понятия уроков 38–43 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 10–11»). В словаре — чтобы
+ * Понятия уроков 38–47 — их ещё нет, они только в плане (docs/LESSONS_PLAN.md, «Модули 11–14»). В словаре — чтобы
  * готовый урок мог показать их «магией» (`magic`, `Form`), а тест — узнать их метки. Сделан урок — понятия переезжают в
  * [Concepts].
  */
@@ -23,12 +23,12 @@ object PlannedConcepts {
     private fun concept(title: String, vararg needs: Concept, markers: List<Regex> = emptyList()) =
         Concept(title, needs.toList(), emptyList(), markers).also { registered += it }
 
-    // 10. Android
+    // 12–13. Android
     val repeatOnLifecycle =
         concept("repeatOnLifecycle", lifecycleScope, flow, markers = listOf(api("repeatOnLifecycle")))
     val workManager = concept("WorkManager", coroutine, markers = listOf(api("WorkManager"), api("CoroutineWorker")))
 
-    // 11. Тестирование
+    // 14. Тестирование
     val runTest = concept(
         "runTest",
         runBlocking,
