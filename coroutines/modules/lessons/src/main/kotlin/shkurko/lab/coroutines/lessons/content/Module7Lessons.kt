@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -27,6 +28,7 @@ private val suspensionPoint = Lesson(
     question = "Как корутина отпускает поток и потом продолжает с той же строки?",
     goal = "найти в коде точки приостановки и понять, что корутина хранит между ними.",
     introduces = listOf(Concepts.continuation),
+    magic = listOf(Form("мост из колбэка в suspend", listOf(Concepts.suspendCancellable))),
     steps = listOf(
         Own(
             TheoryCard(
@@ -113,7 +115,6 @@ private val suspensionPoint = Lesson(
                 definition = "Две: `auth()` и `load(token)`. Функция разрезана на три куска.\n" +
                     "Между `auth` и `load` `Continuation` хранит, что дальше — `log` и `load`, — и значение " +
                     "`token`. `log` и `save` — обычные вызовы: поток они не отпускают.",
-                analogy = "Закладки — только там, где книгу откладывают.",
             ),
         ),
     ),
@@ -207,7 +208,6 @@ private val callbackBridge = Lesson(
                     "навсегда. Нужен `c.resumeWithException(it)`.\n" +
                     "2. `suspendCoroutine` не слышит отмену, а запрос не прервать. Нужен " +
                     "`suspendCancellableCoroutine` и `invokeOnCancellation`.",
-                analogy = "Курьер не звонит, если посылку потеряли, — и не узнаёт, что заказ отменён.",
             ),
         ),
     ),
@@ -303,7 +303,6 @@ private val backToThread = Lesson(
                 definition = "1, 3, 4, 2.\n" +
                     "`Main` ставит \"2\" в очередь главного потока — она выполнится после текущего кода. " +
                     "`Main.immediate` видит, что мы уже на main, и печатает \"3\" сразу.",
-                analogy = "Талон ждёт очереди, свой у окна — нет.",
             ),
         ),
     ),
@@ -405,7 +404,6 @@ private val threadLocalLesson = Lesson(
                     "Default — там `null` или значение другой корутины. А `alice` осталась на старом потоке, " +
                     "и её прочтёт чужой код.\n" +
                     "Надёжно — `launch(Dispatchers.Default + user.asContextElement(\"alice\"))`.",
-                analogy = "Записка остаётся на столе, а не уходит с тобой.",
             ),
         ),
     ),

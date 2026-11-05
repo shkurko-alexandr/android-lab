@@ -103,7 +103,6 @@ private val lifecycleLesson = Lesson(
                     "`repeatOnLifecycle(STARTED)` вокруг `collect`.\n" +
                     "`launchWhenStarted` только приостанавливал корутину, а источник продолжал работать; он " +
                     "устарел — в новом коде его не используют.",
-                analogy = "Выключить звук у телевизора — не то же, что выключить телевизор.",
             ),
         ),
     ),
@@ -199,7 +198,6 @@ private val searchFeature = Lesson(
                     "2. `flatMapLatest` — новый запрос отменяет старый.\n" +
                     "3. `stateIn` — одно состояние для экрана (с `combine`, если частей несколько).\n" +
                     "4. `catch` внутри `flatMapLatest` — ошибка не убивает поиск.",
-                analogy = "Четыре детали шкафа — четыре строки кода.",
             ),
         ),
     ),

@@ -84,7 +84,6 @@ private val workManagerLesson = Lesson(
                 definition = "1. `viewModelScope` — нужна, пока открыт экран.\n" +
                     "2. WorkManager — должна дойти до конца, даже если приложение закрыли.\n" +
                     "3. Scope экрана — без экрана она не нужна; как его взять в Compose — урок 44.",
-                analogy = "Разговор — пока ты в комнате, посылка — через почту, жест — здесь и сейчас.",
             ),
         ),
     ),
@@ -181,7 +180,6 @@ private val composeLesson = Lesson(
                 definition = "1. `LaunchedEffect(userId)` — новый `userId` перезапустит загрузку.\n" +
                     "2. `rememberCoroutineScope().launch { snackbar.showSnackbar(…) }` — это работа экрана.\n" +
                     "3. ViewModel (`viewModelScope`) — сохранение не должно оборваться при уходе с экрана.",
-                analogy = "Таймер у плиты, пульт в комнате и сейф в банке.",
             ),
         ),
     ),

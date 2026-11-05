@@ -35,10 +35,8 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "anr",
                 title = "ANR вживую",
-                description = "Главный поток уснёт на 12 с — успеть коснуться, 5 с ожидания и время на диалог. " +
-                    "Сразу коснись заголовка: касание ждёт ответа, через ~5 с система покажет «Приложение не " +
-                    "отвечает» — это ANR. «Подождать» — диалог уйдёт сам. Нет диалога при повторе — его могла скрыть " +
-                    "прошивка (бывает на Xiaomi).",
+                description = "Главный поток уснёт на 12 с. Сразу коснись заголовка: касание будет ждать, и через " +
+                    "~5 с система покажет «Приложение не отвечает» — это ANR. «Подождать» — диалог уйдёт сам.",
                 timeline = Timeline(mainPulse = true, startWindow = 13.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -85,6 +83,7 @@ val threadsExperiments = ExperimentTopic(
                 repeat(cores + 2) { i ->
                     pool.execute {
                         threadComputes("фото ${i + 1}") { blur(1000) }
+                        logPlain("фото ${i + 1} готово")
                     }
                 }
                 pool.shutdown()

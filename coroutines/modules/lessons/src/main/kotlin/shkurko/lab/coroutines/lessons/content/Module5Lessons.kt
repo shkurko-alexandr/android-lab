@@ -105,7 +105,6 @@ private val cancelIsRequest = Lesson(
                 definition = "1. Да: `delay` видит флаг и выходит.\n" +
                     "2. Нет: досчитает все 5 с — suspend-вызовов и проверок нет.\n" +
                     "3. Да, после текущего шага: `ensureActive()` — в начале следующего.",
-                analogy = "Кто отрывается от работы — тот и слышит.",
             ),
         ),
     ),
@@ -211,7 +210,6 @@ private val cancellationCleanup = Lesson(
                     "Ловить `IOException` или бросать `CancellationException` дальше.\n" +
                     "2. `markDone` в `finally` сразу бросит исключение и ничего не запишет. Обернуть в " +
                     "`withContext(NonCancellable)`.",
-                analogy = "Тревогу не чинят, а кассу досчитывают до конца.",
             ),
         ),
     ),
@@ -295,7 +293,6 @@ private val timeouts = Lesson(
                     "ошибки не будет — отмена тихая.\n" +
                     "Лучше `withTimeoutOrNull(3000) { … } ?: cache.feed()` — или поймать таймаут и показать " +
                     "ошибку.",
-                analogy = "Автобус не пришёл, а план Б никто не придумал.",
             ),
         ),
     ),
@@ -386,7 +383,6 @@ private val coroutineTree = Lesson(
                 """.trimIndent(),
                 definition = "Только A: она ребёнок корутины из `scope`.\n" +
                     "B — ребёнок нового `Job()`, C — без родителя. Обе доработают сами, хоть экран и закрыт.",
-                analogy = "Рубильник гасит только то, что подключено к щитку.",
             ),
         ),
     ),

@@ -122,12 +122,13 @@ abstract class TheoryContentRules {
     }
 
     @Test
-    fun analogyOnAllButMistakeCardsAndLinkedLessonsExist() {
+    fun analogyOnAllButMistakeAndQuestionCardsAndLinkedLessonsExist() {
         val problems = cards.flatMap { card ->
             buildList {
-                // аналогия у всех, кроме карточек ошибок: у них «Плохо / Так лучше» говорит само за себя
+                // у карточек ошибок «Плохо / Так лучше» говорит само за себя; у вопроса аналогия необязательна:
+                // в «проверь себя» уроков они повторяли аналогии самого урока
                 val mistake = card.bad != null
-                if (!mistake && card.analogy.isBlank()) add("${card.title}: нет аналогии")
+                if (!mistake && card.question == null && card.analogy.isBlank()) add("${card.title}: нет аналогии")
                 if (mistake &&
                     card.analogy.isNotBlank()
                 ) {

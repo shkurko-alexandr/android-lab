@@ -44,9 +44,9 @@ class LessonPlanTest {
     }
 
     @Test
-    fun lessonHasTwoExperimentsExceptModuleZero() {
+    fun lessonHasTwoExperimentsOrOneInFirstModules() {
         val wrong = lessons.filter { lesson ->
-            val needed = if (moduleOf(lesson).number == 0) 1 else 2
+            val needed = if (moduleOf(lesson).number <= 1) 1 else 2
             lesson.steps.count { it is LessonStep.Experiment } < needed
         }.map { "урок ${it.number}" }
         assertEquals(emptyList<String>(), wrong, "мало опытов")

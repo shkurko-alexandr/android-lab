@@ -88,7 +88,6 @@ private val runTestLesson = Lesson(
                 definition = "`2000`: часы сдвинули ровно на 2 с, первая корутина уже закончилась, вторая ещё ждёт. " +
                     "После блока `runTest` дождётся второй — виртуально до 3000.\n" +
                     "На самом деле тест идёт миллисекунды.",
-                analogy = "Перемотал на середину — и смотришь, что там.",
             ),
         ),
     ),
@@ -172,7 +171,6 @@ private val testDispatchersLesson = Lesson(
                 definition = "`Dispatchers.IO` зашит в класс: `delay` идёт на настоящем IO, мимо часов теста.\n" +
                     "Передать диспетчер параметром — `class Repo(io: CoroutineDispatcher = Dispatchers.IO)` — " +
                     "и в тесте дать `StandardTestDispatcher(testScheduler)`.",
-                analogy = "Сосед живёт по своим часам, пока не дашь ему свои.",
             ),
         ),
     ),
@@ -250,7 +248,6 @@ private val turbineLesson = Lesson(
                 definition = "`awaitItem()` вернёт `2`, а не `1`: два `increment()` подряд без паузы, и " +
                     "`StateFlow` отдаёт коллектору последнее (урок 35) — `1` он не увидит.\n" +
                     "Проверять состояние после каждого шага: `increment()`, `awaitItem()`, снова `increment()`.",
-                analogy = "Две колонны прошли, пока ты моргнул: на фото — только вторая.",
             ),
         ),
     ),

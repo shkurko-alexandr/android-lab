@@ -168,14 +168,13 @@ flowchart TD
 | 1 | Thread.sleep — «запрос» на потоке | поток (2), блокирующий вызов (2) |
 | 2 | фоновый поток | фоновый поток (3) |
 | 3 | корутина | корутина (4) |
-| 4 | lifecycleScope | lifecycleScope (9) |
 | 4 | CoroutineName | CoroutineName (10) |
 | 6 | join | join (7) |
 | 6 | coroutineScope | coroutineScope (9) |
-| 6 | мост из колбэка в suspend | cancel (7), Continuation (21), suspendCancellableCoroutine (22) |
 | 10 | диспетчер — на каком потоке | диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), Dispatchers.Main (12) |
 | 10 | CoroutineExceptionHandler | CoroutineExceptionHandler (20) |
 | 10 | ContinuationInterceptor | ContinuationInterceptor (23) |
+| 21 | мост из колбэка в suspend | suspendCancellableCoroutine (22) |
 
 ## Модуль 3. Контекст корутины
 
@@ -221,7 +220,7 @@ flowchart LR
 | 3 | Как жили без корутин | фоновый поток, runOnUiThread, колбэк | главный поток (1), поток (2), блокирующий вызов (2) |
 | 4 | Что такое корутина | корутина, launch, scope, suspend-функция, delay | главный поток (1), кадр (1), поток (2), блокирующий вызов (2), колбэк (3) |
 | 5 | Как запустить корутину | runBlocking | главный поток (1), блокирующий вызов (2), поток (2), фоновый поток (3), launch (4), корутина (4), suspend-функция (4), scope (4), delay (4) |
-| 6 | Чем корутины лучше | гонка | главный поток (1), поток (2), блокирующий вызов (2), колбэк (3), корутина (4), delay (4), scope (4), launch (4), suspend-функция (4) |
+| 6 | Чем корутины лучше | гонка | главный поток (1), поток (2), блокирующий вызов (2), колбэк (3), корутина (4), delay (4), scope (4), launch (4) |
 | 7 | launch и Job | Job, join, cancel, дочерняя корутина | launch (4), scope (4), корутина (4), suspend-функция (4), delay (4) |
 | 8 | async и await | async, Deferred, await | launch (4), корутина (4), scope (4), suspend-функция (4), Job (7), дочерняя корутина (7) |
 | 9 | Где живут корутины | viewModelScope, lifecycleScope, coroutineScope | scope (4), suspend-функция (4), корутина (4), launch (4), delay (4), cancel (7), дочерняя корутина (7), async (8), await (8) |
