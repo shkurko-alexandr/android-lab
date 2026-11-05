@@ -10,12 +10,16 @@ import shkurko.lab.kit.theory.TheoryCard
 /**
  * Понятие в указателе: его вводит [lesson], объясняет карточка на шаге [step] ленты (с нуля; null — карточки нет,
  * откроется стартовый экран урока); [hint] — подзаголовок этой карточки («ручка запущенной корутины»), если понятие
- * стоит в её заголовке.
+ * стоит в её заголовке и подзаголовок не повторяет понятие.
  */
 class ConceptEntry(val concept: Concept, val lesson: Lesson, val step: Int?, val hint: String?) {
-    /** «Job», «Главный поток» — с большой буквы, как заголовок строки. */
-    val title: String get() = concept.title.replaceFirstChar { it.uppercase() }
+    /** Русский термин — с большой буквы («Главный поток»), имя API — как в коде («async», «callbackFlow»). */
+    val title: String get() = concept.title.replaceFirstChar { first ->
+        if (first.isCyrillic()) first.uppercaseChar() else first
+    }
 }
+
+private fun Char.isCyrillic(): Boolean = this in 'а'..'я' || this == 'ё'
 
 /** Все понятия уроков по алфавиту: латиница, потом кириллица. */
 fun conceptIndex(lessons: List<Lesson>): List<ConceptEntry> =
@@ -44,7 +48,8 @@ private fun Lesson.entryOf(concept: Concept): ConceptEntry {
     val found = byTitle
         ?: explanations.firstOrNull { (_, card) -> card.mentions() }
         ?: cards.firstOrNull { (_, card) -> mentions(card.title) || card.mentions() }
-    return ConceptEntry(concept, this, found?.first, byTitle?.second?.subtitle)
+    val hint = byTitle?.second?.subtitle?.takeUnless { it.equals(concept.title, ignoreCase = true) }
+    return ConceptEntry(concept, this, found?.first, hint)
 }
 
 /** Подзаголовок карточки-ситуации, с которой начинается урок. */

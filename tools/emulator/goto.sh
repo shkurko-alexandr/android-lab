@@ -1,6 +1,6 @@
 #!/bin/bash
 # Открыть карточку теории и снять скриншот (уменьшенная копия — рядом, *_s.png):
-#   tools/emulator/goto.sh "Основы" "Введение" "Coroutines Lab" /tmp/shot.png
+#   tools/emulator/goto.sh "Устранение проблем" "Синхронизация" "Mutex" /tmp/shot.png
 # Аргументы: раздел, тема, заголовок карточки, файл. Сначала поставь сборку: /to-device emulator.
 # Заголовок "" — снять стартовый экран темы.
 source "$(dirname "$0")/../env.sh"
@@ -11,7 +11,8 @@ D=$(dirname "$0")
 APP="shkurko.lab.${LAB_COURSE:-coroutines}" # LAB_COURSE=compose — для Compose Lab
 A shell am force-stop "$APP"; sleep 1
 A shell am start -W -n "$APP/$APP.app.MainActivity" >/dev/null; sleep 4
-"$D/tap.sh" "Теория" >/dev/null; sleep 3
+# плитка теории: у CRL — «На практике», у CPL — «Теория» (Theory.title)
+"$D/tap.sh" "${LAB_THEORY:-$([ "${LAB_COURSE:-coroutines}" = coroutines ] && echo "На практике" || echo "Теория")}" >/dev/null; sleep 3
 # раздел и тема могут быть ниже экрана — листаем, пока не увидим
 scroll_to() {
   for i in 1 2 3 4; do
