@@ -63,6 +63,14 @@ Compose здесь используется только как простая �
 - `DeepRecursiveFunction`
 - конечный автомат на корутине
 
+## Часть VI. Корутины в Compose ✅
+
+Урок 22 — `l22_compose`: модель эффектов на обычных корутинах (движок опытов не рисует Composable; настоящие эффекты —
+в Compose Lab, «Побочные эффекты»):
+
+- `LaunchedEffect(key)` — `launch` в scope композиции, перезапуск по ключу, отмена при уходе
+- `rememberCoroutineScope` — scope экрана для нажатий против scope ViewModel
+
 ## Бонус ⏳
 - Отладка: вкладка Coroutines в отладчике, `-Dkotlinx.coroutines.debug`, чтение stack trace
 - Сводный чек-лист антипаттернов
