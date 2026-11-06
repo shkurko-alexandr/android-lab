@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
@@ -19,9 +22,13 @@ import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.hasAnalogy
 import shkurko.lab.kit.theory.hasCode
 
+/** Открытая шторка переживает поворот: сохраняются только ключи, набранное хранит сама шторка. */
 @Composable
-internal fun rememberShellFeedback(theory: Theory, services: LabServices): ShellFeedback =
-    remember(theory, services) { ShellFeedback(theory, services) }
+internal fun rememberShellFeedback(theory: Theory, services: LabServices): ShellFeedback = rememberSaveable(
+    theory,
+    services,
+    saver = ShellFeedback.saver(theory, services),
+) { ShellFeedback(theory, services) }
 
 /**
  * Отзывы в каркасе: черновики (правила — в [FeedbackDraftStore]), какая шторка открыта, отправка. Черновик уходит,
@@ -31,14 +38,21 @@ internal fun rememberShellFeedback(theory: Theory, services: LabServices): Shell
 internal class ShellFeedback(private val theory: Theory, private val services: LabServices) {
     private val drafts = FeedbackDraftStore()
 
-    /** Экраны курса, о которых оставляли черновик: по ключу черновика строится строка таблицы. */
-    private val subjects = mutableMapOf<String, FeedbackSubject>()
+    /**
+     * Экраны курса с кнопкой отзыва: по ключу черновика строится строка таблицы. Состояние — чтобы шторка,
+     * открытая до поворота, появилась, как только экран снова покажет свою кнопку.
+     */
+    private val subjects = mutableStateMapOf<String, FeedbackSubject>()
 
-    /** Открыта шторка отзыва о карточке теории. */
-    var card by mutableStateOf<TheoryCard?>(null)
+    /** Открыта шторка отзыва о карточке теории — код карточки. */
+    private var cardId by mutableStateOf<String?>(null)
 
-    /** Открыта шторка отзыва об экране курса. */
-    private var subject by mutableStateOf<FeedbackSubject?>(null)
+    /** Открыта шторка отзыва об экране курса — ключ черновика. */
+    private var subjectKey by mutableStateOf<String?>(null)
+
+    fun openCard(card: TheoryCard) {
+        cardId = card.id
+    }
 
     /** Ушли с карточки — её черновик отправляется (без тоста: отправку видно по кнопке «Оценка 4»). */
     fun leaveCard(card: TheoryCard) {
@@ -76,7 +90,7 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
         FeedbackIconButton(
             draft = draftRatings()[about.key],
             sent = sentRatings()[about.key],
-            onClick = { subject = about },
+            onClick = { subjectKey = about.key },
         )
     }
 
@@ -84,7 +98,7 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
     @Composable
     fun Sheets() {
         val history by services.feedback.history.collectAsStateWithLifecycle()
-        card?.let { card ->
+        cardId?.let { theory.findCard(it)?.second }?.let { card ->
             val initial = drafts.initialFor(card.id, history)
             val intro = card.id.startsWith("intro:")
             val number = theory.cardNumber(card.id).orEmpty()
@@ -96,11 +110,11 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
                 initial = initial,
                 onClose = { draft ->
                     drafts.close(card.id, initial, draft)
-                    this.card = null
+                    cardId = null
                 },
             )
         }
-        subject?.let { subject ->
+        subjectKey?.let { subjects[it] }?.let { subject ->
             val initial = drafts.initialFor(subject.key, history)
             FeedbackSheet(
                 title = subject.title,
@@ -112,7 +126,7 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
                 initial = initial,
                 onClose = { draft ->
                     drafts.close(subject.key, initial, draft)
-                    this.subject = null
+                    subjectKey = null
                 },
             )
         }
@@ -126,5 +140,17 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
             ?: theory.feedbackFor(key, draft, author, version, now)
         // в scope приложения: экран можно закрыть, отправка продолжится
         feedback?.let { services.appScope.launch { services.feedback.submit(it) } }
+    }
+
+    companion object {
+        fun saver(theory: Theory, services: LabServices) = listSaver<ShellFeedback, String?>(
+            save = { listOf(it.cardId, it.subjectKey) },
+            restore = { (cardId, subjectKey) ->
+                ShellFeedback(theory, services).apply {
+                    this.cardId = cardId
+                    this.subjectKey = subjectKey
+                }
+            },
+        )
     }
 }

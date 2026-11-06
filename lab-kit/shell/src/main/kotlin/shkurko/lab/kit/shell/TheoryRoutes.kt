@@ -96,7 +96,7 @@ internal fun TheoryScreen(
                 onOpenAllExperiments = links.end?.takeIf { experiments != ExperimentCatalog.None }?.let { end ->
                     { nav.showOverHome(end) }
                 },
-                onFeedback = { card -> feedback.card = card },
+                onFeedback = feedback::openCard,
                 ratings = feedback.sentRatings(),
                 draftRatings = feedback.draftRatings(),
                 onLeaveCard = feedback::leaveCard,
