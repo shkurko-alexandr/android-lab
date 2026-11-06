@@ -58,7 +58,7 @@ import shkurko.lab.kit.theory.readCount
 
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
- * ([Theory.title]), [more] — разделы под ней и внизу мелкой строкой — имя для отзывов.
+ * ([Theory.title]), [more] — разделы под ней и внизу мелкими строками — очередь отзывов и имя для них.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,18 +85,11 @@ fun LabShellScope.LabHomeScreen(
     Scaffold(
         modifier = modifier.nestedScroll(collapse.nestedScrollConnection),
         topBar = { HomeTopBar(collapse.state, title, titleColor, titleContentColor) },
-        // имя нужно редко — мелкой строкой у нижнего края, чтобы не путалось с разделами курса
+        // внизу мелкими строками: нужны редко и не должны путаться с разделами курса
         bottomBar = {
-            TextButton(onClick = editUserName, modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-                Text(
-                    if (userName.isBlank()) {
-                        "Отзывы анонимные · Указать имя"
-                    } else {
-                        "Отзывы подписаны: $userName · Изменить"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Column(Modifier.navigationBarsPadding()) {
+                FeedbackQueueLine()
+                UserNameLine(userName)
             }
         },
     ) { padding ->
@@ -124,6 +117,22 @@ fun LabShellScope.LabHomeScreen(
             }
             more()
         }
+    }
+}
+
+/** Имя для отзывов — мелкой строкой у нижнего края, чтобы не путалось с разделами курса. */
+@Composable
+private fun LabShellScope.UserNameLine(userName: String) {
+    TextButton(onClick = editUserName, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            if (userName.isBlank()) {
+                "Отзывы анонимные · Указать имя"
+            } else {
+                "Отзывы подписаны: $userName · Изменить"
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

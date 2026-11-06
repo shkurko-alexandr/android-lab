@@ -18,7 +18,7 @@ import shkurko.lab.kit.updater.Updater
 /**
  * Сервисы приложения курса — по одному на процесс: создаёт [LabApplication].
  */
-class LabServices(app: Application, val buildInfo: LabBuildInfo) {
+class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     /** Палитра тёмной темы, выбранная на главном экране. */
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
@@ -57,11 +57,20 @@ class LabServices(app: Application, val buildInfo: LabBuildInfo) {
         )
     }
 
-    /** Прочитать отзывы с диска и отправить не ушедшие в прошлый раз (не было сети). Вызывает LabApplication.onCreate. */
+    /**
+     * Прочитать отзывы с диска и отправить не ушедшие в прошлый раз (не было сети). Вызывает LabApplication.onCreate.
+     * На старте сеть может быть ещё не готова — поэтому очередь досылается и каждый раз, когда появился интернет.
+     */
     fun start() {
         appScope.launch(CoroutineName("feedback-flush")) {
             feedback.load()
             feedback.flush()
         }
+        NetworkWatcher { sendFeedbackNow() }.start(app)
+    }
+
+    /** Отправить очередь отзывов в scope приложения: «Отправить сейчас» на главном и появление сети. */
+    fun sendFeedbackNow() {
+        appScope.launch(CoroutineName("feedback-flush")) { feedback.flush() }
     }
 }
