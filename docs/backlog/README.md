@@ -42,6 +42,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## lab-kit и общее для курсов — `labkit/`
 
+- [Авиарежим на эмуляторе — сам в `/to-device emulator`](labkit/labkit-024-emulator-airplane-in-to-device.md) — **75** (3·5·5), высокий
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний
