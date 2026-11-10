@@ -1,0 +1,15 @@
+# Правила detekt для кода тестов (src/test): только то, что ловит «тест угадывает время» — docs/code/TESTING.md, раздел 3.
+# Метрики сложности и стиль кода приложения здесь не нужны. Новое правило — по одному, с исправлением всех находок.
+# Где настоящее время — суть теста (гонки, CPU-циклы, опыты на потоках), — @Suppress("ForbiddenMethodCall") с причиной.
+style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'java.lang.Thread.sleep'
+        reason: 'ждать событие (CountDownLatch, join), а не время'
+      - value: 'java.lang.System.currentTimeMillis'
+        reason: 'время теста — виртуальное: runTest, currentTime'
+      - value: 'java.lang.System.nanoTime'
+        reason: 'время теста — виртуальное: runTest, currentTime'
+      - value: 'kotlinx.coroutines.runBlocking'
+        reason: 'runTest: виртуальное время и свой таймаут; работу на настоящем IO он тоже дожидается'

@@ -3,7 +3,7 @@ package shkurko.lab.kit.feedback
 import com.sun.net.httpserver.HttpServer
 import java.net.InetSocketAddress
 import java.net.URLDecoder
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -43,7 +43,7 @@ class SheetsFeedbackSenderTest {
     fun stop() = server.stop(0)
 
     @Test
-    fun fieldsArePostedAsFormAndAppsScriptRedirectIsSuccess() = runBlocking {
+    fun fieldsArePostedAsFormAndAppsScriptRedirectIsSuccess() = runTest {
         val sender = SheetsFeedbackSender(start(302))
         assertTrue(sender.send(feedback))
         assertEquals(1, received.size) // по редиректу не пошли — запрос один
@@ -57,12 +57,12 @@ class SheetsFeedbackSenderTest {
     }
 
     @Test
-    fun serverErrorKeepsFeedbackQueued() = runBlocking {
+    fun serverErrorKeepsFeedbackQueued() = runTest {
         assertFalse(SheetsFeedbackSender(start(500)).send(feedback))
     }
 
     @Test
-    fun noServerReturnsFalseWithoutException() = runBlocking {
+    fun noServerReturnsFalseWithoutException() = runTest {
         assertFalse(SheetsFeedbackSender("http://127.0.0.1:1/exec").send(feedback))
     }
 }

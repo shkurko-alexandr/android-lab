@@ -535,6 +535,7 @@ class ExperimentRunOfTopicsTest {
             val hasTimeline: Boolean,
         )
 
+        @Suppress("ForbiddenMethodCall") // опыты на настоящих потоках: ждём, пока кончатся, по настоящим часам
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate

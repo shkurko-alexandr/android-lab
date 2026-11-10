@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -92,12 +91,13 @@ class HotFlowsTest {
 
     // Гонка — на настоящих потоках Default: в runTest всё на одном потоке.
 
+    @Suppress("ForbiddenMethodCall") // окно гонки в 5 мкс: Thread.sleep так коротко не умеет
     private val work = {
         val end = System.nanoTime() + 5_000
         while (System.nanoTime() < end) Unit
     }
 
-    private fun hammer(add: () -> Unit) = runBlocking {
+    private fun hammer(add: () -> Unit) = runTest {
         repeat(4) { launch(Dispatchers.Default) { repeat(1000) { add() } } }
     }
 

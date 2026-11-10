@@ -2,7 +2,7 @@ package shkurko.lab.kit.config
 
 import java.io.File
 import java.io.IOException
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -31,14 +31,14 @@ class RemoteConfigTest {
     private val releaseA = """{"updates": {"release": "A"}}"""
 
     @Test
-    fun freshConfigIsUsedAndSurvivesRestart() = runBlocking {
+    fun freshConfigIsUsedAndSurvivesRestart() = runTest {
         RemoteConfig(cache, "folder", drive(releaseA)).refresh()
         val afterRestart = RemoteConfig(cache, "folder") { throw IOException("нет сети") }
         assertEquals("A", afterRestart.current?.updates?.release)
     }
 
     @Test
-    fun withoutNetworkPreviousConfigStays() = runBlocking {
+    fun withoutNetworkPreviousConfigStays() = runTest {
         RemoteConfig(cache, "folder", drive(releaseA)).refresh()
         val offline = RemoteConfig(cache, "folder") { throw IOException("нет сети") }
         offline.refresh()
@@ -46,7 +46,7 @@ class RemoteConfigTest {
     }
 
     @Test
-    fun brokenConfigDoesNotReplacePrevious() = runBlocking {
+    fun brokenConfigDoesNotReplacePrevious() = runTest {
         RemoteConfig(cache, "folder", drive(releaseA)).refresh()
         val broken = RemoteConfig(cache, "folder", drive("<html>Войдите в аккаунт</html>"))
         broken.refresh()
@@ -55,7 +55,7 @@ class RemoteConfigTest {
     }
 
     @Test
-    fun missingFileInFolderKeepsPrevious() = runBlocking {
+    fun missingFileInFolderKeepsPrevious() = runTest {
         RemoteConfig(cache, "folder", drive(releaseA)).refresh()
         val renamed = RemoteConfig(cache, "folder", drive(releaseA, listed = false))
         renamed.refresh()
@@ -63,7 +63,7 @@ class RemoteConfigTest {
     }
 
     @Test
-    fun withoutFolderNothingIsRead() = runBlocking {
+    fun withoutFolderNothingIsRead() = runTest {
         val config = RemoteConfig(cache, folderId = "", fetch = drive(releaseA))
         config.refresh()
         assertNull(config.current)

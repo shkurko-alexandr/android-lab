@@ -22,9 +22,8 @@ import org.junit.jupiter.api.Test
 
 class CancellationTest {
 
-    // CPU-циклы — на настоящем времени: виртуальное время runTest не крутит System.nanoTime.
-
     @Test
+    @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun crunchIgnoresCancelAndCodeAfterItStillRuns() = runBlocking {
         var after = false
         val job = launch(Dispatchers.Default) {
@@ -40,6 +39,7 @@ class CancellationTest {
     }
 
     @Test
+    @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun crunchCancellableStopsRightAfterCancel() = runBlocking {
         var after = false
         val job = launch(Dispatchers.Default) {
@@ -55,6 +55,7 @@ class CancellationTest {
     }
 
     @Test
+    @Suppress("ForbiddenMethodCall") // Thread.sleep и замер настоящего времени: виртуальное время runTest их не видит
     fun sleepInterruptibleStopsOnCancel() = runBlocking {
         val job = launch(Dispatchers.IO) { sleepInterruptible(3000) }
         delay(50)
@@ -135,6 +136,7 @@ class CancellationTest {
     }
 
     @Test
+    @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun withTimeoutOverDeafLoopReturnsResultAsIfNoTimeout() = runBlocking(Dispatchers.Default) {
         var result: String? = null
         val took = measureTimeMillis {
@@ -149,6 +151,7 @@ class CancellationTest {
     }
 
     @Test
+    @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun withTimeoutStopsCooperativeLoopOnTime() = runBlocking(Dispatchers.Default) {
         val took = measureTimeMillis {
             runCatching { withTimeout(100) { crunchCancellable(3000) } }

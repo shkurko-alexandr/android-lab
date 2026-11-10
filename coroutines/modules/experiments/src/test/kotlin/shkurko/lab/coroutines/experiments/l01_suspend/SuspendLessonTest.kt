@@ -133,8 +133,8 @@ class SuspendLessonTest {
     }
 
     @Test
+    @Suppress("ForbiddenMethodCall") // суть теста — настоящие потоки спят параллельно, меряем настоящее время
     fun eachThreadIsARealNewThreadInProcess() {
-        // Обычный тест без runTest: тут реальные потоки и реальное время.
         val threadsBefore = liveThreadCount()
         val startedAt = System.nanoTime()
         val threads = List(50) { thread { Thread.sleep(300) } }

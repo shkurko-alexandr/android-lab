@@ -3,19 +3,20 @@
 # где предупреждение Kotlin — ошибка; поля и список задач docs/backlog. Вызывает хук .githooks/pre-push; руками — перед пушем или после нового правила.
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 source "$ROOT/tools/env.sh"
-# задачи модулей lab-kit: у Android-модуля — вариант debug (detektDebug, lintDebug), у JVM (lab.kotlin.library) — detektMain, lint
+# задачи модулей lab-kit: у Android-модуля — вариант debug (detektDebug, lintDebug), у JVM (lab.kotlin.library) — detektMain, lint;
+# detekt тестов — detektDebugUnitTest / detektTest со своими правилами (build-logic/detekt-test.yml)
 lab_kit() {
     for m in $(sed -n 's/^include("\(:[a-z-]*\)").*/\1/p' "$ROOT/lab-kit/settings.gradle.kts"); do
         if grep -q 'lab.kotlin.library' "$ROOT/lab-kit/${m#:}/build.gradle.kts"; then
-            echo ":lab-kit${m}:detektMain :lab-kit${m}:lint"
+            echo ":lab-kit${m}:detektMain :lab-kit${m}:detektTest :lab-kit${m}:lint"
         else
-            echo ":lab-kit${m}:detektDebug :lab-kit${m}:lintDebug"
+            echo ":lab-kit${m}:detektDebug :lab-kit${m}:detektDebugUnitTest :lab-kit${m}:lintDebug"
         fi
     done
 }
-TASKS="detektDebug lintDebug assembleDebug compileDebugUnitTestKotlin"
+TASKS="detektDebug detektDebugUnitTest lintDebug assembleDebug compileDebugUnitTestKotlin"
 status=0
-(cd "$ROOT/coroutines" && ./gradlew -q --continue $TASKS :code-extractor:detektMain :code-extractor:lint :code-extractor:compileTestKotlin \
+(cd "$ROOT/coroutines" && ./gradlew -q --continue $TASKS :code-extractor:detektMain :code-extractor:detektTest :code-extractor:lint :code-extractor:compileTestKotlin \
     $(lab_kit)) || status=1
 (cd "$ROOT/compose" && ./gradlew -q --continue $TASKS) || status=1
 python3 "$ROOT/tools/issues.py" --check || status=1 # поля задач и список docs/backlog/README.md

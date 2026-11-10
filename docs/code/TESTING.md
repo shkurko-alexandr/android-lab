@@ -64,6 +64,11 @@ worker.join()
 `@Timeout` с причиной в комментарии (`ThreadsExperimentsTest`, `ExperimentRunOfTopicsTest`). У `runTest` свой
 предел 60 с, но раньше срабатывает предел JUnit.
 
+**Угадывание времени ловит detekt** — по `src/test` свой набор правил (`build-logic/detekt-test.yml`): запрещены
+`Thread.sleep`, `System.currentTimeMillis`, `System.nanoTime` и `runBlocking` (вместо него `runTest`: работу на
+настоящем `Dispatchers.IO` он тоже дожидается). Где настоящее время — суть теста (гонки, CPU-циклы, опыты на потоках),
+`@Suppress("ForbiddenMethodCall")` с причиной в комментарии. Android Lint тоже проверяет тесты (`checkTestSources`).
+
 ## 4. Раскладка и имена
 - Пакеты тестов повторяют пакеты кода, класс тестов — на класс кода: `…/engine/run/ExperimentRunner.kt` →
   `src/test/…/engine/run/ExperimentRunnerTest.kt`. Общие помощники — в `testutil/` модуля.

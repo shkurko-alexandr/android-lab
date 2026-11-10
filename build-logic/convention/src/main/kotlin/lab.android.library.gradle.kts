@@ -29,6 +29,7 @@ android {
     lint {
         warningsAsErrors = true
         abortOnError = true
+        checkTestSources = true // тесты — те же ворота, что и код
         disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 }

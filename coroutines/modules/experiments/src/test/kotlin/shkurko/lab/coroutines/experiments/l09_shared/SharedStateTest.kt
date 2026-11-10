@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
@@ -24,13 +23,14 @@ class SharedStateTest {
     private val times = 1000
 
     /** Пауза между «прочитать» и «записать» — окно, в которое влезает соседний поток. */
+    @Suppress("ForbiddenMethodCall") // окно гонки в 5 мкс: Thread.sleep так коротко не умеет
     private val work = {
         val end = System.nanoTime() + 5_000
         while (System.nanoTime() < end) Unit
     }
 
     private fun hammer(increment: suspend () -> Unit) {
-        runBlocking {
+        runTest {
             repeat(workers) { launch(Dispatchers.Default) { repeat(times) { increment() } } }
         }
     }

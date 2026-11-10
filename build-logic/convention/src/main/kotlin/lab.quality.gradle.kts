@@ -14,6 +14,14 @@ detekt {
     source.setFrom("src/main/kotlin") // метрики — по коду приложения, тесты не считаем
 }
 
+// Тесты — свой набор правил (../build-logic/detekt-test.yml): Android — detektDebugUnitTest, JVM — detektTest
+tasks.withType<dev.detekt.gradle.Detekt>()
+    .matching { it.name == "detektDebugUnitTest" || it.name == "detektTest" }
+    .configureEach {
+        buildUponDefaultConfig.set(false)
+        config.setFrom(rootProject.file("../build-logic/detekt-test.yml"))
+    }
+
 kotlinWarningsAsErrors()
 
 // Правила Compose (порядок параметров, modifier, состояние) — https://mrmans0n.github.io/compose-rules

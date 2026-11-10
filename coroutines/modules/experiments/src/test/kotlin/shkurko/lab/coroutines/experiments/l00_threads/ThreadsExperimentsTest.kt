@@ -22,6 +22,7 @@ class ThreadsExperimentsTest {
     // Все опыты подряд в настоящем времени: ~20 с без нагрузки, у каждого свой предел MAX_MS
     @Test
     @Timeout(180, unit = TimeUnit.SECONDS)
+    @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
         uiThread = Executor { it.run() } // в JVM нет главного Looper
         val ids = threadsExperiments.experimentIds
