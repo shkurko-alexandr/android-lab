@@ -50,25 +50,31 @@ val coldFlowExperiments = ExperimentTopic(
 
             Experiment(
                 id = "two-collects",
-                title = "Два collect",
-                description = "Один и тот же flow собирают две корутины. Каждый collect — " +
-                    "свой независимый запуск блока: \"блок flow запущен\" в логе дважды. " +
-                    "Холодный flow не делит значения между подписчиками.",
+                title = "Два экрана",
+                description = "Два экрана собирают один rates — курс доллара раз в секунду. Каждый collect " +
+                    "запускает блок заново: номер запроса растёт вдвое быстрее. Экран B открыли позже, но и " +
+                    "он начинает с первого ответа, 92,41, — у него свой запуск, а не подключение к чужому.",
+                timeline = Timeline(startWindow = 5.seconds),
             ) {
-                val numbers = flow {
-                    log("блок flow запущен")
-                    for (i in 1..3) {
-                        pause(400)
-                        emit(i)
+                val answers = listOf("92,41", "92,38", "92,45")
+                var requests = 0
+                val rates = flow {
+                    for (rate in answers) {
+                        requests++
+                        log("запрос к серверу №$requests")
+                        emit(rate)
+                        pause(1000)
                     }
                 }
-                for (name in listOf("A", "B")) {
-                    scope.launch(CoroutineName(name)) {
-                        watch()
-                        numbers.collect { log("получил $it") }
-                    }
+                scope.launch(CoroutineName("экран A")) {
+                    watch()
+                    rates.collect { log("USD $it") }
                 }
-                // под вопросом: похож на 15.3
+                scope.launch(CoroutineName("экран B")) {
+                    watch()
+                    pause(1200, "экран открыли позже")
+                    rates.collect { log("USD $it") }
+                }
             },
 
             Experiment(

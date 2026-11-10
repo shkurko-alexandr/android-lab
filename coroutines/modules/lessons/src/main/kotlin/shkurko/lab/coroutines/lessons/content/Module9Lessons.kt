@@ -25,7 +25,7 @@ internal val flowModule: LessonModule by lazy {
 }
 
 /*
- * Ситуация «курс меняется каждые 5 с» → Flow, emit и collect → опыт: холодный старт → каждый collect заново → опыт:
+ * Ситуация «курс доллара каждую секунду» → Flow, emit и collect → опыт: холодный старт → каждый collect заново → опыт:
  * два collect → проверь себя: порядок строк.
  */
 private val coldFlow = Lesson(
@@ -38,10 +38,10 @@ private val coldFlow = Lesson(
     steps = listOf(
         Own(
             TheoryCard(
-                id = "rates-every-5s-situation",
-                title = "Курс каждые 5 с",
+                id = "usd-rate-every-second-situation",
+                title = "Курс каждую секунду",
                 subtitle = "ситуация",
-                definition = "Экран показывает курс валют, и он должен обновляться каждые 5 секунд.\n" +
+                definition = "Экран показывает курс доллара, и он должен обновляться каждую секунду.\n" +
                     "suspend-функция возвращает одно значение. Список — только когда готов целиком, а тут " +
                     "конца нет. Нужен поток значений: пришло новое — показал.",
                 analogy = "Не письмо, а подписка на рассылку: выпуски приходят, пока не отпишешься.",
@@ -61,8 +61,8 @@ private val coldFlow = Lesson(
                 code = """
                     fun rates() = flow {
                         while (true) {
-                            emit(api.rate())
-                            delay(5000)
+                            emit(api.usdRate())
+                            delay(1000)
                         }
                     }
                     rates().collect { show(it) }

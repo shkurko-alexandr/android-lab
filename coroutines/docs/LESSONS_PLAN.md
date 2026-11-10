@@ -305,7 +305,7 @@
 
 | Урок | Вводит | Ситуация | Опыты | Проверь себя |
 |---|---|---|---|---|
-| У28 Холодный Flow | Flow, emit, collect | курс каждые 5 с | `11/cold-start`, `11/two-collects` | порядок «создан, старт, 1, старт, 1» |
+| У28 Холодный Flow | Flow, emit, collect | курс доллара каждую секунду | `11/cold-start`, `11/two-collects` | порядок «создан, старт, 1, старт, 1» |
 | У29 Операторы | map, filter, onEach; терминальные | всё в collect | `11/operator-chain`, `11/terminal` | без терминального — ничего; first() останавливает |
 | У30 flowOn | flowOn, правило контекста emit | файл подвесил экран | `11/flow-on`, `11/emit-wrong-context` | где выполняются a, b, c |
 | У31 Медленный коллектор | buffer, conflate, collectLatest | график отстаёт | `12/slow-collector`, `12/buffer`, `12/collect-latest` | аналитика, карта, подсказки |
