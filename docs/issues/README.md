@@ -41,13 +41,18 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## lab-kit и общее для курсов — `labkit/`
 
+- [Гайдлайн по тестам — docs/TESTING.md](labkit/labkit-018-testing-guide.md) — **100** (4·5·5), высокий
+- [Таймаут JUnit на каждый тест](labkit/labkit-019-junit-default-timeout.md) — **60** (3·4·5), высокий
+- [detekt и Android Lint — для кода тестов](labkit/labkit-020-lint-for-tests.md) — **48** (4·4·3), высокий
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний
+- [Структура docs: разложить по смыслу](labkit/labkit-022-docs-structure.md) — **36** (3·4·3), средний
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
 - [Стандарт качества уроков: ловить 90 % проблем контента без владельца](labkit/labkit-017-content-quality-standard.md) — **20** (5·4·1), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
+- [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий
 - [Пустая звезда на кнопке отзыва вместо «Оценить»](labkit/labkit-003-feedback-empty-star.md) — **10** (1·2·5), низкий
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий
 - [Разные модели карточек теории](labkit/labkit-001-typed-theory-cards.md) — **6** (2·3·1), низкий
@@ -57,13 +62,14 @@ RICE не берём: Reach (сколько людей затронет) у уч
 Ждут условия:
 - [Граф понятий уроков — в lab-kit](labkit/labkit-008-concept-graph-to-lab-kit.md) — когда Compose Lab начнёт уроки
 - [Цвет плашки курса — из курса](labkit/labkit-010-course-badge-color.md) — с третьим курсом
+- [Факапы — по файлу на разбор, проще и структурнее](labkit/labkit-023-fuckups-as-files.md) — после решения о структуре docs (labkit-022) — чтобы не переносить дважды
 
 ## Coroutines Lab — `coroutines/`
 
 - [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
-- [Нестабильные тесты опытов на настоящих потоках](coroutines/coroutines-018-flaky-real-thread-tests.md) — **60** (4·5·3), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний
+- [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний
