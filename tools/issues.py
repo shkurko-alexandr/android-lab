@@ -3,6 +3,7 @@
 
   python3 tools/issues.py          # пересобрать раздел «Список» в docs/issues/README.md
   python3 tools/issues.py --check  # только проверить: поля задач и список актуален (tools/check.sh)
+  python3 tools/issues.py --top 10 # общий топ всех папок таблицей, без «Ждут условия»; README не трогает
 
 Оценка = Влияние × Уверенность × Лёгкость (1–5); Лёгкость — из Сложности, приоритет — из оценки. Считаются здесь,
 в задачах не хранятся: одно значение — одно место.
@@ -19,10 +20,14 @@ LIST_START = "# Список"
 
 
 def main():
-    check = "--check" in sys.argv[1:]
+    args = sys.argv[1:]
+    check = "--check" in args
     issues, errors = read_issues()
     if errors:
         sys.exit("Задачи с ошибками в полях (шаблон и «Оценка — ICE» — docs/issues/README.md):\n" + "\n".join(errors))
+    if "--top" in args:
+        print(render_top(issues, top_count(args)))
+        return
     text = README.read_text()
     head = text.split(LIST_START)[0].rstrip() + "\n\n"
     fresh = head + render(issues)
@@ -32,6 +37,25 @@ def main():
         return
     README.write_text(fresh)
     print(f"Задач: {len(issues)} — список в {README.relative_to(ROOT.parents[1])}")
+
+
+def top_count(args):
+    rest = args[args.index("--top") + 1 :]
+    if not rest or not rest[0].isdigit():
+        return 10
+    return int(rest[0])
+
+
+def render_top(issues, count):
+    """Топ всех папок одной таблицей — для ответа «ICE топ задач» без ручной склейки."""
+    ready = sorted((i for i in issues if not i["condition"]), key=lambda i: (-score(i), i["file"]))
+    lines = ["| # | Задача | Метка | ICE | И·У·Л | Приоритет |", "|---|---|---|---|---|---|"]
+    for n, i in enumerate(ready[:count], 1):
+        points = score(i)
+        label = "-".join(i["file"].split("/")[1].split("-")[:2])
+        parts = f"{i['impact']}·{i['confidence']}·{i['ease']}"
+        lines.append(f"| {n} | {i['title']} | {label} | **{points}** | {parts} | {priority(points)} |")
+    return "\n".join(lines)
 
 
 def read_issues():
