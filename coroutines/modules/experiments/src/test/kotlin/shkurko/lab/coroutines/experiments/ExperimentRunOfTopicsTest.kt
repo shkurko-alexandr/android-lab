@@ -496,6 +496,13 @@ class ExperimentRunOfTopicsTest {
             "16.callback-flow",
         )
 
+        /**
+         * Сколько настоящего времени ждать, прежде чем назвать опыт бесконечным. Без нагрузки все кончаются за ~7 с
+         * (дольше всех GlobalScope на настоящем delay), но при занятом эмуляторе — дольше. Ждём, пока заняты, поэтому
+         * большой предел замедляет только падающий прогон.
+         */
+        const val ENDLESS_AFTER_MS = 60_000L
+
         /** Запас на запуск корутин на телефоне. */
         const val JITTER_MS = 150L
 
@@ -549,7 +556,7 @@ class ExperimentRunOfTopicsTest {
                     scheduler.advanceTimeBy(2_000)
                     scheduler.runCurrent()
                 }
-                val deadline = System.currentTimeMillis() + 15_000
+                val deadline = System.currentTimeMillis() + ENDLESS_AFTER_MS
                 while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
                     scheduler.advanceTimeBy(1_000)
                     scheduler.runCurrent()

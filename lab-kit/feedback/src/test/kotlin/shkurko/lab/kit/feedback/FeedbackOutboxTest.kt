@@ -40,7 +40,8 @@ class FeedbackOutboxTest {
     fun twoConcurrentSendsDoNotDuplicateFeedback() = runTest {
         val sent = mutableListOf<Feedback>()
         val store = FeedbackStore(dir).apply { add(feedback("a")) }
-        val outbox = FeedbackOutbox(store) { f ->
+        // IO — на часах теста: на настоящем IO advanceUntilIdle не ждёт файлов, и под нагрузкой проверка опережает отправку
+        val outbox = FeedbackOutbox(store, StandardTestDispatcher(testScheduler)) { f ->
             kotlinx.coroutines.delay(100) // медленная сеть
             sent += f
             true

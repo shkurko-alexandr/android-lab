@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.core.engine.run
 
+import java.util.concurrent.CountDownLatch
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -65,9 +66,17 @@ class ExperimentRunnerTest {
         assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 0), "потоки ещё стартуют")
         assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "ни один поток не работал")
 
-        val worker = Thread { clocked.threadBusy("sleep") { Thread.sleep(200) } }.apply { start() }
-        Thread.sleep(50)
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val worker = Thread {
+            clocked.threadBusy("wait") {
+                started.countDown()
+                release.await()
+            }
+        }.apply { start() }
+        started.await()
         assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "поток занят")
+        release.countDown()
         worker.join()
         now += 50
         assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "пауза между задачами одного потока")
