@@ -133,7 +133,7 @@ val contextExperiments = ExperimentTopic(
                     }
                     log("после: ${currentName()}")
                 }
-                // под вопросом: похож на 1.4 «suspend — не фон»
+                // под вопросом: похож на урок 11.3
             },
 
             Experiment(

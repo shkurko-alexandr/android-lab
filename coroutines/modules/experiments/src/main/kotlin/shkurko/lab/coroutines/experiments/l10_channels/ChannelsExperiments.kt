@@ -85,7 +85,7 @@ val channelsExperiments = ExperimentTopic(
                 val channel = Channel<Int>(Channel.UNLIMITED)
                 sender(scope, channel)
                 receiver(scope, channel, count = 5)
-                // под вопросом: похож на 10.1 «Буфер канала»
+                // под вопросом: похож на урок 38.3
             },
 
             Experiment(

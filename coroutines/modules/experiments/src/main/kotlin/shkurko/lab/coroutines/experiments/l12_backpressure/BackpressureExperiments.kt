@@ -120,7 +120,7 @@ val backpressureExperiments = ExperimentTopic(
                         log("показываю $it %")
                     }
                 }
-                // под вопросом: похож на 12.5
+                // под вопросом: похож на урок 32.3 «debounce»
             },
         )
     }

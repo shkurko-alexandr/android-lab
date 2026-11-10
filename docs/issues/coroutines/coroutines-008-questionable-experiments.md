@@ -11,10 +11,10 @@
 ## Детали
 Решает владелец при просмотре в приложении — оставить, переделать или убрать из урока. В коде опыт помечен
 `// под вопросом` (`grep -rn "под вопросом" coroutines/modules/experiments/src/main`). В уроках — четыре:
-- урок 28 «Холодный Flow» — `two-collects` (похож на 15.3);
-- урок 29 «Операторы» — `terminal` (узкий случай);
-- урок 32 «debounce и sample» — `sample` (похож на 12.5);
-- урок 39 «produce и fan-out» — `pipeline` из темы 10 (узкий случай).
+- урок 28 «Холодный Flow» — `two-collects` (28.5, похож на 36.5 «Холодный и горячий»);
+- урок 29 «Операторы» — `terminal` (29.5, узкий случай);
+- урок 32 «debounce и sample» — `sample` (32.5, похож на 32.3 «debounce»);
+- урок 39 «produce и fan-out» — `pipeline` из темы 10 (39.3, узкий случай).
 
 Ещё пять помеченных (`unconfined`, `shared-pool`, `unlimited`, `cancel-children`, `with-context-temporary`) в уроки
 не вошли — их судьба решается в `coroutines-024`.
