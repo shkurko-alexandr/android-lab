@@ -1,3 +1,3 @@
 #!/bin/bash
-# Пуш — только без находок detekt, Lint и предупреждений компилятора (docs/KOTLIN.md). Подключение: git config core.hooksPath .githooks
+# Пуш — только без находок detekt, Lint и предупреждений компилятора (docs/code/KOTLIN.md). Подключение: git config core.hooksPath .githooks
 exec "$(git rev-parse --show-toplevel)/tools/check.sh"

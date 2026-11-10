@@ -4,7 +4,7 @@ package shkurko.lab.coroutines.lessons.model
  * Понятие курса — узел графа. [needs] — без чего его не объяснить: введено раньше. [later] — второстепенное, на
  * что понятие может сослаться вперёд, пояснив на месте «зачем» (контекст → диспетчер: «уведёт на фоновый поток,
  * подробнее — в модуле 4»). [markers] — как узнать понятие в тексте карточки, описании и коде опыта.
- * Правила — docs/LESSONS.md, проверяет `LessonConceptsTest`.
+ * Правила — docs/product/content/LESSONS.md, проверяет `LessonConceptsTest`.
  */
 class Concept(val title: String, val needs: List<Concept>, val later: List<Concept>, val markers: List<Regex>) {
     override fun toString(): String = title

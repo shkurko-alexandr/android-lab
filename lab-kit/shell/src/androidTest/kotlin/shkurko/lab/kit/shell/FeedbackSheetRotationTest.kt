@@ -21,7 +21,7 @@ import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
 
 /**
- * Поворот экрана не закрывает шторку отзыва и не теряет набранное (docs/specs/feedback.md, правило 3).
+ * Поворот экрана не закрывает шторку отзыва и не теряет набранное (docs/product/specs/feedback.md, правило 3).
  * Поворот — пересоздание экрана с восстановлением сохранённого состояния ([StateRestorationTester]).
  * Запуск: ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:shell:connectedDebugAndroidTest
  */

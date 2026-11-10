@@ -8,7 +8,7 @@ import shkurko.lab.coroutines.lessons.model.conceptIndex
 import shkurko.lab.coroutines.lessons.model.experimentEntries
 import shkurko.lab.coroutines.lessons.model.matching
 
-/** Справочник из уроков — docs/specs/reference.md. */
+/** Справочник из уроков — docs/product/specs/reference.md. */
 class ReferenceTest {
 
     private val index = conceptIndex(lessons)

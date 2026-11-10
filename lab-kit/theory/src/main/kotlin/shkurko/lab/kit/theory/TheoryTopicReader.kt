@@ -6,7 +6,7 @@ import shkurko.lab.kit.designsystem.text.plural
 
 /**
  * Чтение одной темы — правила без Compose, чтобы их проверяли unit-тесты (TheoryTopicReaderTest).
- * Что задумано — docs/specs/theory-reading.md.
+ * Что задумано — docs/product/specs/theory-reading.md.
  * Экран [TheoryCardsScreen] только рисует и передаёт сюда события.
  *
  * Страницы: 0 — стартовый экран темы, карточка `i` — страница `i + 1`.

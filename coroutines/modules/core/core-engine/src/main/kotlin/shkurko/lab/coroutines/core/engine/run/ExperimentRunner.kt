@@ -64,7 +64,7 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
         current.run()
     }
 
-    /** Опыт ещё идёт — кнопка ждёт его конца (`docs/specs/experiments.md`, правило 6). */
+    /** Опыт ещё идёт — кнопка ждёт его конца (`docs/product/specs/experiments.md`, правило 6). */
     override fun isBusy(): Boolean = tracer.isBusy(scope.coroutineContext.job) ||
         plainThreadsSince?.let { tracer.isThreadWorkBusy(System.currentTimeMillis() - it) } == true
 

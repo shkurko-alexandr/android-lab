@@ -16,7 +16,7 @@ object LessonGraphDoc {
         appendLine(
             "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.",
         )
-        appendLine("Правила — `docs/LESSONS.md`.")
+        appendLine("Правила — `docs/product/content/LESSONS.md`.")
         appendLine()
         lessonsSection()
         magicSection()

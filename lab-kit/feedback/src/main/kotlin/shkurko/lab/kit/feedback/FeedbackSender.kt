@@ -15,7 +15,7 @@ fun interface FeedbackSender {
 }
 
 /**
- * Отправка в Google-таблицу через веб-приложение Apps Script (docs/FEEDBACK.md).
+ * Отправка в Google-таблицу через веб-приложение Apps Script (docs/setup/FEEDBACK.md).
  * Поля уходят обычной HTML-формой: в скрипте их видно как e.parameter.cardId и т.д.
  * Служебные поля (на `_`, в таблицу не пишутся): `_columns` — порядок колонок (в e.parameter порядок теряется,
  * а по нему скрипт расставляет заголовки нового листа), `_sheet` — на какой лист писать ([Feedback.sheet]).

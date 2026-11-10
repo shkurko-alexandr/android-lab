@@ -1,6 +1,6 @@
 # Compose Lab — инструкции для Claude
 
-Общие правила репозитория (язык, сборка, версии, отзывы, git) — в `../CLAUDE.md`, правила карточек — `../docs/CARDS.md`.
+Общие правила репозитория (язык, сборка, версии, отзывы, git) — в `../CLAUDE.md`, правила карточек — `../docs/product/content/CARDS.md`.
 Здесь — только этот курс.
 
 Учебное Android-приложение: владелец освежает Jetpack Compose на практике — так же, как в Coroutines Lab:
@@ -19,7 +19,7 @@ docs/              THEORY_PLAN.md — план теории
 ```
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация, экраны теории, отзывы, главный экран), `:theory-testing`.
 - Пакет и `applicationId` — `shkurko.lab.compose`. Ставится рядом с Coroutines Lab, прогресс и отзывы свои.
-- Адрес таблицы отзывов — `feedback.url` в `local.properties` (своя таблица, `../docs/FEEDBACK.md`).
+- Адрес таблицы отзывов — `feedback.url` в `local.properties` (своя таблица, `../docs/setup/FEEDBACK.md`).
 
 ## Теория
 - Фокус курса: каждая карточка помогает писать, читать или чинить UI на Compose.

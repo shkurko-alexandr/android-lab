@@ -22,7 +22,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     /** Палитра тёмной темы, выбранная на главном экране. */
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
-    /** Конфиг курса с Диска: откуда брать обновления (docs/specs/updates.md). */
+    /** Конфиг курса с Диска: откуда брать обновления (docs/product/specs/updates.md). */
     val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
 
     val updater = Updater(
@@ -49,7 +49,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
 
     val feedbackUser: FeedbackUser by lazy { FeedbackUser(app) }
 
-    /** Отзывы: очередь в файлах приложения и отправка в Google-таблицу (docs/FEEDBACK.md). */
+    /** Отзывы: очередь в файлах приложения и отправка в Google-таблицу (docs/setup/FEEDBACK.md). */
     val feedback: FeedbackOutbox by lazy {
         FeedbackOutbox(
             store = FeedbackStore(app.filesDir),

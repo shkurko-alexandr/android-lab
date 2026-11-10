@@ -20,7 +20,7 @@ import shkurko.lab.kit.config.httpGet
 class UpdateFileProvider : FileProvider()
 
 /**
- * Автообновление из папки курса на Google Диске (docs/DEPLOY.md).
+ * Автообновление из папки курса на Google Диске (docs/setup/DEPLOY.md).
  * Правила — в [UpdatePolicy], [UpdateMeta], [DriveFolder]; здесь сеть, файлы и системный установщик.
  *
  * @param enabled есть ли откуда обновляться (у сборки есть конфиг курса); нет — плашка версии не нажимается.

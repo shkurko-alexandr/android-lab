@@ -2,7 +2,7 @@
 
 Генерирует `LessonGraphDocTest` из `Concepts.kt`, `PlannedConcepts.kt` и уроков — руками не править.
 Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.
-Правила — `docs/LESSONS.md`.
+Правила — `docs/product/content/LESSONS.md`.
 
 ## Уроки
 

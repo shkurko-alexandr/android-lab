@@ -1,4 +1,4 @@
-# Правила detekt поверх стандартных — docs/KOTLIN.md. Находка валит `./gradlew detekt`; перед пушем — tools/check.sh.
+# Правила detekt поверх стандартных — docs/code/KOTLIN.md. Находка валит `./gradlew detekt`; перед пушем — tools/check.sh.
 # Новое правило включаем по одному: включить → исправить все находки в обоих курсах и lab-kit → коммит.
 # Исключение — только с причиной в комментарии; временных исключений нет.
 # Учебный код опытов (experiments/) исключаем по пути, а не @Suppress: аннотация попала бы на вкладку «Код».
@@ -14,7 +14,7 @@ complexity:
     excludes:
       - '**/experiments/**/*Experiments.kt' # список опытов темы — длинный по содержанию, не по логике
   LongParameterList:
-    active: false # Composable с параметрами — норма Compose; предел ~7 — docs/KOTLIN.md, метрика static.sh
+    active: false # Composable с параметрами — норма Compose; предел ~7 — docs/code/KOTLIN.md, метрика static.sh
   TooManyFunctions:
     excludes:
       - '**/codeextractor/ExperimentCode.kt' # то же

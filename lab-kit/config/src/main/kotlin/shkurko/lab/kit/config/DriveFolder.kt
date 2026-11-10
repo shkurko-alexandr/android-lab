@@ -4,7 +4,7 @@ package shkurko.lab.kit.config
  * Папка курса на Google Диске, открытая всем на чтение. Ключи API не нужны:
  * - список файлов — публичная страница [listingUrl] (HTML), её разбирает [parseListing];
  * - файл — по [downloadUrl]. Для APK Диск сначала показывает «Virus scan warning»,
- *   `confirm=t` её пропускает — проверено curl, см. docs/DEPLOY.md.
+ *   `confirm=t` её пропускает — проверено curl, см. docs/setup/DEPLOY.md.
  * Формат страницы списка не документирован: если Google его поменяет, [parseListing] вернёт пустой список
  * и проверка скажет «не удалось проверить», а не упадёт. Тест — на сохранённом образце (DriveFolderTest).
  */

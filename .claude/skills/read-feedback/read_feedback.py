@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сводка отзывов о карточках из Google-таблицы (docs/FEEDBACK.md).
+"""Сводка отзывов о карточках из Google-таблицы (docs/setup/FEEDBACK.md).
 
 Таблица открыта по ссылке на чтение; ссылка — feedback.sheetUrl в <курс>/local.properties.
 У каждого курса своя таблица: --course coroutines (по умолчанию) или --course compose.
@@ -60,7 +60,7 @@ def fetch_csv(sheet):
     sheet_url = local_properties().get("feedback.sheetUrl")
     match = re.search(r"/spreadsheets/d/([\w-]+)", sheet_url or "")
     if not match:
-        sys.exit("Нет feedback.sheetUrl (ссылка на таблицу) в local.properties — см. docs/FEEDBACK.md")
+        sys.exit("Нет feedback.sheetUrl (ссылка на таблицу) в local.properties — см. docs/setup/FEEDBACK.md")
     query = urllib.parse.urlencode({"tqx": "out:csv", "sheet": sheet})
     export = f"https://docs.google.com/spreadsheets/d/{match.group(1)}/gviz/tq?{query}"
     with urllib.request.urlopen(export, timeout=30) as resp:
@@ -75,7 +75,7 @@ def mark(sheet):
     Лист выбирает служебное поле _sheet, как у приложения."""
     url = local_properties().get("feedback.url")
     if not url:
-        sys.exit("Нет feedback.url (адрес скрипта) в local.properties — см. docs/FEEDBACK.md")
+        sys.exit("Нет feedback.url (адрес скрипта) в local.properties — см. docs/setup/FEEDBACK.md")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     version = sheet.rsplit("-", 1)[-1].replace(".X", ".0")
     fields = {"timestamp": now, "appVersion": version, "user": REVIEW_USER, "comment": "last review"}

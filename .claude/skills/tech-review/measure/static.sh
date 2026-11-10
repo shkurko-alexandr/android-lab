@@ -82,7 +82,7 @@ pairs = sorted(n for ns in names.values() for n in ns
 print(f"пар имён, различимых одной буквой: {len(pairs)} {pairs}")
 PY2
 
-# Метрики гайдлайна docs/KOTLIN.md — по исходникам модуля
+# Метрики гайдлайна docs/code/KOTLIN.md — по исходникам модуля
 python3 -I - "$DIR/src/main/kotlin" <<'PY3'
 import os, re, sys
 src = sys.argv[1]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Тестовый деплой: APK + описание версии → папка Google Диска (docs/DEPLOY.md).
+"""Тестовый деплой: APK + описание версии → папка Google Диска (docs/setup/DEPLOY.md).
 
   python3 deploy.py [--course coroutines|compose]   # собрать, проверить, загрузить (по умолчанию coroutines)
   python3 deploy.py --dry-run    # собрать и подготовить файлы в <курс>/build/deploy, без загрузки
@@ -109,10 +109,10 @@ def upload(url, folder_id, files):
     except json.JSONDecodeError:
         sys.exit("Скрипт ответил не JSON (доступ «Все»? новая версия развёрнута?):\n" + body[:300])
     if not result.get("ok"):
-        sys.exit("Скрипт отказал: " + result.get("error", body[:300]) + " — см. docs/DEPLOY.md, permissions.json")
+        sys.exit("Скрипт отказал: " + result.get("error", body[:300]) + " — см. docs/setup/DEPLOY.md, permissions.json")
     # старый скрипт не знает folderId и молча кладёт всё в свою папку
     if result.get("folderId") != folder_id:
-        sys.exit("Скрипт не знает folderId — разверни новую версию кода из docs/DEPLOY.md")
+        sys.exit("Скрипт не знает folderId — разверни новую версию кода из docs/setup/DEPLOY.md")
     for f in result["files"]:
         print(f"  {f['name']}: {f['url']}")
 
@@ -122,7 +122,7 @@ def folders(props):
     release = props.get("config.updates.release")
     debug = props.get("config.updates.debug")
     if not release or not debug:
-        sys.exit("Нет config.updates.release/debug в local.properties — см. docs/DEPLOY.md")
+        sys.exit("Нет config.updates.release/debug в local.properties — см. docs/setup/DEPLOY.md")
     return release, debug
 
 
@@ -135,7 +135,7 @@ def course_config(props):
 def deploy_config(url, props, dry_run):
     folder = props.get("config.folder")
     if not folder:
-        sys.exit("Нет config.folder в local.properties — см. docs/DEPLOY.md")
+        sys.exit("Нет config.folder в local.properties — см. docs/setup/DEPLOY.md")
     text = course_config(props)
     print(text, end="")
     if dry_run:
@@ -179,7 +179,7 @@ def main():
     props = local_properties()
     url = props.get("deploy.url")
     if not url and not args.dry_run:
-        sys.exit("Нет deploy.url в local.properties — см. docs/DEPLOY.md")
+        sys.exit("Нет deploy.url в local.properties — см. docs/setup/DEPLOY.md")
     if args.config:
         deploy_config(url, props, args.dry_run)
         return

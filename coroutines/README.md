@@ -69,7 +69,7 @@ modules/
                              trace/ (Tracer), lesson/ (ExperimentTopic, ExperimentRunner), ui/ (таймлайн, лог,
                              экран урока), demo/ (фейковые API с задержками)
 ../lab-kit/                общие библиотеки всех курсов: design-system (тема M3), theory (экраны, поиск,
-                             прогресс), theory-testing, feedback (отзывы, docs/FEEDBACK.md),
+                             прогресс), theory-testing, feedback (отзывы, docs/setup/FEEDBACK.md),
                              shell (каркас приложения), updater (автообновление)
 app/                       :app — Application, MainActivity (навигация), главный экран
 playground/                консольные примеры к урокам (обычная JVM, без эмулятора)

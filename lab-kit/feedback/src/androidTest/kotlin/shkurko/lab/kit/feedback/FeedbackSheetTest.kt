@@ -20,7 +20,7 @@ import shkurko.lab.kit.designsystem.theme.LabAppTheme
 
 /**
  * Шторка отзыва на эмуляторе: смахивание отдаёт набранное так же, как «Сохранить»; оценка — шкалой,
- * тап по эмодзи её снимает (docs/specs/feedback.md).
+ * тап по эмодзи её снимает (docs/product/specs/feedback.md).
  * Запуск: ./gradlew :lab-kit:feedback:connectedDebugAndroidTest (из папки курса, эмулятор запущен).
  */
 @RunWith(AndroidJUnit4::class)

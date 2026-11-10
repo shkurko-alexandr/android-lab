@@ -28,7 +28,7 @@ import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 import shkurko.lab.kit.theory.TheoryCardView
 
-/** Экраны справочника — свои экраны курса ([Route.CourseScreen]); спека — docs/specs/reference.md. */
+/** Экраны справочника — свои экраны курса ([Route.CourseScreen]); спека — docs/product/specs/reference.md. */
 object ReferenceRoutes {
     val Root = Route.CourseScreen("reference")
     val Concepts = Route.CourseScreen("reference/concepts")

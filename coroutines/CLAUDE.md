@@ -30,7 +30,7 @@ playground/              консольные примеры к урокам (о
 - Корневой пакет и `applicationId` — `shkurko.lab.coroutines`. Исходники в `src/main/kotlin`, `src/test/kotlin`.
 - Зависимости: `app → lessons → experiments → core-engine → design-system`, `app → theory-content → theory`, `app → shell`
   (shell подключает плагин `lab.android.application`).
-  Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/FEEDBACK.md`).
+  Адрес таблицы отзывов — `feedback.url` в `local.properties` (`../docs/setup/FEEDBACK.md`).
 
 ## Движок опытов
 - Логика отдельно от рисования (общее правило — `../CLAUDE.md`): в `timeline` и ниже нет Compose, направление пакетов
@@ -52,9 +52,9 @@ playground/              консольные примеры к урокам (о
 он стоит в уроке (`modules/lessons`). Рецепты и ошибки — карточками «На практике» со ссылкой на урок.
 
 ## «На практике» (теория курса)
-Общие правила карточек — `../docs/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
+Общие правила карточек — `../docs/product/content/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
 Понятие объясняет урок, карточка «На практике» — как применять, чинить, переводить проект; справочник собирается из
-уроков сам (`../docs/specs/reference.md`).
+уроков сам (`../docs/product/specs/reference.md`).
 - Фокус курса: каждая карточка помогает писать, читать или чинить многопоточный код с корутинами и Flow.
 - Разделы (список — в `docs/THEORY_PLAN.md`) — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
 - Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.

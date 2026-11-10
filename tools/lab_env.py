@@ -16,7 +16,7 @@ def course_root(course):
 
 
 def local_properties(course):
-    """Секреты и адреса курса (docs/DEPLOY.md, «Секреты»); нет файла — пусто."""
+    """Секреты и адреса курса (docs/setup/DEPLOY.md, «Секреты»); нет файла — пусто."""
     props = {}
     path = course_root(course) / "local.properties"
     for line in path.read_text().splitlines() if path.exists() else []:

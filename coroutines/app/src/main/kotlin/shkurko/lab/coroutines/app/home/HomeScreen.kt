@@ -23,7 +23,7 @@ import shkurko.lab.kit.shell.Route
 
 /**
  * Главный экран из lab-kit, три раздела: «Уроки» — над теорией, теория курса — «На практике», под ней — «Справочник».
- * Спека — docs/specs/home.md.
+ * Спека — docs/product/specs/home.md.
  */
 @Composable
 fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modifier = Modifier) {

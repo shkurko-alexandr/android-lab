@@ -6,9 +6,9 @@ description: Тестовый деплой курса (Coroutines Lab или Com
 # Тестовый деплой
 
 Скрипт собирает `:app:assembleRelease` (подпись — `release.*` в `<курс>/local.properties`) и через Apps Script
-(`deploy.url` в `<курс>/local.properties`, настройка и раскладка папок — `docs/DEPLOY.md`) кладёт на Диск:
+(`deploy.url` в `<курс>/local.properties`, настройка и раскладка папок — `docs/setup/DEPLOY.md`) кладёт на Диск:
 - в `courses/<курс>` (`config.updates.release`): `<курс>-lab-latest.apk`, `.md` — версия, дата, коммит,
-  «что нового» из `CHANGELOG.md` и вся история, `.update` — для автообновления (`docs/specs/updates.md`);
+  «что нового» из `CHANGELOG.md` и вся история, `.update` — для автообновления (`docs/product/specs/updates.md`);
 - в `data/<курс>/debug` (`config.updates.debug`): `<курс>-lab-latest-debug.apk` и его `.update`.
 
 После выкладки скрипт ставит git-тег `<курс>/vX.Y.Z` на текущий коммит и пушит его вместе с веткой. Если такой тег уже стоит
@@ -35,8 +35,8 @@ python3 .claude/skills/test-deploy/deploy.py --config  # только config.jso
 После — сообщить владельцу версию, коммит и ссылки на файлы из вывода.
 
 ## Если что-то не так
-- «нет deploy.url» / «не JSON» / «не знает folderId» — шаги из `docs/DEPLOY.md` (доступ «Все», новая версия
+- «нет deploy.url» / «не JSON» / «не знает folderId» — шаги из `docs/setup/DEPLOY.md` (доступ «Все», новая версия
   развёртывания).
 - APK не ставится поверх старого — у старого другая подпись (debug-сборка). Удаление стирает прогресс и очередь
   отзывов: только с согласия владельца, а на его телефоне — только debug-сборки (`--debug-only`).
-- Ключ подписи — `~/.android/android-lab-release.jks`; потерять его нельзя (см. `docs/DEPLOY.md`).
+- Ключ подписи — `~/.android/android-lab-release.jks`; потерять его нельзя (см. `docs/setup/DEPLOY.md`).

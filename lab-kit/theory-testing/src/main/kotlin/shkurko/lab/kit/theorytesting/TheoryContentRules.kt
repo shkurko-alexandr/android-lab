@@ -6,7 +6,7 @@ import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
- * Правила содержимого теории для всех курсов (текстом — docs/CARDS.md). Курс подключает их одним тестом:
+ * Правила содержимого теории для всех курсов (текстом — docs/product/content/CARDS.md). Курс подключает их одним тестом:
  * ```
  * class TheoryContentTest : TheoryContentRules() {
  *     override val theory = coroutinesTheory

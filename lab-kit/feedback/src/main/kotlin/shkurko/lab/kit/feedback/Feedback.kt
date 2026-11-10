@@ -47,7 +47,7 @@ data class Feedback(
         fun key(kind: FeedbackKind, topic: String, id: String): String =
             if (kind == FeedbackKind.Theory) id else "${kind.id}:$topic/$id"
 
-        /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/FEEDBACK.md). */
+        /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/setup/FEEDBACK.md). */
         val COLUMNS = listOf(
             "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
             "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",

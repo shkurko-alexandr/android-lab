@@ -31,7 +31,7 @@ install_course() {
   local course=$1
   cd "$REPO/$course"
   echo "Сборка $course и установка на ${SERIAL}…"
-  # время сборки — для автообновления: приложение сравнивает его с выложенным на Диск (docs/DEPLOY.md)
+  # время сборки — для автообновления: приложение сравнивает его с выложенным на Диск (docs/setup/DEPLOY.md)
   install() {
     ANDROID_SERIAL=$SERIAL ./gradlew :app:installDebug -Plab.buildTime="$(date +%s)" \
       -Plab.buildNumber="$(git rev-list --count HEAD)" 2>&1

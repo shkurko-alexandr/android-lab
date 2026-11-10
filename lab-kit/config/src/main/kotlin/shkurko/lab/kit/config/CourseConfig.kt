@@ -5,7 +5,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /**
- * Конфиг курса — `config.json` в папке `data/<курс>/config` на Диске (docs/DEPLOY.md).
+ * Конфиг курса — `config.json` в папке `data/<курс>/config` на Диске (docs/setup/DEPLOY.md).
  * Его читают и уже раздаваемые версии, поэтому поля только добавляются: незнакомые ключи пропускаем,
  * у каждого поля есть значение по умолчанию, переименование — новое поле рядом со старым.
  * ```json

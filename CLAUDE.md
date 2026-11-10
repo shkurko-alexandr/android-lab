@@ -11,14 +11,15 @@ compose/         Compose Lab — Jetpack Compose (своя Gradle-сборка)
 build-logic/     convention-плагины Gradle: lab.android.library, lab.kotlin.library (чистый Kotlin), lab.android.application, lab.course, lab.spotless
 lab-kit/         общие библиотеки shkurko.lab:design-system, :theory, :theory-testing, :feedback, :config, :updater, :shell
                  (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран;
-                 updater — автообновление с сервера обновлений, config — конфиг курса на Диске, docs/DEPLOY.md)
+                 updater — автообновление с сервера обновлений, config — конфиг курса на Диске, docs/setup/DEPLOY.md)
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки;
                  skills от Google — копия github.com/android/skills; правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
-docs/            specs/ — что задумано; CARDS.md — правила карточек; DESIGN.md — дизайн экранов; KOTLIN.md — идиомы кода;
-                 LESSONS.md — граф понятий уроков; TESTING.md — тесты; FEEDBACK.md, DEPLOY.md — отзывы и раздача;
-                 issues/ — все задачи (labkit/, coroutines/, compose/; оценка ICE и список — issues/README.md, tools/issues.py); reports/ — история развития;
-                 FUCKUPS.md — разбор промахов: почему случились, как не повторить (сверху — свежее)
+docs/            product/ — что делаем: specs/ (поведение ↔ тесты), content/ (CARDS.md — карточки, LESSONS.md — граф
+                 понятий уроков), DESIGN.md — дизайн экранов; code/ — KOTLIN.md (идиомы), TESTING.md (тесты);
+                 setup/ — FEEDBACK.md, DEPLOY.md (отзывы и раздача); history/ — FUCKUPS.md (разбор промахов, сверху —
+                 свежее), reports/ (история развития); backlog/ — все задачи (labkit/, coroutines/, compose/; оценка ICE
+                 и список — backlog/README.md, tools/issues.py)
 gradle/          libs.versions.toml — один каталог версий на все сборки
 .editorconfig    правила ktlint для всех сборок
 ```
@@ -39,26 +40,26 @@ gradle/          libs.versions.toml — один каталог версий н�
 - Идентификаторы в коде — на английском, имена тестов тоже.
 - Термины — **по-английски** (Race condition, Recomposition), рядом можно дать принятый перевод.
 - Цвета, шрифты, отступы — только из темы (`MaterialTheme`, `LabTheme`), без захардкоженных `sp` и `Color(...)` в экранах.
-- Дизайн экранов — по `docs/DESIGN.md`: бриф, зоны, варианты макетом до кода, самопроверка по скриншоту.
+- Дизайн экранов — по `docs/product/DESIGN.md`: бриф, зоны, варианты макетом до кода, самопроверка по скриншоту.
 
 ## Теория
 Механика — `lab-kit/theory`, проверки контента — `TheoryContentRules` (`lab-kit/theory-testing`), план курса —
-`<курс>/docs/THEORY_PLAN.md`. **Перед правкой или написанием карточек прочитай `docs/CARDS.md`** — правила текста,
+`<курс>/docs/THEORY_PLAN.md`. **Перед правкой или написанием карточек прочитай `docs/product/content/CARDS.md`** — правила текста,
 кода, `id`, оформления.
-Порядок уроков и что урок может показать до объяснения («магия») — `docs/LESSONS.md`; читать перед планом модулей
+Порядок уроков и что урок может показать до объяснения («магия») — `docs/product/content/LESSONS.md`; читать перед планом модулей
 и правкой уроков.
 
 ## Инженерные соглашения
 **Намерения и комментарии**
-- Что должно делать приложение — в `docs/specs/` нумерованными правилами со ссылкой на тест. Меняешь поведение —
+- Что должно делать приложение — в `docs/product/specs/` нумерованными правилами со ссылкой на тест. Меняешь поведение —
   правишь спеку в том же коммите; расхождение спеки с кодом — баг одного из них.
 - Комментарий в коде — только «почему», которое не видно из имён (ограничение платформы, неочевидный выбор).
   Не пересказывать код и не хранить историю («пробовали…», «раньше…») — её место в «Решениях» спеки.
 
-**Код** — идиомы Kotlin для каркаса: `docs/KOTLIN.md`.
+**Код** — идиомы Kotlin для каркаса: `docs/code/KOTLIN.md`.
 - Логика — в обычных классах с unit-тестами (`TheoryTopicReader`, `FeedbackDraftStore`, `LabNavigator`);
   Composable только рисует и передаёт события.
-- Одно понятие — одно имя: словарь «приложение ↔ код» — `docs/specs/README.md`, «Термины».
+- Одно понятие — одно имя: словарь «приложение ↔ код» — `docs/product/specs/README.md`, «Термины».
 - У каждого модуля свой корень пакета, не вложенный в чужой: `:core-engine` → `shkurko.lab.coroutines.core.engine`,
   `:app` → `shkurko.lab.coroutines.app` (`applicationId` — без `.app`; скрипты запускают `$PKG/$PKG.app.MainActivity`).
 - Файл — одна зона экрана или одно понятие: до ~400 строк и 11 функций, иначе резать (исключение — с причиной).
@@ -77,7 +78,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 - В приложение — только то, что просили. Отладочных функций для себя и скриптов не добавлять: проверять снаружи
   (adb-тапы, uiautomator, прогресс через `run-as`).
 
-**Баги и тесты** — как писать и проверять тесты: `docs/TESTING.md`.
+**Баги и тесты** — как писать и проверять тесты: `docs/code/TESTING.md`.
 - Баг → сначала тест, который его воспроизводит, потом исправление; вернуть старый код — тест должен упасть.
 - В `runTest` все диспетчеры — на часах теста; с настоящим потоком — ждать событие, а не время.
 - «Исправлено» — только после того, как воспроизвёл сценарий владельца (его шаги, его данные через `run-as`).
@@ -90,7 +91,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 
 **Внешние эффекты**
 - Экраны, которые что-то отправляют наружу (отзывы), проверять на эмуляторе с выключенной сетью; что ушло —
-  смотреть через `run-as`. Подробности для отзывов — `docs/FEEDBACK.md`, «Проверка на эмуляторе».
+  смотреть через `run-as`. Подробности для отзывов — `docs/setup/FEEDBACK.md`, «Проверка на эмуляторе».
 - UI-тесты, установка, пуш, деплой — см. «Сборка и проверка» и «Git».
 
 ## Сборка и проверка
@@ -122,10 +123,10 @@ ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:feedback:connectedDebugAndroidTe
   (подразделы `### Features` / `### Changes` / `### Fixes`, пустые не пишем). `/test-deploy` ставит на него тег.
 
 ## Отзывы и тестовая раздача
-- Skill `read-feedback` — отзывы из Google-таблицы курса (`docs/FEEDBACK.md`); skill `test-deploy` — раздача
-  (`docs/DEPLOY.md`). Деплой — только по явной просьбе владельца, после поднятия версии и записи в CHANGELOG.
-- Без кабеля — `deploy.py --debug-only` (`docs/DEPLOY.md`); это тоже выкладка наружу — только по просьбе владельца.
-- Секреты и адреса — только в `<курс>/local.properties` (не в git), раскладка ключей и подпись — `docs/DEPLOY.md`.
+- Skill `read-feedback` — отзывы из Google-таблицы курса (`docs/setup/FEEDBACK.md`); skill `test-deploy` — раздача
+  (`docs/setup/DEPLOY.md`). Деплой — только по явной просьбе владельца, после поднятия версии и записи в CHANGELOG.
+- Без кабеля — `deploy.py --debug-only` (`docs/setup/DEPLOY.md`); это тоже выкладка наружу — только по просьбе владельца.
+- Секреты и адреса — только в `<курс>/local.properties` (не в git), раскладка ключей и подпись — `docs/setup/DEPLOY.md`.
 
 ## Git
 - Каждый логический шаг — отдельный коммит с понятным русским сообщением.

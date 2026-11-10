@@ -8,7 +8,7 @@ import shkurko.lab.kit.shell.LabBuildInfo
 
 /**
  * Прогресс чтения, отзывы и scope приложения (карточка «applicationScope» в теории) — LabApplication
- * из ../lab-kit/shell. Адреса — local.properties (docs/FEEDBACK.md, docs/DEPLOY.md).
+ * из ../lab-kit/shell. Адреса — local.properties (docs/setup/FEEDBACK.md, docs/setup/DEPLOY.md).
  */
 class CoroutineLabApp : LabApplication() {
     override val buildInfo = LabBuildInfo(

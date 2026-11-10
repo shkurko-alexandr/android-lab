@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Список задач docs/issues по оценке ICE (правило — docs/issues/README.md).
+"""Список задач docs/backlog по оценке ICE (правило — docs/backlog/README.md).
 
-  python3 tools/issues.py          # пересобрать раздел «Список» в docs/issues/README.md
+  python3 tools/issues.py          # пересобрать раздел «Список» в docs/backlog/README.md
   python3 tools/issues.py --check  # только проверить: поля задач и список актуален (tools/check.sh)
   python3 tools/issues.py --top 10 # общий топ всех папок таблицей, без «Ждут условия»; README не трогает;
                                    # «Решает владелец» — отдельной таблицей ниже, топ 5
@@ -13,7 +13,7 @@ import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[1] / "docs/issues"
+ROOT = pathlib.Path(__file__).resolve().parents[1] / "docs/backlog"
 README = ROOT / "README.md"
 FOLDERS = {"labkit": "lab-kit и общее для курсов", "coroutines": "Coroutines Lab", "compose": "Compose Lab"}
 EASE = {"S": 5, "M": 3, "L": 1}
@@ -26,7 +26,7 @@ def main():
     check = "--check" in args
     issues, errors = read_issues()
     if errors:
-        sys.exit("Задачи с ошибками в полях (шаблон и «Оценка — ICE» — docs/issues/README.md):\n" + "\n".join(errors))
+        sys.exit("Задачи с ошибками в полях (шаблон и «Оценка — ICE» — docs/backlog/README.md):\n" + "\n".join(errors))
     if "--top" in args:
         print(render_top(issues, top_count(args)))
         return
@@ -35,7 +35,7 @@ def main():
     fresh = head + render(issues)
     if check:
         if fresh != text:
-            sys.exit("docs/issues/README.md: список задач устарел — python3 tools/issues.py")
+            sys.exit("docs/backlog/README.md: список задач устарел — python3 tools/issues.py")
         return
     README.write_text(fresh)
     print(f"Задач: {len(issues)} — список в {README.relative_to(ROOT.parents[1])}")
@@ -107,7 +107,7 @@ def score(issue):
 
 
 def priority(points):
-    """Порог — docs/issues/README.md, «Оценка»."""
+    """Порог — docs/backlog/README.md, «Оценка»."""
     return "высокий" if points >= 45 else "средний" if points >= 20 else "низкий"
 
 

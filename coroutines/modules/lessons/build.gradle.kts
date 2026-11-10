@@ -1,5 +1,5 @@
 // Уроки · Beta: лента урока из карточек теории и опытов. Пакеты: model — урок, шаги, модуль, граф понятий (без
-// Compose), content — уроки курса по модулям и словарь понятий, ui — экраны. Правила — ../docs/LESSONS.md.
+// Compose), content — уроки курса по модулям и словарь понятий, ui — экраны. Правила — ../docs/product/content/LESSONS.md.
 plugins {
     id("lab.android.library") // SDK, Compose, JUnit 5 — ../build-logic
 }

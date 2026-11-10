@@ -7,7 +7,7 @@ import shkurko.lab.coroutines.lessons.content.Course.where
 
 /**
  * Граф понятий: урок опирается только на введённое раньше, а до своего урока понятие встречается только в знакомой
- * форме («магия» с пояснением на месте) — docs/LESSONS.md. Курс — готовые уроки и уроки из плана
+ * форме («магия» с пояснением на месте) — docs/product/content/LESSONS.md. Курс — готовые уроки и уроки из плана
  * ([plannedLessons]); содержимое сканируется у готовых.
  */
 class LessonConceptsTest {

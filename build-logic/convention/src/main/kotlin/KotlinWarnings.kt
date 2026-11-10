@@ -2,7 +2,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
-/** Предупреждение компилятора Kotlin — ошибка сборки: устаревший API и лишнее не копятся (docs/KOTLIN.md). */
+/** Предупреждение компилятора Kotlin — ошибка сборки: устаревший API и лишнее не копятся (docs/code/KOTLIN.md). */
 fun Project.kotlinWarningsAsErrors() {
     tasks.withType<KotlinCompilationTask<*>>().configureEach {
         compilerOptions.allWarningsAsErrors.set(true)

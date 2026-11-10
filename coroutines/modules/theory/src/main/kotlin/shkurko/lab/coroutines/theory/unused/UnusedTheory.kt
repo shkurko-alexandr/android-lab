@@ -14,7 +14,7 @@ import shkurko.lab.kit.theory.TheoryPart
 /**
  * Не используется: карточки убранных разделов теории, которых нет в уроках (полностью или частично) — 17 штук.
  * Покрытые уроками удалены (0.43). Что взять в уроки, что удалить — решит владелец
- * (`docs/issues/coroutines/coroutines-024-unused-after-three-sections.md`). Ссылки `experimentTopic(N, …)` в них —
+ * (`docs/backlog/coroutines/coroutines-024-unused-after-three-sections.md`). Ссылки `experimentTopic(N, …)` в них —
  * на старые темы опытов, не на уроки; описания тем (`about`, комментарии) — ещё про полный состав.
  */
 val unusedTheoryParts: List<TheoryPart> = listOf(
