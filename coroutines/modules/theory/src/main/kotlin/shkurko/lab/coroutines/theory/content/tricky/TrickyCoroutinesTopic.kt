@@ -125,7 +125,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 log("C")
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(23, "\"Main.immediate\": порядок букв A…F в логе"),
+                lessonLink(23, "\"Main.immediate\": числа 1…5 в логе — порядок строк"),
             ),
         ),
         TheoryCard(

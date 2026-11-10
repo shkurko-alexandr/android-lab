@@ -60,8 +60,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Теория отстаёт от опытов](coroutines/coroutines-012-theory-behind-experiments.md) — **75** (3·5·5), высокий
-- [Опыты «под вопросом» — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
+- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
 - [Нестабильные тесты опытов на настоящих потоках](coroutines/coroutines-018-flaky-real-thread-tests.md) — **60** (4·5·3), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний
