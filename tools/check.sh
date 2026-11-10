@@ -1,5 +1,5 @@
 #!/bin/bash
-# Проверки кода во всех сборках (оба курса и lab-kit — он проверяется из курса): detekt, Android Lint и компиляция,
+# Проверки кода во всех сборках (оба курса и lab-kit — он проверяется из курса): формат и неиспользуемые импорты (ktlint через Spotless, и в тестах), detekt, Android Lint и компиляция,
 # где предупреждение Kotlin — ошибка; поля и список задач docs/backlog. Вызывает хук .githooks/pre-push; руками — перед пушем или после нового правила.
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 source "$ROOT/tools/env.sh"
@@ -14,7 +14,7 @@ lab_kit() {
         fi
     done
 }
-TASKS="detektDebug detektDebugUnitTest lintDebug assembleDebug compileDebugUnitTestKotlin"
+TASKS="spotlessCheck detektDebug detektDebugUnitTest lintDebug assembleDebug compileDebugUnitTestKotlin"
 status=0
 (cd "$ROOT/coroutines" && ./gradlew -q --continue $TASKS :code-extractor:detektMain :code-extractor:detektTest :code-extractor:lint :code-extractor:compileTestKotlin \
     $(lab_kit)) || status=1

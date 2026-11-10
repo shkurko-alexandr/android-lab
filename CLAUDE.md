@@ -84,7 +84,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 - «Исправлено» — только после того, как воспроизвёл сценарий владельца (его шаги, его данные через `run-as`).
 
 **Перед коммитом**
-- detekt, Android Lint и компиляция без предупреждений (`tools/check.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
+- Формат и неиспользуемые импорты (Spotless, и в тестах), detekt, Android Lint и компиляция без предупреждений (`tools/check.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
   в новом клоне подключить: `git config core.hooksPath .githooks`). Новое правило — по одному, с исправлением всех находок.
 - Смотреть код возврата, а не хвост вывода: `./gradlew … | tail` скрывает падение.
 - `git diff --stat`: неожиданные удаления значат, что файл перезаписан, а не поправлен.
@@ -102,7 +102,7 @@ cd coroutines                            # или compose; lab-kit провер�
 ./gradlew testDebugUnitTest              # все тесты курса и lab-kit
 ./gradlew spotlessApply                  # отформатировать код (ktlint, правила — .editorconfig)
 ./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
-../tools/check.sh                        # detekt, Lint, сборка без предупреждений — оба курса и lab-kit; его же запускает pre-push
+../tools/check.sh                        # Spotless, detekt, Lint, сборка без предупреждений — оба курса и lab-kit; его же запускает pre-push
 ./gradlew :app:assembleDebug
 ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:feedback:connectedDebugAndroidTest  # UI-тесты модуля
 ```
