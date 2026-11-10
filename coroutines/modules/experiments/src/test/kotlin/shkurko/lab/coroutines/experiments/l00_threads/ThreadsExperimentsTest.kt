@@ -1,11 +1,13 @@
 package shkurko.lab.coroutines.experiments.l00_threads
 
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -17,7 +19,9 @@ import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
  */
 class ThreadsExperimentsTest {
 
+    // Все опыты подряд в настоящем времени: ~20 с без нагрузки, у каждого свой предел MAX_MS
     @Test
+    @Timeout(180, unit = TimeUnit.SECONDS)
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
         uiThread = Executor { it.run() } // в JVM нет главного Looper
         val ids = threadsExperiments.experimentIds

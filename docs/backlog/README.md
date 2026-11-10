@@ -42,7 +42,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## lab-kit и общее для курсов — `labkit/`
 
-- [Таймаут JUnit на каждый тест](labkit/labkit-019-junit-default-timeout.md) — **60** (3·4·5), высокий
 - [detekt и Android Lint — для кода тестов](labkit/labkit-020-lint-for-tests.md) — **48** (4·4·3), высокий
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
 - [Факапы — по файлу на разбор, проще и структурнее](labkit/labkit-023-fuckups-as-files.md) — **45** (3·5·3), высокий

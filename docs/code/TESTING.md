@@ -58,6 +58,12 @@ worker.join()
 никогда», а не «медленно»: если ждём, пока работа идёт, большой предел замедляет только падающий прогон.
 Опыт кончается за ~7 с — предел 60 с, а не 15 (`ENDLESS_AFTER_MS` в `ExperimentRunOfTopicsTest`).
 
+**Каждый тест — не дольше 10 с** (`junit.jupiter.execution.timeout.default` в `build-logic/.../JUnit5.kt`): зависший
+тест падает сам, с именем, а не держит весь прогон. Тест идёт в своём потоке (`SEPARATE_THREAD`), поэтому падает
+и бесконечный цикл, который не откликается на interrupt. Тесту на настоящих потоках, которому нужно больше, —
+`@Timeout` с причиной в комментарии (`ThreadsExperimentsTest`, `ExperimentRunOfTopicsTest`). У `runTest` свой
+предел 60 с, но раньше срабатывает предел JUnit.
+
 ## 4. Раскладка и имена
 - Пакеты тестов повторяют пакеты кода, класс тестов — на класс кода: `…/engine/run/ExperimentRunner.kt` →
   `src/test/…/engine/run/ExperimentRunnerTest.kt`. Общие помощники — в `testutil/` модуля.

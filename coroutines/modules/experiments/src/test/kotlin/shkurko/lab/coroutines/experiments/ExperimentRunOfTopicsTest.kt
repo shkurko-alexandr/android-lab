@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.experiments
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.Screen
@@ -39,7 +41,11 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 
-/** Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. */
+/**
+ * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки.
+ * Таймаут больше общего: первый тест класса ждёт прогон всех опытов ([allRuns]) до [ENDLESS_AFTER_MS] настоящего времени.
+ */
+@Timeout(120, unit = TimeUnit.SECONDS)
 class ExperimentRunOfTopicsTest {
 
     /** [step] — номер шага опыта; null — все по очереди, как кнопкой. */

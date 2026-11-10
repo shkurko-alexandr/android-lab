@@ -13,5 +13,11 @@ fun Project.junit5() {
         "testImplementation"(libs.findLibrary("junit-jupiter").get())
         "testRuntimeOnly"(libs.findLibrary("junit-platform-launcher").get())
     }
-    tasks.withType<Test>().configureEach { useJUnitPlatform() }
+    tasks.withType<Test>().configureEach {
+        useJUnitPlatform()
+        // Зависший тест падает сам с именем, а не держит весь прогон. Свой поток: цикл без точек прерывания
+        // на interrupt не откликается. Тестам на настоящих потоках — явный @Timeout с причиной.
+        systemProperty("junit.jupiter.execution.timeout.default", "10 s")
+        systemProperty("junit.jupiter.execution.timeout.thread.mode.default", "SEPARATE_THREAD")
+    }
 }
