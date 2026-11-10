@@ -3,7 +3,8 @@
 
   python3 tools/issues.py          # пересобрать раздел «Список» в docs/issues/README.md
   python3 tools/issues.py --check  # только проверить: поля задач и список актуален (tools/check.sh)
-  python3 tools/issues.py --top 10 # общий топ всех папок таблицей, без «Ждут условия»; README не трогает
+  python3 tools/issues.py --top 10 # общий топ всех папок таблицей, без «Ждут условия»; README не трогает;
+                                   # «Решает владелец» — отдельной таблицей ниже, топ 5
 
 Оценка = Влияние × Уверенность × Лёгкость (1–5); Лёгкость — из Сложности, приоритет — из оценки. Считаются здесь,
 в задачах не хранятся: одно значение — одно место.
@@ -17,6 +18,7 @@ README = ROOT / "README.md"
 FOLDERS = {"labkit": "lab-kit и общее для курсов", "coroutines": "Coroutines Lab", "compose": "Compose Lab"}
 EASE = {"S": 5, "M": 3, "L": 1}
 LIST_START = "# Список"
+DECISIONS_TOP = 5
 
 
 def main():
@@ -47,15 +49,30 @@ def top_count(args):
 
 
 def render_top(issues, count):
-    """Топ всех папок одной таблицей — для ответа «ICE топ задач» без ручной склейки."""
-    ready = sorted((i for i in issues if not i["condition"]), key=lambda i: (-score(i), i["file"]))
-    lines = ["| # | Задача | Метка | ICE | И·У·Л | Приоритет |", "|---|---|---|---|---|---|"]
+    """Топ всех папок: что можно делать — одной таблицей, что ждёт решения владельца — отдельной ниже."""
+    ready = by_score(i for i in issues if not i["condition"] and not i["decision"])
+    waiting = by_score(i for i in issues if not i["condition"] and i["decision"])
+    lines = ["| # | Задача | Метка | ICE | В·У·Л | Приоритет |", "|---|---|---|---|---|---|"]
     for n, i in enumerate(ready[:count], 1):
         points = score(i)
-        label = "-".join(i["file"].split("/")[1].split("-")[:2])
-        parts = f"{i['impact']}·{i['confidence']}·{i['ease']}"
-        lines.append(f"| {n} | {i['title']} | {label} | **{points}** | {parts} | {priority(points)} |")
+        lines.append(f"| {n} | {i['title']} | {label(i)} | **{points}** | {parts(i)} | {priority(points)} |")
+    if waiting:
+        lines += ["", "Ждут решения владельца:", "", "| # | Задача | Метка | ICE | Что решить |", "|---|---|---|---|---|"]
+        for n, i in enumerate(waiting[:DECISIONS_TOP], 1):
+            lines.append(f"| {n} | {i['title']} | {label(i)} | **{score(i)}** | {i['decision']} |")
     return "\n".join(lines)
+
+
+def by_score(issues):
+    return sorted(issues, key=lambda i: (-score(i), i["file"]))
+
+
+def label(issue):
+    return "-".join(issue["file"].split("/")[1].split("-")[:2])
+
+
+def parts(issue):
+    return f"{issue['impact']}·{issue['confidence']}·{issue['ease']}"
 
 
 def read_issues():
@@ -80,6 +97,7 @@ def read_issues():
                 errors.append(f"{name}: «Сложность» — S, M или L")
             issue["ease"] = EASE.get(size, 0)
             issue["condition"] = fields.get("Условие", "").strip()
+            issue["decision"] = fields.get("Решает владелец", "").strip()
             issues.append(issue)
     return issues, errors
 
