@@ -74,6 +74,24 @@ dependencies {
     "debugImplementation"(libs.findLibrary("androidx-compose-ui-tooling").get())
 }
 
+// detekt разбирает код с типами, а BuildConfig — Java, которую генерирует сборка: плагин detekt кладёт в classpath
+// только Kotlin-классы, и ссылки на BuildConfig для него «unresolved» — анализ таких файлов неточный.
+// Явный from() заменяет classpath плагина (convention), поэтому собираем его целиком: Kotlin, библиотеки и javac.
+// android.enableBuildConfigAsBytecode не подходит: в AGP 9.4 экспериментальный, с предупреждением в каждой сборке,
+// и BuildConfig всё равно остаётся .java.
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    val variant = name.removePrefix("detekt")
+    val javac = "compile${variant}JavaWithJavac"
+    if (javac in tasks.names) {
+        val kotlin = tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>("compile${variant}Kotlin")
+        classpath.from(
+            kotlin.flatMap { it.destinationDirectory },
+            kotlin.map { it.libraries },
+            tasks.named<JavaCompile>(javac).flatMap { it.destinationDirectory },
+        )
+    }
+}
+
 // Android Lint — ворота, как detekt: предупреждение — ошибка, без baseline. «Вышла новая версия» не проверяем:
 // обновляемся осознанно, а проверка иначе падала бы сама по себе, когда выходит новая версия.
 android {

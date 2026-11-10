@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.SavedState
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
+import kotlinx.serialization.serializer
 
 /**
  * Навигация намеренно простая: стек экранов [Route] — список Navigation 3, «назад» снимает верхний. Его рисует
@@ -70,9 +71,9 @@ fun rememberLabNavigator(start: Route = Route.Home): LabNavigator {
  * не знает (стек сохранила старая), он не прочитал бы и уронил приложение — здесь такой ключ пропускается.
  */
 private fun backStackSaver(start: Route) = listSaver<SnapshotStateList<NavKey>, SavedState>(
-    save = { stack -> stack.map { encodeToSavedState(Route.serializer(), it as Route) } },
+    save = { stack -> stack.map { encodeToSavedState(serializer<Route>(), it as Route) } },
     restore = { saved ->
-        saved.mapNotNull { runCatching { decodeFromSavedState(Route.serializer(), it) }.getOrNull() }
+        saved.mapNotNull { runCatching { decodeFromSavedState(serializer<Route>(), it) }.getOrNull() }
             .ifEmpty { listOf(start) }
             .toMutableStateList<NavKey>()
     },
