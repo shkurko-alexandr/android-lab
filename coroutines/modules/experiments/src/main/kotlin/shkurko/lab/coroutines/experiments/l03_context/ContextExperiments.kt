@@ -1,12 +1,9 @@
 package shkurko.lab.coroutines.experiments.l03_context
 
-import kotlin.coroutines.ContinuationInterceptor
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -28,29 +25,22 @@ val contextExperiments = ExperimentTopic(
             Experiment(
                 id = "context-elements",
                 title = "Контекст по ключам",
-                description = "Контекст — набор элементов по ключам, как map: каждый достаём через " +
-                    "context[Ключ] — Job (сама корутина), имя, обработчик ошибок (его добавил scope экрана), " +
-                    "диспетчер (ключ ContinuationInterceptor). + заменяет элемент с тем же ключом: имя A → B; " +
-                    "minusKey убирает элемент.",
+                description = "Контекст — набор элементов по ключам, как map: корутина \"feed\" достаёт через " +
+                    "context[Ключ] свой Job и имя, потом складывает контекст с CoroutineName(\"img\"). Какое " +
+                    "имя будет в сумме, какое — в самом context? Предскажи и запусти.",
                 timeline = null,
             ) {
-                scope.launch(CoroutineName("A")) {
+                scope.launch(CoroutineName("feed")) {
                     watch()
-                    val context = currentCoroutineContext()
+                    val context = coroutineContext
                     val job = context[Job]
                     log("Job активен: ${job?.isActive}")
                     log("имя: ${context[CoroutineName]?.name}")
-                    val handler =
-                        context[CoroutineExceptionHandler]
-                    log("обработчик ошибок: ${handler != null}")
-                    val interceptor =
-                        context[ContinuationInterceptor]
-                    log("ContinuationInterceptor: $interceptor")
-                    val renamed = context + CoroutineName("B")
-                    val newName = renamed[CoroutineName]?.name
-                    log("после +: $newName")
-                    val noName = context.minusKey(CoroutineName)
-                    log("minusKey: ${noName[CoroutineName]}")
+                    val sum = context + CoroutineName("img")
+                    val first = sum[CoroutineName]?.name
+                    log("имя в сумме: $first")
+                    val second = context[CoroutineName]?.name
+                    log("имя в context: $second")
                 }
             },
 
@@ -58,28 +48,29 @@ val contextExperiments = ExperimentTopic(
                 id = "inheritance",
                 title = "Наследование",
                 logThreads = true,
-                description = "Ребёнок наследует контекст родителя — имя, диспетчер, — но получает СВОЙ Job: " +
-                    "на таймлайне у каждого ребёнка своя дорожка под parent. Первый ребёнок без своего " +
-                    "имени — его дорожка и строки лога тоже \"parent\". Второй задаёт имя child2, " +
-                    "остальное — от родителя.",
+                description = "Корутина \"feed\" на Default запускает двух детей: первый — без своего " +
+                    "имени, второй — с CoroutineName(\"img\"). Какое имя и чей Job у первого, на каких потоках " +
+                    "пойдут оба? Предскажи и запусти.",
             ) {
-                val parentContext = CoroutineName("parent") +
+                val parentContext = CoroutineName("feed") +
                     Dispatchers.Default
                 scope.launch(parentContext) {
                     watch()
-                    val parentJob = coroutineContext.job
+                    val parentJob = coroutineContext[Job]
                     launch {
                         watch()
-                        val ctx = currentCoroutineContext()
+                        val ctx = coroutineContext
                         val name = ctx[CoroutineName]?.name
-                        log("child1: имя $name — от родителя")
-                        val ownJob = ctx.job !== parentJob
-                        log("child1: свой Job? $ownJob")
+                        log("первый: имя $name")
+                        val ownJob = ctx[Job] !== parentJob
+                        log("первый: свой Job? $ownJob")
                         pause(500)
                     }
-                    launch(CoroutineName("child2")) {
+                    launch(CoroutineName("img")) {
                         watch()
-                        log("child2: имя своё, поток — его")
+                        val ctx = coroutineContext
+                        val name = ctx[CoroutineName]?.name
+                        log("второй: имя $name")
                         pause(700)
                     }
                     bodyFinished()

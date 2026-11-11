@@ -82,7 +82,12 @@ object Concepts {
         later = listOf(dispatcher),
         markers = listOf(stem("контекст"), api("CoroutineContext"), api("coroutineContext")),
     )
-    val coroutineName = concept("CoroutineName", coroutineContext, markers = listOf(api("CoroutineName")))
+    val coroutineName = concept(
+        "CoroutineName",
+        coroutineContext,
+        companionOf = coroutineContext,
+        markers = listOf(api("CoroutineName")),
+    )
     val contextInheritance = concept(
         "наследование контекста",
         coroutineContext,
