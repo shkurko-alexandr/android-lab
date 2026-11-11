@@ -105,10 +105,13 @@ private val cancelIsRequest = Lesson(
                 id = "which-loop-stops-check",
                 title = "Какой остановится",
                 subtitle = "проверь себя",
-                question = "Корутину отменили на 1-й секунде. Какие циклы остановятся?\n" +
-                    "1. `repeat(5) { delay(1000) }`\n" +
-                    "2. `repeat(5) { blur(row) }` — счёт по 1 с\n" +
-                    "3. `repeat(5) { ensureActive(); blur(row) }`",
+                question = "Корутину отменили на 1-й секунде. Какие циклы остановятся?",
+                code = "// 1\n" +
+                    "repeat(5) { delay(1000) }\n" +
+                    "// 2: blur — счёт по 1 с\n" +
+                    "repeat(5) { blur(row) }\n" +
+                    "// 3\n" +
+                    "repeat(5) { ensureActive(); blur(row) }",
                 definition = "1. Да: `delay` видит флаг и выходит.\n" +
                     "2. Нет: досчитает все 5 с — suspend-вызовов и проверок нет.\n" +
                     "3. Да, после текущего шага: `ensureActive()` — в начале следующего.",

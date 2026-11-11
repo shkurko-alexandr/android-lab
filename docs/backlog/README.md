@@ -51,6 +51,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Сигнатура нового API на карточке — свёрнутым блоком](labkit/labkit-029-api-signature-on-card.md) — **27** (3·3·3), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий
+- [Три чтения: режим со скриншотами — вёрстка глазами редактора](labkit/labkit-030-content-review-screens-mode.md) — **12** (2·2·3), низкий
 - [Пустая звезда на кнопке отзыва вместо «Оценить»](labkit/labkit-003-feedback-empty-star.md) — **10** (1·2·5), низкий
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий
 - [Разные модели карточек теории](labkit/labkit-001-typed-theory-cards.md) — **6** (2·3·1), низкий
@@ -60,7 +61,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 Ждут условия:
 - [Граф понятий уроков — в lab-kit](labkit/labkit-008-concept-graph-to-lab-kit.md) — когда Compose Lab начнёт уроки
 - [Цвет плашки курса — из курса](labkit/labkit-010-course-badge-color.md) — с третьим курсом
-- [Три чтения: лог опыта и скриншоты «проверь себя» в выгрузке](labkit/labkit-028-content-review-log-and-screens.md) — делать до модуля 4 в `coroutines-041` (решение владельца 2026-11-11) — меньше ложных замечаний читателей
 
 ## Coroutines Lab — `coroutines/`
 

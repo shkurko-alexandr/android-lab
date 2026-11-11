@@ -1,5 +1,6 @@
 package shkurko.lab.kit.theorytesting
 
+import kotlin.math.roundToInt
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.kit.theory.Theory
@@ -109,6 +110,46 @@ abstract class TheoryContentRules {
     }
 
     @Test
+    fun answerOptionWithCodeFitsOneLine() {
+        // варианты ответа «1. `код`» в вопросе сравнивают глазами: перенесённый на вторую строку разъезжается
+        // с соседями. Вариант-предложение с кодом внутри и пояснительные списки переносятся как обычный текст.
+        val long = cards.flatMap { card ->
+            card.question.orEmpty().lines().filter { listItem.containsMatchIn(it) }
+                .map { it to ListItemWidth.of(it) }
+                .filter { (_, width) -> width.isCodeOption && width.total > MAX_LIST_ITEM_WIDTH }
+                .map { (line, width) -> "${card.title}: «$line» (${width.total.roundToInt()})" }
+        }
+        assertTrue(
+            long.isEmpty(),
+            "Вариант ответа с кодом не влезает в строку (≤ $MAX_LIST_ITEM_WIDTH моноширинных знаков):\n" +
+                long.joinToString("\n"),
+        )
+    }
+
+    /**
+     * Ширина пункта списка в моноширинных знаках шрифта текста: код в тексте — моноширинный того же размера (16 sp),
+     * буква обычного текста — ~0,9 его ширины.
+     */
+    private class ListItemWidth(val code: Int, val text: Int, val startsWithCode: Boolean) {
+        val total: Double get() = code + text * TEXT_TO_CODE_WIDTH
+
+        /** Вариант — сам код (может, с короткой припиской), а не предложение, где код — одно из слов. */
+        val isCodeOption: Boolean get() = startsWithCode
+
+        companion object {
+            fun of(line: String): ListItemWidth {
+                val item = line.replaceFirst(listItem, "").replace("**", "")
+                val parts = item.split('`')
+                return ListItemWidth(
+                    startsWithCode = item.startsWith('`'),
+                    code = parts.filterIndexed { i, _ -> i % 2 == 1 }.sumOf { it.length },
+                    text = parts.filterIndexed { i, _ -> i % 2 == 0 }.sumOf { it.length },
+                )
+            }
+        }
+    }
+
+    @Test
     fun codeBackticksAreClosed() {
         val broken = cards.filter { card ->
             listOfNotNull(card.definition, card.question).any {
@@ -182,5 +223,16 @@ abstract class TheoryContentRules {
 
         /** Описание на стартовом экране темы — 1–2 коротких предложения. */
         const val MAX_ABOUT_LENGTH = 160
+
+        /** Пункт списка, как его рисует карточка: «• » или «1. ». */
+        val listItem = Regex("""^(• |\d+\. )""")
+
+        /**
+         * Строка пункта на телефоне 393 dp: экран минус поля (2 × 16), поля карточки (2 × 20) и маркер (18) — ~303 dp;
+         * моноширинный знак 16 sp — ~9,6 dp, итого 31.
+         */
+        const val MAX_LIST_ITEM_WIDTH = 31
+
+        const val TEXT_TO_CODE_WIDTH = 0.9
     }
 }
