@@ -21,7 +21,7 @@
 
 1. Теория, раздел «Корутины» → «Отмена и ошибки»: Cancellation, CancellationException, NonCancellable, withTimeout.
 2. Открой `Cancellation.kt` — что изучаем: `crunch`, `crunchCancellable`, `sleepInterruptible`, `catching`.
-   Опыты экрана — в `CancellationExperiments.kt`; пул из одного потока и `cancelAfter` — в `CancellationSupport.kt`.
+   Опыты экрана и `cancelAfter` — в `CancellationExperiments.kt`; пул из одного потока — в `CancellationSupport.kt`.
 3. В приложении по каждому опыту: прочитай описание → **предскажи** таймлайн → запусти → сравни.
    - Опыт 1: у двух циклов одна разница — `ensureActive()`. Сравни, где кончается полоса после отмены на 1-й секунде.
    - Опыт 2: две корутины на одном потоке `single` чередуются благодаря `yield()`.

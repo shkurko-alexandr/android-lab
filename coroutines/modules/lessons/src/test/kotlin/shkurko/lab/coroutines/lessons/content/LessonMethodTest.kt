@@ -100,5 +100,5 @@ class LessonMethodTest {
 private object MethodDebt {
     val undefined: Set<Int> = setOf(19, 29, 46)
     val overloaded: Set<Int> = emptySet()
-    val noPrediction: Set<Int> = (14..47).toSet()
+    val noPrediction: Set<Int> = (18..47).toSet()
 }

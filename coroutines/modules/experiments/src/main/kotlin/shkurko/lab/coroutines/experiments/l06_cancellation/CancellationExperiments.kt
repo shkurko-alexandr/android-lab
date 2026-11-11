@@ -1,10 +1,14 @@
 package shkurko.lab.coroutines.experiments.l06_cancellation
 
+import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -14,6 +18,7 @@ import kotlinx.coroutines.yield
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 6: опыты для экрана. Что изучаем — в Cancellation.kt.
 
@@ -27,33 +32,53 @@ val cancellationExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "cpu-loop-ignores-cancel",
-                title = "CPU-цикл и отмена",
-                description = "Два цикла считают 3 с на Default (6 шагов по 0,5 с), через 1 с их отменяют. " +
-                    "\"crunch\" без точек приостановки и проверок об отмене не знает: в логе шаги идут и после " +
-                    "отмены, уже с isActive=false, дорожка в ⊘ до конца. \"checked\" вызывает ensureActive() " +
-                    "на каждом шаге — обрывается сразу.",
-                timeline = Timeline(startWindow = 4.seconds),
+                title = "Отмена и два цикла",
+                description = "Два цикла по 6 шагов на Default: \"download\" на каждом шаге ждёт delay(500), " +
+                    "\"previews\" считает 0,5 с. Через 1,2 с обоих отменяют. Что напишет лог каждого цикла " +
+                    "после отмены? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val cpu = Dispatchers.Default
-                val deaf = CoroutineName("crunch")
-                val a = scope.launch(cpu + deaf) {
+                val download = CoroutineName("download")
+                val waits = scope.launch(cpu + download) {
                     watch()
                     repeat(6) { i ->
-                        crunch(500)
-                        log("шаг ${i + 1}, isActive=$isActive")
+                        pause(500)
+                        log("шаг ${i + 1}")
                     }
                     log("после цикла")
                 }
-                val checked = CoroutineName("checked")
-                val b = scope.launch(cpu + checked) {
+                val previews = CoroutineName("previews")
+                val counts = scope.launch(cpu + previews) {
                     watch()
                     repeat(6) { i ->
-                        crunchCancellable(500)
+                        crunch(500)
                         log("шаг ${i + 1}")
                     }
-                    log("после цикла — не выполнится")
+                    log("после цикла")
                 }
-                cancelAfter(scope, 1000, a, b)
+                cancelAfter(scope, 1200, waits, counts)
+            },
+
+            Experiment(
+                id = "loop-checks-cancel",
+                title = "Цикл с проверкой",
+                description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1,2 с " +
+                    "корутину отменяют. Сколько шагов успеет записать лог? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 2.seconds, logEnds = true),
+            ) {
+                val cpu = Dispatchers.Default
+                val previews = CoroutineName("previews")
+                val job = scope.launch(cpu + previews) {
+                    watch()
+                    repeat(6) { i ->
+                        ensureActive()
+                        crunch(500)
+                        log("шаг ${i + 1}")
+                    }
+                    log("после цикла")
+                }
+                cancelAfter(scope, 1200, job)
             },
 
             Experiment(
@@ -103,29 +128,29 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "catch-swallows-cancel",
                 title = "catch глотает отмену",
-                description = "Обе корутины ждут в try, через 1 с их отменяют. \"swallow\" ловит Exception — " +
-                    "а CancellationException тоже Exception: отмена проглочена, корутина считает дальше. " +
-                    "\"fixed\" ловит через catching(): ошибки ловит, отмену пробрасывает.",
-                timeline = Timeline(startWindow = 3.seconds),
+                description = "Обе корутины грузят ленту 3 с, через 1 с их отменяют. \"swallow\" ловит Exception, " +
+                    "\"fixed\" — только IOException; после загрузки обе пишут ленту в кэш. Что напишет в лог " +
+                    "каждая? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
-                val cpu = Dispatchers.Default
-                val name = CoroutineName("swallow")
-                val a = scope.launch(cpu + name) {
+                val a = scope.launch(CoroutineName("swallow")) {
                     watch()
-                    try {
-                        pause(3000)
+                    val feed = try {
+                        loadFeed()
                     } catch (e: Exception) {
-                        log("поймал ${e::class.simpleName}")
+                        log("поймал исключение")
+                        emptyList()
                     }
-                    repeat(3) { i ->
-                        crunch(500)
-                        log("шаг ${i + 1}, isActive=$isActive")
-                    }
+                    log("пишу в кэш: $feed")
                 }
                 val b = scope.launch(CoroutineName("fixed")) {
                     watch()
-                    catching { pause(3000) }
-                    log("не выполнится")
+                    val feed = try {
+                        loadFeed()
+                    } catch (e: IOException) {
+                        emptyList()
+                    }
+                    log("пишу в кэш: $feed")
                 }
                 cancelAfter(scope, 1000, a, b)
             },
@@ -136,6 +161,7 @@ val cancellationExperiments = ExperimentTopic(
                 description = "Через 1 с обе корутины отменяют, в finally они сохраняют данные 0,5 с. " +
                     "\"plain\": delay в отменённой корутине сразу бросает исключение — \"сохранено\" " +
                     "не появится. \"safe\": withContext(NonCancellable) даёт уборке дойти до конца.",
+                timeline = Timeline(logEnds = true),
             ) {
                 val a = scope.launch(CoroutineName("plain")) {
                     watch()
@@ -168,51 +194,44 @@ val cancellationExperiments = ExperimentTopic(
                 description = "Загрузка на 3 с с лимитом 1 с. withTimeout бросает TimeoutCancellationException — " +
                     "это отмена: корутина ✕, ошибки в логе нет. withTimeoutOrNull возвращает null, " +
                     "и корутина работает дальше.",
+                timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("timeout")) {
                     watch()
-                    withTimeout(1000) { pause(3000) }
-                    log("не выполнится")
+                    val feed = withTimeout(1000) {
+                        pause(3000)
+                        "лента"
+                    }
+                    log("показываю: $feed")
                 }
                 scope.launch(CoroutineName("orNull")) {
                     watch()
-                    val data = withTimeoutOrNull(1000) {
+                    val feed = withTimeoutOrNull(1000) {
                         pause(3000)
-                        "данные"
+                        "лента"
                     }
-                    log("результат: $data")
+                    log("показываю: $feed")
                 }
             },
 
             Experiment(
                 id = "timeout-deaf-loop",
                 title = "Таймаут и цикл",
-                description = "Оба цикла считают 3 с на Default под withTimeout(1 с). \"deaf\" отмену не " +
-                    "проверяет: досчитывает все 3 с, и withTimeout возвращает результат, будто таймаута не " +
-                    "было. \"checked\" с ensureActive() обрывается на 1-й секунде.",
+                description = "Цикл считает превью 3 с на Default без проверок отмены, вокруг — withTimeout(1000). " +
+                    "Когда закончится withTimeout и что напишет лог: результат или ничего? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val cpu = Dispatchers.Default
-                scope.launch(cpu + CoroutineName("deaf")) {
+                scope.launch(cpu + CoroutineName("previews")) {
                     watch()
                     val data = withTimeout(1000) {
                         repeat(6) { i ->
                             crunch(500)
                             log("шаг ${i + 1}")
                         }
-                        "данные"
+                        "превью"
                     }
                     log("результат: $data")
-                }
-                scope.launch(cpu + CoroutineName("checked")) {
-                    watch()
-                    withTimeout(1000) {
-                        repeat(6) { i ->
-                            crunchCancellable(500)
-                            log("шаг ${i + 1}")
-                        }
-                    }
-                    log("не выполнится")
                 }
             },
 
@@ -251,4 +270,22 @@ val cancellationExperiments = ExperimentTopic(
             },
         )
     }
+}
+
+/** Загрузка ленты: 3 с ожидания ответа. */
+private suspend fun Tracer.loadFeed(): List<String> {
+    pause(3000, "загрузка")
+    return listOf("post 1", "post 2")
+}
+
+/** Отменить [jobs] через [ms] — как пользователь, который ушёл с экрана. */
+private fun Tracer.cancelAfter(
+    scope: CoroutineScope,
+    ms: Long,
+    vararg jobs: Job,
+) = scope.launch(CoroutineName("user")) {
+    watch()
+    pause(ms)
+    log("cancel()")
+    jobs.forEach { it.cancel() }
 }

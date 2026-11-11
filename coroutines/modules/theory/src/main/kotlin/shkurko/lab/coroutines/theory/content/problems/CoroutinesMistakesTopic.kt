@@ -138,8 +138,27 @@ val coroutinesMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(14, "CPU-цикл без проверок не останавливается; с ensureActive — сразу"),
+                lessonLink(14, "Цикл без проверок не останавливается; с ensureActive — на следующем шаге"),
             ),
+        ),
+        TheoryCard(
+            id = "blocking-call-ignores-cancel",
+            title = "Блокирующий вызов и отмена",
+            subtitle = "старый SDK, Thread.sleep",
+            definition = "Блокирующий вызов флаг отмены не видит: корутина досидит в нём до конца. " +
+                "`runInterruptible` при отмене прерывает поток — вызов бросит `InterruptedException`, и " +
+                "корутина остановится. Помогает, если код слышит прерывание потока.",
+            bad = """
+                // cancel() ждёт конца вызова
+                withContext(Dispatchers.IO) {
+                    legacy.download(file)
+                }
+            """.trimIndent(),
+            good = """
+                runInterruptible(Dispatchers.IO) {
+                    legacy.download(file)
+                }
+            """.trimIndent(),
         ),
         TheoryCard(
             id = "suspend-call-in-finally",

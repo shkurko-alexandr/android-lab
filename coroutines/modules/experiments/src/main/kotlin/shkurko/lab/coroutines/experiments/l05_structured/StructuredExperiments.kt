@@ -96,34 +96,60 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-down",
                 title = "Отмена идёт вниз",
-                description = "Через 1 с отменяем родителя. Отмена автоматически распространяется на всех детей " +
-                    "и внуков. Отменять каждого вручную не нужно.",
-                timeline = Timeline(logEnds = true),
-            ) {
-                val name = CoroutineName("parent")
-                val parent = scope.launch(name) {
-                    watch()
-                    launch(CoroutineName("child A")) {
-                        watch()
-                        launch(CoroutineName("grandchild")) {
+                description = "Корутина \"feed\": ребёнок \"images\" с внуком \"preview\" и ребёнок \"posts\". " +
+                    "Шаг «Отменить родителя» отменяет \"feed\", шаг «Отменить ребёнка» — только \"images\". " +
+                    "Кто остановится в каждом шаге? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
+                steps = listOf(
+                    ExperimentStep("Отменить родителя") {
+                        val feed = scope.launch(CoroutineName("feed")) {
                             watch()
-                            pause(5000)
+                            launch(CoroutineName("images")) {
+                                watch()
+                                launch(CoroutineName("preview")) {
+                                    watch()
+                                    pause(3000)
+                                }
+                                pause(3000)
+                            }
+                            launch(CoroutineName("posts")) {
+                                watch()
+                                pause(3000)
+                            }
+                            bodyFinished()
                         }
-                        pause(5000)
-                    }
-                    launch(CoroutineName("child B")) {
-                        watch()
-                        pause(5000)
-                    }
-                    bodyFinished()
-                }
-                scope.launch(CoroutineName("canceller")) {
-                    watch()
-                    pause(1000)
-                    log("parent.cancel()")
-                    parent.cancel()
-                }
-            },
+                        scope.launch(CoroutineName("canceller")) {
+                            watch()
+                            pause(1000)
+                            log("feed.cancel()")
+                            feed.cancel()
+                        }
+                    },
+                    ExperimentStep("Отменить ребёнка") {
+                        scope.launch(CoroutineName("feed")) {
+                            watch()
+                            val images = launch(
+                                CoroutineName("images"),
+                            ) {
+                                watch()
+                                launch(CoroutineName("preview")) {
+                                    watch()
+                                    pause(3000)
+                                }
+                                pause(3000)
+                            }
+                            launch(CoroutineName("posts")) {
+                                watch()
+                                pause(3000)
+                            }
+                            pause(1000)
+                            log("images.cancel()")
+                            images.cancel()
+                            bodyFinished()
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "error-up",
@@ -266,22 +292,20 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "broken-tree",
                 title = "Job() рвёт дерево",
-                description = "С новым Job() в launch \"orphan\" больше не ребёнок (смотри — он не вложен). " +
-                    "Родителя отменяют через 1 с: \"normal child\" отменён вместе с ним, а сирота работает " +
-                    "дальше и все 5 с пишет «ещё работаю». Так появляются утечки: не передавай " +
-                    "Job()/SupervisorJob() в launch/async.",
-                timeline = Timeline(startWindow = 6.seconds, logEnds = true),
+                description = "Корутина \"feed\" запускает \"posts\" обычным launch, а \"stats\" — через " +
+                    "launch(Job()). Через 1 с \"feed\" отменяют. Кто из двоих остановится, а кто будет писать " +
+                    "«ещё работаю»? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 5.seconds, logEnds = true),
             ) {
-                val name = CoroutineName("parent")
-                val parent = scope.launch(name) {
+                val feed = scope.launch(CoroutineName("feed")) {
                     watch()
-                    launch(CoroutineName("normal child")) {
+                    launch(CoroutineName("posts")) {
                         watch()
                         pause(4000)
                     }
-                    launch(Job() + CoroutineName("orphan")) {
+                    launch(Job() + CoroutineName("stats")) {
                         watch()
-                        repeat(5) {
+                        repeat(3) {
                             pause(1000)
                             log("ещё работаю")
                         }
@@ -290,9 +314,9 @@ val structuredExperiments = ExperimentTopic(
                 }
                 scope.launch(CoroutineName("canceller")) {
                     watch()
-                    pause(1000)
-                    log("parent.cancel()")
-                    parent.cancel()
+                    pause(1500)
+                    log("feed.cancel()")
+                    feed.cancel()
                 }
             },
 

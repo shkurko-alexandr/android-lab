@@ -187,9 +187,9 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun orphanOfBrokenTreeOutlivesCancelledParentAndGlobalOutlivesCancelAll() {
         val tree = run(5, "broken-tree")
-        assertEquals(LaneStatus.CANCELLED, tree["parent"])
-        assertEquals(LaneStatus.CANCELLED, tree["normal child"])
-        assertEquals(LaneStatus.COMPLETED, tree["orphan"])
+        assertEquals(LaneStatus.CANCELLED, tree["feed"])
+        assertEquals(LaneStatus.CANCELLED, tree["posts"])
+        assertEquals(LaneStatus.COMPLETED, tree["stats"])
         val global = run(5, "global-scope", betweenMs = 1_500)
         assertEquals(LaneStatus.CANCELLED, global["local"])
         // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
