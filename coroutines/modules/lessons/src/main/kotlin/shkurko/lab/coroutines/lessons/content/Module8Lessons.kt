@@ -26,8 +26,8 @@ private val checkThenActRaces = Claim(
 )
 
 /*
- * Ситуация «корзина потеряла товары» → общее изменяемое состояние → опыт: гонка на count++ → «проверить и сделать»
- * → опыт: токен четыре раза → проверь себя. Гонку на одном потоке через delay показал урок 6; здесь — между потоками.
+ * Ситуация «пропали лайки» → общее изменяемое состояние → опыт: гонка на лайках → «проверить и сделать» → опыт: токен
+ * четыре раза → проверь себя: гонка или нет, в том числе на одном потоке с паузой.
  */
 private val sharedMutableState = Lesson(
     number = 24,
@@ -44,13 +44,12 @@ private val sharedMutableState = Lesson(
                 title = "Пропали лайки",
                 subtitle = "ситуация",
                 definition = "Лайки из ленты считаются в фоне: каждая корутина на `Dispatchers.Default` " +
-                    "прибавляет к общему счётчику. Пользователь поставил 40 лайков, а счётчик показывает 31.\n" +
+                    "прибавляет к общему счётчику. Пользователь поставил 40 лайков, а счётчик показывает 31, в " +
+                    "другой раз — 27.\n" +
                     "Ошибок нет, каждая корутина отработала. Куда делись 9?",
-                analogy = "Два кассира берут из одной тетради остаток, прибавляют свою выручку и записывают — " +
-                    "одна выручка пропала.",
                 code = """
                     var likes = 0
-                    posts.forEach { post ->
+                    repeat(40) {
                         scope.launch(Dispatchers.Default) {
                             likes++
                         }
@@ -64,18 +63,20 @@ private val sharedMutableState = Lesson(
                 title = "Shared Mutable State",
                 subtitle = "общее изменяемое состояние",
                 definition = "`likes++` — три шага: прочитать, прибавить, записать. Две корутины на разных " +
-                    "потоках читают одно и то же значение — и обе записывают `+1`.\n" +
-                    "Гонка нужна тройка: данные **общие**, **изменяемые** и их меняют **одновременно** — с " +
+                    "потоках читают одно и то же значение — и обе записывают `+1`. Это гонка (race " +
+                    "condition).\n" +
+                    "Гонке нужна тройка: данные **общие**, **изменяемые** и их меняют **одновременно** — с " +
                     "нескольких потоков или с паузой между чтением и записью. Убери любое — гонки нет.",
-                analogy = "Одна тетрадь, два кассира и никакой очереди к ней.",
+                analogy = "Два бухгалтера пишут в одну тетрадь без очереди: оба прочли 30, оба записали 31.",
             ),
+            serves = listOf(raceNeedsThree),
         ),
         Experiment(
             9,
             "race",
-            description = "4 корутины на Default, каждая 10 раз прибавляет к общему счётчику. Между " +
-                "\"прочитать\" и \"записать\" — 50 мс работы, соседи успевают прочитать то же значение. " +
-                "Ожидаем 40, в логе — меньше. C1–C4 — подписи корутин.",
+            description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50 мс " +
+                "считает и записывает read + 1. Сколько лайков будет в итоге? Предскажи и запусти.",
+            serves = listOf(raceNeedsThree),
         ),
         Own(
             TheoryCard(
@@ -88,19 +89,19 @@ private val sharedMutableState = Lesson(
                     "денег — списать\": между проверкой и действием успевает пройти чужой код.",
                 analogy = "Два человека видят свободное место в кинозале и оба покупают на него билет.",
                 code = """
-                    suspend fun token() =
-                        cached ?: load().also {
-                            cached = it
-                        }
+                    if (token == null) { // проверить
+                        token = load() // сделать
+                    }
                 """.trimIndent(),
             ),
+            serves = listOf(checkThenActRaces),
         ),
         Experiment(
             9,
             "token-race",
-            description = "4 корутины на Default просят токен у ленивого кэша. Загрузка идёт 0,5 с, и все " +
-                "четыре успевают увидеть пустой кэш — в логе 4 загрузки вместо одной. C1–C4 — подписи " +
-                "корутин.",
+            description = "Четыре корутины ленты просят токен: «нет — загрузить и сохранить». Загрузка идёт " +
+                "0,5 с. Сколько раз токен загрузят? Предскажи и запусти.",
+            serves = listOf(checkThenActRaces),
         ),
         Own(
             TheoryCard(
@@ -108,13 +109,16 @@ private val sharedMutableState = Lesson(
                 title = "Гонка или нет",
                 subtitle = "проверь себя",
                 question = "Где гонка?\n" +
-                    "1. Два `launch(Dispatchers.Default)` добавляют в один `mutableListOf()`.\n" +
-                    "2. Две корутины на `Dispatchers.Main` делают `count++` без suspend-вызовов.\n" +
-                    "3. 100 корутин на Default читают общий `val config`.",
-                definition = "1. Гонка: список меняют с двух потоков — элементы теряются, бывает и падение.\n" +
-                    "2. Нет: поток один, а между чтением и записью нет паузы — корутины идут по очереди.\n" +
-                    "3. Нет: данные только читают, никто их не меняет.",
+                    "1. Две корутины на `Main` делают `count++`.\n" +
+                    "2. Две корутины на `Main`: прочитать `count`, `delay(10)`, записать `+1`.\n" +
+                    "3. 100 корутин на Default читают `val config`, его никто не меняет.\n" +
+                    "4. Две корутины на Default: `if (!loading) { loading = true; load() }`.",
+                definition = "1. Нет: поток один, между чтением и записью нет паузы — корутины идут по очереди.\n" +
+                    "2. Гонка: на `delay` корутина отпускает поток — вторая читает то же значение.\n" +
+                    "3. Нет: данные только читают.\n" +
+                    "4. Гонка «проверить и сделать»: обе успевают увидеть `false` и обе грузят.",
             ),
+            serves = listOf(raceNeedsThree, checkThenActRaces),
         ),
     ),
 )
@@ -128,7 +132,7 @@ private val atomicOneStep = Claim(
 )
 
 /*
- * Ситуация «synchronized не компилируется» → Mutex → опыт: Mutex против lock → atomic → опыт: AtomicInteger →
+ * Ситуация «токен грузят четыре раза» → Mutex → опыт: Mutex против замка потоков → atomic → опыт: AtomicInteger →
  * проверь себя: что выбрать.
  */
 private val mutexAndAtomic = Lesson(
@@ -143,14 +147,12 @@ private val mutexAndAtomic = Lesson(
         Own(
             TheoryCard(
                 id = "synchronized-suspend-situation",
-                title = "synchronized не подходит",
+                title = "Токен грузят четыре раза",
                 subtitle = "ситуация",
-                definition = "Кэш токена из урока ${lessonNumber("shared-mutable-state")} решили защитить " +
-                    "`synchronized` — не компилируется: " +
-                    "внутри suspend-вызов `load()`.\n" +
-                    "А там, где компилируется, ждущие потоки стоят: 4 корутины на Default — и считать " +
-                    "Default уже некому.",
-                analogy = "Очередь в туалет поезда: стоять в проходе, пока занято, — и никуда не уйти.",
+                definition = "Кэш токена из урока ${lessonNumber("shared-mutable-state")} грузит токен " +
+                    "четыре раза. Нужен замок: пока одна корутина грузит, остальные ждут и берут готовый.\n" +
+                    "Но внутри замка — suspend-вызов `load()`, и ждать будут четыре корутины на Default. " +
+                    "Какой замок не займёт их потоки?",
             ),
         ),
         Own(
@@ -161,24 +163,25 @@ private val mutexAndAtomic = Lesson(
                 definition = "`mutex.withLock { … }` пускает внутрь одну корутину. Остальные ждут " +
                     "приостановленными — поток свободен. Внутри можно звать suspend-функции.\n" +
                     "Защищают все шаги сразу: и проверку, и загрузку.\n" +
-                    "Mutex не реентерабельный: `withLock` внутри `withLock` того же Mutex ждёт сам себя вечно.",
-                analogy = "Электронная очередь: взял талон и сел — позовут, когда освободится.",
+                    "Замок потоков (`synchronized`, `ReentrantLock`) держит поток ждущего — с ним сравнивает " +
+                    "опыт.",
+                analogy = "Один ключ от примерочной: вошёл — остальные ждут на диване, а не в дверях.",
                 code = """
                     val mutex = Mutex()
                     suspend fun token() = mutex.withLock {
-                        cached ?: load().also {
-                            cached = it
-                        }
+                        token ?: load().also { token = it }
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(mutexLetsOneIn),
         ),
         Experiment(
             9,
             "mutex",
-            description = "Счётчик из гонки под замком — ровно 40, но всё по очереди. «Mutex»: ждущие в " +
-                "lock() приостановлены — пунктир, поток свободен. «ReentrantLock» (как synchronized): " +
-                "ждущий поток стоит — штриховка. C1–C4 — подписи корутин.",
+            description = "Гонка с лайками, но чтение, счёт и запись — под замком. «Mutex»: mutex.withLock, " +
+                "«ReentrantLock»: замок потоков. Сколько будет лайков? И чем на таймлайне потоков отличаются " +
+                "ждущие корутины в двух шагах? Предскажи и запусти.",
+            serves = listOf(mutexLetsOneIn),
         ),
         Own(
             TheoryCard(
@@ -187,9 +190,8 @@ private val mutexAndAtomic = Lesson(
                 subtitle = "один неделимый шаг",
                 definition = "`AtomicInteger.incrementAndGet()` читает, прибавляет и записывает за один шаг — " +
                     "без замка и без ожидания.\n" +
-                    "`AtomicReference.updateAndGet { … }` — так же для ссылки на объект.\n" +
-                    "Годится, когда состояние — одно значение. Два связанных поля (баланс и история) — уже " +
-                    "Mutex: менять их надо вместе.",
+                    "Годится, когда состояние — одно значение: быстрее `Mutex`, никто не ждёт. Два связанных " +
+                    "поля (баланс и история) — уже Mutex: два atomic по отдельности вместе не неделимы.",
                 analogy = "Турникет: проход и подсчёт — одно движение, сбиться нельзя.",
                 code = """
                     val likes = AtomicInteger()
@@ -198,12 +200,14 @@ private val mutexAndAtomic = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(atomicOneStep),
         ),
         Experiment(
             9,
             "atomic",
-            description = "Счётчик из гонки на AtomicInteger: incrementAndGet — один неделимый шаг. " +
-                "Корутины идут параллельно, замка нет — в логе ровно 40. C1–C4 — подписи корутин.",
+            description = "Те же четыре корутины по 10 лайков, но likes — AtomicInteger, а лайк — " +
+                "incrementAndGet(). Сколько лайков будет и ждут ли корутины друг друга? Предскажи и запусти.",
+            serves = listOf(atomicOneStep),
         ),
         Own(
             TheoryCard(
@@ -211,14 +215,15 @@ private val mutexAndAtomic = Lesson(
                 title = "Mutex или atomic",
                 subtitle = "проверь себя",
                 question = "Что поставить?\n" +
-                    "1. счётчик просмотров;\n" +
+                    "1. счётчик просмотров поста;\n" +
                     "2. кэш токена с загрузкой из сети;\n" +
-                    "3. баланс и список операций кошелька.",
+                    "3. счётчик лайков и список тех, кто лайкнул.",
                 definition = "1. `AtomicInteger` — одно число.\n" +
                     "2. `Mutex`: внутри suspend-загрузка, ждущие не держат поток.\n" +
-                    "3. `Mutex` вокруг обоих полей: по отдельности atomic разорвёт их — баланс уже новый, " +
-                    "а операции ещё нет.",
+                    "3. `Mutex` вокруг обоих полей: по отдельности atomic разорвёт их — счётчик уже новый, " +
+                    "а в списке ещё нет.",
             ),
+            serves = listOf(mutexLetsOneIn, atomicOneStep),
         ),
     ),
 )
@@ -232,8 +237,8 @@ private val immutableSnapshot = Claim(
 )
 
 /*
- * Ситуация «Mutex везде, а один забыли» → один поток → опыт: счётчик на своём потоке → неизменяемые данные → опыт:
- * снимок против изменяемого списка → проверь себя.
+ * Ситуация «забыли один замок» → один поток → опыт: лайки через окно в 1 поток → неизменяемые данные → опыт:
+ * снимок против изменяемого списка → проверь себя: лента без замков.
  */
 private val confinement = Lesson(
     number = 26,
@@ -241,7 +246,7 @@ private val confinement = Lesson(
     title = "Один поток и неизменяемые данные",
     question = "Как устроить данные, чтобы защищать их было не нужно?",
     goal = "менять состояние в одном месте, а наружу отдавать неизменяемые снимки.",
-    introduces = listOf(Concepts.confinement),
+    introduces = listOf(Concepts.confinement, Concepts.immutableData),
     claims = listOf(oneThreadNoRace, immutableSnapshot),
     steps = listOf(
         Own(
@@ -249,73 +254,83 @@ private val confinement = Lesson(
                 id = "forgot-one-lock-situation",
                 title = "Забыли один замок",
                 subtitle = "ситуация",
-                definition = "Сообщения чата лежат в `mutableListOf()`. Их добавляет сокет на IO, удаляет " +
+                definition = "Посты ленты лежат в `mutableListOf()`. Их добавляет загрузка на IO, удаляет " +
                     "экран, перечитывает база. Каждое место обернули в Mutex — а в новом месте забыли.\n" +
-                    "Экран иногда падает посреди прокрутки списка.",
-                analogy = "Замки на всех дверях дома, а окно на кухне открыто.",
+                    "Экран иногда падает посреди прокрутки ленты. Как обойтись без замков?",
             ),
         ),
         Own(
             TheoryCard(
                 id = "thread-confinement-first-look",
                 title = "Thread Confinement",
-                subtitle = "менять в одном месте",
+                subtitle = "один поток для изменений",
                 definition = "Состояние меняют только на одном потоке — гонке неоткуда взяться, замки не нужны.\n" +
                     "• Состояние экрана — на `Dispatchers.Main`: `withContext(Dispatchers.Main) { … }`.\n" +
-                    "• Фоновое — на `Dispatchers.Default.limitedParallelism(1)` (урок " +
-                    "${lessonNumber("how-many-at-once")}): по одной корутине " +
-                    "за раз.\n" +
-                    "Считать можно где угодно — на тот поток заходят только поменять.",
+                    "• Фоновое — в окне `Dispatchers.Default.limitedParallelism(1)` (урок " +
+                    "${lessonNumber("how-many-at-once")}): поток может смениться, но код идёт строго по " +
+                    "одному. Внутри — без suspend-вызовов: на паузе в окно войдёт другая корутина.\n" +
+                    "Считать можно где угодно — в окно заходят только поменять.",
                 analogy = "Тетрадь у одного бухгалтера: остальные несут ему цифры, а сами не пишут.",
+                code = """
+                    val one = Dispatchers.Default
+                        .limitedParallelism(1)
+                    withContext(one) { likes++ }
+                """.trimIndent(),
             ),
+            serves = listOf(oneThreadNoRace),
         ),
         Experiment(
             9,
             "one-thread",
-            description = "Счётчик меняют только на потоке \"counter\": корутины считают параллельно, а " +
-                "прибавляют через withContext — короткие вставки другого цвета. В логе ровно 40. C1–C4 — " +
-                "подписи корутин.",
+            description = "Корутины считают параллельно, а лайк ставят только через withContext(one) — окно " +
+                "в 1 поток. Сколько лайков будет в итоге? Предскажи и запусти.",
+            serves = listOf(oneThreadNoRace),
         ),
         Own(
             TheoryCard(
                 id = "immutable-data-first-look",
                 title = "Immutable Data",
                 subtitle = "неизменяемые данные",
-                definition = "Неизменяемые данные — `List`, `data class` с `val` — можно читать с любых потоков: " +
-                    "их никто не меняет.\n" +
-                    "Изменение — новая копия: `messages + msg`, `state.copy(…)`. Ссылку на неё заменяют в одном " +
-                    "месте, а кто читает — держит свой снимок, и посреди обхода он не поменяется.",
+                definition = "Неизменяемые данные — `listOf(…)`, который никто не меняет, `data class` с `val` " +
+                    "таких же полей — можно читать с любых потоков. `List` — только чтение: под ним не должен " +
+                    "лежать `mutableListOf`.\n" +
+                    "Изменение — новая копия: `posts + post`, `state.copy(…)`. Ссылку на неё заменяют в одном " +
+                    "месте: два писателя потеряют добавление, как в уроке ${lessonNumber("shared-mutable-state")}. " +
+                    "Кто читает — держит свой снимок, и посреди обхода он не поменяется.",
                 analogy = "Распечатка расписания: новое повесят рядом, а твоя бумага не изменится в руках.",
                 code = """
-                    var messages: List<Msg> = emptyList()
+                    var posts: List<Post> = emptyList()
                     // только на main:
-                    messages = messages + msg
+                    posts = posts + post
                 """.trimIndent(),
             ),
+            serves = listOf(immutableSnapshot),
         ),
         Experiment(
             9,
             "immutable-snapshot",
             description = "\"reader\" обходит ленту 0,6 с, \"writer\" тем временем добавляет посты. " +
-                "«Изменяемый»: список меняют посреди обхода — ConcurrentModificationException 💥. " +
-                "«Неизменяемый»: add кладёт новую копию, читатель дочитывает свой снимок ✓.",
+                "«Изменяемый» — лента в mutableListOf, «Неизменяемый» — add кладёт новую копию списка. " +
+                "Дочитает ли \"reader\" ленту в каждом шаге? Предскажи и запусти.",
+            serves = listOf(immutableSnapshot),
         ),
         Own(
             TheoryCard(
-                id = "chat-list-check",
-                title = "Чат без замков",
+                id = "feed-without-locks-check",
+                title = "Лента без замков",
                 subtitle = "проверь себя",
-                question = "Сокет на IO добавляет сообщения, экран рисует их на main. Как обойтись без Mutex?",
+                question = "Загрузка на IO добавляет посты, экран рисует их на main. Как обойтись без Mutex?",
                 code = """
-                    val messages = mutableListOf<Msg>()
-                    socket.onMessage { msg ->
-                        messages += msg // на IO
+                    val posts = mutableListOf<Post>()
+                    loader.onPost { post ->
+                        posts += post // на IO
                     }
                 """.trimIndent(),
                 definition = "Менять только на main и хранить неизменяемый список:\n" +
-                    "`withContext(Dispatchers.Main) { messages = messages + msg }` с `var messages: List<Msg>`.\n" +
+                    "`withContext(Dispatchers.Main) { posts = posts + post }` с `var posts: List<Post>`.\n" +
                     "Экран читает на том же потоке, где пишут, а снимок списка не поменяется у него в руках.",
             ),
+            serves = listOf(oneThreadNoRace, immutableSnapshot),
         ),
     ),
 )

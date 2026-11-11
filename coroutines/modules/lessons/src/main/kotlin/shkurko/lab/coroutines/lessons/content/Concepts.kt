@@ -192,7 +192,8 @@ object Concepts {
     val race = concept("гонка", sharedState, companionOf = sharedState, markers = listOf(stem("гонк"), stem("race")))
     val mutex = concept("Mutex", sharedState, suspendFunction, markers = listOf(api("Mutex"), api("withLock")))
     val atomic = concept("atomic", sharedState, markers = listOf(Regex("""\bAtomic\w+""")))
-    val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("неизменяем")))
+    val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("confinement")))
+    val immutableData = concept("неизменяемые данные", sharedState, markers = listOf(stem("неизменяем")))
 
     // Модуль 9. Flow
     val flow = concept(

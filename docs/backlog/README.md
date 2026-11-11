@@ -78,7 +78,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний
-- [Методика: модули 3–8 (уроки 10–27) по каркасу](coroutines/coroutines-041-method-modules-3-8.md) — **20** (5·4·1), средний
+- [Методика: модули 3–8 (уроки 10–26) по каркасу](coroutines/coroutines-041-method-modules-3-8.md) — **20** (5·4·1), средний
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий
 - [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий
@@ -94,11 +94,11 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-041` и дальше)
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024`
-- [Уроки 31, 36, 42 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
+- [Уроки 30, 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-041` и дальше)
-- [Методика: модули 9–14 (уроки 28–47) по каркасу](coroutines/coroutines-043-method-modules-9-14.md) — после `coroutines-041`
+- [Методика: модули 9–14 (уроки 27–46) по каркасу](coroutines/coroutines-043-method-modules-9-14.md) — после `coroutines-041`
 
 ## Compose Lab — `compose/`
 

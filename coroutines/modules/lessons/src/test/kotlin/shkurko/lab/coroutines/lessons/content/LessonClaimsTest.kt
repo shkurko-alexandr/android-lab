@@ -103,8 +103,8 @@ private object ClaimsDebt {
     val unplanned: Set<Int> = (27..46).toSet()
 
     /** План есть, шаги ещё не переписаны под него. */
-    val unmarked: Set<Int> = (24..46).toSet()
+    val unmarked: Set<Int> = (27..46).toSet()
 
     /** Утверждения из плана, у которых ещё нет карточки-объяснения. */
-    val unexplained: Set<Int> = (24..26).toSet()
+    val unexplained: Set<Int> = emptySet()
 }

@@ -139,6 +139,7 @@ val buildersExperiments = ExperimentTopic(
                         null
                     }
                     log("профиль: $profile")
+                    bodyFinished()
                 }
                 scope.launch(CoroutineName("parts")) {
                     watch()

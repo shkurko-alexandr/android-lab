@@ -25,7 +25,7 @@
 1. Теория, «Устранение проблем» → синхронизация: Race condition, Mutex, atomic, thread confinement.
 2. Открой `SharedState.kt` — что изучаем: `UnsafeCounter`, `MutexCounter`, `AtomicCounter`, `ConfinedCounter`,
    `UnsafeTokenCache`, `MutableFeed` и `SnapshotFeed`.
-   Опыты экрана — в `SharedStateExperiments.kt`, итог в лог (`report`) — в `SharedStateSupport.kt`.
+   Опыты экрана и итог в лог (`report`) — в `SharedStateExperiments.kt`.
 3. В приложении по каждому опыту: прочитай описание → **предскажи** итог в логе и вид полос → запусти → сравни.
    - Опыт 1: в логе «ожидали 40, получили …» — меньше 40.
    - Опыт 2: «проверить и загрузить» — тоже гонка: токен грузят 4 раза вместо одного.

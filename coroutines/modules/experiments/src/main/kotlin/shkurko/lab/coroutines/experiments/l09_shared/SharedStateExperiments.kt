@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
@@ -11,6 +12,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
@@ -32,39 +34,42 @@ val sharedStateExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "race",
-                title = "Гонка на count++",
+                title = "Гонка на лайках",
                 logThreads = true,
-                description = "4 корутины на Default, каждая 10 раз увеличивает общий счётчик. Между " +
-                    "\"прочитать\" и \"записать\" — 50 мс работы, и соседи успевают прочитать то же " +
-                    "значение. Ожидаем 40, в логе — намного меньше.",
+                description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50 мс " +
+                    "считает и записывает read + 1. Сколько лайков будет в итоге? Предскажи и запусти.",
             ) {
-                val counter = UnsafeCounter()
+                var likes = 0
                 val jobs = workers(scope) {
                     repeat(10) {
-                        counter.increment { crunch(50) }
+                        val read = likes // прочитать
+                        crunch(50) // 50 мс счёта, поток занят
+                        likes = read + 1 // записать
                     }
                 }
-                report(scope, jobs) { counter.value }
+                report(scope, jobs) { likes }
             },
 
             Experiment(
                 id = "token-race",
                 title = "Токен четыре раза",
-                description = "4 корутины на Default просят токен у ленивого кэша: «есть — отдать, нет — " +
-                    "загрузить». Загрузка идёт 0,5 с, и все четыре успевают увидеть пустой кэш — в логе 4 " +
-                    "загрузки вместо одной.",
+                description = "Четыре корутины ленты просят токен: «нет — загрузить и сохранить». Загрузка " +
+                    "идёт 0,5 с. Сколько раз токен загрузят? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
-                val cache = UnsafeTokenCache {
-                    pause(500, "загрузка")
-                    "token"
-                }
+                var saved: String? = null
+                var loadCount = 0
                 val jobs = workers(scope) {
-                    log("токен: ${cache.token()}")
+                    if (saved == null) { // проверить
+                        loadCount++
+                        pause(500, "загрузка")
+                        saved = "token-$loadCount" // сделать
+                    }
+                    log("токен: $saved")
                 }
                 scope.launch {
                     jobs.joinAll()
-                    logPlain("загрузок: ${cache.loads}")
+                    logPlain("загрузок: $loadCount")
                 }
             },
 
@@ -72,75 +77,78 @@ val sharedStateExperiments = ExperimentTopic(
                 id = "atomic",
                 title = "atomic",
                 logThreads = true,
-                description = "Счётчик из гонки на AtomicInteger: incrementAndGet увеличивает за один " +
-                    "неделимый шаг. Корутины идут параллельно, замка нет — в логе ровно 40.",
+                description = "Те же четыре корутины по 10 лайков, но likes — AtomicInteger, а лайк — " +
+                    "incrementAndGet(). Сколько лайков будет и ждут ли корутины друг друга? Предскажи и " +
+                    "запусти.",
             ) {
-                val counter = AtomicCounter()
+                val likes = AtomicInteger()
                 val jobs = workers(scope) {
                     repeat(10) {
                         crunch(50)
-                        counter.increment()
+                        likes.incrementAndGet()
                     }
                 }
-                report(scope, jobs) { counter.value }
+                report(scope, jobs) { likes.get() }
             },
 
             Experiment(
                 id = "one-thread",
                 title = "Один поток",
                 logThreads = true,
-                description = "Счётчик меняют только на потоке \"counter\": корутины считают параллельно, а " +
-                    "прибавляют через withContext(counterThread) — короткие вставки другого цвета. Гонке " +
-                    "неоткуда взяться: в логе ровно 40.",
+                description = "Корутины считают параллельно, а лайк ставят только через withContext(one) — " +
+                    "окно в 1 поток. Сколько лайков будет в итоге? Предскажи и запусти.",
             ) {
-                val counter = ConfinedCounter(counterThread)
+                val one = Dispatchers.Default
+                    .limitedParallelism(1)
+                var likes = 0
                 val jobs = workers(scope) {
                     repeat(10) {
                         crunch(50)
-                        counter.increment()
+                        withContext(one) { likes++ }
                     }
                 }
-                report(scope, jobs) { counter.value }
+                report(scope, jobs) { likes }
             },
 
             Experiment(
                 id = "mutex",
                 title = "Mutex против lock",
                 logThreads = true,
-                description = "Счётчик из гонки под замком — в логе ровно 40, но всё по очереди. «Mutex»: " +
-                    "ждущие в lock() корутины приостановлены — пунктир, поток свободен. «ReentrantLock» " +
-                    "(как synchronized): ждущий поток стоит — штриховка; и внутри нельзя вызвать suspend.",
+                description = "Гонка с лайками, но чтение, счёт и запись — под замком. «Mutex»: mutex.withLock, " +
+                    "«ReentrantLock»: замок потоков. Сколько будет лайков? И чем на таймлайне потоков " +
+                    "отличаются ждущие корутины в двух шагах? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
                 steps = listOf(
                     ExperimentStep("Mutex") {
-                        val counter = UnsafeCounter()
+                        var likes = 0
                         val mutex = Mutex()
                         val jobs = workers(scope) {
                             repeat(10) {
-                                suspended("lock") { mutex.lock() }
-                                try {
-                                    counter.increment { crunch(50) }
-                                } finally {
-                                    mutex.unlock()
+                                mutex.withLock {
+                                    val read = likes
+                                    crunch(50)
+                                    likes = read + 1
                                 }
                             }
                         }
-                        report(scope, jobs) { counter.value }
+                        report(scope, jobs) { likes }
                     },
                     ExperimentStep("ReentrantLock") {
-                        val counter = UnsafeCounter()
+                        var likes = 0
                         val lock = ReentrantLock()
                         val jobs = workers(scope) {
                             repeat(10) {
                                 blocking("lock()") { lock.lock() }
                                 try {
-                                    counter.increment { crunch(50) }
+                                    val read = likes
+                                    crunch(50)
+                                    likes = read + 1
                                 } finally {
                                     lock.unlock()
                                 }
                             }
                         }
-                        report(scope, jobs) { counter.value }
+                        report(scope, jobs) { likes }
                     },
                 ),
             ),
@@ -175,8 +183,8 @@ val sharedStateExperiments = ExperimentTopic(
                 id = "immutable-snapshot",
                 title = "Неизменяемый снимок",
                 description = "\"reader\" обходит ленту 0,6 с, \"writer\" тем временем добавляет посты. " +
-                    "«Изменяемый»: список меняют посреди обхода — ConcurrentModificationException 💥. " +
-                    "«Неизменяемый»: add кладёт новую копию, читатель дочитывает свой снимок ✓.",
+                    "«Изменяемый» — лента в mutableListOf, «Неизменяемый» — add кладёт новую копию списка. " +
+                    "Дочитает ли \"reader\" ленту в каждом шаге? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
                     ExperimentStep("Изменяемый") {
@@ -187,7 +195,7 @@ val sharedStateExperiments = ExperimentTopic(
                         scope.launch(reader) {
                             watch()
                             feed.posts.forEach { crunch(100) } // читаю
-                            log("прочитал все") // не дойдёт
+                            log("прочитал все")
                         }
                         writer(scope) { feed.add(it) }
                     },
@@ -200,7 +208,7 @@ val sharedStateExperiments = ExperimentTopic(
                             watch()
                             val posts = feed.posts
                             posts.forEach { crunch(100) } // читаю
-                            log("прочитал ${posts.size} поста")
+                            log("прочитал постов: ${posts.size}")
                             log("в ленте уже ${feed.posts.size}")
                         }
                         writer(scope) { feed.add(it) }
@@ -211,14 +219,40 @@ val sharedStateExperiments = ExperimentTopic(
     }
 }
 
-/** 4 корутины «C1…C4» на Default с одной и той же работой. */
+/** 4 корутины «user-1…4» на Default с одной и той же работой. */
 private fun Tracer.workers(
     scope: CoroutineScope,
     work: suspend () -> Unit,
 ): List<Job> = List(4) { i ->
-    val name = CoroutineName("C${i + 1}")
+    val name = CoroutineName("user-${i + 1}")
     scope.launch(Dispatchers.Default + name) {
         watch()
         work()
+    }
+}
+
+/** Когда все закончат — итог в лог. */
+private fun Tracer.report(
+    scope: CoroutineScope,
+    jobs: List<Job>,
+    value: () -> Int,
+) = scope.launch {
+    jobs.joinAll()
+    logPlain("ожидали 40, получили ${value()}")
+}
+
+/** Писатель ленты на своём потоке: три поста по одному раз в 150 мс, пока читатель обходит ленту. */
+private fun Tracer.writer(
+    scope: CoroutineScope,
+    add: (String) -> Unit,
+) = scope.launch(
+    Dispatchers.Default +
+        CoroutineName("writer"),
+) {
+    watch()
+    repeat(3) { i ->
+        pause(150)
+        add("новый $i")
+        log("добавил пост")
     }
 }
