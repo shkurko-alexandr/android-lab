@@ -68,6 +68,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий
 - [«Введено» — значит есть карточка-определение: закрыть долг](coroutines/coroutines-035-introduced-means-defined.md) — **60** (4·5·3), высокий
 - [Не больше 3 новых понятий на урок: закрыть долг](coroutines/coroutines-036-new-concepts-per-lesson.md) — **48** (4·4·3), высокий
+- [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
