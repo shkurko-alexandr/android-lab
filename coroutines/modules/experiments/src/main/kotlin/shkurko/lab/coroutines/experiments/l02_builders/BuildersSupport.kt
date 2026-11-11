@@ -22,11 +22,11 @@ class FakeShopApi(private val tracer: Tracer, private val latencyMs: Long = 1000
 
     suspend fun orders(userId: Int): List<String> = call("getOrders", listOf("#${userId}01", "#${userId}02"))
 
-    /** Заказы без сети: запрос падает на полпути с IOException. */
-    suspend fun ordersOffline(): List<String> {
+    /** Аватарка без сети: запрос падает на полпути с IOException. */
+    suspend fun avatarOffline(): String {
         tracer.watch()
-        tracer.log("→ getOrders: запрос")
-        tracer.pause(latencyMs / 2, "getOrders")
+        tracer.log("→ getAvatar: запрос")
+        tracer.pause(latencyMs / 2, "getAvatar")
         throw IOException("нет сети")
     }
 

@@ -157,9 +157,9 @@ class ExperimentRunOfTopicsTest {
     fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
         val lanes = run(5, "error-up")
 
-        assertEquals(LaneStatus.FAILED, lanes["child B"])
-        assertEquals(LaneStatus.CANCELLED, lanes["child A"])
-        assertEquals(LaneStatus.FAILED, lanes["parent"])
+        assertEquals(LaneStatus.FAILED, lanes["avatar"])
+        assertEquals(LaneStatus.CANCELLED, lanes["user"])
+        assertEquals(LaneStatus.FAILED, lanes["profile"])
     }
 
     @Test
@@ -235,12 +235,12 @@ class ExperimentRunOfTopicsTest {
         val tries = run(7, "try-around-launch")
         assertEquals(LaneStatus.FAILED, tries["outside"])
         assertEquals(LaneStatus.COMPLETED, tries["inside"])
-        assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["parent"])
+        assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["profile"])
         assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
         val supervised = run(7, "supervisor-scope")
-        assertEquals(LaneStatus.FAILED, supervised["A"])
-        assertEquals(LaneStatus.COMPLETED, supervised["B"])
-        assertEquals(LaneStatus.COMPLETED, supervised["parent"])
+        assertEquals(LaneStatus.FAILED, supervised["avatar"])
+        assertEquals(LaneStatus.COMPLETED, supervised["posts"])
+        assertEquals(LaneStatus.COMPLETED, supervised["profile"])
         val trap = run(7, "supervisor-job-trap")
         assertEquals(LaneStatus.CANCELLED, trap["B"])
         assertEquals(LaneStatus.FAILED, trap["parent"])

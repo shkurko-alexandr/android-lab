@@ -159,21 +159,20 @@ val structuredExperiments = ExperimentTopic(
                     "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("parent")) {
+                scope.launch(CoroutineName("profile")) {
                     watch()
-                    launch(CoroutineName("child A")) {
+                    launch(CoroutineName("user")) {
                         watch()
                         pause(3000)
                     }
-                    launch(CoroutineName("child B")) {
+                    launch(CoroutineName("posts")) {
+                        watch()
+                        pause(3000)
+                    }
+                    launch(CoroutineName("avatar")) {
                         watch()
                         pause(1000)
-                        log("бросаю IOException")
-                        throw IOException("сеть упала")
-                    }
-                    launch(CoroutineName("child C")) {
-                        watch()
-                        pause(3000)
+                        throw IOException("сервер картинок")
                     }
                     bodyFinished()
                 }

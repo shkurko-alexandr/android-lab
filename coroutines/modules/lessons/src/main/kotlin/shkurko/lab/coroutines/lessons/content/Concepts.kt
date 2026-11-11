@@ -144,7 +144,7 @@ object Concepts {
 
     // Модуль 6. Ошибки
     val errorPropagation = concept("ошибка идёт вверх", coroutineTree, markers = listOf(stem("ошибка идёт вверх")))
-    val asyncErrors = concept("ошибка в await", async, errorPropagation)
+    val asyncErrors = concept("ошибка в async", async, errorPropagation)
     val supervisorJob = concept(
         "SupervisorJob",
         job,

@@ -1,11 +1,11 @@
 package shkurko.lab.coroutines.experiments.l02_builders
 
+import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -117,37 +117,40 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "async-error",
                 title = "Ошибка в async",
-                description =
-                    "Без сети orders падает через 0,5 с. \"целиком\" (всё или ничего): соседний user отменён ✕, " +
-                        "родитель упал 💥. \"по частям\": runCatching внутри async — у каждого свой Result, " +
-                        "user пришёл ✓. awaitAll — дождаться всех.",
+                description = "Без сети аватарка падает через 0,5 с. \"whole\" ловит ошибку вокруг " +
+                    "coroutineScope, \"parts\" — внутри async аватарки. Что каждая корутина напишет про профиль " +
+                    "и придут ли данные пользователя? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("целиком")) {
+                val user = CoroutineName("user")
+                val avatar = CoroutineName("avatar")
+                scope.launch(CoroutineName("whole")) {
                     watch()
-                    val u = async(CoroutineName("user")) {
-                        api.user()
+                    val profile = try {
+                        coroutineScope {
+                            val u = async(user) { api.user() }
+                            val a = async(avatar) {
+                                api.avatarOffline()
+                            }
+                            u.await() to a.await()
+                        }
+                    } catch (e: IOException) {
+                        log("поймали: ${e.message}")
+                        null
                     }
-                    val o = async(CoroutineName("orders")) {
-                        api.ordersOffline()
-                    }
-                    val all = suspended("awaitAll") {
-                        awaitAll(u, o)
-                    }
-                    log("готово: $all") // не напечатается
+                    log("профиль: $profile")
                 }
-                scope.launch(CoroutineName("по частям")) {
+                scope.launch(CoroutineName("parts")) {
                     watch()
-                    val u = async(CoroutineName("user")) {
-                        runCatching { api.user() }
+                    val u = async(user) { api.user() }
+                    val a = async(avatar) {
+                        try {
+                            api.avatarOffline()
+                        } catch (e: IOException) {
+                            "заглушка"
+                        }
                     }
-                    val o = async(CoroutineName("orders")) {
-                        runCatching { api.ordersOffline() }
-                    }
-                    val all = suspended("awaitAll") {
-                        awaitAll(u, o)
-                    }
-                    all.forEach { log("$it") }
+                    log("профиль: ${u.await() to a.await()}")
                 }
             },
 

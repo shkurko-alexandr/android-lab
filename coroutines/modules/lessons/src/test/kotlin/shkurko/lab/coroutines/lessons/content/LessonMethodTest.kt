@@ -98,7 +98,7 @@ class LessonMethodTest {
 
 /** Уроки, которые ещё не приведены к методике: номера убираются по мере прохода модулей (docs/LESSONS_PLAN.md). */
 private object MethodDebt {
-    val undefined: Set<Int> = setOf(19, 29, 46)
+    val undefined: Set<Int> = setOf(29, 46)
     val overloaded: Set<Int> = emptySet()
-    val noPrediction: Set<Int> = (18..47).toSet()
+    val noPrediction: Set<Int> = (21..47).toSet()
 }

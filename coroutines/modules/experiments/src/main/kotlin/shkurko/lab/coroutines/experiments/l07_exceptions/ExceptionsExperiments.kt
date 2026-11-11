@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.experiments.l07_exceptions
 
 import java.io.IOException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -10,6 +11,7 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 // Урок 7: опыты для экрана. Что изучаем — в Exceptions.kt.
 
@@ -27,27 +29,26 @@ val exceptionsExperiments = ExperimentTopic(
                 description = "«Снаружи»: try/catch вокруг launch ничего не ловит — launch сразу возвращается, " +
                     "а ошибка случится позже, уже в корутине, и уйдёт в обработчик экрана (красная строка). " +
                     "«Внутри»: ловим там, где ошибка случается, — корутина обработала её и завершилась ✓.",
+                timeline = Timeline(logEnds = true),
                 steps = listOf(
                     ExperimentStep("Снаружи") {
                         try {
                             scope.launch(CoroutineName("outside")) {
                                 watch()
-                                pause(1000)
-                                throw IOException("сеть упала")
+                                loadAvatar()
                             }
                         } catch (e: IOException) {
-                            logPlain("поймали — не напечатается")
+                            logPlain("поймали снаружи: ${e.message}")
                         }
-                        logPlain("try закончился сразу")
+                        logPlain("try закончился")
                     },
                     ExperimentStep("Внутри") {
                         scope.launch(CoroutineName("inside")) {
                             watch()
                             try {
-                                pause(1000)
-                                throw IOException("сеть упала")
+                                loadAvatar()
                             } catch (e: IOException) {
-                                log("поймали: ${e.message}")
+                                log("поймали внутри: ${e.message}")
                             }
                         }
                     },
@@ -62,19 +63,21 @@ val exceptionsExperiments = ExperimentTopic(
                     "await не поможет — до него родитель не доживёт.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("parent")) {
+                scope.launch(CoroutineName("profile")) {
                     watch()
-                    val user = async(CoroutineName("user")) {
+                    val name = CoroutineName("avatar")
+                    val avatar = async(name) {
                         watch()
                         pause(500)
-                        throw IOException("сеть упала")
+                        throw IOException("сервер картинок")
                     }
-                    pause(1500)
-                    try {
-                        user.await()
+                    pause(1500, "loadPosts")
+                    val shown = try {
+                        avatar.await()
                     } catch (e: IOException) {
-                        log("не напечатается")
+                        "заглушка"
                     }
+                    log("показываю: $shown")
                 }
             },
 
@@ -109,18 +112,19 @@ val exceptionsExperiments = ExperimentTopic(
                     "обработчик экрана. Без supervisorScope упали бы все.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("parent")) {
+                scope.launch(CoroutineName("profile")) {
                     watch()
                     suspended("ждёт детей") {
                         supervisorScope {
-                            launch(CoroutineName("A")) {
+                            launch(CoroutineName("avatar")) {
                                 watch()
                                 pause(500)
-                                throw IOException("A упал")
+                                throw IOException("сервер картинок")
                             }
-                            launch(CoroutineName("B")) {
+                            launch(CoroutineName("posts")) {
                                 watch()
                                 pause(1500)
+                                log("посты пришли")
                             }
                         }
                     }
@@ -162,9 +166,10 @@ val exceptionsExperiments = ExperimentTopic(
                 timeline = Timeline(logEnds = true),
                 steps = listOf(
                     ExperimentStep("У корня") {
-                        val handler = errorReporter {
-                            logPlain("handler корня: ${it.message}")
-                        }
+                        val handler =
+                            CoroutineExceptionHandler { _, e ->
+                                logPlain("handler корня: ${e.message}")
+                            }
                         scope.launch(handler + CoroutineName("root")) {
                             watch()
                             pause(500)
@@ -172,12 +177,14 @@ val exceptionsExperiments = ExperimentTopic(
                         }
                     },
                     ExperimentStep("У ребёнка") {
-                        val parentHandler = errorReporter {
-                            logPlain("handler parent: ${it.message}")
-                        }
-                        val childHandler = errorReporter {
-                            logPlain("handler child: ${it.message}")
-                        }
+                        val parentHandler =
+                            CoroutineExceptionHandler { _, e ->
+                                logPlain("handler parent: ${e.message}")
+                            }
+                        val childHandler =
+                            CoroutineExceptionHandler { _, e ->
+                                logPlain("handler child: ${e.message}")
+                            }
                         val parent = parentHandler +
                             CoroutineName("parent")
                         scope.launch(parent) {
@@ -196,4 +203,10 @@ val exceptionsExperiments = ExperimentTopic(
             ),
         )
     }
+}
+
+/** Аватарка с сервера картинок: через 1 с — ошибка. */
+private suspend fun Tracer.loadAvatar() {
+    pause(1000, "загрузка")
+    throw IOException("сервер картинок")
 }
