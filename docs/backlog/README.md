@@ -43,12 +43,15 @@ RICE не берём: Reach (сколько людей затронет) у уч
 ## lab-kit и общее для курсов — `labkit/`
 
 - [Авиарежим на эмуляторе — сам в `/to-device emulator`](labkit/labkit-024-emulator-airplane-in-to-device.md) — **75** (3·5·5), высокий
+- [Аналогии: одна на утверждение, оставить лучшие](labkit/labkit-025-one-analogy-per-claim.md) — **60** (4·5·3), высокий
+- [Профиль ученика и результат курса — файл на курс](labkit/labkit-026-learner-profile.md) — **60** (3·4·5), высокий
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
-- [Стандарт качества уроков: ловить 90 % проблем контента без владельца](labkit/labkit-017-content-quality-standard.md) — **20** (5·4·1), средний
+- [Опыт: предскажи → запусти → сверь](labkit/labkit-027-predict-run-compare.md) — **30** (3·2·5), средний
+- [Три чтения урока до владельца: skill content-review и калибровка](labkit/labkit-017-content-quality-standard.md) — **20** (5·4·1), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий
 - [Пустая звезда на кнопке отзыва вместо «Оценить»](labkit/labkit-003-feedback-empty-star.md) — **10** (1·2·5), низкий
@@ -63,22 +66,23 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — **60** (3·4·5), высокий
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий
+- [«Введено» — значит есть карточка-определение](coroutines/coroutines-035-introduced-means-defined.md) — **60** (4·5·3), высокий
+- [Ссылки «(урок N)» вперёд — разобрать и запретить тестом](coroutines/coroutines-037-forward-lesson-links.md) — **60** (3·4·5), высокий
+- [Не больше 3 новых понятий на урок](coroutines/coroutines-036-new-concepts-per-lesson.md) — **48** (4·4·3), высокий
+- [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий
-- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — **45** (3·5·3), высокий
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний
-- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — **36** (3·4·3), средний
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний
-- [Уроки 31, 36, 42 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — **30** (2·3·5), средний
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний
+- [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний
-- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний
+- [Пилот методики: модули 0–2 по таблице утверждений](coroutines/coroutines-034-method-pilot-modules-0-2.md) — **20** (5·4·1), средний
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий
 - [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий
@@ -91,9 +95,17 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий
 
 Ждут условия:
-- [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — после раздела уроков
+- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-034` и дальше) — пересмотреть, что осталось
+- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-034` и дальше)
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024`
+- [Уроки 31, 36, 42 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-034` и дальше) — пересмотреть, что осталось
+- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-034` и дальше) — пересмотреть, что осталось
+- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-034` и дальше) — пересмотреть, что осталось
+- [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-034` и дальше)
 
 ## Compose Lab — `compose/`
 
 - [Тема «Производительность Compose»](compose/compose-001-compose-performance-topic.md) — **9** (3·1·3), низкий
+
+Ждут условия:
+- [Уроки Compose Lab — от результата и графа, не нарезкой из карточек](compose/compose-002-lessons-from-outcomes.md) — после пилота методики в CRL (`coroutines-034`)
