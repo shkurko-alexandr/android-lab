@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -21,6 +22,15 @@ internal val contextModule: LessonModule by lazy {
     )
 }
 
+private val contextIsKeyedSet = Claim(
+    "контекст — набор элементов корутины по ключам: `Job`, диспетчер, имя; складывают через `+`, читают " +
+        "`context[Ключ]`",
+)
+private val childInheritsContext = Claim(
+    "дочерняя корутина берёт контекст родителя; переданное в `launch` заменяет элемент; `Job` всегда " +
+        "свой, дочерний",
+)
+
 /*
  * Ситуация «какая корутина упала» → CoroutineContext → опыт: элементы по ключам → наследование → опыт: дети
  * берут контекст родителя → проверь себя.
@@ -40,6 +50,7 @@ private val contextAndInheritance = Lesson(
         Concepts.exceptionHandler.byName(),
         Concepts.interceptor.byName(),
     ),
+    claims = listOf(contextIsKeyedSet, childInheritsContext),
     steps = listOf(
         Own(
             TheoryCard(

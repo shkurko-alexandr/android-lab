@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -15,6 +16,18 @@ internal val dispatchersModule: LessonModule by lazy {
         lessons = listOf(suspendIsNotBackground, chooseDispatcher, howManyAtOnce),
     )
 }
+
+private val dispatcherPicksThread = Claim(
+    "`suspend` код в другой поток не переносит: корутина идёт на потоке, который выбрал диспетчер из её " +
+        "контекста; Main — главный, Default — считать, IO — блокирующе ждать",
+)
+private val withContextSwitches = Claim(
+    "`withContext(диспетчер)` выполняет блок на его потоках и возвращает результат туда, где корутина " +
+        "была",
+)
+private val mainSafeFunction = Claim(
+    "main-safe: в фон уходит та функция, что делает долгую работу, — её зовут с главного потока",
+)
 
 /*
  * Ситуация «suspend не помог» → withContext и диспетчеры → опыт: фриз и его починка → опыт: IO и Default в одной
@@ -33,6 +46,7 @@ private val suspendIsNotBackground = Lesson(
         Concepts.dispatchersIo,
         Concepts.mainSafe,
     ),
+    claims = listOf(dispatcherPicksThread, withContextSwitches, mainSafeFunction),
     steps = listOf(
         Own(
             TheoryCard(
@@ -112,6 +126,14 @@ private val suspendIsNotBackground = Lesson(
     ),
 )
 
+private val dispatcherThreadCount = Claim(
+    "у диспетчера свой запас потоков: Main — один, Default — по числу ядер, IO — до 64",
+)
+private val blockingGoesToIo = Claim(
+    "блокирующий вызов на Default держит поток, нужный вычислениям, — блокировку уводят в IO; " +
+        "suspend-вызов поток не держит, его не переключают",
+)
+
 /*
  * Ситуация «фильтры затормозили» → сколько потоков у диспетчеров → опыт: Default по числу ядер → блокирующее — в IO
  * → опыт: сон на Default и на IO → проверь себя. Как выбирать между Default и IO, урок 11 уже сказал.
@@ -123,6 +145,7 @@ private val chooseDispatcher = Lesson(
     question = "Почему чтение файлов на Default тормозит вычисления и сколько потоков у каждого диспетчера?",
     goal = "выбрать диспетчер под задачу и не занять блокирующими вызовами потоки для вычислений.",
     introduces = listOf(Concepts.dispatchersMain),
+    claims = listOf(dispatcherThreadCount, blockingGoesToIo),
     steps = listOf(
         Own(
             TheoryCard(
@@ -196,6 +219,14 @@ private val chooseDispatcher = Lesson(
     ),
 )
 
+private val limitedParallelismCapsThreads = Claim(
+    "`limitedParallelism(n)` — не больше n потоков из пула: лимит для блокирующих вызовов",
+)
+private val semaphoreCapsRequests = Claim(
+    "suspend-вызов поток не держит, окно потоков его не ограничит; лимит на сами запросы — `Semaphore(n)` " +
+        "и `withPermit`",
+)
+
 /*
  * Ситуация «30 загрузок разом» → limitedParallelism → опыт: окно в 2 потока → Semaphore для suspend-кода → опыт:
  * не больше 3 → проверь себя.
@@ -207,6 +238,7 @@ private val howManyAtOnce = Lesson(
     question = "Как ограничить, сколько задач идёт одновременно?",
     goal = "поставить лимит: limitedParallelism — для блокирующих вызовов, Semaphore — для suspend.",
     introduces = listOf(Concepts.limitedParallelism, Concepts.semaphore),
+    claims = listOf(limitedParallelismCapsThreads, semaphoreCapsRequests),
     steps = listOf(
         Own(
             TheoryCard(

@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -16,6 +17,14 @@ internal val sharedDataModule: LessonModule by lazy {
     )
 }
 
+private val raceNeedsThree = Claim(
+    "`likes++` — три шага; гонке нужны данные общие, изменяемые и меняемые одновременно — убери любое, и " +
+        "её нет",
+)
+private val checkThenActRaces = Claim(
+    "«проверить и сделать» — тоже гонка: между проверкой и действием проходит чужой код",
+)
+
 /*
  * Ситуация «корзина потеряла товары» → общее изменяемое состояние → опыт: гонка на count++ → «проверить и сделать»
  * → опыт: токен четыре раза → проверь себя. Гонку на одном потоке через delay показал урок 6; здесь — между потоками.
@@ -27,6 +36,7 @@ private val sharedMutableState = Lesson(
     question = "Когда корутины теряют обновления общих данных?",
     goal = "найти в коде гонку: общие данные, которые меняют одновременно.",
     introduces = listOf(Concepts.sharedState, Concepts.race),
+    claims = listOf(raceNeedsThree, checkThenActRaces),
     steps = listOf(
         Own(
             TheoryCard(
@@ -109,6 +119,14 @@ private val sharedMutableState = Lesson(
     ),
 )
 
+private val mutexLetsOneIn = Claim(
+    "`mutex.withLock` пускает внутрь одну корутину, ждущие приостановлены и поток не держат; защищают все " +
+        "шаги сразу",
+)
+private val atomicOneStep = Claim(
+    "atomic меняет одно значение за один неделимый шаг, без ожидания; связанные поля — `Mutex`",
+)
+
 /*
  * Ситуация «synchronized не компилируется» → Mutex → опыт: Mutex против lock → atomic → опыт: AtomicInteger →
  * проверь себя: что выбрать.
@@ -120,6 +138,7 @@ private val mutexAndAtomic = Lesson(
     question = "Как защитить общие данные, не блокируя поток?",
     goal = "выбрать между Mutex и atomic и поставить защиту вокруг всех шагов сразу.",
     introduces = listOf(Concepts.mutex, Concepts.atomic),
+    claims = listOf(mutexLetsOneIn, atomicOneStep),
     steps = listOf(
         Own(
             TheoryCard(
@@ -204,6 +223,14 @@ private val mutexAndAtomic = Lesson(
     ),
 )
 
+private val oneThreadNoRace = Claim(
+    "состояние меняют только на одном потоке — гонке неоткуда взяться: Main для экрана, " +
+        "`limitedParallelism(1)` для фона",
+)
+private val immutableSnapshot = Claim(
+    "неизменяемые данные читают с любых потоков; изменение — новая копия, читатель держит свой снимок",
+)
+
 /*
  * Ситуация «Mutex везде, а один забыли» → один поток → опыт: счётчик на своём потоке → неизменяемые данные → опыт:
  * снимок против изменяемого списка → проверь себя.
@@ -215,6 +242,7 @@ private val confinement = Lesson(
     question = "Как устроить данные, чтобы защищать их было не нужно?",
     goal = "менять состояние в одном месте, а наружу отдавать неизменяемые снимки.",
     introduces = listOf(Concepts.confinement),
+    claims = listOf(oneThreadNoRace, immutableSnapshot),
     steps = listOf(
         Own(
             TheoryCard(

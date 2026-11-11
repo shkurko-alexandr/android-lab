@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -16,6 +17,14 @@ internal val errorsModule: LessonModule by lazy {
     )
 }
 
+private val childErrorGoesUp = Claim(
+    "ошибка ребёнка идёт вверх: родитель отменяет остальных детей и падает сам — до корня, там она роняет " +
+        "приложение",
+)
+private val tryInsideLaunch = Claim(
+    "`try` вокруг `launch` не ловит: `launch` уже вернулся; ловят внутри, вокруг падающего вызова",
+)
+
 /*
  * Ситуация «упала аватарка — пропал весь профиль» → ошибка идёт вверх → опыт: один ребёнок роняет всех → try внутри
  * launch → опыт: try снаружи и внутри → проверь себя. Отмена ребёнка вверх не идёт — урок 17; здесь — ошибка.
@@ -27,6 +36,7 @@ private val errorGoesUp = Lesson(
     question = "Почему ошибка одной корутины останавливает соседние и где её ловить?",
     goal = "поймать ошибку там, где она случается, чтобы она не уронила соседей и приложение.",
     introduces = listOf(Concepts.errorPropagation),
+    claims = listOf(childErrorGoesUp, tryInsideLaunch),
     steps = listOf(
         Own(
             TheoryCard(
@@ -121,6 +131,15 @@ private val errorGoesUp = Lesson(
     ),
 )
 
+private val asyncFailsAtOnce = Claim(
+    "`async` внутри корутины — ребёнок: его ошибка идёт вверх сразу, не дожидаясь `await`; `try` вокруг " +
+        "`await` опаздывает",
+)
+private val catchAroundCoroutineScope = Claim(
+    "ловят внутри `async` или вокруг `coroutineScope { }`: он дожидается детей и бросает ошибку наружу " +
+        "обычным исключением",
+)
+
 /*
  * Ситуация «try вокруг await не спас» → ребёнок-async падает сразу → опыт: родитель падает до await → где ловить:
  * внутри async или вокруг coroutineScope → опыт: корневой async держит ошибку до await → проверь себя. «Всё или ничего»
@@ -133,6 +152,7 @@ private val asyncErrors = Lesson(
     question = "Почему try вокруг await не ловит ошибку async?",
     goal = "поймать ошибку async: внутри него или вокруг coroutineScope.",
     introduces = listOf(Concepts.asyncErrors),
+    claims = listOf(asyncFailsAtOnce, catchAroundCoroutineScope),
     steps = listOf(
         Own(
             TheoryCard(
@@ -226,6 +246,19 @@ private val asyncErrors = Lesson(
     ),
 )
 
+private val supervisorStopsErrorUp = Claim(
+    "у родителя с `SupervisorJob` ошибка ребёнка вверх не идёт: соседи и родитель работают; " +
+        "`supervisorScope` — такая рамка; `viewModelScope` и `lifecycleScope` уже такие",
+)
+private val handlerAtRoot = Claim(
+    "`CoroutineExceptionHandler` получает ошибку, которую никто не поймал; ставят у корня, корутину он не " +
+        "спасает",
+)
+private val ownScope = Claim(
+    "работе, которая переживает экран, нужен свой scope: `CoroutineScope(SupervisorJob() + диспетчер)`, " +
+        "живёт, пока жив его владелец",
+)
+
 /*
  * Ситуация «один виджет роняет все» → supervisorScope и SupervisorJob → опыт: соседи живут → CoroutineExceptionHandler
  * — последний рубеж у корня → опыт: где срабатывает handler → проверь себя: ловушка launch(SupervisorJob()).
@@ -237,6 +270,7 @@ private val supervisorAndHandler = Lesson(
     question = "Как сделать, чтобы ошибка одной корутины не трогала соседние, и куда деть непойманную ошибку?",
     goal = "запустить независимые задачи через supervisorScope и поставить обработчик у корня.",
     introduces = listOf(Concepts.supervisorJob, Concepts.exceptionHandler),
+    claims = listOf(supervisorStopsErrorUp, handlerAtRoot, ownScope),
     steps = listOf(
         Own(
             TheoryCard(

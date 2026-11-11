@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -18,6 +19,11 @@ internal val asyncWhyModule: LessonModule by lazy {
     )
 }
 
+private val mainThreadIsOne = Claim(
+    "главный поток один: рисует кадры и принимает касания по очереди; занят — экран стоит",
+)
+private val longWorkJankAnr = Claim("долгая работа на главном потоке — сначала jank, через ~5 с — ANR")
+
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Образ главного потока — «кассир»: его продолжает урок 3.
  */
@@ -35,6 +41,7 @@ private val whyScreenFreezes = Lesson(
             Regex("""Thread\.sleep\("""),
         ),
     ),
+    claims = listOf(mainThreadIsOne, longWorkJankAnr),
     steps = listOf(
         Own(
             TheoryCard(
@@ -63,6 +70,7 @@ private val whyScreenFreezes = Lesson(
                     "занят долгой работой, новых кадров нет — экран стоит.",
                 analogy = "Один кассир на весь магазин: ушёл на склад за товаром — очередь стоит.",
             ),
+            serves = listOf(mainThreadIsOne),
         ),
         Experiment(
             0,
@@ -70,6 +78,7 @@ private val whyScreenFreezes = Lesson(
             description = "Нажали \"Открыть\". Долгое чтение файла изображает Thread.sleep(2000): поток спит 2 с " +
                 "и ничего больше не делает — прямо на главном потоке. Пульс main — отметка каждого кадра. Что " +
                 "будет с пульсом эти 2 с? Предскажи, запусти и попробуй коснуться экрана.",
+            serves = listOf(mainThreadIsOne),
         ),
         Own(
             TheoryCard(
@@ -84,12 +93,14 @@ private val whyScreenFreezes = Lesson(
                     "Android запрещает вовсе: бросит `NetworkOnMainThreadException`.",
                 analogy = "Jank — заикание в разговоре, ANR — собеседник замолчал, и ты кладёшь трубку.",
             ),
+            serves = listOf(longWorkJankAnr),
         ),
         Experiment(
             0,
             "anr",
             description = "Главный поток уснёт на 12 с. Сразу коснись заголовка — и жди. Что сделает система, " +
                 "когда касание останется без ответа? Предскажи и запусти. Появится диалог — выбери \"Подождать\".",
+            serves = listOf(longWorkJankAnr),
         ),
         Own(
             TheoryCard(
@@ -108,9 +119,16 @@ private val whyScreenFreezes = Lesson(
                 definition = "Второй: секунда вычислений — долгая работа прямо на главном потоке.\n" +
                     "Первый и третий — мгновенные действия в памяти: в кадр они укладываются с запасом.",
             ),
+            serves = listOf(mainThreadIsOne),
         ),
     ),
 )
+
+private val blockingHoldsThread = Claim(
+    "блокирующий вызов держит поток всё ожидание: задачи на одном потоке идут по очереди",
+)
+private val workWaitsOrComputes = Claim("долгая работа либо ждёт (I/O-bound), либо считает (CPU-bound)")
+private val poolSpeedsComputing = Claim("вычисления ускоряет только раздача ядрам — пул потоков по их числу")
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». «Поток» ученик знает (docs/LEARNER.md): `thread { }` —
@@ -130,6 +148,7 @@ private val waitOrCompute = Lesson(
         Concepts.threadPool,
     ),
     magic = listOf(Concepts.backgroundThread.byName()),
+    claims = listOf(blockingHoldsThread, workWaitsOrComputes, poolSpeedsComputing),
     steps = listOf(
         Own(
             TheoryCard(
@@ -159,12 +178,14 @@ private val waitOrCompute = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(blockingHoldsThread),
         ),
         Experiment(
             0,
             "one-thread-queue",
             description = "Три запроса по 1 с отдали одному фоновому потоку loader. \"Запрос\" здесь — " +
                 "Thread.sleep, блокирующий вызов. Сколько займут все три? Предскажи и запусти.",
+            serves = listOf(blockingHoldsThread),
         ),
         Own(
             TheoryCard(
@@ -179,6 +200,7 @@ private val waitOrCompute = Lesson(
                 analogy = "Ждать лифт и подниматься по лестнице: в лифте ноги отдыхают, на лестнице работают " +
                     "всю дорогу.",
             ),
+            serves = listOf(workWaitsOrComputes),
         ),
         Own(
             TheoryCard(
@@ -199,6 +221,7 @@ private val waitOrCompute = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(poolSpeedsComputing),
         ),
         Experiment(
             0,
@@ -206,6 +229,7 @@ private val waitOrCompute = Lesson(
             description = "Фильтр для фото — секунда работы процессора. Пул потоков — по числу ядер, а фото на " +
                 "два больше. Сколько фото будут считаться одновременно и что станет с двумя лишними? Предскажи " +
                 "и запусти.",
+            serves = listOf(poolSpeedsComputing),
         ),
         Own(
             TheoryCard(
@@ -221,9 +245,17 @@ private val waitOrCompute = Lesson(
                     "Считают (CPU-bound): распознавание текста, шифрование.\n" +
                     "Первые почти не тратят процессор — ждут ответа; вторым нужно реальное процессорное время.",
             ),
+            serves = listOf(workWaitsOrComputes),
         ),
     ),
 )
+
+private val backgroundAndBack = Claim(
+    "долгую работу уводят в фоновый поток; экран меняют только с главного — результат возвращает " +
+        "`runOnUiThread`",
+)
+private val callbackLadder = Claim("колбэк — «закончишь — позови»; запросы подряд вкладываются лесенкой")
+private val workOutlivesScreen = Claim("поток и колбэк переживают экран, если не отменить вручную, — утечка")
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Цена потока — утверждение урока 6, здесь её нет.
@@ -236,6 +268,7 @@ private val beforeCoroutines = Lesson(
     goal = "прочитать старый код на потоках и колбэках и увидеть, где он течёт.",
     introduces = listOf(Concepts.backgroundThread, Concepts.runOnUiThread, Concepts.callback),
     magic = listOf(Concepts.coroutine.byName()),
+    claims = listOf(backgroundAndBack, callbackLadder, workOutlivesScreen),
     steps = listOf(
         Own(
             TheoryCard(
@@ -255,6 +288,7 @@ private val beforeCoroutines = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(backgroundAndBack),
         ),
         Experiment(
             0,
@@ -262,6 +296,7 @@ private val beforeCoroutines = Lesson(
             description = "Фоновый поток loader \"загружает\" снимок 1 с, потом результат надо показать. " +
                 "Предскажи, на каком потоке окажется каждая строка лога, — и сверь: имя потока стоит в начале " +
                 "строки.",
+            serves = listOf(backgroundAndBack),
         ),
         Own(
             TheoryCard(
@@ -281,6 +316,7 @@ private val beforeCoroutines = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(callbackLadder),
         ),
         Own(
             TheoryCard(
@@ -295,6 +331,7 @@ private val beforeCoroutines = Lesson(
                     "их, когда экран закрывается.",
                 analogy = "Ушёл из дома, а плита осталась включённой: тебя нет, а она работает.",
             ),
+            serves = listOf(workOutlivesScreen),
         ),
         Own(
             TheoryCard(
@@ -312,6 +349,7 @@ private val beforeCoroutines = Lesson(
                     "меняет заголовок экрана, которого никто не видит.\n" +
                     "Запрос надо было отменить при закрытии экрана — вручную.",
             ),
+            serves = listOf(workOutlivesScreen),
         ),
     ),
 )

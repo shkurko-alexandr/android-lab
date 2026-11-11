@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -17,6 +18,14 @@ internal val firstCoroutineModule: LessonModule by lazy {
         lessons = listOf(whatIsCoroutine, howToStartCoroutine, whyCoroutinesWin),
     )
 }
+
+private val coroutineFreesThread = Claim(
+    "корутина останавливается на ожидании и продолжает с того же места, не держа поток",
+)
+private val suspendOnlyInCoroutine = Claim(
+    "приостанавливает корутину suspend-функция; звать её можно только из корутины или другой " +
+        "suspend-функции",
+)
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». `launch` здесь — «магия»: запускает корутину, а как и
@@ -36,6 +45,7 @@ private val whatIsCoroutine = Lesson(
             Regex("""(scope\.)?launch"""),
         ),
     ),
+    claims = listOf(coroutineFreesThread, suspendOnlyInCoroutine),
     steps = listOf(
         Own(
             TheoryCard(
@@ -70,6 +80,7 @@ private val whatIsCoroutine = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(coroutineFreesThread),
         ),
         Own(
             TheoryCard(
@@ -88,6 +99,7 @@ private val whatIsCoroutine = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(suspendOnlyInCoroutine),
         ),
         Experiment(
             1,
@@ -95,6 +107,7 @@ private val whatIsCoroutine = Lesson(
             description = "Три корутины на одном потоке worker (его завели для опыта), у каждой \"запрос\" — " +
                 "delay(1 с); title(…) — подпись корутины на таймлайне. Три запроса с Thread.sleep на одном потоке " +
                 "заняли 3 с (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
+            serves = listOf(coroutineFreesThread),
         ),
         Own(
             TheoryCard(
@@ -113,9 +126,16 @@ private val whatIsCoroutine = Lesson(
                 definition = "Первый: `onClick` — обычная функция, а `delay` — suspend-функция.\n" +
                     "Второй и третий — можно: `load` сама suspend-функция, а код внутри `launch { }` — корутина.",
             ),
+            serves = listOf(suspendOnlyInCoroutine),
         ),
     ),
 )
+
+private val launchReturnsAtOnce = Claim("`scope.launch` запускает корутину из обычного кода и сразу возвращается")
+private val runBlockingHoldsThread = Claim(
+    "`runBlocking` держит поток, пока блок не кончится: на главном потоке — фриз, уместен в `main()`",
+)
+internal val scopeEndCancels = Claim("scope — область, где живёт корутина: закончился — отменены все его корутины")
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Scope объясняется один раз — здесь; закрытие scope
@@ -129,6 +149,7 @@ private val howToStartCoroutine = Lesson(
     goal = "запустить корутину из обычной функции через launch и объяснить, почему runBlocking на экране — фриз.",
     introduces = listOf(Concepts.launch, Concepts.scope, Concepts.runBlocking),
     magic = listOf(Concepts.lifecycleScope.byName(), Concepts.viewModelScope.byName()),
+    claims = listOf(launchReturnsAtOnce, runBlockingHoldsThread, scopeEndCancels),
     steps = listOf(
         Own(
             TheoryCard(
@@ -164,6 +185,7 @@ private val howToStartCoroutine = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(launchReturnsAtOnce),
         ),
         Own(
             TheoryCard(
@@ -182,12 +204,14 @@ private val howToStartCoroutine = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(runBlockingHoldsThread),
         ),
         Experiment(
             2,
             "run-blocking",
             description = "Корутина на main: сначала delay(1 с), потом runBlocking { delay(1 с) }. Пульс main — " +
                 "отметка каждого кадра. На каком из двух участков пульс остановится? Предскажи и запусти.",
+            serves = listOf(launchReturnsAtOnce, runBlockingHoldsThread),
         ),
         Own(
             TheoryCard(
@@ -206,6 +230,7 @@ private val howToStartCoroutine = Lesson(
                     // экран закрыт — отменены обе
                 """.trimIndent(),
             ),
+            serves = listOf(scopeEndCancels),
         ),
         Own(
             TheoryCard(
@@ -228,9 +253,16 @@ private val howToStartCoroutine = Lesson(
                     "поток и в корутине, а корутины scope экрана идут на главном.\n" +
                     "Не подвесит только 1: `launch` вернулся сразу, а `delay` отпускает поток.",
             ),
+            serves = listOf(launchReturnsAtOnce, runBlockingHoldsThread),
         ),
     ),
 )
+
+private val coroutineCheaperThanThread = Claim(
+    "корутина дешевле потока: объект в килобайты против стека до 1 МБ; тысячи корутин делят несколько " +
+        "потоков",
+)
+private val codeTopToBottom = Claim("запросы подряд в корутине — код сверху вниз, без лесенки колбэков")
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Новых понятий нет: урок сводит модули 0–1. «Не держит
@@ -243,6 +275,7 @@ private val whyCoroutinesWin = Lesson(
     question = "Что выигрываешь, переводя код с потоков и колбэков на корутины?",
     goal = "объяснить, почему корутина дешевле потока и что она даёт коду, — и сказать, где поток всё равно нужен.",
     introduces = emptyList(),
+    claims = listOf(coroutineCheaperThanThread, codeTopToBottom),
     steps = listOf(
         Own(
             TheoryCard(
@@ -255,6 +288,7 @@ private val whyCoroutinesWin = Lesson(
                     "Своего потока у корутины нет, поэтому тысячи корутин делят несколько потоков.",
                 analogy = "Поток — отдельный кабинет, корутина — место в опенспейсе на время работы.",
             ),
+            serves = listOf(coroutineCheaperThanThread),
         ),
         Experiment(
             1,
@@ -262,6 +296,7 @@ private val whyCoroutinesWin = Lesson(
             description = "1000 задач ждут по 1 с: сначала каждая в своём потоке, потом каждая в своей корутине. " +
                 "measure — замер: пишет в лог, сколько прибавилось потоков и памяти. Сколько потоков понадобится " +
                 "тысяче корутин? Предскажи и запусти.",
+            serves = listOf(coroutineCheaperThanThread),
         ),
         Own(
             TheoryCard(
@@ -282,6 +317,7 @@ private val whyCoroutinesWin = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(codeTopToBottom),
         ),
         Own(
             TheoryCard(
@@ -296,6 +332,7 @@ private val whyCoroutinesWin = Lesson(
                     "задач, сколько ядер (урок ${lessonNumber("wait-or-compute")}). Корутины делают дешёвым " +
                     "ожидание, а не вычисления.",
             ),
+            serves = listOf(coroutineCheaperThanThread),
         ),
     ),
 )

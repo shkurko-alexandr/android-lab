@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -16,6 +17,11 @@ internal val cancellationModule: LessonModule by lazy {
     )
 }
 
+private val cancelSetsFlag = Claim(
+    "`cancel()` только ставит флаг; его замечают suspend-вызовы библиотеки, код без них идёт до конца",
+)
+private val loopChecksFlag = Claim("долгий цикл проверяет флаг сам: `ensureActive()` или `isActive`")
+
 /*
  * Ситуация «отменил, а процессор занят» → кооперативная отмена → опыт: цикл с проверкой и без → ensureActive и isActive
  * → опыт: блокирующий вызов и отмена → проверь себя.
@@ -27,6 +33,7 @@ private val cancelIsRequest = Lesson(
     question = "Почему после cancel() корутина иногда работает дальше?",
     goal = "написать долгий цикл так, чтобы он останавливался по cancel().",
     introduces = listOf(Concepts.cooperativeCancellation, Concepts.ensureActive),
+    claims = listOf(cancelSetsFlag, loopChecksFlag),
     steps = listOf(
         Own(
             TheoryCard(
@@ -110,6 +117,15 @@ private val cancelIsRequest = Lesson(
     ),
 )
 
+private val cancelIsException = Claim(
+    "отмена доходит до кода исключением `CancellationException` из suspend-вызова; `catch (e: Exception)` " +
+        "и `runCatching` ловят и его — корутина идёт дальше",
+)
+private val finallyNeedsNonCancellable = Claim(
+    "`finally` выполняется и при отмене, но suspend-вызов в нём сразу бросит; уборке с ожиданием нужен " +
+        "`withContext(NonCancellable)`",
+)
+
 /*
  * Ситуация «отменённая корутина пишет в лог ошибку» → CancellationException → опыт: catch глотает отмену → finally и
  * NonCancellable → опыт: уборка в finally → проверь себя.
@@ -121,6 +137,7 @@ private val cancellationCleanup = Lesson(
     question = "Как отмена доходит до кода и что успеть убрать, когда корутину отменили?",
     goal = "не проглотить отмену в catch и довести уборку в finally до конца.",
     introduces = listOf(Concepts.cancellationException, Concepts.finallyCleanup, Concepts.nonCancellable),
+    claims = listOf(cancelIsException, finallyNeedsNonCancellable),
     steps = listOf(
         Own(
             TheoryCard(
@@ -215,6 +232,15 @@ private val cancellationCleanup = Lesson(
     ),
 )
 
+private val timeoutCancelsBlock = Claim(
+    "`withTimeout` отменяет блок, не успевший в срок, и бросает `TimeoutCancellationException` — это " +
+        "отмена, в `launch` она тихая; `withTimeoutOrNull` возвращает `null`",
+)
+private val timeoutIsRequest = Claim(
+    "таймаут — та же просьба: блок, который не проверяет отмену, досчитает, и `withTimeout` вернёт " +
+        "результат позже срока",
+)
+
 /*
  * Ситуация «запрос висит 30 с» → withTimeout и withTimeoutOrNull → опыт: таймаут и OrNull → таймаут — та же отмена
  * → опыт: глухой цикл под таймаутом → проверь себя.
@@ -226,6 +252,7 @@ private val timeouts = Lesson(
     question = "Как не ждать ответ дольше заданного времени?",
     goal = "ограничить ожидание через withTimeoutOrNull и показать запасной вариант.",
     introduces = listOf(Concepts.timeout),
+    claims = listOf(timeoutCancelsBlock, timeoutIsRequest),
     steps = listOf(
         Own(
             TheoryCard(
@@ -299,6 +326,11 @@ private val timeouts = Lesson(
     ),
 )
 
+private val cancelGoesDown = Claim("корутины scope — дерево: отмена идёт вниз до внуков, отмена ребёнка вверх не идёт")
+private val treeBreaks = Claim(
+    "`launch(Job())` и `GlobalScope.launch` рвут дерево: отмена scope такую корутину не достанет",
+)
+
 /*
  * Ситуация «ушёл с экрана, а загрузка идёт» → structured concurrency → опыт: отмена до внуков → как дерево рвут
  * (Job(), GlobalScope) → опыт: сирота живёт → проверь себя. Что родитель ждёт детей и отмена идёт к ним — урок 7;
@@ -311,6 +343,7 @@ private val coroutineTree = Lesson(
     question = "Почему отмены scope хватает, чтобы остановить всю работу экрана, и когда — нет?",
     goal = "найти корутину, которая выпала из дерева и переживёт экран.",
     introduces = listOf(Concepts.coroutineTree),
+    claims = listOf(cancelGoesDown, treeBreaks),
     steps = listOf(
         Own(
             TheoryCard(

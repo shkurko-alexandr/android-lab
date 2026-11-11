@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -17,6 +18,15 @@ internal val insideModule: LessonModule by lazy {
     )
 }
 
+private val compilerSplitsFunction = Claim(
+    "компилятор режет suspend-функцию по точкам приостановки; между ними `Continuation` хранит, что " +
+        "дальше, и переменные",
+)
+private val suspendHandsContinuation = Claim(
+    "приостановиться — отдать `Continuation` тому, кого ждёшь; он зовёт `resume`, и корутина продолжается " +
+        "прямо внутри него",
+)
+
 /*
  * Ситуация «как функция помнит, где была» → точка приостановки и Continuation → опыт: светофор — состояние в строке
  * кода → Continuation руками → опыт: звонок → проверь себя.
@@ -29,6 +39,7 @@ private val suspensionPoint = Lesson(
     goal = "найти в коде точки приостановки и понять, что корутина хранит между ними.",
     introduces = listOf(Concepts.continuation),
     magic = listOf(Form("мост из колбэка в suspend", listOf(Concepts.suspendCancellable))),
+    claims = listOf(compilerSplitsFunction, suspendHandsContinuation),
     steps = listOf(
         Own(
             TheoryCard(
@@ -120,6 +131,14 @@ private val suspensionPoint = Lesson(
     ),
 )
 
+private val bridgeHearsCancel = Claim(
+    "`suspendCancellableCoroutine` слышит отмену: корутина выходит сразу, `invokeOnCancellation` " +
+        "прерывает сам запрос",
+)
+private val bridgePassesError = Claim(
+    "ошибку колбэка передаёт `resumeWithException`: мост бросает её, как обычная функция",
+)
+
 /*
  * Ситуация «колбэк пришёл в закрытый экран» → suspendCancellableCoroutine → опыт: отмена и мост → ошибка через мост
  * → опыт: onError стал catch → проверь себя. Урок 6 показал мост снаружи (одна строка loadAwait); здесь — внутри.
@@ -131,6 +150,7 @@ private val callbackBridge = Lesson(
     question = "Как самому сделать suspend-функцию из API на колбэках, чтобы она слышала отмену и ошибки?",
     goal = "написать мост на suspendCancellableCoroutine: результат, ошибка и отмена запроса.",
     introduces = listOf(Concepts.suspendCancellable),
+    claims = listOf(bridgeHearsCancel, bridgePassesError),
     steps = listOf(
         Own(
             TheoryCard(
@@ -213,6 +233,15 @@ private val callbackBridge = Lesson(
     ),
 )
 
+private val dispatcherQueuesContinuation = Claim(
+    "диспетчер перехватывает каждое продолжение и ставит его в очередь своего потока: `launch(Main)` с " +
+        "главного потока выполнится после текущего кода",
+)
+private val mainImmediateSkipsQueue = Claim(
+    "`Main.immediate` не ставит в очередь, если код уже на главном потоке; на нём `viewModelScope` и " +
+        "`lifecycleScope`",
+)
+
 /*
  * Ситуация «launch(Main) выполнился позже» → диспетчер перехватывает возобновление → опыт: Main и Main.immediate →
  * immediate и UNDISPATCHED → опыт: три «сразу» → проверь себя: порядок строк.
@@ -224,6 +253,7 @@ private val backToThread = Lesson(
     question = "Как корутина после паузы попадает на свой поток и почему launch(Main) на main идёт не сразу?",
     goal = "предсказать порядок строк с Main, Main.immediate и UNDISPATCHED.",
     introduces = listOf(Concepts.interceptor, Concepts.immediate),
+    claims = listOf(dispatcherQueuesContinuation, mainImmediateSkipsQueue),
     steps = listOf(
         Own(
             TheoryCard(

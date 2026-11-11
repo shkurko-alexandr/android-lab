@@ -3,7 +3,7 @@
 Как строить курс целиком (утверждения, роли шагов, каркас, три чтения) — [METHOD.md](METHOD.md); здесь — порядок понятий.
 
 Правила, по которым уроки курса опираются только на изученное. Общие для всех курсов; первым так устроен
-Coroutines Lab (`coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs/LESSON_GRAPH.md`). Принципы самого урока
+Coroutines Lab (`coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs/LESSON_GRAPH.md`, утверждения — `coroutines/docs/LESSON_CLAIMS.md`). Принципы самого урока
 (ситуация → термин, 5–7 шагов, опыты) — пока в `LESSONS_PLAN.md` курса.
 
 ## Понятие — узел графа

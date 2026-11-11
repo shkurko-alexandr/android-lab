@@ -14,7 +14,8 @@ import shkurko.lab.kit.theory.TheoryCard
  * [introduces] — понятия, механику которых урок объясняет (словарь — `content.Concepts`); опирается он на то, что нашлось в его тексте
  * и коде опытов, — это должно быть введено раньше. [magic] — формы понятий из уроков дальше, которые урок впервые
  * показывает с пояснением «зачем» на месте ([Form]); дальше они знакомы. Правила — docs/product/content/LESSONS.md, проверяет
- * `LessonConceptsTest`; план курса — docs/LESSONS_PLAN.md.
+ * `LessonConceptsTest`; план курса — docs/LESSONS_PLAN.md. [claims] — утверждения, на которые урок отвечает, по
+ * порядку: строки его таблицы «утверждение × роль» (docs/LESSON_CLAIMS.md).
  */
 class Lesson(
     val number: Int,
@@ -25,6 +26,7 @@ class Lesson(
     val introduces: List<Concept>,
     val steps: List<LessonStep>,
     val magic: List<Form> = emptyList(),
+    val claims: List<Claim> = emptyList(),
 ) {
     private val experimentSteps = steps.filterIsInstance<LessonStep.Experiment>()
 
@@ -74,8 +76,10 @@ class Lesson(
     }
 }
 
-/** Шаг урока: карточка (готовая из теории или своя) или опыт. */
+/** Шаг урока: карточка (готовая из теории или своя) или опыт; [serves] — утверждения, которым шаг служит ([role]). */
 sealed interface LessonStep {
+    val serves: List<Claim>
+
     /** Карточка в ленте. */
     sealed interface CardStep : LessonStep {
         val cardId: String
@@ -85,7 +89,11 @@ sealed interface LessonStep {
     }
 
     /** Карточка теории по коду; [withoutCode] — тот же код покажет опыт рядом, на вкладке «Код». */
-    data class TheoryRef(val id: String, val withoutCode: Boolean = false) : CardStep {
+    data class TheoryRef(
+        val id: String,
+        val withoutCode: Boolean = false,
+        override val serves: List<Claim> = emptyList(),
+    ) : CardStep {
         override val cardId: String get() = id
 
         override fun shown(theory: Theory): TheoryCard {
@@ -95,7 +103,7 @@ sealed interface LessonStep {
     }
 
     /** Своя карточка урока: ситуация, понятие под словарь уроков, «проверь себя» (с `question`). */
-    data class Own(val card: TheoryCard) : CardStep {
+    data class Own(val card: TheoryCard, override val serves: List<Claim> = emptyList()) : CardStep {
         override val cardId: String get() = card.id
 
         override fun shown(theory: Theory): TheoryCard = card
@@ -105,7 +113,12 @@ sealed interface LessonStep {
      * Опыт [id] темы опытов [topic]; [description] — своё, для урока: карточка перед опытом уже объяснила суть,
      * а термины, попавшие в код мимоходом (имя дорожки, свой поток), надо назвать.
      */
-    data class Experiment(val topic: Int, val id: String, val description: String? = null) : LessonStep
+    data class Experiment(
+        val topic: Int,
+        val id: String,
+        val description: String? = null,
+        override val serves: List<Claim> = emptyList(),
+    ) : LessonStep
 }
 
 private fun Experiment.withDescription(text: String?): Experiment =

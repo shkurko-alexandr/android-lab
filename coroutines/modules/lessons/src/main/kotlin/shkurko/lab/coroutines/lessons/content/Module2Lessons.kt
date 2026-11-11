@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -16,6 +17,12 @@ internal val launchAndWaitModule: LessonModule by lazy {
     )
 }
 
+private val jobJoinsAndCancels = Claim("`launch` возвращает `Job`: `join` ждёт корутину, `cancel` просит остановиться")
+private val childBelongsToParent = Claim(
+    "`launch` внутри корутины — дочерняя: родитель не завершится раньше детей, отмена родителя отменяет " +
+        "детей",
+)
+
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Сквозной пример модуля — главный экран магазина: аватар
  * и заказы по userId. Образ Job — «номер заказа».
@@ -27,6 +34,7 @@ private val launchAndJob = Lesson(
     question = "Как дождаться запущенной корутины или остановить её?",
     goal = "держать Job корутины, чтобы дождаться её или отменить, и сказать, когда завершится родитель с детьми.",
     introduces = listOf(Concepts.job, Concepts.join, Concepts.cancel, Concepts.childCoroutine),
+    claims = listOf(jobJoinsAndCancels, childBelongsToParent),
     steps = listOf(
         Own(
             TheoryCard(
@@ -62,6 +70,7 @@ private val launchAndJob = Lesson(
                     job.join()   // дождаться: в корутине
                 """.trimIndent(),
             ),
+            serves = listOf(jobJoinsAndCancels),
         ),
         Experiment(
             2,
@@ -69,6 +78,7 @@ private val launchAndJob = Lesson(
             description = "Загрузка \"orders\" идёт 0,8 с, \"avatar\" — 3 с. \"button\" держит Job обеих: ждёт " +
                 "orders через join(), потом отменяет avatar через cancel(). Что покажут isActive и isCompleted " +
                 "до и после? Предскажи и запусти.",
+            serves = listOf(jobJoinsAndCancels),
         ),
         Own(
             TheoryCard(
@@ -86,6 +96,7 @@ private val launchAndJob = Lesson(
                     } // завершится после обоих
                 """.trimIndent(),
             ),
+            serves = listOf(childBelongsToParent),
         ),
         Experiment(
             5,
@@ -93,6 +104,7 @@ private val launchAndJob = Lesson(
             description = "Родитель запускает трёх детей на 1, 2 и 3 с, и его тело кончается сразу; join() " +
                 "нигде нет. Точки на дорожке — тело корутины закончилось. Когда завершится сам \"parent\"? " +
                 "Предскажи и запусти.",
+            serves = listOf(childBelongsToParent),
         ),
         Own(
             TheoryCard(
@@ -116,8 +128,16 @@ private val launchAndJob = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(jobJoinsAndCancels),
         ),
     ),
+)
+
+private val asyncRunsTogether = Claim(
+    "`async` запускает корутину с результатом; запустить все, потом `await` — запросы идут вместе",
+)
+private val coroutineScopeWaitsAll = Claim(
+    "`coroutineScope` — рамка в suspend-функции: вернётся, когда закончатся все корутины внутри",
 )
 
 /*
@@ -132,6 +152,7 @@ private val asyncAndAwait = Lesson(
     question = "Как выполнить два независимых запроса одновременно и получить оба результата?",
     goal = "запустить независимые запросы через async и собрать результаты через await — и в suspend-функции тоже.",
     introduces = listOf(Concepts.async, Concepts.deferred, Concepts.await, Concepts.coroutineScope),
+    claims = listOf(asyncRunsTogether, coroutineScopeWaitsAll),
     steps = listOf(
         Own(
             TheoryCard(
@@ -165,12 +186,14 @@ private val asyncAndAwait = Lesson(
                     show(avatar.await(), orders.await())
                 """.trimIndent(),
             ),
+            serves = listOf(asyncRunsTogether),
         ),
         Experiment(
             2,
             "sequential",
             description = "Запросы по 1 с. \"По очереди\": avatar(), потом orders(). \"Вместе\": оба через " +
                 "async, потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба.",
+            serves = listOf(asyncRunsTogether),
         ),
         Own(
             TheoryCard(
@@ -191,12 +214,14 @@ private val asyncAndAwait = Lesson(
                         }
                 """.trimIndent(),
             ),
+            serves = listOf(coroutineScopeWaitsAll),
         ),
         Experiment(
             2,
             "coroutine-scope-waits",
             description = "Тело coroutineScope запускает \"avatar\" (1,5 с) и \"orders\" (1 с) и кончается сразу. " +
                 "Когда появится строка \"после coroutineScope\"? Предскажи и запусти.",
+            serves = listOf(coroutineScopeWaitsAll),
         ),
         Own(
             TheoryCard(
@@ -214,8 +239,13 @@ private val asyncAndAwait = Lesson(
                     "второй.\n" +
                     "Чтобы шли вместе — сначала запусти оба `async`, потом зови `await()`.",
             ),
+            serves = listOf(asyncRunsTogether),
         ),
     ),
+)
+
+private val androidScopesLifetime = Claim(
+    "`lifecycleScope` живёт, как экран, `viewModelScope` — как ViewModel: поворот переживает",
 )
 
 /*
@@ -229,6 +259,7 @@ private val whereCoroutinesLive = Lesson(
     question = "В каком scope запускать корутину, чтобы она не пережила экран и не оборвалась при повороте?",
     goal = "выбрать между viewModelScope, lifecycleScope и coroutineScope по тому, сколько должна жить работа.",
     introduces = listOf(Concepts.viewModelScope, Concepts.lifecycleScope),
+    claims = listOf(scopeEndCancels, androidScopesLifetime, coroutineScopeWaitsAll),
     steps = listOf(
         Own(
             TheoryCard(
@@ -243,7 +274,7 @@ private val whereCoroutinesLive = Lesson(
                     "Какой scope взять, чтобы поворот её не трогал?",
             ),
         ),
-        Experiment(5, "close-screen"),
+        Experiment(5, "close-screen", serves = listOf(scopeEndCancels)),
         Own(
             TheoryCard(
                 id = "android-scopes-first-look",
@@ -263,6 +294,7 @@ private val whereCoroutinesLive = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(androidScopesLifetime),
         ),
         Experiment(
             17,
@@ -270,6 +302,7 @@ private val whereCoroutinesLive = Lesson(
             description = "Две загрузки по 6 с: \"vm\" — в scope, который живёт, как viewModelScope, " +
                 "\"screen\" — в scope экрана (screen.onScreen), как lifecycleScope. Поверни телефон, пока " +
                 "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
+            serves = listOf(androidScopesLifetime),
         ),
         Own(
             TheoryCard(
@@ -285,6 +318,7 @@ private val whereCoroutinesLive = Lesson(
                     "с обоими.\n" +
                     "3. `lifecycleScope` — анимация нужна, только пока есть экран.",
             ),
+            serves = listOf(androidScopesLifetime, coroutineScopeWaitsAll),
         ),
     ),
 )

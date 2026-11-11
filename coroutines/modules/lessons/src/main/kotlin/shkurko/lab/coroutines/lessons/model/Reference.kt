@@ -61,7 +61,7 @@ private fun Lesson.titledStep(concept: Concept): IndexedValue<TheoryCard>? =
 
 /** Карточки-объяснения урока: свои, кроме ситуации и «проверь себя»; индекс — шаг ленты с нуля. */
 private fun Lesson.explanations(): List<IndexedValue<TheoryCard>> =
-    ownCards().filter { (_, card) -> card.question == null && card.subtitle != SITUATION }
+    ownCards().filter { (index, _) -> steps[index].role == StepRole.Explanation }
 
 private fun Lesson.ownCards(): List<IndexedValue<TheoryCard>> =
     steps.withIndex().mapNotNull { (index, step) -> (step as? LessonStep.Own)?.let { IndexedValue(index, it.card) } }
@@ -71,9 +71,6 @@ private fun TheoryCard.mentions(concept: Concept): Boolean =
 
 private fun Concept.isIn(text: String?): Boolean =
     text != null && (text.contains(title, ignoreCase = true) || markers.any { it.containsMatchIn(text) })
-
-/** Подзаголовок карточки-ситуации, с которой начинается урок. */
-private const val SITUATION = "ситуация"
 
 /** Опыт в справочнике: [title] — заголовок опыта, [step] — его шаг в ленте [lesson] (с нуля). */
 class ExperimentEntry(val lesson: Lesson, val title: String, val step: Int)
