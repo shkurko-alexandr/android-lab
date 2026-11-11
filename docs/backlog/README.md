@@ -78,7 +78,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний
-- [Таблица утверждений — в `Lesson` с тестами, документ собирается из кода](coroutines/coroutines-040-claims-table-in-lesson.md) — **27** (3·3·3), средний
+- [План урока — в коде рядом с уроком, а не в отдельном документе](coroutines/coroutines-040-claims-table-in-lesson.md) — **27** (3·3·3), средний
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний
 - [Методика: модули 3–8 (уроки 10–27) по каркасу](coroutines/coroutines-041-method-modules-3-8.md) — **20** (5·4·1), средний
