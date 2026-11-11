@@ -3,6 +3,7 @@ package shkurko.lab.coroutines.experiments.l01_suspend
 import java.io.File
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
@@ -10,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.kit.designsystem.text.plural
 
@@ -59,29 +61,28 @@ private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tr
 
 /**
  * Замер для опыта «Потоки и корутины»: сколько потоков и физической памяти (RSS) прибавилось на пике, пока
- * работает [block], и сколько он шёл. Пик ловит опрос раз в 100 мс — блок о замере не знает, и в коде опыта
- * видна только суть. [block] идёт на своём потоке: потоки он ждёт блокирующим join, а корутины на нём не
- * плодят потоков пула (на IO пробуждение после delay добавляло их и путало счёт).
+ * работает то, что запустил [block]. Пик ловит опрос раз в 100 мс — блок о замере не знает, и в коде опыта
+ * видна только суть: замер сам ждёт и корутины блока, и его потоки. [block] идёт на своём потоке: корутины
+ * на нём не плодят потоков пула (на IO пробуждение после delay добавляло их и путало счёт).
  */
-suspend fun Tracer.measure(label: String, block: suspend () -> Unit) {
+suspend fun Tracer.measure(label: String, block: suspend CoroutineScope.() -> Unit) {
     // строка «▶ замер» отбита в логе от прошлого замера, как запуск шага
     logRun(label)
-    val report = measureSpawn { withContext(measureThread) { block() } }
+    val report = measureSpawn(block)
     log("+ ${plural(report.threads, "поток", "потока", "потоков")}")
     report.memoryMb?.let { log("+ $it МБ памяти") }
-    log("${report.totalMs} мс")
 }
 
 /** Итог замера: прибавка потоков и памяти на пике (память — null, если система её не сообщает). */
-data class SpawnReport(val threads: Int, val memoryMb: Long?, val totalMs: Long)
+data class SpawnReport(val threads: Int, val memoryMb: Long?)
 
-private suspend fun measureSpawn(block: suspend () -> Unit): SpawnReport = coroutineScope {
-    // потоки замера заводятся при первой задаче — заводим до отсчёта, чтобы не попали в прибавку
-    withContext(measureThread) {}
-    withContext(samplerThread) {}
+private suspend fun measureSpawn(block: suspend CoroutineScope.() -> Unit): SpawnReport = coroutineScope {
+    // потоки замера и поток таймера delay заводятся при первой задаче — заводим до отсчёта, чтобы не попали
+    // в прибавку
+    withContext(measureThread) { delay(1) }
+    withContext(samplerThread) { delay(1) }
     val threadsBefore = liveThreadCount()
     val memoryBefore = residentMemoryMb()
-    val startedAt = System.nanoTime()
     var threadsPeak = threadsBefore
     var memoryPeak = memoryBefore
     val sampler = launch(samplerThread) {
@@ -91,17 +92,24 @@ private suspend fun measureSpawn(block: suspend () -> Unit): SpawnReport = corou
             delay(SAMPLE_MS)
         }
     }
-    block()
+    withContext(measureThread) {
+        coroutineScope(block)
+        // потоки, заведённые блоком, никто не ждёт: ждём сами, пока их число не вернётся к исходному
+        withTimeoutOrNull(THREADS_WAIT_MS) {
+            while (liveThreadCount() > threadsBefore) delay(SAMPLE_MS)
+        }
+    }
     sampler.cancelAndJoin()
     val memoryAtPeak = memoryPeak
     SpawnReport(
         threads = threadsPeak - threadsBefore,
         memoryMb = if (memoryBefore != null && memoryAtPeak != null) memoryAtPeak - memoryBefore else null,
-        totalMs = (System.nanoTime() - startedAt) / 1_000_000,
     )
 }
 
 private const val SAMPLE_MS = 100L
+
+private const val THREADS_WAIT_MS = 10_000L
 
 private val measureThread = singleThread("measure")
 

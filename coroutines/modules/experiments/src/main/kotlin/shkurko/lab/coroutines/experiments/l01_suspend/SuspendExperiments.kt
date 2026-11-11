@@ -4,7 +4,6 @@ import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -237,22 +236,19 @@ val suspendExperiments = ExperimentTopic(
                 title = "Потоки и корутины",
                 description = "1000 задач, каждая ждёт 1 с: сначала потоками, потом корутинами. measure — замер: " +
                     "в логе, сколько прибавилось потоков и памяти. Спящий поток не занимает ядро, но стоит стека; " +
-                    "корутина на delay — почти ничего. Время в debug на эмуляторе не показательно.",
+                    "корутина на delay — почти ничего.",
                 timeline = null,
             ) {
                 scope.launch(CoroutineName("сравнение")) {
                     watch()
                     measure("1000 потоков") {
-                        val threads = List(1000) {
+                        repeat(1000) {
                             thread { Thread.sleep(1000) }
                         }
-                        threads.forEach { it.join() }
                     }
                     measure("1000 корутин") {
-                        coroutineScope {
-                            repeat(1000) {
-                                launch { delay(1000) }
-                            }
+                        repeat(1000) {
+                            launch { delay(1000) }
                         }
                     }
                 }

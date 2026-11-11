@@ -142,13 +142,13 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun codeTabShowsStudiedFunctionsTheExperimentCalls() {
-        val source = sources.getValue(2)
-        val bodies = ExperimentCode.extract(source.experiments).first { it.id == "sequential" }.bodies
+        val source = sources.getValue(8)
+        val bodies = ExperimentCode.extract(source.experiments).first { it.id == "semaphore-limit" }.bodies
 
         val calls = ExperimentCode.studied(bodies.joinToString("\n"), listOf(source.studied, source.experiments))
 
         assertEquals(
-            listOf("suspend fun loadDashboardSequential(", "suspend fun loadDashboardParallel("),
+            listOf("suspend fun <T, R> List<T>.mapLimited(", "suspend fun download("),
             calls.map { it.lines().first() },
         )
     }

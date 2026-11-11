@@ -26,6 +26,7 @@ val buildersExperiments = ExperimentTopic(
 ) {
     with(tracer) {
         val api = FakeShopApi(tracer)
+        val userId = 7
 
         listOf(
             Experiment(
@@ -53,32 +54,33 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "launch-job",
                 title = "launch → Job",
-                description = "launch запускает корутину \"и забывает\": результата нет, возвращается Job — " +
-                    "ручка, чтобы ждать (join) или отменить (cancel). Родитель запускает двух детей и ждёт их через join().",
+                description = "launch возвращает Job — ручку корутины. Корутина \"A\" работает 0,8 с, \"B\" — 3 с. " +
+                    "\"кнопка\" держит оба Job: ждёт A через join(), потом отменяет B через cancel(). В логе — " +
+                    "isActive и isCompleted до и после.",
+                timeline = Timeline(startWindow = 2.seconds),
             ) {
-                scope.launch(CoroutineName("parent")) {
+                val a = scope.launch(CoroutineName("A")) {
                     watch()
-                    val a = launch(CoroutineName("child A")) {
-                        watch()
-                        pause(800)
-                    }
-                    val b = launch(CoroutineName("child B")) {
-                        watch()
-                        pause(1600)
-                    }
-                    log("запущены: a.isActive=${a.isActive}")
+                    pause(800)
+                }
+                val b = scope.launch(CoroutineName("B")) {
+                    watch()
+                    pause(3000)
+                }
+                scope.launch(CoroutineName("кнопка")) {
+                    watch()
+                    log("A: isActive=${a.isActive}")
                     suspended("a.join()") { a.join() }
                     log("A: isCompleted=${a.isCompleted}")
-                    log("B: isActive=${b.isActive}")
-                    suspended("b.join()") { b.join() }
-                    log("оба готовы")
+                    b.cancel()
+                    log("B отменена: isActive=${b.isActive}")
                 }
             },
 
             Experiment(
                 id = "sequential",
                 title = "По очереди и async",
-                description = "«По очереди»: код в корутине идёт по порядку — user(), потом orders(), ~2 с. " +
+                description = "«По очереди»: код в корутине идёт по порядку — avatar(), потом orders(), ~2 с. " +
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
                     "«Вместе»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
                     "дети вложены под \"root\".",
@@ -88,17 +90,24 @@ val buildersExperiments = ExperimentTopic(
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
                         scope.launch(CoroutineName("root")) {
                             watch()
-                            val dashboard = loadDashboardSequential(api)
-                            log("готово: $dashboard")
+                            val avatar = api.avatar(userId)
+                            val orders = api.orders(userId)
+                            log("готово: $avatar, $orders")
                         }
                     },
                     ExperimentStep("Вместе") {
                         scope.launch(CoroutineName("root")) {
                             watch()
-                            val dashboard = suspended("ждёт детей") {
-                                loadDashboardParallel(api)
+                            val a = async(CoroutineName("avatar")) {
+                                api.avatar(userId)
                             }
-                            log("готово: $dashboard")
+                            val o = async(CoroutineName("orders")) {
+                                api.orders(userId)
+                            }
+                            val both = suspended("await()") {
+                                a.await() to o.await()
+                            }
+                            log("готово: $both")
                         }
                     },
                 ),
@@ -174,11 +183,11 @@ val buildersExperiments = ExperimentTopic(
                     watch()
                     log("до coroutineScope")
                     coroutineScope {
-                        launch(CoroutineName("contacts")) {
+                        launch(CoroutineName("avatar")) {
                             watch()
                             pause(1500)
                         }
-                        launch(CoroutineName("photos")) {
+                        launch(CoroutineName("orders")) {
                             watch()
                             pause(1000)
                         }

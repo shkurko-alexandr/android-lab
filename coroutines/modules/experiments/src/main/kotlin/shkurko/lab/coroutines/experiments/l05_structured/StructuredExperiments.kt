@@ -10,6 +10,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -47,20 +48,48 @@ val structuredExperiments = ExperimentTopic(
                     launch(CoroutineName("child 1 c")) {
                         watch()
                         pause(1000)
+                        log("готов")
                     }
                     launch(CoroutineName("child 2 c")) {
                         watch()
                         pause(2000)
+                        log("готов")
                     }
                     launch(CoroutineName("child 3 c")) {
                         watch()
                         pause(3000)
+                        log("готов")
                     }
                     log("тело родителя закончилось")
                     bodyFinished()
                 }
                 parent.invokeOnCompletion {
                     logPlain("parent завершён: дети готовы")
+                }
+            },
+
+            Experiment(
+                id = "close-screen",
+                title = "Закрыть экран",
+                description = "screenScope — scope экрана, в нём три запроса по 3 с. Через секунду " +
+                    "\"пользователь\" закрывает экран: screenScope.cancel(). Что станет с запросами — " +
+                    "доработают или остановятся? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 2.seconds),
+            ) {
+                val screenScope = screenScope(scope)
+                repeat(3) { i ->
+                    val name = CoroutineName("запрос ${i + 1}")
+                    screenScope.launch(name) {
+                        watch()
+                        pause(3000)
+                        log("готово")
+                    }
+                }
+                scope.launch(CoroutineName("пользователь")) {
+                    watch()
+                    pause(1000)
+                    log("закрыл экран")
+                    screenScope.cancel()
                 }
             },
 

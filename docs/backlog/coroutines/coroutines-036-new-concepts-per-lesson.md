@@ -9,10 +9,9 @@
 - Сложность: M
 
 ## Детали
-Тест есть: `LessonMethodTest.lessonIntroducesAtMostThreeConcepts`; спутники (`Concept.companionOf`: кадр, CPU-bound,
-`delay`, `join`, `cancel`, `Deferred`, `await`) в счёт не идут. Осталось закрыть долг `MethodDebt.overloaded`:
-- пилот, правится в `coroutines-034`: урок 2 (поток, блокирующий вызов, I/O-bound, пул потоков — «поток» ученик
-  знает), урок 4 (корутина, `launch`, scope, suspend-функция — `launch` и scope уходят в урок 5);
+Тест есть: `LessonMethodTest.lessonIntroducesAtMostThreeConcepts`; спутники (`Concept.companionOf`: кадр, `thread { }`,
+CPU-bound, `delay`, `join`, `cancel`, `Deferred`, `await`, гонка) в счёт не идут. Осталось закрыть долг `MethodDebt.overloaded`:
+- пилот (уроки 1–9) — закрыт в `coroutines-034`;
 - проход модуля 4: урок 11 (диспетчер, `withContext`, `Dispatchers.Default`, `Dispatchers.IO`, main-safe).
 
 Спутников в модулях 3–14 назначать при их каркасе. Исправил урок — убрать номер из долга. Задача закрыта, когда

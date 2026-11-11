@@ -92,14 +92,14 @@ flowchart TD
   L2 --> L3
   L3 --> L4
   L4 --> L5
-  L4 --> L6
-  L4 --> L7
+  L5 --> L6
+  L5 --> L7
   L7 --> L8
   L8 --> L9
   L7 --> L10
   L10 --> L11
   L11 --> L12
-  L9 --> L13
+  L8 --> L13
   L11 --> L13
   L11 --> L14
   L14 --> L15
@@ -116,7 +116,6 @@ flowchart TD
   L12 --> L23
   L21 --> L23
   L11 --> L24
-  L6 --> L25
   L12 --> L25
   L15 --> L26
   L25 --> L26
@@ -135,6 +134,7 @@ flowchart TD
   L29 --> L34
   L27 --> L35
   L28 --> L35
+  L9 --> L36
   L30 --> L36
   L35 --> L36
   L28 --> L37
@@ -151,6 +151,7 @@ flowchart TD
   L28 --> L43
   L41 --> L44
   L5 --> L45
+  L9 --> L46
   L35 --> L46
   L45 --> L46
   L35 --> L47
@@ -168,9 +169,8 @@ flowchart TD
 | 1 | Thread.sleep — «запрос» на потоке | поток (2), блокирующий вызов (2) |
 | 2 | фоновый поток | фоновый поток (3) |
 | 3 | корутина | корутина (4) |
+| 4 | launch { } — запустить корутину | launch (5), scope (5) |
 | 4 | CoroutineName | CoroutineName (10) |
-| 6 | join | join (7) |
-| 6 | coroutineScope | coroutineScope (9) |
 | 10 | диспетчер — на каком потоке | диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), Dispatchers.Main (12) |
 | 10 | CoroutineExceptionHandler | CoroutineExceptionHandler (20) |
 | 10 | ContinuationInterceptor | ContinuationInterceptor (23) |
@@ -184,29 +184,29 @@ flowchart TD
 ```mermaid
 flowchart LR
   subgraph ctx["модуль 3"]
-    C33["CoroutineContext (10)"]
-    C34["CoroutineName (10)"]
-    C35["наследование контекста (10)"]
+    C32["CoroutineContext (10)"]
+    C33["CoroutineName (10)"]
+    C34["наследование контекста (10)"]
   end
-  C36["withContext (11)"]
-  C44["NonCancellable (15)"]
-  C49["SupervisorJob (20)"]
-  C50["CoroutineExceptionHandler (20)"]
-  C53["ContinuationInterceptor (23)"]
-  C55["ThreadLocal (24)"]
+  C35["withContext (11)"]
+  C43["NonCancellable (15)"]
+  C48["SupervisorJob (20)"]
+  C49["CoroutineExceptionHandler (20)"]
+  C52["ContinuationInterceptor (23)"]
+  C54["ThreadLocal (24)"]
   C62["flowOn (30)"]
-  C29["диспетчер (11)"]
-  C33 --> C34
-  C33 --> C35
-  C33 --> C36
-  C33 --> C44
-  C33 --> C49
-  C33 --> C50
-  C33 --> C53
-  C33 --> C55
-  C33 --> C62
-  C33 -.-> C29
-  U4(["урок 4"]) -.-> C34
+  C28["диспетчер (11)"]
+  C32 --> C33
+  C32 --> C34
+  C32 --> C35
+  C32 --> C43
+  C32 --> C48
+  C32 --> C49
+  C32 --> C52
+  C32 --> C54
+  C32 --> C62
+  C32 -.-> C28
+  U4(["урок 4"]) -.-> C33
 ```
 
 ## Уроки по понятиям
@@ -218,47 +218,47 @@ flowchart LR
 | 1 | Почему экран зависает | главный поток, кадр, jank, ANR |  |
 | 2 | Ждать или считать | блокирующий вызов, поток, I/O-bound, CPU-bound, пул потоков | главный поток (1) |
 | 3 | Как жили без корутин | фоновый поток, runOnUiThread, колбэк | главный поток (1), поток (2), блокирующий вызов (2) |
-| 4 | Что такое корутина | корутина, launch, scope, suspend-функция, delay | главный поток (1), кадр (1), поток (2), блокирующий вызов (2), колбэк (3) |
-| 5 | Как запустить корутину | runBlocking | главный поток (1), блокирующий вызов (2), поток (2), фоновый поток (3), launch (4), корутина (4), suspend-функция (4), scope (4), delay (4) |
-| 6 | Чем корутины лучше | гонка | главный поток (1), поток (2), блокирующий вызов (2), колбэк (3), корутина (4), delay (4), scope (4), launch (4) |
-| 7 | launch и Job | Job, join, cancel, дочерняя корутина | launch (4), scope (4), корутина (4), suspend-функция (4), delay (4) |
-| 8 | async и await | async, Deferred, await | launch (4), корутина (4), scope (4), suspend-функция (4), Job (7), дочерняя корутина (7) |
-| 9 | Где живут корутины | viewModelScope, lifecycleScope, coroutineScope | scope (4), suspend-функция (4), корутина (4), launch (4), delay (4), cancel (7), дочерняя корутина (7), async (8), await (8) |
-| 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | корутина (4), launch (4), scope (4), delay (4), Job (7), дочерняя корутина (7) |
-| 11 | suspend — не фон | диспетчер, withContext, Dispatchers.Default, Dispatchers.IO, main-safe | главный поток (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (4), launch (4), CoroutineContext (10), CoroutineName (10) |
-| 12 | Main, IO, Default | Dispatchers.Main | главный поток (1), блокирующий вызов (2), поток (2), корутина (4), scope (4), launch (4), suspend-функция (4), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), main-safe (11) |
-| 13 | Сколько одновременно | limitedParallelism, Semaphore | блокирующий вызов (2), поток (2), suspend-функция (4), launch (4), scope (4), корутина (4), delay (4), async (8), await (8), coroutineScope (9), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11) |
-| 14 | Отмена — просьба | кооперативная отмена, ensureActive | блокирующий вызов (2), поток (2), корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), cancel (7), Job (7), join (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.IO (11) |
-| 15 | CancellationException и чистка | CancellationException, чистка в finally, NonCancellable | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), Job (7), CoroutineContext (10), CoroutineName (10), withContext (11), диспетчер (11), Dispatchers.Default (11), кооперативная отмена (14) |
-| 16 | Таймауты | withTimeout | блокирующий вызов (2), корутина (4), launch (4), scope (4), delay (4), suspend-функция (4), cancel (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), ensureActive (14), CancellationException (15) |
-| 17 | Дерево корутин | дерево корутин | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (9), viewModelScope (9), CoroutineName (10) |
-| 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), CoroutineName (10), дерево корутин (17) |
-| 19 | async и ошибки | ошибка в await | scope (4), launch (4), корутина (4), delay (4), дочерняя корутина (7), async (8), await (8), coroutineScope (9), CoroutineName (10), ошибка идёт вверх (18) |
-| 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), launch (4), suspend-функция (4), scope (4), delay (4), Job (7), дочерняя корутина (7), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |
-| 21 | Точка приостановки | Continuation | главный поток (1), кадр (1), suspend-функция (4), корутина (4), scope (4), launch (4), delay (4), await (8), CoroutineName (10) |
-| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Continuation (21) |
-| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), кадр (1), корутина (4), launch (4), scope (4), delay (4), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12), Continuation (21) |
-| 24 | ThreadLocal в корутинах | ThreadLocal | корутина (4), scope (4), launch (4), delay (4), CoroutineContext (10), CoroutineName (10), наследование контекста (10), withContext (11), диспетчер (11), Dispatchers.IO (11), Dispatchers.Default (11) |
-| 25 | Общее изменяемое состояние | общее изменяемое состояние | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), гонка (6), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12) |
-| 26 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (4), launch (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (25) |
-| 27 | Один поток и неизменяемые данные | один поток | фоновый поток (3), корутина (4), scope (4), launch (4), suspend-функция (4), гонка (6), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.Main (12), limitedParallelism (13), общее изменяемое состояние (25), Mutex (26) |
-| 28 | Холодный Flow | Flow | suspend-функция (4), корутина (4), delay (4), scope (4), launch (4), CoroutineName (10) |
-| 29 | Операторы | операторы Flow | scope (4), launch (4), delay (4), suspend-функция (4), CoroutineName (10), чистка в finally (15), Flow (28) |
-| 30 | flowOn | flowOn | блокирующий вызов (2), корутина (4), scope (4), launch (4), delay (4), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11), Flow (28) |
-| 31 | Медленный коллектор | медленный коллектор | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), CoroutineName (10), Flow (28), flowOn (30) |
-| 32 | debounce и sample | debounce | delay (4), scope (4), launch (4), CoroutineName (10), Flow (28), операторы Flow (29) |
-| 33 | Комбинирование | комбинирование Flow | scope (4), launch (4), delay (4), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32) |
-| 34 | Ошибки и retry | ошибки Flow | корутина (4), scope (4), launch (4), delay (4), suspend-функция (4), CoroutineName (10), ошибка идёт вверх (18), Flow (28), операторы Flow (29) |
-| 35 | StateFlow | StateFlow | scope (4), launch (4), delay (4), корутина (4), гонка (6), CoroutineName (10), Dispatchers.Default (11), один поток (27), Flow (28) |
-| 36 | SharedFlow, stateIn, shareIn | SharedFlow | scope (4), launch (4), delay (4), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), StateFlow (35) |
-| 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), scope (4), launch (4), delay (4), cancel (7), CoroutineName (10), Flow (28) |
-| 38 | Channel и события | Channel | launch (4), suspend-функция (4), корутина (4), scope (4), delay (4), CoroutineName (10), Flow (28), StateFlow (35), SharedFlow (36) |
-| 39 | produce и fan-out | produce, fan-out | scope (4), корутина (4), launch (4), delay (4), CoroutineName (10), Semaphore (13), SharedFlow (36), Channel (38) |
-| 40 | select и channelFlow | select, channelFlow | колбэк (3), launch (4), корутина (4), scope (4), suspend-функция (4), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), callbackFlow (37), Channel (38), produce (39) |
-| 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), launch (4), delay (4), scope (4), корутина (4), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), SharedFlow (36), callbackFlow (37) |
-| 42 | Мини-фича «поиск» |  | scope (4), launch (4), delay (4), viewModelScope (9), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32), комбинирование Flow (33), StateFlow (35), SharedFlow (36) |
-| 43 | WorkManager | WorkManager | корутина (4), scope (4), suspend-функция (4), launch (4), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (28) |
-| 44 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | launch (4), scope (4), корутина (4), suspend-функция (4), delay (4), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), repeatOnLifecycle (41) |
-| 45 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), scope (4), launch (4), suspend-функция (4), runBlocking (5) |
-| 46 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), scope (4), launch (4), suspend-функция (4), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), withContext (11), Dispatchers.Main (12), StateFlow (35), runTest (45) |
-| 47 | Turbine | Turbine | фоновый поток (3), scope (4), launch (4), корутина (4), delay (4), Flow (28), StateFlow (35), runTest (45) |
+| 4 | Что такое корутина | корутина, suspend-функция, delay | главный поток (1), кадр (1), поток (2), блокирующий вызов (2), колбэк (3) |
+| 5 | Как запустить корутину | launch, scope, runBlocking | главный поток (1), кадр (1), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), delay (4) |
+| 6 | Чем корутины лучше |  | блокирующий вызов (2), поток (2), колбэк (3), корутина (4), delay (4), scope (5), launch (5) |
+| 7 | launch и Job | Job, join, cancel, дочерняя корутина | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5) |
+| 8 | async и await | async, Deferred, await, coroutineScope | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
+| 9 | Где живут корутины | viewModelScope, lifecycleScope | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), coroutineScope (8) |
+| 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
+| 11 | suspend — не фон | диспетчер, withContext, Dispatchers.Default, Dispatchers.IO, main-safe | главный поток (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10) |
+| 12 | Main, IO, Default | Dispatchers.Main | главный поток (1), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), main-safe (11) |
+| 13 | Сколько одновременно | limitedParallelism, Semaphore | блокирующий вызов (2), поток (2), suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), async (8), await (8), coroutineScope (8), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11) |
+| 14 | Отмена — просьба | кооперативная отмена, ensureActive | блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), Job (7), join (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.IO (11) |
+| 15 | CancellationException и чистка | CancellationException, чистка в finally, NonCancellable | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), Job (7), CoroutineContext (10), CoroutineName (10), withContext (11), диспетчер (11), Dispatchers.Default (11), кооперативная отмена (14) |
+| 16 | Таймауты | withTimeout | блокирующий вызов (2), корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), cancel (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), ensureActive (14), CancellationException (15) |
+| 17 | Дерево корутин | дерево корутин | корутина (4), delay (4), scope (5), launch (5), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (8), viewModelScope (9), CoroutineName (10) |
+| 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), delay (4), scope (5), launch (5), дочерняя корутина (7), CoroutineName (10), дерево корутин (17) |
+| 19 | async и ошибки | ошибка в await | корутина (4), delay (4), scope (5), launch (5), дочерняя корутина (7), async (8), await (8), coroutineScope (8), CoroutineName (10), ошибка идёт вверх (18) |
+| 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |
+| 21 | Точка приостановки | Continuation | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), await (8), CoroutineName (10) |
+| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), Continuation (21) |
+| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), кадр (1), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12), Continuation (21) |
+| 24 | ThreadLocal в корутинах | ThreadLocal | корутина (4), delay (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10), наследование контекста (10), withContext (11), диспетчер (11), Dispatchers.IO (11), Dispatchers.Default (11) |
+| 25 | Общее изменяемое состояние | общее изменяемое состояние, гонка | поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (12) |
+| 26 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (25), гонка (25) |
+| 27 | Один поток и неизменяемые данные | один поток | фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.Main (12), limitedParallelism (13), общее изменяемое состояние (25), гонка (25), Mutex (26) |
+| 28 | Холодный Flow | Flow | suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), CoroutineName (10) |
+| 29 | Операторы | операторы Flow | delay (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), чистка в finally (15), Flow (28) |
+| 30 | flowOn | flowOn | блокирующий вызов (2), корутина (4), delay (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11), Flow (28) |
+| 31 | Медленный коллектор | медленный коллектор | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), CoroutineName (10), Flow (28), flowOn (30) |
+| 32 | debounce и sample | debounce | delay (4), scope (5), launch (5), CoroutineName (10), Flow (28), операторы Flow (29) |
+| 33 | Комбинирование | комбинирование Flow | delay (4), scope (5), launch (5), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32) |
+| 34 | Ошибки и retry | ошибки Flow | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), ошибка идёт вверх (18), Flow (28), операторы Flow (29) |
+| 35 | StateFlow | StateFlow | delay (4), корутина (4), scope (5), launch (5), CoroutineName (10), Dispatchers.Default (11), гонка (25), один поток (27), Flow (28) |
+| 36 | SharedFlow, stateIn, shareIn | SharedFlow | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), StateFlow (35) |
+| 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), Flow (28) |
+| 38 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), CoroutineName (10), Flow (28), StateFlow (35), SharedFlow (36) |
+| 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), CoroutineName (10), Semaphore (13), SharedFlow (36), Channel (38) |
+| 40 | select и channelFlow | select, channelFlow | колбэк (3), корутина (4), suspend-функция (4), launch (5), scope (5), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), callbackFlow (37), Channel (38), produce (39) |
+| 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), scope (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (28), flowOn (30), SharedFlow (36), callbackFlow (37) |
+| 42 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (28), операторы Flow (29), flowOn (30), debounce (32), комбинирование Flow (33), StateFlow (35), SharedFlow (36) |
+| 43 | WorkManager | WorkManager | корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (28) |
+| 44 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (28), repeatOnLifecycle (41) |
+| 45 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |
+| 46 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), withContext (11), Dispatchers.Main (12), StateFlow (35), runTest (45) |
+| 47 | Turbine | Turbine | фоновый поток (3), корутина (4), delay (4), scope (5), launch (5), Flow (28), StateFlow (35), runTest (45) |

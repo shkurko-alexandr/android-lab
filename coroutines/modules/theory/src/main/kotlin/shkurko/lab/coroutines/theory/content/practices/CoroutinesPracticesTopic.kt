@@ -51,7 +51,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(9, "coroutineScope ждёт всех детей"),
+                lessonLink(8, "coroutineScope ждёт всех детей"),
             ),
         ),
         TheoryCard(

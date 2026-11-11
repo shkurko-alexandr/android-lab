@@ -54,7 +54,6 @@ object Concepts {
         markers = listOf(api("delay")),
     )
     val runBlocking = concept("runBlocking", launch, blockingCall, mainThread, markers = listOf(api("runBlocking")))
-    val race = concept("гонка", coroutine, delay, thread, markers = listOf(stem("гонк"), stem("race")))
 
     // Модуль 2. Запуск и ожидание
     val job = concept("Job", launch, markers = listOf(api("Job"), api("isActive"), api("isCompleted")))
@@ -181,7 +180,9 @@ object Concepts {
     )
 
     // Модуль 8. Общие данные
-    val sharedState = concept("общее изменяемое состояние", race, markers = listOf(stem("общее состояние")))
+    val sharedState =
+        concept("общее изменяемое состояние", coroutine, thread, markers = listOf(stem("общее состояние")))
+    val race = concept("гонка", sharedState, companionOf = sharedState, markers = listOf(stem("гонк"), stem("race")))
     val mutex = concept("Mutex", sharedState, suspendFunction, markers = listOf(api("Mutex"), api("withLock")))
     val atomic = concept("atomic", sharedState, markers = listOf(Regex("""\bAtomic\w+""")))
     val confinement = concept("один поток", sharedState, limitedParallelism, markers = listOf(stem("неизменяем")))

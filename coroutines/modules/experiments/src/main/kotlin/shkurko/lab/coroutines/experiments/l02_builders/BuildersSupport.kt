@@ -17,6 +17,11 @@ class FakeShopApi(private val tracer: Tracer, private val latencyMs: Long = 1000
 
     suspend fun orders(): List<String> = call("getOrders", listOf("#101", "#102"))
 
+    /** Аватар и заказы по номеру пользователя — два запроса, которые не зависят друг от друга. */
+    suspend fun avatar(userId: Int): String = call("getAvatar", "avatar-$userId.png")
+
+    suspend fun orders(userId: Int): List<String> = call("getOrders", listOf("#${userId}01", "#${userId}02"))
+
     /** Заказы без сети: запрос падает на полпути с IOException. */
     suspend fun ordersOffline(): List<String> {
         tracer.watch()

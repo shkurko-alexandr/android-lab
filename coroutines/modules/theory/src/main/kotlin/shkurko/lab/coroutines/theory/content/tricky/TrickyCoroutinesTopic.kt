@@ -84,7 +84,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 println(job.isActive) // ?
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(7, "\"Состояния Job\": как меняются isActive, isCompleted, isCancelled"),
+                lessonLink(7, "\"launch → Job\": isActive и isCompleted до и после join"),
             ),
         ),
         TheoryCard(

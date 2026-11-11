@@ -197,6 +197,20 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
+    fun closingScreenScopeCancelsAllItsLoadsAndJobHandleJoinsOneAndCancelsOther() {
+        val screen = run(5, "close-screen")
+        assertEquals(List(3) { LaneStatus.CANCELLED }, (1..3).map { screen["запрос $it"] })
+        assertEquals(LaneStatus.COMPLETED, screen["пользователь"])
+        val jobs = run(2, "launch-job")
+        assertEquals(LaneStatus.COMPLETED, jobs["A"])
+        assertEquals(LaneStatus.CANCELLED, jobs["B"])
+        assertEquals(
+            listOf("A: isActive=true", "A: isCompleted=true", "B отменена: isActive=false"),
+            log(2, "launch-job"),
+        )
+    }
+
+    @Test
     fun supervisorJobChildReallyFailsAndNeighboursFinish() {
         val lanes = run(5, "supervisor-job")
 

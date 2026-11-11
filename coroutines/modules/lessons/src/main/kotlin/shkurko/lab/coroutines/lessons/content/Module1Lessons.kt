@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -18,16 +19,24 @@ internal val firstCoroutineModule: LessonModule by lazy {
 }
 
 /*
- * Ситуация → корутина (+ код launch) → опыт delay → suspend-функция → проверь себя.
+ * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». `launch` здесь — «магия»: запускает корутину, а как и
+ * откуда — урок 5. Образ корутины — «закладка».
  */
 private val whatIsCoroutine = Lesson(
     number = 4,
     id = "what-is-coroutine",
     title = "Что такое корутина",
     question = "Как загрузить данные с сервера и не подвесить экран?",
-    goal = "запустить загрузку с экрана корутиной и объяснить, почему поток при этом свободен.",
-    introduces = listOf(Concepts.coroutine, Concepts.launch, Concepts.scope, Concepts.suspendFunction, Concepts.delay),
-    magic = listOf(Concepts.coroutineName.byName()),
+    goal = "объяснить, почему корутина на ожидании не держит поток, и сказать, откуда можно звать suspend-функцию.",
+    introduces = listOf(Concepts.coroutine, Concepts.suspendFunction, Concepts.delay),
+    magic = listOf(
+        Form(
+            "launch { } — запустить корутину",
+            listOf(Concepts.launch, Concepts.scope),
+            Regex("""(scope\.)?launch"""),
+        ),
+        Concepts.coroutineName.byName(),
+    ),
     steps = listOf(
         Own(
             TheoryCard(
@@ -36,9 +45,8 @@ private val whatIsCoroutine = Lesson(
                 subtitle = "ситуация",
                 definition = "Экран профиля: сходить в сеть за данными и показать их. Запрос идёт секунду.\n" +
                     "• На главном потоке экран замрёт.\n" +
-                    "• Поток и колбэк — громоздко, и легко забыть про уход с экрана.\n" +
+                    "• Поток и колбэк — лесенка и утечка, если забыть про уход с экрана.\n" +
                     "Нужен код, который ждёт ответа, не держа поток, и читается сверху вниз.",
-                analogy = "Заказать пиццу и не стоять у двери: курьер позвонит, когда приедет.",
             ),
         ),
         Own(
@@ -48,13 +56,12 @@ private val whatIsCoroutine = Lesson(
                 subtitle = "корутина",
                 definition = "Код, который умеет остановиться на ожидании и продолжить с того же места.\n" +
                     "`api.user()` выглядит обычным вызовом, но на ожидании ответа корутина засыпает и не держит " +
-                    "поток: он рисует кадры, выполняет другое.\n" +
-                    "Запускает корутину `launch` в scope — области, где она живёт. У экрана свой scope: в нём " +
-                    "все задачи экрана.",
+                    "поток: он рисует кадры, выполняет другое. Пришёл ответ — корутина продолжает со следующей " +
+                    "строки.\n" +
+                    "`launch { … }` запускает корутину; как и откуда её запускать — в следующем уроке.",
                 analogy = "Закладка в книге: отложил на ожидании, вернулся на ту же страницу.",
                 code = """
-                    // scope экрана: все его задачи
-                    screenScope.launch {
+                    launch {
                         val user = api.user() // ждём
                         show(user)            // дальше
                     }
@@ -64,9 +71,9 @@ private val whatIsCoroutine = Lesson(
         Experiment(
             1,
             "delay-not-blocking",
-            description = "Три корутины на одном потоке worker (его завели для опыта), каждая ждёт delay(1 с). " +
-                "CoroutineName — только подпись дорожки. Смотри: всё заняло ~1 с, а не 3 — пока корутина " +
-                "ждёт, поток берёт следующую.",
+            description = "Три корутины на одном потоке worker (его завели для опыта), у каждой «запрос» — " +
+                "delay(1 с). CoroutineName — только подпись дорожки. Три запроса с Thread.sleep на одном потоке " +
+                "заняли 3 с (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
         ),
         Own(
             TheoryCard(
@@ -74,9 +81,9 @@ private val whatIsCoroutine = Lesson(
                 title = "suspend function",
                 subtitle = "функция, которая умеет ждать",
                 definition = "`api.user()` и `delay()` — suspend-функции: на ожидании они приостанавливают " +
-                    "корутину и отпускают поток.\n" +
-                    "Вызвать её можно только из корутины или другой suspend-функции.",
-                analogy = "Повар поставил тесто подходить и занялся другими блюдами, а не смотрит на него час.",
+                    "корутину и отпускают поток. `delay(1_000)` — просто подождать секунду.\n" +
+                    "Вызвать suspend-функцию можно только из корутины или другой suspend-функции: обычной " +
+                    "функции остановиться негде.",
                 code = """
                     suspend fun user(): User {
                         delay(1_000) // поток свободен
@@ -87,28 +94,28 @@ private val whatIsCoroutine = Lesson(
         ),
         Own(
             TheoryCard(
-                id = "three-delays-check",
-                title = "Три delay",
+                id = "suspend-call-check",
+                title = "Откуда звать",
                 subtitle = "проверь себя",
-                question = "Корутины на одном потоке. Сколько займёт этот код? А с `Thread.sleep(1_000)` " +
-                    "вместо `delay`?",
+                question = "Какой из трёх вызовов `delay` не скомпилируется?",
                 code = """
-                    repeat(3) {
-                        scope.launch {
-                            delay(1_000)
-                        }
-                    }
+                    // 1
+                    fun onClick() { delay(1_000) }
+                    // 2
+                    suspend fun load() { delay(1_000) }
+                    // 3
+                    launch { delay(1_000) }
                 """.trimIndent(),
-                definition = "~1 с: на `delay` корутина отпускает поток, и три ожидания идут одновременно.\n" +
-                    "С `Thread.sleep` — ~3 с: каждая держит единственный поток, остальные ждут очереди.",
+                definition = "Первый: `onClick` — обычная функция, а `delay` — suspend-функция.\n" +
+                    "Второй и третий — можно: `load` сама suspend-функция, а код внутри `launch { }` — корутина.",
             ),
         ),
     ),
 )
 
 /*
- * Ситуация «suspend не вызвать из onClick» → два моста: launch и runBlocking → опыт: delay против runBlocking на
- * main → где runBlocking уместен → проверь себя.
+ * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Scope объясняется один раз — здесь; закрытие scope
+ * показывает опыт урока 9. Образ scope — «рубильник».
  */
 private val howToStartCoroutine = Lesson(
     number = 5,
@@ -116,17 +123,16 @@ private val howToStartCoroutine = Lesson(
     title = "Как запустить корутину",
     question = "Как вызвать suspend-функцию из обычного кода и не подвесить поток?",
     goal = "запустить корутину из обычной функции через launch и понять, почему runBlocking на экране — фриз.",
-    introduces = listOf(Concepts.runBlocking),
+    introduces = listOf(Concepts.launch, Concepts.scope, Concepts.runBlocking),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "call-suspend-from-click-situation",
                 title = "Из обычной функции",
                 subtitle = "ситуация",
-                definition = "`api.user()` — suspend-функция, а обработчик нажатия — обычная функция. Вызвать " +
-                    "одну из другой напрямую компилятор не даст: suspend-функцию зовут только из корутины.\n" +
+                definition = "`api.user()` — suspend-функция, а обработчик нажатия — обычная. Вызвать одну из " +
+                    "другой напрямую компилятор не даст.\n" +
                     "Нужен мост: запустить корутину из обычного кода.",
-                analogy = "В служебный лифт не войти с улицы — нужен пропуск на вахте.",
                 code = """
                     fun onClick() {
                         val user = api.user() // ошибка:
@@ -137,18 +143,35 @@ private val howToStartCoroutine = Lesson(
         ),
         Own(
             TheoryCard(
-                id = "launch-vs-runblocking-first-look",
-                title = "launch и runBlocking",
-                subtitle = "два моста",
-                definition = "• `scope.launch { … }` запускает корутину и сразу возвращается: поток свободен, " +
-                    "корутина живёт в scope.\n" +
-                    "• `runBlocking { … }` запускает и держит поток, пока корутина не закончится. `delay` " +
-                    "внутри поток отпускает, а сам `runBlocking` — нет.",
-                analogy = "Отдать посылку курьеру — или стоять у двери, пока её не доставят.",
+                id = "launch-first-look",
+                title = "launch",
+                subtitle = "запустить и не ждать",
+                definition = "`scope.launch { … }` запускает корутину из обычного кода и сразу возвращается: " +
+                    "обработчик закончился, поток свободен, а корутина работает дальше.\n" +
+                    "`scope` — область, где корутина живёт; о ней — через два шага.",
+                analogy = "Бросил письмо в ящик и пошёл дальше: стоять у ящика не нужно.",
                 code = """
                     fun onClick() {
-                        scope.launch { show(api.user()) }
+                        scope.launch {
+                            show(api.user())
+                        }
+                        // уже здесь: ответа не ждём
                     }
+                """.trimIndent(),
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "runblocking-first-look",
+                title = "runBlocking",
+                subtitle = "запустить и ждать, держа поток",
+                definition = "`runBlocking { … }` запускает корутину и держит поток, пока блок не кончится. " +
+                    "`delay` внутри поток отпускает, а сам `runBlocking` — нет.\n" +
+                    "• Уместен в `fun main()` консольной программы: без него она закончится, не дождавшись " +
+                    "корутин.\n" +
+                    "• На главном потоке Android — никогда: экран замрёт, как от `Thread.sleep`.",
+                analogy = "Стоять у двери, пока посылку не привезут: дождёшься, но больше ничего не сделаешь.",
+                code = """
                     fun main() = runBlocking {
                         println(api.user())
                     }
@@ -158,21 +181,26 @@ private val howToStartCoroutine = Lesson(
         Experiment(
             2,
             "run-blocking",
-            description = "Корутина на main. Сначала delay(1 с) — пульс main идёт, поток свободен. Потом " +
-                "runBlocking { delay(1 с) } — пульс стоит: runBlocking держит main, пока блок не кончится. " +
+            description = "Корутина на main: сначала delay(1 с), потом runBlocking { delay(1 с) }. Пульс main — " +
+                "отметка каждого кадра. На каком из двух участков пульс остановится? Предскажи и запусти. " +
                 "CoroutineName — подпись дорожки.",
         ),
         Own(
             TheoryCard(
-                id = "where-runblocking-fits",
-                title = "Где runBlocking уместен",
-                subtitle = "мост в обычный код",
-                definition = "• `fun main()` консольной программы: без него она закончится, не дождавшись " +
-                    "корутин.\n" +
-                    "• Старый код, который умеет только ждать, — и только на фоновом потоке.\n" +
-                    "На главном потоке Android — никогда: экран замрёт так же, как от `Thread.sleep`.",
-                analogy = "Ребёнок может ждать гостей у окна, а взрослым надо готовить и накрывать на стол: " +
-                    "ждать может тот, у кого много времени, — у главного потока его нет.",
+                id = "coroutine-scope-first-look",
+                title = "CoroutineScope",
+                subtitle = "scope — где живёт корутина",
+                definition = "Корутину запускают в scope — области, которая помнит все свои корутины. Закончился " +
+                    "scope — отменены все они.\n" +
+                    "У экрана свой scope: закрыл экран — его загрузки остановились сами. То, что с потоками " +
+                    "писали вручную — запомнить каждый и остановить, — scope делает за тебя.",
+                analogy = "Рубильник в щитке: выключил — погасло всё, что к нему подключено.",
+                code = """
+                    // обе корутины — в scope экрана
+                    scope.launch { loadProfile() }
+                    scope.launch { loadPhotos() }
+                    // экран закрыт — отменены обе
+                """.trimIndent(),
             ),
         ),
         Own(
@@ -199,16 +227,16 @@ private val howToStartCoroutine = Lesson(
 )
 
 /*
- * Почему корутина дешёвая → цена потоков (опыт) → что ещё выигрываешь → чего корутины не решают.
+ * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Новых понятий нет: урок сводит модули 0–1. «Не держит
+ * поток» и «отмена со scope» уже показаны — здесь ссылками; новое — цена и код сверху вниз.
  */
 private val whyCoroutinesWin = Lesson(
     number = 6,
     id = "why-coroutines-win",
     title = "Чем корутины лучше",
-    question = "Что выигрываешь, переводя код с потоков и колбэков на корутины, — и чего это не решает?",
-    goal = "объяснить, чем корутины лучше потоков и колбэков, и где по-прежнему нужна осторожность.",
-    introduces = listOf(Concepts.race),
-    magic = listOf(Concepts.join.byName(), Concepts.coroutineScope.byName()),
+    question = "Что выигрываешь, переводя код с потоков и колбэков на корутины?",
+    goal = "объяснить, почему корутина дешевле потока и что она даёт коду, — и сказать, где поток всё равно нужен.",
+    introduces = emptyList(),
     steps = listOf(
         Own(
             TheoryCard(
@@ -224,48 +252,42 @@ private val whyCoroutinesWin = Lesson(
         Experiment(
             1,
             "threads-1000",
-            description = "1000 задач по 1 с: сначала потоками, потом корутинами — в одном запуске. measure — " +
-                "замер: в логе, сколько прибавилось потоков и памяти. join — дождаться потока. coroutineScope — " +
-                "\"дождаться всех корутин внутри\", разберём позже.",
+            description = "1000 задач ждут по 1 с: сначала каждая в своём потоке, потом каждая в своей корутине. " +
+                "measure — замер: пишет в лог, сколько прибавилось потоков и памяти. Сколько потоков понадобится " +
+                "тысяче корутин? Предскажи и запусти.",
         ),
         Own(
             TheoryCard(
                 id = "what-else-coroutines-give",
-                title = "Что ещё выигрываешь",
-                subtitle = "кроме дешевизны",
-                definition = "• Отмена вместе с экраном: ушёл с экрана — его scope отменяет все свои корутины, " +
-                    "вручную ничего писать не надо.\n" +
-                    "• Нет вложенности: запросы идут друг за другом сверху вниз, как обычный код, а не колбэк " +
-                    "в колбэке.",
-                analogy = "Закрыл вкладку браузера — все её загрузки остановились сами.",
+                title = "Что выигрываешь",
+                subtitle = "три плюса корутин",
+                definition = "• Ожидание не держит поток — опыт \"delay не блокирует\" " +
+                    "(урок ${lessonNumber("what-is-coroutine")}).\n" +
+                    "• Работа не переживает экран: закончился scope — корутины отменены " +
+                    "(урок ${lessonNumber("how-to-start-coroutine")}).\n" +
+                    "• Код читается сверху вниз. Те же три запроса, что лесенкой колбэков в уроке " +
+                    "${lessonNumber("before-coroutines")}, — три строки подряд.",
                 code = """
-                    screenScope.launch {
-                        val u = api.user()
-                        show(api.orders(u))
-                    } // ушёл с экрана — отмена
+                    scope.launch {
+                        val photo = api.load()
+                        val blurred = blur(photo)
+                        show(api.upload(blurred))
+                    }
                 """.trimIndent(),
             ),
         ),
         Own(
             TheoryCard(
-                id = "coroutines-limits-check",
-                title = "Чего не решают",
+                id = "threads-or-coroutines-check",
+                title = "5000 соединений",
                 subtitle = "проверь себя",
-                question = "Две корутины на главном потоке по 1000 раз прибавляют единицу к `count` (сначала 0). " +
-                    "Сколько получится?",
-                code = """
-                    repeat(2) { scope.launch {
-                        repeat(1000) {
-                            val v = count
-                            delay(1) // пауза
-                            count = v + 1
-                        }
-                    } }
-                """.trimIndent(),
-                definition = "Около 1000, а не 2000 — это гонка, хотя поток один. На `delay` корутина отдаёт " +
-                    "поток, вторая читает то же значение; обе записывают `v + 1` — прибавление пропало.\n" +
-                    "Корутины упрощают ожидание и отмену, а общие данные по-прежнему надо защищать.",
-                analogy = "Коробка-автомат снимает заботу о передачах, но от аварии на перекрёстке не спасает.",
+                question = "Чат держит 5000 открытых соединений: каждое почти всё время ждёт сообщения. Что " +
+                    "завести на каждое — поток или корутину? А если бы каждое без остановки считало?",
+                definition = "Корутину: ожидание не держит поток, и 5000 корутин — пара мегабайт. 5000 потоков — " +
+                    "это 5000 стеков, до мегабайта каждый.\n" +
+                    "Если считать — корутины не помогут: вычислениям нужно ядро, одновременно считают столько " +
+                    "задач, сколько ядер (урок ${lessonNumber("wait-or-compute")}). Корутины делают дешёвым " +
+                    "ожидание, а не вычисления.",
             ),
         ),
     ),
