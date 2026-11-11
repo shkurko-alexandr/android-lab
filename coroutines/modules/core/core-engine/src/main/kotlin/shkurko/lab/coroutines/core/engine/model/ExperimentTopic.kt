@@ -8,12 +8,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
+/** Подпись перед [ExperimentTopic.goal]. */
+const val GOAL_LABEL = "После урока сможешь"
+
 /**
  * Тема опытов = набор опытов, по опыту на страницу; номер — номер урока (папки `lNN_*`), чьи это опыты.
  * Опыты создаёт [create] в окружении темы ([ExperimentEnv]: scope, tracer, экран) — один раз при открытии экрана,
  * поэтому её локальные переменные живут, пока открыт экран (удобно хранить, например, Job между нажатиями).
  *
- * @param summary одна-две фразы: о чём тема.
+ * @param summary одна-две фразы: о чём тема (у урока — его вопрос).
+ * @param goal у урока — что ученик сможет после него: на стартовом экране отдельным абзацем, а не хвостом [summary].
  * @param needsDevice опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают.
  * @param codeTopic номер темы, из чьих исходников вырезан код опыта (по `id`): у темы опытов — она сама,
  *   у урока, собранного из опытов разных тем, — тема, откуда опыт.
@@ -22,11 +26,15 @@ class ExperimentTopic(
     val number: Int,
     val title: String,
     val summary: String,
+    val goal: String? = null,
     val needsDevice: Boolean = false,
     val codeTopic: (experimentId: String) -> Int = { number },
     private val create: ExperimentEnv.() -> List<Experiment>,
 ) {
     fun experiments(env: ExperimentEnv): List<Experiment> = env.create()
+
+    /** О чём тема одним текстом — для карточки в списке тем. */
+    val fullSummary: String get() = goal?.let { "$summary\n$GOAL_LABEL: $it" } ?: summary
 
     /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
     val experimentIds: List<String> by lazy { heads.map { it.first } }

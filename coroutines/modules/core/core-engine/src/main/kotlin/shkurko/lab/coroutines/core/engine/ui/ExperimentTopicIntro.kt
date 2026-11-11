@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -22,8 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.text.plural
@@ -60,7 +67,21 @@ internal fun ExperimentTopicIntro(
                 Text(topic.title, style = MaterialTheme.typography.headlineSmall)
             }
             Text(topic.summary, style = MaterialTheme.typography.bodyLarge)
-            HorizontalDivider(color = content.copy(alpha = 0.2f))
+            topic.goal?.let { goal ->
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$GOAL_LABEL: ") }
+                        append(goal)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            // у текста над и под полосой свой воздух в высоте строки, у полосы — нет: добавляем, чтобы на глаз
+            // промежутки были как между вопросом и целью
+            HorizontalDivider(
+                Modifier.padding(vertical = LabTheme.spacing.xs),
+                color = content.copy(alpha = 0.2f),
+            )
             Column {
                 Text(
                     plural(steps.size, kind.step, kind.steps2to4, kind.stepsMany).replaceFirstChar { it.uppercase() } +
@@ -68,6 +89,8 @@ internal fun ExperimentTopicIntro(
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,
                 )
+                // с отступом строки шага — те же 12 dp, что над и под полосой: заголовок не слипается со списком
+                Spacer(Modifier.height(LabTheme.spacing.s))
                 steps.forEachIndexed { i, title ->
                     Row(
                         Modifier.padding(vertical = LabTheme.spacing.xs),

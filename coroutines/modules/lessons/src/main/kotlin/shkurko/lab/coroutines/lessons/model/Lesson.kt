@@ -56,9 +56,6 @@ class Lesson(
         is LessonStep.Own -> "$number.${steps.indexOf(step) + 1}"
     }
 
-    /** На стартовом экране: вопрос урока и что он даст. */
-    val summary: String get() = "$question\nПосле урока сможешь: $goal"
-
     /**
      * Тема для экрана: опыты урока в порядке ленты — из своих тем опытов, с описанием урока, где оно своё.
      * Код опыта для вкладки «Код» ищется по номеру его темы ([ExperimentTopic.codeTopic]).
@@ -66,7 +63,8 @@ class Lesson(
     val topic: ExperimentTopic = ExperimentTopic(
         number,
         title,
-        summary,
+        summary = question,
+        goal = goal,
         needsDevice = experimentSteps.any { experimentTopic(it.topic).needsDevice },
         codeTopic = { id -> experimentSteps.first { it.id == id }.topic },
     ) {

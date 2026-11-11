@@ -123,7 +123,7 @@ private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress,
             Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
                 Text(topic.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    topic.summary,
+                    topic.fullSummary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

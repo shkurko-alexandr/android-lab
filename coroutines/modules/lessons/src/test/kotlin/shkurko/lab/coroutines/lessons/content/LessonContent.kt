@@ -18,7 +18,7 @@ class Piece(val where: String, val text: String)
 
 /** Что урок показывает: стартовый экран, карточки, а у опытов — заголовок, описание и код вкладки «Код». */
 fun pieces(lesson: Lesson): List<Piece> = buildList {
-    add(Piece("стартовый экран", "${lesson.title}\n${lesson.summary}"))
+    add(Piece("стартовый экран", "${lesson.title}\n${lesson.topic.fullSummary}"))
     val env = ExperimentEnv(CoroutineScope(Job()), Tracer())
     val experiments = lesson.topic.experiments(env).associateBy { it.id }
     lesson.steps.forEach { step ->
