@@ -66,9 +66,9 @@ private val launchAndJob = Lesson(
         Experiment(
             2,
             "launch-job",
-            description = "CoroutineName — подпись дорожки. Загрузка \"orders\" идёт 0,8 с, \"avatar\" — 3 с. " +
-                "\"кнопка\" держит Job обеих: ждёт orders через join(), потом отменяет avatar через cancel(). Что " +
-                "покажут isActive и isCompleted до и после? Предскажи и запусти.",
+            description = "Загрузка \"orders\" идёт 0,8 с, \"avatar\" — 3 с. \"button\" держит Job обеих: ждёт " +
+                "orders через join(), потом отменяет avatar через cancel(). Что покажут isActive и isCompleted " +
+                "до и после? Предскажи и запусти.",
         ),
         Own(
             TheoryCard(
@@ -169,18 +169,19 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "sequential",
-            description = "CoroutineName — подпись дорожки. Запросы по 1 с. \"По очереди\": avatar(), потом " +
-                "orders(). \"Вместе\": оба через async, потом await(). Сколько займёт каждый вариант? Предскажи " +
-                "и запусти оба.",
+            description = "Запросы по 1 с. \"По очереди\": avatar(), потом orders(). \"Вместе\": оба через " +
+                "async, потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба.",
         ),
         Own(
             TheoryCard(
                 id = "coroutinescope-first-look",
                 title = "coroutineScope",
                 subtitle = "рамка внутри suspend-функции",
-                definition = "`async` и `launch` запускают в scope, а в suspend-функции репозитория его нет. " +
-                    "`coroutineScope { … }` даёт его: внутри можно запускать корутины, а вернётся он, только " +
-                    "когда закончатся все.",
+                definition = "`async` и `launch` запускают в scope, а suspend-функция репозитория не знает, из " +
+                    "какой корутины её вызвали. `coroutineScope { … }` заводит scope внутри этой корутины:\n" +
+                    "• запросы в нём идут вместе, а вернётся он, когда закончатся все;\n" +
+                    "• отменят вызвавшую корутину — отменятся и они.",
+                analogy = "Папка с заданием: сдаёшь её, когда готовы все листы.",
                 code = """
                     suspend fun home(id: Int) =
                         coroutineScope {
@@ -232,13 +233,14 @@ private val whereCoroutinesLive = Lesson(
         Own(
             TheoryCard(
                 id = "screen-left-situation",
-                title = "Экран закрыт",
+                title = "Закрыли или повернули",
                 subtitle = "ситуация",
-                definition = "Ушёл с экрана, а загрузка продолжается: тратит сеть и пишет в экран, которого " +
-                    "уже нет.\n" +
-                    "Повернул телефон — экран создаётся заново, и загрузка начинается с нуля.\n" +
-                    "Сколько живёт корутина, решает scope (урок ${lessonNumber("how-to-start-coroutine")}): " +
-                    "закончился он — отменены все его корутины. Какой scope взять на Android?",
+                definition = "Scope отменяет корутины вместе с экраном (урок " +
+                    "${lessonNumber("how-to-start-coroutine")}) — работа его больше не переживает, как у потоков " +
+                    "и колбэков.\n" +
+                    "Но на Android экран исчезает двумя способами: его закрывают насовсем — и пересоздают при " +
+                    "повороте. Загрузка в scope экрана при повороте оборвётся и начнётся с нуля.\n" +
+                    "Какой scope взять, чтобы поворот её не трогал?",
             ),
         ),
         Experiment(5, "close-screen"),
@@ -266,7 +268,7 @@ private val whereCoroutinesLive = Lesson(
             17,
             "rotation",
             description = "Две загрузки по 6 с: \"vm\" — в scope, который живёт, как viewModelScope, " +
-                "\"экран\" — в scope экрана (screen.onScreen), как lifecycleScope. Поверни телефон, пока " +
+                "\"screen\" — в scope экрана (screen.onScreen), как lifecycleScope. Поверни телефон, пока " +
                 "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
         ),
         Own(

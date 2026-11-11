@@ -19,6 +19,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.trace.title
 
 // Урок 5: опыты для экрана.
 
@@ -42,20 +43,20 @@ val structuredExperiments = ExperimentTopic(
                     "все дети (точки \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
-                val name = CoroutineName("parent")
+                val name = title("parent")
                 val parent = scope.launch(name) {
                     watch()
-                    launch(CoroutineName("child 1")) {
+                    launch(title("child 1")) {
                         watch()
                         pause(1000)
                         log("готов")
                     }
-                    launch(CoroutineName("child 2")) {
+                    launch(title("child 2")) {
                         watch()
                         pause(2000)
                         log("готов")
                     }
-                    launch(CoroutineName("child 3")) {
+                    launch(title("child 3")) {
                         watch()
                         pause(3000)
                         log("готов")
@@ -71,21 +72,20 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "close-screen",
                 title = "Закрыть экран",
-                description = "screenScope — scope экрана, в нём три запроса по 3 с. Через секунду " +
-                    "\"пользователь\" закрывает экран: screenScope.cancel(). Что станет с запросами — " +
+                description = "screenScope — scope экрана, в нём три загрузки по 3 с. Через секунду " +
+                    "\"user\" закрывает экран: screenScope.cancel(). Что станет с загрузками — " +
                     "доработают или остановятся? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
                 val screenScope = newScreenScope(scope)
                 repeat(3) { i ->
-                    val name = CoroutineName("запрос ${i + 1}")
-                    screenScope.launch(name) {
+                    screenScope.launch(title("load ${i + 1}")) {
                         watch()
                         pause(3000)
                         log("готово")
                     }
                 }
-                scope.launch(CoroutineName("пользователь")) {
+                scope.launch(title("user")) {
                     watch()
                     pause(1000)
                     log("закрыл экран")

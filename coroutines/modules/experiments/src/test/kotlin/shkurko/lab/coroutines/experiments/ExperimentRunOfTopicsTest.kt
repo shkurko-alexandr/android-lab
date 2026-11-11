@@ -199,13 +199,13 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun closingScreenScopeCancelsAllItsLoadsAndJobHandleJoinsOneAndCancelsOther() {
         val screen = run(5, "close-screen")
-        assertEquals(List(3) { LaneStatus.CANCELLED }, (1..3).map { screen["запрос $it"] })
-        assertEquals(LaneStatus.COMPLETED, screen["пользователь"])
+        assertEquals(List(3) { LaneStatus.CANCELLED }, (1..3).map { screen["load $it"] })
+        assertEquals(LaneStatus.COMPLETED, screen["user"])
         val jobs = run(2, "launch-job")
         assertEquals(LaneStatus.COMPLETED, jobs["orders"])
         assertEquals(LaneStatus.CANCELLED, jobs["avatar"])
         assertEquals(
-            listOf("orders.isActive=true", "orders.isCompleted=true", "avatar.isActive=false"),
+            listOf("orders active: true", "orders done: true", "avatar active: false"),
             log(2, "launch-job"),
         )
     }

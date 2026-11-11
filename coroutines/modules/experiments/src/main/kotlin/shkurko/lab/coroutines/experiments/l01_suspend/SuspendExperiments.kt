@@ -14,6 +14,7 @@ import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.title
 
 // Урок 1: опыты для экрана. Что изучаем — в Suspend.kt.
 
@@ -38,8 +39,7 @@ val suspendExperiments = ExperimentTopic(
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
-                    val name = CoroutineName("C${i + 1}")
-                    scope.launch(worker + name) {
+                    scope.launch(worker + title("C${i + 1}")) {
                         watch()
                         log("начала, сейчас вызову delay")
                         pause(1000)
@@ -239,7 +239,7 @@ val suspendExperiments = ExperimentTopic(
                     "корутина на delay — почти ничего.",
                 timeline = null,
             ) {
-                scope.launch(CoroutineName("сравнение")) {
+                scope.launch {
                     watch()
                     measure("1000 потоков") {
                         repeat(1000) {

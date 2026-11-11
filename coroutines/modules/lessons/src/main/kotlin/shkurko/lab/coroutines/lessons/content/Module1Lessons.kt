@@ -35,7 +35,6 @@ private val whatIsCoroutine = Lesson(
             listOf(Concepts.launch, Concepts.scope),
             Regex("""(scope\.)?launch"""),
         ),
-        Concepts.coroutineName.byName(),
     ),
     steps = listOf(
         Own(
@@ -64,8 +63,10 @@ private val whatIsCoroutine = Lesson(
                 analogy = "Закладка в книге: отложил на ожидании, вернулся на ту же страницу.",
                 code = """
                     launch {
-                        val user = api.user() // ждём
-                        show(user)            // дальше
+                        // ждём ответ, поток свободен
+                        val user = api.user()
+                        // ответ пришёл — дальше
+                        show(user)
                     }
                 """.trimIndent(),
             ),
@@ -91,7 +92,7 @@ private val whatIsCoroutine = Lesson(
             1,
             "delay-not-blocking",
             description = "Три корутины на одном потоке worker (его завели для опыта), у каждой \"запрос\" — " +
-                "delay(1 с). CoroutineName — только подпись дорожки. Три запроса с Thread.sleep на одном потоке " +
+                "delay(1 с); title(…) — подпись корутины на таймлайне. Три запроса с Thread.sleep на одном потоке " +
                 "заняли 3 с (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
         ),
         Own(
@@ -184,9 +185,8 @@ private val howToStartCoroutine = Lesson(
         Experiment(
             2,
             "run-blocking",
-            description = "CoroutineName — подпись дорожки. Корутина на main: сначала delay(1 с), потом " +
-                "runBlocking { delay(1 с) }. Пульс main — отметка каждого кадра. На каком из двух участков пульс " +
-                "остановится? Предскажи и запусти.",
+            description = "Корутина на main: сначала delay(1 с), потом runBlocking { delay(1 с) }. Пульс main — " +
+                "отметка каждого кадра. На каком из двух участков пульс остановится? Предскажи и запусти.",
         ),
         Own(
             TheoryCard(

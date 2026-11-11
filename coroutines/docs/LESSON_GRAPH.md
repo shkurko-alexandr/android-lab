@@ -170,7 +170,6 @@ flowchart TD
 | 2 | фоновый поток | фоновый поток (3) |
 | 3 | корутина | корутина (4) |
 | 4 | launch { } — запустить корутину | launch (5), scope (5) |
-| 4 | CoroutineName | CoroutineName (10) |
 | 5 | lifecycleScope | lifecycleScope (9) |
 | 5 | viewModelScope | viewModelScope (9) |
 | 10 | диспетчер — на каком потоке | диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), Dispatchers.Main (12) |
@@ -208,7 +207,6 @@ flowchart LR
   C32 --> C54
   C32 --> C62
   C32 -.-> C28
-  U4(["урок 4"]) -.-> C33
 ```
 
 ## Уроки по понятиям
@@ -225,7 +223,7 @@ flowchart LR
 | 6 | Чем корутины лучше |  | блокирующий вызов (2), поток (2), колбэк (3), корутина (4), delay (4), scope (5), launch (5) |
 | 7 | launch и Job | Job, join, cancel, дочерняя корутина | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5) |
 | 8 | async и await | async, Deferred, await, coroutineScope | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
-| 9 | Где живут корутины | viewModelScope, lifecycleScope | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), coroutineScope (8) |
+| 9 | Где живут корутины | viewModelScope, lifecycleScope | колбэк (3), корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), coroutineScope (8) |
 | 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
 | 11 | suspend — не фон | диспетчер, withContext, Dispatchers.Default, Dispatchers.IO, main-safe | главный поток (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10) |
 | 12 | Main, IO, Default | Dispatchers.Main | главный поток (1), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), main-safe (11) |
