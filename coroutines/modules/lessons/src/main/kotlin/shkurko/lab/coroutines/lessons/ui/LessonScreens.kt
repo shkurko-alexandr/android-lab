@@ -13,6 +13,8 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.StepKind
+import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
@@ -64,7 +66,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
     val feed = LessonFeed(
         steps = lesson.pages,
         cardIds = cards.map { it.id },
-        cardTitles = cards.map { it.title },
+        cardLabels = cards.map { StepLabel(if (it.question != null) StepKind.Check else StepKind.Theory, it.title) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
     )

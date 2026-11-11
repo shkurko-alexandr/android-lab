@@ -31,18 +31,19 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
+import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Стартовый экран темы — как у теории: номер темы, о чём она и список шагов ([steps] — названия) с ✓ у пройденных. */
+/** Стартовый экран темы — как у теории: номер темы, о чём она и список шагов ([steps] — вид и название) с ✓ у пройденных. */
 @Composable
 internal fun ExperimentTopicIntro(
     topic: ExperimentTopic,
     kind: TopicKind,
     topicCount: Int,
-    steps: List<String>,
+    steps: List<StepLabel>,
     progress: TopicProgress,
 ) {
     val content = MaterialTheme.colorScheme.onPrimaryContainer
@@ -91,7 +92,7 @@ internal fun ExperimentTopicIntro(
                 )
                 // с отступом строки шага — те же 12 dp, что над и под полосой: заголовок не слипается со списком
                 Spacer(Modifier.height(LabTheme.spacing.s))
-                steps.forEachIndexed { i, title ->
+                steps.forEachIndexed { i, step ->
                     Row(
                         Modifier.padding(vertical = LabTheme.spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
@@ -109,8 +110,14 @@ internal fun ExperimentTopicIntro(
                                 Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = muted)
                             }
                         }
+                        // номер, значок вида, название — три ровные колонки: теорию от опыта видно по значку
+                        StepKindIcon(
+                            step.kind,
+                            tint = muted,
+                            modifier = Modifier.padding(start = LabTheme.spacing.s).size(16.dp),
+                        )
                         Text(
-                            title,
+                            step.title,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(start = LabTheme.spacing.s),
                         )

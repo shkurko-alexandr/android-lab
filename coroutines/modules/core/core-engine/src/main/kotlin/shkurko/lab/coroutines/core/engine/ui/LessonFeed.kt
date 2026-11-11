@@ -3,6 +3,8 @@ package shkurko.lab.coroutines.core.engine.ui
 import androidx.compose.runtime.Composable
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.StepKind
+import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 
@@ -66,13 +68,13 @@ enum class TopicKind(
 
 /**
  * Лента урока: карточки теории между опытами темы. [steps] — порядок шагов ([TopicPage.Experiment] и
- * [TopicPage.Card]), [cardIds] — коды карточек (по ним хранится «прочитано»), [cardTitles] — для списка на
- * стартовом экране. Карточку и её отзыв рисует приложение ([card], [cardFeedback]): движок опытов о теории не знает.
+ * [TopicPage.Card]), [cardIds] — коды карточек (по ним хранится «прочитано»), [cardLabels] — вид и название для списка
+ * на стартовом экране и значка в шапке. Карточку и её отзыв рисует приложение ([card], [cardFeedback]): движок опытов о теории не знает.
  */
 class LessonFeed(
     val steps: List<TopicPage>,
     val cardIds: List<String>,
-    val cardTitles: List<String>,
+    val cardLabels: List<StepLabel>,
     val card: @Composable (index: Int) -> Unit,
     val cardFeedback: @Composable (index: Int) -> Unit,
 ) {
@@ -80,19 +82,24 @@ class LessonFeed(
 }
 
 /**
- * Название в шапке: на стартовом экране — «Тема 5» (полное название рядом, в карточке, а в шапке оно обрезалось),
- * на опыте — его заголовок, на карточке урока — «Теория» (её заголовок крупно в самой карточке).
+ * Название в шапке: на стартовом экране — «Тема 5», на шаге — его номер, одинаково у карточки и опыта: «Шаг 10.3»
+ * (в теме опытов — «Опыт 5.2»). Вид шага показывает значок рядом, название опыта стоит на его странице.
  */
-internal fun pageTitle(page: TopicPage, kind: TopicKind, topic: ExperimentTopic, experiments: List<Experiment>) =
+internal fun pageTitle(page: TopicPage, kind: TopicKind, topic: ExperimentTopic, pages: TopicPages): String =
     when (page) {
         TopicPage.Intro -> "${kind.topicWord} ${topic.number}"
-        is TopicPage.Experiment -> experiments[page.index].title
-        is TopicPage.Card -> "Теория"
+
+        is TopicPage.Experiment, is TopicPage.Card ->
+            "${kind.step.replaceFirstChar { it.uppercase() }} ${pages.numberOf(topic.number, page)}"
     }
 
-/** Название шага в списке стартового экрана. */
-internal fun stepTitle(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): String = when (page) {
-    is TopicPage.Experiment -> experiments[page.index].title
-    is TopicPage.Card -> checkNotNull(feed).cardTitles[page.index]
+/** Вид страницы для значка в шапке; у стартового экрана его нет. */
+internal fun stepKind(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): StepKind? =
+    if (page == TopicPage.Intro) null else stepLabel(page, experiments, feed).kind
+
+/** Вид и название шага — для списка стартового экрана и значка в шапке. */
+internal fun stepLabel(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): StepLabel = when (page) {
+    is TopicPage.Experiment -> StepLabel(StepKind.Experiment, experiments[page.index].title)
+    is TopicPage.Card -> checkNotNull(feed).cardLabels[page.index]
     TopicPage.Intro -> error("стартовый экран — не шаг")
 }

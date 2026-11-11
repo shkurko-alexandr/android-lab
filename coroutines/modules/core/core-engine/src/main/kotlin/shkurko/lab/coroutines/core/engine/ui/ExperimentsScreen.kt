@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -126,9 +127,7 @@ fun ExperimentsScreen(
         } else {
             { TopicPath(topic, kind, page, onBack) { state.toPage(TopicPage.Intro) } }
         },
-        titleContent = {
-            Text(pageTitle(page, kind, topic, experiments), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
+        titleContent = { StepTitle(pageTitle(page, kind, topic, pages), stepKind(page, experiments, feed)) },
         onBack = onBack,
         actions = {
             when (page) {
@@ -153,9 +152,7 @@ fun ExperimentsScreen(
                         topic,
                         kind,
                         topicCount,
-                        pages.steps.map {
-                            stepTitle(it, experiments, feed)
-                        },
+                        pages.steps.map { stepLabel(it, experiments, feed) },
                         topicProgress,
                     )
                 }) { p ->
@@ -266,6 +263,14 @@ private fun ExperimentWithTabs(
     landscape: Boolean,
 ) {
     Column {
+        // название — над всем блоком опыта: в шапке только номер шага, одинаковый у карточек и опытов
+        Text(
+            experiment.title,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = LabTheme.spacing.s),
+        )
         ExperimentPage(
             experiment,
             number = number,
