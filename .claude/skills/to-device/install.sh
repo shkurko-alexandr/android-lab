@@ -46,6 +46,24 @@ install_course() {
   "$ADB" -s "$SERIAL" shell dumpsys package "shkurko.lab.$course" | grep -m2 -E "versionName|lastUpdateTime" | sed 's/^ */  /'
 }
 
+# Эмулятор — без сети: иначе тестовые отзывы уходят в настоящую таблицу, а проверка обновлений показывает диалог.
+# Включается до установки, чтобы первый запуск новой сборки уже был без сети. Сеть нужна — включить явно:
+# adb -s <serial> shell cmd connectivity airplane-mode disable
+go_offline() {
+  "$ADB" -s "$SERIAL" shell cmd connectivity airplane-mode enable
+  # wifi в авиарежиме может остаться включённым, если его включали вручную
+  "$ADB" -s "$SERIAL" shell svc wifi disable
+  "$ADB" -s "$SERIAL" shell svc data disable
+  for _ in $(seq 1 10); do
+    "$ADB" -s "$SERIAL" shell dumpsys connectivity | grep -q "Active default network: none" && {
+      echo "Сеть эмулятора выключена (авиарежим)."; return 0; }
+    sleep 1
+  done
+  echo "Не удалось выключить сеть на $SERIAL — не ставлю, чтобы тестовые отзывы не ушли в таблицу."
+  return 1
+}
+case "$SERIAL" in emulator-*) go_offline || exit 1 ;; esac
+
 FAILED=""
 for course in $COURSES; do
   install_course "$course" || FAILED="$FAILED $course"
