@@ -12,7 +12,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * `lifecycleScope`; [Lifecycle] — для `repeatOnLifecycle`. Опыт и таймлайн при этом живут дальше, как во ViewModel.
  */
 class Screen(private val onNewScreen: () -> Unit = {}) {
-    private val blocks = mutableListOf<Pair<Duration, suspend CoroutineScope.(Lifecycle) -> Unit>>()
+    private val works = mutableListOf<ScreenWork>()
     private var current: Pair<CoroutineScope, Lifecycle>? = null
 
     /**
@@ -20,22 +20,24 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
      * [within] — сколько экран смотрят: настоящий экран живёт, пока открыт, а опыт должен кончиться сам.
      */
     fun onScreen(within: Duration, block: suspend CoroutineScope.(Lifecycle) -> Unit) {
-        blocks += within to block
-        current?.let { (scope, lifecycle) -> scope.start(within, lifecycle, block) }
+        val work = ScreenWork(within, block)
+        works += work
+        current?.let { (scope, lifecycle) -> scope.start(work, lifecycle) }
     }
 
     /** Экран появился (открыли тему или повернули телефон) — запускаем его работу; посреди опыта — [onNewScreen]. */
     fun attach(scope: CoroutineScope, lifecycle: Lifecycle) {
         current = scope to lifecycle
-        if (blocks.isNotEmpty()) onNewScreen()
-        blocks.forEach { (within, block) -> scope.start(within, lifecycle, block) }
+        if (works.isNotEmpty()) onNewScreen()
+        // копия: работа, которая кончилась сразу, убирает себя из списка
+        works.toList().forEach { scope.start(it, lifecycle) }
     }
 
-    private fun CoroutineScope.start(
-        within: Duration,
-        lifecycle: Lifecycle,
-        block: suspend CoroutineScope.(Lifecycle) -> Unit,
-    ) = launch { withTimeoutOrNull(within) { block(lifecycle) } }
+    /** Работа, которая кончилась сама (или вышло её время), на новом экране не нужна: опыта уже нет. */
+    private fun CoroutineScope.start(work: ScreenWork, lifecycle: Lifecycle) = launch {
+        withTimeoutOrNull(work.within) { work.block(this, lifecycle) }
+        works -= work
+    }
 
     /** Экран исчез: его scope уже отменён вместе с ним. */
     fun detach() {
@@ -43,5 +45,7 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
     }
 
     /** Новый запуск опыта или уход с него — работа прошлого запуска на новом экране не нужна. */
-    fun clear(): Unit = blocks.clear()
+    fun clear(): Unit = works.clear()
 }
+
+private class ScreenWork(val within: Duration, val block: suspend CoroutineScope.(Lifecycle) -> Unit)
