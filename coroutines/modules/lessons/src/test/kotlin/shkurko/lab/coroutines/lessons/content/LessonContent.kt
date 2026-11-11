@@ -27,7 +27,7 @@ fun pieces(lesson: Lesson): List<Piece> = buildList {
 
             is LessonStep.Experiment -> {
                 val experiment = experiments.getValue(step.id)
-                val text = "${experiment.title}\n${experiment.description}\n${code(step.topic, step.id)}"
+                val text = "${experiment.title}\n${experiment.description}\n${experimentCode(step.topic, step.id)}"
                 add(Piece("опыт ${step.topic}/${step.id}", text))
             }
         }
@@ -52,7 +52,8 @@ private val codes: Map<Int, Map<String, String>> by lazy {
         }
 }
 
-private fun code(topic: Int, id: String): String = codes.getValue(topic).getValue(id)
+/** Код опыта, как на вкладке «Код». */
+fun experimentCode(topic: Int, id: String): String = codes.getValue(topic).getValue(id)
 
 /** Где в тексте встречается понятие: участки, на которых сработали его метки. */
 fun occurrences(concept: Concept, text: String): List<IntRange> =
