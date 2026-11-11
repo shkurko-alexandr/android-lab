@@ -7,13 +7,15 @@ import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theorytesting.TheoryContentRules
 
 /**
- * Свои карточки уроков — по тем же правилам, что карточки теории (влезает в экран, код ≤ 40 символов, аналогия…).
+ * Свои карточки уроков — по тем же правилам, что карточки теории (влезает в экран, код ≤ 40 символов…), кроме
+ * «аналогия у каждой»: в уроке она одна на утверждение.
  * Правила считают «теорию»: собираем её из карточек уроков — обычные в один раздел, «проверь себя» (с вопросом) —
  * в раздел вопросов.
  */
 class LessonCardsContentTest : TheoryContentRules() {
     override val lastLesson = 21
     override val questionsPartId = "lesson-checks"
+    override val analogyOnEveryCard = false
 
     override val theory: Theory = Theory(
         listOf(

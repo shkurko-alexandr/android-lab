@@ -28,6 +28,9 @@ abstract class TheoryContentRules {
     /** Код раздела «Каверзные вопросы»: только там у карточек есть `question`. */
     open val questionsPartId: String = "tricky"
 
+    /** В уроках аналогия — одна на утверждение, а не на карточку: там правило «у каждой» выключено. */
+    open val analogyOnEveryCard: Boolean = true
+
     private val cards get() = theory.topics.flatMap { it.cards }
 
     @Test
@@ -128,7 +131,9 @@ abstract class TheoryContentRules {
                 // у карточек ошибок «Плохо / Так лучше» говорит само за себя; у вопроса аналогия необязательна:
                 // в «проверь себя» уроков они повторяли аналогии самого урока
                 val mistake = card.bad != null
-                if (!mistake && card.question == null && card.analogy.isBlank()) add("${card.title}: нет аналогии")
+                if (analogyOnEveryCard && !mistake && card.question == null && card.analogy.isBlank()) {
+                    add("${card.title}: нет аналогии")
+                }
                 if (mistake &&
                     card.analogy.isNotBlank()
                 ) {
