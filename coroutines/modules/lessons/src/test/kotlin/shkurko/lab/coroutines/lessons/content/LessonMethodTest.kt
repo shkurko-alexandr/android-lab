@@ -1,15 +1,19 @@
 package shkurko.lab.coroutines.lessons.content
 
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.definingStep
 
 /**
  * Правила методики — docs/product/content/METHOD.md: введено — значит определено, не больше 3 новых понятий, ссылки
- * на уроки — только назад. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
+ * на уроки — только назад, описание опыта просит прогноз. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
  */
 class LessonMethodTest {
 
@@ -52,6 +56,20 @@ class LessonMethodTest {
     }
 
     @Test
+    fun experimentDescriptionEndsWithPrediction() {
+        val telling = lessons.associateWith { lesson ->
+            lesson.topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+                .filterNot { it.description.contains("предскаж", ignoreCase = true) }
+                .map { it.id }
+        }.filterValues { it.isNotEmpty() }
+        assertDebt(
+            MethodDebt.noPrediction,
+            telling,
+            "описание опыта не просит прогноз: предскажи → запусти → сверь",
+        )
+    }
+
+    @Test
     fun backLinksAreBuiltFromLessonIdsNotDigits() {
         assertEquals(lessons.map { it.id }, lessonIdsInOrder, "порядок кодов уроков разошёлся с уроками")
         val sources = File("src/main/kotlin/shkurko/lab/coroutines/lessons/content").listFiles().orEmpty()
@@ -82,4 +100,5 @@ class LessonMethodTest {
 private object MethodDebt {
     val undefined: Set<Int> = setOf(10, 11, 12, 19, 29, 46)
     val overloaded: Set<Int> = setOf(11)
+    val noPrediction: Set<Int> = (10..47).toSet()
 }
