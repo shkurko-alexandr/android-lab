@@ -64,9 +64,9 @@ private val stateFlowLesson = Lesson(
                 title = "update",
                 subtitle = "менять целым шагом",
                 definition = "`_ui.value = _ui.value.copy(…)` — два шага: прочитать и записать. С двух потоков " +
-                    "одно изменение затрёт другое (урок 25).\n" +
+                    "одно изменение затрёт другое (урок ${lessonNumber("shared-mutable-state")}).\n" +
                     "`_ui.update { it.copy(…) }` записывает, только если значение не поменяли, иначе " +
-                    "повторяет блок с новым — как atomic (урок 26).",
+                    "повторяет блок с новым — как atomic (урок ${lessonNumber("mutex-and-atomic")}).",
                 analogy = "Правку в табло принимают, только если оно не обновилось, пока ты писал.",
                 code = """
                     _ui.update {
@@ -89,7 +89,8 @@ private val stateFlowLesson = Lesson(
                     _state.value = items
                 """.trimIndent(),
                 definition = "StateFlow пропускает значение, равное текущему, а это тот же самый список.\n" +
-                    "Нужна новая копия неизменяемого списка (урок 27): `_state.update { it + msg }`.",
+                    "Нужна новая копия неизменяемого списка (урок ${lessonNumber("confinement")}): `_state.update { " +
+                    "it + msg }`.",
             ),
         ),
     ),
@@ -186,7 +187,8 @@ private val callbackFlowLesson = Lesson(
                 id = "many-callbacks-situation",
                 title = "Колбэк много раз",
                 subtitle = "ситуация",
-                definition = "GPS зовёт слушателя раз в секунду, пока его не снимут. Мост из урока 22 не " +
+                definition = "GPS зовёт слушателя раз в секунду, пока его не снимут. Мост из урока " +
+                    "${lessonNumber("callback-bridge")} не " +
                     "подходит: продолжить корутину можно только один раз.\n" +
                     "Нужен поток: каждая точка — значение, а когда экран ушёл — слушателя снять.",
                 analogy = "Не разовый звонок, а подписка на новости: приходят, пока не отпишешься.",

@@ -58,7 +58,7 @@ private val suspendIsNotBackground = Lesson(
                 subtitle = "сходить в фон и вернуться",
                 definition = "`withContext(диспетчер) { … }` выполняет блок на другом потоке; корутина ждёт " +
                     "результат и продолжает там, где была: на время блока подменяет диспетчер в контексте " +
-                    "(урок 10).\n" +
+                    "(урок ${lessonNumber("coroutine-context")}).\n" +
                     "• `Dispatchers.Default` — вычисления (CPU-bound): фильтры, сортировка, JSON.\n" +
                     "• `Dispatchers.IO` — блокирующее ожидание (I/O-bound): файлы, база, старые клиенты.",
                 analogy = "Сходить в соседний отдел за справкой и вернуться к своему столу.",
@@ -145,7 +145,8 @@ private val chooseDispatcher = Lesson(
                     "• `Dispatchers.Main` — один, главный: экран.\n" +
                     "• `Dispatchers.Default` — по числу ядер: вычисления.\n" +
                     "• `Dispatchers.IO` — до 64: блокирующее ожидание.\n" +
-                    "Как выбирать между Default и IO — урок 11; здесь — почему их не путают.",
+                    "Как выбирать между Default и IO — урок ${lessonNumber("suspend-not-background")}; здесь — " +
+                    "почему их не путают.",
                 analogy = "Диспетчер такси: решает, какая машина повезёт заказ, а машин у него столько, сколько есть.",
             ),
         ),

@@ -1,12 +1,15 @@
 package shkurko.lab.coroutines.lessons.content
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.definingStep
 
 /**
- * Правила методики — docs/product/content/METHOD.md: введено — значит определено, не больше 3 новых понятий. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
+ * Правила методики — docs/product/content/METHOD.md: введено — значит определено, не больше 3 новых понятий, ссылки
+ * на уроки — только назад. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
  */
 class LessonMethodTest {
 
@@ -32,6 +35,36 @@ class LessonMethodTest {
         assertDebt(MethodDebt.overloaded, overloaded, "больше $CONCEPTS_MAX новых понятий в уроке (спутники не в счёт)")
     }
 
+    @Test
+    fun lessonNumbersInTextPointOnlyBack() {
+        val forward = lessons.flatMap { lesson ->
+            val module = moduleOf(lesson).number
+            pieces(lesson).flatMap { piece ->
+                numberedLinks.findAll(piece.text)
+                    .filter { link ->
+                        val number = link.groupValues[2].toInt()
+                        if (link.groupValues[1].startsWith("урок")) number > lesson.number else number > module
+                    }
+                    .map { "урок ${lesson.number} (модуль $module), ${piece.where}: «${it.value}» — вперёд" }
+            }
+        }
+        assertEquals(emptyList<String>(), forward, "ссылка на урок или модуль дальше: вперёд — без номера, «позже»")
+    }
+
+    @Test
+    fun backLinksAreBuiltFromLessonIdsNotDigits() {
+        assertEquals(lessons.map { it.id }, lessonIdsInOrder, "порядок кодов уроков разошёлся с уроками")
+        val sources = File("src/main/kotlin/shkurko/lab/coroutines/lessons/content").listFiles().orEmpty()
+        assertTrue(sources.isNotEmpty(), "исходники уроков не нашлись")
+        val digits = sources
+            .flatMap { file ->
+                file.readLines().filterNot { it.trimStart().startsWith("*") || it.trimStart().startsWith("/") }
+                    .filter { lessonWithDigits.containsMatchIn(it) }
+                    .map { "${file.name}: ${it.trim()}" }
+            }
+        assertEquals(emptyList<String>(), digits, "номер урока цифрой: писать \${lessonNumber(\"код-урока\")}")
+    }
+
     /** Нарушители — ровно те, что в долге: новый не пройдёт, исправленный надо из долга вычеркнуть. */
     private fun assertDebt(debt: Set<Int>, found: Map<Lesson, Any>, rule: String) {
         val details = found.map { (lesson, what) -> "урок ${lesson.number}: $what" }
@@ -40,6 +73,8 @@ class LessonMethodTest {
 
     private companion object {
         const val CONCEPTS_MAX = 3
+        val lessonWithDigits = Regex("""урок[а-яё]*\s+\d""", RegexOption.IGNORE_CASE)
+        val numberedLinks = Regex("""(урок[а-яё]*|модул[а-яё]*)\s+(\d+)""", RegexOption.IGNORE_CASE)
     }
 }
 

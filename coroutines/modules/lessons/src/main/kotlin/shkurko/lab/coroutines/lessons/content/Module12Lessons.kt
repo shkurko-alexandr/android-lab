@@ -46,8 +46,9 @@ private val lifecycleLesson = Lesson(
                 subtitle = "собирать, пока экран виден",
                 definition = "`repeatOnLifecycle(STARTED) { … }` запускает блок, когда экран стал виден, и " +
                     "отменяет, когда скрылся. Вернулся — запускает заново.\n" +
-                    "Вместе с `callbackFlow` (урок 37) это значит: свернул — слушатель GPS снят.\n" +
-                    "В Compose то же делает `collectAsStateWithLifecycle()` (урок 44).",
+                    "Вместе с `callbackFlow` (урок ${lessonNumber("callback-flow")}) это значит: свернул — слушатель " +
+                    "GPS снят.\n" +
+                    "В Compose то же делает `collectAsStateWithLifecycle()`.",
                 analogy = "Свет с датчиком движения: горит, пока ты в комнате.",
                 code = """
                     lifecycleScope.launch {
@@ -73,7 +74,8 @@ private val lifecycleLesson = Lesson(
                 title = "Поворот и 5 секунд",
                 subtitle = "зачем WhileSubscribed(5000)",
                 definition = "При повороте старый экран отписывается, а новый подписывается через доли секунды. " +
-                    "`stateIn(viewModelScope, WhileSubscribed(5000), …)` (урок 36) переживает этот разрыв: " +
+                    "`stateIn(viewModelScope, WhileSubscribed(5000), …)` (урок ${lessonNumber("shared-flow")}) " +
+                    "переживает этот разрыв: " +
                     "источник не перезапускается.\n" +
                     "Свернули надолго — через 5 с источник уснёт и не будет тратить батарею.",
                 analogy = "Официант не уносит тарелку, если ты на минутку отошёл, — но и не ждёт до закрытия.",
@@ -166,7 +168,7 @@ private val searchFeature = Lesson(
                 title = "Ошибка одного запроса",
                 subtitle = "catch внутри flatMapLatest",
                 definition = "`catch` после `flatMapLatest` ловит ошибку — и поток поиска кончается: следующий " +
-                    "запрос уже никто не ищет (урок 34).\n" +
+                    "запрос уже никто не ищет (урок ${lessonNumber("flow-errors")}).\n" +
                     "`catch` внутри, у каждого запроса: `flatMapLatest { search(it).catch { emit(Error) } }` — " +
                     "упал один запрос, поиск живёт.",
                 analogy = "Сгорела одна лампочка — меняют её, а не всю проводку.",

@@ -246,7 +246,8 @@ private val turbineLesson = Lesson(
                     }
                 """.trimIndent(),
                 definition = "`awaitItem()` вернёт `2`, а не `1`: два `increment()` подряд без паузы, и " +
-                    "`StateFlow` отдаёт коллектору последнее (урок 35) — `1` он не увидит.\n" +
+                    "`StateFlow` отдаёт коллектору последнее (урок ${lessonNumber("state-flow")}) — `1` он не " +
+                    "увидит.\n" +
                     "Проверять состояние после каждого шага: `increment()`, `awaitItem()`, снова `increment()`.",
             ),
         ),
