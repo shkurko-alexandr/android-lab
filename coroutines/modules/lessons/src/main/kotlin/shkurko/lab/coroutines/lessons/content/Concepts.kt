@@ -19,18 +19,19 @@ object Concepts {
         vararg needs: Concept,
         later: List<Concept> = emptyList(),
         markers: List<Regex> = emptyList(),
-    ) = Concept(title, needs.toList(), later, markers).also { registered += it }
+        companionOf: Concept? = null,
+    ) = Concept(title, needs.toList(), later, markers, companionOf).also { registered += it }
 
     // Модуль 0. Зачем асинхронность
     val mainThread = concept("главный поток", markers = listOf(stem("главный поток"), stem("главном поток")))
-    val frame = concept("кадр", mainThread, markers = listOf(stem("кадр")))
+    val frame = concept("кадр", mainThread, companionOf = mainThread, markers = listOf(stem("кадр")))
     val jank = concept("jank", frame, markers = listOf(stem("jank")))
     val anr = concept("ANR", mainThread, markers = listOf(api("ANR")))
     val thread =
         concept("поток", mainThread, markers = listOf(Regex("""\bThread\s*[.(]"""), Regex("""\bthread\s*[({]""")))
     val blockingCall = concept("блокирующий вызов", thread, markers = listOf(stem("блокирующ"), api("sleep")))
     val ioBound = concept("I/O-bound", blockingCall, markers = listOf(stem("I/O-bound")))
-    val cpuBound = concept("CPU-bound", thread, markers = listOf(stem("CPU-bound")))
+    val cpuBound = concept("CPU-bound", thread, companionOf = ioBound, markers = listOf(stem("CPU-bound")))
     val threadPool = concept("пул потоков", thread, cpuBound, markers = listOf(stem("пул поток"), stem("пула поток")))
     val backgroundThread = concept("фоновый поток", thread, mainThread, markers = listOf(stem("фонов")))
     val runOnUiThread = concept("runOnUiThread", backgroundThread, markers = listOf(api("runOnUiThread")))
@@ -41,18 +42,24 @@ object Concepts {
     val scope = concept("scope", coroutine, markers = listOf(api("scope"), api("CoroutineScope")))
     val launch = concept("launch", coroutine, scope, markers = listOf(api("launch")))
     val suspendFunction = concept("suspend-функция", coroutine, markers = listOf(api("suspend")))
-    val delay = concept("delay", suspendFunction, blockingCall, markers = listOf(api("delay")))
+    val delay = concept(
+        "delay",
+        suspendFunction,
+        blockingCall,
+        companionOf = suspendFunction,
+        markers = listOf(api("delay")),
+    )
     val runBlocking = concept("runBlocking", launch, blockingCall, mainThread, markers = listOf(api("runBlocking")))
     val race = concept("гонка", coroutine, delay, thread, markers = listOf(stem("гонк"), stem("race")))
 
     // Модуль 2. Запуск и ожидание
     val job = concept("Job", launch, markers = listOf(api("Job"), api("isActive"), api("isCompleted")))
-    val join = concept("join", job, markers = listOf(api("join")))
-    val cancel = concept("cancel", job, markers = listOf(api("cancel")))
+    val join = concept("join", job, companionOf = job, markers = listOf(api("join")))
+    val cancel = concept("cancel", job, companionOf = job, markers = listOf(api("cancel")))
     val childCoroutine = concept("дочерняя корутина", job, scope, markers = listOf(stem("дочерн"), stem("родител")))
     val async = concept("async", launch, job, markers = listOf(api("async")))
-    val deferred = concept("Deferred", async, markers = listOf(api("Deferred")))
-    val await = concept("await", deferred, markers = listOf(api("await"), api("awaitAll")))
+    val deferred = concept("Deferred", async, companionOf = async, markers = listOf(api("Deferred")))
+    val await = concept("await", deferred, companionOf = async, markers = listOf(api("await"), api("awaitAll")))
     val viewModelScope = concept("viewModelScope", scope, cancel, markers = listOf(api("viewModelScope")))
     val lifecycleScope = concept("lifecycleScope", scope, cancel, markers = listOf(api("lifecycleScope")))
     val coroutineScope =

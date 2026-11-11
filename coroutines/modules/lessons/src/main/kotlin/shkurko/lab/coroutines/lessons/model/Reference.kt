@@ -34,23 +34,43 @@ fun List<ConceptEntry>.matching(query: String): List<ConceptEntry> {
 }
 
 /**
- * Шаг, где понятие объясняют: первая карточка-объяснение урока (не ситуация и не «проверь себя») с меткой понятия
- * в заголовке или подзаголовке, иначе — в тексте или коде; иначе — любая карточка урока, где оно есть (гонку урок 6
- * показывает в «проверь себя»).
+ * Шаг, где понятие объясняют: карточка-определение ([definingStep]), иначе — первая карточка-объяснение с понятием
+ * в тексте или коде; иначе — любая карточка урока, где оно есть (гонку урок 6 показывает в «проверь себя»).
  */
 private fun Lesson.entryOf(concept: Concept): ConceptEntry {
-    val cards = steps.withIndex().mapNotNull { (index, step) -> (step as? LessonStep.Own)?.let { index to it.card } }
-    val explanations = cards.filter { (_, card) -> card.question == null && card.subtitle != SITUATION }
-    fun mentions(text: String?) = text != null &&
-        (text.contains(concept.title, ignoreCase = true) || concept.markers.any { it.containsMatchIn(text) })
-    fun TheoryCard.mentions() = listOf(definition, code, question, bad, good).any { mentions(it) }
-    val byTitle = explanations.firstOrNull { (_, card) -> mentions(card.title) || mentions(card.subtitle) }
-    val found = byTitle
-        ?: explanations.firstOrNull { (_, card) -> card.mentions() }
-        ?: cards.firstOrNull { (_, card) -> mentions(card.title) || card.mentions() }
-    val hint = byTitle?.second?.subtitle?.takeUnless { it.equals(concept.title, ignoreCase = true) }
-    return ConceptEntry(concept, this, found?.first, hint)
+    val found = definingStep(concept)
+        ?: explanations().firstOrNull { (_, card) -> card.mentions(concept) }
+        ?: ownCards().firstOrNull { (_, card) -> concept.isIn(card.title) || card.mentions(concept) }
+    val hint = titledStep(concept)?.value?.subtitle?.takeUnless { it.equals(concept.title, ignoreCase = true) }
+    return ConceptEntry(concept, this, found?.index, hint)
 }
+
+/**
+ * Карточка-определение понятия в уроке: карточка-объяснение с понятием в заголовке или подзаголовке.
+ * У спутника ([Concept.companionOf]) своей карточки может не быть: его определяет карточка главного понятия, если
+ * называет его.
+ */
+fun Lesson.definingStep(concept: Concept): IndexedValue<TheoryCard>? {
+    val own = titledStep(concept)
+    val main = concept.companionOf ?: return own
+    return own ?: definingStep(main)?.takeIf { it.value.mentions(concept) }
+}
+
+private fun Lesson.titledStep(concept: Concept): IndexedValue<TheoryCard>? =
+    explanations().firstOrNull { (_, card) -> concept.isIn(card.title) || concept.isIn(card.subtitle) }
+
+/** Карточки-объяснения урока: свои, кроме ситуации и «проверь себя»; индекс — шаг ленты с нуля. */
+private fun Lesson.explanations(): List<IndexedValue<TheoryCard>> =
+    ownCards().filter { (_, card) -> card.question == null && card.subtitle != SITUATION }
+
+private fun Lesson.ownCards(): List<IndexedValue<TheoryCard>> =
+    steps.withIndex().mapNotNull { (index, step) -> (step as? LessonStep.Own)?.let { IndexedValue(index, it.card) } }
+
+private fun TheoryCard.mentions(concept: Concept): Boolean =
+    listOf(definition, code, question, bad, good).any { concept.isIn(it) }
+
+private fun Concept.isIn(text: String?): Boolean =
+    text != null && (text.contains(title, ignoreCase = true) || markers.any { it.containsMatchIn(text) })
 
 /** Подзаголовок карточки-ситуации, с которой начинается урок. */
 private const val SITUATION = "ситуация"
