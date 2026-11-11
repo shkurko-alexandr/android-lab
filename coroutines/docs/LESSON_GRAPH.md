@@ -171,6 +171,8 @@ flowchart TD
 | 3 | корутина | корутина (4) |
 | 4 | launch { } — запустить корутину | launch (5), scope (5) |
 | 4 | CoroutineName | CoroutineName (10) |
+| 5 | lifecycleScope | lifecycleScope (9) |
+| 5 | viewModelScope | viewModelScope (9) |
 | 10 | диспетчер — на каком потоке | диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), Dispatchers.Main (12) |
 | 10 | CoroutineExceptionHandler | CoroutineExceptionHandler (20) |
 | 10 | ContinuationInterceptor | ContinuationInterceptor (23) |

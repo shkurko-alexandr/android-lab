@@ -43,7 +43,7 @@ val suspendExperiments = ExperimentTopic(
                         watch()
                         log("начала, сейчас вызову delay")
                         pause(1000)
-                        log("проснулась")
+                        log("продолжила")
                     }
                 }
             },

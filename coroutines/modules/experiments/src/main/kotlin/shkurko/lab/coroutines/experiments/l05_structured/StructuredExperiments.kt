@@ -45,17 +45,17 @@ val structuredExperiments = ExperimentTopic(
                 val name = CoroutineName("parent")
                 val parent = scope.launch(name) {
                     watch()
-                    launch(CoroutineName("child 1 c")) {
+                    launch(CoroutineName("child 1")) {
                         watch()
                         pause(1000)
                         log("готов")
                     }
-                    launch(CoroutineName("child 2 c")) {
+                    launch(CoroutineName("child 2")) {
                         watch()
                         pause(2000)
                         log("готов")
                     }
-                    launch(CoroutineName("child 3 c")) {
+                    launch(CoroutineName("child 3")) {
                         watch()
                         pause(3000)
                         log("готов")
@@ -64,7 +64,7 @@ val structuredExperiments = ExperimentTopic(
                     bodyFinished()
                 }
                 parent.invokeOnCompletion {
-                    logPlain("parent завершён: дети готовы")
+                    logPlain("parent завершён")
                 }
             },
 
@@ -76,7 +76,7 @@ val structuredExperiments = ExperimentTopic(
                     "доработают или остановятся? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
-                val screenScope = screenScope(scope)
+                val screenScope = newScreenScope(scope)
                 repeat(3) { i ->
                     val name = CoroutineName("запрос ${i + 1}")
                     screenScope.launch(name) {

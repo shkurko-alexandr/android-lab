@@ -25,7 +25,7 @@ private val launchAndJob = Lesson(
     id = "launch-and-job",
     title = "launch и Job",
     question = "Как дождаться запущенной корутины или остановить её?",
-    goal = "держать Job корутины, чтобы дождаться её (join) или отменить (cancel).",
+    goal = "держать Job корутины, чтобы дождаться её или отменить, и сказать, когда завершится родитель с детьми.",
     introduces = listOf(Concepts.job, Concepts.join, Concepts.cancel, Concepts.childCoroutine),
     steps = listOf(
         Own(
@@ -58,17 +58,17 @@ private val launchAndJob = Lesson(
                     val job = scope.launch {
                         loadOrders()
                     }
-                    job.join()   // дождаться
-                    job.cancel() // или отменить
+                    job.cancel() // отменить
+                    job.join()   // дождаться: в корутине
                 """.trimIndent(),
             ),
         ),
         Experiment(
             2,
             "launch-job",
-            description = "Корутина \"A\" работает 0,8 с, \"B\" — 3 с. \"кнопка\" держит Job обеих: ждёт A через " +
-                "join(), потом отменяет B через cancel(). Что покажут isActive и isCompleted до и после? " +
-                "Предскажи и запусти. CoroutineName — подпись дорожки.",
+            description = "CoroutineName — подпись дорожки. Загрузка \"orders\" идёт 0,8 с, \"avatar\" — 3 с. " +
+                "\"кнопка\" держит Job обеих: ждёт orders через join(), потом отменяет avatar через cancel(). Что " +
+                "покажут isActive и isCompleted до и после? Предскажи и запусти.",
         ),
         Own(
             TheoryCard(
@@ -91,29 +91,28 @@ private val launchAndJob = Lesson(
             5,
             "parent-waits",
             description = "Родитель запускает трёх детей на 1, 2 и 3 с, и его тело кончается сразу; join() " +
-                "нигде нет. Когда завершится сам \"parent\"? Предскажи и запусти. Точки \"ждёт детей\" — тело " +
-                "готово, дети ещё работают.",
+                "нигде нет. Точки на дорожке — тело корутины закончилось. Когда завершится сам \"parent\"? " +
+                "Предскажи и запусти.",
         ),
         Own(
             TheoryCard(
-                id = "refresh-job-check",
-                title = "Одна загрузка",
+                id = "search-job-check",
+                title = "Поиск по буквам",
                 subtitle = "проверь себя",
-                question = "`onRefresh` просто делает `scope.launch { loadOrders() }`. Как переписать, чтобы " +
-                    "повторное нажатие останавливало старую загрузку?",
-                definition = "Хранить `Job` последней загрузки полем класса и отменять перед новым `launch` — " +
-                    "список не мигает.\n" +
-                    "Фильтр быстрых кликов (throttle) спасёт от двойного тапа, но не от нажатия через 3 с.",
+                question = "Поиск товаров: на каждую букву запускается запрос. Ответы приходят вразнобой, и " +
+                    "старый затирает новый. Как переписать?",
+                definition = "Хранить `Job` последнего поиска полем класса и отменять его перед новым `launch`: " +
+                    "работает только запрос по последнему тексту.",
                 bad = """
-                    fun onRefresh() {
-                        scope.launch { loadOrders() }
+                    fun onQuery(text: String) {
+                        scope.launch { search(text) }
                     }
                 """.trimIndent(),
                 good = """
                     private var job: Job? = null
-                    fun onRefresh() {
+                    fun onQuery(text: String) {
                         job?.cancel()
-                        job = scope.launch { loadOrders() }
+                        job = scope.launch { search(text) }
                     }
                 """.trimIndent(),
             ),
@@ -170,9 +169,9 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "sequential",
-            description = "Запросы по 1 с. «По очереди»: avatar(), потом orders(). «Вместе»: оба через async, " +
-                "потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба. CoroutineName — " +
-                "подпись дорожки.",
+            description = "CoroutineName — подпись дорожки. Запросы по 1 с. \"По очереди\": avatar(), потом " +
+                "orders(). \"Вместе\": оба через async, потом await(). Сколько займёт каждый вариант? Предскажи " +
+                "и запусти оба.",
         ),
         Own(
             TheoryCard(
@@ -181,9 +180,7 @@ private val asyncAndAwait = Lesson(
                 subtitle = "рамка внутри suspend-функции",
                 definition = "`async` и `launch` запускают в scope, а в suspend-функции репозитория его нет. " +
                     "`coroutineScope { … }` даёт его: внутри можно запускать корутины, а вернётся он, только " +
-                    "когда закончатся все.\n" +
-                    "Отменят того, кто вызвал функцию, — отменятся и они.",
-                analogy = "Папка с заданием: сдаёшь её, когда готовы все листы.",
+                    "когда закончатся все.",
                 code = """
                     suspend fun home(id: Int) =
                         coroutineScope {
@@ -278,11 +275,12 @@ private val whereCoroutinesLive = Lesson(
                 title = "Какой scope",
                 subtitle = "проверь себя",
                 question = "Где запустить:\n" +
-                    "1. загрузку заказов, которая не должна начинаться заново при повороте;\n" +
+                    "1. отправку заказа, которая должна дойти, даже если телефон повернули;\n" +
                     "2. два запроса внутри `repo.home()`;\n" +
                     "3. анимацию подсказки на экране?",
                 definition = "1. `viewModelScope` — переживёт поворот.\n" +
-                    "2. `coroutineScope` — рамка внутри suspend-функции, живёт, пока жив вызвавший.\n" +
+                    "2. `coroutineScope` — рамка внутри suspend-функции: запросы идут вместе, функция вернётся " +
+                    "с обоими.\n" +
                     "3. `lifecycleScope` — анимация нужна, только пока есть экран.",
             ),
         ),

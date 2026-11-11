@@ -20,16 +20,16 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "main-freeze",
                 title = "Sleep на main",
-                description = "Нажали «Загрузить», а «запрос» — Thread.sleep(2000) — идёт прямо на главном " +
+                description = "Нажали «Открыть», а «чтение файла» — Thread.sleep(2000) — идёт прямо на главном " +
                     "потоке. Пульс main стоит: кадры не рисуются, касания не доходят. Таймлайн появится, только " +
                     "когда main освободится — рисовать его тоже некому.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
             ) {
-                logPlain("нажали «Загрузить»")
+                logPlain("нажали «Открыть»")
                 threadBusy("Thread.sleep(2000)") { Thread.sleep(2000) }
-                logPlain("показываем данные")
+                logPlain("показываем снимок")
             },
 
             Experiment(
@@ -102,9 +102,9 @@ val threadsExperiments = ExperimentTopic(
                 logPlain("нажали «Загрузить»")
                 thread(name = "loader") {
                     threadBusy("загрузка") { Thread.sleep(1000) }
-                    logPlain("загрузил, показать здесь нельзя")
+                    logPlain("загрузил снимок")
                     runOnUiThread {
-                        logPlain("показываю данные")
+                        logPlain("показываю снимок")
                     }
                 }
             },

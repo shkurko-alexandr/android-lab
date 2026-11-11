@@ -26,7 +26,7 @@ val buildersExperiments = ExperimentTopic(
 ) {
     with(tracer) {
         val api = FakeShopApi(tracer)
-        val userId = 7
+        val id = 7
 
         listOf(
             Experiment(
@@ -41,39 +41,39 @@ val buildersExperiments = ExperimentTopic(
             ) {
                 scope.launch(CoroutineName("кнопка")) {
                     watch()
-                    log("delay: main свободен")
+                    log("сейчас delay")
                     pause(1000)
-                    log("runBlocking: main занят")
+                    log("сейчас runBlocking")
                     blocking("runBlocking") {
                         runBlocking { delay(1000) }
                     }
-                    log("main снова свободен")
+                    log("готово")
                 }
             },
 
             Experiment(
                 id = "launch-job",
                 title = "launch → Job",
-                description = "launch возвращает Job — ручку корутины. Корутина \"A\" работает 0,8 с, \"B\" — 3 с. " +
-                    "\"кнопка\" держит оба Job: ждёт A через join(), потом отменяет B через cancel(). В логе — " +
-                    "isActive и isCompleted до и после.",
+                description = "launch возвращает Job — ручку корутины. Загрузка \"orders\" идёт 0,8 с, \"avatar\" — " +
+                    "3 с. \"кнопка\" держит оба Job: ждёт orders через join(), потом отменяет avatar через " +
+                    "cancel(). В логе — isActive и isCompleted до и после.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
-                val a = scope.launch(CoroutineName("A")) {
+                val a = scope.launch(CoroutineName("orders")) {
                     watch()
                     pause(800)
                 }
-                val b = scope.launch(CoroutineName("B")) {
+                val b = scope.launch(CoroutineName("avatar")) {
                     watch()
                     pause(3000)
                 }
                 scope.launch(CoroutineName("кнопка")) {
                     watch()
-                    log("A: isActive=${a.isActive}")
+                    log("orders.isActive=${a.isActive}")
                     suspended("a.join()") { a.join() }
-                    log("A: isCompleted=${a.isCompleted}")
+                    log("orders.isCompleted=${a.isCompleted}")
                     b.cancel()
-                    log("B отменена: isActive=${b.isActive}")
+                    log("avatar.isActive=${b.isActive}")
                 }
             },
 
@@ -90,8 +90,8 @@ val buildersExperiments = ExperimentTopic(
                         // api: запрос 1 с, в логе → ушёл, ← пришёл
                         scope.launch(CoroutineName("root")) {
                             watch()
-                            val avatar = api.avatar(userId)
-                            val orders = api.orders(userId)
+                            val avatar = api.avatar(id)
+                            val orders = api.orders(id)
                             log("готово: $avatar, $orders")
                         }
                     },
@@ -99,10 +99,10 @@ val buildersExperiments = ExperimentTopic(
                         scope.launch(CoroutineName("root")) {
                             watch()
                             val a = async(CoroutineName("avatar")) {
-                                api.avatar(userId)
+                                api.avatar(id)
                             }
                             val o = async(CoroutineName("orders")) {
-                                api.orders(userId)
+                                api.orders(id)
                             }
                             val both = suspended("await()") {
                                 a.await() to o.await()
@@ -191,10 +191,10 @@ val buildersExperiments = ExperimentTopic(
                             watch()
                             pause(1000)
                         }
-                        log("тело готово, дети ещё работают")
+                        log("тело coroutineScope закончилось")
                         bodyFinished()
                     }
-                    log("после coroutineScope: дети готовы")
+                    log("после coroutineScope")
                 }
             },
 
