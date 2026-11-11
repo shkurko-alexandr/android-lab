@@ -58,8 +58,8 @@ private val contextAndInheritance = Lesson(
                 id = "coroutine-context-first-look",
                 title = "CoroutineContext",
                 subtitle = "контекст корутины",
-                definition = "В `launch` уже передавали имя — `CoroutineName(\"A\")`; можно и диспетчер. Это " +
-                    "элементы контекста — настроек корутины, как map «ключ → значение»:\n" +
+                definition = "В `launch` передавали `title(\"A\")` — это `CoroutineName(\"A\")`; можно и " +
+                    "диспетчер. Это элементы контекста — настроек корутины, как map «ключ → значение»:\n" +
                     "• `Job` — сама корутина: ждать, отменять;\n" +
                     "• диспетчер — на каком потоке: `Dispatchers.IO` уведёт в фон, подробнее — позже;\n" +
                     "• `CoroutineName` — имя для логов.\n" +

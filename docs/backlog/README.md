@@ -51,6 +51,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
 - [Опыт: предскажи → запусти → сверь](labkit/labkit-027-predict-run-compare.md) — **30** (3·2·5), средний
+- [Сигнатура нового API на карточке — свёрнутым блоком](labkit/labkit-029-api-signature-on-card.md) — **27** (3·3·3), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий
 - [Пустая звезда на кнопке отзыва вместо «Оценить»](labkit/labkit-003-feedback-empty-star.md) — **10** (1·2·5), низкий
