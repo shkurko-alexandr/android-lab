@@ -131,12 +131,11 @@ abstract class TheoryContentRules {
                 // у карточек ошибок «Плохо / Так лучше» говорит само за себя; у вопроса аналогия необязательна:
                 // в «проверь себя» уроков они повторяли аналогии самого урока
                 val mistake = card.bad != null
-                if (analogyOnEveryCard && !mistake && card.question == null && card.analogy.isBlank()) {
+                val needsAnalogy = analogyOnEveryCard && !mistake && card.question == null
+                if (needsAnalogy && card.analogy.isBlank()) {
                     add("${card.title}: нет аналогии")
                 }
-                if (mistake &&
-                    card.analogy.isNotBlank()
-                ) {
+                if (mistake && card.analogy.isNotBlank()) {
                     add("${card.title}: у карточки «Плохо / Так лучше» не нужна аналогия")
                 }
                 // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана (docs/ROADMAP.md)
