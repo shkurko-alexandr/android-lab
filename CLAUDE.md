@@ -15,7 +15,7 @@ lab-kit/         общие библиотеки shkurko.lab:design-system, :the
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки;
                  skills от Google — копия github.com/android/skills; правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
-docs/            product/ — что делаем: specs/ (поведение ↔ тесты), content/ (CARDS.md — карточки, LESSONS.md — граф
+docs/            product/ — что делаем: specs/ (поведение ↔ тесты), content/ (METHOD.md — методика курса, CARDS.md — карточки, LESSONS.md — граф
                  понятий уроков), DESIGN.md — дизайн экранов; code/ — KOTLIN.md (идиомы), TESTING.md (тесты);
                  setup/ — FEEDBACK.md, DEPLOY.md (отзывы и раздача); history/ — fuckups/ (разбор промахов,
                  файл на разбор, tools/fuckups.py), reports/ (история развития); backlog/ — все задачи (labkit/, coroutines/, compose/; оценка ICE
@@ -46,6 +46,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 Механика — `lab-kit/theory`, проверки контента — `TheoryContentRules` (`lab-kit/theory-testing`), план курса —
 `<курс>/docs/THEORY_PLAN.md`. **Перед правкой или написанием карточек прочитай `docs/product/content/CARDS.md`** — правила текста,
 кода, `id`, оформления.
+Как строить курс (утверждения, роли шагов, каркас модуля, три чтения) — `docs/product/content/METHOD.md`.
 Порядок уроков и что урок может показать до объяснения («магия») — `docs/product/content/LESSONS.md`; читать перед планом модулей
 и правкой уроков.
 
