@@ -8,6 +8,8 @@ android {
     namespace = "shkurko.lab.coroutines.lessons"
 }
 
+coroutinesTestOptIn() // setMain — экспериментальный API тестов корутин
+
 dependencies {
     api(project(":experiments")) // опыты урока — из тем опытов
     implementation(project(":theory-content")) // карточки теории в ленте
@@ -15,4 +17,5 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     testImplementation("shkurko.lab:theory-testing") // свои карточки уроков — по правилам карточек теории
     testImplementation(project(":code-extractor")) // LessonConceptsTest: понятия в коде опытов на вкладке «Код»
+    testImplementation(libs.kotlinx.coroutines.test) // LessonTextTest: Main телефона для лога опытов
 }

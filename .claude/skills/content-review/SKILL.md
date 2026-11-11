@@ -11,13 +11,16 @@ argument-hint: "[coroutines|compose] <уроки: 7-9 | модуль 2>"
 Курс по умолчанию — `coroutines`; уроки — из `$ARGUMENTS` (диапазон номеров или модуль).
 
 ## 1. Выгрузить уроки текстом
-Читатели читают не Kotlin, а то, что видит ученик: карточки, описания и код опытов, «проверь себя».
+Читатели читают не Kotlin, а то, что видит ученик: карточки, описания и код опытов, «проверь себя», лог опыта.
 ```bash
 export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 cd coroutines
-LESSON_TEXT_DIR=<scratchpad>/lessons ./gradlew :lessons:testDebugUnitTest --tests '*LessonTextTest*' --rerun
+LESSON_TEXT_DIR=<scratchpad>/lessons LESSON_LOG=<NN-MM> ./gradlew :lessons:testDebugUnitTest --tests '*LessonTextTest*' --rerun
 ```
 Файл на урок: `NN-<код урока>.md`, шаги пронумерованы, как в приложении (`7.4`). Смотреть код возврата.
+`LESSON_LOG` — проверяемые уроки: их опыты прогоняются, как на телефоне (настоящее время и потоки, ~4 с на урок),
+и под кодом опыта встаёт «Лог после всех шагов» — вкладка «Лог» после нажатия всех кнопок по очереди. Числа
+в логе от прогона к прогону сдвигаются на миллисекунды, порядок строк параллельных корутин — тоже.
 У курса без `LessonTextTest` (Compose Lab) — сначала перенести выгрузку, а не читать исходники.
 
 ## 2. Три читателя — три агента с чистым контекстом
