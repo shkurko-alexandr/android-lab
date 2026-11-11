@@ -27,9 +27,13 @@ object Concepts {
     val frame = concept("кадр", mainThread, companionOf = mainThread, markers = listOf(stem("кадр")))
     val jank = concept("jank", frame, markers = listOf(stem("jank")))
     val anr = concept("ANR", mainThread, markers = listOf(api("ANR")))
-    val thread =
-        concept("поток", mainThread, markers = listOf(Regex("""\bThread\s*[.(]"""), Regex("""\bthread\s*[({]""")))
-    val blockingCall = concept("блокирующий вызов", thread, markers = listOf(stem("блокирующ"), api("sleep")))
+    val blockingCall = concept("блокирующий вызов", mainThread, markers = listOf(stem("блокирующ"), api("sleep")))
+    val thread = concept(
+        "поток",
+        mainThread,
+        companionOf = blockingCall,
+        markers = listOf(Regex("""\bThread\s*[.(]"""), Regex("""\bthread\s*[({]""")),
+    )
     val ioBound = concept("I/O-bound", blockingCall, markers = listOf(stem("I/O-bound")))
     val cpuBound = concept("CPU-bound", thread, companionOf = ioBound, markers = listOf(stem("CPU-bound")))
     val threadPool = concept("пул потоков", thread, cpuBound, markers = listOf(stem("пул поток"), stem("пула поток")))

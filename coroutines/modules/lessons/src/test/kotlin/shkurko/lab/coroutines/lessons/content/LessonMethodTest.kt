@@ -80,6 +80,6 @@ class LessonMethodTest {
 
 /** Уроки, которые ещё не приведены к методике: номера убираются по мере прохода модулей (docs/LESSONS_PLAN.md). */
 private object MethodDebt {
-    val undefined: Set<Int> = setOf(2, 3, 4, 6, 10, 11, 12, 19, 29, 46)
-    val overloaded: Set<Int> = setOf(2, 4, 11)
+    val undefined: Set<Int> = setOf(4, 6, 10, 11, 12, 19, 29, 46)
+    val overloaded: Set<Int> = setOf(4, 11)
 }

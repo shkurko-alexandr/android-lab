@@ -216,7 +216,7 @@ flowchart LR
 | № | Урок | Вводит | Опирается на |
 |---|---|---|---|
 | 1 | Почему экран зависает | главный поток, кадр, jank, ANR |  |
-| 2 | Ждать или считать | поток, блокирующий вызов, I/O-bound, CPU-bound, пул потоков | главный поток (1) |
+| 2 | Ждать или считать | блокирующий вызов, поток, I/O-bound, CPU-bound, пул потоков | главный поток (1) |
 | 3 | Как жили без корутин | фоновый поток, runOnUiThread, колбэк | главный поток (1), поток (2), блокирующий вызов (2) |
 | 4 | Что такое корутина | корутина, launch, scope, suspend-функция, delay | главный поток (1), кадр (1), поток (2), блокирующий вызов (2), колбэк (3) |
 | 5 | Как запустить корутину | runBlocking | главный поток (1), блокирующий вызов (2), поток (2), фоновый поток (3), launch (4), корутина (4), suspend-функция (4), scope (4), delay (4) |
@@ -228,7 +228,7 @@ flowchart LR
 | 11 | suspend — не фон | диспетчер, withContext, Dispatchers.Default, Dispatchers.IO, main-safe | главный поток (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (4), launch (4), CoroutineContext (10), CoroutineName (10) |
 | 12 | Main, IO, Default | Dispatchers.Main | главный поток (1), блокирующий вызов (2), поток (2), корутина (4), scope (4), launch (4), suspend-функция (4), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), main-safe (11) |
 | 13 | Сколько одновременно | limitedParallelism, Semaphore | блокирующий вызов (2), поток (2), suspend-функция (4), launch (4), scope (4), корутина (4), delay (4), async (8), await (8), coroutineScope (9), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11) |
-| 14 | Отмена — просьба | кооперативная отмена, ensureActive | поток (2), блокирующий вызов (2), корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), cancel (7), Job (7), join (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.IO (11) |
+| 14 | Отмена — просьба | кооперативная отмена, ensureActive | блокирующий вызов (2), поток (2), корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), cancel (7), Job (7), join (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.IO (11) |
 | 15 | CancellationException и чистка | CancellationException, чистка в finally, NonCancellable | корутина (4), scope (4), launch (4), suspend-функция (4), delay (4), Job (7), CoroutineContext (10), CoroutineName (10), withContext (11), диспетчер (11), Dispatchers.Default (11), кооперативная отмена (14) |
 | 16 | Таймауты | withTimeout | блокирующий вызов (2), корутина (4), launch (4), scope (4), delay (4), suspend-функция (4), cancel (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), ensureActive (14), CancellationException (15) |
 | 17 | Дерево корутин | дерево корутин | корутина (4), scope (4), launch (4), delay (4), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (9), viewModelScope (9), CoroutineName (10) |
