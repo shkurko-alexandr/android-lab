@@ -26,20 +26,19 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "default-cpu",
                 title = "Default: вычисления",
                 logThreads = true,
-                description = "Ядер: $cores. Запускаем ${cores + 2} CPU-задач на Dispatchers.Default. " +
-                    "Потоков в Default столько же, сколько ядер, поэтому одновременно работают не больше $cores, " +
-                    "остальные ждут в очереди (начнутся позже). Для вычислений это правильно: больше потоков, " +
-                    "чем ядер, всё равно не ускорит счёт.",
+                description = "Ядер: $cores. Запускаем ${cores + 2} задач, каждая считает 1 с на Default. " +
+                    "Дорожки — потоки. Сколько задач начнут сразу и когда — остальные? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val cores = Runtime.getRuntime()
                     .availableProcessors()
                 logPlain("ядер: $cores")
                 repeat(cores + 2) { i ->
-                    val name = CoroutineName("task-${i + 1}")
+                    val name = CoroutineName("photo-${i + 1}")
                     scope.launch(Dispatchers.Default + name) {
                         watch()
                         cpuWork(1000)
+                        log("фильтр готов")
                     }
                 }
             },
@@ -48,9 +47,9 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "default-blocking",
                 title = "Блокировка в Default",
                 logThreads = true,
-                description = "${cores + 2} задач ждут файл: Thread.sleep(1000) держит поток, как чтение с диска. " +
-                    "«На Default»: потоков столько, сколько ядер ($cores), они спят вместо счёта — задачи идут " +
-                    "пачками. «На IO»: до 64 потоков, все идут сразу, ~1 с — Dispatchers.IO рассчитан на такое.",
+                description = "${cores + 2} задач не считают, а ждут: Thread.sleep(1000) держит поток, как чтение " +
+                    "файла. За сколько закончат все задачи в шаге «На Default» и в шаге «На IO»? Предскажи и " +
+                    "запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
                 steps = listOf(
                     ExperimentStep("На Default") {
@@ -58,8 +57,8 @@ val dispatchersExperiments = ExperimentTopic(
                             val name = CoroutineName("default-${i + 1}")
                             scope.launch(Dispatchers.Default + name) {
                                 watch()
-                                blockThread(1000, "чтение файла")
-                                log("файл прочитан")
+                                blockThread(1000, "чтение фото")
+                                log("фото прочитано")
                             }
                         }
                     },
@@ -68,8 +67,8 @@ val dispatchersExperiments = ExperimentTopic(
                             val name = CoroutineName("io-${i + 1}")
                             scope.launch(Dispatchers.IO + name) {
                                 watch()
-                                blockThread(1000, "чтение файла")
-                                log("файл прочитан")
+                                blockThread(1000, "чтение фото")
+                                log("фото прочитано")
                             }
                         }
                     },
@@ -80,18 +79,17 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "limited-parallelism",
                 title = "limitedParallelism",
                 logThreads = true,
-                description = "Dispatchers.IO.limitedParallelism(2) — \"окно\" не больше 2 потоков. " +
-                    "6 задач идут парами. Пригодится, например, чтобы не открывать больше 2 соединений к БД " +
-                    "или к слабому серверу.",
+                description = "Шесть задач с блокирующим Thread.sleep(800) на Dispatchers.IO.limitedParallelism(2). " +
+                    "Сколько задач пойдёт одновременно и за сколько закончат все шесть? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
             ) {
-                val two = Dispatchers.IO.limitedParallelism(2)
+                val three = Dispatchers.IO.limitedParallelism(3)
                 repeat(6) { i ->
-                    val name = CoroutineName("task-${i + 1}")
-                    scope.launch(two + name) {
+                    val name = CoroutineName("photo-${i + 1}")
+                    scope.launch(three + name) {
                         watch()
-                        blockThread(800)
-                        log("готово — смотри поток")
+                        blockThread(800, "sdk.upload")
+                        log("отправлено")
                     }
                 }
             },
@@ -187,25 +185,27 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "pipeline",
                 title = "Main → IO → Default",
                 logThreads = true,
-                description = "Реальная загрузка: стартуем на main, читаем файл на IO, парсим на Default, " +
-                    "показываем результат на main. Зачем: тяжёлое не держит UI, а смена потока — одна строка " +
-                    "withContext. Полоса одной корутины меняет цвет — это смена потоков.",
+                description = "Корутина \"editor\" стартует на main, читает фото в withContext(IO), накладывает " +
+                    "фильтр в withContext(Default) и показывает результат. На каком потоке будет каждая строка " +
+                    "лога? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                scope.launch(CoroutineName("root")) {
+                scope.launch(CoroutineName("editor")) {
                     watch()
                     log("показываем прогресс")
-                    val raw = withContext(Dispatchers.IO) {
-                        log("читаем файл")
+                    val photo = withContext(Dispatchers.IO) {
+                        log("читаем фото")
                         blockThread(700, "чтение файла")
-                        "data"
+                        "photo.jpg"
                     }
-                    val dto = withContext(Dispatchers.Default) {
-                        log("парсим файл")
+                    val done = withContext(
+                        Dispatchers.Default,
+                    ) {
+                        log("накладываем фильтр")
                         cpuWork(700)
-                        raw.uppercase()
+                        "$photo + фильтр"
                     }
-                    log("показываем результат: $dto")
+                    log("показываем: $done")
                 }
             },
 

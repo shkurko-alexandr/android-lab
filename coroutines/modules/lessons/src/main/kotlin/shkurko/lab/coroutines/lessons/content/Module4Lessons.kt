@@ -30,8 +30,8 @@ private val mainSafeFunction = Claim(
 )
 
 /*
- * Ситуация «suspend не помог» → withContext и диспетчеры → опыт: фриз и его починка → опыт: IO и Default в одной
- * корутине → main-safe → проверь себя.
+ * Ситуация «suspend не помог» → диспетчер и три его вида → опыт: расчёт на main → withContext → опыт: IO и Default
+ * в одной корутине → main-safe → проверь себя.
  */
 private val suspendIsNotBackground = Lesson(
     number = 11,
@@ -41,9 +41,10 @@ private val suspendIsNotBackground = Lesson(
     goal = "перенести тяжёлую работу в фон через withContext и сделать функцию безопасной для главного потока.",
     introduces = listOf(
         Concepts.dispatcher,
-        Concepts.withContext,
+        Concepts.dispatchersMain,
         Concepts.dispatchersDefault,
         Concepts.dispatchersIo,
+        Concepts.withContext,
         Concepts.mainSafe,
     ),
     claims = listOf(dispatcherPicksThread, withContextSwitches, mainSafeFunction),
@@ -53,57 +54,90 @@ private val suspendIsNotBackground = Lesson(
                 id = "suspend-did-not-help-situation",
                 title = "suspend не помог",
                 subtitle = "ситуация",
-                definition = "Фильтр для фото считается 2 секунды. Функцию пометили `suspend` и вызвали из " +
-                    "корутины экрана — а экран всё равно замер.\n" +
-                    "`suspend` говорит только, что функция **может** ждать. В другой поток он код не " +
-                    "переносит: расчёт идёт там, где его вызвали, — на главном.",
-                analogy = "Привычка прерываться — не навык делегировать: отложить задачу можешь, а делать её " +
-                    "всё равно тебе.",
+                definition = "Редактор фото. Фильтр `blur` считает 2 с. Функцию пометили `suspend` и вызвали " +
+                    "из корутины экрана — а экран всё равно замер на 2 с.\n" +
+                    "Почему `suspend` не помог и куда девать расчёт?",
                 code = """
                     suspend fun applyFilter(p: Photo) =
-                        blur(p) // 2 с на главном
+                        blur(p) // считает 2 с
                 """.trimIndent(),
             ),
+        ),
+        Own(
+            TheoryCard(
+                id = "dispatchers-first-look",
+                title = "Dispatcher",
+                subtitle = "диспетчер",
+                definition = "`suspend` говорит только, что функция **может** приостановиться. Поток она не " +
+                    "выбирает: это делает диспетчер — элемент контекста корутины (урок " +
+                    "${lessonNumber("coroutine-context")}).\n" +
+                    "• `Dispatchers.Main` — главный поток: экран.\n" +
+                    "• `Dispatchers.Default` — фоновые потоки для вычислений (CPU-bound): фильтры, сортировка, " +
+                    "JSON.\n" +
+                    "• `Dispatchers.IO` — фоновые потоки для блокирующего ожидания (I/O-bound): файлы, база, " +
+                    "старые SDK.",
+                analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
+            ),
+            serves = listOf(dispatcherPicksThread),
+        ),
+        Experiment(
+            1,
+            "suspend-not-background",
+            description = "Корутина экрана идёт на main и зовёт suspend-функцию applyFilter(), а та считает 2 с. " +
+                "Уведёт ли пометка suspend расчёт с main и что будет с пульсом main на таймлайне? Предскажи и " +
+                "запусти.",
+            serves = listOf(dispatcherPicksThread),
         ),
         Own(
             TheoryCard(
                 id = "withcontext-first-look",
                 title = "withContext",
                 subtitle = "сходить в фон и вернуться",
-                definition = "`withContext(диспетчер) { … }` выполняет блок на другом потоке; корутина ждёт " +
-                    "результат и продолжает там, где была: на время блока подменяет диспетчер в контексте " +
-                    "(урок ${lessonNumber("coroutine-context")}).\n" +
-                    "• `Dispatchers.Default` — вычисления (CPU-bound): фильтры, сортировка, JSON.\n" +
-                    "• `Dispatchers.IO` — блокирующее ожидание (I/O-bound): файлы, база, старые клиенты.",
+                definition = "`withContext(диспетчер) { … }` выполняет блок на потоках этого диспетчера. " +
+                    "Корутина тем временем приостановлена и свой поток не держит.\n" +
+                    "Блок вернул значение — корутина продолжает на прежнем диспетчере, уже с результатом. На " +
+                    "время блока в контексте меняется только диспетчер, имя остаётся.",
                 analogy = "Сходить в соседний отдел за справкой и вернуться к своему столу.",
                 code = """
-                    suspend fun applyFilter(p: Photo) =
-                        withContext(Dispatchers.Default) {
-                            blur(p) // на фоне
-                        }
+                    val done = withContext(
+                        Dispatchers.Default,
+                    ) {
+                        blur(photo) // на фоне
+                    }
+                    show(done) // снова на Main
                 """.trimIndent(),
             ),
+            serves = listOf(withContextSwitches),
         ),
         Experiment(
-            1,
-            "suspend-not-background",
-            description = "Шаг «На main»: suspend-функция считает 2 с прямо на главном потоке — пульс main " +
-                "стоит, экран завис. Шаг «Через withContext»: тот же расчёт идёт на Default, main свободен, " +
-                "результат показываем снова на main. CoroutineName — подпись дорожки.",
+            4,
+            "pipeline",
+            description = "Корутина \"editor\" стартует на main, читает фото в withContext(IO), накладывает " +
+                "фильтр в withContext(Default) и показывает результат. [worker-N] в логе — фоновый поток. Какие " +
+                "строки пойдут на main, а какие — на фоне? Предскажи и запусти.",
+            serves = listOf(withContextSwitches),
         ),
-        Experiment(4, "pipeline"),
         Own(
             TheoryCard(
                 id = "main-safe-first-look",
                 title = "Main-Safe Function",
                 subtitle = "можно звать с главного потока",
                 definition = "Функция main-safe, если её можно вызвать с главного потока и он не замрёт: " +
-                    "в фон она уходит сама.\n" +
-                    "Переключает тот, кто делает долгую работу: репозиторий (сеть, база) или `PhotoFilters` " +
-                    "(расчёт). " +
-                    "Экран просто зовёт `applyFilter(photo)` в корутине и о потоках не думает.",
-                analogy = "Курьер сам выбирает маршрут: тебе нужно только дождаться посылку.",
+                    "`withContext` у неё внутри.\n" +
+                    "Переключает тот, кто делает долгую работу: репозиторий (файлы, база) или класс фильтров " +
+                    "`PhotoFilters` (расчёт). Экран просто зовёт `applyFilter(photo)` в корутине и о потоках не думает.",
+                analogy = "Посудомойка сама греет воду: подключил к холодной — и не думаешь, где взять горячую.",
+                code = """
+                    // PhotoFilters
+                    suspend fun applyFilter(p: Photo) =
+                        withContext(Dispatchers.Default) {
+                            blur(p)
+                        }
+                    // экран
+                    scope.launch { show(applyFilter(p)) }
+                """.trimIndent(),
             ),
+            serves = listOf(mainSafeFunction),
         ),
         Own(
             TheoryCard(
@@ -118,10 +152,11 @@ private val suspendIsNotBackground = Lesson(
                     // репозиторий
                     fun load() = api.download()
                 """.trimIndent(),
-                definition = "В репозитории, вокруг `api.download()`: `withContext(Dispatchers.IO)`. Тогда " +
-                    "`load()` main-safe, и экран зовёт её прямо из корутины.\n" +
+                definition = "В репозитории, вокруг `api.download()`: `withContext(Dispatchers.IO)`, и " +
+                    "`load()` становится `suspend`. Тогда она main-safe, и экран зовёт её прямо из корутины.\n" +
                     "Переключать на экране — значит повторять это в каждом месте вызова.",
             ),
+            serves = listOf(withContextSwitches, mainSafeFunction),
         ),
     ),
 )
@@ -136,7 +171,7 @@ private val blockingGoesToIo = Claim(
 
 /*
  * Ситуация «фильтры затормозили» → сколько потоков у диспетчеров → опыт: Default по числу ядер → блокирующее — в IO
- * → опыт: сон на Default и на IO → проверь себя. Как выбирать между Default и IO, урок 11 уже сказал.
+ * → опыт: сон на Default и на IO → проверь себя: диспетчер для четырёх работ.
  */
 private val chooseDispatcher = Lesson(
     number = 12,
@@ -144,7 +179,7 @@ private val chooseDispatcher = Lesson(
     title = "Main, IO, Default",
     question = "Почему чтение файлов на Default тормозит вычисления и сколько потоков у каждого диспетчера?",
     goal = "выбрать диспетчер под задачу и не занять блокирующими вызовами потоки для вычислений.",
-    introduces = listOf(Concepts.dispatchersMain),
+    introduces = emptyList(),
     claims = listOf(dispatcherThreadCount, blockingGoesToIo),
     steps = listOf(
         Own(
@@ -156,65 +191,68 @@ private val chooseDispatcher = Lesson(
                     "добавили чтение файлов старой библиотекой — она блокирует поток.\n" +
                     "Теперь фильтр иногда стартует с задержкой в секунды, хотя процессор почти не занят. Куда " +
                     "делись потоки?",
-                analogy = "Бухгалтерам поручили ждать курьеров — считать стало некому.",
             ),
         ),
         Own(
             TheoryCard(
-                id = "dispatchers-first-look",
-                title = "Dispatcher",
-                subtitle = "диспетчер",
-                definition = "Диспетчер решает, на каком потоке идёт корутина. У каждого своё число потоков:\n" +
-                    "• `Dispatchers.Main` — один, главный: экран.\n" +
-                    "• `Dispatchers.Default` — по числу ядер: вычисления.\n" +
-                    "• `Dispatchers.IO` — до 64: блокирующее ожидание.\n" +
-                    "Как выбирать между Default и IO — урок ${lessonNumber("suspend-not-background")}; здесь — " +
-                    "почему их не путают.",
-                analogy = "Диспетчер такси: решает, какая машина повезёт заказ, а машин у него столько, сколько есть.",
+                id = "dispatcher-threads-first-look",
+                title = "Сколько потоков",
+                subtitle = "у каждого диспетчера",
+                definition = "У диспетчера свой запас потоков:\n" +
+                    "• `Main` — один, главный.\n" +
+                    "• `Default` — по числу ядер, как пул из урока ${lessonNumber("wait-or-compute")}: больше " +
+                    "потоков счёт не ускорит.\n" +
+                    "• `IO` — до 64, даже на телефоне с 8 ядрами.\n" +
+                    "Default и IO берут потоки из одного общего пула — поэтому в логе у них одни имена " +
+                    "`worker-N`. Все потоки диспетчера заняты — новая корутина ждёт в его очереди.",
             ),
+            serves = listOf(dispatcherThreadCount),
         ),
         Experiment(
             4,
             "default-cpu",
-            description = "Задач на 2 больше, чем ядер, каждая считает 1 с на Default. Дорожки — потоки: " +
-                "одновременно считают столько задач, сколько ядер, две ждут очереди. Больше потоков счёт " +
-                "не ускорит. CoroutineName — подпись задачи.",
+            description = "Фильтров на 2 больше, чем ядер, каждый считает 1 с на Default — как пул в опыте 2.6, " +
+                "но теперь это диспетчер. Сколько фильтров начнут сразу и когда будут готовы остальные? " +
+                "Предскажи и запусти.",
+            serves = listOf(dispatcherThreadCount),
         ),
         Own(
             TheoryCard(
                 id = "blocking-not-on-default",
                 title = "Блокировка — в IO",
                 subtitle = "почему не в Default",
-                definition = "Потоков в Default мало — по числу ядер. Блокирующий вызов держит поток всё " +
-                    "ожидание: несколько чтений файла — и считать уже некому.\n" +
-                    "В IO потоков много: спящий поток не тратит процессор.\n" +
-                    "suspend-запрос (Retrofit, Room) поток не держит — его не переключают.",
+                definition = "Блокирующий вызов держит поток всё ожидание. На Default потоков по числу ядер: " +
+                    "несколько чтений файла — и считать уже некому.\n" +
+                    "В IO потоков много: спящий поток процессор не тратит, пусть ждут там.\n" +
+                    "suspend-запрос (`api.load()`) поток не держит — его никуда не переключают.",
                 analogy = "Бухгалтеров не сажают ждать звонка: для этого есть секретари.",
             ),
+            serves = listOf(blockingGoesToIo),
         ),
         Experiment(
             4,
             "default-blocking",
-            description = "Те же задачи, но вместо счёта — Thread.sleep(1 с), как чтение файла. «На " +
-                "Default»: потоков столько, сколько ядер, задачи идут пачками. «На IO»: все сразу, ~1 с.",
+            description = "Теперь столько же фото не считаются, а читаются с диска: Thread.sleep(1000) держит " +
+                "поток. За сколько прочитаются все фото в шаге «На Default» и в шаге «На IO»? Предскажи и " +
+                "запусти.",
+            serves = listOf(blockingGoesToIo),
         ),
         Own(
             TheoryCard(
                 id = "busy-default-check",
-                title = "Потоки заняты",
+                title = "Какой диспетчер",
                 subtitle = "проверь себя",
-                question = "Телефон с 4 ядрами. На `Default` запустили 6 чтений файла, каждое блокирует поток " +
-                    "на 1 с, а следом — фильтр фото.\n" +
-                    "1. Когда фильтр начнёт считать?\n" +
-                    "2. Как это исправить?\n" +
-                    "3. Где показать готовое фото?\n" +
-                    "4. А если чтение — `suspend`-функция Room?",
-                definition = "1. Примерно через секунду: все 4 потока Default спят в чтениях, фильтр ждёт " +
-                    "свободного.\n" +
-                    "2. Перенести чтения в `IO`: там до 64 потоков, и спящие не отнимают потоки у счёта.\n" +
-                    "3. На `Main` — экран трогают только с главного потока.\n" +
-                    "4. Никуда не переключать: suspend-вызов поток не держит, Room сам main-safe.",
+                question = "Какой диспетчер нужен каждой работе?\n" +
+                    "1. Сжать фото в JPEG.\n" +
+                    "2. Прочитать запись старым блокирующим API базы.\n" +
+                    "3. Обновить список на экране.\n" +
+                    "4. Вызвать suspend-функцию `api.load()`.",
+                definition = "1. `Default` — считает.\n" +
+                    "2. `IO` — держит поток ожиданием.\n" +
+                    "3. `Main` — экран трогают только с главного потока.\n" +
+                    "4. Никакой: suspend-вызов поток не держит — его зовут прямо из корутины на `Main`.",
             ),
+            serves = listOf(blockingGoesToIo),
         ),
     ),
 )
@@ -245,10 +283,9 @@ private val howManyAtOnce = Lesson(
                 id = "thirty-uploads-situation",
                 title = "30 загрузок",
                 subtitle = "ситуация",
-                definition = "Пользователь выбрал 30 фото, и приложение отправляет все разом. Слабый " +
+                definition = "Пользователь выбрал 30 фото, и редактор отправляет все разом. Слабый " +
                     "сервер отвечает ошибками, сеть забита, и даже первое фото грузится долго.\n" +
-                    "Нужен лимит: не больше 3 загрузок одновременно, остальные ждут очереди.",
-                analogy = "В примерочную пускают по трое, а не всю очередь сразу.",
+                    "Нужен лимит: не больше 3 загрузок одновременно, остальные ждут очереди. Как его поставить?",
             ),
         ),
         Own(
@@ -258,9 +295,9 @@ private val howManyAtOnce = Lesson(
                 subtitle = "окно потоков",
                 definition = "`Dispatchers.IO.limitedParallelism(3)` — диспетчер, у которого не больше 3 " +
                     "потоков из общего пула.\n" +
-                    "Ограничивает потоки — значит, и блокирующие вызовы: старый SDK, соединения к базе. " +
-                    "С окном в 1 поток запись в файл идёт строго по очереди.",
-                analogy = "Три кассы из десяти открыты для этой очереди.",
+                    "Ограничивает потоки — значит, и блокирующие вызовы: каждый держит поток, пока ждёт. " +
+                    "Так ограничивают старый блокирующий SDK.",
+                analogy = "На мойке открыты три поста: машины моют по три, остальные ждут в очереди.",
                 code = """
                     val three =
                         Dispatchers.IO.limitedParallelism(3)
@@ -271,22 +308,23 @@ private val howManyAtOnce = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(limitedParallelismCapsThreads),
         ),
         Experiment(
             4,
             "limited-parallelism",
-            description = "Шесть задач с блокирующим Thread.sleep на окне в 2 потока. Дорожки — потоки: " +
-                "задачи идут парами, остальные ждут. CoroutineName — подпись задачи.",
+            description = "Шесть фото отправляет блокирующий SDK — Thread.sleep(800) — на окне в 3 потока. " +
+                "Сколько отправок пойдёт одновременно и за сколько уйдут все шесть? Предскажи и запусти.",
+            serves = listOf(limitedParallelismCapsThreads),
         ),
         Own(
             TheoryCard(
                 id = "semaphore-first-look",
                 title = "Semaphore",
                 subtitle = "лимит для suspend-кода",
-                definition = "suspend-запрос поток не держит: пока ждёт сеть, поток уходит к следующей " +
-                    "корутине. Окно в 3 потока пропустит хоть 30 таких запросов.\n" +
-                    "Лимит на сами запросы — `Semaphore(3)`.\n" +
-                    "`withPermit` ждёт свободное разрешение, не занимая поток.",
+                definition = "Окно потоков suspend-запросы не ограничит: ждущий запрос поток отпускает.\n" +
+                    "`Semaphore(3)` из `kotlinx.coroutines.sync` — 3 разрешения. `withPermit { … }` берёт " +
+                    "разрешение на время блока; свободных нет — корутина ждёт, не занимая поток.",
                 analogy = "Три ключа от примерочной: вошёл с ключом, вышел — отдал следующему.",
                 code = """
                     val sem = Semaphore(3)
@@ -295,19 +333,21 @@ private val howManyAtOnce = Lesson(
                     }
                 """.trimIndent(),
             ),
+            serves = listOf(semaphoreCapsRequests),
         ),
         Experiment(
             8,
             "semaphore-limit",
-            description = "8 загрузок через mapLimited(3): внутри — async на каждую и Semaphore(3) с withPermit. " +
-                "Полосы идут тройками, ждущие поток не занимают.",
+            description = "Восемь фото, у каждого своя корутина; suspend-отправка — внутри sem.withPermit, " +
+                "разрешений 3. Как пойдут отправки и за сколько уйдут все восемь? Предскажи и запусти.",
+            serves = listOf(semaphoreCapsRequests),
         ),
         Own(
             TheoryCard(
                 id = "window-for-suspend-check",
                 title = "Окно для suspend",
                 subtitle = "проверь себя",
-                question = "`api.upload` — suspend-функция Retrofit. Сколько загрузок пойдёт одновременно?",
+                question = "`api.upload` — suspend-функция. Сколько из 30 загрузок окно пропустит одновременно?",
                 code = """
                     val three =
                         Dispatchers.IO.limitedParallelism(3)
@@ -318,9 +358,10 @@ private val howManyAtOnce = Lesson(
                     }
                 """.trimIndent(),
                 definition = "Все 30. На ожидании ответа корутина отпускает поток, и окно в 3 потока " +
-                    "успевает начать все загрузки.\n" +
+                    "успевает начать все загрузки — лимита нет.\n" +
                     "Для suspend-кода лимит ставят `Semaphore(3)` и `withPermit`.",
             ),
+            serves = listOf(semaphoreCapsRequests),
         ),
     ),
 )

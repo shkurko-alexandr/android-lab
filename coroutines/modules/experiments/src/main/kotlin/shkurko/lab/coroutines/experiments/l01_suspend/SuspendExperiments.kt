@@ -3,10 +3,8 @@ package shkurko.lab.coroutines.experiments.l01_suspend
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
@@ -90,30 +88,17 @@ val suspendExperiments = ExperimentTopic(
                 id = "suspend-not-background",
                 title = "suspend — не фон",
                 logThreads = true,
-                description = "suspend НЕ переносит код в фон. «На main»: suspend-функция считает 2 с прямо " +
-                    "на main — пульс стоит, UI завис. «Через withContext»: та же работа в " +
-                    "withContext(Default) — работа уходит на фоновый поток (сверху — его дорожка, main " +
-                    "свободен) и возвращается на main.",
+                description = "Корутина экрана на main зовёт suspend-функцию applyFilter(), а та считает 2 с. " +
+                    "На каком потоке пойдёт расчёт и что будет с пульсом main? Предскажи и запусти.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
-                steps = listOf(
-                    ExperimentStep("На main") {
-                        scope.launch(CoroutineName("heavy")) {
-                            watch()
-                            log("вызываю heavyCalculation() на main…")
-                            heavyCalculation()
-                            log("готово")
-                        }
-                    },
-                    ExperimentStep("Через withContext") {
-                        scope.launch(CoroutineName("safe")) {
-                            watch()
-                            log("вызываю heavyCalculationSafe()")
-                            heavyCalculationSafe()
-                            log("снова на main, показываю результат")
-                        }
-                    },
-                ),
-            ),
+            ) {
+                scope.launch(CoroutineName("filter")) {
+                    watch()
+                    log("вызываю applyFilter()")
+                    applyFilter()
+                    log("готово")
+                }
+            },
 
             Experiment(
                 id = "doorbell",
@@ -257,14 +242,7 @@ val suspendExperiments = ExperimentTopic(
     }
 }
 
-/** Помечена suspend, но НИГДЕ не приостанавливается — просто нагружает текущий поток. */
-private suspend fun Tracer.heavyCalculation() {
-    cpuWork(2000)
+/** Помечена suspend, но нигде не приостанавливается — просто нагружает текущий поток. */
+private suspend fun Tracer.applyFilter() {
+    cpuWork(2000) // 2 с счёта, поток занят
 }
-
-/** Правильный вариант: функция сама решает, где ей работать (main-safe функция). */
-private suspend fun Tracer.heavyCalculationSafe() =
-    withContext(Dispatchers.Default) {
-        log("считаю на фоне")
-        cpuWork(2000)
-    }

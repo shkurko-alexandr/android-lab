@@ -71,9 +71,17 @@ object Concepts {
     // Диспетчеры — до контекста: контекст ссылается на них вперёд ([Concept.later])
     val dispatcher =
         concept("диспетчер", coroutine, threadPool, markers = listOf(stem("диспетчер"), api("Dispatchers")))
-    val dispatchersDefault = concept("Dispatchers.Default", dispatcher, cpuBound, markers = listOf(api("Default")))
-    val dispatchersIo = concept("Dispatchers.IO", dispatcher, ioBound, markers = listOf(api("IO")))
-    val dispatchersMain = concept("Dispatchers.Main", dispatcher, mainThread, markers = listOf(api("Dispatchers.Main")))
+    val dispatchersDefault =
+        concept("Dispatchers.Default", dispatcher, cpuBound, companionOf = dispatcher, markers = listOf(api("Default")))
+    val dispatchersIo =
+        concept("Dispatchers.IO", dispatcher, ioBound, companionOf = dispatcher, markers = listOf(api("IO")))
+    val dispatchersMain = concept(
+        "Dispatchers.Main",
+        dispatcher,
+        mainThread,
+        companionOf = dispatcher,
+        markers = listOf(api("Dispatchers.Main")),
+    )
 
     // Модуль 3. Контекст корутины
     val coroutineContext = concept(

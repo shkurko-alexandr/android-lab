@@ -5,6 +5,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -41,17 +43,21 @@ val parallelExperiments = ExperimentTopic(
             Experiment(
                 id = "semaphore-limit",
                 title = "Не больше 3",
-                description = "8 файлов через mapLimited(3): Semaphore выдаёт 3 разрешения, остальные " +
-                    "ждут своей очереди и поток не занимают. Полосы идут тройками — так берегут сервер и сеть.",
+                description = "Восемь фото, у каждого своя корутина; отправка — внутри sem.withPermit, " +
+                    "разрешений 3. Дорожка появляется, когда корутина получила разрешение. Как пойдут отправки " +
+                    "и за сколько уйдут все восемь? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                scope.launch(CoroutineName("loader")) {
-                    watch()
-                    suspended("awaitAll") {
-                        (1..8).toList()
-                            .mapLimited(3) { download(it, 600) }
+                val sem = Semaphore(3)
+                repeat(8) { i ->
+                    val name = CoroutineName("photo-${i + 1}")
+                    scope.launch(name) {
+                        sem.withPermit {
+                            watch()
+                            pause(600, "отправка")
+                            log("отправлено")
+                        }
                     }
-                    log("готово")
                 }
             },
 
