@@ -122,7 +122,7 @@ val suspendExperiments = ExperimentTopic(
                     },
                     ExperimentStep("Позвонить") {
                         logPlain("ring(): до resume")
-                        if (doorbell.ring("Курьер")) {
+                        if (doorbell.ring("Соседка")) {
                             logPlain("ring(): после resume")
                         } else {
                             logPlain("ring(): никто не ждал")
@@ -183,7 +183,7 @@ val suspendExperiments = ExperimentTopic(
                             val weather = suspended("loadAwait") {
                                 api.loadAwait("Томск")
                             }
-                            log("получил $weather") // не выполнится
+                            log("получил $weather")
                         }
                         scope.launch(CoroutineName("canceller")) {
                             watch()
@@ -209,7 +209,7 @@ val suspendExperiments = ExperimentTopic(
                     watch()
                     try {
                         val weather = suspended("loadAwait") { api.loadAwait("") }
-                        log("$weather") // не выполнится
+                        log("$weather")
                     } catch (e: IllegalArgumentException) {
                         log("поймал: ${e.message}")
                     }

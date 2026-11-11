@@ -80,7 +80,7 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 Отмена кооперативная: корутина должна сама заметить её в точке приостановки. `suspendCoroutine` не умеет реагировать на отмену и ждёт resume — а после resume код идёт дальше до следующей проверки. `suspendCancellableCoroutine` сразу продолжает корутину с CancellationException, а `invokeOnCancellation` прерывает сам запрос.
 </details>
 
-<details><summary>3. Почему «пришёл: Курьер» в логе появляется ДО «ring(): после resume»?</summary>
+<details><summary>3. Почему «пришёл: Соседка» в логе появляется ДО «ring(): после resume»?</summary>
 Мы уже на main, а scope использует Main.immediate. Диспетчер не откладывает продолжение, и корутина выполняется прямо внутри вызова resume() до следующей точки приостановки (pause). Только потом resume() возвращает управление.
 </details>
 

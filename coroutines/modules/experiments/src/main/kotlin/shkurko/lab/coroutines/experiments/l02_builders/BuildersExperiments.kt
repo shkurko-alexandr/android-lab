@@ -151,6 +151,7 @@ val buildersExperiments = ExperimentTopic(
                         }
                     }
                     log("профиль: ${u.await() to a.await()}")
+                    bodyFinished()
                 }
             },
 

@@ -30,7 +30,7 @@ private val checkThenActRaces = Claim(
  * → опыт: токен четыре раза → проверь себя. Гонку на одном потоке через delay показал урок 6; здесь — между потоками.
  */
 private val sharedMutableState = Lesson(
-    number = 25,
+    number = 24,
     id = "shared-mutable-state",
     title = "Общее изменяемое состояние",
     question = "Когда корутины теряют обновления общих данных?",
@@ -132,7 +132,7 @@ private val atomicOneStep = Claim(
  * проверь себя: что выбрать.
  */
 private val mutexAndAtomic = Lesson(
-    number = 26,
+    number = 25,
     id = "mutex-and-atomic",
     title = "Mutex и atomic",
     question = "Как защитить общие данные, не блокируя поток?",
@@ -236,7 +236,7 @@ private val immutableSnapshot = Claim(
  * снимок против изменяемого списка → проверь себя.
  */
 private val confinement = Lesson(
-    number = 27,
+    number = 26,
     id = "confinement",
     title = "Один поток и неизменяемые данные",
     question = "Как устроить данные, чтобы защищать их было не нужно?",

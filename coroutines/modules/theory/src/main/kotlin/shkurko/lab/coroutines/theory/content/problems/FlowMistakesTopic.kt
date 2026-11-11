@@ -30,7 +30,7 @@ val flowMistakesTopic = TheoryTopic(
                 launch { events.collect { show(it) } }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "Горячий поток: collect не заканчивается"),
+                lessonLink(34, "Горячий поток: collect не заканчивается"),
             ),
         ),
         TheoryCard(
@@ -50,7 +50,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "StateFlow пропускает одинаковые и промежуточные значения"),
+                lessonLink(34, "StateFlow пропускает одинаковые и промежуточные значения"),
             ),
         ),
         TheoryCard(
@@ -70,7 +70,7 @@ val flowMistakesTopic = TheoryTopic(
                 // один запрос на обоих подписчиков
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(36, "Холодный и горячий источник с двумя подписчиками"),
+                lessonLink(35, "Холодный и горячий источник с двумя подписчиками"),
             ),
         ),
         TheoryCard(
@@ -89,7 +89,7 @@ val flowMistakesTopic = TheoryTopic(
                     .launchIn(scope)
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "catch ловит только то, что выше него"),
+                lessonLink(33, "catch ловит только то, что выше него"),
             ),
         ),
         TheoryCard(
@@ -109,7 +109,7 @@ val flowMistakesTopic = TheoryTopic(
                     .catch { emit(Error) }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "Exception transparency: почему нельзя ловить вокруг emit"),
+                lessonLink(33, "Exception transparency: почему нельзя ловить вокруг emit"),
             ),
         ),
         TheoryCard(
@@ -128,7 +128,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Поиск переживает ошибку сети"),
+                lessonLink(41, "Поиск переживает ошибку сети"),
             ),
         ),
     ),

@@ -58,7 +58,6 @@ private val lessonOrder: List<String> = listOf(
     "suspension-point",
     "callback-bridge",
     "back-to-thread",
-    "thread-local",
     "shared-mutable-state",
     "mutex-and-atomic",
     "confinement",

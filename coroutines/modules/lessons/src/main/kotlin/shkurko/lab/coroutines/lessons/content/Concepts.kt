@@ -185,12 +185,6 @@ object Concepts {
         interceptor,
         markers = listOf(api("immediate"), api("UNDISPATCHED"), api("CoroutineStart")),
     )
-    val threadLocal = concept(
-        "ThreadLocal",
-        coroutineContext,
-        withContext,
-        markers = listOf(api("ThreadLocal"), api("asContextElement")),
-    )
 
     // Модуль 8. Общие данные
     val sharedState =

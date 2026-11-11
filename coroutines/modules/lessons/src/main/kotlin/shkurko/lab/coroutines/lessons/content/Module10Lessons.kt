@@ -17,11 +17,11 @@ internal val hotFlowsModule: LessonModule by lazy {
 }
 
 /*
- * Урок 35. Ситуация «после поворота экран пуст» → StateFlow → опыт: повторы и затёртое → update → опыт: гонка и
+ * Урок 34. Ситуация «после поворота экран пуст» → StateFlow → опыт: повторы и затёртое → update → опыт: гонка и
  * update → проверь себя: тот же список.
  */
 private val stateFlowLesson = Lesson(
-    number = 35,
+    number = 34,
     id = "state-flow",
     title = "StateFlow",
     question = "Как хранить состояние экрана, чтобы новый подписчик сразу видел текущее?",
@@ -97,11 +97,11 @@ private val stateFlowLesson = Lesson(
 )
 
 /*
- * Урок 36. Ситуация «тост после поворота и два GPS» → SharedFlow → опыт: поздний подписчик → shareIn и stateIn →
+ * Урок 35. Ситуация «тост после поворота и два GPS» → SharedFlow → опыт: поздний подписчик → shareIn и stateIn →
  * опыты: один источник на двоих, WhileSubscribed → проверь себя.
  */
 private val sharedFlowLesson = Lesson(
-    number = 36,
+    number = 35,
     id = "shared-flow",
     title = "SharedFlow, stateIn, shareIn",
     question = "Как раздать события и один источник нескольким подписчикам?",
@@ -171,11 +171,11 @@ private val sharedFlowLesson = Lesson(
 )
 
 /*
- * Урок 37. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: GPS → без awaitClose → опыт: падает
+ * Урок 36. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: GPS → без awaitClose → опыт: падает
  * → проверь себя. Мост для одного ответа — урок 22.
  */
 private val callbackFlowLesson = Lesson(
-    number = 37,
+    number = 36,
     id = "callback-flow",
     title = "callbackFlow",
     question = "Как сделать поток из слушателя, который зовётся много раз?",

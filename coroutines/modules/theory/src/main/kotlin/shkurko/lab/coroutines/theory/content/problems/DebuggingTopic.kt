@@ -85,7 +85,7 @@ val debuggingTopic = TheoryTopic(
                     .onCompletion { log("end $it") }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "onCompletion: нормальное завершение, ошибка и отмена"),
+                lessonLink(33, "onCompletion: нормальное завершение, ошибка и отмена"),
             ),
         ),
         TheoryCard(

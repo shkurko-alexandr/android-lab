@@ -18,10 +18,10 @@ internal val androidModule: LessonModule by lazy {
 
 /*
  * Ситуация «свернул, а сбор идёт» → repeatOnLifecycle → опыт: свернуть приложение → поворот и WhileSubscribed(5000)
- * → опыт: поворот → проверь себя. Механика WhileSubscribed — урок 36; здесь — зачем 5 с на настоящем повороте.
+ * → опыт: поворот → проверь себя. Механика WhileSubscribed — урок 35; здесь — зачем 5 с на настоящем повороте.
  */
 private val lifecycleLesson = Lesson(
-    number = 41,
+    number = 40,
     id = "lifecycle-collect",
     title = "Жизненный цикл",
     question = "Как собирать Flow на экране, чтобы он не работал в фоне и не перезапускался при повороте?",
@@ -116,7 +116,7 @@ private val lifecycleLesson = Lesson(
  * модули 9–12 в одну фичу.
  */
 private val searchFeature = Lesson(
-    number = 42,
+    number = 41,
     id = "search-feature",
     title = "Мини-фича «поиск»",
     question = "Как собрать поиск из операторов Flow, чтобы он был быстрым, не путал ответы и переживал ошибки?",

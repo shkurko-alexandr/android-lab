@@ -21,7 +21,7 @@ internal val backgroundAndComposeModule: LessonModule by lazy {
  * работы → опыт: cancelWorkById → проверь себя: где запускать.
  */
 private val workManagerLesson = Lesson(
-    number = 43,
+    number = 42,
     id = "work-manager",
     title = "WorkManager",
     question = "Как сделать работу, которая доживёт до конца, даже если приложение закрыли?",
@@ -95,7 +95,7 @@ private val workManagerLesson = Lesson(
  * в Compose Lab.
  */
 private val composeLesson = Lesson(
-    number = 44,
+    number = 43,
     id = "coroutines-in-compose",
     title = "Корутины в Compose",
     question = "Как Compose запускает и отменяет корутины экрана?",

@@ -29,7 +29,7 @@ internal val flowModule: LessonModule by lazy {
  * два collect → проверь себя: порядок строк.
  */
 private val coldFlow = Lesson(
-    number = 28,
+    number = 27,
     id = "cold-flow",
     title = "Холодный Flow",
     question = "Как вернуть из функции не одно значение, а поток значений во времени?",
@@ -115,7 +115,7 @@ private val coldFlow = Lesson(
  * останавливает источник → проверь себя.
  */
 private val flowOperators = Lesson(
-    number = 29,
+    number = 28,
     id = "flow-operators",
     title = "Операторы",
     question = "Как преобразовать поток значений, не складывая всё в collect?",
@@ -195,7 +195,7 @@ private val flowOperators = Lesson(
  * emit из withContext падает → проверь себя.
  */
 private val flowOnLesson = Lesson(
-    number = 30,
+    number = 29,
     id = "flow-on",
     title = "flowOn",
     question = "Как увести источник потока в фон, если collect идёт на главном?",
@@ -271,7 +271,7 @@ private val flowOnLesson = Lesson(
  * опыты: buffer и collectLatest → проверь себя.
  */
 private val slowCollector = Lesson(
-    number = 31,
+    number = 30,
     id = "slow-collector",
     title = "Медленный коллектор",
     question = "Что делать, когда значения приходят быстрее, чем коллектор их обрабатывает?",

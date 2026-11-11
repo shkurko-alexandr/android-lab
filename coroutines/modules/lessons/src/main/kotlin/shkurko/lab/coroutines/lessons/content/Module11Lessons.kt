@@ -21,7 +21,7 @@ internal val channelsModule: LessonModule by lazy {
  * против Channel → проверь себя.
  */
 private val channelAndEvents = Lesson(
-    number = 38,
+    number = 37,
     id = "channel-and-events",
     title = "Channel и события",
     question = "Как передать значение из одной корутины в другую ровно один раз?",
@@ -108,7 +108,7 @@ private val channelAndEvents = Lesson(
  * Ситуация «обработка фото по шагам» → produce и конвейер → опыт → fan-out → опыт: три работника → проверь себя.
  */
 private val produceAndFanOut = Lesson(
-    number = 39,
+    number = 38,
     id = "produce-and-fan-out",
     title = "produce и fan-out",
     question = "Как построить конвейер из корутин и раздать работу нескольким исполнителям?",
@@ -198,7 +198,7 @@ private val produceAndFanOut = Lesson(
  * проверь себя.
  */
 private val selectAndChannelFlow = Lesson(
-    number = 40,
+    number = 39,
     id = "select-and-channel-flow",
     title = "select и channelFlow",
     question = "Как ждать несколько каналов сразу и отдавать в один поток из нескольких корутин?",

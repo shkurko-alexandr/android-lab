@@ -96,28 +96,40 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "main-immediate",
-                title = "Main.immediate",
+                title = "launch(Main) на main",
                 logThreads = true,
-                description = "Числа в логе — порядок строк. launch(Main) ставит корутину в очередь main (\"5\" — " +
-                    "последней). Main.immediate видит, что мы уже на main, и выполняет сразу (\"3\") — и так " +
-                    "при каждом возобновлении: UI обновится в том же кадре. Так устроен viewModelScope. " +
-                    "Чем это не UNDISPATCHED — опыт 4.6.",
+                description = "Код уже идёт на main и запускает корутину на Dispatchers.Main. Что окажется в " +
+                    "логе раньше: строка из корутины или строка после launch? Предскажи и запусти.",
                 timeline = null,
             ) {
-                logPlain("1: перед launch(Main)")
+                logPlain("перед launch(Main)")
                 scope.launch(
-                    Dispatchers.Main + CoroutineName("main"),
+                    Dispatchers.Main + CoroutineName("refresh"),
                 ) {
-                    log("5: внутри launch(Main)")
+                    log("внутри launch(Main)")
                 }
-                logPlain("2: между launch")
+                logPlain("после launch(Main)")
+            },
+
+            Experiment(
+                id = "immediate-after-pause",
+                title = "Main.immediate",
+                logThreads = true,
+                description = "Тот же код на main, но корутина — на Dispatchers.Main.immediate, а внутри — пауза. " +
+                    "В каком порядке выйдут четыре строки? Предскажи и запусти.",
+                timeline = null,
+            ) {
+                logPlain("перед launch")
                 scope.launch(
                     Dispatchers.Main.immediate +
                         CoroutineName("immediate"),
                 ) {
-                    log("3: внутри Main.immediate")
+                    watch()
+                    log("старт")
+                    pause(500)
+                    log("после паузы")
                 }
-                logPlain("4: после Main.immediate")
+                logPlain("после launch")
             },
 
             Experiment(

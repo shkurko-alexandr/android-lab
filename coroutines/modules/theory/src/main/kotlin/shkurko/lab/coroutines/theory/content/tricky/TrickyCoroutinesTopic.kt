@@ -104,9 +104,6 @@ val trickyCoroutinesTopic = TheoryTopic(
                     log("после") // ?
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(23, "Unconfined: поток меняется после delay"),
-            ),
         ),
         TheoryCard(
             id = "dispatchers-main-immediate",
@@ -125,7 +122,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 log("C")
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(23, "\"Main.immediate\": числа 1…5 в логе — порядок строк"),
+                lessonLink(23, "launch(Main) и Main.immediate: порядок строк в логе"),
             ),
         ),
         TheoryCard(
@@ -153,7 +150,8 @@ val trickyCoroutinesTopic = TheoryTopic(
             question = "Что напечатает `user.get()` после `delay`?",
             definition = "Что угодно: `null` или чужое значение. После `delay` поток мог смениться, " +
                 "а ThreadLocal привязан к потоку. Так теряются MDC в логах и trace-id.\n" +
-                "Решение — `user.asContextElement(\"ann\")` в контексте корутины.",
+                "Решение — `user.asContextElement(\"ann\")` в контексте: корутина ставит значение на " +
+                "каждый свой поток. Сменить — новым `withContext`, не `set`.",
             analogy = "Бейдж, который переносят с куртки на куртку при каждой смене.",
             code = """
                 val user = ThreadLocal<String>()
@@ -163,9 +161,6 @@ val trickyCoroutinesTopic = TheoryTopic(
                     println(user.get()) // ?
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(24, "ThreadLocal теряется после смены потока"),
-            ),
         ),
     ),
 )

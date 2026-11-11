@@ -6,13 +6,13 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /*
- * Модуль 9, уроки 32–34: темп потока, комбинирование и ошибки. Модуль — в Module9Lessons.kt.
+ * Модуль 9, уроки 31–33: темп потока, комбинирование и ошибки. Модуль — в Module9Lessons.kt.
  *
- * Урок 32. Ситуация «запрос на каждую букву» → debounce → опыт: набор текста → sample → опыт: прогресс → проверь
+ * Урок 31. Ситуация «запрос на каждую букву» → debounce → опыт: набор текста → sample → опыт: прогресс → проверь
  * себя.
  */
 internal val debounceAndSample = Lesson(
-    number = 32,
+    number = 31,
     id = "debounce-sample",
     title = "debounce и sample",
     question = "Как не отвечать на каждое значение, когда их слишком много?",
@@ -79,11 +79,11 @@ internal val debounceAndSample = Lesson(
 )
 
 /*
- * Урок 33. Ситуация «экран из двух потоков, старый ответ перетёр новый» → combine и zip → опыт → flatMapLatest →
+ * Урок 32. Ситуация «экран из двух потоков, старый ответ перетёр новый» → combine и zip → опыт → flatMapLatest →
  * опыт: старый поиск отменён → проверь себя.
  */
 internal val combiningFlows = Lesson(
-    number = 33,
+    number = 32,
     id = "combining-flows",
     title = "Комбинирование",
     question = "Как собрать один поток из нескольких и переключаться на новый поток по значению?",
@@ -153,11 +153,11 @@ internal val combiningFlows = Lesson(
 )
 
 /*
- * Урок 34. Ситуация «сеть упала — экран упал» → catch → опыт: где стоит catch → retry → опыт: повтор с паузой →
+ * Урок 33. Ситуация «сеть упала — экран упал» → catch → опыт: где стоит catch → retry → опыт: повтор с паузой →
  * проверь себя.
  */
 internal val flowErrors = Lesson(
-    number = 34,
+    number = 33,
     id = "flow-errors",
     title = "Ошибки и retry",
     question = "Как поймать ошибку в потоке и повторить запрос?",

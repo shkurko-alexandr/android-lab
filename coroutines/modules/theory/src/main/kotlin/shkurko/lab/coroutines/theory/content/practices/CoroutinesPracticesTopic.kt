@@ -90,7 +90,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             """.trimIndent(),
             experiments = listOf(
                 lessonLink(11, "DispatcherProvider в ReportGenerator"),
-                lessonLink(46, "Тест репозитория с подменённым IO"),
+                lessonLink(45, "Тест репозитория с подменённым IO"),
             ),
         ),
         TheoryCard(
@@ -148,7 +148,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "retryWhen с задержкой для Flow"),
+                lessonLink(33, "retryWhen с задержкой для Flow"),
             ),
         ),
     ),

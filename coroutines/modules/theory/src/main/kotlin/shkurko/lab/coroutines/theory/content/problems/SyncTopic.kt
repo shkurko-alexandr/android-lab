@@ -28,7 +28,7 @@ val syncTopic = TheoryTopic(
                     }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(26, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
+                lessonLink(25, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
             ),
         ),
         TheoryCard(
@@ -47,7 +47,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(26, "Гонка за общий счётчик и три способа её починить"),
+                lessonLink(25, "Гонка за общий счётчик и три способа её починить"),
             ),
         ),
         TheoryCard(
@@ -66,7 +66,7 @@ val syncTopic = TheoryTopic(
                     withContext(serial) { cache[k] = v }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(27, "Thread confinement: все изменения на одном потоке"),
+                lessonLink(26, "Thread confinement: все изменения на одном потоке"),
             ),
         ),
         TheoryCard(
@@ -84,7 +84,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
+                lessonLink(34, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(
@@ -103,7 +103,7 @@ val syncTopic = TheoryTopic(
                 }.await()
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(26, "Mutex вокруг общего состояния"),
+                lessonLink(25, "Mutex вокруг общего состояния"),
             ),
         ),
         TheoryCard(
@@ -124,7 +124,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(26, "Mutex вместо synchronized"),
+                lessonLink(25, "Mutex вместо synchronized"),
             ),
         ),
         TheoryCard(
@@ -143,7 +143,7 @@ val syncTopic = TheoryTopic(
                 // saveLocked — без своего лока
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(26, "Повторный withLock зависает"),
+                lessonLink(25, "Повторный withLock зависает"),
             ),
         ),
         TheoryCard(

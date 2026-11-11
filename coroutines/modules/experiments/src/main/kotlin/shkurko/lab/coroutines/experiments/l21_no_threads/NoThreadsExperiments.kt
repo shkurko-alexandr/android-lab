@@ -100,7 +100,7 @@ val noThreadsExperiments = ExperimentTopic(
                     "поток свободен.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
-                scope.launch(CoroutineName("светофор")) {
+                scope.launch(CoroutineName("light")) {
                     watch()
                     repeat(2) {
                         log("красный")
