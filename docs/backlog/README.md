@@ -65,8 +65,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 ## Coroutines Lab — `coroutines/`
 
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий
-- [«Введено» — значит есть карточка-определение: закрыть долг](coroutines/coroutines-035-introduced-means-defined.md) — **60** (4·5·3), высокий
-- [Не больше 3 новых понятий на урок: закрыть долг](coroutines/coroutines-036-new-concepts-per-lesson.md) — **48** (4·4·3), высокий
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий
@@ -100,6 +98,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-041` и дальше) — пересмотреть, что осталось
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-041` и дальше)
+- [Методика: модули 9–14 (уроки 28–47) по каркасу](coroutines/coroutines-043-method-modules-9-14.md) — после `coroutines-041`
 
 ## Compose Lab — `compose/`
 
