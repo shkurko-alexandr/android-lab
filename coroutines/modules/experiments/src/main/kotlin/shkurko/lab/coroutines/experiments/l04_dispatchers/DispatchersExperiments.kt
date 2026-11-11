@@ -77,7 +77,7 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "limited-parallelism",
-                title = "limitedParallelism",
+                title = "Шесть задач, окно 2",
                 logThreads = true,
                 description = "Шесть задач с блокирующим Thread.sleep(800) на Dispatchers.IO.limitedParallelism(2). " +
                     "Сколько задач пойдёт одновременно и за сколько закончат все шесть? Предскажи и запусти.",
@@ -113,7 +113,7 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "immediate-after-pause",
-                title = "Main.immediate",
+                title = "immediate и пауза",
                 logThreads = true,
                 description = "Тот же код на main, но корутина — на Dispatchers.Main.immediate, а внутри — пауза. " +
                     "В каком порядке выйдут четыре строки? Предскажи и запусти.",

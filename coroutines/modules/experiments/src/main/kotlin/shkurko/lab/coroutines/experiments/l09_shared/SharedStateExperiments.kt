@@ -75,7 +75,7 @@ val sharedStateExperiments = ExperimentTopic(
 
             Experiment(
                 id = "atomic",
-                title = "atomic",
+                title = "Лайки на atomic",
                 logThreads = true,
                 description = "Те же четыре корутины по 10 лайков, но likes — AtomicInteger, а лайк — " +
                     "incrementAndGet(). Сколько лайков будет и ждут ли корутины друг друга? Предскажи и " +

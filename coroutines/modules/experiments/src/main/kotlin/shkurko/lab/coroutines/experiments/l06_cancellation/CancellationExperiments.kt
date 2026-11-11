@@ -190,7 +190,7 @@ val cancellationExperiments = ExperimentTopic(
 
             Experiment(
                 id = "with-timeout",
-                title = "withTimeout",
+                title = "Лента с лимитом 1 с",
                 description = "Загрузка на 3 с с лимитом 1 с. withTimeout бросает TimeoutCancellationException — " +
                     "это отмена: корутина ✕, ошибки в логе нет. withTimeoutOrNull возвращает null, " +
                     "и корутина работает дальше.",

@@ -9,11 +9,13 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.Lesson
+import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.definingStep
+import shkurko.lab.coroutines.theory.coroutinesTheory
 
 /**
  * Правила методики — docs/product/content/METHOD.md: введено — значит определено, не больше 3 новых понятий, ссылки
- * на уроки — только назад, описание опыта просит прогноз. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
+ * на уроки — только назад, описание опыта просит прогноз, шаги урока названы по-разному, видимый код опыта короткий. Уроки проходят методику по модулям; ещё не пройденные записаны долгом ([MethodDebt]).
  */
 class LessonMethodTest {
 
@@ -70,6 +72,40 @@ class LessonMethodTest {
     }
 
     @Test
+    fun stepTitlesOfLessonDiffer() {
+        val same = lessons.associateWith { lesson ->
+            val experiments = lesson.topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).associateBy {
+                it.id
+            }
+            lesson.steps.map { step ->
+                when (step) {
+                    is LessonStep.CardStep -> step.shown(coroutinesTheory).title
+                    is LessonStep.Experiment -> experiments.getValue(step.id).title
+                }
+            }.groupingBy { it.lowercase() }.eachCount().filterValues { it > 1 }.keys
+        }.filterValues { it.isNotEmpty() }
+        assertDebt(
+            MethodDebt.sameTitles,
+            same,
+            "два шага урока названы одинаково: опыт называется по сцене, а не как карточка",
+        )
+    }
+
+    @Test
+    fun visibleExperimentCodeFitsBudget() {
+        val long = lessons.associateWith { lesson ->
+            lesson.steps.filterIsInstance<LessonStep.Experiment>()
+                .map { it.id to experimentCode(it.topic, it.id).lines().count(String::isNotBlank) }
+                .filter { (_, lines) -> lines > CODE_LINES_MAX }
+        }.filterValues { it.isNotEmpty() }
+        assertDebt(
+            MethodDebt.longCode,
+            long,
+            "видимого кода опыта (с блоком «что вызывает опыт») больше $CODE_LINES_MAX строк",
+        )
+    }
+
+    @Test
     fun backLinksAreBuiltFromLessonIdsNotDigits() {
         assertEquals(lessons.map { it.id }, lessonIdsInOrder, "порядок кодов уроков разошёлся с уроками")
         val sources = File("src/main/kotlin/shkurko/lab/coroutines/lessons/content").listFiles().orEmpty()
@@ -91,6 +127,7 @@ class LessonMethodTest {
 
     private companion object {
         const val CONCEPTS_MAX = 3
+        const val CODE_LINES_MAX = 30
         val lessonWithDigits = Regex("""урок[а-яё]*\s+\d""", RegexOption.IGNORE_CASE)
         val numberedLinks = Regex("""(урок[а-яё]*|модул[а-яё]*)\s+(\d+)""", RegexOption.IGNORE_CASE)
     }
@@ -101,4 +138,10 @@ private object MethodDebt {
     val undefined: Set<Int> = setOf(28, 45)
     val overloaded: Set<Int> = emptySet()
     val noPrediction: Set<Int> = (27..46).toSet()
+
+    /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
+    val longCode: Set<Int> = setOf(14, 15, 17, 21, 22, 25, 26, 32, 33, 36, 37, 41, 42, 43)
+
+    /** Опыт назван как карточка своего урока: переименовать по сцене при проходе модуля. */
+    val sameTitles: Set<Int> = setOf(29, 31, 32, 33, 34, 36, 38, 39, 42, 43, 44, 45, 46)
 }

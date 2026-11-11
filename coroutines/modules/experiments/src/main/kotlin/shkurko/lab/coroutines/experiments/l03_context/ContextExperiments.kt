@@ -46,7 +46,7 @@ val contextExperiments = ExperimentTopic(
 
             Experiment(
                 id = "inheritance",
-                title = "Наследование",
+                title = "Дети корутины feed",
                 logThreads = true,
                 description = "Корутина \"feed\" на Default запускает двух детей: первый — без своего " +
                     "имени, второй — с CoroutineName(\"img\"). Какое имя и чей Job у первого, на каких потоках " +

@@ -116,7 +116,7 @@ val buildersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "async-error",
-                title = "Ошибка в async",
+                title = "Профиль без аватарки",
                 description = "Без сети аватарка падает через 0,5 с. \"whole\" ловит ошибку вокруг " +
                     "coroutineScope, \"parts\" — внутри async аватарки. Что каждая корутина напишет про профиль " +
                     "и придут ли данные пользователя? Предскажи и запусти.",

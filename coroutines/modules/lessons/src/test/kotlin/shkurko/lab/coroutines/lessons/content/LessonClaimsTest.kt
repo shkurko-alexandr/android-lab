@@ -21,6 +21,17 @@ class LessonClaimsTest {
     }
 
     @Test
+    fun claimIsOneFact() {
+        val compound = lessons.associateWith { lesson -> lesson.claims.filter { ';' in it.text } }
+            .filterValues { it.isNotEmpty() }
+        assertDebt(
+            ClaimsDebt.compound,
+            compound,
+            "утверждение из двух фактов через «;»: разделить или оставить главное",
+        )
+    }
+
+    @Test
     fun stepsAndClaimsOfLessonMatch() {
         val wrong = lessons.associateWith { lesson ->
             val unmarked = lesson.steps.withIndex()
@@ -107,4 +118,7 @@ private object ClaimsDebt {
 
     /** Утверждения из плана, у которых ещё нет карточки-объяснения. */
     val unexplained: Set<Int> = emptySet()
+
+    /** Составные утверждения каркаса: делятся при переделке модуля. */
+    val compound: Set<Int> = setOf(1, 3, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 23, 24, 25, 26)
 }
