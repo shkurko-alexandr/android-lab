@@ -143,6 +143,6 @@ class SuspendLessonTest {
         val totalMs = (System.nanoTime() - startedAt) / 1_000_000
 
         assertTrue(threadsWhileWaiting > threadsBefore, "потоков стало больше: $threadsBefore → $threadsWhileWaiting")
-        assertTrue(totalMs < 50 * 300, "ждали параллельно, а не 50 × 300ms: $totalMs мс")
+        assertTrue(totalMs < 50 * 300, "ждали параллельно, а не 50 × 300ms: ${totalMs}ms")
     }
 }

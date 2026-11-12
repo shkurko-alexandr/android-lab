@@ -377,7 +377,7 @@ class ExperimentRunOfTopicsTest {
                 // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2s шкала не бывает)
                 val fits = maxOf(windowAt(end, startMs = 1_000), MIN_WINDOW_MS)
                 val grows = windowAt(end, start) != start
-                if (grows || start > fits) "$name: конец $end мс, окно $start, по опыту $fits" else null
+                if (grows || start > fits) "$name: конец ${end}ms, окно $start, по опыту $fits" else null
             }
         }
         assertTrue(wrong.isEmpty(), "стартовое окно не по опыту:\n" + wrong.joinToString("\n"))

@@ -121,9 +121,13 @@ class LessonMethodTest {
     }
 
     @Test
-    fun timeInLessonsAndExperimentsIsWrittenWithLatinUnit() {
-        val roots = listOf("src/main/kotlin", "../experiments/src/main/kotlin").map(::File)
-        assertTrue(roots.all { it.isDirectory }, "исходники уроков и опытов не нашлись")
+    fun timeInLessonsExperimentsAndTimelineIsWrittenWithLatinUnit() {
+        val roots = listOf(
+            "src/main/kotlin",
+            "../experiments/src/main/kotlin",
+            "../core/core-engine/src/main/kotlin",
+        ).map(::File)
+        assertTrue(roots.all { it.isDirectory }, "исходники уроков, опытов и движка не нашлись")
         val old = roots.flatMap { it.walk().filter { file -> file.extension == "kt" } }
             .flatMap { file ->
                 file.readLines().filter { OLD_TIME_UNIT.containsMatchIn(it) }.map { "${file.name}: ${it.trim()}" }

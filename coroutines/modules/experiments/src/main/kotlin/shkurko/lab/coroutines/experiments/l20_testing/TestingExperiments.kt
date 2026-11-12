@@ -43,10 +43,10 @@ val testingExperiments = ExperimentTopic(
                     runTest {
                         val sum = slowSum(2, 3)
                         logPlain("slowSum = $sum")
-                        logPlain("виртуально: $currentTime мс")
+                        logPlain("виртуально: ${currentTime}ms")
                     }
                     val real = clock() - start
-                    logPlain("на самом деле: $real мс")
+                    logPlain("на самом деле: ${real}ms")
                 }
             },
 
@@ -61,7 +61,7 @@ val testingExperiments = ExperimentTopic(
                 scope.launch(test) {
                     runTest {
                         reminders {
-                            logPlain("$currentTime мс: $it")
+                            logPlain("${currentTime}ms: $it")
                         }
                         runCurrent()
                         logPlain("runCurrent: ещё ничего")
@@ -112,7 +112,7 @@ val testingExperiments = ExperimentTopic(
                         timed(scope, test) {
                             runTest {
                                 ProfileRepository().load()
-                                logPlain("виртуально: $currentTime мс")
+                                logPlain("виртуально: ${currentTime}ms")
                             }
                         }
                     },
@@ -123,7 +123,7 @@ val testingExperiments = ExperimentTopic(
                                     testScheduler,
                                 )
                                 ProfileRepository(io).load()
-                                logPlain("виртуально: $currentTime мс")
+                                logPlain("виртуально: ${currentTime}ms")
                             }
                         }
                     },

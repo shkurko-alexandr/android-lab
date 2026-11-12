@@ -34,7 +34,7 @@ class CancellationTest {
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
-        assertTrue(took >= 200, "cancel не остановил цикл, ждали его конца: $took мс")
+        assertTrue(took >= 200, "cancel не остановил цикл, ждали его конца: ${took}ms")
         assertTrue(after)
     }
 
@@ -50,7 +50,7 @@ class CancellationTest {
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
-        assertTrue(took < 500, "ensureActive должен остановить цикл сразу: $took мс")
+        assertTrue(took < 500, "ensureActive должен остановить цикл сразу: ${took}ms")
         assertFalse(after)
     }
 
@@ -62,7 +62,7 @@ class CancellationTest {
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
-        assertTrue(took < 1000, "runInterruptible прерывает Thread.sleep: $took мс")
+        assertTrue(took < 1000, "runInterruptible прерывает Thread.sleep: ${took}ms")
     }
 
     @Test
@@ -147,7 +147,7 @@ class CancellationTest {
         }
 
         assertEquals("данные", result, "блок досчитал — withTimeout вернул его результат")
-        assertTrue(took >= 300, "цикл без проверок таймаут не прервал: $took мс")
+        assertTrue(took >= 300, "цикл без проверок таймаут не прервал: ${took}ms")
     }
 
     @Test
@@ -157,7 +157,7 @@ class CancellationTest {
             runCatching { withTimeout(100) { crunchCancellable(3000) } }
         }
 
-        assertTrue(took < 1000, "ensureActive слышит таймаут: $took мс")
+        assertTrue(took < 1000, "ensureActive слышит таймаут: ${took}ms")
     }
 
     @Test

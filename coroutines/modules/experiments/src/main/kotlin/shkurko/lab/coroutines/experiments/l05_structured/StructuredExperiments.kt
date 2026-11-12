@@ -332,14 +332,14 @@ val structuredExperiments = ExperimentTopic(
                         scope.launch(CoroutineName("local")) {
                             watch()
                             repeat(5) { second ->
-                                log("работаю: $second с")
+                                log("работаю: ${second}s")
                                 pause(1000)
                             }
                         }
                         GlobalScope.launch(CoroutineName("global")) {
                             watch()
                             repeat(5) { second ->
-                                log("всё ещё работаю: $second с")
+                                log("всё ещё работаю: ${second}s")
                                 println("still alive: $second")
                                 pause(1000)
                             }

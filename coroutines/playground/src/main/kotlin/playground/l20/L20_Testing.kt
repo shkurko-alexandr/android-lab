@@ -16,7 +16,7 @@ fun main(): Unit = runBlocking {
     section("Настоящее время: delay(1000) ждёт секунду")
     val start = System.currentTimeMillis()
     delay(1_000)
-    log("прошло ${System.currentTimeMillis() - start} мс — в runTest было бы 0")
+    log("прошло ${System.currentTimeMillis() - start}ms — в runTest было бы 0")
 
     section("Порядок launch в runBlocking — как StandardTestDispatcher")
     launch { log("в launch") }

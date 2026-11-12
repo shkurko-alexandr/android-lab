@@ -35,7 +35,7 @@ class ThreadsExperimentsTest {
             val start = System.currentTimeMillis()
             experiment.steps.single().run()
             while (tracer.isThreadWorkBusy(System.currentTimeMillis() - start)) {
-                assertTrue(System.currentTimeMillis() - start < MAX_MS, "$id: не кончился за $MAX_MS мс")
+                assertTrue(System.currentTimeMillis() - start < MAX_MS, "$id: не кончился за ${MAX_MS}ms")
                 Thread.sleep(POLL_MS)
             }
 

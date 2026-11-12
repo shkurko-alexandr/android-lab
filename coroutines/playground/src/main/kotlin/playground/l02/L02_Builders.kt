@@ -51,14 +51,14 @@ suspend fun sequentialVsParallel() = coroutineScope {
         val orders = loadOrders()
         log("$user, $orders")
     }
-    log("последовательно: $sequential мс")
+    log("последовательно: ${sequential}ms")
 
     val parallel = measureTimeMillis {
         val user = async { loadUser() }
         val orders = async { loadOrders() }
         log("${user.await()}, ${orders.await()}")
     }
-    log("параллельно (async): $parallel мс")
+    log("параллельно (async): ${parallel}ms")
 
     // Список задач → awaitAll
     val many = measureTimeMillis {
@@ -70,7 +70,7 @@ suspend fun sequentialVsParallel() = coroutineScope {
         }.awaitAll()
         log("awaitAll: $results")
     }
-    log("5 задач через awaitAll: $many мс")
+    log("5 задач через awaitAll: ${many}ms")
 }
 
 /**

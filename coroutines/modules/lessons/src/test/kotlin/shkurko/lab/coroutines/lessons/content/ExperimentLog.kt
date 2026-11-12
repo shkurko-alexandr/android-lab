@@ -43,7 +43,7 @@ object ExperimentLog {
         }
         val log = runner.tracer.snapshot.value.log.map { line(it, experiment.logThreads) }
         runner.close()
-        if (ended) log else log + "(опыт не кончился за ${STEP_LIMIT_MS / 1_000} с — лог неполный)"
+        if (ended) log else log + "(опыт не кончился за ${STEP_LIMIT_MS / 1_000}s — лог неполный)"
     }
 
     private fun awaitEnd(runner: ExperimentRunner): Boolean {

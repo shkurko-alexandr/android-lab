@@ -40,7 +40,7 @@ internal fun Scale(axis: () -> TimelineAxis, modifier: Modifier = Modifier) {
             content = {
                 for (second in 0..seconds) {
                     Text(
-                        "$second с",
+                        "${second}s",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -34,5 +34,5 @@ private suspend fun slow(value: Int) {
 private suspend fun strategy(name: String, source: Flow<Int>, collect: suspend (Flow<Int>) -> Unit) {
     section(name)
     val took = measureTimeMillis { collect(source) }
-    log("заняло $took мс")
+    log("заняло ${took}ms")
 }

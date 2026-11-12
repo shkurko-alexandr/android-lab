@@ -39,12 +39,12 @@ fun suspendVsBlock() = runBlocking {
     val withDelay = measureTimeMillis {
         coroutineScope { repeat(3) { launch { delay(1000) } } }
     }
-    log("3 × delay(1000)        → $withDelay мс (поток свободен, пока корутины спят)")
+    log("3 × delay(1000)        → ${withDelay}ms (поток свободен, пока корутины спят)")
 
     val withSleep = measureTimeMillis {
         coroutineScope { repeat(3) { launch { Thread.sleep(1000) } } }
     }
-    log("3 × Thread.sleep(1000) → $withSleep мс (поток занят, корутины по очереди)")
+    log("3 × Thread.sleep(1000) → ${withSleep}ms (поток занят, корутины по очереди)")
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -171,6 +171,6 @@ fun coroutinesAreCheap() = runBlocking {
     val time = measureTimeMillis {
         coroutineScope { repeat(100_000) { launch { delay(1000) } } }
     }
-    log("100 000 корутин с delay(1000) на одном потоке → $time мс")
+    log("100 000 корутин с delay(1000) на одном потоке → ${time}ms")
     log("(100 000 потоков с Thread.sleep скорее всего уронили бы JVM: OutOfMemoryError)")
 }

@@ -15,5 +15,5 @@ fun Tracer.timed(
 ) = scope.launch(context) {
     val start = System.currentTimeMillis()
     block()
-    logPlain("на самом деле: ${System.currentTimeMillis() - start} мс")
+    logPlain("на самом деле: ${System.currentTimeMillis() - start}ms")
 }

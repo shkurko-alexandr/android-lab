@@ -82,7 +82,7 @@ class TestingTest {
             }
         }
 
-        assertTrue(real >= 1_000, "delay на настоящем IO ждёт по-настоящему: $real мс")
+        assertTrue(real >= 1_000, "delay на настоящем IO ждёт по-настоящему: ${real}ms")
         assertEquals(0, virtual, "виртуальные часы не сдвинулись")
     }
 
