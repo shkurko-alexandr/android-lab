@@ -9,31 +9,32 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
- * Модуль 3 — что корутина несёт с собой и передаёт детям. Стоит до диспетчеров: контекст — ключевое понятие, на него
+ * Модуль 3 — контекст как настройки корутины: что в нём лежит и что из него получают дети. Стоит до диспетчеров: контекст — ключевое понятие, на него
  * опираются withContext, отмена, ошибки и flowOn; диспетчер здесь — ссылка вперёд с пояснением «зачем».
  */
 internal val contextModule: LessonModule by lazy {
     LessonModule(
         number = 3,
         title = "Контекст корутины",
-        subtitle = "Job, диспетчер, имя — и что получают дети",
+        subtitle = "Настройки корутины: Job, диспетчер, имя",
         lessons = listOf(contextAndInheritance),
     )
 }
 
-private val contextIsKeyedSet = Claim("контекст корутины — набор элементов под ключами: `Job`, диспетчер, имя")
+private val contextIsKeyedSet =
+    Claim("контекст корутины — её настройки: набор элементов под ключами — `Job`, диспетчер, имя")
 private val plusReplacesSameKey = Claim("`+` собирает новый контекст: элемент с тем же ключом заменяется правым")
 private val childInheritsContext = Claim("дочерняя корутина наследует контекст родителя, кроме `Job`: он у неё свой")
 
 /*
- * Ситуация «откуда у картинок имя ленты» → CoroutineContext → опыт: Job до launch и в корутине → `+` →
+ * Ситуация «где записано имя корутины» → CoroutineContext как настройки → опыт: Job до launch и в корутине → `+` →
  * наследование → опыт: что досталось детям → проверь себя.
  */
 private val contextAndInheritance = Lesson(
     number = 10,
     id = "coroutine-context",
     title = "Контекст корутины",
-    question = "Что дочерняя корутина получает от родителя?",
+    question = "Где корутина хранит свои настройки?",
     goal = "задать корутине диспетчер и имя и сказать, что из них получит её дочерняя корутина.",
     introduces = listOf(Concepts.coroutineContext, Concepts.coroutineName, Concepts.contextInheritance),
     magic = listOf(
@@ -52,27 +53,26 @@ private val contextAndInheritance = Lesson(
                 definition = "Экран ленты. Корутина \"feed\" грузит ленту и внутри через `launch` запускает " +
                     "загрузку картинок.\n" +
                     "В логе строки картинок тоже подписаны \"feed\", хотя имя задавали только ленте. " +
-                    "Откуда оно у картинок?",
+                    "Где корутина хранит имя, раз оно досталось и картинкам?",
             ),
         ),
         Own(
             TheoryCard(
                 id = "coroutine-context-first-look",
                 title = "CoroutineContext",
-                subtitle = "контекст корутины",
-                definition = "`name(\"A\")` из прошлых опытов — наша короткая запись `CoroutineName(\"A\")`, " +
-                    "чтобы код опытов был компактнее.\n" +
-                    "Контекст корутины — набор элементов, каждый под своим ключом:\n" +
+                subtitle = "настройки корутины",
+                definition = "Контекст корутины — её настройки: набор элементов, каждый под своим ключом.\n" +
                     "• `Job` — ручка корутины;\n" +
-                    "• диспетчер — решает, на каком потоке ей идти: `Main` — главный, `Default` и `IO` — фоновые, " +
+                    "• диспетчер — на каком потоке идти: `Main` — главный, `Default` и `IO` — фоновые, " +
                     "подробнее — позже;\n" +
-                    "• `CoroutineName` — имя для логов.\n" +
-                    "Внутри корутины её контекст — `coroutineContext`. Ключ — тип элемента: " +
+                    "• `CoroutineName` — имя для логов. `name(\"A\")` из прошлых опытов — наша короткая запись " +
+                    "`CoroutineName(\"A\")`.\n" +
+                    "Слово знакомое: в Android `Context` — окружение кода, здесь — окружение корутины.\n" +
+                    "Внутри корутины он — `coroutineContext`, ключ — тип элемента: " +
                     "`coroutineContext[Job]`. Нет элемента — `null`.",
                 code = """
                     scope.launch(CoroutineName("feed")) {
-                        val name =
-                            coroutineContext[CoroutineName]
+                        coroutineContext[CoroutineName]
                     }
                 """.trimIndent(),
             ),
