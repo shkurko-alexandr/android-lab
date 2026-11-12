@@ -24,6 +24,7 @@ object LabIcons {
     val Book: Painter @Composable get() = painterResource(R.drawable.ic_book)
 
     /** Виды шага урока — одного вида, в кружке: теория (строки текста), опыт (запуск), «проверь себя» (вопрос). */
+    val StepSituation: Painter @Composable get() = painterResource(R.drawable.ic_step_situation)
     val StepTheory: Painter @Composable get() = painterResource(R.drawable.ic_step_theory)
     val StepExperiment: Painter @Composable get() = painterResource(R.drawable.ic_step_experiment)
     val StepCheck: Painter @Composable get() = painterResource(R.drawable.ic_step_check)

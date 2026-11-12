@@ -50,6 +50,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
 - [Сигнатура нового API на карточке — свёрнутым блоком](labkit/labkit-029-api-signature-on-card.md) — **27** (3·3·3), средний
 - [Реестр образов курса: один образ — одно значение, проверкой](labkit/labkit-031-course-images-registry.md) — **27** (3·3·3), средний
+- [Подпись шага урока — по содержимому шага](labkit/labkit-032-step-header-by-content.md) — **20** (2·2·5), средний
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий
 - [Три чтения: режим со скриншотами — вёрстка глазами редактора](labkit/labkit-030-content-review-screens-mode.md) — **12** (2·2·3), низкий

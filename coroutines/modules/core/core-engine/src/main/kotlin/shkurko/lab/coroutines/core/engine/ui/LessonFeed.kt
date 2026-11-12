@@ -82,16 +82,26 @@ class LessonFeed(
 }
 
 /**
- * Название в шапке: на стартовом экране — «Тема 5», на шаге — его номер, одинаково у карточки и опыта: «Шаг 10.3»
- * (в теме опытов — «Опыт 5.2»). Вид шага показывает значок рядом, название опыта стоит на его странице.
+ * Название в шапке: на стартовом экране — «Тема 5»; на шаге урока — номер и что сделать ([step]): «10.3 · Запусти»;
+ * в теме опытов — «Опыт 5.2». Вид шага показывает значок рядом, название опыта стоит на его странице.
  */
-internal fun pageTitle(page: TopicPage, kind: TopicKind, topic: ExperimentTopic, pages: TopicPages): String =
-    when (page) {
-        TopicPage.Intro -> "${kind.topicWord} ${topic.number}"
+internal fun pageTitle(
+    page: TopicPage,
+    kind: TopicKind,
+    topic: ExperimentTopic,
+    pages: TopicPages,
+    step: StepKind?,
+): String = when (page) {
+    TopicPage.Intro -> "${kind.topicWord} ${topic.number}"
 
-        is TopicPage.Experiment, is TopicPage.Card ->
-            "${kind.step.replaceFirstChar { it.uppercase() }} ${pages.numberOf(topic.number, page)}"
+    is TopicPage.Experiment, is TopicPage.Card -> {
+        val number = pages.numberOf(topic.number, page)
+        when (kind) {
+            TopicKind.Experiments -> "${kind.step.replaceFirstChar { it.uppercase() }} $number"
+            TopicKind.Lesson -> "$number · ${checkNotNull(step).action}"
+        }
     }
+}
 
 /** Вид страницы для значка в шапке; у стартового экрана его нет. */
 internal fun stepKind(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): StepKind? =

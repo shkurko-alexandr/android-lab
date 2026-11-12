@@ -127,7 +127,10 @@ fun ExperimentsScreen(
         } else {
             { TopicPath(topic, kind, page, onBack) { state.toPage(TopicPage.Intro) } }
         },
-        titleContent = { StepTitle(pageTitle(page, kind, topic, pages), stepKind(page, experiments, feed)) },
+        titleContent = {
+            val step = stepKind(page, experiments, feed)
+            StepTitle(pageTitle(page, kind, topic, pages, step), step)
+        },
         onBack = onBack,
         actions = {
             when (page) {

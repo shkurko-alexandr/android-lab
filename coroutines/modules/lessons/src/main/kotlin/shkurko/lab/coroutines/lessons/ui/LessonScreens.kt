@@ -27,7 +27,9 @@ import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.LessonTimeLog
 import shkurko.lab.coroutines.lessons.model.LessonTimer
+import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
+import shkurko.lab.coroutines.lessons.model.role
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.shell.FeedbackSubject
@@ -55,6 +57,15 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
     )
 }
 
+/** Вид шага для значка и шапки — по роли шага в уроке. */
+private val StepRole.kind: StepKind
+    get() = when (this) {
+        StepRole.Question -> StepKind.Situation
+        StepRole.Explanation -> StepKind.Theory
+        StepRole.Show -> StepKind.Experiment
+        StepRole.Transfer -> StepKind.Check
+    }
+
 /**
  * Урок — лента на экране опытов: карточки рисует теория ([TheoryCardView]), отзыв о карточке уходит туда же, куда
  * из теории (тот же код — те же черновик и оценка), отзыв об опыте — как из «Опытов».
@@ -66,7 +77,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
     val feed = LessonFeed(
         steps = lesson.pages,
         cardIds = cards.map { it.id },
-        cardLabels = cards.map { StepLabel(if (it.question != null) StepKind.Check else StepKind.Theory, it.title) },
+        cardLabels = lesson.cardSteps.zip(cards) { cardStep, card -> StepLabel(cardStep.role.kind, card.title) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
     )

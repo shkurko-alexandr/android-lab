@@ -28,10 +28,11 @@ internal fun StepTitle(title: String, kind: StepKind?) {
     }
 }
 
-/** Значок вида шага — в кружке: теория — строки текста, опыт — запуск, «проверь себя» — вопрос. */
+/** Значок вида шага — в кружке: ситуация — вопрос, теория — строки текста, опыт — запуск, «проверь себя» — карандаш. */
 @Composable
 internal fun StepKindIcon(kind: StepKind, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
     val painter = when (kind) {
+        StepKind.Situation -> LabIcons.StepSituation
         StepKind.Theory -> LabIcons.StepTheory
         StepKind.Experiment -> LabIcons.StepExperiment
         StepKind.Check -> LabIcons.StepCheck
