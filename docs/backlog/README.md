@@ -55,6 +55,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Аналогии: одна на утверждение, оставить лучшие](labkit/labkit-025-one-analogy-per-claim.md) — **60** (4·5·3), высокий · Уроки
 - [Звезда отзыва — один вид в «На практике» и в уроках](labkit/labkit-003-feedback-empty-star.md) — **50** (2·5·5), высокий · Отзывы
+- [Убрать «Отправить отзывы файлом»](labkit/labkit-040-remove-feedback-file-export.md) — **50** (2·5·5), высокий · Отзывы
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий · Отзывы
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний · UI
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
@@ -63,12 +64,15 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний · Техдолг
 - [Сигнатура нового API на карточке — свёрнутым блоком](labkit/labkit-029-api-signature-on-card.md) — **27** (3·3·3), средний · Уроки
 - [Реестр образов курса: один образ — одно значение, проверкой](labkit/labkit-031-course-images-registry.md) — **27** (3·3·3), средний · Уроки
+- [Плитки списков и главного — кружок и стрелка выровнены одинаково](labkit/labkit-038-tile-alignment.md) — **25** (1·5·5), средний · UI
 - [Стартовый экран темы теории и урока — один вид](labkit/labkit-036-one-start-screen.md) — **24** (2·4·3), средний · UI
+- [Нумерация карточек — одна в «На практике» и в уроках](labkit/labkit-037-one-numbering.md) — **24** (2·4·3), средний · UI
 - [Подпись шага урока — по содержимому шага](labkit/labkit-032-step-header-by-content.md) — **20** (2·2·5), средний · UI
 - [Сброс прогресса: где он реально нужен](labkit/labkit-035-reset-places-review.md) — **15** (1·3·5), низкий · UI
 - [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий · Техдолг
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий · Техдолг
 - [Три чтения: режим со скриншотами — вёрстка глазами редактора](labkit/labkit-030-content-review-screens-mode.md) — **12** (2·2·3), низкий · Уроки
+- [Поиск на главном — по всему курсу](labkit/labkit-039-search-everywhere.md) — **12** (3·4·1), низкий · UI
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий · Техдолг
 - [Разные модели карточек теории](labkit/labkit-001-typed-theory-cards.md) — **6** (2·3·1), низкий · Техдолг
 - [Маршруты экранов курса — не в закрытом Route lab-kit](labkit/labkit-014-course-routes-in-lab-kit.md) — **6** (2·3·1), низкий · Техдолг
@@ -85,6 +89,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
+- [Каверзные вопросы — в одном месте](coroutines/coroutines-046-tricky-questions-once.md) — **40** (2·4·5), средний · UI
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
