@@ -69,7 +69,8 @@ enum class TopicKind(
 /**
  * Лента урока: карточки теории между опытами темы. [steps] — порядок шагов ([TopicPage.Experiment] и
  * [TopicPage.Card]), [cardIds] — коды карточек (по ним хранится «прочитано»), [cardLabels] — вид и название для списка
- * на стартовом экране и значка в шапке. Карточку и её отзыв рисует приложение ([card], [cardFeedback]): движок опытов о теории не знает.
+ * на стартовом экране и значка в шапке. Карточку и её отзыв, а также отзыв о стартовом экране рисует приложение
+ * ([card], [cardFeedback], [introFeedback]): движок опытов о теории и отзывах не знает.
  */
 class LessonFeed(
     val steps: List<TopicPage>,
@@ -77,6 +78,7 @@ class LessonFeed(
     val cardLabels: List<StepLabel>,
     val card: @Composable (index: Int) -> Unit,
     val cardFeedback: @Composable (index: Int) -> Unit,
+    val introFeedback: @Composable () -> Unit,
 ) {
     internal val pages: TopicPages get() = TopicPages(steps)
 }

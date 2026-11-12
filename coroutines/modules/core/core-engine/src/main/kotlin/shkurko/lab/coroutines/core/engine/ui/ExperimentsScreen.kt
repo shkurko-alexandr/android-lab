@@ -174,7 +174,7 @@ fun ExperimentsScreen(
             }
             val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel) {
+                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel, feed?.introFeedback) {
                     state.start(topicProgress)
                 }
 

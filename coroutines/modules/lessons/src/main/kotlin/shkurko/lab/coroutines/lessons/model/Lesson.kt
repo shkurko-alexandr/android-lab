@@ -47,8 +47,14 @@ class Lesson(
     }
 
     /**
-     * Ключи отзывов о шагах — те же, что у кнопки отзыва в ленте: карточка — её код (общий с теорией), опыт — тема
-     * опытов и код. Сброс прогресса уроков их забывает.
+     * Код отзыва о стартовом экране урока. Не `intro:<код>`, как у темы теории: ключ отзыва теории — сам код, а коды
+     * уроков и тем теории могут совпасть.
+     */
+    val introFeedbackId: String get() = "lesson:$id"
+
+    /**
+     * Ключи отзывов о стартовом экране и шагах — те же, что у кнопок отзыва: карточка — её код (общий с теорией), опыт
+     * — тема опытов и код. Сброс прогресса уроков их забывает.
      */
     val feedbackKeys: Set<String>
         get() = steps.map { step ->
@@ -56,7 +62,7 @@ class Lesson(
                 is LessonStep.CardStep -> Feedback.key(FeedbackKind.Theory, id, step.cardId)
                 is LessonStep.Experiment -> Feedback.key(FeedbackKind.Experiments, "${step.topic}", step.id)
             }
-        }.toSet()
+        }.toSet() + Feedback.key(FeedbackKind.Theory, id, introFeedbackId)
 
     /** Ключи прогресса шагов — те же, что считает экран урока. */
     val stepIds: List<String> get() = stepIds(pages, experimentSteps.map { it.id }, cardSteps.map { it.cardId })

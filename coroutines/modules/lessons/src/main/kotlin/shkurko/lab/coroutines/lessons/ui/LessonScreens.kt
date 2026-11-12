@@ -13,6 +13,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
@@ -32,6 +33,7 @@ import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.PathLine
+import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -80,6 +82,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         cardLabels = lesson.cardSteps.zip(cards) { cardStep, card -> StepLabel(cardStep.role.kind, card.title) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
         cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
+        introFeedback = { feedbackButton(introSubject(lesson)) },
     )
     val timer = rememberLessonTimer(lesson)
     val index = lessons.indexOf(lesson)
@@ -155,6 +158,24 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
     }
     return FeedbackSubject.card(card, part, topic, title = "Оцените карточку $title")
 }
+
+/**
+ * Отзыв о стартовом экране урока — как о своей карточке урока: лист теории, раздел `lessons`, тема — код урока.
+ * В снимок — название, вопрос и цель: урок могут переписать, а отзыв останется понятным.
+ */
+internal fun introSubject(lesson: Lesson) = FeedbackSubject(
+    kind = FeedbackKind.Theory,
+    part = "lessons",
+    topic = lesson.id,
+    id = lesson.introFeedbackId,
+    title = "Оцените урок ${lesson.number}",
+    text = listOf(lesson.title, lesson.question, "$GOAL_LABEL: ${lesson.goal}").joinToString("\n\n"),
+    hasCode = false,
+    hasAnalogy = false,
+    subject = "этом уроке",
+    textLabel = "Текст",
+    hasTrace = false,
+)
 
 /**
  * Отзыв об опыте урока — на лист опытов под его темой опытов (черновик и оценка общие с «Опытами»); в заголовке —

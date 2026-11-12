@@ -27,12 +27,22 @@ import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Нижний ряд стартового экрана: «К темам» ([backLabel]) и кнопка «Начать» / «Продолжить» / «Повторить». */
+/**
+ * Нижний ряд стартового экрана: «К темам» ([backLabel]), звезда отзыва ([feedback] — у урока, у темы опытов её нет)
+ * и кнопка «Начать» / «Продолжить» / «Повторить».
+ */
 @Composable
-internal fun IntroBottomBar(onBack: () -> Unit, backLabel: String, startLabel: String, onStart: () -> Unit) {
+internal fun IntroBottomBar(
+    onBack: () -> Unit,
+    backLabel: String,
+    startLabel: String,
+    feedback: (@Composable () -> Unit)?,
+    onStart: () -> Unit,
+) {
     BarRow {
         TextButton(onClick = onBack) { Text(backLabel) }
         Spacer(Modifier.weight(1f))
+        feedback?.invoke()
         Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
         }
