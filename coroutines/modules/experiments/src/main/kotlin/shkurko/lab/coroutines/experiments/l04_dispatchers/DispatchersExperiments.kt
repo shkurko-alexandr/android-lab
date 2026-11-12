@@ -24,10 +24,11 @@ val dispatchersExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "default-cpu",
-                title = "Default: вычисления",
+                title = "Фильтры и ядра",
                 logThreads = true,
-                description = "Ядер: $cores. Запускаем ${cores + 2} задач, каждая считает 1 с на Default. " +
-                    "Дорожки — потоки. Сколько задач начнут сразу и когда — остальные? Предскажи и запусти.",
+                description = "Фото на 2 больше, чем ядер. Фильтр каждого считает 1 с на Dispatchers.Default — его " +
+                    "изображает cpuWork(1000). Дорожки на таймлайне — потоки. Когда будет готов фильтр каждого " +
+                    "фото? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val cores = Runtime.getRuntime()
@@ -45,16 +46,16 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "default-blocking",
-                title = "Блокировка в Default",
+                title = "Чтение фото",
                 logThreads = true,
-                description = "${cores + 2} задач не считают, а ждут: Thread.sleep(1000) держит поток, как чтение " +
-                    "файла. За сколько закончат все задачи в шаге «На Default» и в шаге «На IO»? Предскажи и " +
-                    "запусти.",
+                description = "Столько же фото теперь не считаются, а читаются с диска: чтение изображает " +
+                    "Thread.sleep(1000) — блокирующий вызов. За сколько прочитаются все фото на Default и за " +
+                    "сколько — на IO? Предскажи и запусти оба шага.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
                 steps = listOf(
                     ExperimentStep("На Default") {
                         repeat(cores + 2) { i ->
-                            val name = CoroutineName("default-${i + 1}")
+                            val name = CoroutineName("photo-${i + 1}")
                             scope.launch(Dispatchers.Default + name) {
                                 watch()
                                 blockThread(1000, "чтение фото")
@@ -64,7 +65,7 @@ val dispatchersExperiments = ExperimentTopic(
                     },
                     ExperimentStep("На IO") {
                         repeat(cores + 2) { i ->
-                            val name = CoroutineName("io-${i + 1}")
+                            val name = CoroutineName("photo-${i + 1}")
                             scope.launch(Dispatchers.IO + name) {
                                 watch()
                                 blockThread(1000, "чтение фото")
@@ -77,10 +78,11 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "limited-parallelism",
-                title = "Шесть задач, окно 2",
+                title = "Шесть фото, окно 3",
                 logThreads = true,
-                description = "Шесть задач с блокирующим Thread.sleep(800) на Dispatchers.IO.limitedParallelism(2). " +
-                    "Сколько задач пойдёт одновременно и за сколько закончат все шесть? Предскажи и запусти.",
+                description = "Шесть фото отправляет блокирующая библиотека — её изображает Thread.sleep(800) — " +
+                    "через окно в 3 потока. Дорожки на таймлайне — потоки. За сколько уйдут все шесть? " +
+                    "Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val three = Dispatchers.IO.limitedParallelism(3)
@@ -195,29 +197,30 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "pipeline",
-                title = "Main → IO → Default",
+                title = "Фото с фильтром",
                 logThreads = true,
-                description = "Корутина \"editor\" стартует на main, читает фото в withContext(IO), накладывает " +
-                    "фильтр в withContext(Default) и показывает результат. На каком потоке будет каждая строка " +
-                    "лога? Предскажи и запусти.",
+                description = "Корутина \"editor\" запущена в scope экрана: читает фото в withContext(IO), " +
+                    "накладывает фильтр в withContext(Default) и показывает результат. Фоновые потоки IO и " +
+                    "Default в логе называются одинаково — worker-N. Какие из четырёх строк лога окажутся " +
+                    "на main, а какие — на фоновом? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("editor")) {
                     watch()
-                    log("показываем прогресс")
+                    log("показываю прогресс")
                     val photo = withContext(Dispatchers.IO) {
-                        log("читаем фото")
+                        log("читаю фото")
                         blockThread(700, "чтение файла")
                         "photo.jpg"
                     }
                     val done = withContext(
                         Dispatchers.Default,
                     ) {
-                        log("накладываем фильтр")
+                        log("накладываю фильтр")
                         cpuWork(700)
                         "$photo + фильтр"
                     }
-                    log("показываем: $done")
+                    log("показываю: $done")
                 }
             },
 

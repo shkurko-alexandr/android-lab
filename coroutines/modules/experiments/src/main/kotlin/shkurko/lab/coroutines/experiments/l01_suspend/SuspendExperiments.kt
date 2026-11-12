@@ -86,17 +86,19 @@ val suspendExperiments = ExperimentTopic(
 
             Experiment(
                 id = "suspend-not-background",
-                title = "suspend — не фон",
+                title = "Фильтр в корутине",
                 logThreads = true,
-                description = "Корутина экрана на main зовёт suspend-функцию applyFilter(), а та считает 2 с. " +
-                    "На каком потоке пойдёт расчёт и что будет с пульсом main? Предскажи и запусти.",
+                description = "Корутина \"filter\" запущена в scope экрана и зовёт suspend-функцию applyFilter(). " +
+                    "Расчёт изображает cpuWork(2000): 2 с вычислений, поток занят. Имя потока — в начале " +
+                    "строки лога; пульс main на таймлайне показывает, рисуются ли кадры. На каком потоке пойдёт " +
+                    "расчёт? Предскажи и запусти.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("filter")) {
                     watch()
                     log("вызываю applyFilter()")
                     applyFilter()
-                    log("готово")
+                    log("показываю фото")
                 }
             },
 
@@ -244,5 +246,6 @@ val suspendExperiments = ExperimentTopic(
 
 /** Помечена suspend, но нигде не приостанавливается — просто нагружает текущий поток. */
 private suspend fun Tracer.applyFilter() {
-    cpuWork(2000) // 2 с счёта, поток занят
+    log("считаю фильтр")
+    cpuWork(2000) // 2 с вычислений
 }

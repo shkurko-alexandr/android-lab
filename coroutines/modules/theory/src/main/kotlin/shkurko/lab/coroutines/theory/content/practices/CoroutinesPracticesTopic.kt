@@ -89,7 +89,6 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(11, "DispatcherProvider в ReportGenerator"),
                 lessonLink(45, "Тест репозитория с подменённым IO"),
             ),
         ),

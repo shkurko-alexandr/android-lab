@@ -19,7 +19,7 @@ internal val firstCoroutineModule: LessonModule by lazy {
     )
 }
 
-private val coroutineFreesThread = Claim(
+internal val coroutineFreesThread = Claim(
     "корутина останавливается на ожидании и продолжает с того же места, не держа поток",
 )
 private val suspendOnlyInCoroutine = Claim(
