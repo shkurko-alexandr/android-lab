@@ -7,7 +7,10 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 6 — куда идёт ошибка корутины, где её ловить и как не дать ей уронить соседей. */
+/**
+ * Модуль 6 — куда идёт ошибка корутины, где её ловить и как не дать ей уронить соседей. Сквозной пример — редактор
+ * фото из модулей 4 и 5: отправка фото `api.upload`, черновик, список фильтров `api.filters()`, статистика.
+ */
 internal val errorsModule: LessonModule by lazy {
     LessonModule(
         number = 6,
@@ -18,39 +21,41 @@ internal val errorsModule: LessonModule by lazy {
 }
 
 private val childErrorGoesUp = Claim(
-    "ошибка ребёнка идёт вверх: родитель отменяет остальных детей и падает сам — до корня, там она роняет " +
-        "приложение",
+    "ошибка ребёнка идёт вверх до корня: каждый родитель отменяет остальных детей и падает сам, а у корня " +
+        "непойманная ошибка роняет приложение",
 )
-private val tryInsideLaunch = Claim(
-    "`try` вокруг `launch` не ловит: `launch` уже вернулся; ловят внутри, вокруг падающего вызова",
+private val catchInsideCoroutine = Claim(
+    "ошибку корутины ловят внутри неё, вокруг падающего вызова: `try` вокруг `launch` её не видит — `launch` уже " +
+        "вернулся",
 )
 
 /*
- * Ситуация «упала аватарка — пропал весь профиль» → ошибка идёт вверх → опыт: один ребёнок роняет всех → try внутри
- * launch → опыт: try снаружи и внутри → проверь себя: try вокруг suspend-функции и вокруг функции с launch.
+ * Ситуация «упала отправка — пропал черновик, закрылось приложение» → ошибка идёт вверх → опыт: отправка падает,
+ * черновик отменён → try внутри корутины → опыт: try снаружи и внутри → проверь себя: try вокруг suspend-функции и
+ * вокруг функции с launch. Отмена вверх не идёт — урок 17; здесь ошибка — идёт.
  */
 private val errorGoesUp = Lesson(
     number = 18,
     id = "error-goes-up",
     title = "Ошибка идёт вверх",
-    question = "Почему ошибка одной корутины останавливает соседние и где её ловить?",
-    goal = "поймать ошибку там, где она случается, чтобы она не уронила соседей и приложение.",
+    question = "Где ловить ошибку корутины?",
+    goal = "поймать ошибку корутины там, где она случается, чтобы она не уронила соседей и приложение.",
     introduces = listOf(Concepts.errorPropagation),
-    claims = listOf(childErrorGoesUp, tryInsideLaunch),
+    claims = listOf(childErrorGoesUp, catchInsideCoroutine),
     steps = listOf(
         Own(
             TheoryCard(
-                id = "avatar-failed-situation",
-                title = "Упала аватарка",
+                id = "upload-crashed-all-situation",
+                title = "Упала отправка",
                 subtitle = "ситуация",
-                definition = "Экран профиля грузится тремя корутинами: данные, посты, аватарка. Сервер " +
-                    "картинок ответил ошибкой — и пропал весь профиль: посты и данные тоже не пришли.\n" +
-                    "А в другой раз приложение просто закрылось. Как одна аватарка уронила всё?",
+                definition = "Редактор фото. Корутина экрана отправляет фото и рядом сохраняет черновик — двумя " +
+                    "дочерними корутинами.\n" +
+                    "Сеть пропала, и `api.upload` бросил `IOException`. Черновик не сохранился, хотя базе сеть " +
+                    "не нужна. А следом закрылось и приложение. Почему ошибка отправки остановила всё?",
                 code = """
-                    scope.launch {
-                        launch { loadUser() }
-                        launch { loadPosts() }
-                        launch { loadAvatar() } // упала
+                    viewModelScope.launch {
+                        launch { api.upload(photo) } // упал
+                        launch { drafts.save(photo) }
                     }
                 """.trimIndent(),
             ),
@@ -60,119 +65,103 @@ private val errorGoesUp = Lesson(
                 id = "error-propagation-first-look",
                 title = "Error Propagation",
                 subtitle = "ошибка идёт вверх",
-                definition = "Ребёнок упал — он сообщает родителю. Родитель отменяет остальных детей, " +
-                    "падает сам и передаёт ошибку своему родителю — до корня дерева.\n" +
-                    "У корня непойманная ошибка роняет приложение.\n" +
-                    "Отмена ребёнка вверх не идёт (урок ${lessonNumber("coroutine-tree")}), **ошибка — идёт**: " +
-                    "без одной части результат родителя считается сломанным.",
+                definition = "Ребёнок упал с ошибкой — родитель отменяет остальных детей и падает сам. Так " +
+                    "ошибка поднимается по дереву до корня — корутины, запущенной прямо в scope. Непойманная у " +
+                    "корня, она роняет приложение.\n" +
+                    "Отмена вверх не идёт (урок ${lessonNumber("coroutine-tree")}), **а ошибка идёт**: без части " +
+                    "работы результат родителя всё равно неполный.",
                 analogy = "Бригадир узнал, что один рабочий сломал ногу, — и остановил весь объект.",
             ),
             serves = listOf(childErrorGoesUp),
         ),
-        Experiment(
-            5,
-            "error-up",
-            description = "Корутина \"profile\" запускает \"user\", \"posts\" и \"avatar\"; через 1s " +
-                "\"avatar\" бросает IOException. Что станет с \"user\", \"posts\" и самой \"profile\"? " +
-                "Ошибку, дошедшую до корня, здесь ловит экран опытов — в приложении она бы его уронила. " +
-                "Предскажи и запусти.",
-            serves = listOf(childErrorGoesUp),
-        ),
+        Experiment(5, "error-up", serves = listOf(childErrorGoesUp)),
         Own(
             TheoryCard(
                 id = "try-inside-launch",
-                title = "try — внутри launch",
+                title = "try внутри корутины",
                 subtitle = "ловить там, где падает",
-                definition = "`try` вокруг `launch` не поймает ничего: `launch` возвращается сразу, а ошибка " +
+                definition = "`try` вокруг `launch` ошибку не поймает: `launch` возвращается сразу, а ошибка " +
                     "случится позже, внутри корутины.\n" +
-                    "Ловить — внутри, вокруг вызова, который падает. Тогда ошибка до родителя не дойдёт, " +
-                    "и соседи доработают.\n" +
-                    "Ловить `IOException`, а не `Exception` — как в уроке " +
+                    "Ловят внутри — вокруг вызова, который падает. Пойманная ошибка дальше не идёт: родитель и " +
+                    "соседи работают. Ловят `IOException`, а не `Exception`, как в уроке " +
                     "${lessonNumber("cancellation-cleanup")}.",
-                analogy = "Предохранитель ставят у прибора, а не у подъезда.",
                 code = """
                     launch {
                         try {
-                            loadAvatar()
+                            api.upload(photo)
                         } catch (e: IOException) {
-                            showPlaceholder()
+                            showError(e)
                         }
                     }
                 """.trimIndent(),
             ),
-            serves = listOf(tryInsideLaunch),
+            serves = listOf(catchInsideCoroutine),
         ),
-        Experiment(
-            7,
-            "try-around-launch",
-            description = "Аватарка падает через 1s. Шаг «Снаружи»: try стоит вокруг launch. Шаг «Внутри»: " +
-                "try — внутри корутины, вокруг loadAvatar(). Какой из двух catch сработает и чем кончится " +
-                "каждая корутина? Предскажи и запусти.",
-            serves = listOf(tryInsideLaunch),
-        ),
+        Experiment(7, "try-around-launch", serves = listOf(catchInsideCoroutine)),
         Own(
             TheoryCard(
                 id = "where-to-catch-check",
                 title = "Где ловить",
                 subtitle = "проверь себя",
-                question = "`loadAvatar` падает с `IOException`. Какой из двух `try` её поймает?",
+                question = "`try` стоит внутри корутины экрана. Поймает ли он ошибку отправки?",
                 code = """
-                    // 1: loadAvatar — suspend
-                    try { loadAvatar() }
-                    catch (e: IOException) { hide() }
-                    // 2: refresh() внутри зовёт
-                    //    scope.launch { loadAvatar() }
-                    try { refresh() }
-                    catch (e: IOException) { hide() }
+                    scope.launch {
+                        try {
+                            launch { api.upload(photo) }
+                        } catch (e: IOException) {
+                            showError(e)
+                        }
+                    }
                 """.trimIndent(),
-                definition = "1. Поймает: suspend-функция бросает ошибку, как обычная, в той же корутине.\n" +
-                    "2. Не поймает: `refresh()` запустила корутину и вернулась. Ошибка случится внутри " +
-                    "`launch` и пойдёт вверх по дереву, мимо `try`.",
+                definition = "Нет. `try` внутри корутины, но вокруг вложенного `launch`, а он тоже возвращается " +
+                    "сразу. Ошибка случится в дочерней корутине и пойдёт вверх: корутина экрана упадёт вместе с " +
+                    "ней.\n" +
+                    "Ловить — внутри вложенного `launch`, вокруг `api.upload`.",
             ),
-            serves = listOf(tryInsideLaunch),
+            serves = listOf(childErrorGoesUp, catchInsideCoroutine),
         ),
     ),
 )
 
-private val asyncFailsAtOnce = Claim(
-    "`async` внутри корутины — ребёнок: его ошибка идёт вверх сразу, не дожидаясь `await`; `try` вокруг " +
-        "`await` опаздывает",
+private val asyncErrorGoesUpAtOnce = Claim(
+    "ошибка `async` внутри корутины идёт вверх сразу, не дожидаясь `await`, — `try` вокруг `await` опаздывает",
 )
-private val catchAroundCoroutineScope = Claim(
-    "ловят внутри `async` или вокруг `coroutineScope { }`: он дожидается детей и бросает ошибку наружу " +
-        "обычным исключением",
+private val coroutineScopeRethrows = Claim(
+    "`coroutineScope` бросает ошибку ребёнка из своего вызова — её ловит `try` вокруг него",
 )
 
 /*
- * Ситуация «try вокруг await не спас» → ошибка в async идёт сразу → опыт: родитель падает до await → где ловить:
- * внутри async или вокруг coroutineScope → опыт: оба способа → проверь себя. «Всё или ничего» у async — урок 8;
- * здесь — почему try вокруг await опаздывает.
+ * Ситуация «try вокруг await не спас» → ошибка async идёт вверх сразу → опыт: родитель падает до await → coroutineScope
+ * бросает ошибку из вызова → опыт: try вокруг рамки → проверь себя: где поставить try, чтобы фото открылось без
+ * списка фильтров (ответ — внутри async, правило урока 18).
  */
 private val asyncErrors = Lesson(
     number = 19,
     id = "async-errors",
     title = "async и ошибки",
-    question = "Почему try вокруг await не ловит ошибку async?",
-    goal = "поймать ошибку async: внутри него или вокруг coroutineScope.",
+    question = "Где ловить ошибку async?",
+    goal = "поймать ошибку async так, чтобы try не опоздал.",
     introduces = listOf(Concepts.asyncErrors),
-    claims = listOf(asyncFailsAtOnce, catchAroundCoroutineScope),
+    claims = listOf(asyncErrorGoesUpAtOnce, coroutineScopeRethrows),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "try-around-await-situation",
                 title = "try вокруг await",
                 subtitle = "ситуация",
-                definition = "Аватарку грузят через `async`, пока грузятся посты, а ошибку ловят вокруг " +
-                    "`await()` — и показывают заглушку.\n" +
-                    "Но заглушка не появляется: при ошибке пропадает весь профиль, как без всякого `try`. " +
-                    "Почему?",
+                definition = "Редактор фото. Корутина экрана грузит список фильтров через `async`, а тем временем " +
+                    "читает фото. Не придёт список — покажем встроенные фильтры, как в уроке " +
+                    "${lessonNumber("timeouts")}. Для этого `try` стоит вокруг `await()`.\n" +
+                    "Через 0.5s, пока читалось фото, сервер фильтров упал. Но встроенных фильтров никто не " +
+                    "увидел: приложение закрылось. Почему " +
+                    "`try` не помог?",
                 code = """
-                    scope.launch {
-                        val a = async { api.avatar() }
-                        loadPosts() // 1.5s
-                        val avatar = try {
-                            a.await()
-                        } catch (e: IOException) { null }
+                    val list = async { api.filters() }
+                    val photo = repo.photo() // 1.5s
+                    val filters = try {
+                        list.await()
+                    } catch (e: IOException) {
+                        builtInFilters
                     }
                 """.trimIndent(),
             ),
@@ -181,112 +170,111 @@ private val asyncErrors = Lesson(
             TheoryCard(
                 id = "async-fails-at-once",
                 title = "Ошибка в async",
-                subtitle = "идёт вверх, не дожидаясь await",
-                definition = "`async` внутри обычной корутины — её ребёнок. Упал — ошибка сразу идёт вверх (урок " +
-                    "${lessonNumber("error-goes-up")}): родитель отменяется, не дойдя до `await()`.\n" +
-                    "`await()` действительно бросает ошибку `async` — но звать его уже некому.",
+                subtitle = "идёт вверх сразу",
+                definition = "`async` внутри корутины — её ребёнок, как `launch`. Ошибку упавшего `async` " +
+                    "бросает и `await()`, но она этого не ждёт: сразу идёт вверх, как в уроке " +
+                    "${lessonNumber("error-goes-up")}. Родитель падает, не дойдя до `await()`.\n" +
+                    "Поэтому `try` вокруг `await()` опаздывает.",
                 analogy = "Бригадир останавливает объект, как только узнал о травме, — а не на вечерней " +
                     "планёрке.",
             ),
-            serves = listOf(asyncFailsAtOnce),
+            serves = listOf(asyncErrorGoesUpAtOnce),
         ),
-        Experiment(
-            7,
-            "async-fails-parent",
-            description = "Корутина \"profile\" запускает async \"avatar\" и 1.5s грузит посты; аватарка " +
-                "падает через 0.5s. Вокруг await стоит try с заглушкой. Покажет ли \"profile\" заглушку? " +
-                "Предскажи и запусти.",
-            serves = listOf(asyncFailsAtOnce),
-        ),
+        Experiment(7, "async-fails-parent", serves = listOf(asyncErrorGoesUpAtOnce)),
         Own(
             TheoryCard(
-                id = "where-to-catch-async",
-                title = "Ловить у async",
-                subtitle = "внутри или вокруг рамки",
-                definition = "• Внутри `async`: `try` вокруг запроса — ошибка не выходит наружу, `await()` " +
-                    "вернёт запасное значение.\n" +
-                    "• Вокруг `coroutineScope { … }` с `async` внутри: он дождётся детей и бросит ошибку " +
-                    "наружу обычным исключением — её ловит обычный `try`. Соседние `async` в рамке при этом " +
-                    "отменятся: всё или ничего.",
+                id = "coroutine-scope-rethrows",
+                title = "Ошибка из coroutineScope",
+                subtitle = "ловить вокруг рамки",
+                definition = "Рамка `coroutineScope` (урок ${lessonNumber("async-and-await")}) — тоже родитель " +
+                    "своих детей. Упал ребёнок — она отменяет остальных и падает сама, как в уроке " +
+                    "${lessonNumber("error-goes-up")}.\n" +
+                    "Но дальше ошибка идёт не по дереву, а из вызова. `coroutineScope` — suspend-функция, и, как " +
+                    "любая функция, она возвращает результат или бросает исключение туда, где её позвали. Его " +
+                    "ловит `try` вокруг рамки или вокруг функции, где она стоит, — и корутина экрана работает " +
+                    "дальше.",
                 code = """
-                    val avatar = try {
-                        coroutineScope {
-                            async { api.avatar() }.await()
-                        }
-                    } catch (e: IOException) { null }
+                    suspend fun open() = coroutineScope {
+                        val photo = async { repo.photo() }
+                        val list = async { api.filters() }
+                        photo.await() to list.await()
+                    }
+                    val opened = try { open() }
+                        catch (e: IOException) { null }
                 """.trimIndent(),
             ),
-            serves = listOf(catchAroundCoroutineScope),
+            serves = listOf(coroutineScopeRethrows),
         ),
-        Experiment(
-            2,
-            "async-error",
-            description = "Без сети аватарка падает через 0.5s. \"whole\" ловит ошибку вокруг coroutineScope, " +
-                "\"parts\" — внутри async аватарки. Что каждая корутина напишет про профиль и придут ли " +
-                "данные пользователя? Предскажи и запусти.",
-            serves = listOf(catchAroundCoroutineScope),
-        ),
+        Experiment(7, "coroutine-scope-rethrows", serves = listOf(coroutineScopeRethrows)),
         Own(
             TheoryCard(
                 id = "parallel-with-fallback-check",
-                title = "Посты и аватарка",
+                title = "Где поставить try",
                 subtitle = "проверь себя",
-                question = "Аватарка упала. Поймает ли ошибку этот `try` и придут ли посты?",
+                question = "Редактор должен открыть фото, даже если список фильтров не пришёл, — тогда со " +
+                    "встроенными. Каждый `catch` ниже возвращает встроенные фильтры. Какой из трёх `try` это " +
+                    "сделает?",
                 code = """
-                    val profile = try {
-                        coroutineScope {
-                            val a = async { api.avatar() }
-                            val p = async { api.posts() }
-                            a.await() to p.await()
-                        }
-                    } catch (e: IOException) { null }
+                    // 1: на экране
+                    try { open() } catch …
+                    // 2: в open()
+                    try { list.await() } catch …
+                    // 3: в open()
+                    async { try { api.filters() } catch … }
                 """.trimIndent(),
-                definition = "`try` поймает: `coroutineScope` дождётся детей и бросит ошибку наружу. Но посты " +
-                    "отменятся — всё или ничего, `profile` будет `null`.\n" +
-                    "Нужны посты и без аватарки — `try` внутри `async` аватарки.",
+                definition = "3: ошибка не выйдет из `async`, и рамка не отменит чтение фото — как в уроке " +
+                    "${lessonNumber("error-goes-up")}, ловят там, где падает.\n" +
+                    "• 1 — поймает, но рамка уже отменила чтение фото.\n" +
+                    "• 2 — опоздает: ошибка ушла в рамку сразу.",
             ),
-            serves = listOf(asyncFailsAtOnce, catchAroundCoroutineScope),
+            serves = listOf(asyncErrorGoesUpAtOnce, coroutineScopeRethrows),
         ),
     ),
 )
 
-private val supervisorStopsErrorUp = Claim(
-    "у родителя с `SupervisorJob` ошибка ребёнка вверх не идёт: соседи и родитель работают; " +
-        "`supervisorScope` — такая рамка; `viewModelScope` и `lifecycleScope` уже такие",
+private val supervisorKeepsSiblings = Claim(
+    "у родителя с `SupervisorJob` ошибка остаётся у ребёнка: соседи и родитель работают, а для ошибки ребёнок — " +
+        "корень",
 )
 private val handlerAtRoot = Claim(
-    "`CoroutineExceptionHandler` получает ошибку, которую никто не поймал; ставят у корня, корутину он не " +
-        "спасает",
+    "`CoroutineExceptionHandler` получает непойманную ошибку вместо падения приложения только у корня — у верхнего " +
+        "`launch` или у ребёнка `supervisorScope`, а он берёт обработчик из контекста scope",
 )
 private val ownScope = Claim(
-    "работе, которая переживает экран, нужен свой scope: `CoroutineScope(SupervisorJob() + диспетчер)`, " +
-        "живёт, пока жив его владелец",
+    "работу дольше экрана запускают в своём scope — `CoroutineScope(…)` у объекта, который живёт так же долго",
 )
 
 /*
- * Ситуация «три части профиля» → SupervisorJob и supervisorScope → опыт: соседи живут → CoroutineExceptionHandler у
- * корня → опыт: где срабатывает обработчик → свой scope → проверь себя: ловушка launch(SupervisorJob()) и аналитика.
+ * Ситуация «три фото: одно отклонили — отменились все» → SupervisorJob и supervisorScope → опыт: два фото дошли →
+ * CoroutineExceptionHandler у корня → опыт: какой из двух обработчиков сработает → свой scope (решение владельца по
+ * каркасу: продолжение 17.4) → проверь себя: launch(SupervisorJob()) и статистика в своём scope.
  */
 private val supervisorAndHandler = Lesson(
     number = 20,
     id = "supervisor-and-handler",
     title = "SupervisorJob и обработчик",
-    question = "Как сделать, чтобы ошибка одной корутины не трогала соседние, и куда деть непойманную ошибку?",
-    goal = "запустить независимые задачи через supervisorScope, поставить обработчик у корня и завести свой " +
-        "scope для работы дольше экрана.",
+    question = "Как запустить независимые задачи, чтобы ошибка одной не ломала остальное?",
+    goal = "запустить независимые задачи так, чтобы ошибка одной не гасила остальные и не роняла приложение.",
     introduces = listOf(Concepts.supervisorJob, Concepts.exceptionHandler),
-    claims = listOf(supervisorStopsErrorUp, handlerAtRoot, ownScope),
+    claims = listOf(supervisorKeepsSiblings, handlerAtRoot, ownScope),
     steps = listOf(
         Own(
             TheoryCard(
-                id = "widgets-situation",
-                title = "Три части профиля",
+                id = "independent-uploads-situation",
+                title = "Три фото",
                 subtitle = "ситуация",
-                definition = "Данные, посты и аватарка друг от друга не зависят. Но стоит упасть аватарке — " +
-                    "пропадают и посты, и данные: ошибка пошла вверх и отменила соседей (урок " +
+                definition = "Редактор отправляет три фото сразу, каждое — своей дочерней корутиной. Сервер " +
+                    "отклонил одно — и отменились остальные два, а приложение закрылось: ошибка пошла вверх (урок " +
                     "${lessonNumber("error-goes-up")}).\n" +
-                    "Ловить в каждой — можно, но хочется правило \"ошибка одной части не трогает " +
-                    "остальные\". Как его задать?",
+                    "Фото друг от друга не зависят. Ловить ошибку в каждой корутине можно, но хочется правила: " +
+                    "ошибка одной не трогает остальные и не роняет приложение. Как его задать?",
+                code = """
+                    viewModelScope.launch {
+                        for (photo in photos) {
+                            launch { api.upload(photo) }
+                        }
+                    }
+                """.trimIndent(),
             ),
         ),
         Own(
@@ -294,79 +282,69 @@ private val supervisorAndHandler = Lesson(
                 id = "supervisor-first-look",
                 title = "SupervisorJob",
                 subtitle = "ошибка остаётся у ребёнка",
-                definition = "У родителя с `SupervisorJob` ошибка ребёнка вверх не идёт: соседи и родитель " +
-                    "работают дальше.\n" +
-                    "• `supervisorScope { … }` — такая рамка внутри suspend-функции.\n" +
-                    "• `viewModelScope` и `lifecycleScope` уже на `SupervisorJob`: упавший верхний `launch` " +
-                    "не отменяет другие. Внутри одного `launch` дети — обычные.\n" +
-                    "Ошибка упавшего ребёнка не пропадает: если ничто её не поймало, она роняет приложение.",
+                definition = "`SupervisorJob` — `Job`, который не отменяется из-за упавшего ребёнка. Ошибка его " +
+                    "прямого ребёнка вверх не идёт: остальные дети и сам родитель работают дальше.\n" +
+                    "Такого родителя даёт `supervisorScope` — рамка, как `coroutineScope`, но с `SupervisorJob`. " +
+                    "Родитель здесь — сама рамка. Её прямые дети — каждый `launch` внутри.\n" +
+                    "Ошибка при этом не пропадает: упавший ребёнок обходится с ней как корень (урок " +
+                    "${lessonNumber("error-goes-up")}) — непойманная, она роняет приложение.",
                 analogy = "Гирлянда, где одна лампа перегорела, а остальные горят.",
                 code = """
                     supervisorScope {
-                        launch { loadUser() }
-                        launch { loadPosts() }
-                        launch { loadAvatar() }
+                        for (photo in photos) {
+                            launch { api.upload(photo) }
+                        }
                     }
                 """.trimIndent(),
             ),
-            serves = listOf(supervisorStopsErrorUp),
+            serves = listOf(supervisorKeepsSiblings),
         ),
-        Experiment(
-            7,
-            "supervisor-scope",
-            description = "Внутри \"profile\" — supervisorScope с \"avatar\" и \"posts\". Аватарка " +
-                "падает через 0.5s. Дойдут ли посты и закончится ли supervisorScope? Ошибку аватарки " +
-                "получит обработчик экрана опытов. Предскажи и запусти.",
-            serves = listOf(supervisorStopsErrorUp),
-        ),
+        Experiment(7, "supervisor-scope", serves = listOf(supervisorKeepsSiblings)),
         Own(
             TheoryCard(
                 id = "exception-handler-first-look",
                 title = "CoroutineExceptionHandler",
                 subtitle = "последний рубеж",
-                definition = "Обработчик ошибок получает то, что дошло до корня непойманным: записать в лог, " +
-                    "показать сообщение — вместо падения приложения.\n" +
-                    "Ставят его у корня: в `scope` или в корневой `launch`. Прямой ребёнок `supervisorScope` " +
-                    "тоже сам себе корень — ошибка выше не идёт. У ребёнка обычного родителя обработчик не " +
-                    "спросят — ошибка уйдёт выше.\n" +
-                    "Корутину он не спасает: она уже завершилась с ошибкой.",
-                analogy = "Сетка под канатоходцем: падение не отменит, но разбиться не даст.",
+                definition = "Обработчик ошибок корутин — элемент контекста: получает непойманную ошибку вместо " +
+                    "падения приложения. Его зовут только у корня:\n" +
+                    "• у верхнего `launch` — ставят в него или в scope;\n" +
+                    "• у ребёнка `supervisorScope` — он берёт обработчик из контекста родителей, как из scope.\n" +
+                    "У ребёнка обычного родителя его не позовут: ошибка уйдёт вверх.",
+                analogy = "Подушка безопасности: аварию не предотвратит, но водитель цел.",
                 code = """
                     val handler =
                         CoroutineExceptionHandler { _, e ->
-                            log(e)
+                            log("ошибка: ${'$'}{e.message}")
                         }
-                    scope.launch(handler) { loadProfile() }
+                    scope.launch(handler) {
+                        api.upload(photo)
+                    }
                 """.trimIndent(),
             ),
             serves = listOf(handlerAtRoot),
         ),
-        Experiment(
-            7,
-            "handler-where",
-            description = "«У корня»: обработчик стоит у корневого launch. «У ребёнка»: обработчики и у " +
-                "\"parent\", и у \"child\", падает \"child\". Какой обработчик сработает в каждом шаге? " +
-                "Предскажи и запусти.",
-            serves = listOf(handlerAtRoot),
-        ),
+        Experiment(7, "handler-where", serves = listOf(handlerAtRoot)),
         Own(
             TheoryCard(
                 id = "own-scope-first-look",
                 title = "Свой scope",
                 subtitle = "для работы дольше экрана",
-                definition = "Аналитику нельзя обрывать с закрытием экрана. Ей нужен scope, который живёт " +
-                    "дольше, — вместо `launch(Job())` из урока ${lessonNumber("coroutine-tree")}.\n" +
-                    "• Его держит тот, кто живёт так же долго, — например, объект на всё приложение.\n" +
-                    "• `SupervisorJob` — чтобы одна упавшая задача не гасила остальные; ошибки — ловить в " +
-                    "задаче или поставить обработчик в контекст scope.\n" +
-                    "• Кончилась жизнь владельца — `scope.cancel()`.",
+                definition = "Статистика должна дойти и после закрытия экрана — как `sendStats` в уроке " +
+                    "${lessonNumber("coroutine-tree")}. Вместо `launch(Job())` для такой работы заводят свой " +
+                    "scope.\n" +
+                    "`CoroutineScope(…)` создаёт scope с переданным контекстом. Хранят его там, где он проживёт " +
+                    "столько же, сколько работа: здесь — в `object`, объекте Kotlin в одном экземпляре на всё " +
+                    "приложение. В контексте scope:\n" +
+                    "• `SupervisorJob` — упавшая отправка не гасит остальные;\n" +
+                    "• `handler` из карточки «CoroutineExceptionHandler» — и не роняет приложение.",
                 code = """
-                    // живёт, пока живёт приложение
-                    val statsScope = CoroutineScope(
-                        SupervisorJob() + Dispatchers.IO,
-                    )
-                    fun sendStats(e: Event) =
-                        statsScope.launch { api.send(e) }
+                    object Stats {
+                        private val scope = CoroutineScope(
+                            SupervisorJob() + handler,
+                        )
+                        fun send() =
+                            scope.launch { api.stats() }
+                    }
                 """.trimIndent(),
             ),
             serves = listOf(ownScope),
@@ -374,22 +352,27 @@ private val supervisorAndHandler = Lesson(
         Own(
             TheoryCard(
                 id = "supervisor-job-trap-check",
-                title = "Ловушка",
+                title = "Какие дойдут",
                 subtitle = "проверь себя",
-                question = "Аватарка упала. Продолжат ли работать посты? И где запускать отправку " +
-                    "аналитики, которая должна дойти и после закрытия экрана?",
+                question = "Фото хотели отправлять независимо и написали так. В `scope` экрана стоит обработчик " +
+                    "ошибок, приложение не упадёт. Какие из трёх отправок дойдут? Вспомни, кем становится `Job` " +
+                    "из скобок `launch` (урок ${lessonNumber("coroutine-tree")}).",
                 code = """
                     scope.launch(SupervisorJob()) {
-                        launch { loadAvatar() }
-                        launch { loadPosts() }
+                        launch { api.upload(first) } // 2s
+                        // second сервер сразу отклонит
+                        launch { api.upload(second) }
+                        Stats.send()
                     }
                 """.trimIndent(),
-                definition = "• Нет. `SupervisorJob()` стал родителем самой корутины, а её дети — обычные: " +
-                    "ошибка аватарки отменит посты. Да ещё корутина выпала из дерева scope (урок " +
-                    "${lessonNumber("coroutine-tree")}). Нужен `supervisorScope { … }` внутри `launch`.\n" +
-                    "• Аналитику — в своём scope, как `statsScope`: `viewModelScope` отменится вместе с экраном.",
+                definition = "Только статистика.\n" +
+                    "• `first` отменится, не дойдя: `SupervisorJob()` стал родителем самой корутины, а не её " +
+                    "детей. Её " +
+                    "дети — обычные. Чтобы фото не зависели друг от друга, нужен `supervisorScope` внутри " +
+                    "`launch`.\n" +
+                    "• `Stats.send()` запускает корутину в своём scope: ошибка соседей до неё не дойдёт.",
             ),
-            serves = listOf(supervisorStopsErrorUp, ownScope),
+            serves = listOf(supervisorKeepsSiblings, ownScope),
         ),
     ),
 )

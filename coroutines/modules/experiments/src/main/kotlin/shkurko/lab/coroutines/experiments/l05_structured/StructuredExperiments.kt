@@ -134,26 +134,24 @@ val structuredExperiments = ExperimentTopic(
 
             Experiment(
                 id = "error-up",
-                title = "Ошибка идёт вверх",
-                description = "Через 1s \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
-                    "остальных детей → сам завершается с ошибкой → ошибка уходит в CoroutineExceptionHandler " +
-                    "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
+                title = "Отправка и черновик",
+                description = "editor — работа экрана: у неё дети upload и draft. upload через 1s падает: сеть " +
+                    "пропала, а draft пишет черновик в базу 2s. ✓ — корутина завершилась, ✕ — её отменили, 💥 — " +
+                    "упала с ошибкой; «упало бы» — опыт не даёт приложению закрыться. Что напишет лог про каждую " +
+                    "корутину? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("profile")) {
+                scope.launch(CoroutineName("editor")) {
                     watch()
-                    launch(CoroutineName("user")) {
+                    launch(CoroutineName("upload")) {
                         watch()
-                        pause(3000)
+                        pause(1000, "api.upload") // отправка
+                        throw IOException("сеть пропала")
                     }
-                    launch(CoroutineName("posts")) {
+                    launch(CoroutineName("draft")) {
                         watch()
-                        pause(3000)
-                    }
-                    launch(CoroutineName("avatar")) {
-                        watch()
-                        pause(1000)
-                        throw IOException("сервер картинок")
+                        pause(2000, "drafts.save") // в базу
+                        log("черновик сохранён")
                     }
                     bodyFinished()
                 }

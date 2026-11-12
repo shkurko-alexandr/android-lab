@@ -157,9 +157,9 @@ class ExperimentRunOfTopicsTest {
     fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
         val lanes = run(5, "error-up")
 
-        assertEquals(LaneStatus.FAILED, lanes["avatar"])
-        assertEquals(LaneStatus.CANCELLED, lanes["user"])
-        assertEquals(LaneStatus.FAILED, lanes["profile"])
+        assertEquals(LaneStatus.FAILED, lanes["upload"])
+        assertEquals(LaneStatus.CANCELLED, lanes["draft"])
+        assertEquals(LaneStatus.FAILED, lanes["editor"])
     }
 
     @Test
@@ -256,15 +256,21 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun exceptionExperimentsEndAsDescribed() {
-        val tries = run(7, "try-around-launch")
-        assertEquals(LaneStatus.FAILED, tries["outside"])
-        assertEquals(LaneStatus.COMPLETED, tries["inside"])
-        assertEquals(LaneStatus.FAILED, run(7, "async-fails-parent")["profile"])
+        assertEquals(LaneStatus.FAILED, run(7, "try-around-launch", step = 0)["upload"])
+        assertEquals(LaneStatus.COMPLETED, run(7, "try-around-launch", step = 1)["upload"])
+        val parent = run(7, "async-fails-parent")
+        assertEquals(LaneStatus.FAILED, parent["list"])
+        assertEquals(LaneStatus.FAILED, parent["editor"], "try вокруг await опоздал")
+        val frame = run(7, "coroutine-scope-rethrows")
+        assertEquals(LaneStatus.CANCELLED, frame["photo"])
+        assertEquals(LaneStatus.COMPLETED, frame["editor"], "try вокруг coroutineScope поймал ошибку")
+        assertTrue("показываю: не удалось открыть" in log(7, "coroutine-scope-rethrows"))
         assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
         val supervised = run(7, "supervisor-scope")
-        assertEquals(LaneStatus.FAILED, supervised["avatar"])
-        assertEquals(LaneStatus.COMPLETED, supervised["posts"])
-        assertEquals(LaneStatus.COMPLETED, supervised["profile"])
+        assertEquals(LaneStatus.FAILED, supervised["upload-2"])
+        assertEquals(LaneStatus.COMPLETED, supervised["upload-1"])
+        assertEquals(LaneStatus.COMPLETED, supervised["upload-3"])
+        assertEquals(LaneStatus.COMPLETED, supervised["editor"])
         val trap = run(7, "supervisor-job-trap")
         assertEquals(LaneStatus.CANCELLED, trap["B"])
         assertEquals(LaneStatus.FAILED, trap["parent"])
@@ -272,10 +278,9 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun childHandlerIsIgnoredAndErrorIsCaughtByRootHandler() {
-        assertTrue("handler корня: упал корень" in log(7, "handler-where", step = 0))
-        val child = log(7, "handler-where", step = 1)
-        assertTrue("handler parent: упал ребёнок" in child, "ошибку ребёнка ловит корень: $child")
-        assertTrue(child.none { it.startsWith("handler child") }, "handler ребёнка не спрашивают: $child")
+        val handled = log(7, "handler-where")
+        assertTrue("обработчик editor: сеть пропала" in handled, "ошибку ребёнка ловит корень: $handled")
+        assertTrue(handled.none { it.startsWith("обработчик upload") }, "обработчик ребёнка не спрашивают: $handled")
     }
 
     @Test

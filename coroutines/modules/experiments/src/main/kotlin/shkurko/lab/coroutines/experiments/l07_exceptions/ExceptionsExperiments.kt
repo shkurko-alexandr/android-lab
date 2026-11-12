@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -25,30 +26,32 @@ val exceptionsExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "try-around-launch",
-                title = "try и launch",
-                description = "«Снаружи»: try/catch вокруг launch ничего не ловит — launch сразу возвращается, " +
-                    "а ошибка случится позже, уже в корутине, и уйдёт в обработчик экрана (красная строка). " +
-                    "«Внутри»: ловим там, где ошибка случается, — корутина обработала её и завершилась ✓.",
+                title = "Отправка без сети",
+                description = "Корутина upload отправляет фото и через 1s падает: сеть пропала. В первом шаге try " +
+                    "стоит вокруг launch, во втором — внутри корутины. Что напишет лог в каждом шаге? Предскажи и " +
+                    "запусти оба.",
                 timeline = Timeline(logEnds = true),
                 steps = listOf(
-                    ExperimentStep("Снаружи") {
+                    ExperimentStep("try снаружи") {
                         try {
-                            scope.launch(CoroutineName("outside")) {
+                            scope.launch(CoroutineName("upload")) {
                                 watch()
-                                loadAvatar()
+                                pause(1000, "api.upload") // отправка
+                                throw IOException("сеть пропала")
                             }
                         } catch (e: IOException) {
-                            logPlain("поймали снаружи: ${e.message}")
+                            logPlain("показываю ошибку")
                         }
                         logPlain("try закончился")
                     },
-                    ExperimentStep("Внутри") {
-                        scope.launch(CoroutineName("inside")) {
+                    ExperimentStep("try внутри") {
+                        scope.launch(CoroutineName("upload")) {
                             watch()
                             try {
-                                loadAvatar()
+                                pause(1000, "api.upload") // отправка
+                                throw IOException("сеть пропала")
                             } catch (e: IOException) {
-                                log("поймали внутри: ${e.message}")
+                                log("показываю ошибку")
                             }
                         }
                     },
@@ -57,27 +60,25 @@ val exceptionsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "async-fails-parent",
-                title = "async рушит родителя",
-                description = "async — ребёнок \"parent\". Он падает через 0.5s, и родитель падает " +
-                    "СРАЗУ, не дожидаясь await: ошибка ребёнка идёт вверх по дереву. try вокруг " +
-                    "await не поможет — до него родитель не доживёт.",
+                title = "Фильтры не пришли",
+                description = "editor грузит список фильтров в async list и тем временем 1.5s читает фото. " +
+                    "api.filters() через 0.5s падает: сервер фильтров не отвечает. Вокруг await стоит try со " +
+                    "встроенными фильтрами. Что напишет лог? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("profile")) {
+                scope.launch(CoroutineName("editor")) {
                     watch()
-                    val name = CoroutineName("avatar")
-                    val avatar = async(name) {
+                    val list = async(CoroutineName("list")) {
                         watch()
-                        pause(500)
-                        throw IOException("сервер картинок")
+                        api.filters() // падает через 0.5s
                     }
-                    pause(1500, "loadPosts")
-                    val shown = try {
-                        avatar.await()
+                    pause(1500, "repo.photo") // читает фото
+                    val filters = try {
+                        list.await()
                     } catch (e: IOException) {
-                        "заглушка"
+                        "встроенные"
                     }
-                    log("показываю: $shown")
+                    log("показываю фильтры: $filters")
                 }
             },
 
@@ -105,30 +106,54 @@ val exceptionsExperiments = ExperimentTopic(
             },
 
             Experiment(
-                id = "supervisor-scope",
-                title = "supervisorScope",
-                description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0.5s, " +
-                    "но \"B\" и родитель работают дальше: ошибка остаётся у ребёнка. Её получает " +
-                    "обработчик экрана. Без supervisorScope упали бы все.",
+                id = "coroutine-scope-rethrows",
+                title = "Открыть редактор",
+                description = "editor открывает редактор функцией open(): в рамке coroutineScope корутина photo 1.5s " +
+                    "читает фото, а list грузит список фильтров — api.filters() через 0.5s падает. try стоит " +
+                    "вокруг open(). Что напишет лог про каждую корутину? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("profile")) {
+                scope.launch(CoroutineName("editor")) {
+                    watch()
+                    val opened = try {
+                        suspended("open") { open() }
+                    } catch (e: IOException) {
+                        "не удалось открыть"
+                    }
+                    log("показываю: $opened")
+                }
+            },
+
+            Experiment(
+                id = "supervisor-scope",
+                title = "Одно фото отклонили",
+                description = "editor отправляет три фото в supervisorScope, каждое — своей корутиной. upload-2 " +
+                    "через 0.5s падает: сервер отклонил файл. Остальные отправляются 1s. Что напишет лог про " +
+                    "каждую корутину? Предскажи и запусти.",
+                timeline = Timeline(logEnds = true),
+            ) {
+                scope.launch(CoroutineName("editor")) {
                     watch()
                     suspended("ждёт детей") {
                         supervisorScope {
-                            launch(CoroutineName("avatar")) {
+                            launch(CoroutineName("upload-1")) {
                                 watch()
-                                pause(500)
-                                throw IOException("сервер картинок")
+                                pause(1000, "api.upload") // отправка
+                                log("отправлено")
                             }
-                            launch(CoroutineName("posts")) {
+                            launch(CoroutineName("upload-2")) {
                                 watch()
-                                pause(1500)
-                                log("посты пришли")
+                                pause(500, "api.upload") // отправка
+                                throw IOException("файл отклонён")
+                            }
+                            launch(CoroutineName("upload-3")) {
+                                watch()
+                                pause(1000, "api.upload") // отправка
+                                log("отправлено")
                             }
                         }
                     }
-                    log("supervisorScope закончился")
+                    log("отправка закончилась")
                 }
             },
 
@@ -158,55 +183,43 @@ val exceptionsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "handler-where",
-                title = "Где нужен handler",
-                description =
-                    "«У корня»: handler у launch верхнего уровня ловит его ошибку. «У ребёнка»: handler и у " +
-                        "parent, и у child, но срабатывает только у parent — ошибка ребёнка идёт вверх до корня, и " +
-                        "ловят её там. Поймать на месте — try/catch внутри ребёнка.",
+                title = "Обрыв при отправке",
+                description = "Обработчики стоят у корневой корутины editor и у её ребёнка upload. upload через 1s " +
+                    "падает: сеть пропала. Что напишет лог? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
-                steps = listOf(
-                    ExperimentStep("У корня") {
-                        val handler =
-                            CoroutineExceptionHandler { _, e ->
-                                logPlain("handler корня: ${e.message}")
-                            }
-                        scope.launch(handler + CoroutineName("root")) {
-                            watch()
-                            pause(500)
-                            throw IOException("упал корень")
-                        }
-                    },
-                    ExperimentStep("У ребёнка") {
-                        val parentHandler =
-                            CoroutineExceptionHandler { _, e ->
-                                logPlain("handler parent: ${e.message}")
-                            }
-                        val childHandler =
-                            CoroutineExceptionHandler { _, e ->
-                                logPlain("handler child: ${e.message}")
-                            }
-                        val parent = parentHandler +
-                            CoroutineName("parent")
-                        scope.launch(parent) {
-                            watch()
-                            val child = childHandler +
-                                CoroutineName("child")
-                            launch(child) {
-                                watch()
-                                pause(1000)
-                                throw IOException("упал ребёнок")
-                            }
-                            bodyFinished()
-                        }
-                    },
-                ),
-            ),
+            ) {
+                val atRoot =
+                    CoroutineExceptionHandler { _, e ->
+                        logPlain("обработчик editor: ${e.message}")
+                    }
+                val atChild =
+                    CoroutineExceptionHandler { _, e ->
+                        logPlain("обработчик upload: ${e.message}")
+                    }
+                scope.launch(atRoot + CoroutineName("editor")) {
+                    watch()
+                    launch(atChild + CoroutineName("upload")) {
+                        watch()
+                        pause(1000, "api.upload") // отправка
+                        throw IOException("сеть пропала")
+                    }
+                    bodyFinished()
+                }
+            },
         )
     }
 }
 
-/** Аватарка с сервера картинок: через 1s — ошибка. */
-private suspend fun Tracer.loadAvatar() {
-    pause(1000, "загрузка")
-    throw IOException("сервер картинок")
+/** Открыть редактор: фото и список фильтров вместе — всё или ничего. */
+private suspend fun Tracer.open() = coroutineScope {
+    val photo = async(CoroutineName("photo")) {
+        watch()
+        pause(1500, "repo.photo") // читает фото
+        "фото"
+    }
+    val list = async(CoroutineName("list")) {
+        watch()
+        api.filters() // падает через 0.5s
+    }
+    "${photo.await()} и ${list.await()}"
 }
