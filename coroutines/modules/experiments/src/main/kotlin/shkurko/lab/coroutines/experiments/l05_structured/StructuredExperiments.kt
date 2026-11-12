@@ -94,61 +94,43 @@ val structuredExperiments = ExperimentTopic(
 
             Experiment(
                 id = "cancel-down",
-                title = "Отмена идёт вниз",
-                description = "Корутина \"feed\": ребёнок \"images\" с внуком \"preview\" и ребёнок \"posts\". " +
-                    "Шаг «Отменить родителя» отменяет \"feed\", шаг «Отменить ребёнка» — только \"images\". " +
-                    "Кто остановится в каждом шаге? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
-                steps = listOf(
-                    ExperimentStep("Отменить родителя") {
-                        val feed = scope.launch(CoroutineName("feed")) {
+                title = "Две отмены в дереве",
+                description = "editor — работа экрана: у неё дети upload и filter, у filter — свой ребёнок " +
+                    "preview. Через 1s editor отменяет upload, через 2s user закрывает экран: editor.cancel(). " +
+                    "Родитель завершается после детей, поэтому его ✕ в логе — последний. Кто остановится после " +
+                    "каждой отмены? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
+            ) {
+                val editor = scope.launch(
+                    CoroutineName("editor"),
+                ) {
+                    watch()
+                    val upload = launch(
+                        CoroutineName("upload"),
+                    ) {
+                        watch()
+                        pause(4000)
+                    }
+                    launch(CoroutineName("filter")) {
+                        watch()
+                        launch(CoroutineName("preview")) {
                             watch()
-                            launch(CoroutineName("images")) {
-                                watch()
-                                launch(CoroutineName("preview")) {
-                                    watch()
-                                    pause(3000)
-                                }
-                                pause(3000)
-                            }
-                            launch(CoroutineName("posts")) {
-                                watch()
-                                pause(3000)
-                            }
-                            bodyFinished()
+                            pause(4000)
                         }
-                        scope.launch(CoroutineName("canceller")) {
-                            watch()
-                            pause(1000)
-                            log("feed.cancel()")
-                            feed.cancel()
-                        }
-                    },
-                    ExperimentStep("Отменить ребёнка") {
-                        scope.launch(CoroutineName("feed")) {
-                            watch()
-                            val images = launch(
-                                CoroutineName("images"),
-                            ) {
-                                watch()
-                                launch(CoroutineName("preview")) {
-                                    watch()
-                                    pause(3000)
-                                }
-                                pause(3000)
-                            }
-                            launch(CoroutineName("posts")) {
-                                watch()
-                                pause(3000)
-                            }
-                            pause(1000)
-                            log("images.cancel()")
-                            images.cancel()
-                            bodyFinished()
-                        }
-                    },
-                ),
-            ),
+                        pause(4000)
+                    }
+                    pause(1000)
+                    log("отменяю upload")
+                    upload.cancel()
+                    bodyFinished()
+                }
+                scope.launch(CoroutineName("user")) {
+                    watch()
+                    pause(2000)
+                    log("закрыл экран")
+                    editor.cancel()
+                }
+            },
 
             Experiment(
                 id = "error-up",
@@ -289,32 +271,34 @@ val structuredExperiments = ExperimentTopic(
 
             Experiment(
                 id = "broken-tree",
-                title = "Job() рвёт дерево",
-                description = "Корутина \"feed\" запускает \"posts\" обычным launch, а \"stats\" — через " +
-                    "launch(Job()). Через 1s \"feed\" отменяют. Кто из двоих остановится, а кто будет писать " +
-                    "«ещё работаю»? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 5.seconds, logEnds = true),
+                title = "Закрыли редактор",
+                description =
+                    "editor — работа экрана: upload она запускает обычным launch, а stats — через launch(Job()). " +
+                        "Через 1.5s user закрывает экран: editor.cancel(). Что напишет лог каждой корутины? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
-                val feed = scope.launch(CoroutineName("feed")) {
+                val editor = scope.launch(
+                    CoroutineName("editor"),
+                ) {
                     watch()
-                    launch(CoroutineName("posts")) {
+                    launch(CoroutineName("upload")) {
                         watch()
                         pause(4000)
                     }
                     launch(Job() + CoroutineName("stats")) {
                         watch()
-                        repeat(3) {
+                        repeat(3) { i ->
                             pause(1000)
-                            log("ещё работаю")
+                            log("статистика ${i + 1} ушла")
                         }
                     }
                     bodyFinished()
                 }
-                scope.launch(CoroutineName("canceller")) {
+                scope.launch(CoroutineName("user")) {
                     watch()
                     pause(1500)
-                    log("feed.cancel()")
-                    feed.cancel()
+                    log("закрыл экран")
+                    editor.cancel()
                 }
             },
 

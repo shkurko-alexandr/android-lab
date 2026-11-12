@@ -7,7 +7,10 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 5 — как корутина узнаёт об отмене, что успевает убрать и как отмена идёт по дереву. */
+/**
+ * Модуль 5 — как корутина узнаёт об отмене, что успевает убрать и как отмена идёт по дереву. Сквозной пример — редактор
+ * фото из модулей 0 и 4: фильтр `blur`, отправка фото, черновик, статистика.
+ */
 internal val cancellationModule: LessonModule by lazy {
     LessonModule(
         number = 5,
@@ -17,14 +20,15 @@ internal val cancellationModule: LessonModule by lazy {
     )
 }
 
-private val cancelSetsFlag = Claim(
-    "`cancel()` только ставит флаг; его замечают suspend-вызовы библиотеки, код без них идёт до конца",
+private val cancelStopsAtSuspend = Claim(
+    "отменённая корутина останавливается только в suspend-вызове библиотеки корутин",
 )
-private val loopChecksFlag = Claim("долгий цикл проверяет флаг сам: `ensureActive()` или `isActive`")
+private val loopChecksItself =
+    Claim("долгий цикл без suspend-вызовов проверяет отмену сам на каждом шаге: `ensureActive()` или `isActive`")
 
 /*
- * Ситуация «отменил, а он считает» → кооперативная отмена → опыт: цикл с delay и цикл со счётом → ensureActive и
- * isActive → опыт: цикл с проверкой → проверь себя.
+ * Ситуация «отменил, а он считает» → кооперативная отмена → опыт: отправка и фильтр под одной отменой → ensureActive
+ * и isActive → опыт: фильтр с проверкой → проверь себя: suspend, блокирующий вызов и isActive в цикле.
  */
 private val cancelIsRequest = Lesson(
     number = 14,
@@ -33,23 +37,23 @@ private val cancelIsRequest = Lesson(
     question = "Почему после cancel() корутина иногда работает дальше?",
     goal = "написать долгий цикл так, чтобы он останавливался по cancel().",
     introduces = listOf(Concepts.cooperativeCancellation, Concepts.ensureActive),
-    claims = listOf(cancelSetsFlag, loopChecksFlag),
+    claims = listOf(cancelStopsAtSuspend, loopChecksItself),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "cancel-did-not-stop-situation",
                 title = "Отменил, а он считает",
                 subtitle = "ситуация",
-                definition = "Лента строит превью картинок на Default — 3s счёта. Пользователь ушёл с экрана, " +
-                    "вызвали `job.cancel()`.\n" +
-                    "А процессор ещё 2s греется: цикл досчитал превью до конца, будто отмены не было. Почему?",
+                definition = "Редактор фото. Фильтр `blur` обрабатывает 6 фото на `Dispatchers.Default`, по " +
+                    "0.5s счёта на каждое. Пользователь передумал и нажал «Отмена» — вызвали `job.cancel()`.\n" +
+                    "А фильтр работает дальше: цикл обработал все 6 фото, будто отмены не было. Почему?",
                 code = """
                     job = scope.launch(
                         Dispatchers.Default,
                     ) {
-                        for (img in images) preview(img)
+                        for (photo in photos) blur(photo)
                     }
-                    // пользователь ушёл
+                    // нажали «Отмена»
                     job.cancel()
                 """.trimIndent(),
             ),
@@ -59,107 +63,101 @@ private val cancelIsRequest = Lesson(
                 id = "cooperative-cancellation-first-look",
                 title = "Cooperative Cancellation",
                 subtitle = "кооперативная отмена",
-                definition = "`cancel()` корутину не обрывает, а только ставит ей флаг \"отменена\". " +
-                    "Остановиться корутина должна сама.\n" +
-                    "Флаг проверяют suspend-вызовы из библиотеки: `delay`, `join`, `withContext`. В отменённой " +
-                    "корутине они не ждут, а сразу выходят — и корутина заканчивается.\n" +
-                    "**Цикл без suspend-вызовов флаг не видит** и идёт до конца.",
-                analogy = "Сказал повару \"не надо\", а он в наушниках и дожаривает заказ.",
+                definition = "`cancel()` корутину не обрывает, а только помечает отменённой. Остановиться она " +
+                    "должна сама — поэтому отмену называют кооперативной.\n" +
+                    "Отмену проверяют suspend-вызовы библиотеки корутин, например `delay`. В отменённой " +
+                    "корутине они обрывают ожидание сразу и останавливают её.\n" +
+                    "**Цикл без suspend-вызовов отмену не замечает** и идёт до конца.",
+                analogy = "Заказ отменили, а повар в наушниках и дожаривает: узнает об отмене, только когда " +
+                    "снимет наушники.",
             ),
-            serves = listOf(cancelSetsFlag),
+            serves = listOf(cancelStopsAtSuspend),
         ),
-        Experiment(
-            6,
-            "cpu-loop-ignores-cancel",
-            description = "Два цикла по 6 шагов на Default: \"download\" на каждом шаге ждёт delay(500), " +
-                "\"previews\" считает 0.5s. Через 1.2s обоих отменяют. Что напишет лог каждого цикла после " +
-                "отмены? Предскажи и запусти.",
-            serves = listOf(cancelSetsFlag),
-        ),
+        Experiment(6, "cpu-loop-ignores-cancel", serves = listOf(cancelStopsAtSuspend)),
         Own(
             TheoryCard(
                 id = "ensure-active-first-look",
                 title = "ensureActive",
-                subtitle = "проверить флаг самому",
-                definition = "В долгом цикле без suspend-вызовов флаг проверяют сами, на каждом шаге:\n" +
-                    "• `ensureActive()` — если отменили, корутина останавливается прямо здесь;\n" +
-                    "• `isActive` — флаг как `Boolean`: выйти из цикла по-своему, `while (isActive)`.\n" +
-                    "Блокирующий вызов (`Thread.sleep`, чтение файла) флаг тоже не видит: держит поток до конца.",
-                analogy = "Повар снимает наушники после каждой котлеты — и слышит \"не надо\".",
+                subtitle = "проверить отмену самому",
+                definition = "Долгий цикл без suspend-вызовов проверяет отмену сам, в начале каждого шага:\n" +
+                    "• `ensureActive()` останавливает отменённую корутину прямо здесь — тем же способом, что и " +
+                    "suspend-вызов;\n" +
+                    "• `isActive` внутри корутины — её собственный, как `job.isActive` в уроке " +
+                    "${lessonNumber("launch-and-job")}: после отмены он `false`, и из цикла можно выйти по-своему.",
+                analogy = "Повар снимает наушники после каждой котлеты — и слышит, что заказ отменили.",
                 code = """
-                    for (img in images) {
+                    for (photo in photos) {
                         ensureActive()
-                        preview(img)
+                        blur(photo)
                     }
                 """.trimIndent(),
             ),
-            serves = listOf(loopChecksFlag),
+            serves = listOf(loopChecksItself),
         ),
-        Experiment(
-            6,
-            "loop-checks-cancel",
-            description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1.2s " +
-                "корутину отменяют. Сколько шагов успеет записать лог? Предскажи и запусти.",
-            serves = listOf(loopChecksFlag),
-        ),
+        Experiment(6, "loop-checks-cancel", serves = listOf(loopChecksItself)),
         Own(
             TheoryCard(
                 id = "which-loop-stops-check",
-                title = "Какой остановится",
+                title = "Какие остановятся",
                 subtitle = "проверь себя",
-                question = "Корутину отменили на 1-й секунде. Какие циклы остановятся? `api.load` ждёт сеть " +
-                    "suspend-вызовом библиотеки, `blur` считает 1s.",
+                question = "Каждый цикл отменили посреди работы. Какие остановятся, не дойдя до конца? " +
+                    "`api.upload` ждёт ответа suspend-вызовом библиотеки корутин, `sdk.upload` — блокирующим вызовом.",
                 code = "// 1\n" +
-                    "repeat(5) { api.load(it) }\n" +
+                    "for (p in photos) api.upload(p)\n" +
                     "// 2\n" +
-                    "repeat(5) { Thread.sleep(1000) }\n" +
+                    "for (p in photos) sdk.upload(p)\n" +
                     "// 3\n" +
-                    "while (isActive) blur(next())",
-                definition = "1. Да: suspend-вызов библиотеки внутри `api.load` видит флаг и выходит.\n" +
-                    "2. Нет: `Thread.sleep` флаг не видит — проспит все 5s.\n" +
+                    "while (isActive) blur(nextPhoto())",
+                definition = "1. Да: suspend-вызов внутри `api.upload` заметит отмену.\n" +
+                    "2. Нет: блокирующий вызов отмену не проверяет — уйдут все фото.\n" +
                     "3. Да, после текущего `blur`: `isActive` станет `false`, и цикл выйдет.",
             ),
-            serves = listOf(cancelSetsFlag, loopChecksFlag),
+            serves = listOf(cancelStopsAtSuspend, loopChecksItself),
         ),
     ),
 )
 
 private val cancelIsException = Claim(
-    "отмена доходит до кода исключением `CancellationException` из suspend-вызова; `catch (e: Exception)` " +
-        "и `runCatching` ловят и его — корутина идёт дальше",
+    "отмена доходит до кода исключением `CancellationException` из suspend-вызова и тихо завершает корутину",
+)
+private val catchSwallowsCancel = Claim(
+    "`catch (e: Exception)` ловит и `CancellationException`, а `catch (e: IOException)` пропускает его",
 )
 private val finallyNeedsNonCancellable = Claim(
-    "`finally` выполняется и при отмене, но suspend-вызов в нём сразу бросит; уборке с ожиданием нужен " +
+    "в `finally` отменённой корутины suspend-вызов сразу бросает, поэтому уборку с ожиданием оборачивают в " +
         "`withContext(NonCancellable)`",
 )
 
 /*
- * Ситуация «отменённая корутина затёрла ленту» → CancellationException → опыт: catch глотает отмену → finally и
- * NonCancellable → опыт: уборка в finally → проверь себя.
+ * Ситуация «отменил — и увидел ошибку» → CancellationException → catch (e: Exception) ловит и его → опыт: catch
+ * Exception и catch IOException → finally и NonCancellable → опыт: черновик в finally → проверь себя: обычный и
+ * suspend-вызов в finally.
  */
 private val cancellationCleanup = Lesson(
     number = 15,
     id = "cancellation-cleanup",
     title = "CancellationException и чистка",
-    question = "Как отмена доходит до кода и что успеть убрать, когда корутину отменили?",
-    goal = "не проглотить отмену в catch и довести уборку в finally до конца.",
+    question = "Как отмена проходит через try, catch и finally?",
+    goal = "написать try / catch / finally так, чтобы отмена не терялась, а уборка доходила до конца.",
     introduces = listOf(Concepts.cancellationException, Concepts.finallyCleanup, Concepts.nonCancellable),
-    claims = listOf(cancelIsException, finallyNeedsNonCancellable),
+    claims = listOf(cancelIsException, catchSwallowsCancel, finallyNeedsNonCancellable),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "cancelled-but-alive-situation",
-                title = "Отменили, а она жива",
+                title = "Ошибка после «Отмены»",
                 subtitle = "ситуация",
-                definition = "Ушёл с экрана во время загрузки ленты — scope отменил корутину. А она записала " +
-                    "в кэш пустой список и затёрла сохранённую ленту.\n" +
-                    "Как отменённая корутина дошла до следующей строки?",
+                definition = "Редактор фото. Пользователь отправлял фото и передумал — нажал «Отмена», " +
+                    "корутину отменили.\n" +
+                    "А приложение показало «Не удалось отправить». Пользователь ничего не сломал: отменил сам. " +
+                    "Почему отменённая корутина показала ошибку?",
                 code = """
-                    scope.launch {
-                        val feed = runCatching {
-                            loadFeed()
-                        }.getOrDefault(emptyList())
-                        cache.write(feed) // не suspend
+                    job = scope.launch {
+                        try {
+                            api.upload(photo)
+                        } catch (e: Exception) {
+                            showError(e)
+                        }
                     }
                 """.trimIndent(),
             ),
@@ -169,119 +167,123 @@ private val cancellationCleanup = Lesson(
                 id = "cancellation-exception-first-look",
                 title = "CancellationException",
                 subtitle = "отмена — исключение",
-                definition = "Отменённая корутина останавливается исключением: suspend-вызов бросает " +
-                    "`CancellationException`, оно летит наверх и завершает корутину. Это не ошибка — в лог " +
-                    "его не пишут.\n" +
-                    "Но это `Exception`: `catch (e: Exception)` и `runCatching { }` (тот же `try` одной " +
-                    "строкой) ловят и его — и корутина работает дальше.\n" +
-                    "Ловить конкретные ошибки (`IOException`) — или бросать отмену дальше, как в коде.",
+                definition = "Отменённую корутину останавливает это исключение. Его бросает suspend-вызов или " +
+                    "`ensureActive()`, заметив отмену (урок ${lessonNumber(
+                        "cancel-is-request",
+                    )}), и оно летит наверх.\n" +
+                    "Это не ошибка, а штатная остановка: библиотека корутин его узнаёт и ошибкой не считает. " +
+                    "Долетев до `launch`, исключение тихо завершает корутину.",
                 code = """
-                    try {
-                        loadFeed()
-                    } catch (e: CancellationException) {
-                        throw e // отмену — дальше
-                    } catch (e: Exception) {
-                        showError(e)
+                    scope.launch {
+                        // «Отмена» во время upload:
+                        // upload бросит исключение отмены
+                        api.upload(photo)
+                        showDone() // не выполнится
                     }
                 """.trimIndent(),
-                analogy = "Пожарная тревога — не авария в цеху: её не гасят, а выходят из здания.",
             ),
-            serves = listOf(cancelIsException),
-        ),
-        Experiment(
-            6,
-            "catch-swallows-cancel",
-            description = "Обе корутины грузят ленту 3s, через 1s их отменяют. \"swallow\" ловит Exception, " +
-                "\"fixed\" — только IOException; после загрузки обе пишут ленту в кэш. Что напишет в лог " +
-                "каждая? Предскажи и запусти.",
             serves = listOf(cancelIsException),
         ),
         Own(
             TheoryCard(
-                id = "finally-non-cancellable-first-look",
-                title = "finally и NonCancellable",
-                subtitle = "уборка при отмене",
-                definition = "`finally` выполняется и при отмене — место убрать спиннер или закрыть файл.\n" +
-                    "Но корутина уже отменена: suspend-вызов в `finally` сразу бросит исключение. Уборке с " +
-                    "ожиданием (записать в базу) нужен `withContext(NonCancellable)`: блок доработает до " +
-                    "конца.\n" +
-                    "Только для короткой уборки: отменить блок уже нельзя, и уход с экрана будет его ждать.",
-                analogy = "Закрывая магазин, кассу досчитывают, даже если свет уже гасят.",
+                id = "catch-exception-catches-cancel",
+                title = "catch и отмена",
+                subtitle = "Exception ловит и её",
+                definition = "Исключение отмены — тоже `Exception`. Поэтому `catch (e: Exception)` ловит и " +
+                    "его: до `launch` оно не долетает, и отменённая корутина идёт дальше — в `showError`.\n" +
+                    "Ловят конкретные ошибки: у сети — `IOException`. Отмена пролетит мимо такого `catch`. Если " +
+                    "ловить надо всё, исключение отмены ловят первым и бросают дальше — `throw e`.",
+                analogy = "Пожарная тревога — не авария в цеху: её не гасят, а выходят из здания.",
                 code = """
                     try {
-                        show(loadFeed())
+                        api.upload(photo)
+                    } catch (e: IOException) {
+                        showError(e) // только сеть
+                    }
+                """.trimIndent(),
+            ),
+            serves = listOf(catchSwallowsCancel),
+        ),
+        Experiment(6, "catch-swallows-cancel", serves = listOf(cancelIsException, catchSwallowsCancel)),
+        Own(
+            TheoryCard(
+                id = "finally-non-cancellable-first-look",
+                title = "finally и NonCancellable",
+                subtitle = "уборка после отмены",
+                definition = "В `finally` убирают за собой: прячут спиннер, сохраняют черновик. Но если корутину " +
+                    "отменили, suspend-вызов библиотеки в `finally` сразу бросит исключение отмены, и уборка " +
+                    "оборвётся.\n" +
+                    "Уборку с ожиданием оборачивают в `withContext` с `NonCancellable`. Отмену корутина узнаёт " +
+                    "от своего `Job`, а `NonCancellable` — `Job`, который отменить нельзя: блок доработает до конца.",
+                code = """
+                    try {
+                        api.upload(photo)
                     } finally {
                         withContext(NonCancellable) {
-                            db.saveSeen(seen) // suspend
+                            drafts.save(photo) // suspend
                         }
                     }
                 """.trimIndent(),
             ),
             serves = listOf(finallyNeedsNonCancellable),
         ),
-        Experiment(
-            6,
-            "finally-non-cancellable",
-            description = "Обе корутины ждут 3s, через 1s их отменяют; в finally каждая сохраняет данные — " +
-                "delay(500) вместо записи в базу: \"plain\" — просто так, \"safe\" — в " +
-                "withContext(NonCancellable). Что напишет в лог каждая? Предскажи и запусти.",
-            serves = listOf(finallyNeedsNonCancellable),
-        ),
+        Experiment(6, "finally-non-cancellable", serves = listOf(finallyNeedsNonCancellable)),
         Own(
             TheoryCard(
-                id = "two-cancel-bugs-check",
-                title = "Две ошибки",
+                id = "what-runs-after-cancel-check",
+                title = "Что выполнится",
                 subtitle = "проверь себя",
-                question = "Корутину отменяют во время `loadFeed()`. Что пойдёт не так? `saveSeen` — " +
-                    "suspend.",
+                question = "Отправку отменили во время `api.upload`. Что из `finally` выполнится? `file.delete()` — " +
+                    "обычный вызов, `drafts.save` ждёт базу через библиотеку корутин.",
                 code = """
                     try {
-                        show(loadFeed())
-                    } catch (e: Exception) {
-                        showError(e)
+                        api.upload(photo)
                     } finally {
-                        db.saveSeen(seen)
+                        file.delete() // временный файл
+                        drafts.save(photo) // suspend
                     }
                 """.trimIndent(),
-                definition = "1. `catch` поймает отмену: пользователь увидит ошибку, которой не было.\n" +
-                    "2. `saveSeen` в `finally` сразу бросит исключение и ничего не запишет.",
+                definition = "• `file.delete()` — да: обычный вызов отмену не проверяет.\n" +
+                    "• `drafts.save` — нет: suspend-вызов отменённой корутины сразу бросит исключение отмены.",
             ),
-            serves = listOf(cancelIsException, finallyNeedsNonCancellable),
+            serves = listOf(finallyNeedsNonCancellable),
         ),
     ),
 )
 
 private val timeoutCancelsBlock = Claim(
-    "`withTimeout` отменяет блок, не успевший в срок, и бросает `TimeoutCancellationException` — это " +
-        "отмена, в `launch` она тихая; `withTimeoutOrNull` возвращает `null`",
+    "`withTimeout` отменяет блок, не успевший в срок, и бросает `TimeoutCancellationException` — исключение отмены",
 )
-private val timeoutIsRequest = Claim(
-    "таймаут — та же просьба: блок, который не проверяет отмену, досчитает, и `withTimeout` вернёт " +
-        "результат позже срока",
+private val timeoutOrNullFallback = Claim(
+    "`withTimeoutOrNull` в срок вместо исключения возвращает `null`, и корутина идёт дальше к запасному варианту",
 )
 
 /*
- * Ситуация «запрос висит» → withTimeout и withTimeoutOrNull → опыт: таймаут и OrNull → таймаут — та же отмена
- * → опыт: глухой цикл под таймаутом → проверь себя.
+ * Ситуация «сервер молчит» → withTimeout → опыт: спиннер остался → withTimeoutOrNull → опыт: встроенные фильтры →
+ * проверь себя: таймаут над blur без suspend-вызовов (перенос урока 14: таймер только помечает блок отменённым).
  */
 private val timeouts = Lesson(
     number = 16,
     id = "timeouts",
     title = "Таймауты",
     question = "Как не ждать ответ дольше заданного времени?",
-    goal = "ограничить ожидание через withTimeoutOrNull, показать запасной вариант и не ждать от " +
-        "таймаута, что он оборвёт блок без проверок отмены.",
+    goal = "ограничить ожидание ответа и показать запасной вариант.",
     introduces = listOf(Concepts.timeout),
-    claims = listOf(timeoutCancelsBlock, timeoutIsRequest),
+    claims = listOf(timeoutCancelsBlock, timeoutOrNullFallback),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "request-hangs-situation",
-                title = "Запрос висит",
+                title = "Сервер молчит",
                 subtitle = "ситуация",
-                definition = "Сервер под нагрузкой не отвечает, и спиннер ленты крутится 30s — пока не " +
-                    "сдастся сеть.\n" +
-                    "Хочется ждать не больше 3s, а дальше показать ленту из кэша. Как оборвать ожидание?",
+                definition = "Редактор фото загружает с сервера список фильтров. Сервер под нагрузкой молчит, " +
+                    "и спиннер крутится 30s — пока не сдастся сеть.\n" +
+                    "Хочется ждать не больше 2s, а потом показать встроенные фильтры. Как ограничить ожидание?",
+                code = """
+                    showSpinner()
+                    val filters = api.filters() // 30s
+                    show(filters)
+                """.trimIndent(),
             ),
         ),
         Own(
@@ -289,103 +291,97 @@ private val timeouts = Lesson(
                 id = "with-timeout-first-look",
                 title = "withTimeout",
                 subtitle = "отмена по таймеру",
-                definition = "`withTimeout(3000) { … }` отменяет блок, если он не успел за 3000ms, и бросает " +
-                    "`TimeoutCancellationException` — это тоже отмена.\n" +
-                    "`withTimeoutOrNull` вместо исключения вернёт `null` — удобно для запасного варианта.\n" +
-                    "Непойманный таймаут в `launch` тихо завершит корутину: отмена — не ошибка, в лог её не " +
-                    "пишут. Спиннер останется.",
-                analogy = "Будильник на ожидание: зазвонил — бросаешь ждать и идёшь к плану Б.",
+                definition = "`withTimeout` ждёт блок не дольше срока — здесь 2s. Не успел — отменяет блок и " +
+                    "бросает исключение отмены.\n" +
+                    "Дальше всё как в уроке ${lessonNumber("cancellation-cleanup")}: непойманное, оно тихо " +
+                    "завершит корутину.",
                 code = """
-                    val feed = withTimeoutOrNull(3000) {
-                        api.load()
-                    } ?: cache.feed()
+                    // не успел за 2s — бросит
+                    // TimeoutCancellationException,
+                    // наследник CancellationException
+                    val filters = withTimeout(2.seconds) {
+                        api.filters()
+                    }
                 """.trimIndent(),
             ),
             serves = listOf(timeoutCancelsBlock),
         ),
-        Experiment(
-            6,
-            "with-timeout",
-            description = "Обе корутины грузят ленту 3s с лимитом 1s (а не 3 — чтобы не ждать): " +
-                "\"timeout\" — в withTimeout, \"orNull\" — в withTimeoutOrNull. Что каждая напишет в лог и " +
-                "будет ли ошибка? Предскажи и запусти.",
-            serves = listOf(timeoutCancelsBlock),
-        ),
+        Experiment(6, "with-timeout", serves = listOf(timeoutCancelsBlock)),
         Own(
             TheoryCard(
-                id = "timeout-is-cancellation",
-                title = "Таймаут — та же отмена",
-                subtitle = "и тоже просьба",
-                definition = "Таймер только ставит блоку флаг \"отменён\", как `cancel()` в уроке " +
-                    "${lessonNumber("cancel-is-request")}.\n" +
-                    "Блок с suspend-вызовами остановится вовремя. Цикл без проверок или блокирующий вызов " +
-                    "досчитают до конца — и `withTimeout` может вернуть результат позже срока, будто таймаута не " +
-                    "было.",
+                id = "with-timeout-or-null-first-look",
+                title = "withTimeoutOrNull",
+                subtitle = "запасной вариант",
+                definition = "`withTimeoutOrNull` так же отменяет блок в срок, но вместо исключения возвращает " +
+                    "`null`. Корутина идёт дальше, и через `?:` можно подставить запасной вариант — встроенные " +
+                    "фильтры.",
+                analogy = "Ждёшь друга у входа до семи, а потом идёшь в кино один.",
+                code = """
+                    val filters =
+                        withTimeoutOrNull(2.seconds) {
+                            api.filters()
+                        } ?: builtInFilters
+                """.trimIndent(),
             ),
-            serves = listOf(timeoutIsRequest),
+            serves = listOf(timeoutOrNullFallback),
         ),
-        Experiment(
-            6,
-            "timeout-deaf-loop",
-            description = "Цикл считает превью 3s на Default без проверок отмены, вокруг — withTimeout(1000). " +
-                "Когда завершится withTimeout и что будет в логе? Предскажи и запусти.",
-            serves = listOf(timeoutIsRequest),
-        ),
+        Experiment(6, "with-timeout-or-null", serves = listOf(timeoutOrNullFallback)),
         Own(
             TheoryCard(
                 id = "what-user-sees-check",
-                title = "Что увидит пользователь",
+                title = "Превью за 2s",
                 subtitle = "проверь себя",
-                question = "Сервер не отвечает. Что будет на экране через 5s?",
+                question = "Превью фильтра ждут не дольше 2s, иначе показывают оригинал. `blur` считает 3s, " +
+                    "suspend-вызовов в нём нет. Через сколько экран покажет хоть что-то?",
                 code = """
-                    scope.launch {
-                        showSpinner()
-                        val feed = withTimeout(3000) {
-                            api.load()
-                        }
-                        show(feed)
-                    }
+                    val shown =
+                        withTimeoutOrNull(2.seconds) {
+                            blur(photo) // 3s
+                        } ?: photo
+                    show(shown)
                 """.trimIndent(),
-                definition = "Вечный спиннер. Через 3s таймаут отменит корутину: `show` не выполнится, а " +
-                    "ошибки не будет — отмена тихая.\n" +
-                    "Нужен запасной вариант: `withTimeoutOrNull` и лента из кэша.",
+                definition = "Через 3s — и это фото с фильтром, а не оригинал. Таймер только помечает блок " +
+                    "отменённым, как `cancel()`, а `blur` без suspend-вызовов этого не заметит (урок " +
+                    "${lessonNumber("cancel-is-request")}): досчитает, и `withTimeoutOrNull` вернёт его результат.",
             ),
-            serves = listOf(timeoutCancelsBlock),
+            serves = listOf(timeoutOrNullFallback),
         ),
     ),
 )
 
-private val cancelGoesDown = Claim("корутины scope — дерево: отмена идёт вниз до внуков, отмена ребёнка вверх не идёт")
+private val cancelGoesDownOnly = Claim(
+    "отмена идёт по дереву вниз через все уровни, до внуков, но вверх — к родителю и братьям — не идёт",
+)
 private val treeBreaks = Claim(
-    "`launch(Job())` и `GlobalScope.launch` рвут дерево: отмена scope такую корутину не достанет",
+    "`launch(Job())` и `GlobalScope.launch` выпадают из дерева: отмена scope такую корутину не достанет",
 )
 
 /*
- * Ситуация «пережила экран» → structured concurrency → опыт: отмена родителя и отмена ребёнка → как дерево рвут
- * (Job(), GlobalScope) → опыт: сирота живёт → проверь себя. Что родитель ждёт детей — урок 7; здесь — всё дерево и
- * как его не порвать.
+ * Ситуация «пережила экран» → structured concurrency: отмена только вниз → опыт: отмена ребёнка, потом родителя → как
+ * дерево рвут (Job(), GlobalScope) → опыт: статистика без родителя → проверь себя. Что родитель ждёт детей и отменяет
+ * их — урок 7; здесь — всё дерево, направление отмены и как его не порвать.
  */
 private val coroutineTree = Lesson(
     number = 17,
     id = "coroutine-tree",
     title = "Дерево корутин",
-    question = "Почему отмены scope хватает, чтобы остановить всю работу экрана, и когда — нет?",
+    question = "Какую работу останавливает отмена scope экрана?",
     goal = "найти корутину, которая выпала из дерева и переживёт экран.",
     introduces = listOf(Concepts.coroutineTree),
-    claims = listOf(cancelGoesDown, treeBreaks),
+    claims = listOf(cancelGoesDownOnly, treeBreaks),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "upload-outlived-screen-situation",
                 title = "Пережила экран",
                 subtitle = "ситуация",
-                definition = "Экран ленты закрыли, `viewModelScope` отменился — загрузка ленты остановилась. А " +
-                    "отправка аналитики продолжает идти и через минуту пишет в уже закрытый экран.\n" +
-                    "Её тоже запускали из ViewModel. Почему отмена её не достала?",
+                definition = "Экран редактора закрыли, `viewModelScope` отменился — отправка фото остановилась. " +
+                    "А отправка статистики идёт дальше и через минуту пишет в закрытый экран.\n" +
+                    "Её запускает `sendStats()` из той же корутины ViewModel. Почему отмена её не достала?",
                 code = """
                     viewModelScope.launch {
-                        launch { loadFeed() }
-                        launch(Job()) { sendStats() }
+                        launch { upload(photo) }
+                        sendStats() // запускает корутину
                     }
                 """.trimIndent(),
             ),
@@ -395,67 +391,53 @@ private val coroutineTree = Lesson(
                 id = "structured-concurrency-first-look",
                 title = "Structured Concurrency",
                 subtitle = "структурная конкурентность",
-                definition = "Корутины scope — дерево: у каждой есть родитель.\n" +
-                    "• Родитель ждёт всех потомков, даже внуков, — как в уроке " +
-                    "${lessonNumber("launch-and-job")}.\n" +
-                    "• Отмена идёт вниз по всему дереву.\n" +
-                    "• Отмена ребёнка вверх не идёт: родитель и братья работают дальше.\n" +
-                    "Поэтому, отменив scope экрана, отменяешь всю его работу — ничего не теряется.",
-                analogy = "Рубильник щитка: опустил — погасло всё, что к нему подключено.",
+                definition = "Корутины scope образуют дерево: у запущенных прямо в scope родитель — сам scope, у " +
+                    "детей — свои дети. Это правило и называют structured concurrency.\n" +
+                    "Отмена идёт вниз, как в уроке ${lessonNumber(
+                        "launch-and-job",
+                    )}, но не только к детям, а через все " +
+                    "уровни — до внуков и глубже. А вверх она не идёт: отменили ребёнка — родитель и братья работают дальше.",
+                analogy = "Щиток: общий рубильник гасит всю квартиру, рубильник комнаты — только её свет.",
             ),
-            serves = listOf(cancelGoesDown),
+            serves = listOf(cancelGoesDownOnly),
         ),
-        Experiment(
-            5,
-            "cancel-down",
-            description = "Корутина \"feed\": ребёнок \"images\" с внуком \"preview\" и ребёнок \"posts\". " +
-                "Шаг «Отменить родителя» отменяет \"feed\", шаг «Отменить ребёнка» — \"images\". " +
-                "Кто остановится в каждом шаге? Предскажи и запусти.",
-            serves = listOf(cancelGoesDown),
-        ),
+        Experiment(5, "cancel-down", serves = listOf(cancelGoesDownOnly)),
         Own(
             TheoryCard(
                 id = "broken-tree-first-look",
                 title = "Как рвут дерево",
                 subtitle = "корутина без родителя",
-                definition = "• `launch(Job())` — новый `Job` становится родителем вместо внешней корутины: " +
-                    "она его не ждёт и не отменит.\n" +
-                    "• `GlobalScope.launch` — родителя нет вовсе.\n" +
-                    "Такую корутину отмена scope не достанет — утечка. Работе, которая должна пережить экран, " +
-                    "нужен свой scope — позже разберём.",
+                definition = "• `launch(Job())` — родителем новой корутины становится `Job()` из скобок (урок " +
+                    "${lessonNumber("coroutine-context")}), а у него родителя нет.\n" +
+                    "• `GlobalScope.launch` — `GlobalScope` никто не отменяет, родителя у корутины нет вовсе.\n" +
+                    "Такую корутину отмена scope не достанет, и она переживёт экран. Иногда это нужно нарочно — " +
+                    "как сделать правильно, разберём позже.",
                 analogy = "Лампу подключили к своей батарейке — рубильник щитка до неё не дотянется.",
             ),
             serves = listOf(treeBreaks),
         ),
-        Experiment(
-            5,
-            "broken-tree",
-            description = "Корутина \"feed\" запускает \"posts\" обычным launch, а \"stats\" — через " +
-                "launch(Job()). Через 1.5s \"feed\" отменяют. Что станет с \"posts\" и \"stats\"? " +
-                "Предскажи и запусти.",
-            serves = listOf(treeBreaks),
-        ),
+        Experiment(5, "broken-tree", serves = listOf(treeBreaks)),
         Own(
             TheoryCard(
                 id = "what-cancels-check",
                 title = "Что отменится",
                 subtitle = "проверь себя",
-                question = "Экран закрыли, `scope` отменён. Какие из трёх загрузок остановятся?",
+                question = "Экран закрыли, `scope` отменён. Какие из трёх работ остановятся?",
                 code = """
                     scope.launch {
-                        launch { loadPosts() }
+                        launch { upload(photo) }
                         launch(Job()) {
                             launch { sendStats() }
                         }
-                        GlobalScope.launch { sync() }
+                        GlobalScope.launch { syncDrafts() }
                     }
                 """.trimIndent(),
-                definition = "Только `loadPosts`.\n" +
-                    "• `sendStats` доработает: его родитель запущен с новым `Job()` и выпал из дерева, а " +
-                    "отмена идёт только вниз по дереву — до внука она не дойдёт.\n" +
-                    "• `sync` в `GlobalScope` — без родителя вовсе.",
+                definition = "Только `upload`.\n" +
+                    "• `sendStats` доработает: её корутина — ребёнок корутины с `Job()`, а та выпала из дерева. " +
+                    "Отмена scope не доходит ни до неё, ни до её детей.\n" +
+                    "• `syncDrafts` в `GlobalScope` — без родителя вовсе.",
             ),
-            serves = listOf(cancelGoesDown, treeBreaks),
+            serves = listOf(cancelGoesDownOnly, treeBreaks),
         ),
     ),
 )

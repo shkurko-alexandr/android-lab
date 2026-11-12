@@ -187,13 +187,23 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun orphanOfBrokenTreeOutlivesCancelledParentAndGlobalOutlivesCancelAll() {
         val tree = run(5, "broken-tree")
-        assertEquals(LaneStatus.CANCELLED, tree["feed"])
-        assertEquals(LaneStatus.CANCELLED, tree["posts"])
+        assertEquals(LaneStatus.CANCELLED, tree["editor"])
+        assertEquals(LaneStatus.CANCELLED, tree["upload"])
         assertEquals(LaneStatus.COMPLETED, tree["stats"])
         val global = run(5, "global-scope", betweenMs = 1_500)
         assertEquals(LaneStatus.CANCELLED, global["local"])
         // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
         assertNotEquals(LaneStatus.CANCELLED, global["global"], "«Отменить всё» не трогает GlobalScope")
+    }
+
+    @Test
+    fun cancelOfChildStaysBelowAndCancelOfParentReachesGrandchild() {
+        val ends = virtualLanes(5, "cancel-down", step = 0).associate { it.name to it.endMs }
+        // upload отменён в 1s, а брат filter и его ребёнок preview дожили до отмены editor в 2s
+        assertEquals(1_000L, ends["upload"])
+        assertEquals(2_000L, ends["filter"])
+        assertEquals(2_000L, ends["preview"])
+        assertEquals(LaneStatus.CANCELLED, run(5, "cancel-down")["editor"])
     }
 
     @Test
@@ -222,8 +232,22 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun cancellationExperimentsEndAsDescribed() {
         // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
-        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout")["orNull"])
-        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout")["timeout"])
+        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout")["catalog"])
+        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout-or-null")["catalog"])
+        assertTrue("показываю фильтры: встроенные" in log(6, "with-timeout-or-null"), "null — запасной вариант")
+        assertTrue("показываю ошибку" in log(6, "catch-swallows-cancel", step = 0), "catch (e: Exception) ловит отмену")
+        assertTrue(
+            "показываю ошибку" !in log(6, "catch-swallows-cancel", step = 1),
+            "отмена пролетает мимо IOException",
+        )
+        val drafts = snapshot(6, "finally-non-cancellable").log.filter { it.text == "черновик сохранён" }
+        assertEquals(
+            listOf("wrapped"),
+            drafts.map {
+                it.coroutine
+            },
+            "delay в finally бросает, NonCancellable доделывает",
+        )
         val children = run(6, "cancel-children")
         assertEquals(LaneStatus.CANCELLED, children["child A"])
         assertEquals(LaneStatus.COMPLETED, children["new child"])
@@ -510,7 +534,7 @@ class ExperimentRunOfTopicsTest {
             "2.run-blocking",
             "3.with-context-temporary", "4.default-busy", "4.reads-on-io", "4.unconfined", "4.immediate-compare",
             "4.limited-parallelism", "4.pipeline",
-            "6.cpu-loop-ignores-cancel", "6.blocking-cancel", "6.catch-swallows-cancel",
+            "6.cpu-loop-ignores-cancel", "6.blocking-cancel",
             "15.state-update",
             "9.race", "9.token-race", "9.atomic", "9.one-thread", "9.mutex", "9.immutable-snapshot", "11.flow-on",
             "16.callback-flow",

@@ -145,26 +145,27 @@
 
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
-| `cancel()` только ставит флаг; его замечают suspend-вызовы библиотеки, код без них идёт до конца | 14.2 «Cooperative Cancellation» | 14.3 `6/cpu-loop-ignores-cancel` | 14.6 «Какой остановится» |
-| долгий цикл проверяет флаг сам: `ensureActive()` или `isActive` | 14.4 «ensureActive» | 14.5 `6/loop-checks-cancel` | 14.6 «Какой остановится» |
+| отменённая корутина останавливается только в suspend-вызове библиотеки корутин | 14.2 «Cooperative Cancellation» | 14.3 `6/cpu-loop-ignores-cancel` | 14.6 «Какие остановятся» |
+| долгий цикл без suspend-вызовов проверяет отмену сам на каждом шаге: `ensureActive()` или `isActive` | 14.4 «ensureActive» | 14.5 `6/loop-checks-cancel` | 14.6 «Какие остановятся» |
 
 ### У15. CancellationException и чистка
 
-Вопрос — 15.1 «Отменили, а она жива».
+Вопрос — 15.1 «Ошибка после «Отмены»».
 
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
-| отмена доходит до кода исключением `CancellationException` из suspend-вызова; `catch (e: Exception)` и `runCatching` ловят и его — корутина идёт дальше | 15.2 «CancellationException» | 15.3 `6/catch-swallows-cancel` | 15.6 «Две ошибки» |
-| `finally` выполняется и при отмене, но suspend-вызов в нём сразу бросит; уборке с ожиданием нужен `withContext(NonCancellable)` | 15.4 «finally и NonCancellable» | 15.5 `6/finally-non-cancellable` | 15.6 «Две ошибки» |
+| отмена доходит до кода исключением `CancellationException` из suspend-вызова и тихо завершает корутину | 15.2 «CancellationException» | 15.4 `6/catch-swallows-cancel` | — |
+| `catch (e: Exception)` ловит и `CancellationException`, а `catch (e: IOException)` пропускает его | 15.3 «catch и отмена» | 15.4 `6/catch-swallows-cancel` | — |
+| в `finally` отменённой корутины suspend-вызов сразу бросает, поэтому уборку с ожиданием оборачивают в `withContext(NonCancellable)` | 15.5 «finally и NonCancellable» | 15.6 `6/finally-non-cancellable` | 15.7 «Что выполнится» |
 
 ### У16. Таймауты
 
-Вопрос — 16.1 «Запрос висит».
+Вопрос — 16.1 «Сервер молчит».
 
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
-| `withTimeout` отменяет блок, не успевший в срок, и бросает `TimeoutCancellationException` — это отмена, в `launch` она тихая; `withTimeoutOrNull` возвращает `null` | 16.2 «withTimeout» | 16.3 `6/with-timeout` | 16.6 «Что увидит пользователь» |
-| таймаут — та же просьба: блок, который не проверяет отмену, досчитает, и `withTimeout` вернёт результат позже срока | 16.4 «Таймаут — та же отмена» | 16.5 `6/timeout-deaf-loop` | — |
+| `withTimeout` отменяет блок, не успевший в срок, и бросает `TimeoutCancellationException` — исключение отмены | 16.2 «withTimeout» | 16.3 `6/with-timeout` | — |
+| `withTimeoutOrNull` в срок вместо исключения возвращает `null`, и корутина идёт дальше к запасному варианту | 16.4 «withTimeoutOrNull» | 16.5 `6/with-timeout-or-null` | 16.6 «Превью за 2s» |
 
 ### У17. Дерево корутин
 
@@ -172,8 +173,8 @@
 
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
-| корутины scope — дерево: отмена идёт вниз до внуков, отмена ребёнка вверх не идёт | 17.2 «Structured Concurrency» | 17.3 `5/cancel-down` | 17.6 «Что отменится» |
-| `launch(Job())` и `GlobalScope.launch` рвут дерево: отмена scope такую корутину не достанет | 17.4 «Как рвут дерево» | 17.5 `5/broken-tree` | 17.6 «Что отменится» |
+| отмена идёт по дереву вниз через все уровни, до внуков, но вверх — к родителю и братьям — не идёт | 17.2 «Structured Concurrency» | 17.3 `5/cancel-down` | 17.6 «Что отменится» |
+| `launch(Job())` и `GlobalScope.launch` выпадают из дерева: отмена scope такую корутину не достанет | 17.4 «Как рвут дерево» | 17.5 `5/broken-tree` | 17.6 «Что отменится» |
 
 ## Модуль 6. Ошибки
 
