@@ -7,4 +7,4 @@ import kotlinx.coroutines.CoroutineName
  * `CoroutineName` был бы незнакомым словом с оговоркой в каждом описании. После урока о контексте опыты пишут
  * `CoroutineName` прямо.
  */
-fun title(text: String): CoroutineName = CoroutineName(text)
+fun name(text: String): CoroutineName = CoroutineName(text)

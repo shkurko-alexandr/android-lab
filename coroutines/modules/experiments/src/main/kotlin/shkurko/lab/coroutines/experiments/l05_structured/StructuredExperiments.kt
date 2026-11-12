@@ -19,7 +19,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.trace.title
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 5: опыты для экрана.
 
@@ -43,20 +43,19 @@ val structuredExperiments = ExperimentTopic(
                     "все дети (точки \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
-                val name = title("parent")
-                val parent = scope.launch(name) {
+                val parent = scope.launch(name("parent")) {
                     watch()
-                    launch(title("child 1")) {
+                    launch(name("child 1")) {
                         watch()
                         pause(1000)
                         log("готов")
                     }
-                    launch(title("child 2")) {
+                    launch(name("child 2")) {
                         watch()
                         pause(2000)
                         log("готов")
                     }
-                    launch(title("child 3")) {
+                    launch(name("child 3")) {
                         watch()
                         pause(3000)
                         log("готов")
@@ -79,13 +78,13 @@ val structuredExperiments = ExperimentTopic(
             ) {
                 val screenScope = newScreenScope(scope)
                 repeat(3) { i ->
-                    screenScope.launch(title("load ${i + 1}")) {
+                    screenScope.launch(name("load ${i + 1}")) {
                         watch()
                         pause(3000)
                         log("готово")
                     }
                 }
-                scope.launch(title("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1000)
                     log("закрыл экран")

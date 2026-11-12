@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asContextElement
-import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -24,23 +23,18 @@ val contextExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "context-elements",
-                title = "Контекст по ключам",
-                description = "Контекст — набор элементов по ключам, как map: корутина \"feed\" достаёт через " +
-                    "context[Ключ] свой Job и имя, потом складывает контекст с CoroutineName(\"img\"). Какое " +
-                    "имя будет в сумме, какое — в самом context? Предскажи и запусти.",
+                title = "До launch и после",
+                description = "Контекст ctx собрали сами: в нём один элемент — имя \"feed\". Опыт ищет в нём Job, " +
+                    "потом запускает корутину с этим контекстом и ищет Job уже в ней. Найдётся ли Job до " +
+                    "launch и внутри корутины? Предскажи и запусти.",
                 timeline = null,
             ) {
-                scope.launch(CoroutineName("feed")) {
+                val ctx = CoroutineName("feed")
+                logPlain("до launch Job есть? ${ctx[Job] != null}")
+                scope.launch(ctx) {
                     watch()
-                    val context = coroutineContext
-                    val job = context[Job]
-                    log("Job активен: ${job?.isActive}")
-                    log("имя: ${context[CoroutineName]?.name}")
-                    val sum = context + CoroutineName("img")
-                    val first = sum[CoroutineName]?.name
-                    log("имя в сумме: $first")
-                    val second = context[CoroutineName]?.name
-                    log("имя в context: $second")
+                    val has = coroutineContext[Job] != null
+                    log("в корутине Job есть? $has")
                 }
             },
 
@@ -48,30 +42,32 @@ val contextExperiments = ExperimentTopic(
                 id = "inheritance",
                 title = "Дети корутины feed",
                 logThreads = true,
-                description = "Корутина \"feed\" на Default запускает двух детей: первый — без своего " +
-                    "имени, второй — с CoroutineName(\"img\"). Какое имя и чей Job у первого, на каких потоках " +
-                    "пойдут оба? Предскажи и запусти.",
+                description = "Корутина \"feed\" идёт на Default (в логе его потоки — worker-N, у детей они могут " +
+                    "быть разными) и запускает двух детей: первому в launch не передали ничего, второму — имя " +
+                    "\"img\". Что из контекста \"feed\" достанется каждому: имя, диспетчер, Job? Предскажи и " +
+                    "запусти.",
+                timeline = null,
             ) {
-                val parentContext = CoroutineName("feed") +
+                val feed = CoroutineName("feed") +
                     Dispatchers.Default
-                scope.launch(parentContext) {
+                scope.launch(feed) {
                     watch()
-                    val parentJob = coroutineContext[Job]
+                    val feedJob = coroutineContext[Job]
+                    log("feed запускает детей")
                     launch {
                         watch()
                         val ctx = coroutineContext
                         val name = ctx[CoroutineName]?.name
                         log("первый: имя $name")
-                        val ownJob = ctx[Job] !== parentJob
-                        log("первый: свой Job? $ownJob")
-                        pause(500)
+                        // === — тот же объект?
+                        val same = ctx[Job] === feedJob
+                        log("первый: Job тот же? $same")
                     }
                     launch(CoroutineName("img")) {
                         watch()
                         val ctx = coroutineContext
                         val name = ctx[CoroutineName]?.name
                         log("второй: имя $name")
-                        pause(700)
                     }
                     bodyFinished()
                 }

@@ -17,7 +17,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.coroutines.core.engine.trace.title
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 17: опыты для экрана. Что изучаем — в Lifecycle.kt.
 // scope опыта живёт, пока открыта тема, и переживает поворот — как viewModelScope;
@@ -40,14 +40,14 @@ val lifecycleExperiments = ExperimentTopic(
                     "начинается заново на новом экране, «vm» идёт дальше, как шла.",
                 timeline = Timeline(startWindow = 7.seconds),
             ) {
-                scope.launch(title("vm")) {
+                scope.launch(name("vm")) {
                     watch()
                     log("загрузка во viewModelScope")
                     pause(6000)
                     log("готово")
                 }
                 screen.onScreen(8.seconds) {
-                    launch(title("screen")) {
+                    launch(name("screen")) {
                         watch()
                         log("загрузка в lifecycleScope")
                         pause(6000)

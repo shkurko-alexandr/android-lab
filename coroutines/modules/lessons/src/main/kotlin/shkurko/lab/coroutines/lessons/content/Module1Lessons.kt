@@ -105,7 +105,8 @@ private val whatIsCoroutine = Lesson(
             1,
             "delay-not-blocking",
             description = "Три корутины на одном потоке worker (его завели для опыта), у каждой \"запрос\" — " +
-                "delay(1 с); title(…) — подпись корутины на таймлайне. Три запроса с Thread.sleep на одном потоке " +
+                "delay(1 с); name(…) — наша функция для опытов: подпись корутины на таймлайне. Три запроса с " +
+                "Thread.sleep на одном потоке " +
                 "заняли 3 с (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
             serves = listOf(coroutineFreesThread),
         ),

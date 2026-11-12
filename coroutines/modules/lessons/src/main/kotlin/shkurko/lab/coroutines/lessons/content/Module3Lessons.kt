@@ -21,25 +21,20 @@ internal val contextModule: LessonModule by lazy {
     )
 }
 
-private val contextIsKeyedSet = Claim(
-    "контекст — набор элементов корутины по ключам: `Job`, диспетчер, имя; складывают через `+`, читают " +
-        "`context[Ключ]`",
-)
-private val childInheritsContext = Claim(
-    "дочерняя корутина берёт контекст родителя; переданное в `launch` заменяет элемент; `Job` всегда " +
-        "свой, дочерний",
-)
+private val contextIsKeyedSet = Claim("контекст корутины — набор элементов под ключами: `Job`, диспетчер, имя")
+private val plusReplacesSameKey = Claim("`+` собирает новый контекст: элемент с тем же ключом заменяется правым")
+private val childInheritsContext = Claim("дочерняя корутина наследует контекст родителя, кроме `Job`: он у неё свой")
 
 /*
- * Ситуация «какая корутина упала» → CoroutineContext → опыт: элементы по ключам → наследование → опыт: дети
- * берут контекст родителя → проверь себя.
+ * Ситуация «откуда у картинок имя ленты» → CoroutineContext → опыт: Job до launch и в корутине → `+` →
+ * наследование → опыт: что досталось детям → проверь себя.
  */
 private val contextAndInheritance = Lesson(
     number = 10,
     id = "coroutine-context",
     title = "Контекст корутины",
-    question = "Что корутина несёт с собой и что передаёт детям?",
-    goal = "собрать контекст корутины через + и предсказать, что получит дочерняя корутина.",
+    question = "Что дочерняя корутина получает от родителя?",
+    goal = "задать корутине диспетчер и имя и сказать, что из них получит её дочерняя корутина.",
     introduces = listOf(Concepts.coroutineContext, Concepts.coroutineName, Concepts.contextInheritance),
     magic = listOf(
         Form(
@@ -47,16 +42,17 @@ private val contextAndInheritance = Lesson(
             listOf(Concepts.dispatcher, Concepts.dispatchersDefault, Concepts.dispatchersIo, Concepts.dispatchersMain),
         ),
     ),
-    claims = listOf(contextIsKeyedSet, childInheritsContext),
+    claims = listOf(contextIsKeyedSet, plusReplacesSameKey, childInheritsContext),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "which-coroutine-situation",
                 title = "Чья это корутина",
                 subtitle = "ситуация",
-                definition = "Экран ленты. Корутина \"feed\" грузит ленту и внутри через `launch` — картинки.\n" +
-                    "На каком потоке пойдут картинки? Отменятся ли они вместе с \"feed\"? И как отличить их " +
-                    "строки в логе от строк самой ленты?",
+                definition = "Экран ленты. Корутина \"feed\" грузит ленту и внутри через `launch` запускает " +
+                    "загрузку картинок.\n" +
+                    "В логе строки картинок тоже подписаны \"feed\", хотя имя задавали только ленте. " +
+                    "Откуда оно у картинок?",
             ),
         ),
         Own(
@@ -64,44 +60,53 @@ private val contextAndInheritance = Lesson(
                 id = "coroutine-context-first-look",
                 title = "CoroutineContext",
                 subtitle = "контекст корутины",
-                definition = "`title(\"A\")` из прошлых опытов — это `CoroutineName(\"A\")`, элемент контекста. " +
-                    "Контекст — настройки корутины, map «ключ → элемент»:\n" +
+                definition = "`name(\"A\")` из прошлых опытов — наша короткая запись `CoroutineName(\"A\")`, " +
+                    "чтобы код опытов был компактнее.\n" +
+                    "Контекст корутины — набор элементов, каждый под своим ключом:\n" +
                     "• `Job` — ручка корутины;\n" +
-                    "• диспетчер — поток: `Main` — главный, `Default` и `IO` — фоновые, подробнее — позже;\n" +
+                    "• диспетчер — решает, на каком потоке ей идти: `Main` — главный, `Default` и `IO` — фоновые, " +
+                    "подробнее — позже;\n" +
                     "• `CoroutineName` — имя для логов.\n" +
-                    "`+` собирает новый контекст, старый не меняется; ключ совпал — берётся правый. Читают по " +
-                    "ключу-типу: `context[Job]`, нет элемента — `null`.",
-                analogy = "Накладная посылки: номер, маршрут, получатель.",
+                    "Внутри корутины её контекст — `coroutineContext`. Ключ — тип элемента: " +
+                    "`coroutineContext[Job]`. Нет элемента — `null`.",
                 code = """
-                    scope.launch(
-                        Dispatchers.IO +
-                            CoroutineName("feed"),
-                    ) {
-                        val job = coroutineContext[Job]
+                    scope.launch(CoroutineName("feed")) {
+                        val name =
+                            coroutineContext[CoroutineName]
                     }
                 """.trimIndent(),
             ),
             serves = listOf(contextIsKeyedSet),
         ),
-        Experiment(
-            3,
-            "context-elements",
-            description = "Корутина \"feed\" достаёт по ключам свой Job и имя, потом складывает контекст с " +
-                "CoroutineName(\"img\"). Какое имя будет в сумме, какое — в самом context? Предскажи и " +
-                "запусти.",
-            serves = listOf(contextIsKeyedSet),
+        Experiment(3, "context-elements", serves = listOf(contextIsKeyedSet)),
+        Own(
+            TheoryCard(
+                id = "context-plus-first-look",
+                title = "Сложение контекстов",
+                subtitle = "оператор +",
+                definition = "`+` собирает из элементов новый контекст. Ключ совпал — остаётся правый элемент, " +
+                    "остальные сохраняются.\n" +
+                    "Так же `launch` собирает контекст дочерней корутины — об этом следующая карточка.",
+                code = """
+                    val feed = Dispatchers.Default +
+                        CoroutineName("feed")
+                    val img = feed + CoroutineName("img")
+                    // img: Default и имя "img"
+                """.trimIndent(),
+            ),
+            serves = listOf(plusReplacesSameKey),
         ),
         Own(
             TheoryCard(
                 id = "context-inheritance-first-look",
                 title = "Наследование",
                 subtitle = "что получает дочерняя корутина",
-                definition = "`launch` внутри корутины берёт весь её контекст: диспетчер, имя и остальное.\n" +
-                    "• Что передал в `launch` — заменяет элемент родителя, прочее остаётся.\n" +
-                    "• `Job` — новый, дочерний от `Job` родителя: так ребёнок привязан к родителю, как в уроке " +
-                    "${lessonNumber("launch-and-job")}. Свой `Job` в `launch` не передают — это рвёт связь, " +
-                    "позже разберём.",
-                analogy = "Ребёнок живёт по адресу родителей, но паспорт у него свой.",
+                definition = "`launch` складывает контекст родителя и то, что передали в скобках, — ребёнок " +
+                    "наследует имя и диспетчер. Наследуется диспетчер, а не поток: у `Default` пул потоков " +
+                    "(урок ${lessonNumber("wait-or-compute")}).\n" +
+                    "`Job` не наследуется: `launch` создаёт каждой корутине новый — поэтому в первом опыте урока " +
+                    "он нашёлся, хотя его не передавали. Ребёнку — тоже новый, привязанный к `Job` родителя, " +
+                    "как в уроке ${lessonNumber("launch-and-job")}.",
                 code = """
                     scope.launch(CoroutineName("feed")) {
                         launch { } // имя feed
@@ -111,32 +116,25 @@ private val contextAndInheritance = Lesson(
             ),
             serves = listOf(childInheritsContext),
         ),
-        Experiment(
-            3,
-            "inheritance",
-            description = "Корутина \"feed\" на Default запускает двух детей: первый — без своего имени, " +
-                "второй — с именем img. Какое имя и чей Job у первого, на каких потоках пойдут оба? " +
-                "Предскажи и запусти.",
-            serves = listOf(childInheritsContext),
-        ),
+        Experiment(3, "inheritance", serves = listOf(childInheritsContext)),
         Own(
             TheoryCard(
                 id = "child-context-check",
                 title = "Что у ребёнка",
                 subtitle = "проверь себя",
-                question = "На каком диспетчере, с каким именем и с чьим Job идёт `save()`?",
+                question = "На каком диспетчере и с каким именем пойдёт `loadImages()`?",
                 code = """
-                    val ctx = Dispatchers.Main +
+                    val ui = Dispatchers.Main +
                         CoroutineName("feed")
-                    scope.launch(ctx) {
-                        launch(Dispatchers.IO) { save() }
+                    val bg = ui + Dispatchers.IO
+                    scope.launch(bg) {
+                        launch { loadImages() }
                     }
                 """.trimIndent(),
-                definition = "• Диспетчер — `IO`: его передали в `launch`, он заменил `Main` родителя.\n" +
-                    "• Имя — \"feed\": унаследовано.\n" +
-                    "• `Job` — свой, дочерний от `Job` корутины \"feed\": отменят её — отменится и `save()`.",
+                definition = "• Диспетчер — `IO`: в сумме `ui + Dispatchers.IO` правый элемент заменил `Main`.\n" +
+                    "• Имя — \"feed\": в сумме оно сохранилось, а ребёнок унаследовал контекст родителя.",
             ),
-            serves = listOf(childInheritsContext),
+            serves = listOf(plusReplacesSameKey, childInheritsContext),
         ),
     ),
 )
