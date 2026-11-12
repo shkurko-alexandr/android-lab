@@ -3,7 +3,7 @@
 Общие правила репозитория (язык, сборка, версии, отзывы, git) — в `../CLAUDE.md`. Здесь — только этот курс.
 
 Учебный Android-проект: владелец изучает Kotlin Coroutines и Flow на практике.
-Цель кода — понятность для изучающего, а не production-архитектура. План уроков и статус — `docs/ROADMAP.md`.
+Цель кода — понятность для изучающего, а не production-архитектура. План уроков — `docs/LESSONS_PLAN.md`.
 
 ## Стиль
 - Compose здесь — минимальная UI-обвязка: без сложных Compose-тем (Compose изучается в `../compose`).
@@ -23,7 +23,7 @@ modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.
                          ui (Composable и состояние экрана ExperimentsScreenState)
 modules/core/code-extractor/ :code-extractor — JVM, при сборке: код опытов из *Experiments.kt для вкладки «Код»
                          (ExperimentCode) → assets code/<тема>/<id>.kt; задача :experiments:extractExperimentCode
-playground/              консольные примеры к урокам (обычная JVM), свой пакет playground.*
+playground/              консольные примеры к темам опытов (обычная JVM), свой пакет playground.*
 ```
 - Из `../lab-kit`: `shkurko.lab:shell` (навигация на Navigation 3 — `Route`, экраны теории, отзывы, главный экран — LabShell),
   `:design-system`, `:theory-testing` (правила карточек для теста).
@@ -36,8 +36,22 @@ playground/              консольные примеры к урокам (о
 - Логика отдельно от рисования (общее правило — `../CLAUDE.md`): в `timeline` и ниже нет Compose, направление пакетов
   проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/tech-review arch`).
 
-## Урок = 4 части
-Опыты урока в коде — **тема опытов** (`ExperimentTopic`; в приложении отдельного раздела нет — опыты открываются из уроков
+## Уроки
+Главный раздел приложения; правила — `../docs/product/content/METHOD.md` (из чего собран урок, порядок работы над
+модулем), `CARDS.md` (язык и оформление), `LESSONS.md` (порядок понятий, «магия»). Читать перед любой правкой уроков.
+- Код — `modules/lessons/.../content/ModuleNLessons.kt`: шаги урока, свои карточки, утверждения (`Lesson.claims`,
+  у шага — `serves`); понятия — `Concepts.kt`. Опыты урока лежат в `modules/experiments` (ниже).
+- `docs/LEARNER.md` — что ученик знает на входе; `docs/LESSONS_PLAN.md` — план, каркас модулей и решения владельца
+  (большой: читать раздел своего модуля); `docs/reviews/module-N.md` — находки чтений и решения по модулю.
+- `docs/LESSON_CLAIMS.md` и `docs/LESSON_GRAPH.md` собираются из кода, руками не править:
+  `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*DocTest*' --rerun`.
+- Проверки: `LessonPlanTest`, `LessonConceptsTest`, `LessonMethodTest`, `LessonClaimsTest`; урок, не приведённый
+  к методике, записан долгом в тесте (`MethodDebt`, `ClaimsDebt`) — исправил урок, вычеркни его номер.
+- Текст урока, как его видит ученик, и три чтения — skill `content-review`.
+
+## Тема опытов = 4 части
+«Урок» в именах папок `lNN_*` — прежнее имя темы опытов; номер папки с номером урока не связан.
+Опыты в коде — **тема опытов** (`ExperimentTopic`; в приложении отдельного раздела нет — опыты открываются из уроков
 и справочника), каждый — **опыт** (`Experiment`): страница с вкладками
 «Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника, вырезанное при сборке (`:code-extractor`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
@@ -48,8 +62,8 @@ playground/              консольные примеры к урокам (о
 3. Тесты в `modules/experiments/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
 4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
-После урока: добавить его в `experimentTopics`, отметить в `docs/ROADMAP.md`; опыт виден в приложении, только если
-он стоит в уроке (`modules/lessons`). Рецепты и ошибки — карточками «На практике» со ссылкой на урок.
+Новую тему — добавить в `experimentTopics`; опыт виден в приложении, только если он стоит в уроке
+(`modules/lessons`). Рецепты и ошибки — карточками «На практике» со ссылкой на урок.
 
 ## «На практике» (теория курса)
 Общие правила карточек — `../docs/product/content/CARDS.md`. План и статус — `docs/THEORY_PLAN.md` (согласован, менять только с владельцем).
