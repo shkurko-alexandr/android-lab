@@ -63,14 +63,14 @@ private val contextAndInheritance = Lesson(
                 title = "CoroutineContext",
                 subtitle = "настройки корутины",
                 definition = "Контекст корутины — её настройки: набор элементов, каждый под своим ключом.\n" +
+                    "Слово знакомое: в Android `Context` — окружение кода, здесь — окружение корутины.\n" +
                     "• `Job` — ручка корутины;\n" +
                     "• диспетчер — на каком потоке идти: `Main` — главный, `Default` и `IO` — фоновые, " +
                     "подробнее — позже;\n" +
                     "• `CoroutineName` — имя для логов. `name(\"A\")` из прошлых опытов — наша короткая запись " +
                     "`CoroutineName(\"A\")`.\n" +
-                    "Слово знакомое: в Android `Context` — окружение кода, здесь — окружение корутины.\n" +
-                    "Внутри корутины он — `coroutineContext`, ключ — тип элемента: " +
-                    "`coroutineContext[Job]`. Нет элемента — `null`.",
+                    "Внутри корутины контекст доступен как `coroutineContext`. Ключ элемента — его тип: " +
+                    "`coroutineContext[Job]`. Нет элемента — вернётся `null`.",
                 code = """
                     scope.launch(CoroutineName("feed")) {
                         coroutineContext[CoroutineName]
@@ -135,7 +135,7 @@ private val contextAndInheritance = Lesson(
                     }
                 """.trimIndent(),
                 definition = "• Диспетчер — `IO`: в сумме `ui + Dispatchers.IO` правый элемент заменил `Main`.\n" +
-                    "• Имя — \"feed\": в сумме оно сохранилось, а ребёнок унаследовал контекст родителя.",
+                    "• Имя — \"feed\": в сумме оно сохранилось, а ребёнок получил копию контекста родителя.",
             ),
             serves = listOf(plusReplacesSameKey, childInheritsContext),
         ),

@@ -31,7 +31,7 @@ val debuggingTopic = TheoryTopic(
                 // at (Coroutine boundary)
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(10, "Имена корутин в логе и на таймлайне"),
+                lessonLink(10, "Имена корутин в логе: опыт \"Дети корутины feed\""),
             ),
         ),
         TheoryCard(

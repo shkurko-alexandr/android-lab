@@ -42,14 +42,14 @@ val contextExperiments = ExperimentTopic(
                 id = "inheritance",
                 title = "Дети корутины feed",
                 logThreads = true,
-                description = "Корутина \"feed\" идёт на Default (в логе его потоки — worker-N, у детей они могут " +
-                    "быть разными) и запускает двух детей: первому в launch не передали ничего, второму — имя " +
-                    "\"img\". Что из контекста \"feed\" достанется каждому: имя, диспетчер, Job? Предскажи и " +
-                    "запусти.",
+                description = "Корутина \"feed\" идёт на Default и запускает двух детей: первому в launch не " +
+                    "передали ничего, второму — имя \"img\". Потоки Default в логе — worker-N, номер у каждой " +
+                    "корутины может быть свой. Что из контекста \"feed\" достанется каждому: имя, диспетчер, " +
+                    "Job? Предскажи и запусти.",
                 timeline = null,
             ) {
-                val feed = CoroutineName("feed") +
-                    Dispatchers.Default
+                val feed = Dispatchers.Default +
+                    CoroutineName("feed")
                 scope.launch(feed) {
                     watch()
                     val feedJob = coroutineContext[Job]
