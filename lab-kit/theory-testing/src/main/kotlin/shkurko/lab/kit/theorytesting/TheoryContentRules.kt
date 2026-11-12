@@ -179,7 +179,7 @@ abstract class TheoryContentRules {
                 if (mistake && card.analogy.isNotBlank()) {
                     add("${card.title}: у карточки «Плохо / Так лучше» не нужна аналогия")
                 }
-                // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана (docs/ROADMAP.md)
+                // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана курса
                 card.experiments.filter {
                     it.number !in 1..lastLesson
                 }.forEach { add("${card.title}: нет урока ${it.number}") }
