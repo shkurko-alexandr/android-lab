@@ -60,10 +60,10 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
     }
 }
 
-/** Число не отрывается от единицы: «1045 мс» не переносится так, что «мс» уходит на следующую строку. */
+/** Число не отрывается от единицы: «3 МБ» не переносится так, что «МБ» уходит на следующую строку. Время пишется слитно — «1045ms». */
 internal fun logText(text: String): String = text.replace(UNIT, "$1\u00A0$2")
 
-private val UNIT = Regex("(\\d) (мс|с|МБ|КБ)(?!\\p{L})")
+private val UNIT = Regex("(\\d) (МБ|КБ)(?!\\p{L})")
 
 /** «  120 [main] loader: » — время, поток (если [showThread]) и корутина перед текстом строки. */
 internal fun logPrefix(line: LogLine, showThread: Boolean = true): String {

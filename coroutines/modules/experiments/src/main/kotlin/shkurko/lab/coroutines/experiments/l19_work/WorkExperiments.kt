@@ -33,7 +33,7 @@ val workExperiments = ExperimentTopic(
             Experiment(
                 id = "work-progress",
                 title = "Работа с прогрессом",
-                description = "UploadWorker — 5 шагов по 0,6 с, после каждого setProgress. Экран собирает " +
+                description = "UploadWorker — 5 шагов по 0.6s, после каждого setProgress. Экран собирает " +
                     "getWorkInfoByIdFlow: ENQUEUED → RUNNING с процентами → SUCCEEDED. Работу ведёт WorkManager, " +
                     "а не экран: уйди с темы и вернись — она уже готова.",
                 timeline = Timeline(startWindow = 5.seconds),

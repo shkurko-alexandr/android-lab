@@ -35,8 +35,8 @@ val buildersExperiments = ExperimentTopic(
                 title = "launch и runBlocking",
                 logThreads = true,
                 description =
-                    "Корутина на main. Сначала delay(1 с) — пульс main идёт: корутина ждёт, поток свободен. " +
-                        "Потом runBlocking { delay(1 с) } — пульс стоит: delay внутри отпускает поток, но сам " +
+                    "Корутина на main. Сначала delay(1s) — пульс main идёт: корутина ждёт, поток свободен. " +
+                        "Потом runBlocking { delay(1s) } — пульс стоит: delay внутри отпускает поток, но сам " +
                         "runBlocking держит main, пока блок не кончится.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
@@ -55,8 +55,8 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "launch-job",
                 title = "launch → Job",
-                description = "launch возвращает Job — ручку корутины. Загрузка \"orders\" идёт 0,8 с, \"avatar\" — " +
-                    "3 с. \"button\" держит оба Job: ждёт orders через join(), потом отменяет avatar через " +
+                description = "launch возвращает Job — ручку корутины. Загрузка \"orders\" идёт 0.8s, \"avatar\" — " +
+                    "3s. \"button\" держит оба Job: ждёт orders через join(), потом отменяет avatar через " +
                     "cancel(). В логе — isActive и isCompleted до и после.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
@@ -81,14 +81,14 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "sequential",
                 title = "По очереди и async",
-                description = "«По очереди»: код в корутине идёт по порядку — avatar(), потом orders(), ~2 с. " +
+                description = "«По очереди»: код в корутине идёт по порядку — avatar(), потом orders(), ~2s. " +
                     "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
-                    "«Вместе»: async запускает оба запроса сразу, await() ждёт результаты — ~1 с, " +
+                    "«Вместе»: async запускает оба запроса сразу, await() ждёт результаты — ~1s, " +
                     "дети вложены под \"root\".",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("По очереди") {
-                        // api: запрос 1 с, в логе → ушёл, ← пришёл
+                        // api: запрос 1s, в логе → ушёл, ← пришёл
                         scope.launch(name("root")) {
                             watch()
                             val avatar = api.avatar(id)
@@ -117,7 +117,7 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "async-error",
                 title = "Профиль без аватарки",
-                description = "Без сети аватарка падает через 0,5 с. \"whole\" ловит ошибку вокруг " +
+                description = "Без сети аватарка падает через 0.5s. \"whole\" ловит ошибку вокруг " +
                     "coroutineScope, \"parts\" — внутри async аватарки. Что каждая корутина напишет про профиль " +
                     "и придут ли данные пользователя? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
@@ -160,7 +160,7 @@ val buildersExperiments = ExperimentTopic(
                 id = "lazy-async",
                 title = "async(start = LAZY)",
                 description = "Ленивый async НЕ стартует сразу. Он запустится только при await() (или start()). " +
-                    "Смотри: запрос начинается через 1 с — когда мы вызвали await().",
+                    "Смотри: запрос начинается через 1s — когда мы вызвали await().",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(CoroutineName("root")) {
@@ -183,7 +183,7 @@ val buildersExperiments = ExperimentTopic(
                 id = "coroutine-scope-waits",
                 title = "coroutineScope ждёт",
                 description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
-                    "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5 с.",
+                    "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5s.",
             ) {
                 scope.launch(name("root")) {
                     watch()

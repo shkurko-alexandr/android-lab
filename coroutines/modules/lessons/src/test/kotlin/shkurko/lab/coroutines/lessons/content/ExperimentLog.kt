@@ -100,7 +100,7 @@ object ExperimentLog {
         override fun dispatch(context: CoroutineContext, block: Runnable) = executor.execute(block)
     }
 
-    /** Самый долгий шаг опыта — ~7 с (GlobalScope на настоящем delay); запас на занятую машину. */
+    /** Самый долгий шаг опыта — ~7s (GlobalScope на настоящем delay); запас на занятую машину. */
     private const val STEP_LIMIT_MS = 20_000L
 
     /** Сколько человек ждёт перед вторым шагом хронологии. */

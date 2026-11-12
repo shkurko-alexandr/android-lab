@@ -35,7 +35,7 @@ class ParallelTest {
         }
 
         assertEquals(3, peak)
-        assertEquals(300, currentTime, "8 задач тройками по 100 мс — три захода")
+        assertEquals(300, currentTime, "8 задач тройками по 100ms — три захода")
     }
 
     @Test

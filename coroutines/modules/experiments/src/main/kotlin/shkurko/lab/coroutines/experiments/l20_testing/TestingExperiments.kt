@@ -33,7 +33,7 @@ val testingExperiments = ExperimentTopic(
             Experiment(
                 id = "virtual-time",
                 title = "Виртуальное время",
-                description = "slowSum ждёт 10 с. Внутри runTest delay не ждёт: планировщик сразу двигает " +
+                description = "slowSum ждёт 10s. Внутри runTest delay не ждёт: планировщик сразу двигает " +
                     "виртуальное время. В логе — виртуальное время теста и сколько он шёл на самом деле.",
                 timeline = null,
             ) {
@@ -53,7 +53,7 @@ val testingExperiments = ExperimentTopic(
             Experiment(
                 id = "advance-time",
                 title = "Шаги времени",
-                description = "Напоминания через 1 и 2 с. advanceTimeBy(1500) — сдвинуть время: сработало " +
+                description = "Напоминания через 1 и 2s. advanceTimeBy(1500) — сдвинуть время: сработало " +
                     "первое. advanceUntilIdle() — до конца всех задач: второе. runCurrent() — выполнить " +
                     "готовое, не двигая время.",
                 timeline = null,
@@ -103,9 +103,9 @@ val testingExperiments = ExperimentTopic(
             Experiment(
                 id = "inject-dispatcher",
                 title = "Диспетчер — параметр",
-                description = "ProfileRepository ходит в «сеть» на 1 с внутри withContext(io). «Dispatchers.IO»: " +
-                    "delay на настоящем IO ждёт по-настоящему — тест идёт 1 с, а виртуальные часы стоят на 0. " +
-                    "«Тестовый»: StandardTestDispatcher(testScheduler) — та же 1 с виртуально и мгновенно.",
+                description = "ProfileRepository ходит в «сеть» на 1s внутри withContext(io). «Dispatchers.IO»: " +
+                    "delay на настоящем IO ждёт по-настоящему — тест идёт 1s, а виртуальные часы стоят на 0. " +
+                    "«Тестовый»: StandardTestDispatcher(testScheduler) — та же 1s виртуально и мгновенно.",
                 timeline = null,
                 steps = listOf(
                     ExperimentStep("Dispatchers.IO") {
@@ -134,7 +134,7 @@ val testingExperiments = ExperimentTopic(
                 id = "background-scope",
                 title = "backgroundScope",
                 description = "ticker() бесконечный. runTest ждёт всех своих детей — обычный launch с ним " +
-                    "не закончился бы никогда. backgroundScope отменяется сам в конце теста: собираем 3,5 с " +
+                    "не закончился бы никогда. backgroundScope отменяется сам в конце теста: собираем 3.5s " +
                     "виртуального времени — три тика — и тест закончен.",
                 timeline = null,
             ) {

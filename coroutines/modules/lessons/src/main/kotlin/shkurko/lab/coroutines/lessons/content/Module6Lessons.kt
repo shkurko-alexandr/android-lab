@@ -72,7 +72,7 @@ private val errorGoesUp = Lesson(
         Experiment(
             5,
             "error-up",
-            description = "Корутина \"profile\" запускает \"user\", \"posts\" и \"avatar\"; через 1 с " +
+            description = "Корутина \"profile\" запускает \"user\", \"posts\" и \"avatar\"; через 1s " +
                 "\"avatar\" бросает IOException. Что станет с \"user\", \"posts\" и самой \"profile\"? " +
                 "Ошибку, дошедшую до корня, здесь ловит экран опытов — в приложении она бы его уронила. " +
                 "Предскажи и запусти.",
@@ -105,7 +105,7 @@ private val errorGoesUp = Lesson(
         Experiment(
             7,
             "try-around-launch",
-            description = "Аватарка падает через 1 с. Шаг «Снаружи»: try стоит вокруг launch. Шаг «Внутри»: " +
+            description = "Аватарка падает через 1s. Шаг «Снаружи»: try стоит вокруг launch. Шаг «Внутри»: " +
                 "try — внутри корутины, вокруг loadAvatar(). Какой из двух catch сработает и чем кончится " +
                 "каждая корутина? Предскажи и запусти.",
             serves = listOf(tryInsideLaunch),
@@ -169,7 +169,7 @@ private val asyncErrors = Lesson(
                 code = """
                     scope.launch {
                         val a = async { api.avatar() }
-                        loadPosts() // 1,5 с
+                        loadPosts() // 1.5s
                         val avatar = try {
                             a.await()
                         } catch (e: IOException) { null }
@@ -193,8 +193,8 @@ private val asyncErrors = Lesson(
         Experiment(
             7,
             "async-fails-parent",
-            description = "Корутина \"profile\" запускает async \"avatar\" и 1,5 с грузит посты; аватарка " +
-                "падает через 0,5 с. Вокруг await стоит try с заглушкой. Покажет ли \"profile\" заглушку? " +
+            description = "Корутина \"profile\" запускает async \"avatar\" и 1.5s грузит посты; аватарка " +
+                "падает через 0.5s. Вокруг await стоит try с заглушкой. Покажет ли \"profile\" заглушку? " +
                 "Предскажи и запусти.",
             serves = listOf(asyncFailsAtOnce),
         ),
@@ -221,7 +221,7 @@ private val asyncErrors = Lesson(
         Experiment(
             2,
             "async-error",
-            description = "Без сети аватарка падает через 0,5 с. \"whole\" ловит ошибку вокруг coroutineScope, " +
+            description = "Без сети аватарка падает через 0.5s. \"whole\" ловит ошибку вокруг coroutineScope, " +
                 "\"parts\" — внутри async аватарки. Что каждая корутина напишет про профиль и придут ли " +
                 "данные пользователя? Предскажи и запусти.",
             serves = listOf(catchAroundCoroutineScope),
@@ -315,7 +315,7 @@ private val supervisorAndHandler = Lesson(
             7,
             "supervisor-scope",
             description = "Внутри \"profile\" — supervisorScope с \"avatar\" и \"posts\". Аватарка " +
-                "падает через 0,5 с. Дойдут ли посты и закончится ли supervisorScope? Ошибку аватарки " +
+                "падает через 0.5s. Дойдут ли посты и закончится ли supervisorScope? Ошибку аватарки " +
                 "получит обработчик экрана опытов. Предскажи и запусти.",
             serves = listOf(supervisorStopsErrorUp),
         ),

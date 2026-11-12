@@ -71,7 +71,7 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "close-screen",
                 title = "Закрыть экран",
-                description = "screenScope — scope экрана, в нём три загрузки по 3 с. Через секунду " +
+                description = "screenScope — scope экрана, в нём три загрузки по 3s. Через секунду " +
                     "\"user\" закрывает экран: screenScope.cancel(). Что станет с загрузками — " +
                     "доработают или остановятся? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
@@ -153,7 +153,7 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "error-up",
                 title = "Ошибка идёт вверх",
-                description = "Через 1 с \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
+                description = "Через 1s \"child B\" бросает исключение. Он сообщает родителю → родитель отменяет " +
                     "остальных детей → сам завершается с ошибкой → ошибка уходит в CoroutineExceptionHandler " +
                     "scope экрана (красная строка в логе). Принцип: \"один за всех\".",
                 timeline = Timeline(logEnds = true),
@@ -291,7 +291,7 @@ val structuredExperiments = ExperimentTopic(
                 id = "broken-tree",
                 title = "Job() рвёт дерево",
                 description = "Корутина \"feed\" запускает \"posts\" обычным launch, а \"stats\" — через " +
-                    "launch(Job()). Через 1 с \"feed\" отменяют. Кто из двоих остановится, а кто будет писать " +
+                    "launch(Job()). Через 1s \"feed\" отменяют. Кто из двоих остановится, а кто будет писать " +
                     "«ещё работаю»? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 5.seconds, logEnds = true),
             ) {
@@ -322,7 +322,7 @@ val structuredExperiments = ExperimentTopic(
                 id = "global-scope",
                 title = "GlobalScope — утечка",
                 description =
-                    "Обе корутины работают 5 с: \"local\" — в scope экрана, \"global\" — в GlobalScope, ни " +
+                    "Обе корутины работают 5s: \"local\" — в scope экрана, \"global\" — в GlobalScope, ни " +
                         "к кому не привязана. «Отменить всё», пока идут: local ✕, а global работает дальше — " +
                         "и уход с экрана её не остановит (Logcat, тег System.out). Поэтому GlobalScope " +
                         "помечен @DelicateCoroutinesApi.",

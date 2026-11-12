@@ -7,10 +7,10 @@ import shkurko.lab.coroutines.core.engine.trace.LogLine
 class LogConsoleTest {
 
     @Test
-    fun numberStaysWithItsUnitSoMillisecondsDoNotWrapToNextLine() {
+    fun numberStaysWithItsUnitSoMegabytesDoNotWrapToNextLine() {
         assertEquals(
-            "запуск: 12 мс, всего: 1045 мс, +3 МБ, 5 с",
-            logText("запуск: 12 мс, всего: 1045 мс, +3 МБ, 5 с"),
+            "запуск: 12ms, всего: 1045ms, +3 МБ, 5s",
+            logText("запуск: 12ms, всего: 1045ms, +3 МБ, 5s"),
         )
     }
 

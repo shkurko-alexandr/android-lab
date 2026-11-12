@@ -21,9 +21,9 @@ val composeExperiments = ExperimentTopic(
             Experiment(
                 id = "launched-effect",
                 title = "LaunchedEffect",
-                description = "Модель LaunchedEffect(city): эффект грузит погоду раз в 0,5 с. В 1 с — " +
-                    "рекомпозиция с тем же городом: эффект идёт дальше. В 2 с город сменился — «Москва» ✕, " +
-                    "«Казань» стартует. В 3,5 с экран ушёл — ✕ и она.",
+                description = "Модель LaunchedEffect(city): эффект грузит погоду раз в 0.5s. В 1s — " +
+                    "рекомпозиция с тем же городом: эффект идёт дальше. В 2s город сменился — «Москва» ✕, " +
+                    "«Казань» стартует. В 3.5s экран ушёл — ✕ и она.",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 val screen = CompositionModel(scope)
@@ -56,8 +56,8 @@ val composeExperiments = ExperimentTopic(
             Experiment(
                 id = "remember-scope",
                 title = "Scope экрана",
-                description = "Модель rememberCoroutineScope: по нажатию отправка на 3 с запущена дважды — в " +
-                    "scope экрана и в scope ViewModel. Через 1 с пользователь ушёл с экрана: «экран» ✕, " +
+                description = "Модель rememberCoroutineScope: по нажатию отправка на 3s запущена дважды — в " +
+                    "scope экрана и в scope ViewModel. Через 1s пользователь ушёл с экрана: «экран» ✕, " +
                     "«vm» доходит до «отправлено».",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {

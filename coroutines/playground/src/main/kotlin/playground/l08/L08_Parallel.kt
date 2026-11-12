@@ -27,14 +27,14 @@ private suspend fun download(n: Int): String {
 suspend fun fanOut() = coroutineScope {
     section("fan-out / fan-in")
     val files = (1..5).map { async { download(it) } }.awaitAll()
-    log("всё за ~300 мс: $files")
+    log("всё за ~300ms: $files")
 }
 
 suspend fun limited() = coroutineScope {
     section("не больше 2 одновременно")
     val permits = Semaphore(2)
     (1..5).map { async { permits.withPermit { download(it) } } }.awaitAll()
-    log("пары по 300 мс — ~900 мс")
+    log("пары по 300ms — ~900ms")
 }
 
 suspend fun firstAnswer() = coroutineScope {

@@ -36,14 +36,14 @@ val sharedStateExperiments = ExperimentTopic(
                 id = "race",
                 title = "Гонка на лайках",
                 logThreads = true,
-                description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50 мс " +
+                description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50ms " +
                     "считает и записывает read + 1. Сколько лайков будет в итоге? Предскажи и запусти.",
             ) {
                 var likes = 0
                 val jobs = workers(scope) {
                     repeat(10) {
                         val read = likes // прочитать
-                        crunch(50) // 50 мс счёта, поток занят
+                        crunch(50) // 50ms счёта, поток занят
                         likes = read + 1 // записать
                     }
                 }
@@ -54,7 +54,7 @@ val sharedStateExperiments = ExperimentTopic(
                 id = "token-race",
                 title = "Токен четыре раза",
                 description = "Четыре корутины ленты просят токен: «нет — загрузить и сохранить». Загрузка " +
-                    "идёт 0,5 с. Сколько раз токен загрузят? Предскажи и запусти.",
+                    "идёт 0.5s. Сколько раз токен загрузят? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
                 var saved: String? = null
@@ -182,7 +182,7 @@ val sharedStateExperiments = ExperimentTopic(
             Experiment(
                 id = "immutable-snapshot",
                 title = "Неизменяемый снимок",
-                description = "\"reader\" обходит ленту 0,6 с, \"writer\" тем временем добавляет посты. " +
+                description = "\"reader\" обходит ленту 0.6s, \"writer\" тем временем добавляет посты. " +
                     "«Изменяемый» — лента в mutableListOf, «Неизменяемый» — add кладёт новую копию списка. " +
                     "Дочитает ли \"reader\" ленту в каждом шаге? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
@@ -241,7 +241,7 @@ private fun Tracer.report(
     logPlain("ожидали 40, получили ${value()}")
 }
 
-/** Писатель ленты на своём потоке: три поста по одному раз в 150 мс, пока читатель обходит ленту. */
+/** Писатель ленты на своём потоке: три поста по одному раз в 150ms, пока читатель обходит ленту. */
 private fun Tracer.writer(
     scope: CoroutineScope,
     add: (String) -> Unit,

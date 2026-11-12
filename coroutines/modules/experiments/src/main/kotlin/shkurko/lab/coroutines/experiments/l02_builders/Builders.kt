@@ -8,7 +8,7 @@ import kotlinx.coroutines.coroutineScope
 
 data class Dashboard(val user: String, val orders: List<String>)
 
-/** Два запроса по очереди: время = сумма (1 с + 1 с). */
+/** Два запроса по очереди: время = сумма (1s + 1s). */
 suspend fun loadDashboardSequential(
     api: FakeShopApi,
 ): Dashboard {
@@ -18,7 +18,7 @@ suspend fun loadDashboardSequential(
 }
 
 /**
- * Два запроса параллельно: время = максимум (1 с).
+ * Два запроса параллельно: время = максимум (1s).
  * coroutineScope создаёт «рамку»: функция не вернётся, пока не закончатся оба async,
  * а если один упадёт — второй будет отменён (structured concurrency, урок 5).
  */

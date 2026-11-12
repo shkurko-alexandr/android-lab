@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class CombiningTest {
 
-    /** Детали пользователя: два значения через 100 мс. */
+    /** Детали пользователя: два значения через 100ms. */
     private fun details(id: Int): Flow<String> = flow {
         delay(100)
         emit("$id: имя")
@@ -70,7 +70,7 @@ class CombiningTest {
         val all = flowOf(1, 2, 3).flatMapConcat { details(it) }.toList()
 
         assertEquals("1: имя", all.first())
-        assertEquals(600, currentTime, "по очереди: 3 × 200 мс")
+        assertEquals(600, currentTime, "по очереди: 3 × 200ms")
     }
 
     @Test
@@ -78,7 +78,7 @@ class CombiningTest {
         val all = flowOf(1, 2, 3).flatMapMerge { details(it) }.toList()
 
         assertEquals(6, all.size)
-        assertEquals(200, currentTime, "все сразу: 200 мс")
+        assertEquals(200, currentTime, "все сразу: 200ms")
     }
 
     @Test

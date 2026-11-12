@@ -36,7 +36,7 @@ val searchExperiments = ExperimentTopic(
             Experiment(
                 id = "fast-typing",
                 title = "Быстрый набор",
-                description = "Пользователь печатает «поток» по букве раз в 0,1 с, запрос идёт 0,3 с. «Без " +
+                description = "Пользователь печатает «поток» по букве раз в 0.1s, запрос идёт 0.3s. «Без " +
                     "debounce»: запрос на каждую букву — пять дорожек, старые отменяет flatMapLatest ✕. «С " +
                     "debounce»: searchAs ждёт паузу в наборе — один запрос по готовому слову.",
                 timeline = Timeline(TimelineMode.COMPARE),
@@ -90,7 +90,7 @@ val searchExperiments = ExperimentTopic(
             Experiment(
                 id = "cache-first",
                 title = "Сначала кэш",
-                description = "Поиск «поток» через cachedSearch. «Первый раз»: кэш пуст — экран ждёт сеть 0,3 с. " +
+                description = "Поиск «поток» через cachedSearch. «Первый раз»: кэш пуст — экран ждёт сеть 0.3s. " +
                     "«Второй раз»: результат из кэша сразу, свежий из сети — следом. Так работает " +
                     "offline-first: экран не пустой, даже пока сеть думает или её нет.",
                 timeline = Timeline(TimelineMode.COMPARE),
@@ -122,7 +122,7 @@ val searchExperiments = ExperimentTopic(
             Experiment(
                 id = "network-error",
                 title = "Ошибка сети",
-                description = "Запросы «кот» (сеть падает) и через 0,6 с «поток». «catch снаружи»: ошибка " +
+                description = "Запросы «кот» (сеть падает) и через 0.6s «поток». «catch снаружи»: ошибка " +
                     "доходит до catch за flatMapLatest — поток поиска закончен, «поток» уже не ищется. " +
                     "«catch внутри»: orError ловит ошибку одного запроса — следующий работает.",
                 steps = listOf(
@@ -153,7 +153,7 @@ val searchExperiments = ExperimentTopic(
     }
 }
 
-/** «Пользователь печатает» [word] по букве раз в 0,1 с. */
+/** «Пользователь печатает» [word] по букве раз в 0.1s. */
 private fun typing(word: String): Flow<String> = flow {
     for (i in 1..word.length) {
         delay(100)
@@ -161,14 +161,14 @@ private fun typing(word: String): Flow<String> = flow {
     }
 }
 
-/** Два запроса с паузой длиннее debounce: «кот», через 0,6 с — «поток». */
+/** Два запроса с паузой длиннее debounce: «кот», через 0.6s — «поток». */
 private fun twoQueries(): Flow<String> = flow {
     emit("кот")
     delay(600)
     emit("поток")
 }
 
-/** Сеть: 0,3 с; по «кот» падает. */
+/** Сеть: 0.3s; по «кот» падает. */
 private suspend fun Tracer.network(
     query: String,
 ): List<String> {

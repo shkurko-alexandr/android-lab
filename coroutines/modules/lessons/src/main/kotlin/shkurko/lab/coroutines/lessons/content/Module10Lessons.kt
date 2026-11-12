@@ -140,7 +140,7 @@ private val sharedFlowLesson = Lesson(
                 definition = "`shareIn(scope, …)` запускает холодный поток один раз в `scope` и раздаёт его " +
                     "всем подписчикам. `stateIn(scope, …, initial)` — то же, но сразу `StateFlow`.\n" +
                     "`SharingStarted.WhileSubscribed(5000)` — источник работает, пока есть подписчики, и ещё " +
-                    "5 с после: поворот экрана его не перезапустит.",
+                    "5s после: поворот экрана его не перезапустит.",
                 analogy = "Одна трансляция на весь зал вместо телевизора каждому.",
                 code = """
                     val ui = repo.feed()

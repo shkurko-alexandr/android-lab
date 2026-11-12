@@ -14,23 +14,23 @@ import kotlinx.coroutines.withContext
 
 // Урок 20: код, который тестируем. Тесты — src/test/.../l20_testing, опыты экрана — в TestingExperiments.kt.
 
-/** Долгая операция: 10 с ожидания — в тесте с виртуальным временем она мгновенная. */
+/** Долгая операция: 10s ожидания — в тесте с виртуальным временем она мгновенная. */
 suspend fun slowSum(a: Int, b: Int): Int {
     delay(10_000)
     return a + b
 }
 
-/** Два напоминания: через 1 и через 2 с. */
+/** Два напоминания: через 1 и через 2s. */
 fun CoroutineScope.reminders(
     show: (String) -> Unit,
 ) {
     launch {
         delay(1_000)
-        show("напоминание 1 с")
+        show("напоминание 1s")
     }
     launch {
         delay(2_000)
-        show("напоминание 2 с")
+        show("напоминание 2s")
     }
 }
 

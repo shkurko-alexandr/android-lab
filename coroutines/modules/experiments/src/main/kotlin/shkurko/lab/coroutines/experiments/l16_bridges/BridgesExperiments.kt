@@ -26,7 +26,7 @@ val bridgesExperiments = ExperimentTopic(
                 logThreads = true,
                 description = "\"GPS\" шлёт точки из своего потока через слушателя; locations() (callbackFlow) " +
                     "регистрирует его при collect. Поток кончается — awaitClose снимает слушателя: " +
-                    "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1,5 с " +
+                    "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1.5s " +
                     "экран отменяют — GPS останавливается, батарею не тратим.",
                 steps = listOf(
                     ExperimentStep("take(4)") {
@@ -85,8 +85,8 @@ val bridgesExperiments = ExperimentTopic(
             Experiment(
                 id = "channel-flow",
                 title = "channelFlow",
-                description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0,3 с) и сеть " +
-                    "(1,2 с), обе шлют в один поток. Экран сначала показывает кэш, потом свежие " +
+                description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0.3s) и сеть " +
+                    "(1.2s), обе шлют в один поток. Экран сначала показывает кэш, потом свежие " +
                     "данные. В обычном flow { } emit из launch запрещён.",
             ) {
                 scope.launch(CoroutineName("screen")) {

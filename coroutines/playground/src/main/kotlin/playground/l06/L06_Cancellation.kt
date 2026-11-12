@@ -22,7 +22,7 @@ fun main(): Unit = runBlocking {
     timeout()
 }
 
-/** Цикл на 500 мс: без проверок дорабатывает до конца, с ensureActive останавливается сразу. */
+/** Цикл на 500ms: без проверок дорабатывает до конца, с ensureActive останавливается сразу. */
 private fun busy(ms: Long, check: () -> Unit = {}) {
     val end = System.currentTimeMillis() + ms
     while (System.currentTimeMillis() < end) check()

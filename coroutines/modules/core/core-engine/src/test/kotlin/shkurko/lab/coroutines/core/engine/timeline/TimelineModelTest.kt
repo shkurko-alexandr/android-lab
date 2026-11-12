@@ -135,7 +135,7 @@ class TimelineModelTest {
 
     @Test
     fun startsAtSameMomentStandAtSameXOnThreadAndOnCoroutineRows() {
-        // 4.6 «Три сразу»: три корутины стартуют на main в 0 мс и засыпают — засечки на потоке встали лесенкой,
+        // 4.6 «Три сразу»: три корутины стартуют на main в 0ms и засыпают — засечки на потоке встали лесенкой,
         // а у корутин все в 0: дорожки потоков и корутин разошлись
         val lanes = (1..3).map { i ->
             lane(
@@ -155,7 +155,7 @@ class TimelineModelTest {
 
     @Test
     fun instantWorkNextToBlockOnSameThreadMergesIntoBlockInsteadOfTick() {
-        // 3.4 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0 мс, читались как работа
+        // 3.4 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0ms, читались как работа
         // посреди ожидания. Старт на main и конец на main — события, они остаются.
         val lane = lane(
             Segment(SegmentKind.RUNNING, "main", 0, 1),
@@ -206,7 +206,7 @@ class TimelineModelTest {
 
     @Test
     fun secondsStayEvenWhenManyTicksHappenAtOneMoment() {
-        // 5.7 «Job() рвёт дерево»: засечки около 1 с растягивали ось — секунда 1→2 была на треть шире
+        // 5.7 «Job() рвёт дерево»: засечки около 1s растягивали ось — секунда 1→2 была на треть шире
         val lanes = (1..3).map { i ->
             lane(
                 Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = i * 10L, endSeq = i * 10L + 1),
@@ -421,7 +421,7 @@ class TimelineModelTest {
             status = LaneStatus.COMPLETED,
             endMs = end,
         )
-        assertEquals(3_000L, timelineWindowMs(listOf(done(2_050)), now = 2_050), "конец 2050 мс в окне 2 с срезан")
+        assertEquals(3_000L, timelineWindowMs(listOf(done(2_050)), now = 2_050), "конец 2050ms в окне 2s срезан")
         assertEquals(2_000L, timelineWindowMs(listOf(done(1_800)), now = 1_800))
     }
 
@@ -429,11 +429,11 @@ class TimelineModelTest {
     fun windowStartsAtExperimentStartWindowAndGrowsOnlyIfExperimentRunsLonger() {
         val active = listOf(lane(Segment(SegmentKind.RUNNING, "main", 0)))
 
-        assertEquals(4_000L, timelineWindowMs(emptyList(), now = 0, startMs = 4_000), "до запуска — уже 4 с")
+        assertEquals(4_000L, timelineWindowMs(emptyList(), now = 0, startMs = 4_000), "до запуска — уже 4s")
         assertEquals(
             4_000L,
             timelineWindowMs(active, now = 3_100, startMs = 4_000),
-            "три корутины по 1 с — без скачков",
+            "три корутины по 1s — без скачков",
         )
         assertEquals(8_000L, timelineWindowMs(active, now = 6_000, startMs = 4_000), "затянулся — растёт дальше")
     }

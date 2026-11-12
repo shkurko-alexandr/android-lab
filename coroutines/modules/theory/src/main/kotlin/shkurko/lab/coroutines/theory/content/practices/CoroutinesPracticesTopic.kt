@@ -69,7 +69,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(8, "\"По очереди и async\": 1 с вместо 2"),
+                lessonLink(8, "\"По очереди и async\": 1s вместо 2"),
             ),
         ),
         TheoryCard(
@@ -135,7 +135,7 @@ val coroutinesPracticesTopic = TheoryTopic(
             title = "Повтор с паузой",
             subtitle = "retry с экспоненциальной задержкой",
             definition = "Сетевой сбой часто временный — стоит повторить.\n" +
-                "Пауза растёт (1, 2, 4 с), число попыток ограничено, отмену не глотаем: " +
+                "Пауза растёт (1, 2, 4s), число попыток ограничено, отмену не глотаем: " +
                 "ловим только IOException.",
             analogy = "Не дозвонился — перезвони через минуту, потом через две, а не каждую секунду.",
             code = """

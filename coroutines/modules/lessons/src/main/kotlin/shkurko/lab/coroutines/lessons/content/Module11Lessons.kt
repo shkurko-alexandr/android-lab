@@ -58,7 +58,7 @@ private val channelAndEvents = Lesson(
         Experiment(
             10,
             "rendezvous",
-            description = "Отправитель шлёт 5 значений, получатель тратит 0,5 с на каждое. «Без буфера»: send " +
+            description = "Отправитель шлёт 5 значений, получатель тратит 0.5s на каждое. «Без буфера»: send " +
                 "ждёт, пока получатель возьмёт значение, — пунктир. «Буфер 3»: первые три уходят в буфер " +
                 "сразу. Буфер сглаживает рывки, но получателя не ускоряет.",
         ),
@@ -84,7 +84,7 @@ private val channelAndEvents = Lesson(
         Experiment(
             17,
             "one-shot-event",
-            description = "Через 1 с загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
+            description = "Через 1s загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
                 "после него. «StateFlow»: новый экран получает последнее значение — Snackbar ещё раз. " +
                 "«Channel»: событие уже забрали — новый экран его не видит. Events — Channel внутри.",
         ),
@@ -177,7 +177,7 @@ private val produceAndFanOut = Lesson(
             10,
             "fan-out",
             description = "Один канал задач, три работника читают его через for. Каждую задачу берёт " +
-                "свободный работник — ровно один. 9 задач по 0,6 с готовы за ~1,8 с вместо 5,4.",
+                "свободный работник — ровно один. 9 задач по 0.6s готовы за ~1.8s вместо 5,4.",
         ),
         Own(
             TheoryCard(
@@ -239,7 +239,7 @@ private val selectAndChannelFlow = Lesson(
         Experiment(
             10,
             "select",
-            description = "Два канала: \"fast\" шлёт раз в 0,3 с, \"slow\" — раз в 0,7 с. select ждёт оба " +
+            description = "Два канала: \"fast\" шлёт раз в 0.3s, \"slow\" — раз в 0.7s. select ждёт оба " +
                 "сразу и берёт то, что пришло первым. В логе — откуда каждое значение.",
         ),
         Own(
@@ -264,7 +264,7 @@ private val selectAndChannelFlow = Lesson(
         Experiment(
             16,
             "channel-flow",
-            description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0,3 с) и сеть (1,2 с), " +
+            description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0.3s) и сеть (1.2s), " +
                 "обе шлют в один поток. Экран сначала показывает кэш, потом свежие данные. CoroutineName — " +
                 "подпись дорожки.",
         ),

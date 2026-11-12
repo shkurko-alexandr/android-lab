@@ -88,7 +88,7 @@ val flowErrorsExperiments = ExperimentTopic(
                 title = "onCompletion",
                 description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
                     "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили " +
-                    "через 0,5 с (was cancelled).",
+                    "через 0.5s (was cancelled).",
                 timeline = null,
             ) {
                 val done = numbers().onCompletion {
@@ -123,7 +123,7 @@ val flowErrorsExperiments = ExperimentTopic(
                 title = "retry и retryWhen",
                 description = "Сервер падает на первых двух запросах; повтор запускает источник с начала — " +
                     "в логе три \"запрос\", на третьем данные. «Сразу»: retry(3) — без паузы такой повтор " +
-                    "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0,5 с, потом 1 с и " +
+                    "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0.5s, потом 1s и " +
                     "повторяет только IOException.",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
@@ -151,7 +151,7 @@ val flowErrorsExperiments = ExperimentTopic(
     }
 }
 
-/** 1, 2, 3 раз в 0,4 с. */
+/** 1, 2, 3 раз в 0.4s. */
 private fun Tracer.numbers(): Flow<Int> = flow {
     for (i in 1..3) {
         pause(400)

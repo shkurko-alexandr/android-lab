@@ -58,7 +58,7 @@ val hotFlowsExperiments = ExperimentTopic(
                 title = "update и гонка",
                 logThreads = true,
                 description = "4 корутины на Default по 10 раз прибавляют лайк в StateFlow, между чтением и " +
-                    "записью — 50 мс работы. «value = value + 1»: соседи пишут поверх — меньше 40. " +
+                    "записью — 50ms работы. «value = value + 1»: соседи пишут поверх — меньше 40. " +
                     "«update»: запись проходит, только если значение не поменяли, — ровно 40.",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
@@ -82,8 +82,8 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
-                description = "Источник раз в 0,5 с меняет состояние и шлёт событие. Подписчики приходят " +
-                    "через 1,2 с. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
+                description = "Источник раз в 0.5s меняет состояние и шлёт событие. Подписчики приходят " +
+                    "через 1.2s. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
                     "получит только e3. SharedFlow(replay = 2) сразу отдаёт два последних: e1, e2, потом e3.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
@@ -159,8 +159,8 @@ val hotFlowsExperiments = ExperimentTopic(
                 id = "while-subscribed",
                 title = "WhileSubscribed",
                 description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +
-                    "A уходит в 1,5 с — источник ещё секунду работает и засыпает ✕. " +
-                    "Подписчик \"B\" в 3,5 с будит его снова — новая дорожка источника.",
+                    "A уходит в 1.5s — источник ещё секунду работает и засыпает ✕. " +
+                    "Подписчик \"B\" в 3.5s будит его снова — новая дорожка источника.",
                 timeline = Timeline(startWindow = 7.seconds),
             ) {
                 val shared = sensor()
@@ -181,7 +181,7 @@ val hotFlowsExperiments = ExperimentTopic(
     }
 }
 
-/** Датчик: «читает» значение раз в 0,4 с, бесконечно. */
+/** Датчик: «читает» значение раз в 0.4s, бесконечно. */
 private fun Tracer.sensor(): Flow<Int> = flow {
     watch()
     var i = 0

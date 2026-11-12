@@ -33,7 +33,7 @@ val suspendExperiments = ExperimentTopic(
                 logThreads = true,
                 description = "Три корутины на ОДНОМ фоновом потоке worker, " +
                     "каждая делает delay(1.seconds). " +
-                    "Они \"спят\" одновременно, всё займёт ~1 с: " +
+                    "Они \"спят\" одновременно, всё займёт ~1s: " +
                     "пока корутина приостановлена, поток свободен и берёт следующую.",
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
@@ -53,7 +53,7 @@ val suspendExperiments = ExperimentTopic(
                 logThreads = true,
                 description = "То же на том же worker, но вместо delay — Thread.sleep(1000): " +
                     "поток занят и не может взять следующую корутину. " +
-                    "Они идут по очереди, всё займёт ~3 с. Штриховка = поток заблокирован. " +
+                    "Они идут по очереди, всё займёт ~3s. Штриховка = поток заблокирован. " +
                     "UI не мёрзнет — заблокирован worker, а не main.",
                 timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
             ) {
@@ -156,7 +156,7 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-suspend",
                 title = "Отмена и suspend",
-                description = "Запрос погоды идёт 3 с, через 1 с — cancel(). «suspendCoroutine»: отмену не " +
+                description = "Запрос погоды идёт 3s, через 1s — cancel(). «suspendCoroutine»: отмену не " +
                     "слышит — дорожка ждёт в ⊘ до колбэка, код после него выполняется, запрос не прерван. " +
                     "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
                     "invokeOnCancellation прерывает запрос.",
@@ -222,7 +222,7 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "threads-1000",
                 title = "Потоки и корутины",
-                description = "1000 задач, каждая ждёт 1 с: сначала потоками, потом корутинами. measure — замер: " +
+                description = "1000 задач, каждая ждёт 1s: сначала потоками, потом корутинами. measure — замер: " +
                     "в логе, сколько прибавилось потоков и памяти. Спящий поток не занимает ядро, но стоит стека; " +
                     "корутина на delay — почти ничего.",
                 timeline = null,

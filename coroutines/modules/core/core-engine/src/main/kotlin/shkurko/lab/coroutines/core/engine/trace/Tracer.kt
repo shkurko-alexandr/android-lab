@@ -43,7 +43,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     /**
      * Начало оси по [clock]; [NO_AXIS] — ось ещё не началась. Её начинает первая корутина ([watch]), а не нажатие:
-     * запуск корутин занимает десятки мс, и с нуля по нажатию опыт на 2 с растягивал шкалу до 3 с.
+     * запуск корутин занимает десятки мс, и с нуля по нажатию опыт на 2s растягивал шкалу до 3s.
      */
     private val origin = AtomicLong(NO_AXIS)
     private val ids = AtomicInteger()

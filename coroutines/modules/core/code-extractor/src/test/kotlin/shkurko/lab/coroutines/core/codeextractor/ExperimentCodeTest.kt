@@ -10,7 +10,7 @@ class ExperimentCodeTest {
         val source = """
             listOf(
                 Experiment(
-                    title = "Первый (1 с)",
+                    title = "Первый (1s)",
                     description = "Скобка ) в тексте и шаблон ${'$'}{if (x) "a" else "b"}",
                 ) {
                     scope.launch { log("один") }

@@ -29,7 +29,7 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "rendezvous",
                 title = "Буфер канала",
-                description = "Отправитель шлёт 5 значений, получатель медленный — 0,5 с на каждое. «Без " +
+                description = "Отправитель шлёт 5 значений, получатель медленный — 0.5s на каждое. «Без " +
                     "буфера»: встреча (rendezvous) — send ждёт, пока получатель возьмёт значение, пунктир. " +
                     "«Буфер 3»: первые 3 значения уходят в буфер сразу. Буфер сглаживает рывки, но не " +
                     "ускоряет получателя.",
@@ -52,7 +52,7 @@ val channelsExperiments = ExperimentTopic(
                 id = "conflated",
                 title = "CONFLATED",
                 description = "Канал хранит одно — последнее — значение. Отправитель шлёт 10 раз " +
-                    "через 0,2 с и никогда не ждёт, получатель забирает раз в 0,7 с и видит только " +
+                    "через 0.2s и никогда не ждёт, получатель забирает раз в 0.7s и видит только " +
                     "свежие: промежуточные теряются. Так передают состояние.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
@@ -126,7 +126,7 @@ val channelsExperiments = ExperimentTopic(
                 id = "fan-out",
                 title = "fan-out",
                 description = "Один канал задач, три работника читают его через for. Каждую задачу " +
-                    "берёт свободный работник — ровно один. 9 задач по 0,6 с готовы за ~1,8 с вместо 5,4.",
+                    "берёт свободный работник — ровно один. 9 задач по 0.6s готовы за ~1.8s вместо 5,4.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val name = CoroutineName("tasks")
@@ -149,7 +149,7 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "select",
                 title = "select",
-                description = "Два канала: \"fast\" шлёт раз в 0,3 с, \"slow\" — раз в 0,7 с. select ждёт " +
+                description = "Два канала: \"fast\" шлёт раз в 0.3s, \"slow\" — раз в 0.7s. select ждёт " +
                     "оба сразу и берёт то, что пришло первым. В логе — откуда каждое значение.",
             ) {
                 val fast = ticker(scope, "fast", 300)
@@ -185,7 +185,7 @@ private fun Tracer.sender(
     }
 }
 
-/** Медленный получатель: 0,5 с на значение. */
+/** Медленный получатель: 0.5s на значение. */
 private fun Tracer.receiver(
     scope: CoroutineScope,
     channel: Channel<Int>,

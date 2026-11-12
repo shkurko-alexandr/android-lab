@@ -31,7 +31,7 @@ class FlowErrorsTest {
         val result = flaky(2).retryWithBackoff(times = 3, baseMs = 100).toList()
 
         assertEquals(listOf("данные с попытки 3"), result)
-        assertEquals(100 + 200, currentTime, "паузы 100 и 200 мс")
+        assertEquals(100 + 200, currentTime, "паузы 100 и 200ms")
     }
 
     @Test

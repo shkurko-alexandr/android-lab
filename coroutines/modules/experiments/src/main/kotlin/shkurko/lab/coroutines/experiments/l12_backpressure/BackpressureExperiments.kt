@@ -27,9 +27,9 @@ val backpressureExperiments = ExperimentTopic(
             Experiment(
                 id = "slow-collector",
                 title = "Медленный коллектор",
-                description = "Источник даёт значение раз в 0,2 с, коллектор тратит на каждое 0,5 с. " +
+                description = "Источник даёт значение раз в 0.2s, коллектор тратит на каждое 0.5s. " +
                     "Без буфера это одна корутина: emit ждёт, пока коллектор закончит. " +
-                    "6 значений — 4,2 с, источник идёт темпом коллектора.",
+                    "6 значений — 4.2s, источник идёт темпом коллектора.",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
@@ -43,8 +43,8 @@ val backpressureExperiments = ExperimentTopic(
                 id = "buffer",
                 title = "buffer",
                 description = "buffer() ставит канал между источником и коллектором: источник уходит " +
-                    "в свою корутину и выдаёт всё за 1,2 с, не дожидаясь. Коллектор разбирает " +
-                    "очередь своим темпом — все 6 значений, 3,2 с.",
+                    "в свою корутину и выдаёт всё за 1.2s, не дожидаясь. Коллектор разбирает " +
+                    "очередь своим темпом — все 6 значений, 3.2s.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 scope.launch(CoroutineName("collector")) {
@@ -77,7 +77,7 @@ val backpressureExperiments = ExperimentTopic(
                 id = "collect-latest",
                 title = "collectLatest",
                 description = "Новое значение ОТМЕНЯЕТ обработку старого и начинает заново. Каждое " +
-                    "\"начал\" в логе, но \"показал\" — только 6: на остальные не хватило 0,5 с. " +
+                    "\"начал\" в логе, но \"показал\" — только 6: на остальные не хватило 0.5s. " +
                     "Так делают поиск: устаревший запрос не нужен.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
@@ -93,7 +93,7 @@ val backpressureExperiments = ExperimentTopic(
             Experiment(
                 id = "debounce",
                 title = "debounce",
-                description = "Набор текста: буквы через 0,1 с, потом пауза. searchQueries ждёт 0,3 с " +
+                description = "Набор текста: буквы через 0.1s, потом пауза. searchQueries ждёт 0.3s " +
                     "тишины — запрос уходит только на \"kot\" и \"kotlin\", а не на каждую букву. " +
                     "Повтор и запросы короче 2 букв отброшены.",
                 timeline = null,
@@ -109,8 +109,8 @@ val backpressureExperiments = ExperimentTopic(
             Experiment(
                 id = "sample",
                 title = "sample",
-                description = "Загрузка сообщает прогресс каждые 0,1 с, а экрану хватит раза в " +
-                    "0,5 с. progressUpdates (sample) раз в период отдаёт последнее значение — " +
+                description = "Загрузка сообщает прогресс каждые 0.1s, а экрану хватит раза в " +
+                    "0.5s. progressUpdates (sample) раз в период отдаёт последнее значение — " +
                     "в логе несколько строк вместо 20.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
@@ -126,7 +126,7 @@ val backpressureExperiments = ExperimentTopic(
     }
 }
 
-/** Источник: 1..6 раз в 0,2 с; при буфере — своя дорожка «source». */
+/** Источник: 1..6 раз в 0.2s; при буфере — своя дорожка «source». */
 private fun Tracer.numbers(): Flow<Int> = flow {
     watch()
     for (i in 1..6) {
@@ -136,7 +136,7 @@ private fun Tracer.numbers(): Flow<Int> = flow {
     }
 }.flowOn(CoroutineName("source"))
 
-/** Медленный показ значения — 0,5 с. */
+/** Медленный показ значения — 0.5s. */
 private suspend fun Tracer.show(value: Int) {
     log("начал $value")
     pause(500)
@@ -154,7 +154,7 @@ private fun Tracer.typing(): Flow<String> = flow {
     }
 }
 
-/** Прогресс 5, 10 … 100 % раз в 0,1 с. */
+/** Прогресс 5, 10 … 100 % раз в 0.1s. */
 private fun Tracer.download(): Flow<Int> = flow {
     for (p in 5..100 step 5) {
         pause(100)

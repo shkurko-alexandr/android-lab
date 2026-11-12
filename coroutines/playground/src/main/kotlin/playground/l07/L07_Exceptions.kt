@@ -44,7 +44,7 @@ suspend fun rootAsync() {
     section("корневой async хранит ошибку до await")
     val user = newScope().async(CoroutineName("user")) { throw IOException("сеть упала") }
     delay(100)
-    log("прошло 100 мс, обработчик молчит")
+    log("прошло 100ms, обработчик молчит")
     try {
         user.await()
     } catch (e: IOException) {

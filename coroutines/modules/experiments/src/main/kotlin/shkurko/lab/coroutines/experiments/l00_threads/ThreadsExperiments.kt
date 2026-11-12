@@ -35,8 +35,8 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "anr",
                 title = "ANR вживую",
-                description = "Главный поток уснёт на 12 с. Сразу коснись заголовка: касание будет ждать, и через " +
-                    "~5 с система покажет «Приложение не отвечает» — это ANR. «Подождать» — диалог уйдёт сам.",
+                description = "Главный поток уснёт на 12s. Сразу коснись заголовка: касание будет ждать, и через " +
+                    "~5s система покажет «Приложение не отвечает» — это ANR. «Подождать» — диалог уйдёт сам.",
                 timeline = Timeline(mainPulse = true, startWindow = 13.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -49,9 +49,9 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "one-thread-queue",
                 title = "Очередь на поток",
-                description = "Три запроса по 1 с отдали одному фоновому потоку loader. Thread.sleep — " +
+                description = "Три запроса по 1s отдали одному фоновому потоку loader. Thread.sleep — " +
                     "блокирующий вызов: пока запрос ждёт ответа, поток занят, и следующий стоит в очереди. " +
-                    "Всё заняло ~3 с, а процессор при этом почти не работал.",
+                    "Всё заняло ~3s, а процессор при этом почти не работал.",
                 timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -92,7 +92,7 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "back-to-main",
                 title = "Обратно на main",
-                description = "Фоновый поток loader «загружает» 1 с. Показать результат можно только с главного " +
+                description = "Фоновый поток loader «загружает» 1s. Показать результат можно только с главного " +
                     "потока: runOnUiThread кладёт эту работу в очередь main. В логе видно, на каком потоке " +
                     "каждая строка.",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),

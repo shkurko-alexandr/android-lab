@@ -71,9 +71,9 @@ class HotFlowsTest {
         a.cancel()
         b.cancel()
         advanceTimeBy(400)
-        assertEquals(true, running, "ещё не прошло 500 мс")
+        assertEquals(true, running, "ещё не прошло 500ms")
         advanceTimeBy(200)
-        assertEquals(false, running, "заснул через 500 мс после ухода всех")
+        assertEquals(false, running, "заснул через 500ms после ухода всех")
 
         shared.first()
         assertEquals(2, starts, "новый подписчик — источник снова стартует")

@@ -58,7 +58,7 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "async-fails-parent",
                 title = "async рушит родителя",
-                description = "async — ребёнок \"parent\". Он падает через 0,5 с, и родитель падает " +
+                description = "async — ребёнок \"parent\". Он падает через 0.5s, и родитель падает " +
                     "СРАЗУ, не дожидаясь await: ошибка ребёнка идёт вверх по дереву. try вокруг " +
                     "await не поможет — до него родитель не доживёт.",
                 timeline = Timeline(logEnds = true),
@@ -84,9 +84,9 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "root-async-await",
                 title = "async ждёт await",
-                description = "Тот же async, но корневой — прямо в scope. Он падает через 0,5 с, " +
+                description = "Тот же async, но корневой — прямо в scope. Он падает через 0.5s, " +
                     "но ошибку держит у себя до await: в обработчик ничего не уходит. \"caller\" " +
-                    "в 1,5 с вызывает await и ловит её в try.",
+                    "в 1.5s вызывает await и ловит её в try.",
             ) {
                 val user = scope.async(CoroutineName("user")) {
                     watch()
@@ -107,7 +107,7 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "supervisor-scope",
                 title = "supervisorScope",
-                description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0,5 с, " +
+                description = "Дети \"A\" и \"B\" — в supervisorScope. \"A\" падает через 0.5s, " +
                     "но \"B\" и родитель работают дальше: ошибка остаётся у ребёнка. Её получает " +
                     "обработчик экрана. Без supervisorScope упали бы все.",
                 timeline = Timeline(logEnds = true),
@@ -205,7 +205,7 @@ val exceptionsExperiments = ExperimentTopic(
     }
 }
 
-/** Аватарка с сервера картинок: через 1 с — ошибка. */
+/** Аватарка с сервера картинок: через 1s — ошибка. */
 private suspend fun Tracer.loadAvatar() {
     pause(1000, "загрузка")
     throw IOException("сервер картинок")

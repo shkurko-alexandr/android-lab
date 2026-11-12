@@ -162,7 +162,7 @@ private val callbackBridge = Lesson(
                 subtitle = "ситуация",
                 definition = "Старый SDK погоды отвечает колбэком. Мост в suspend написали сами — и закрыли " +
                     "экран посреди запроса.\n" +
-                    "Корутина экрана отменена, а запрос идёт дальше, тратит сеть и через 3 с зовёт колбэк. " +
+                    "Корутина экрана отменена, а запрос идёт дальше, тратит сеть и через 3s зовёт колбэк. " +
                     "А при ошибке SDK корутина повисает навсегда. Что не так с мостом?",
                 code = """
                     suspendCoroutine { c ->
@@ -197,7 +197,7 @@ private val callbackBridge = Lesson(
         Experiment(
             1,
             "cancel-suspend",
-            description = "Запрос погоды идёт 3 с, через 1 с — cancel(). Шаг «suspendCoroutine» — мост на " +
+            description = "Запрос погоды идёт 3s, через 1s — cancel(). Шаг «suspendCoroutine» — мост на " +
                 "нём, шаг «Cancellable» — на suspendCancellableCoroutine с invokeOnCancellation. Когда " +
                 "закончится корутина в каждом шаге и что станет с запросом на потоке legacy-api? Предскажи и " +
                 "запусти.",
@@ -352,7 +352,7 @@ private val backToThread = Lesson(
                 """.trimIndent(),
                 definition = "A, B, D, C.\n" +
                     "`viewModelScope` — на `Main.immediate`: мы уже на main, и \"B\" печатается сразу. " +
-                    "На `delay` корутина отпускает поток — \"D\" идёт раньше, а \"C\" — через 100 мс.",
+                    "На `delay` корутина отпускает поток — \"D\" идёт раньше, а \"C\" — через 100ms.",
             ),
             serves = listOf(mainImmediateSkipsQueue),
         ),

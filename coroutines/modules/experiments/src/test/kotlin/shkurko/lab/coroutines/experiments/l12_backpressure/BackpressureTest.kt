@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 
 class BackpressureTest {
 
-    /** Быстрый источник: 1..6 раз в 100 мс. */
+    /** Быстрый источник: 1..6 раз в 100ms. */
     private val fast = flow {
         for (i in 1..6) {
             delay(100)
@@ -52,7 +52,7 @@ class BackpressureTest {
         assertEquals(listOf(30, 70), shown)
     }
 
-    // Тесты-исследования: четыре стратегии на медленном коллекторе (300 мс на значение).
+    // Тесты-исследования: четыре стратегии на медленном коллекторе (300ms на значение).
 
     @Test
     fun withoutBufferSourceWaitsForCollector() = runTest {

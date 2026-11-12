@@ -20,7 +20,7 @@ class TracerAxisTest {
     fun axisStartsAtFirstCoroutineNotAtButtonPressSoLaunchCostDoesNotStretchScale() = runTest {
         clock = 1_000
         tracer.reset()
-        clock = 1_045 // запуск корутин занял 45 мс
+        clock = 1_045 // запуск корутин занял 45ms
         launch { tracer.watch() }.join()
         clock = 1_300
         launch { tracer.watch() }.join()

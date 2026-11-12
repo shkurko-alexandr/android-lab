@@ -40,9 +40,9 @@ private val cancelIsRequest = Lesson(
                 id = "cancel-did-not-stop-situation",
                 title = "Отменил, а он считает",
                 subtitle = "ситуация",
-                definition = "Лента строит превью картинок на Default — 3 с счёта. Пользователь ушёл с экрана, " +
+                definition = "Лента строит превью картинок на Default — 3s счёта. Пользователь ушёл с экрана, " +
                     "вызвали `job.cancel()`.\n" +
-                    "А процессор ещё 2 с греется: цикл досчитал превью до конца, будто отмены не было. Почему?",
+                    "А процессор ещё 2s греется: цикл досчитал превью до конца, будто отмены не было. Почему?",
                 code = """
                     job = scope.launch(
                         Dispatchers.Default,
@@ -72,7 +72,7 @@ private val cancelIsRequest = Lesson(
             6,
             "cpu-loop-ignores-cancel",
             description = "Два цикла по 6 шагов на Default: \"download\" на каждом шаге ждёт delay(500), " +
-                "\"previews\" считает 0,5 с. Через 1,2 с обоих отменяют. Что напишет лог каждого цикла после " +
+                "\"previews\" считает 0.5s. Через 1.2s обоих отменяют. Что напишет лог каждого цикла после " +
                 "отмены? Предскажи и запусти.",
             serves = listOf(cancelSetsFlag),
         ),
@@ -98,7 +98,7 @@ private val cancelIsRequest = Lesson(
         Experiment(
             6,
             "loop-checks-cancel",
-            description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1,2 с " +
+            description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1.2s " +
                 "корутину отменяют. Сколько шагов успеет записать лог? Предскажи и запусти.",
             serves = listOf(loopChecksFlag),
         ),
@@ -108,7 +108,7 @@ private val cancelIsRequest = Lesson(
                 title = "Какой остановится",
                 subtitle = "проверь себя",
                 question = "Корутину отменили на 1-й секунде. Какие циклы остановятся? `api.load` ждёт сеть " +
-                    "suspend-вызовом библиотеки, `blur` считает 1 с.",
+                    "suspend-вызовом библиотеки, `blur` считает 1s.",
                 code = "// 1\n" +
                     "repeat(5) { api.load(it) }\n" +
                     "// 2\n" +
@@ -116,7 +116,7 @@ private val cancelIsRequest = Lesson(
                     "// 3\n" +
                     "while (isActive) blur(next())",
                 definition = "1. Да: suspend-вызов библиотеки внутри `api.load` видит флаг и выходит.\n" +
-                    "2. Нет: `Thread.sleep` флаг не видит — проспит все 5 с.\n" +
+                    "2. Нет: `Thread.sleep` флаг не видит — проспит все 5s.\n" +
                     "3. Да, после текущего `blur`: `isActive` станет `false`, и цикл выйдет.",
             ),
             serves = listOf(cancelSetsFlag, loopChecksFlag),
@@ -191,7 +191,7 @@ private val cancellationCleanup = Lesson(
         Experiment(
             6,
             "catch-swallows-cancel",
-            description = "Обе корутины грузят ленту 3 с, через 1 с их отменяют. \"swallow\" ловит Exception, " +
+            description = "Обе корутины грузят ленту 3s, через 1s их отменяют. \"swallow\" ловит Exception, " +
                 "\"fixed\" — только IOException; после загрузки обе пишут ленту в кэш. Что напишет в лог " +
                 "каждая? Предскажи и запусти.",
             serves = listOf(cancelIsException),
@@ -222,7 +222,7 @@ private val cancellationCleanup = Lesson(
         Experiment(
             6,
             "finally-non-cancellable",
-            description = "Обе корутины ждут 3 с, через 1 с их отменяют; в finally каждая сохраняет данные — " +
+            description = "Обе корутины ждут 3s, через 1s их отменяют; в finally каждая сохраняет данные — " +
                 "delay(500) вместо записи в базу: \"plain\" — просто так, \"safe\" — в " +
                 "withContext(NonCancellable). Что напишет в лог каждая? Предскажи и запусти.",
             serves = listOf(finallyNeedsNonCancellable),
@@ -279,9 +279,9 @@ private val timeouts = Lesson(
                 id = "request-hangs-situation",
                 title = "Запрос висит",
                 subtitle = "ситуация",
-                definition = "Сервер под нагрузкой не отвечает, и спиннер ленты крутится 30 с — пока не " +
+                definition = "Сервер под нагрузкой не отвечает, и спиннер ленты крутится 30s — пока не " +
                     "сдастся сеть.\n" +
-                    "Хочется ждать не больше 3 с, а дальше показать ленту из кэша. Как оборвать ожидание?",
+                    "Хочется ждать не больше 3s, а дальше показать ленту из кэша. Как оборвать ожидание?",
             ),
         ),
         Own(
@@ -289,7 +289,7 @@ private val timeouts = Lesson(
                 id = "with-timeout-first-look",
                 title = "withTimeout",
                 subtitle = "отмена по таймеру",
-                definition = "`withTimeout(3000) { … }` отменяет блок, если он не успел за 3000 мс, и бросает " +
+                definition = "`withTimeout(3000) { … }` отменяет блок, если он не успел за 3000ms, и бросает " +
                     "`TimeoutCancellationException` — это тоже отмена.\n" +
                     "`withTimeoutOrNull` вместо исключения вернёт `null` — удобно для запасного варианта.\n" +
                     "Непойманный таймаут в `launch` тихо завершит корутину: отмена — не ошибка, в лог её не " +
@@ -306,7 +306,7 @@ private val timeouts = Lesson(
         Experiment(
             6,
             "with-timeout",
-            description = "Обе корутины грузят ленту 3 с с лимитом 1 с (а не 3 — чтобы не ждать): " +
+            description = "Обе корутины грузят ленту 3s с лимитом 1s (а не 3 — чтобы не ждать): " +
                 "\"timeout\" — в withTimeout, \"orNull\" — в withTimeoutOrNull. Что каждая напишет в лог и " +
                 "будет ли ошибка? Предскажи и запусти.",
             serves = listOf(timeoutCancelsBlock),
@@ -327,7 +327,7 @@ private val timeouts = Lesson(
         Experiment(
             6,
             "timeout-deaf-loop",
-            description = "Цикл считает превью 3 с на Default без проверок отмены, вокруг — withTimeout(1000). " +
+            description = "Цикл считает превью 3s на Default без проверок отмены, вокруг — withTimeout(1000). " +
                 "Когда завершится withTimeout и что будет в логе? Предскажи и запусти.",
             serves = listOf(timeoutIsRequest),
         ),
@@ -336,7 +336,7 @@ private val timeouts = Lesson(
                 id = "what-user-sees-check",
                 title = "Что увидит пользователь",
                 subtitle = "проверь себя",
-                question = "Сервер не отвечает. Что будет на экране через 5 с?",
+                question = "Сервер не отвечает. Что будет на экране через 5s?",
                 code = """
                     scope.launch {
                         showSpinner()
@@ -346,7 +346,7 @@ private val timeouts = Lesson(
                         show(feed)
                     }
                 """.trimIndent(),
-                definition = "Вечный спиннер. Через 3 с таймаут отменит корутину: `show` не выполнится, а " +
+                definition = "Вечный спиннер. Через 3s таймаут отменит корутину: `show` не выполнится, а " +
                     "ошибки не будет — отмена тихая.\n" +
                     "Нужен запасной вариант: `withTimeoutOrNull` и лента из кэша.",
             ),
@@ -431,7 +431,7 @@ private val coroutineTree = Lesson(
             5,
             "broken-tree",
             description = "Корутина \"feed\" запускает \"posts\" обычным launch, а \"stats\" — через " +
-                "launch(Job()). Через 1,5 с \"feed\" отменяют. Что станет с \"posts\" и \"stats\"? " +
+                "launch(Job()). Через 1.5s \"feed\" отменяют. Что станет с \"posts\" и \"stats\"? " +
                 "Предскажи и запусти.",
             serves = listOf(treeBreaks),
         ),

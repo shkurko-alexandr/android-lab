@@ -126,7 +126,7 @@ class SuspendLessonTest {
         val threadsWhileWaiting = liveThreadCount()
         advanceUntilIdle()
 
-        // все ждали ОДНОВРЕМЕННО: виртуальное время — 1 с, а не 10 000 с
+        // все ждали ОДНОВРЕМЕННО: виртуальное время — 1s, а не 10000s
         assertEquals(1000, currentTime)
         // runTest работает на одном потоке теста — новых потоков не появилось
         assertEquals(threadsBefore, threadsWhileWaiting)
@@ -143,6 +143,6 @@ class SuspendLessonTest {
         val totalMs = (System.nanoTime() - startedAt) / 1_000_000
 
         assertTrue(threadsWhileWaiting > threadsBefore, "потоков стало больше: $threadsBefore → $threadsWhileWaiting")
-        assertTrue(totalMs < 50 * 300, "ждали параллельно, а не 50 × 300 мс: $totalMs мс")
+        assertTrue(totalMs < 50 * 300, "ждали параллельно, а не 50 × 300ms: $totalMs мс")
     }
 }

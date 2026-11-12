@@ -75,7 +75,7 @@ private val launchAndJob = Lesson(
         Experiment(
             2,
             "launch-job",
-            description = "Загрузка \"orders\" идёт 0,8 с, \"avatar\" — 3 с. \"button\" держит Job обеих: ждёт " +
+            description = "Загрузка \"orders\" идёт 0.8s, \"avatar\" — 3s. \"button\" держит Job обеих: ждёт " +
                 "orders через join(), потом отменяет avatar через cancel(). Что покажут isActive и isCompleted " +
                 "до и после? Предскажи и запусти.",
             serves = listOf(jobJoinsAndCancels),
@@ -101,7 +101,7 @@ private val launchAndJob = Lesson(
         Experiment(
             5,
             "parent-waits",
-            description = "Родитель запускает трёх детей на 1, 2 и 3 с, и его тело кончается сразу; join() " +
+            description = "Родитель запускает трёх детей на 1, 2 и 3s, и его тело кончается сразу; join() " +
                 "нигде нет. Точки на дорожке — тело корутины закончилось. Когда завершится сам \"parent\"? " +
                 "Предскажи и запусти.",
             serves = listOf(childBelongsToParent),
@@ -160,12 +160,12 @@ private val asyncAndAwait = Lesson(
                 title = "Два запроса",
                 subtitle = "ситуация",
                 definition = "Главный экран магазина: аватар и заказы по `id` пользователя, по секунде на " +
-                    "запрос. Код в корутине идёт по порядку — экран ждёт 2 с.\n" +
-                    "Запросы друг от друга не зависят: можно отправить оба сразу и ждать 1 с. Но `launch` " +
+                    "запрос. Код в корутине идёт по порядку — экран ждёт 2s.\n" +
+                    "Запросы друг от друга не зависят: можно отправить оба сразу и ждать 1s. Но `launch` " +
                     "результата не возвращает.",
                 code = """
-                    val avatar = api.avatar(id) // 1 с
-                    val orders = api.orders(id) // ещё 1 с
+                    val avatar = api.avatar(id) // 1s
+                    val orders = api.orders(id) // ещё 1s
                     show(avatar, orders)
                 """.trimIndent(),
             ),
@@ -178,7 +178,7 @@ private val asyncAndAwait = Lesson(
                 definition = "`async` — как `launch`: его зовут на scope (`scope.async { }`) или внутри " +
                     "корутины. Но он с результатом: возвращает `Deferred` — обещание значения (это тоже `Job`).\n" +
                     "`await()` ждёт значение, не держа поток. Оба `async` стартуют сразу, поэтому два " +
-                    "запроса идут вместе — ~1 с.",
+                    "запроса идут вместе — ~1s.",
                 analogy = "Сдал вещи в две химчистки и забираешь по квитанциям, когда готово.",
                 code = """
                     val avatar = async { api.avatar(id) }
@@ -191,7 +191,7 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "sequential",
-            description = "Запросы по 1 с. \"По очереди\": avatar(), потом orders(). \"Вместе\": оба через " +
+            description = "Запросы по 1s. \"По очереди\": avatar(), потом orders(). \"Вместе\": оба через " +
                 "async, потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба.",
             serves = listOf(asyncRunsTogether),
         ),
@@ -219,7 +219,7 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "coroutine-scope-waits",
-            description = "Тело coroutineScope запускает \"avatar\" (1,5 с) и \"orders\" (1 с) и кончается сразу. " +
+            description = "Тело coroutineScope запускает \"avatar\" (1.5s) и \"orders\" (1s) и кончается сразу. " +
                 "Когда появится строка \"после coroutineScope\"? Предскажи и запусти.",
             serves = listOf(coroutineScopeWaitsAll),
         ),
@@ -228,14 +228,14 @@ private val asyncAndAwait = Lesson(
                 id = "await-right-away-check",
                 title = "await сразу",
                 subtitle = "проверь себя",
-                question = "Запросы по 1 с. Сколько займёт этот код и почему?",
+                question = "Запросы по 1s. Сколько займёт этот код и почему?",
                 code = """
                     val avatar =
                         async { api.avatar(id) }.await()
                     val orders =
                         async { api.orders(id) }.await()
                 """.trimIndent(),
-                definition = "~2 с: `await()` сразу за `async` ждёт первый запрос, и только потом стартует " +
+                definition = "~2s: `await()` сразу за `async` ждёт первый запрос, и только потом стартует " +
                     "второй.\n" +
                     "Чтобы шли вместе — сначала запусти оба `async`, потом зови `await()`.",
             ),
@@ -299,7 +299,7 @@ private val whereCoroutinesLive = Lesson(
         Experiment(
             17,
             "rotation",
-            description = "Две загрузки по 6 с: \"vm\" — в scope, который живёт, как viewModelScope, " +
+            description = "Две загрузки по 6s: \"vm\" — в scope, который живёт, как viewModelScope, " +
                 "\"screen\" — в scope экрана (screen.onScreen), как lifecycleScope. Поверни телефон, пока " +
                 "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
             serves = listOf(androidScopesLifetime),

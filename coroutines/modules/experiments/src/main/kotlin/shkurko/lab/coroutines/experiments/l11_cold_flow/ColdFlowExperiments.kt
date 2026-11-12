@@ -27,7 +27,7 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-start",
                 title = "Холодный старт",
-                description = "flow { } создан сразу, но блок не выполняется: в логе тишина 1 с. " +
+                description = "flow { } создан сразу, но блок не выполняется: в логе тишина 1s. " +
                     "Только collect запускает его. emit и collect — на одной дорожке: это одна " +
                     "корутина, emit просто вызывает код коллектора.",
                 timeline = Timeline(startWindow = 3.seconds),
@@ -41,7 +41,7 @@ val coldFlowExperiments = ExperimentTopic(
                 }
                 scope.launch(CoroutineName("collector")) {
                     watch()
-                    log("flow создан, жду 1 с")
+                    log("flow создан, жду 1s")
                     pause(1000)
                     numbers.collect { log("получил $it") }
                     log("collect закончился")

@@ -144,7 +144,7 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun cancelSuspendPlainWaitsForCallbackAndCancellableEndsAtCancel() {
-        // Колбэк приходит с настоящего потока через 3 с — виртуальное время его не ждёт: plain всё ещё висит
+        // Колбэк приходит с настоящего потока через 3s — виртуальное время его не ждёт: plain всё ещё висит
         assertEquals(
             LaneStatus.ACTIVE,
             run(1, "cancel-suspend", step = 0)["plain"],
@@ -374,7 +374,7 @@ class ExperimentRunOfTopicsTest {
                 // запуск корутин на телефоне добавляет десятки мс: конец впритык к 90 % окна растянул бы шкалу
                 val end = longest.maxOf { it.endMs!! } + JITTER_MS
                 val start = experiment.timeline!!.startWindow.inWholeMilliseconds
-                // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2 с шкала не бывает)
+                // конец влезает без роста шкалы — и окно не шире ближайшей ступени (меньше 2s шкала не бывает)
                 val fits = maxOf(windowAt(end, startMs = 1_000), MIN_WINDOW_MS)
                 val grows = windowAt(end, start) != start
                 if (grows || start > fits) "$name: конец $end мс, окно $start, по опыту $fits" else null
@@ -517,7 +517,7 @@ class ExperimentRunOfTopicsTest {
         )
 
         /**
-         * Сколько настоящего времени ждать, прежде чем назвать опыт бесконечным. Без нагрузки все кончаются за ~7 с
+         * Сколько настоящего времени ждать, прежде чем назвать опыт бесконечным. Без нагрузки все кончаются за ~7s
          * (дольше всех GlobalScope на настоящем delay), но при занятом эмуляторе — дольше. Ждём, пока заняты, поэтому
          * большой предел замедляет только падающий прогон.
          */

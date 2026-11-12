@@ -105,9 +105,9 @@ private val whatIsCoroutine = Lesson(
             1,
             "delay-not-blocking",
             description = "Три корутины на одном потоке worker (его завели для опыта), у каждой \"запрос\" — " +
-                "delay(1 с); name(…) — наша функция для опытов: подпись корутины на таймлайне. Три запроса с " +
+                "delay(1s); name(…) — наша функция для опытов: подпись корутины на таймлайне. Три запроса с " +
                 "Thread.sleep на одном потоке " +
-                "заняли 3 с (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
+                "заняли 3s (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
             serves = listOf(coroutineFreesThread),
         ),
         Own(
@@ -210,7 +210,7 @@ private val howToStartCoroutine = Lesson(
         Experiment(
             2,
             "run-blocking",
-            description = "Корутина на main: сначала delay(1 с), потом runBlocking { delay(1 с) }. Пульс main — " +
+            description = "Корутина на main: сначала delay(1s), потом runBlocking { delay(1s) }. Пульс main — " +
                 "отметка каждого кадра. На каком из двух участков пульс остановится? Предскажи и запусти.",
             serves = listOf(launchReturnsAtOnce, runBlockingHoldsThread),
         ),
@@ -294,7 +294,7 @@ private val whyCoroutinesWin = Lesson(
         Experiment(
             1,
             "threads-1000",
-            description = "1000 задач ждут по 1 с: сначала каждая в своём потоке, потом каждая в своей корутине. " +
+            description = "1000 задач ждут по 1s: сначала каждая в своём потоке, потом каждая в своей корутине. " +
                 "measure — замер: пишет в лог, сколько прибавилось потоков и памяти. Сколько потоков понадобится " +
                 "тысяче корутин? Предскажи и запусти.",
             serves = listOf(coroutineCheaperThanThread),

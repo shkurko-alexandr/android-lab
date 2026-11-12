@@ -43,7 +43,7 @@ val flowInsideTopic = TheoryTopic(
             code = """
                 flow { emit(1); emit(2) }
                     .collect { delay(1_000) }
-                // emit(2) — только через 1 с
+                // emit(2) — только через 1s
             """.trimIndent(),
             experiments = listOf(
                 experimentTopic(12, "Медленный коллектор: источник ждёт, пока его не разведут buffer"),

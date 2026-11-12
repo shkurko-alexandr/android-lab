@@ -160,6 +160,24 @@ abstract class TheoryContentRules {
     }
 
     @Test
+    fun timeIsWrittenWithLatinUnitWithoutSpace() {
+        val broken = cards.filter { card ->
+            listOfNotNull(
+                card.title,
+                card.subtitle,
+                card.definition,
+                card.analogy,
+                card.code,
+                card.bad,
+                card.good,
+                card.question,
+            )
+                .any { OLD_TIME_UNIT.containsMatchIn(it) }
+        }.map { it.title }
+        assertTrue(broken.isEmpty(), "Время — «2s», «800ms», а не «2 с», «800 мс» (CARDS.md): $broken")
+    }
+
+    @Test
     fun badAndGoodComeInPairs() {
         val broken = cards.filter { (it.bad == null) != (it.good == null) }.map { it.title }
         assertTrue(broken.isEmpty(), "Нет пары bad/good: $broken")
@@ -236,3 +254,6 @@ abstract class TheoryContentRules {
         const val TEXT_TO_CODE_WIDTH = 0.9
     }
 }
+
+/** Время по-старому — «2 с», «0,5 с», «800 мс»: одинокая «с» после числа читается как предлог (CARDS.md). */
+val OLD_TIME_UNIT = Regex("""\d (мс|сек|с)(?![\p{L}\d_])""")

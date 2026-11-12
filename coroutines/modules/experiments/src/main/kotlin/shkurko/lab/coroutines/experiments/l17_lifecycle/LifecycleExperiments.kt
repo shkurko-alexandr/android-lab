@@ -35,7 +35,7 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "rotation",
                 title = "Поворот экрана",
-                description = "Две загрузки по 6 с: «vm» — в scope, который живёт как viewModelScope, «screen» — " +
+                description = "Две загрузки по 6s: «vm» — в scope, который живёт как viewModelScope, «screen» — " +
                     "в scope экрана, как lifecycleScope. Поверни телефон, пока они идут: «screen» ✕ и " +
                     "начинается заново на новом экране, «vm» идёт дальше, как шла.",
                 timeline = Timeline(startWindow = 7.seconds),
@@ -61,7 +61,7 @@ val lifecycleExperiments = ExperimentTopic(
                 title = "Сверни приложение",
                 description = "Экран собирает тикер двумя способами. Сверни приложение на пару секунд и " +
                     "вернись. «launch» собирал и в фоне — тики шли, батарея тратилась. «repeat» " +
-                    "(repeatOnLifecycle(STARTED)) остановился и после возврата начал с «тик 1». Через 13 с " +
+                    "(repeatOnLifecycle(STARTED)) остановился и после возврата начал с «тик 1». Через 13s " +
                     "экран «закрывается» — обе ✕.",
                 timeline = Timeline(startWindow = 15.seconds),
             ) {
@@ -92,7 +92,7 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "one-shot-event",
                 title = "Событие один раз",
-                description = "Через 1 с загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
+                description = "Через 1s загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
                     "после него. «StateFlow»: новый экран получает последнее значение — Snackbar ещё раз. " +
                     "«Channel»: событие уже забрали — новый экран его не видит.",
                 timeline = Timeline(startWindow = 10.seconds),
@@ -137,12 +137,12 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "state-in-rotation",
                 title = "stateIn и поворот",
-                description = "vm держит источник через stateIn, экран 8 с его собирает. Поверни телефон. " +
-                    "«Подписка 5 с» (WhileSubscribed(5000)): новый экран подписался быстрее 5 с — источник не " +
-                    "заметил поворота. «Подписка 0 с»: источник остановился ✕ и запустился заново.",
+                description = "vm держит источник через stateIn, экран 8s его собирает. Поверни телефон. " +
+                    "«Подписка 5s» (WhileSubscribed(5000)): новый экран подписался быстрее 5s — источник не " +
+                    "заметил поворота. «Подписка 0s»: источник остановился ✕ и запустился заново.",
                 timeline = Timeline(startWindow = 15.seconds),
                 steps = listOf(
-                    ExperimentStep("Подписка 5 с") {
+                    ExperimentStep("Подписка 5s") {
                         val state = source().stateIn(
                             scope,
                             SharingStarted.WhileSubscribed(5000),
@@ -157,7 +157,7 @@ val lifecycleExperiments = ExperimentTopic(
                             }
                         }
                     },
-                    ExperimentStep("Подписка 0 с") {
+                    ExperimentStep("Подписка 0s") {
                         val state = source().stateIn(
                             scope,
                             SharingStarted.WhileSubscribed(0),
@@ -178,7 +178,7 @@ val lifecycleExperiments = ExperimentTopic(
     }
 }
 
-/** Источник для stateIn: значение раз в 0,5 с, пока есть подписчик, — своя дорожка. */
+/** Источник для stateIn: значение раз в 0.5s, пока есть подписчик, — своя дорожка. */
 private fun Tracer.source(): Flow<Int> = flow {
     watch()
     var i = 0

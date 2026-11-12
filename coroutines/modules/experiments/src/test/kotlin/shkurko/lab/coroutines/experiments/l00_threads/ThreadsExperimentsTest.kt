@@ -19,7 +19,7 @@ import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
  */
 class ThreadsExperimentsTest {
 
-    // Все опыты подряд в настоящем времени: ~20 с без нагрузки, у каждого свой предел MAX_MS
+    // Все опыты подряд в настоящем времени: ~20s без нагрузки, у каждого свой предел MAX_MS
     @Test
     @Timeout(180, unit = TimeUnit.SECONDS)
     @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
@@ -47,7 +47,7 @@ class ThreadsExperimentsTest {
     }
 
     private companion object {
-        // ANR вживую — 12 с сна на главном потоке; запас — на занятый эмулятором CPU, ждём только пока опыт идёт
+        // ANR вживую — 12s сна на главном потоке; запас — на занятый эмулятором CPU, ждём только пока опыт идёт
         const val MAX_MS = 60_000L
         const val POLL_MS = 20L
     }

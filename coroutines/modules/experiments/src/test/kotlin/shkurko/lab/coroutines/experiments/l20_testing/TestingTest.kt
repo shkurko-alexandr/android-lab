@@ -31,9 +31,9 @@ class TestingTest {
         runCurrent()
         assertEquals(emptyList<String>(), shown)
         advanceTimeBy(1_500)
-        assertEquals(listOf("напоминание 1 с"), shown)
+        assertEquals(listOf("напоминание 1s"), shown)
         advanceUntilIdle()
-        assertEquals(listOf("напоминание 1 с", "напоминание 2 с"), shown)
+        assertEquals(listOf("напоминание 1s", "напоминание 2s"), shown)
     }
 
     @Test

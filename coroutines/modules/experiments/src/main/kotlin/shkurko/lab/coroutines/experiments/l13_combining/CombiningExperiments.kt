@@ -32,9 +32,9 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "flat-map-concat",
                 title = "flatMapConcat/Merge",
-                description = "Для 3 пользователей грузим детали — 2 шага по 0,4 с. «Concat»: внутренние " +
-                    "потоки по очереди, в той же корутине — одна дорожка, 2,4 с, порядок 1, 2, 3. «Merge»: " +
-                    "каждый в своей корутине, все сразу — три дорожки, 0,8 с, порядок в логе перемешан.",
+                description = "Для 3 пользователей грузим детали — 2 шага по 0.4s. «Concat»: внутренние " +
+                    "потоки по очереди, в той же корутине — одна дорожка, 2.4s, порядок 1, 2, 3. «Merge»: " +
+                    "каждый в своей корутине, все сразу — три дорожки, 0.8s, порядок в логе перемешан.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("Concat") {
@@ -61,7 +61,7 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "flat-map-latest",
                 title = "flatMapLatest",
-                description = "Запросы приходят раз в 0,5 с, поиск длится 0,8 с. results " +
+                description = "Запросы приходят раз в 0.5s, поиск длится 0.8s. results " +
                     "(flatMapLatest) отменяет поиск по старому запросу ✕, как только пришёл новый. " +
                     "Ответ — только на последний.",
                 timeline = Timeline(startWindow = 3.seconds),
@@ -109,7 +109,7 @@ val combiningExperiments = ExperimentTopic(
     }
 }
 
-/** Детали пользователя [id]: имя и заказы по 0,4 с. */
+/** Детали пользователя [id]: имя и заказы по 0.4s. */
 private fun Tracer.details(id: Int): Flow<String> = flow {
     watch()
     pause(400)
@@ -118,7 +118,7 @@ private fun Tracer.details(id: Int): Flow<String> = flow {
     emit("$id: заказы")
 }.flowOn(CoroutineName("user $id"))
 
-/** Запросы «ko», «kot», «kotlin» раз в 0,5 с. */
+/** Запросы «ko», «kot», «kotlin» раз в 0.5s. */
 private fun Tracer.queries(): Flow<String> = flow {
     for (q in listOf("ko", "kot", "kotlin")) {
         emit(q)
@@ -126,21 +126,21 @@ private fun Tracer.queries(): Flow<String> = flow {
     }
 }
 
-/** Поиск по [query] — 0,8 с. */
+/** Поиск по [query] — 0.8s. */
 private fun Tracer.search(query: String): Flow<String> = flow {
     watch()
     pause(800)
     emit("найдено по \"$query\"")
 }.flowOn(CoroutineName("load $query"))
 
-/** Пользователь: Аня, через 1,5 с — Боря. */
+/** Пользователь: Аня, через 1.5s — Боря. */
 private fun Tracer.user(): Flow<String> = flow {
     emit("Аня")
     pause(1500)
     emit("Боря")
 }
 
-/** Корзина: 1, 2, 3 товара раз в 0,7 с. */
+/** Корзина: 1, 2, 3 товара раз в 0.7s. */
 private fun Tracer.cart(): Flow<Int> = flow {
     for (items in 1..3) {
         pause(700)

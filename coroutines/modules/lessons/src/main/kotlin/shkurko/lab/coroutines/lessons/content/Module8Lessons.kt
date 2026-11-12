@@ -74,7 +74,7 @@ private val sharedMutableState = Lesson(
         Experiment(
             9,
             "race",
-            description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50 мс " +
+            description = "Четыре корутины на Default, каждая 10 раз ставит лайк: читает likes, 50ms " +
                 "считает и записывает read + 1. Сколько лайков будет в итоге? Предскажи и запусти.",
             serves = listOf(raceNeedsThree),
         ),
@@ -100,7 +100,7 @@ private val sharedMutableState = Lesson(
             9,
             "token-race",
             description = "Четыре корутины ленты просят токен: «нет — загрузить и сохранить». Загрузка идёт " +
-                "0,5 с. Сколько раз токен загрузят? Предскажи и запусти.",
+                "0.5s. Сколько раз токен загрузят? Предскажи и запусти.",
             serves = listOf(checkThenActRaces),
         ),
         Own(
@@ -309,7 +309,7 @@ private val confinement = Lesson(
         Experiment(
             9,
             "immutable-snapshot",
-            description = "\"reader\" обходит ленту 0,6 с, \"writer\" тем временем добавляет посты. " +
+            description = "\"reader\" обходит ленту 0.6s, \"writer\" тем временем добавляет посты. " +
                 "«Изменяемый» — лента в mutableListOf, «Неизменяемый» — add кладёт новую копию списка. " +
                 "Дочитает ли \"reader\" ленту в каждом шаге? Предскажи и запусти.",
             serves = listOf(immutableSnapshot),

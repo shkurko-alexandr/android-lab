@@ -27,8 +27,8 @@ val parallelExperiments = ExperimentTopic(
             Experiment(
                 id = "fan-out",
                 title = "Все сразу",
-                description = "5 файлов по 0,6 с через mapParallel: async на каждый (fan-out), " +
-                    "awaitAll собирает результаты по порядку (fan-in). Всё — 0,6 с, время самого долгого.",
+                description = "5 файлов по 0.6s через mapParallel: async на каждый (fan-out), " +
+                    "awaitAll собирает результаты по порядку (fan-in). Всё — 0.6s, время самого долгого.",
             ) {
                 scope.launch(CoroutineName("loader")) {
                     watch()
@@ -65,7 +65,7 @@ val parallelExperiments = ExperimentTopic(
                 id = "first-wins",
                 title = "Первый ответ",
                 description = "Три зеркала с разной скоростью. firstOf через select берёт первый ответ " +
-                    "(\"mirror B\", 0,7 с) и отменяет остальные ✕ — ждать медленные незачем.",
+                    "(\"mirror B\", 0.7s) и отменяет остальные ✕ — ждать медленные незачем.",
                 timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(CoroutineName("loader")) {
@@ -86,7 +86,7 @@ val parallelExperiments = ExperimentTopic(
             Experiment(
                 id = "one-error-cancels-all",
                 title = "Ошибка одной задачи",
-                description = "Файл 3 из 5 падает через 0,5 с. «Всё или ничего»: mapParallel (awaitAll) " +
+                description = "Файл 3 из 5 падает через 0.5s. «Всё или ничего»: mapParallel (awaitAll) " +
                     "отменяет остальные ✕, \"loader\" падает 💥 — когда без одной части результат не нужен. " +
                     "«По отдельности»: mapSettled — остальные докачиваются ✓, у каждого свой Result.",
                 timeline = Timeline(logEnds = true),

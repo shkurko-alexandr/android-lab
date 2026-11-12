@@ -12,6 +12,7 @@ import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.definingStep
 import shkurko.lab.coroutines.theory.coroutinesTheory
+import shkurko.lab.kit.theorytesting.OLD_TIME_UNIT
 
 /**
  * Правила методики — docs/product/content/METHOD.md: введено — значит определено, не больше 3 новых понятий, ссылки
@@ -117,6 +118,17 @@ class LessonMethodTest {
                     .map { "${file.name}: ${it.trim()}" }
             }
         assertEquals(emptyList<String>(), digits, "номер урока цифрой: писать \${lessonNumber(\"код-урока\")}")
+    }
+
+    @Test
+    fun timeInLessonsAndExperimentsIsWrittenWithLatinUnit() {
+        val roots = listOf("src/main/kotlin", "../experiments/src/main/kotlin").map(::File)
+        assertTrue(roots.all { it.isDirectory }, "исходники уроков и опытов не нашлись")
+        val old = roots.flatMap { it.walk().filter { file -> file.extension == "kt" } }
+            .flatMap { file ->
+                file.readLines().filter { OLD_TIME_UNIT.containsMatchIn(it) }.map { "${file.name}: ${it.trim()}" }
+            }
+        assertEquals(emptyList<String>(), old, "время — «2s», «800ms», а не «2 с», «800 мс» (CARDS.md)")
     }
 
     @Test

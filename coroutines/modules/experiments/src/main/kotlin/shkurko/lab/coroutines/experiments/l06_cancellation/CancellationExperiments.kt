@@ -34,7 +34,7 @@ val cancellationExperiments = ExperimentTopic(
                 id = "cpu-loop-ignores-cancel",
                 title = "Отмена и два цикла",
                 description = "Два цикла по 6 шагов на Default: \"download\" на каждом шаге ждёт delay(500), " +
-                    "\"previews\" считает 0,5 с. Через 1,2 с обоих отменяют. Что напишет лог каждого цикла " +
+                    "\"previews\" считает 0.5s. Через 1.2s обоих отменяют. Что напишет лог каждого цикла " +
                     "после отмены? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
@@ -63,7 +63,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "loop-checks-cancel",
                 title = "Цикл с проверкой",
-                description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1,2 с " +
+                description = "Тот же счёт превью, но в начале каждого шага — ensureActive(). Через 1.2s " +
                     "корутину отменяют. Сколько шагов успеет записать лог? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
@@ -85,7 +85,7 @@ val cancellationExperiments = ExperimentTopic(
                 id = "yield-shares-thread",
                 title = "yield делит поток",
                 logThreads = true,
-                description = "Две CPU-корутины на ОДНОМ потоке single. Каждая считает кусками по 300 мс и " +
+                description = "Две CPU-корутины на ОДНОМ потоке single. Каждая считает кусками по 300ms и " +
                     "между ними вызывает yield(): уступает поток соседке. Полосы чередуются. Без yield " +
                     "вторая ждала бы, пока первая досчитает всё. yield ещё и проверяет отмену.",
                 timeline = Timeline(startWindow = 3.seconds),
@@ -106,7 +106,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "blocking-cancel",
                 title = "Блокировка и отмена",
-                description = "Две корутины на IO спят 3 с, через 1 с их отменяют. Thread.sleep отмену " +
+                description = "Две корутины на IO спят 3s, через 1s их отменяют. Thread.sleep отмену " +
                     "не слышит — дорожка в ⊘ до конца сна. runInterruptible прерывает поток, " +
                     "и корутина останавливается сразу.",
                 timeline = Timeline(startWindow = 4.seconds),
@@ -128,7 +128,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "catch-swallows-cancel",
                 title = "catch глотает отмену",
-                description = "Обе корутины грузят ленту 3 с, через 1 с их отменяют. \"swallow\" ловит Exception, " +
+                description = "Обе корутины грузят ленту 3s, через 1s их отменяют. \"swallow\" ловит Exception, " +
                     "\"fixed\" — только IOException; после загрузки обе пишут ленту в кэш. Что напишет в лог " +
                     "каждая? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
@@ -158,7 +158,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "finally-non-cancellable",
                 title = "Уборка в finally",
-                description = "Через 1 с обе корутины отменяют, в finally они сохраняют данные 0,5 с. " +
+                description = "Через 1s обе корутины отменяют, в finally они сохраняют данные 0.5s. " +
                     "\"plain\": delay в отменённой корутине сразу бросает исключение — \"сохранено\" " +
                     "не появится. \"safe\": withContext(NonCancellable) даёт уборке дойти до конца.",
                 timeline = Timeline(logEnds = true),
@@ -190,8 +190,8 @@ val cancellationExperiments = ExperimentTopic(
 
             Experiment(
                 id = "with-timeout",
-                title = "Лента с лимитом 1 с",
-                description = "Загрузка на 3 с с лимитом 1 с. withTimeout бросает TimeoutCancellationException — " +
+                title = "Лента с лимитом 1s",
+                description = "Загрузка на 3s с лимитом 1s. withTimeout бросает TimeoutCancellationException — " +
                     "это отмена: корутина ✕, ошибки в логе нет. withTimeoutOrNull возвращает null, " +
                     "и корутина работает дальше.",
                 timeline = Timeline(logEnds = true),
@@ -217,7 +217,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "timeout-deaf-loop",
                 title = "Таймаут и цикл",
-                description = "Цикл считает превью 3 с на Default без проверок отмены, вокруг — withTimeout(1000). " +
+                description = "Цикл считает превью 3s на Default без проверок отмены, вокруг — withTimeout(1000). " +
                     "Когда закончится withTimeout и что напишет лог: результат или ничего? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
@@ -238,7 +238,7 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-children",
                 title = "cancelChildren",
-                description = "Через 1 с у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +
+                description = "Через 1s у родителя вызывают cancelChildren(): дети отменены, а сам родитель " +
                     "жив — запускает нового ребёнка. cancel() убил бы и родителя, и запускать " +
                     "в нём было бы уже нельзя.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
@@ -272,7 +272,7 @@ val cancellationExperiments = ExperimentTopic(
     }
 }
 
-/** Загрузка ленты: 3 с ожидания ответа. */
+/** Загрузка ленты: 3s ожидания ответа. */
 private suspend fun Tracer.loadFeed(): List<String> {
     pause(3000, "загрузка")
     return listOf("post 1", "post 2")

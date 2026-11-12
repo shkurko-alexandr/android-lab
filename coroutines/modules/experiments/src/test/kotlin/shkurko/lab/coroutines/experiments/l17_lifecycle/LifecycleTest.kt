@@ -48,7 +48,7 @@ class LifecycleTest {
                 }
             }
             val state = source.stateIn(backgroundScope, SharingStarted.WhileSubscribed(stopTimeout), 0)
-            // экран собирает, поворот (100 мс без подписчиков), новый экран собирает
+            // экран собирает, поворот (100ms без подписчиков), новый экран собирает
             val first = backgroundScope.launch { state.collect {} }
             testScheduler.advanceTimeBy(1000)
             first.cancel()
