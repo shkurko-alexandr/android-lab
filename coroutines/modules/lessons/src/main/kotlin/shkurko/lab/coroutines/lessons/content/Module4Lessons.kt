@@ -249,8 +249,8 @@ private val semaphoreCapsRequests = Claim(
 )
 
 /*
- * Ситуация «30 фото разом» → limitedParallelism → опыт: окно в 3 потока → Semaphore для suspend-кода → опыт:
- * три разрешения → проверь себя: чем ограничить блокирующий вызов и чем — suspend. Что окно не держит suspend,
+ * Ситуация «30 фото разом» → limitedParallelism → опыт: окно в 2 потока, блокирующая и suspend-отправка →
+ * Semaphore для suspend-кода → опыт: два разрешения → проверь себя: чем ограничить блокирующий вызов и чем — suspend. Что окно не держит suspend,
  * показывает второй шаг опыта с окном: владельцу и читателям это было неочевидно на словах.
  */
 private val howManyAtOnce = Lesson(
@@ -271,7 +271,7 @@ private val howManyAtOnce = Lesson(
                 definition = "Редактор фото. Пользователь выбрал 30 фото, и старая блокирующая библиотека " +
                     "отправляет на сервер все разом. Слабый сервер отвечает ошибками, и даже первое фото " +
                     "уходит долго.\n" +
-                    "Нужен лимит: не больше 3 отправок одновременно, остальные ждут очереди. Как его поставить?",
+                    "Нужен лимит: не больше 2 отправок одновременно, остальные ждут очереди. Как его поставить?",
             ),
         ),
         Own(
@@ -279,18 +279,18 @@ private val howManyAtOnce = Lesson(
                 id = "limited-parallelism-first-look",
                 title = "limitedParallelism",
                 subtitle = "окно потоков",
-                definition = "`Dispatchers.IO.limitedParallelism(3)` возвращает диспетчер с лимитом — окно " +
-                    "потоков: он занимает не больше 3 потоков `IO` одновременно.\n" +
-                    "Блокирующая отправка держит поток, пока ждёт ответа. Поэтому 3 потока — это 3 отправки " +
+                definition = "`limitedParallelism(2)` у `Dispatchers.IO` возвращает диспетчер с лимитом — окно " +
+                    "потоков: он занимает не больше 2 потоков `IO` одновременно, каких — не важно.\n" +
+                    "Блокирующая отправка держит поток, пока ждёт ответа. Поэтому 2 потока — это 2 отправки " +
                     "сразу, остальные ждут в очереди окна.\n" +
                     "Suspend-отправку окно не ограничит: на ожидании она поток отпускает (урок " +
                     "${lessonNumber("what-is-coroutine")}), и окно берёт следующую.",
-                analogy = "В парикмахерской три кресла: стригут по трое, остальные ждут в очереди.",
+                analogy = "В парикмахерской два кресла: стригут по двое, остальные ждут в очереди.",
                 code = """
-                    val three = Dispatchers.IO
-                        .limitedParallelism(3)
+                    val two = Dispatchers.IO
+                        .limitedParallelism(2)
                     photos.forEach { photo ->
-                        scope.launch(three) {
+                        scope.launch(two) {
                             sdk.upload(photo) // блокирует
                         }
                     }
@@ -304,13 +304,13 @@ private val howManyAtOnce = Lesson(
                 id = "semaphore-first-look",
                 title = "Semaphore",
                 subtitle = "лимит для suspend-кода",
-                definition = "Suspend-отправку окно потоков не ограничило — её ограничивает `Semaphore(3)` из " +
-                    "`kotlinx.coroutines.sync`: 3 разрешения. " +
+                definition = "Suspend-отправку окно потоков не ограничило — её ограничивает `Semaphore(2)` из " +
+                    "`kotlinx.coroutines.sync`: 2 разрешения. " +
                     "`withPermit { … }` берёт разрешение на время блока. Свободных нет — корутина ждёт, не " +
                     "занимая поток.",
                 analogy = "Три ключа от примерочной: вошёл с ключом, вышел — отдал следующему.",
                 code = """
-                    val sem = Semaphore(3)
+                    val sem = Semaphore(2)
                     for (photo in photos) scope.launch {
                         sem.withPermit { api.upload(photo) }
                     }
@@ -327,7 +327,7 @@ private val howManyAtOnce = Lesson(
                 question = "В каждом случае — не больше 2 вызовов одновременно. Чем ограничить?\n" +
                     "1. Чтение из старой базы — блокирующий вызов.\n" +
                     "2. Поиск на сервере — suspend-функция, поток не блокирует.",
-                definition = "1. Окном: запускать на `Dispatchers.IO.limitedParallelism(2)`.\n" +
+                definition = "1. Окном: `limitedParallelism(2)` у `IO`.\n" +
                     "2. `Semaphore(2)` и `withPermit`: окно suspend-вызов не ограничит.",
             ),
             serves = listOf(limitedParallelismCapsThreads, semaphoreCapsRequests),

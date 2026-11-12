@@ -42,19 +42,19 @@ val parallelExperiments = ExperimentTopic(
 
             Experiment(
                 id = "semaphore-limit",
-                title = "Шесть фото, лимит 3",
-                description = "Те же шесть фото и та же suspend-отправка — delay(800ms), — но теперь внутри " +
-                    "sem.withPermit, разрешений 3. Дорожки здесь — корутины: дорожка появляется, когда " +
-                    "корутина получила разрешение. За сколько уйдут все шесть? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 2.seconds),
+                title = "Восемь фото, лимит 2",
+                description = "Те же восемь фото и та же suspend-отправка — delay(500ms), — но теперь внутри " +
+                    "sem.withPermit, разрешений 2. Дорожки — корутины: дорожка появляется, когда корутина " +
+                    "получила разрешение. За сколько уйдут все восемь? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 3.seconds),
             ) {
-                val sem = Semaphore(3)
-                repeat(6) { i ->
+                val sem = Semaphore(2)
+                repeat(8) { i ->
                     val name = CoroutineName("photo-${i + 1}")
                     scope.launch(name) {
                         sem.withPermit {
                             watch()
-                            pause(800, "отправка")
+                            pause(500, "отправка")
                             log("отправлено")
                         }
                     }

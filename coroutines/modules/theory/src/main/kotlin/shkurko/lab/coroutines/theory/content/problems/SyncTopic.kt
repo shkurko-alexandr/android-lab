@@ -162,7 +162,7 @@ val syncTopic = TheoryTopic(
                 }.awaitAll()
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(13, "\"Шесть фото, лимит 3\": отправки идут тройками"),
+                lessonLink(13, "\"Восемь фото, лимит 2\": отправки идут тройками"),
             ),
         ),
         TheoryCard(

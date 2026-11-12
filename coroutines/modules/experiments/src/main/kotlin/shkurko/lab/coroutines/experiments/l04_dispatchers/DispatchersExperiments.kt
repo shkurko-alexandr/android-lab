@@ -84,33 +84,35 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "limited-parallelism",
-                title = "Шесть фото, окно 3",
+                title = "Восемь фото, окно 2",
                 logThreads = true,
-                description = "Шесть фото уходят через окно в 3 потока. «Блокирующая»: отправку изображает " +
-                    "Thread.sleep(800). «Suspend»: отправку изображает delay(800ms) — на ожидании она поток " +
-                    "отпускает. За сколько уйдут все шесть в каждом шаге? Предскажи и запусти оба.",
-                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
+                description = "Восемь фото уходят через одно и то же окно в 2 потока. Сравниваем две отправки: " +
+                    "блокирующую — Thread.sleep(500) — и suspend — delay(500ms). Дорожки на таймлайне — " +
+                    "корутины. За сколько уйдут все восемь в каждом шаге? Предскажи и запусти оба.",
+                timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("Блокирующая") {
-                        val three = Dispatchers.IO
-                            .limitedParallelism(3)
-                        repeat(6) { i ->
+                        // Thread.sleep держит поток всё ожидание
+                        val two = Dispatchers.IO
+                            .limitedParallelism(2)
+                        repeat(8) { i ->
                             val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(three + name) {
+                            scope.launch(two + name) {
                                 watch()
-                                blockThread(800, "sdk.upload")
+                                blockThread(500, "sdk.upload")
                                 log("отправлено")
                             }
                         }
                     },
                     ExperimentStep("Suspend") {
-                        val three = Dispatchers.IO
-                            .limitedParallelism(3)
-                        repeat(6) { i ->
+                        // delay на ожидании отпускает поток
+                        val two = Dispatchers.IO
+                            .limitedParallelism(2)
+                        repeat(8) { i ->
                             val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(three + name) {
+                            scope.launch(two + name) {
                                 watch()
-                                pause(800, "api.upload")
+                                pause(500, "api.upload")
                                 log("отправлено")
                             }
                         }
