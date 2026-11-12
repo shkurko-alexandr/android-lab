@@ -59,7 +59,8 @@ object ExperimentLog {
     private fun line(line: LogLine, showThread: Boolean): String {
         val thread = if (showThread) " [${line.thread}]" else ""
         val who = line.coroutine?.let { " $it:" }.orEmpty()
-        val error = if (line.isError) " ✗" else ""
+        // строка ошибки на экране красная; со значком 💥 это и так видно, без него — словами
+        val error = if (line.isError && "💥" !in line.text) " [красная строка]" else ""
         return "%5d%s%s%s %s".format(Locale.ROOT, line.timeMs, thread, who, error, line.text)
     }
 

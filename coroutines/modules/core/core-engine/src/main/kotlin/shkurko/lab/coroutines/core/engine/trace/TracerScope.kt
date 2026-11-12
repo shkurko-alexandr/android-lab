@@ -40,14 +40,10 @@ const val THREAD_START_MS = 300L
 const val THREAD_GAP_MS = 100L
 
 /**
- * Обработчик «необработанных» исключений scope экрана: пишет ошибку в лог. Без него упавшая корутина уронила бы
- * приложение (в уроке 7 разберём, когда он срабатывает, а когда — нет).
+ * Обработчик «необработанных» исключений scope экрана: пишет в лог, что ошибку никто не поймал ([Tracer.uncaught]).
+ * Без него упавшая корутина уронила бы приложение. Имени API в строке нет: лог читают и в уроке 18, до урока об
+ * обработчике.
  */
 fun Tracer.crashHandler(): CoroutineExceptionHandler = CoroutineExceptionHandler { context, error ->
-    logPlain(
-        "💥 CoroutineExceptionHandler поймал в \"${context[CoroutineName]?.name ?: "без имени"}\": ${shortError(
-            error,
-        )}",
-        isError = true,
-    )
+    uncaught(context[Job], context[CoroutineName]?.name ?: "без имени", error)
 }

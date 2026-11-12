@@ -1,12 +1,16 @@
 package shkurko.lab.coroutines.core.engine.trace
 
+import java.io.IOException
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -130,6 +134,37 @@ class TracerLaneTest {
             listOf("child: ✕ отменена", "parent: ✕ отменена"),
             tracer.snapshot.value.log.map { "${it.coroutine}: ${it.text}" },
             "родитель кончается после детей",
+        )
+    }
+
+    @Test
+    fun failedChildComesBeforeSiblingsItCancelledAndUncaughtComesAfterRoot() = runTest {
+        tracer.logEnds = true
+        val screen = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler) + tracer.crashHandler())
+        screen.launch(CoroutineName("editor")) {
+            tracer.watch()
+            launch(CoroutineName("upload")) {
+                tracer.watch()
+                tracer.pause(1_000)
+                throw IOException("сеть пропала")
+            }
+            launch(CoroutineName("draft")) {
+                tracer.watch()
+                tracer.pause(2_000)
+            }
+            tracer.bodyFinished()
+        }
+        testScheduler.advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                "upload: 💥 ошибка: сеть пропала",
+                "draft: ✕ отменена",
+                "editor: 💥 ошибка: сеть пропала",
+                "editor: 💥 ошибку никто не поймал: приложение упало бы",
+            ),
+            tracer.snapshot.value.log.map { "${it.coroutine}: ${it.text}" },
+            "причина раньше следствия: библиотека отменяет братьев раньше, чем зовёт обработчик конца упавшего",
         )
     }
 
