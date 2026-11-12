@@ -3,8 +3,8 @@
 Как строить курс целиком (утверждения, роли шагов, каркас, три чтения) — [METHOD.md](METHOD.md); здесь — порядок понятий.
 
 Правила, по которым уроки курса опираются только на изученное. Общие для всех курсов; первым так устроен
-Coroutines Lab (`coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs/LESSON_GRAPH.md`, утверждения — `coroutines/docs/LESSON_CLAIMS.md`). Принципы самого урока
-(ситуация → термин, 5–7 шагов, опыты) — пока в `LESSONS_PLAN.md` курса.
+Coroutines Lab (план — `coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs/LESSON_GRAPH.md`, утверждения —
+`coroutines/docs/LESSON_CLAIMS.md`).
 
 ## Понятие — узел графа
 У понятия:
@@ -55,7 +55,7 @@ Coroutines Lab (`coroutines/docs/LESSONS_PLAN.md`, граф — `coroutines/docs
 Шумная метка (сработала не на понятие: «пульс» ≈ «пул») — уточнить метку, а не прикрывать вхождение магией.
 
 ## Новый курс
-Сейчас механизм — в Coroutines Lab: `Concepts.kt`, `PlannedConcepts.kt`, `Lesson.magic` в `coroutines/app/.../lessons/`,
+Сейчас механизм — в Coroutines Lab: `Concepts.kt`, `PlannedConcepts.kt`, `Lesson.magic` в `coroutines/modules/lessons/`,
 проверки — `LessonConceptsTest`, `LessonMethodTest`, граф — `LessonGraphDocTest`. Второму курсу (Compose Lab) — вынести модель и
 проверки в lab-kit (`docs/backlog/labkit/labkit-008-concept-graph-to-lab-kit.md`), словарь и уроки оставить в курсе. Начинать с графа: понятия курса с `needs`,
 состав модулей планом — и только потом писать уроки.
