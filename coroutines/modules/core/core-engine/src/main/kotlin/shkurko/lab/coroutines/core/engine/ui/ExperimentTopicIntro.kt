@@ -71,7 +71,10 @@ internal fun ExperimentTopicIntro(
             topic.goal?.let { goal ->
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("$GOAL_LABEL: ") }
+                        // цвет — как у «Уроков N из M»: цель урока видна сразу
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)) {
+                            append("$GOAL_LABEL: ")
+                        }
                         append(goal)
                     },
                     style = MaterialTheme.typography.bodyLarge,
