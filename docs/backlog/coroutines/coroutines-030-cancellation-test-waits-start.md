@@ -7,6 +7,7 @@
 - Влияние: 3 — под нагрузкой CPU тест может упасть «случайно», а это баг теста (оценка Claude)
 - Уверенность: 3 — пока ни разу не падал, риск по устройству теста (оценка Claude)
 - Сложность: S
+- Группа: Техдолг
 
 ## Детали
 `crunchIgnoresCancelAndCodeAfterItStillRuns`, `crunchCancellableStopsRightAfterCancel`, `sleepInterruptibleStopsOnCancel`:
