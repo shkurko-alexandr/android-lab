@@ -26,8 +26,8 @@ READING_SETS = {
     "экран": ["CLAUDE.md", "docs/code/KOTLIN.md", "docs/product/DESIGN.md"],
 }
 
-# Имена не из репозитория: файлы на Диске, на телефоне, в сборке.
-OUTSIDE = {"config.json", "permissions.json", "local.properties", "feedback_outbox.csv", "feedback_history.csv"}
+# Имена не из репозитория: файлы на Диске, на телефоне, в сборке, память Claude.
+OUTSIDE = {"config.json", "permissions.json", "local.properties", "feedback_outbox.csv", "feedback_history.csv", "MEMORY.md"}
 PATH_END = re.compile(r"\.(md|py|sh|kt|kts|toml|json|yml|pftxt)$|/$")
 PLACEHOLDER = re.compile(r"[<>*…$~ {}|]|\.\.\.|^-|^https?:|^[A-Z][a-z]*\.[a-z]|Xxx|NN|-N\.|^\.\w+$|^/")
 TEST_NAME = re.compile(r"^[A-Z][A-Za-z0-9]+(Test|Rules|Debt)$")
