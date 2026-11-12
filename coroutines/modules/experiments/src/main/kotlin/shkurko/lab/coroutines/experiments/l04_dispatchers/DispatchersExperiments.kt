@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
@@ -27,7 +28,7 @@ val dispatchersExperiments = ExperimentTopic(
                 logThreads = true,
                 description = "На Dispatchers.Default — чтение фото, по одному на каждое ядро: его изображает " +
                     "Thread.sleep(1000), блокирующий вызов. Следом туда же — два фильтра: blur(500) считает " +
-                    "0,5 с. Дорожки на таймлайне — потоки. Через сколько будут готовы фильтры? Предскажи и " +
+                    "0.5s. Дорожки на таймлайне — потоки. Через сколько будут готовы фильтры? Предскажи и " +
                     "запусти.",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
             ) {
@@ -43,7 +44,7 @@ val dispatchersExperiments = ExperimentTopic(
                     }
                 }
                 repeat(2) { i ->
-                    val name = CoroutineName("filter-${i + 1}")
+                    val name = CoroutineName("blur-${i + 1}")
                     scope.launch(Dispatchers.Default + name) {
                         watch()
                         blur(500)
@@ -72,7 +73,7 @@ val dispatchersExperiments = ExperimentTopic(
                     }
                 }
                 repeat(2) { i ->
-                    val name = CoroutineName("filter-${i + 1}")
+                    val name = CoroutineName("blur-${i + 1}")
                     scope.launch(Dispatchers.Default + name) {
                         watch()
                         blur(500)
@@ -85,21 +86,37 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "limited-parallelism",
                 title = "Шесть фото, окно 3",
                 logThreads = true,
-                description = "Шесть фото отправляет блокирующая библиотека — её изображает Thread.sleep(800) — " +
-                    "через окно в 3 потока. Дорожки на таймлайне — потоки. За сколько уйдут все шесть? " +
-                    "Предскажи и запусти.",
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
-            ) {
-                val three = Dispatchers.IO.limitedParallelism(3)
-                repeat(6) { i ->
-                    val name = CoroutineName("photo-${i + 1}")
-                    scope.launch(three + name) {
-                        watch()
-                        blockThread(800, "sdk.upload")
-                        log("отправлено")
-                    }
-                }
-            },
+                description = "Шесть фото уходят через окно в 3 потока. «Блокирующая»: отправку изображает " +
+                    "Thread.sleep(800). «Suspend»: отправку изображает delay(800ms) — на ожидании она поток " +
+                    "отпускает. За сколько уйдут все шесть в каждом шаге? Предскажи и запусти оба.",
+                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
+                steps = listOf(
+                    ExperimentStep("Блокирующая") {
+                        val three = Dispatchers.IO
+                            .limitedParallelism(3)
+                        repeat(6) { i ->
+                            val name = CoroutineName("photo-${i + 1}")
+                            scope.launch(three + name) {
+                                watch()
+                                blockThread(800, "sdk.upload")
+                                log("отправлено")
+                            }
+                        }
+                    },
+                    ExperimentStep("Suspend") {
+                        val three = Dispatchers.IO
+                            .limitedParallelism(3)
+                        repeat(6) { i ->
+                            val name = CoroutineName("photo-${i + 1}")
+                            scope.launch(three + name) {
+                                watch()
+                                pause(800, "api.upload")
+                                log("отправлено")
+                            }
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "main-immediate",

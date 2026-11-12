@@ -52,12 +52,12 @@ private val suspendIsNotBackground = Lesson(
                 id = "suspend-did-not-help-situation",
                 title = "suspend не помог",
                 subtitle = "ситуация",
-                definition = "Редактор фото. Фильтр `blur` считает 2 с. Его обернули в suspend-функцию " +
-                    "`applyFilter` и вызвали из корутины экрана — а экран всё равно замер на 2 с.\n" +
+                definition = "Редактор фото. Фильтр `blur` считает 2s. Его обернули в suspend-функцию " +
+                    "`applyFilter` и вызвали из корутины экрана — а экран всё равно замер на 2s.\n" +
                     "Почему пометка `suspend` не помогла?",
                 code = """
                     suspend fun applyFilter(p: Photo) =
-                        blur(p) // считает 2 с
+                        blur(p) // считает 2s
                     // экран
                     scope.launch { show(applyFilter(p)) }
                 """.trimIndent(),
@@ -129,7 +129,7 @@ private val suspendIsNotBackground = Lesson(
                 id = "where-withcontext-check",
                 title = "Где переключать",
                 subtitle = "проверь себя",
-                question = "`readBytes` — блокирующий вызов: читает файл 2 с. Что изменить, чтобы `photo()` " +
+                question = "`readBytes` — блокирующий вызов: читает файл 2s. Что изменить, чтобы `photo()` " +
                     "стала main-safe?",
                 code = """
                     // экран
@@ -205,7 +205,8 @@ private val chooseDispatcher = Lesson(
                     "В `IO` потоков много, а ждущий поток процессор не занимает. Поэтому блокирующие вызовы " +
                     "ждут там и вычислениям не мешают.\n" +
                     "Считать на `IO` незачем: ядер столько же, лишние потоки фильтр не ускорят.",
-                analogy = "Помощнику, который висит на телефоне, нож не дают: ножей и так мало.",
+                analogy = "Анализы ждут в коридоре, а не в кабинете врача: кабинетов мало, а в коридоре " +
+                    "места хватит всем.",
                 code = """
                     withContext(Dispatchers.IO) {
                         file.readBytes() // ждёт диск
@@ -240,16 +241,17 @@ private val chooseDispatcher = Lesson(
 )
 
 private val limitedParallelismCapsThreads = Claim(
-    "`limitedParallelism(n)` даёт диспетчер не больше чем с n потоками — лимит для блокирующих вызовов",
+    "`limitedParallelism(n)` ограничивает потоки, а не корутины: это лимит для блокирующих вызовов, но не для " +
+        "suspend",
 )
 private val semaphoreCapsRequests = Claim(
-    "suspend-вызовы окно потоков не ограничит — их ограничивает `Semaphore(n)`: в блок `withPermit` входит не " +
-        "больше n корутин сразу",
+    "`Semaphore(n)` пускает в блок `withPermit` не больше n корутин сразу — лимит для suspend-вызовов",
 )
 
 /*
  * Ситуация «30 фото разом» → limitedParallelism → опыт: окно в 3 потока → Semaphore для suspend-кода → опыт:
- * три разрешения → проверь себя: окно в один поток и suspend-отправка.
+ * три разрешения → проверь себя: чем ограничить блокирующий вызов и чем — suspend. Что окно не держит suspend,
+ * показывает второй шаг опыта с окном: владельцу и читателям это было неочевидно на словах.
  */
 private val howManyAtOnce = Lesson(
     number = 13,
@@ -280,11 +282,13 @@ private val howManyAtOnce = Lesson(
                 definition = "`Dispatchers.IO.limitedParallelism(3)` возвращает диспетчер с лимитом — окно " +
                     "потоков: он занимает не больше 3 потоков `IO` одновременно.\n" +
                     "Блокирующая отправка держит поток, пока ждёт ответа. Поэтому 3 потока — это 3 отправки " +
-                    "сразу, остальные корутины ждут в очереди окна.",
+                    "сразу, остальные ждут в очереди окна.\n" +
+                    "Suspend-отправку окно не ограничит: на ожидании она поток отпускает (урок " +
+                    "${lessonNumber("what-is-coroutine")}), и окно берёт следующую.",
                 analogy = "В парикмахерской три кресла: стригут по трое, остальные ждут в очереди.",
                 code = """
-                    val three =
-                        Dispatchers.IO.limitedParallelism(3)
+                    val three = Dispatchers.IO
+                        .limitedParallelism(3)
                     photos.forEach { photo ->
                         scope.launch(three) {
                             sdk.upload(photo) // блокирует
@@ -300,9 +304,8 @@ private val howManyAtOnce = Lesson(
                 id = "semaphore-first-look",
                 title = "Semaphore",
                 subtitle = "лимит для suspend-кода",
-                definition = "Suspend-отправка на ожидании поток не держит (урок " +
-                    "${lessonNumber("what-is-coroutine")}), поэтому окно потоков её не ограничит.\n" +
-                    "Её ограничивает `Semaphore(3)` из `kotlinx.coroutines.sync` — 3 разрешения. " +
+                definition = "Suspend-отправку окно потоков не ограничило — её ограничивает `Semaphore(3)` из " +
+                    "`kotlinx.coroutines.sync`: 3 разрешения. " +
                     "`withPermit { … }` берёт разрешение на время блока. Свободных нет — корутина ждёт, не " +
                     "занимая поток.",
                 analogy = "Три ключа от примерочной: вошёл с ключом, вышел — отдал следующему.",
@@ -319,22 +322,13 @@ private val howManyAtOnce = Lesson(
         Own(
             TheoryCard(
                 id = "window-for-suspend-check",
-                title = "Окно для suspend",
+                title = "Чем ограничить",
                 subtitle = "проверь себя",
-                question = "`api.upload` — suspend-функция: ждёт ответа 1 с, не блокируя поток. За сколько " +
-                    "уйдут 5 фото?",
-                code = """
-                    val one =
-                        Dispatchers.IO.limitedParallelism(1)
-                    photos.forEach { photo ->
-                        scope.launch(one) {
-                            api.upload(photo)
-                        }
-                    }
-                """.trimIndent(),
-                definition = "~1 с: все пять идут вместе. На ожидании ответа корутина отпускает поток " +
-                    "(урок ${lessonNumber("what-is-coroutine")}), и окно начинает следующую отправку.\n" +
-                    "Лимит для suspend-вызовов — `Semaphore`.",
+                question = "В каждом случае — не больше 2 вызовов одновременно. Чем ограничить?\n" +
+                    "1. Чтение из старой базы — блокирующий вызов.\n" +
+                    "2. Поиск на сервере — suspend-функция, поток не блокирует.",
+                definition = "1. Окном: запускать на `Dispatchers.IO.limitedParallelism(2)`.\n" +
+                    "2. `Semaphore(2)` и `withPermit`: окно suspend-вызов не ограничит.",
             ),
             serves = listOf(limitedParallelismCapsThreads, semaphoreCapsRequests),
         ),

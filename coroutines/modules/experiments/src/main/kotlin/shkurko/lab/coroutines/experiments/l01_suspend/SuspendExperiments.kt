@@ -90,7 +90,7 @@ val suspendExperiments = ExperimentTopic(
                 title = "Фильтр в корутине",
                 logThreads = true,
                 description = "Корутина \"filter\" запущена в scope экрана и зовёт suspend-функцию applyFilter(). " +
-                    "Фильтр размытия изображает blur(2000): 2 с вычислений, поток занят. Имя потока — в начале " +
+                    "Фильтр размытия изображает blur(2000): 2s вычислений, поток занят. Имя потока — в начале " +
                     "строки лога; пульс main на таймлайне показывает, рисуются ли кадры. На каком потоке пойдёт " +
                     "расчёт? Предскажи и запусти.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
@@ -248,5 +248,5 @@ val suspendExperiments = ExperimentTopic(
 /** Помечена suspend, но нигде не приостанавливается — просто нагружает текущий поток. */
 private suspend fun Tracer.applyFilter() {
     log("считаю фильтр")
-    blur(2000) // 2 с вычислений
+    blur(2000) // 2s вычислений
 }

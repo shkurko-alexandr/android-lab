@@ -134,8 +134,8 @@
 
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
-| `limitedParallelism(n)` даёт диспетчер не больше чем с n потоками — лимит для блокирующих вызовов | 13.2 «limitedParallelism» | 13.3 `4/limited-parallelism` | 13.6 «Окно для suspend» |
-| suspend-вызовы окно потоков не ограничит — их ограничивает `Semaphore(n)`: в блок `withPermit` входит не больше n корутин сразу | 13.4 «Semaphore» | 13.5 `8/semaphore-limit` | 13.6 «Окно для suspend» |
+| `limitedParallelism(n)` ограничивает потоки, а не корутины: это лимит для блокирующих вызовов, но не для suspend | 13.2 «limitedParallelism» | 13.3 `4/limited-parallelism` | 13.6 «Чем ограничить» |
+| `Semaphore(n)` пускает в блок `withPermit` не больше n корутин сразу — лимит для suspend-вызовов | 13.4 «Semaphore» | 13.5 `8/semaphore-limit` | 13.6 «Чем ограничить» |
 
 ## Модуль 5. Отмена
 

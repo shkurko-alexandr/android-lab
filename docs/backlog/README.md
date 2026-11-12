@@ -44,7 +44,9 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Аналогии: одна на утверждение, оставить лучшие](labkit/labkit-025-one-analogy-per-claim.md) — **60** (4·5·3), высокий
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий
+- [Время в текстах — «1s», «1000ms» вместо «1 с», «1000 мс»](labkit/labkit-033-time-units-latin.md) — **45** (3·5·3), высокий
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний
+- [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний
