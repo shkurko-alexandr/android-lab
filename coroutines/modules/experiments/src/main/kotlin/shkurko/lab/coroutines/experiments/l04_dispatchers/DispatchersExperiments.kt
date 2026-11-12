@@ -86,8 +86,8 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "limited-parallelism",
                 title = "Восемь фото, окно 2",
                 logThreads = true,
-                description = "Восемь фото уходят через одно и то же окно в 2 потока. Сравниваем две отправки: " +
-                    "блокирующую — Thread.sleep(500) — и suspend — delay(500ms). Дорожки на таймлайне — " +
+                description = "Вместо 30 фото возьмём восемь — через одно окно в 2 потока. Сравниваем две " +
+                    "отправки по 0.5s: блокирующую — Thread.sleep — и suspend — delay. Дорожки на таймлайне — " +
                     "корутины. За сколько уйдут все восемь в каждом шаге? Предскажи и запусти оба.",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(

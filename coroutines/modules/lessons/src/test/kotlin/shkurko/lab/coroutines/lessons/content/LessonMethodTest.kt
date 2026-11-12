@@ -119,6 +119,22 @@ class LessonMethodTest {
         assertEquals(emptyList<String>(), digits, "номер урока цифрой: писать \${lessonNumber(\"код-урока\")}")
     }
 
+    @Test
+    fun inlineCodeInCardTextIsShort() {
+        val long = lessons.associateWith { lesson ->
+            lesson.cardSteps.map { it.shown(coroutinesTheory) }.flatMap { card ->
+                inlineCode.findAll(listOfNotNull(card.question, card.definition).joinToString("\n"))
+                    .map { it.groupValues[1] }.filter { it.length > INLINE_CODE_MAX }.map { "${card.id}: `$it`" }
+            }
+        }.filterValues { it.isNotEmpty() }
+        assertDebt(
+            MethodDebt.longInlineCode,
+            long,
+            "`код` в тексте карточки длиннее $INLINE_CODE_MAX знаков: в тексте по ширине он не переносится и " +
+                "растягивает строку дырами — в код карточки или короче",
+        )
+    }
+
     /** Нарушители — ровно те, что в долге: новый не пройдёт, исправленный надо из долга вычеркнуть. */
     private fun assertDebt(debt: Set<Int>, found: Map<Lesson, Any>, rule: String) {
         val details = found.map { (lesson, what) -> "урок ${lesson.number}: $what" }
@@ -128,6 +144,10 @@ class LessonMethodTest {
     private companion object {
         const val CONCEPTS_MAX = 3
         const val CODE_LINES_MAX = 30
+
+        /** Две трети строки телефона моноширинным шрифтом (~31 знак, `TheoryContentRules.MAX_LIST_ITEM_WIDTH`). */
+        const val INLINE_CODE_MAX = 20
+        val inlineCode = Regex("`([^`]+)`")
         val lessonWithDigits = Regex("""урок[а-яё]*\s+\d""", RegexOption.IGNORE_CASE)
         val numberedLinks = Regex("""(урок[а-яё]*|модул[а-яё]*)\s+(\d+)""", RegexOption.IGNORE_CASE)
     }
@@ -141,6 +161,10 @@ private object MethodDebt {
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
     val longCode: Set<Int> = setOf(14, 15, 17, 21, 22, 25, 26, 32, 33, 36, 37, 41, 42, 43)
+
+    /** `Код` в тексте карточки длиннее предела (CARDS.md, «Код, `id`, оформление»): правится при проходе модуля. */
+    val longInlineCode: Set<Int> =
+        setOf(1, 10, 15, 16, 20, 21, 22, 23, 24, 25, 26, 29, 32, 33, 34, 35, 36, 39, 40, 41, 42, 43, 44, 45, 46)
 
     /** Опыт назван как карточка своего урока: переименовать по сцене при проходе модуля. */
     val sameTitles: Set<Int> = setOf(29, 31, 32, 33, 34, 36, 38, 39, 42, 43, 44, 45, 46)

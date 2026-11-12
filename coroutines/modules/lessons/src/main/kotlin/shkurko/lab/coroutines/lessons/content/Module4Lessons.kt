@@ -76,7 +76,7 @@ private val suspendIsNotBackground = Lesson(
                     "считался на главном;\n" +
                     "• `Dispatchers.Default` — фоновые потоки для вычислений: фильтры, сортировка, разбор JSON;\n" +
                     "• `Dispatchers.IO` — фоновые потоки для блокирующих вызовов: файлы, база, старые библиотеки.",
-                analogy = "Диспетчер такси: решает, какая машина повезёт заказ.",
+                analogy = "Диспетчер такси: решает, какая машина повезёт пассажира.",
             ),
             serves = listOf(dispatcherPicksThread),
         ),
@@ -86,8 +86,8 @@ private val suspendIsNotBackground = Lesson(
                 id = "withcontext-first-look",
                 title = "withContext",
                 subtitle = "сходить в фон и вернуться",
-                definition = "`withContext(Dispatchers.Default) { … }` на время блока заменяет диспетчер в " +
-                    "контексте корутины: блок идёт на потоках `Default`.\n" +
+                definition = "`withContext` на время блока заменяет диспетчер в контексте корутины. В коде " +
+                    "ниже блок идёт на потоках `Default`.\n" +
                     "Блок кончился — корутина возвращается на прежний диспетчер: `show(done)` идёт уже на " +
                     "главном потоке.\n" +
                     "`withContext` — suspend-функция: корутина ждёт блок, не держа главный поток.",
@@ -137,7 +137,7 @@ private val suspendIsNotBackground = Lesson(
                     // репозиторий
                     fun photo() = file.readBytes()
                 """.trimIndent(),
-                definition = "Внутри `photo()`: обернуть чтение в `withContext(Dispatchers.IO)` и пометить " +
+                definition = "Внутри `photo()`: обернуть чтение в `withContext` с диспетчером `IO` и пометить " +
                     "функцию `suspend`.\n" +
                     "Экран менять не нужно: он уже зовёт её из корутины.",
             ),
@@ -279,12 +279,10 @@ private val howManyAtOnce = Lesson(
                 id = "limited-parallelism-first-look",
                 title = "limitedParallelism",
                 subtitle = "окно потоков",
-                definition = "`limitedParallelism(2)` у `Dispatchers.IO` возвращает диспетчер с лимитом — окно " +
-                    "потоков: он занимает не больше 2 потоков `IO` одновременно, каких — не важно.\n" +
-                    "Блокирующая отправка держит поток, пока ждёт ответа. Поэтому 2 потока — это 2 отправки " +
-                    "сразу, остальные ждут в очереди окна.\n" +
-                    "Suspend-отправку окно не ограничит: на ожидании она поток отпускает (урок " +
-                    "${lessonNumber("what-is-coroutine")}), и окно берёт следующую.",
+                definition = "`limitedParallelism` есть у любого диспетчера. С числом 2 он даёт окно: не больше " +
+                    "2 потоков сразу. Для блокирующих вызовов окно берут у `IO`.\n" +
+                    "Окно считает потоки, а не корутины. Блокирующая отправка держит поток, пока ждёт ответа: " +
+                    "2 потока — 2 отправки сразу, остальные ждут.",
                 analogy = "В парикмахерской два кресла: стригут по двое, остальные ждут в очереди.",
                 code = """
                     val two = Dispatchers.IO
@@ -304,11 +302,11 @@ private val howManyAtOnce = Lesson(
                 id = "semaphore-first-look",
                 title = "Semaphore",
                 subtitle = "лимит для suspend-кода",
-                definition = "Suspend-отправку окно потоков не ограничило — её ограничивает `Semaphore(2)` из " +
-                    "`kotlinx.coroutines.sync`: 2 разрешения. " +
+                definition = "Suspend-отправку окно потоков не ограничило — её ограничивает `Semaphore(2)`: " +
+                    "2 разрешения. Он из библиотеки корутин, а не из Java. " +
                     "`withPermit { … }` берёт разрешение на время блока. Свободных нет — корутина ждёт, не " +
                     "занимая поток.",
-                analogy = "Три ключа от примерочной: вошёл с ключом, вышел — отдал следующему.",
+                analogy = "Два ключа от примерочной: вошёл с ключом, вышел — отдал следующему.",
                 code = """
                     val sem = Semaphore(2)
                     for (photo in photos) scope.launch {
@@ -327,8 +325,9 @@ private val howManyAtOnce = Lesson(
                 question = "В каждом случае — не больше 2 вызовов одновременно. Чем ограничить?\n" +
                     "1. Чтение из старой базы — блокирующий вызов.\n" +
                     "2. Поиск на сервере — suspend-функция, поток не блокирует.",
-                definition = "1. Окном: `limitedParallelism(2)` у `IO`.\n" +
-                    "2. `Semaphore(2)` и `withPermit`: окно suspend-вызов не ограничит.",
+                definition = "1. `limitedParallelism` у `IO`\n" +
+                    "2. `Semaphore` и `withPermit`\n" +
+                    "Окно ограничивает потоки, а suspend-вызов на ожидании поток не держит.",
             ),
             serves = listOf(limitedParallelismCapsThreads, semaphoreCapsRequests),
         ),
