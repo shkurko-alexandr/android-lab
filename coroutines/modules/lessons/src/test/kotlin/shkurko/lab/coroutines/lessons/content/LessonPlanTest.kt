@@ -8,7 +8,7 @@ import shkurko.lab.coroutines.experiments.experimentTopic
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.theory.coroutinesTheory
 
-/** Правила плана уроков — docs/LESSONS_PLAN.md, «Принципы». */
+/** Объём урока — docs/product/content/METHOD.md, разделы 1 и 6. */
 class LessonPlanTest {
 
     @Test
