@@ -16,7 +16,7 @@ internal val contextModule: LessonModule by lazy {
     LessonModule(
         number = 3,
         title = "Контекст корутины",
-        subtitle = "Настройки корутины: Job, диспетчер, имя",
+        subtitle = "настройки корутины, их сложение и наследование",
         lessons = listOf(contextAndInheritance),
     )
 }
