@@ -101,16 +101,19 @@ private val contextAndInheritance = Lesson(
                 id = "context-inheritance-first-look",
                 title = "Наследование",
                 subtitle = "что получает дочерняя корутина",
-                definition = "`launch` складывает контекст родителя и то, что передали в скобках, — ребёнок " +
-                    "наследует имя и диспетчер. Наследуется диспетчер, а не поток: у `Default` пул потоков " +
-                    "(урок ${lessonNumber("wait-or-compute")}).\n" +
+                definition = "Дочерняя корутина наследует контекст родителя целиком — все элементы, кроме `Job`. " +
+                    "Имя и диспетчер — примеры: так же наследуется любой другой элемент.\n" +
+                    "`launch` складывает контекст родителя и то, что передали в скобках: переданное заменяет " +
+                    "унаследованное, как в `+`.\n" +
                     "`Job` не наследуется: `launch` создаёт каждой корутине новый — поэтому в первом опыте урока " +
                     "он нашёлся, хотя его не передавали. Ребёнку — тоже новый, привязанный к `Job` родителя, " +
                     "как в уроке ${lessonNumber("launch-and-job")}.",
                 code = """
-                    scope.launch(CoroutineName("feed")) {
-                        launch { } // имя feed
+                    // feed: Default и имя "feed"
+                    scope.launch(feed) {
+                        launch { } // Default, "feed"
                         launch(CoroutineName("img")) { }
+                        // Default, "img"
                     }
                 """.trimIndent(),
             ),

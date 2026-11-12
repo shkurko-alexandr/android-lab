@@ -217,7 +217,7 @@ flowchart LR
 | 7 | launch и Job | Job, join, cancel, дочерняя корутина | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5) |
 | 8 | async и await | async, Deferred, await, coroutineScope | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
 | 9 | Где живут корутины | viewModelScope, lifecycleScope | колбэк (3), корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), coroutineScope (8) |
-| 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | пул потоков (2), фоновый поток (3), корутина (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
+| 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | фоновый поток (3), корутина (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
 | 11 | suspend — не фон | диспетчер, Dispatchers.Main, Dispatchers.Default, Dispatchers.IO, withContext, main-safe | главный поток (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10) |
 | 12 | Main, IO, Default |  | блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11) |
 | 13 | Сколько одновременно | limitedParallelism, Semaphore | блокирующий вызов (2), поток (2), suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), CoroutineName (10), диспетчер (11), Dispatchers.IO (11) |
