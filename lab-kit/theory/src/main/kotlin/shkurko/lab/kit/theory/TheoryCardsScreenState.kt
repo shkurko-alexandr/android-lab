@@ -65,9 +65,4 @@ internal class TheoryCardsScreenState(
             finishing = false
         }
     }
-
-    /** Сброс прогресса темы — снова со стартового экрана. */
-    fun restart() {
-        scope.launch { pager.scrollToPage(0) }
-    }
 }

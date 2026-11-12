@@ -55,26 +55,15 @@ class ReadProgressTest {
     }
 
     @Test
-    fun resettingTopicClearsReadAndLastCardButKeepsOtherTopics() {
-        listOf(a1.cards[0], a2.cards[0]).forEach(progress::markRead)
-        progress.setLastCard(a1, a1.cards[0])
-        progress.setLastCard(a2, a2.cards[0])
-
-        progress.reset(a1)
-
-        assertEquals(setOf("a2-1"), progress.readIds.value)
-        assertNull(progress.lastCard(a1))
-        assertEquals("a2-1", progress.lastCard(a2))
-    }
-
-    @Test
-    fun resettingPartKeepsOtherParts() {
+    fun resettingPartClearsReadAndLastCardButKeepsOtherParts() {
         listOf(a1.cards[0], a2.cards[0], b1.cards[0]).forEach(progress::markRead)
+        progress.setLastCard(a1, a1.cards[0])
         progress.setLastCard(b1, b1.cards[0])
 
         progress.reset(testTheory.parts[0])
 
         assertEquals(setOf("b1-1"), progress.readIds.value)
+        assertNull(progress.lastCard(a1))
         assertEquals("b1-1", progress.lastCard(b1))
     }
 

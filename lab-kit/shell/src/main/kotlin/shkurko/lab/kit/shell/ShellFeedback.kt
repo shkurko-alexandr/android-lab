@@ -66,6 +66,13 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
         services.appScope.launch { services.feedback.forget(keys) }
     }
 
+    /** Скрытый сброс всего прогресса: забыть все оценки и черновики. */
+    fun forgetAll() = forget(services.feedback.history.value.map { it.key }.toSet() + drafts.drafts.value.keys)
+
+    /** Что есть забыть при сбросе: ключи отправленных оценок и черновиков. */
+    @Composable
+    fun ratedKeys(): Set<String> = sentRatings().keys + draftRatings().keys
+
     /** Последний отзыв на каждую карточку — средняя по частям (0 — только комментарий), её показывает кнопка. */
     @Composable
     fun sentRatings(): Map<String, Double> {

@@ -33,14 +33,10 @@ class ReadProgress(private val store: ProgressStore) {
 
     fun setLastCard(topic: TheoryTopic, card: TheoryCard): Unit = store.putString(LAST_CARD + topic.id, card.id)
 
-    fun reset(topic: TheoryTopic): Unit = reset(listOf(topic))
-
-    fun reset(part: TheoryPart): Unit = reset(part.topics)
-
-    private fun reset(topics: List<TheoryTopic>) {
-        _readIds.update { ids -> ids - topics.flatMap { it.cards }.map { it.id }.toSet() }
+    fun reset(part: TheoryPart) {
+        _readIds.update { ids -> ids - part.topics.flatMap { it.cards }.map { it.id }.toSet() }
         save()
-        topics.forEach { store.remove(LAST_CARD + it.id) }
+        part.topics.forEach { store.remove(LAST_CARD + it.id) }
     }
 
     fun resetAll() {

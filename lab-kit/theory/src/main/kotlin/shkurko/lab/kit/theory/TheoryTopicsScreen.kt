@@ -42,7 +42,10 @@ import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
-/** Темы одного раздела с прогрессом чтения. */
+/**
+ * Темы одного раздела с прогрессом чтения. «⋮» → сброс раздела: прочитанное и оценки его карточек ([ratedKeys] —
+ * ключи оценённых и черновиков, [onForgetFeedback] — забыть их).
+ */
 @Composable
 fun TheoryTopicsScreen(
     theory: Theory,
@@ -57,10 +60,13 @@ fun TheoryTopicsScreen(
     /** Текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет. */
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
+    ratedKeys: Set<String> = emptySet(),
+    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     val read = part.readCount(readIds)
+    val rated = part.feedbackKeys.any { it in ratedKeys }
 
     LabScaffold(
         modifier = modifier,
@@ -78,9 +84,9 @@ fun TheoryTopicsScreen(
             OverflowMenu(
                 nightPalette,
                 onNightPalette,
-                "Сбросить прогресс раздела",
+                resetLabel = "Сбросить прогресс раздела",
                 onReset = { confirmReset = true },
-                resetEnabled = read > 0,
+                resetEnabled = read > 0 || rated,
             )
         },
     ) { padding ->
@@ -134,7 +140,10 @@ fun TheoryTopicsScreen(
         ResetProgressDialog(
             what = "раздела",
             title = part.title,
-            onReset = { progress.reset(part) },
+            onReset = {
+                progress.reset(part)
+                onForgetFeedback(part.feedbackKeys)
+            },
             onDismiss = { confirmReset = false },
         )
     }

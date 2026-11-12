@@ -35,6 +35,7 @@ class LabShellScope internal constructor(
     val editUserName: () -> Unit,
     val feedbackButton: @Composable (FeedbackSubject) -> Unit,
     val forgetFeedback: (keys: Set<String>) -> Unit,
+    internal val forgetAllFeedback: () -> Unit,
 )
 
 /**
@@ -67,6 +68,7 @@ fun LabShell(
                 editUserName = { askName = true },
                 feedbackButton = { feedback.SubjectButton(it) },
                 forgetFeedback = feedback::forget,
+                forgetAllFeedback = feedback::forgetAll,
             )
         }
 

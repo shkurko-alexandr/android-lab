@@ -78,7 +78,7 @@ class TheoryTopic(
 fun Theory.introCard(topic: TheoryTopic): TheoryCard {
     val part = partOf(topic)
     return TheoryCard(
-        id = "intro:" + topic.id,
+        id = topic.introCardId,
         title = "Стартовый экран: " + topic.title,
         subtitle = topic.subtitle,
         definition = listOfNotNull(
@@ -89,6 +89,16 @@ fun Theory.introCard(topic: TheoryTopic): TheoryCard {
         analogy = "",
     )
 }
+
+/** Код [introCard] темы. */
+val TheoryTopic.introCardId: String get() = "intro:$id"
+
+/** Ключи отзывов о теме — её карточки и стартовый экран: сброс прогресса забывает их оценки. */
+val TheoryTopic.feedbackKeys: Set<String> get() = cards.map { it.id }.toSet() + introCardId
+
+val TheoryPart.feedbackKeys: Set<String> get() = topics.flatMap { it.feedbackKeys }.toSet()
+
+val Theory.feedbackKeys: Set<String> get() = topics.flatMap { it.feedbackKeys }.toSet()
 
 /**
  * Раздел теории = несколько тем об одном предмете (Основы, Корутины, Flow, …).

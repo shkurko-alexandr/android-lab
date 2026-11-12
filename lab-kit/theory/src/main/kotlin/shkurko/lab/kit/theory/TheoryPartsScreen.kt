@@ -44,9 +44,12 @@ fun TheoryPartsScreen(
     modifier: Modifier = Modifier,
     feedbackPending: Int = 0,
     onExportFeedback: (() -> Unit)? = null,
+    ratedKeys: Set<String> = emptySet(),
+    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
+    val rated = theory.feedbackKeys.any { it in ratedKeys }
 
     val read = theory.parts.sumOf { it.readCount(readIds) }
     // освоено = прочитаны все карточки
@@ -62,7 +65,7 @@ fun TheoryPartsScreen(
             IconButton(onClick = onSearch) {
                 Icon(LabIcons.Search, contentDescription = "Поиск по карточкам")
             }
-            IconButton(onClick = { confirmReset = true }, enabled = read > 0) {
+            IconButton(onClick = { confirmReset = true }, enabled = read > 0 || rated) {
                 Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
             }
         },
@@ -137,10 +140,11 @@ fun TheoryPartsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Сбросить прогресс?") },
-            text = { Text("Все карточки снова станут непрочитанными.") },
+            text = { Text("Все карточки снова станут непрочитанными, а прошлые оценки — забытыми.") },
             confirmButton = {
                 TextButton(onClick = {
                     progress.resetAll()
+                    onForgetFeedback(theory.feedbackKeys)
                     confirmReset = false
                 }) { Text("Сбросить") }
             },

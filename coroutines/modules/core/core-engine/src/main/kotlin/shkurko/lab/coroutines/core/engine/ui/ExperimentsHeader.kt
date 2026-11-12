@@ -49,7 +49,13 @@ internal fun IntroTopBarActions(
     onReset: () -> Unit,
 ) {
     HomeButton(onHome)
-    OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = onReset, resetEnabled = resetEnabled)
+    OverflowMenu(
+        nightPalette,
+        onNightPalette,
+        resetLabel = "Сбросить прогресс темы",
+        onReset = onReset,
+        resetEnabled = resetEnabled,
+    )
 }
 
 /** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет) и на главный. Звезда отзыва — в нижней панели. */

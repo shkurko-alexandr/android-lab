@@ -56,6 +56,8 @@ internal fun TheoryScreen(
                 onSearch = { nav.open(Route.Search) },
                 feedbackPending = pending.size,
                 onExportFeedback = { shareFeedbackCsv(context, history) },
+                ratedKeys = feedback.ratedKeys(),
+                onForgetFeedback = feedback::forget,
             )
         }
 
@@ -75,6 +77,8 @@ internal fun TheoryScreen(
             onHome = { nav.backTo(Route.Home) },
             nightPalette = night,
             onNightPalette = services.themeSettings::setNight,
+            ratedKeys = feedback.ratedKeys(),
+            onForgetFeedback = feedback::forget,
         )
 
         is Route.TheoryTopic -> {

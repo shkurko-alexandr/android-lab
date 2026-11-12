@@ -18,13 +18,13 @@ internal fun HomeAction(onHome: () -> Unit) {
     }
 }
 
-/** Подтверждение сброса из меню «⋮»: [what] — «темы» / «раздела», [title] — её название. Сброс закрывает диалог. */
+/** Подтверждение сброса из меню «⋮»: [what] — «раздела», [title] — его название. Сброс закрывает диалог. */
 @Composable
 internal fun ResetProgressDialog(what: String, title: String, onReset: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Сбросить прогресс $what?") },
-        text = { Text("Карточки $what \"$title\" снова станут непрочитанными.") },
+        text = { Text("Карточки $what \"$title\" снова станут непрочитанными, а прошлые оценки — забытыми.") },
         confirmButton = {
             TextButton(onClick = {
                 onReset()

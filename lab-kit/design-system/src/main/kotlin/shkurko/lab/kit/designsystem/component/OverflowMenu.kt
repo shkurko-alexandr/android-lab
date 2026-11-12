@@ -22,18 +22,21 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * Пункт «Ночная тема» открывает выбор палитры в том же меню.
  *
  * @param nightPalette текущая ночная тема; null — пункта нет.
- * @param resetLabel пункт сброса: «Сбросить прогресс темы» / «… раздела».
+ * @param resetLabel пункт сброса: «Сбросить прогресс темы» / «… раздела»; null — пункта нет.
  * @param resetEnabled false — сбрасывать нечего, пункт неактивен.
+ * Пунктов нет (светлая тема, без сброса) — нет и самого меню.
  */
 @Composable
 fun OverflowMenu(
     nightPalette: NightPalette?,
     onNightPalette: (NightPalette) -> Unit,
-    resetLabel: String,
-    onReset: () -> Unit,
     modifier: Modifier = Modifier,
+    resetLabel: String? = null,
+    onReset: () -> Unit = {},
     resetEnabled: Boolean = true,
 ) {
+    val hasNight = nightPalette != null && isSystemInDarkTheme()
+    if (!hasNight && resetLabel == null) return
     var open by remember { mutableStateOf(false) }
     // вместо пунктов меню — выбор палитры; при закрытии меню сбрасывается
     var palettes by remember { mutableStateOf(false) }
@@ -53,7 +56,7 @@ fun OverflowMenu(
                 }
                 return@DropdownMenu
             }
-            if (nightPalette != null && isSystemInDarkTheme()) {
+            if (hasNight) {
                 DropdownMenuItem(
                     text = { Text("Ночная тема") },
                     onClick = { palettes = true },
@@ -61,15 +64,17 @@ fun OverflowMenu(
                     trailingIcon = { Text(nightPalette.title, color = MaterialTheme.colorScheme.onSurfaceVariant) },
                 )
             }
-            DropdownMenuItem(
-                text = { Text(resetLabel) },
-                onClick = {
-                    close()
-                    onReset()
-                },
-                leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
-                enabled = resetEnabled,
-            )
+            if (resetLabel != null) {
+                DropdownMenuItem(
+                    text = { Text(resetLabel) },
+                    onClick = {
+                        close()
+                        onReset()
+                    },
+                    leadingIcon = { Icon(LabIcons.Restart, contentDescription = null) },
+                    enabled = resetEnabled,
+                )
+            }
         }
     }
 }

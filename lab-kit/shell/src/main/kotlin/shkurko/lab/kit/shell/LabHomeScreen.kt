@@ -1,5 +1,7 @@
 package shkurko.lab.kit.shell
 
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +31,9 @@ import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -37,7 +41,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.lerp
 import androidx.compose.ui.unit.Constraints
@@ -59,6 +65,8 @@ import shkurko.lab.kit.theory.readCount
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
  * ([Theory.title]), [more] — разделы под ней и внизу мелкими строками — очередь отзывов и имя для них.
+ * Скрытый сброс всего прогресса — двойной тап по названию ([ConfirmTap]): теория и оценки — здесь,
+ * свой прогресс курса (уроки) — [onResetProgress].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,6 +80,7 @@ fun LabShellScope.LabHomeScreen(
     modifier: Modifier = Modifier,
     titleColor: Color = Color.Unspecified,
     titleContentColor: Color = Color.Unspecified,
+    onResetProgress: () -> Unit = {},
     before: LazyListScope.() -> Unit = {},
     more: LazyListScope.() -> Unit = {},
 ) {
@@ -84,7 +93,13 @@ fun LabShellScope.LabHomeScreen(
     val collapse = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = modifier.nestedScroll(collapse.nestedScrollConnection),
-        topBar = { HomeTopBar(collapse.state, title, titleColor, titleContentColor) },
+        topBar = {
+            HomeTopBar(collapse.state, title, titleColor, titleContentColor) {
+                services.readProgress.resetAll()
+                forgetAllFeedback()
+                onResetProgress()
+            }
+        },
         // внизу мелкими строками: нужны редко и не должны путаться с разделами курса
         bottomBar = {
             Column(Modifier.navigationBarsPadding()) {
@@ -150,8 +165,12 @@ private fun LabShellScope.HomeTopBar(
     title: String,
     titleColor: Color,
     titleContentColor: Color,
+    onResetAll: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val confirm = remember { ConfirmTap() }
+    val resetAll by rememberUpdatedState(onResetAll)
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
     val fraction = state.collapsedFraction
     val colors = MaterialTheme.colorScheme
@@ -170,7 +189,20 @@ private fun LabShellScope.HomeTopBar(
         ) {
             Column(Modifier.weight(1f)) {
                 // строка названия — всегда высотой со свёрнутую панель; меняется только шрифт
-                Box(Modifier.height(COLLAPSED_HEIGHT), contentAlignment = Alignment.CenterStart) {
+                // без ряби и подписи: сброс скрытый, о нём знает владелец; результат видно по плиткам
+                Box(
+                    Modifier.height(COLLAPSED_HEIGHT).pointerInput(Unit) {
+                        detectTapGestures {
+                            if (confirm.tap()) {
+                                resetAll()
+                            } else {
+                                Toast.makeText(context, "Нажмите ещё раз, чтобы сбросить прогресс", Toast.LENGTH_SHORT)
+                                    .show()
+                            }
+                        }
+                    },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
                     TitleBadge(
                         title,
                         titleColor,

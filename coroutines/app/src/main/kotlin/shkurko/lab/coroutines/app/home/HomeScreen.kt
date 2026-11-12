@@ -37,6 +37,7 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
         // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
         titleColor = LabTheme.colors.coroutinesBadge,
         titleContentColor = LabTheme.colors.onCoroutinesBadge,
+        onResetProgress = lessonProgress::resetAll,
         before = {
             item {
                 MenuCard(

@@ -93,7 +93,6 @@ fun TheoryCardsScreen(
     val reader = remember(topic) { TheoryTopicReader(topic) }
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
-    var confirmReset by remember { mutableStateOf(false) }
     var courseEnd by remember { mutableStateOf(false) }
     // за последней темой жест открывает финал курса, а кнопка «К темам» — список тем
     val toNext by rememberUpdatedState { byGesture: Boolean ->
@@ -122,7 +121,8 @@ fun TheoryCardsScreen(
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
             if (onHome != null) HomeAction(onHome)
-            OverflowMenu(nightPalette, onNightPalette, "Сбросить прогресс темы", onReset = { confirmReset = true })
+            // сброса здесь нет: он — на списке тем раздела и в корне теории
+            OverflowMenu(nightPalette, onNightPalette)
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -166,17 +166,6 @@ fun TheoryCardsScreen(
         }
     }
 
-    if (confirmReset) {
-        ResetProgressDialog(
-            what = "темы",
-            title = topic.title,
-            onReset = {
-                progress.reset(topic)
-                state.restart()
-            },
-            onDismiss = { confirmReset = false },
-        )
-    }
     if (courseEnd) {
         TheoryEndDialog(
             percent = theory.percent(readIds),
