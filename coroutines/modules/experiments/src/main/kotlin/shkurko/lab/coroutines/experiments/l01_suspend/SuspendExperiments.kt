@@ -13,6 +13,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
+import shkurko.lab.coroutines.experiments.l04_dispatchers.blur
 
 // Урок 1: опыты для экрана. Что изучаем — в Suspend.kt.
 
@@ -89,7 +90,7 @@ val suspendExperiments = ExperimentTopic(
                 title = "Фильтр в корутине",
                 logThreads = true,
                 description = "Корутина \"filter\" запущена в scope экрана и зовёт suspend-функцию applyFilter(). " +
-                    "Расчёт изображает cpuWork(2000): 2 с вычислений, поток занят. Имя потока — в начале " +
+                    "Фильтр размытия изображает blur(2000): 2 с вычислений, поток занят. Имя потока — в начале " +
                     "строки лога; пульс main на таймлайне показывает, рисуются ли кадры. На каком потоке пойдёт " +
                     "расчёт? Предскажи и запусти.",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
@@ -247,5 +248,5 @@ val suspendExperiments = ExperimentTopic(
 /** Помечена suspend, но нигде не приостанавливается — просто нагружает текущий поток. */
 private suspend fun Tracer.applyFilter() {
     log("считаю фильтр")
-    cpuWork(2000) // 2 с вычислений
+    blur(2000) // 2 с вычислений
 }

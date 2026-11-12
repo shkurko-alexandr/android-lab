@@ -154,8 +154,8 @@ private val blockingGoesToIo = Claim(
 )
 
 /*
- * Ситуация «фильтры затормозили» → сколько потоков у диспетчеров → опыт: Default по числу ядер → блокирующее — в IO
- * → опыт: чтение на Default и на IO → проверь себя: диспетчер для четырёх работ. Про suspend-вызов нового не
+ * Ситуация «фильтры затормозили» → сколько потоков у диспетчеров → опыт: чтение заняло Default, фильтры ждут →
+ * блокирующее — в IO → опыт: чтение на IO, фильтры не ждут → проверь себя: диспетчер для четырёх работ. Про suspend-вызов нового не
  * говорим: «не держит поток» объяснил урок 4, здесь — перенос.
  */
 private val chooseDispatcher = Lesson(
@@ -193,7 +193,7 @@ private val chooseDispatcher = Lesson(
             ),
             serves = listOf(dispatcherThreadCount),
         ),
-        Experiment(4, "default-cpu", serves = listOf(dispatcherThreadCount)),
+        Experiment(4, "default-busy", serves = listOf(dispatcherThreadCount)),
         Own(
             TheoryCard(
                 id = "blocking-not-on-default",
@@ -203,7 +203,8 @@ private val chooseDispatcher = Lesson(
                     "${lessonNumber("wait-or-compute")}). На `Default` потоков мало — по числу ядер: несколько " +
                     "чтений файла займут их все, и фильтрам считать не на чем.\n" +
                     "В `IO` потоков много, а ждущий поток процессор не занимает. Поэтому блокирующие вызовы " +
-                    "ждут там и вычислениям не мешают.",
+                    "ждут там и вычислениям не мешают.\n" +
+                    "Считать на `IO` незачем: ядер столько же, лишние потоки фильтр не ускорят.",
                 analogy = "Помощнику, который висит на телефоне, нож не дают: ножей и так мало.",
                 code = """
                     withContext(Dispatchers.IO) {
@@ -216,7 +217,7 @@ private val chooseDispatcher = Lesson(
             ),
             serves = listOf(blockingGoesToIo),
         ),
-        Experiment(4, "default-blocking", serves = listOf(blockingGoesToIo)),
+        Experiment(4, "reads-on-io", serves = listOf(blockingGoesToIo)),
         Own(
             TheoryCard(
                 id = "busy-default-check",

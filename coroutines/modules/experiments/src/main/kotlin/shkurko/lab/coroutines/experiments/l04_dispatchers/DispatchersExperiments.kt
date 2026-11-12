@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
@@ -23,58 +22,64 @@ val dispatchersExperiments = ExperimentTopic(
     with(tracer) {
         listOf(
             Experiment(
-                id = "default-cpu",
-                title = "Фильтры и ядра",
+                id = "default-busy",
+                title = "Чтение и фильтры",
                 logThreads = true,
-                description = "Фото на 2 больше, чем ядер. Фильтр каждого считает 1 с на Dispatchers.Default — его " +
-                    "изображает cpuWork(1000). Дорожки на таймлайне — потоки. Когда будет готов фильтр каждого " +
-                    "фото? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
+                description = "На Dispatchers.Default — чтение фото, по одному на каждое ядро: его изображает " +
+                    "Thread.sleep(1000), блокирующий вызов. Следом туда же — два фильтра: blur(500) считает " +
+                    "0,5 с. Дорожки на таймлайне — потоки. Через сколько будут готовы фильтры? Предскажи и " +
+                    "запусти.",
+                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val cores = Runtime.getRuntime()
                     .availableProcessors()
                 logPlain("ядер: $cores")
-                repeat(cores + 2) { i ->
-                    val name = CoroutineName("photo-${i + 1}")
+                repeat(cores) { i ->
+                    val name = CoroutineName("read-${i + 1}")
                     scope.launch(Dispatchers.Default + name) {
                         watch()
-                        cpuWork(1000)
+                        blockThread(1000, "чтение фото")
+                        log("фото прочитано")
+                    }
+                }
+                repeat(2) { i ->
+                    val name = CoroutineName("filter-${i + 1}")
+                    scope.launch(Dispatchers.Default + name) {
+                        watch()
+                        blur(500)
                         log("фильтр готов")
                     }
                 }
             },
 
             Experiment(
-                id = "default-blocking",
-                title = "Чтение фото",
+                id = "reads-on-io",
+                title = "Чтение уходит на IO",
                 logThreads = true,
-                description = "Столько же фото теперь не считаются, а читаются с диска: чтение изображает " +
-                    "Thread.sleep(1000) — блокирующий вызов. За сколько прочитаются все фото на Default и за " +
-                    "сколько — на IO? Предскажи и запусти оба шага.",
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
-                steps = listOf(
-                    ExperimentStep("На Default") {
-                        repeat(cores + 2) { i ->
-                            val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(Dispatchers.Default + name) {
-                                watch()
-                                blockThread(1000, "чтение фото")
-                                log("фото прочитано")
-                            }
-                        }
-                    },
-                    ExperimentStep("На IO") {
-                        repeat(cores + 2) { i ->
-                            val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(Dispatchers.IO + name) {
-                                watch()
-                                blockThread(1000, "чтение фото")
-                                log("фото прочитано")
-                            }
-                        }
-                    },
-                ),
-            ),
+                description = "Те же чтения и те же два фильтра, но чтение теперь на Dispatchers.IO, а фильтры " +
+                    "остались на Dispatchers.Default. Через сколько будут готовы фильтры на этот раз? Предскажи " +
+                    "и запусти.",
+                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
+            ) {
+                val cores = Runtime.getRuntime()
+                    .availableProcessors()
+                repeat(cores) { i ->
+                    val name = CoroutineName("read-${i + 1}")
+                    scope.launch(Dispatchers.IO + name) {
+                        watch()
+                        blockThread(1000, "чтение фото")
+                        log("фото прочитано")
+                    }
+                }
+                repeat(2) { i ->
+                    val name = CoroutineName("filter-${i + 1}")
+                    scope.launch(Dispatchers.Default + name) {
+                        watch()
+                        blur(500)
+                        log("фильтр готов")
+                    }
+                }
+            },
 
             Experiment(
                 id = "limited-parallelism",
@@ -217,7 +222,7 @@ val dispatchersExperiments = ExperimentTopic(
                         Dispatchers.Default,
                     ) {
                         log("накладываю фильтр")
-                        cpuWork(700)
+                        blur(700)
                         "$photo + фильтр"
                     }
                     log("показываю: $done")
@@ -245,6 +250,3 @@ val dispatchersExperiments = ExperimentTopic(
         )
     }
 }
-
-private val cores =
-    Runtime.getRuntime().availableProcessors()
