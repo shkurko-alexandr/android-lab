@@ -45,9 +45,9 @@ class FeedbackOutbox(
         flush()
     }
 
-    /** Забыть отзывы темы в истории — [FeedbackStore.forget]. */
-    suspend fun forget(kind: FeedbackKind, topic: String?) {
-        mutex.withLock { withContext(io) { store.forget(kind, topic) } }
+    /** Забыть отзывы в истории — [FeedbackStore.forget]. */
+    suspend fun forget(keys: Set<String>) {
+        mutex.withLock { withContext(io) { store.forget(keys) } }
     }
 
     /**

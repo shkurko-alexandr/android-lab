@@ -43,6 +43,7 @@ class MainActivity : LabActivity() {
                 progress = lessonProgress,
                 onBack = nav::back,
                 onOpen = { nav.open(Route.LessonModule(it.number)) },
+                onReset = { forgetFeedback(lessons.flatMap { it.feedbackKeys }.toSet()) },
             )
 
             is Route.LessonModule -> LessonModuleScreen(

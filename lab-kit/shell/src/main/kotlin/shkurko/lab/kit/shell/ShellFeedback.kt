@@ -15,7 +15,6 @@ import java.time.Instant
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackDraftStore
-import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackSheet
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
@@ -61,10 +60,10 @@ internal class ShellFeedback(private val theory: Theory, private val services: L
 
     fun sendAll() = drafts.takeAll().forEach { (key, draft) -> send(key, draft) }
 
-    /** Сброс прогресса курса: забыть отзывы вида темы (null — всех тем) и их черновики. */
-    fun forget(kind: FeedbackKind, topic: String?) {
-        drafts.forget(kind, topic)
-        services.appScope.launch { services.feedback.forget(kind, topic) }
+    /** Сброс прогресса курса: забыть отзывы с ключами [keys] ([FeedbackSubject.key]) и их черновики. */
+    fun forget(keys: Set<String>) {
+        drafts.forget(keys)
+        services.appScope.launch { services.feedback.forget(keys) }
     }
 
     /** Последний отзыв на каждую карточку — средняя по частям (0 — только комментарий), её показывает кнопка. */

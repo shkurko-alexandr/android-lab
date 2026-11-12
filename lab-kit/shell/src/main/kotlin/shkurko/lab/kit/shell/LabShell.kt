@@ -18,7 +18,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
-import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackUser
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.theory.ExperimentCatalog
@@ -28,14 +27,14 @@ import shkurko.lab.kit.updater.UpdateDialog
 /**
  * То, что курс получает в своих экранах: навигация, сервисы, «поменять имя для отзывов» и кнопка отзыва
  * о своём экране ([FeedbackSubject]) — со звездой, как у карточки, и той же шторкой.
- * [forgetFeedback] — сброс прогресса курса: забыть отзывы вида темы (null — всех тем) и их черновики.
+ * [forgetFeedback] — сброс прогресса курса: забыть отзывы с этими ключами ([FeedbackSubject.key]) и их черновики.
  */
 class LabShellScope internal constructor(
     val nav: LabNavigator,
     val services: LabServices,
     val editUserName: () -> Unit,
     val feedbackButton: @Composable (FeedbackSubject) -> Unit,
-    val forgetFeedback: (kind: FeedbackKind, topic: String?) -> Unit,
+    val forgetFeedback: (keys: Set<String>) -> Unit,
 )
 
 /**

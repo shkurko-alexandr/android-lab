@@ -5,6 +5,8 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.stepIds
 import shkurko.lab.coroutines.experiments.experimentTopic
+import shkurko.lab.kit.feedback.Feedback
+import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -43,6 +45,18 @@ class Lesson(
             }
         }
     }
+
+    /**
+     * Ключи отзывов о шагах — те же, что у кнопки отзыва в ленте: карточка — её код (общий с теорией), опыт — тема
+     * опытов и код. Сброс прогресса уроков их забывает.
+     */
+    val feedbackKeys: Set<String>
+        get() = steps.map { step ->
+            when (step) {
+                is LessonStep.CardStep -> Feedback.key(FeedbackKind.Theory, id, step.cardId)
+                is LessonStep.Experiment -> Feedback.key(FeedbackKind.Experiments, "${step.topic}", step.id)
+            }
+        }.toSet()
 
     /** Ключи прогресса шагов — те же, что считает экран урока. */
     val stepIds: List<String> get() = stepIds(pages, experimentSteps.map { it.id }, cardSteps.map { it.cardId })

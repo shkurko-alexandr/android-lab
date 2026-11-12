@@ -95,6 +95,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
             { showLesson(previous, previous.steps.lastIndex) }
         },
         onHome = { nav.backTo(Route.Home) },
+        onReset = { forgetFeedback(lesson.feedbackKeys) },
         feedback = { experiment, _, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
         nightPalette = night,
         onNightPalette = services.themeSettings::setNight,

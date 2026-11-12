@@ -34,6 +34,7 @@ import shkurko.lab.kit.theory.SectionCard
 /**
  * «Уроки» — модули, как разделы теории: номер, название, о чём, «3 урока: 1–3 · 16 шагов», прогресс шагов.
  * Акцент — tertiary, как у разделов теории: не путать со списком уроков модуля (primary).
+ * [onReset] — после сброса прогресса всех уроков (приложение забывает отзывы на их шаги).
  */
 @Composable
 fun LessonModulesScreen(
@@ -41,6 +42,7 @@ fun LessonModulesScreen(
     progress: ExperimentProgress,
     onBack: () -> Unit,
     onOpen: (LessonModule) -> Unit,
+    onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
@@ -94,7 +96,10 @@ fun LessonModulesScreen(
         ResetExperimentsDialog(
             title = kind.resetAllTitle,
             text = kind.resetAllText,
-            onReset = progress::resetAll,
+            onReset = {
+                progress.resetAll()
+                onReset()
+            },
             onDismiss = { confirmReset = false },
         )
     }

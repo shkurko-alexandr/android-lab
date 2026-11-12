@@ -53,12 +53,12 @@ class FeedbackStore(dir: File) {
     }
 
     /**
-     * Забыть отзывы вида [kind] темы [topic] (null — всех тем) — при сбросе прогресса: оценки к прошлому прохождению
+     * Забыть отзывы с ключами [keys] ([Feedback.key]) — при сбросе прогресса: оценки к прошлому прохождению
      * больше не подставляются. Очередь не трогаем — неотправленное всё равно уйдёт в таблицу.
      */
-    fun forget(kind: FeedbackKind, topic: String?) {
+    fun forget(keys: Set<String>) {
         load()
-        _history.update { all -> all.filterNot { it.kind == kind && (topic == null || it.topic == topic) } }
+        _history.update { all -> all.filterNot { it.key in keys } }
         write(historyFile, _history.value)
     }
 
