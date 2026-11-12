@@ -1,6 +1,6 @@
 #!/bin/bash
 # Проверки кода во всех сборках (оба курса и lab-kit — он проверяется из курса): формат и неиспользуемые импорты (ktlint через Spotless, и в тестах), detekt, Android Lint и компиляция,
-# где предупреждение Kotlin — ошибка; поля и списки задач docs/backlog и разборов docs/history/fuckups. Вызывает хук .githooks/pre-push; руками — перед пушем или после нового правила.
+# где предупреждение Kotlin — ошибка; поля и списки задач docs/backlog и разборов docs/history/fuckups; ссылки в инструкциях. Вызывает хук .githooks/pre-push; руками — перед пушем или после нового правила.
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 source "$ROOT/tools/env.sh"
 # задачи модулей lab-kit: у Android-модуля — вариант debug (detektDebug, lintDebug), у JVM (lab.kotlin.library) — detektMain, lint;
@@ -21,5 +21,6 @@ status=0
 (cd "$ROOT/compose" && ./gradlew -q --continue $TASKS) || status=1
 python3 "$ROOT/tools/issues.py" --check || status=1 # поля задач и список docs/backlog/README.md
 python3 "$ROOT/tools/fuckups.py" --check || status=1 # поля разборов и список docs/history/fuckups/README.md
+python3 "$ROOT/.claude/skills/instructions-audit/refs.py" --check || status=1 # пути и тесты, названные в CLAUDE.md, docs и skills, существуют
 [ $status = 0 ] || echo "check: есть находки — detekt: <модуль>/build/reports/detekt, Lint: <модуль>/build/reports" >&2
 exit $status
