@@ -155,7 +155,7 @@
 | Утверждение | Объяснение | Показ | Перенос |
 |---|---|---|---|
 | отмена доходит до кода исключением `CancellationException` из suspend-вызова и тихо завершает корутину | 15.2 «CancellationException» | 15.4 `6/catch-swallows-cancel` | — |
-| `catch (e: Exception)` ловит и `CancellationException`, а `catch (e: IOException)` пропускает его | 15.3 «catch и отмена» | 15.4 `6/catch-swallows-cancel` | — |
+| `catch (e: Exception)` ловит и `CancellationException`, поэтому его ловят раньше и бросают дальше | 15.3 «catch и отмена» | 15.4 `6/catch-swallows-cancel` | — |
 | в `finally` отменённой корутины suspend-вызов сразу бросает, поэтому уборку с ожиданием оборачивают в `withContext(NonCancellable)` | 15.5 «finally и NonCancellable» | 15.6 `6/finally-non-cancellable` | 15.7 «Что выполнится» |
 
 ### У16. Таймауты

@@ -233,7 +233,7 @@ class ExperimentRunOfTopicsTest {
         assertTrue("показываю ошибку" in log(6, "catch-swallows-cancel", step = 0), "catch (e: Exception) ловит отмену")
         assertTrue(
             "показываю ошибку" !in log(6, "catch-swallows-cancel", step = 1),
-            "отмена пролетает мимо IOException",
+            "rethrow пропускает отмену дальше",
         )
         assertTrue(
             "черновик сохранён" !in log(6, "finally-non-cancellable", step = 0),

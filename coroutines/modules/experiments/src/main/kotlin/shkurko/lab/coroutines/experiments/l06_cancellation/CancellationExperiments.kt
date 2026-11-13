@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.experiments.l06_cancellation
 
-import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -17,6 +17,7 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.trace.name
 import shkurko.lab.coroutines.experiments.l04_dispatchers.blur
 
 // Урок 6: опыты для экрана. Что изучаем — в Cancellation.kt.
@@ -39,7 +40,7 @@ val cancellationExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val send = scope.launch(
-                    Dispatchers.Default + CoroutineName("send"),
+                    Dispatchers.Default + name("send"),
                 ) {
                     watch()
                     repeat(6) { i ->
@@ -49,7 +50,7 @@ val cancellationExperiments = ExperimentTopic(
                 }
                 val filter = scope.launch(
                     Dispatchers.Default +
-                        CoroutineName("filter"),
+                        name("filter"),
                 ) {
                     watch()
                     repeat(6) { i ->
@@ -57,7 +58,7 @@ val cancellationExperiments = ExperimentTopic(
                         log("фото ${i + 1} готово")
                     }
                 }
-                scope.launch(CoroutineName("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1200)
                     log("нажал «Отмена»")
@@ -75,7 +76,7 @@ val cancellationExperiments = ExperimentTopic(
             ) {
                 val filter = scope.launch(
                     Dispatchers.Default +
-                        CoroutineName("filter"),
+                        name("filter"),
                 ) {
                     watch()
                     repeat(6) { i ->
@@ -84,7 +85,7 @@ val cancellationExperiments = ExperimentTopic(
                         log("фото ${i + 1} готово")
                     }
                 }
-                scope.launch(CoroutineName("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1200)
                     log("нажал «Отмена»")
@@ -133,7 +134,7 @@ val cancellationExperiments = ExperimentTopic(
                     watch()
                     blocking("runInterruptible") { sleepInterruptible(3000) }
                 }
-                scope.launch(CoroutineName("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1000)
                     log("cancel()")
@@ -146,13 +147,13 @@ val cancellationExperiments = ExperimentTopic(
                 id = "catch-swallows-cancel",
                 title = "Отмена отправки",
                 description = "Корутина send отправляет фото, а человек (user) через секунду нажимает «Отмена». " +
-                    "Проверяем, что сделает send после отмены с широким catch и с узким. Отменённая корутина " +
-                    "получает в логе ✕, даже если после отмены ещё поработала. С каким catch send покажет " +
-                    "ошибку? Предскажи и запусти оба.",
+                    "Проверяем, что сделает send после отмены: с широким catch и с rethrow исключения " +
+                    "отмены. Отменённая корутина получает в логе ✕, даже если после отмены ещё поработала. " +
+                    "Когда send покажет ошибку? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
                 steps = listOf(
-                    ExperimentStep("catch Exception") {
-                        val send = scope.launch(CoroutineName("send")) {
+                    ExperimentStep("catch") {
+                        val send = scope.launch(name("send")) {
                             watch()
                             try {
                                 pause(3000, "api.upload") // отправка
@@ -160,23 +161,25 @@ val cancellationExperiments = ExperimentTopic(
                                 log("показываю ошибку")
                             }
                         }
-                        scope.launch(CoroutineName("user")) {
+                        scope.launch(name("user")) {
                             watch()
                             pause(1000)
                             log("нажал «Отмена»")
                             send.cancel()
                         }
                     },
-                    ExperimentStep("catch IOException") {
-                        val send = scope.launch(CoroutineName("send")) {
+                    ExperimentStep("rethrow") {
+                        val send = scope.launch(name("send")) {
                             watch()
                             try {
                                 pause(3000, "api.upload") // отправка
-                            } catch (e: IOException) {
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
                                 log("показываю ошибку")
                             }
                         }
-                        scope.launch(CoroutineName("user")) {
+                        scope.launch(name("user")) {
                             watch()
                             pause(1000)
                             log("нажал «Отмена»")
@@ -195,8 +198,8 @@ val cancellationExperiments = ExperimentTopic(
                     "сохранён»? Предскажи и запусти оба.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
                 steps = listOf(
-                    ExperimentStep("без NonCancellable") {
-                        val send = scope.launch(CoroutineName("send")) {
+                    ExperimentStep("finally") {
+                        val send = scope.launch(name("send")) {
                             watch()
                             try {
                                 pause(3000, "api.upload") // отправка
@@ -206,14 +209,14 @@ val cancellationExperiments = ExperimentTopic(
                                 log("черновик сохранён")
                             }
                         }
-                        scope.launch(CoroutineName("user")) {
+                        scope.launch(name("user")) {
                             watch()
                             pause(1000) // нажал «Отмена»
                             send.cancel()
                         }
                     },
-                    ExperimentStep("с NonCancellable") {
-                        val send = scope.launch(CoroutineName("send")) {
+                    ExperimentStep("NonCancellable") {
+                        val send = scope.launch(name("send")) {
                             watch()
                             try {
                                 pause(3000, "api.upload") // отправка
@@ -225,7 +228,7 @@ val cancellationExperiments = ExperimentTopic(
                                 }
                             }
                         }
-                        scope.launch(CoroutineName("user")) {
+                        scope.launch(name("user")) {
                             watch()
                             pause(1000) // нажал «Отмена»
                             send.cancel()
@@ -242,7 +245,7 @@ val cancellationExperiments = ExperimentTopic(
                     "Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
-                scope.launch(CoroutineName("catalog")) {
+                scope.launch(name("catalog")) {
                     watch()
                     log("показываю спиннер")
                     val filters = withTimeout(2.seconds) {
@@ -260,7 +263,7 @@ val cancellationExperiments = ExperimentTopic(
                     "withTimeoutOrNull. Что напишет лог на этот раз? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
             ) {
-                scope.launch(CoroutineName("catalog")) {
+                scope.launch(name("catalog")) {
                     watch()
                     log("показываю спиннер")
                     val filters = withTimeoutOrNull(2.seconds) {
@@ -280,7 +283,7 @@ val cancellationExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val preview = Dispatchers.Default +
-                    CoroutineName("preview")
+                    name("preview")
                 scope.launch(preview) {
                     watch()
                     val shown = withTimeoutOrNull(2000) {
@@ -303,20 +306,20 @@ val cancellationExperiments = ExperimentTopic(
                 val parent = scope.launch(name) {
                     watch()
                     listOf("A", "B").forEach { n ->
-                        launch(CoroutineName("child $n")) {
+                        launch(name("child $n")) {
                             watch()
                             pause(3000)
                         }
                     }
                     pause(1500)
                     log("жив: isActive=$isActive")
-                    launch(CoroutineName("new child")) {
+                    launch(name("new child")) {
                         watch()
                         pause(1000)
                     }
                     bodyFinished()
                 }
-                scope.launch(CoroutineName("canceller")) {
+                scope.launch(name("canceller")) {
                     watch()
                     pause(1000)
                     log("parent.cancelChildren()")
