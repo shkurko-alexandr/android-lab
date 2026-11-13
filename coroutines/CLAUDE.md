@@ -37,17 +37,20 @@ playground/              консольные примеры к темам оп�
   проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/tech-review arch`).
 
 ## Уроки
-Главный раздел приложения; правила — `../docs/product/content/METHOD.md` (из чего собран урок, порядок работы над
-модулем), `CARDS.md` (язык и оформление), `LESSONS.md` (порядок понятий, «магия»). Читать перед любой правкой уроков.
+Главный раздел приложения. **Текущая работа — эпик `../docs/backlog/coroutines/coroutines-047-course-finish-epic.md`:**
+порядок работы над модулем и задачи по модулям; начинать с первой невычеркнутой.
+- Перед правкой текста — `../docs/product/content/AUTHOR.md` (бриф автора: принципы и образцы), его достаточно.
+- Меняется состав урока — ещё `METHOD.md` (утверждения, шаги, опыты), `CARDS.md` (оформление), `LESSONS.md` (порядок
+  понятий, «магия») там же.
 - Код — `modules/lessons/.../content/ModuleNLessons.kt`: шаги урока, свои карточки, утверждения (`Lesson.claims`,
   у шага — `serves`); понятия — `Concepts.kt`. Опыты урока лежат в `modules/experiments` (ниже).
 - `docs/LEARNER.md` — что ученик знает на входе; `docs/LESSONS_PLAN.md` — план, каркас модулей и решения владельца
-  (большой: читать раздел своего модуля); `docs/reviews/module-N.md` — находки чтений и решения по модулю.
+  (большой: читать раздел своего модуля); `docs/reviews/` — история проходов модулей 3–7, для работы не нужна.
 - `docs/LESSON_CLAIMS.md` и `docs/LESSON_GRAPH.md` собираются из кода, руками не править:
   `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*DocTest*' --rerun`.
 - Проверки: `LessonPlanTest`, `LessonConceptsTest`, `LessonMethodTest`, `LessonClaimsTest`; урок, не приведённый
   к методике, записан долгом в тесте (`MethodDebt`, `ClaimsDebt`) — исправил урок, вычеркни его номер.
-- Текст урока, как его видит ученик, и три чтения — skill `content-review`.
+- Текст урока, как его видит ученик, и два чтения — skill `content-review`.
 
 ## Тема опытов = 4 части
 Папка `lNN_*` — тема опытов N (прежнее имя — «урок»); с номером урока раздела «Уроки» её номер не связан.

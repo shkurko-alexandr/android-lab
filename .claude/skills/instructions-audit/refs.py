@@ -19,7 +19,7 @@ READING_SETS = {
     "любая сессия": ["CLAUDE.md"],
     "урок CRL": [
         "CLAUDE.md", "coroutines/CLAUDE.md", "docs/product/content/METHOD.md", "docs/product/content/CARDS.md",
-        "docs/product/content/LESSONS.md", ".claude/skills/content-review/author.md", "coroutines/docs/LEARNER.md",
+        "docs/product/content/LESSONS.md", "docs/product/content/AUTHOR.md", "coroutines/docs/LEARNER.md",
     ],
     "карточки теории": ["CLAUDE.md", "docs/product/content/CARDS.md"],
     "код каркаса": ["CLAUDE.md", "docs/code/KOTLIN.md", "docs/code/TESTING.md"],

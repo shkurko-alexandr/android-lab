@@ -47,8 +47,8 @@ gradle/          libs.versions.toml — один каталог версий н�
 
 | Задача | Читать |
 |---|---|
-| карточки «На практике» / теории | `docs/product/content/CARDS.md`; `CLAUDE.md` курса; план — `<курс>/docs/THEORY_PLAN.md` |
-| уроки: текст, опыты, «проверь себя» | `docs/product/content/METHOD.md`, `CARDS.md`; `CLAUDE.md` курса, раздел «Уроки»; чек-лист автора — `.claude/skills/content-review/author.md` |
+| карточки «На практике» / теории | `docs/product/content/AUTHOR.md` (как писать), `CARDS.md`; `CLAUDE.md` курса; план — `<курс>/docs/THEORY_PLAN.md` |
+| уроки: текст, опыты, «проверь себя» | `docs/product/content/AUTHOR.md` — бриф автора, для текста его достаточно; `CLAUDE.md` курса, раздел «Уроки»; меняется состав урока — ещё `METHOD.md`, `CARDS.md` |
 | план модулей, порядок уроков | ещё `docs/product/content/LESSONS.md` (граф понятий, «магия») |
 | код каркаса (`lab-kit/`, движок, экраны) | `docs/code/KOTLIN.md`; спека возможности — `docs/product/specs/` |
 | тесты, нестабильный тест | `docs/code/TESTING.md` |

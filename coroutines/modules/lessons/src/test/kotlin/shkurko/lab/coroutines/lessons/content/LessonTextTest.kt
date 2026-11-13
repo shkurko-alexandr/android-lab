@@ -15,7 +15,7 @@ import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
- * Уроки текстом, как их читает ученик, — для трёх чтений (skill `content-review`). Файлы пишутся, только если задана
+ * Уроки текстом, как их читает ученик, — для чтений (skill `content-review`). Файлы пишутся, только если задана
  * папка: `LESSON_TEXT_DIR=<папка> ./gradlew :lessons:testDebugUnitTest --tests '*LessonTextTest*' --rerun`.
  * `LESSON_LOG=11-13` — ещё и лог опытов этих уроков ([ExperimentLog]): прогон в настоящем времени, секунды на опыт.
  */
