@@ -235,13 +235,13 @@ class ExperimentRunOfTopicsTest {
             "показываю ошибку" !in log(6, "catch-swallows-cancel", step = 1),
             "отмена пролетает мимо IOException",
         )
-        val drafts = snapshot(6, "finally-non-cancellable").log.filter { it.text == "черновик сохранён" }
-        assertEquals(
-            listOf("wrapped"),
-            drafts.map {
-                it.coroutine
-            },
-            "delay в finally бросает, NonCancellable доделывает",
+        assertTrue(
+            "черновик сохранён" !in log(6, "finally-non-cancellable", step = 0),
+            "delay в finally отменённой корутины бросает",
+        )
+        assertTrue(
+            "черновик сохранён" in log(6, "finally-non-cancellable", step = 1),
+            "NonCancellable доделывает уборку",
         )
         val children = run(6, "cancel-children")
         assertEquals(LaneStatus.CANCELLED, children["child A"])

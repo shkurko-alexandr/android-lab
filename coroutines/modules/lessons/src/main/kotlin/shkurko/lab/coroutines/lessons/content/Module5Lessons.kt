@@ -130,8 +130,8 @@ private val finallyNeedsNonCancellable = Claim(
 
 /*
  * Ситуация «отменил — и увидел ошибку» → CancellationException → catch (e: Exception) ловит и его → опыт: catch
- * Exception и catch IOException → finally и NonCancellable → опыт: черновик в finally → проверь себя: обычный и
- * suspend-вызов в finally.
+ * Exception и catch IOException → finally и NonCancellable → опыт: черновик в finally без обёртки и с ней →
+ * проверь себя: обычный и suspend-вызов в finally.
  */
 private val cancellationCleanup = Lesson(
     number = 15,
@@ -166,17 +166,17 @@ private val cancellationCleanup = Lesson(
             TheoryCard(
                 id = "cancellation-exception-first-look",
                 title = "CancellationException",
-                subtitle = "отмена — исключение",
-                definition = "Отменённую корутину останавливает это исключение. Его бросает suspend-вызов или " +
-                    "`ensureActive()`, заметив отмену (урок ${lessonNumber(
-                        "cancel-is-request",
-                    )}), и оно летит наверх.\n" +
-                    "Это не ошибка, а штатная остановка: библиотека корутин его узнаёт и ошибкой не считает. " +
-                    "Долетев до `launch`, исключение тихо завершает корутину.",
+                subtitle = "исключение отмены",
+                definition = "Отменённой корутине надо бросить работу на полпути: выйти из всех функций, в " +
+                    "которых она сейчас находится. Для этого в Kotlin уже есть готовый механизм — исключение.\n" +
+                    "Suspend-вызов замечает отмену и бросает исключение отмены. Исключение отмены поднимается " +
+                    "по вызовам до `launch`, и корутина завершается.\n" +
+                    "Исключение отмены — не ошибка, а обычная остановка. Поэтому `launch` не роняет из-за него " +
+                    "приложение и ничего не пишет в лог.",
                 code = """
                     scope.launch {
-                        // «Отмена» во время upload:
-                        // upload бросит исключение отмены
+                        // нажали «Отмена» во время upload:
+                        // вызов бросит исключение отмены
                         api.upload(photo)
                         showDone() // не выполнится
                     }
@@ -188,12 +188,13 @@ private val cancellationCleanup = Lesson(
             TheoryCard(
                 id = "catch-exception-catches-cancel",
                 title = "catch и отмена",
-                subtitle = "Exception ловит и её",
-                definition = "Исключение отмены — тоже `Exception`. Поэтому `catch (e: Exception)` ловит и " +
-                    "его: до `launch` оно не долетает, и отменённая корутина идёт дальше — в `showError`.\n" +
-                    "Ловят конкретные ошибки: у сети — `IOException`. Отмена пролетит мимо такого `catch`. Если " +
-                    "ловить надо всё, исключение отмены ловят первым и бросают дальше — `throw e`.",
-                analogy = "Пожарная тревога — не авария в цеху: её не гасят, а выходят из здания.",
+                subtitle = "широкий catch ловит отмену",
+                definition = "Исключение отмены — подкласс `Exception`. Поэтому `catch (e: Exception)` " +
+                    "поймает и исключение отмены. Корутина не остановится: она пойдёт дальше и покажет " +
+                    "«Не удалось отправить», хотя человек сам нажал «Отмена».\n" +
+                    "Чтобы отмена работала, ловят только то, что умеют обработать: у сети это `IOException`. " +
+                    "Исключение отмены такой `catch` пропустит.\n" +
+                    "Так же проглатывает отмену `runCatching` из Kotlin: внутри него тот же широкий `catch`.",
                 code = """
                     try {
                         api.upload(photo)
@@ -210,11 +211,13 @@ private val cancellationCleanup = Lesson(
                 id = "finally-non-cancellable-first-look",
                 title = "finally и NonCancellable",
                 subtitle = "уборка после отмены",
-                definition = "В `finally` убирают за собой: прячут спиннер, сохраняют черновик. Но если корутину " +
-                    "отменили, suspend-вызов библиотеки в `finally` сразу бросит исключение отмены, и уборка " +
-                    "оборвётся.\n" +
-                    "Уборку с ожиданием оборачивают в `withContext` с `NonCancellable`. Отмену корутина узнаёт " +
-                    "от своего `Job`, а `NonCancellable` — `Job`, который отменить нельзя: блок доработает до конца.",
+                definition = "После отмены надо убрать за собой: например, сохранить черновик. Уборку пишут в " +
+                    "`finally`: он выполняется и после отмены.\n" +
+                    "Но корутина уже отменена, и suspend-вызов в `finally` сразу бросит исключение отмены. " +
+                    "Черновик не сохранится.\n" +
+                    "Поэтому уборку с ожиданием оборачивают в `withContext` с `NonCancellable`. `withContext` " +
+                    "выполняет блок с другим контекстом: раньше мы меняли так dispatcher, а здесь — `Job`. " +
+                    "У блока свой `Job`, который нельзя отменить, поэтому suspend-вызовы внутри работают как обычно.",
                 code = """
                     try {
                         api.upload(photo)
@@ -233,8 +236,8 @@ private val cancellationCleanup = Lesson(
                 id = "what-runs-after-cancel-check",
                 title = "Что выполнится",
                 subtitle = "проверь себя",
-                question = "Отправку отменили во время `api.upload`. Что из `finally` выполнится? `file.delete()` — " +
-                    "обычный вызов, `drafts.save` ждёт базу через библиотеку корутин.",
+                question = "Отправку отменили во время `api.upload`. Какие строки `finally` выполнятся? " +
+                    "`file.delete()` — обычная функция, `drafts.save` — suspend-функция, которая ждёт базу.",
                 code = """
                     try {
                         api.upload(photo)
@@ -243,8 +246,9 @@ private val cancellationCleanup = Lesson(
                         drafts.save(photo) // suspend
                     }
                 """.trimIndent(),
-                definition = "• `file.delete()` — да: обычный вызов отмену не проверяет.\n" +
-                    "• `drafts.save` — нет: suspend-вызов отменённой корутины сразу бросит исключение отмены.",
+                definition = "• `file.delete()` выполнится: обычная функция отмену не проверяет.\n" +
+                    "• `drafts.save` не выполнится: в отменённой корутине suspend-вызов сразу бросит исключение " +
+                    "отмены. Чтобы черновик сохранился, запись оборачивают в `withContext` с `NonCancellable`.",
             ),
             serves = listOf(finallyNeedsNonCancellable),
         ),

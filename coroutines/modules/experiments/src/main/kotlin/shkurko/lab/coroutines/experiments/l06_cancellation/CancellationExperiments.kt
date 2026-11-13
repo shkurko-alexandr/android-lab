@@ -145,9 +145,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "catch-swallows-cancel",
                 title = "Отмена отправки",
-                description = "Корутина send отправляет фото 3s, через 1s user нажимает «Отмена». В первом шаге " +
-                    "send ловит Exception, во втором — только IOException. ✕ в конце лога значит, что корутину " +
-                    "отменили. Что напишет лог в каждом шаге? Предскажи и запусти оба.",
+                description = "Корутина send отправляет фото, а человек (user) через секунду нажимает «Отмена». " +
+                    "Проверяем, что сделает send после отмены с широким catch и с узким. Отменённая корутина " +
+                    "получает в логе ✕, даже если после отмены ещё поработала. С каким catch send покажет " +
+                    "ошибку? Предскажи и запусти оба.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("catch Exception") {
@@ -188,45 +189,50 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "finally-non-cancellable",
                 title = "Черновик при отмене",
-                description = "Обе корутины отправляют фото 3s, через 1s user нажимает «Отмена». В finally каждая " +
-                    "сохраняет черновик, у wrapped запись обёрнута в withContext(NonCancellable). Что напишет лог " +
-                    "каждой корутины? Предскажи и запусти.",
+                description = "Корутина send отправляет фото, а человек (user) через секунду нажимает «Отмена». " +
+                    "В finally send сохраняет черновик в базу — это полсекунды ожидания. Проверяем, сохранится " +
+                    "ли черновик после отмены без NonCancellable и с ним. Когда в логе будет «черновик " +
+                    "сохранён»? Предскажи и запусти оба.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
-            ) {
-                val plain = scope.launch(
-                    CoroutineName("plain"),
-                ) {
-                    watch()
-                    try {
-                        pause(3000, "api.upload") // отправка
-                    } finally {
-                        log("сохраняю черновик")
-                        pause(500, "drafts.save") // в базу
-                        log("черновик сохранён")
-                    }
-                }
-                val wrapped = scope.launch(
-                    CoroutineName("wrapped"),
-                ) {
-                    watch()
-                    try {
-                        pause(3000, "api.upload") // отправка
-                    } finally {
-                        withContext(NonCancellable) {
-                            log("сохраняю черновик")
-                            pause(500, "drafts.save") // в базу
-                            log("черновик сохранён")
+                steps = listOf(
+                    ExperimentStep("без NonCancellable") {
+                        val send = scope.launch(CoroutineName("send")) {
+                            watch()
+                            try {
+                                pause(3000, "api.upload") // отправка
+                            } finally {
+                                log("сохраняю черновик")
+                                pause(500, "drafts.save") // в базу
+                                log("черновик сохранён")
+                            }
                         }
-                    }
-                }
-                scope.launch(CoroutineName("user")) {
-                    watch()
-                    pause(1000)
-                    log("нажал «Отмена»")
-                    plain.cancel()
-                    wrapped.cancel()
-                }
-            },
+                        scope.launch(CoroutineName("user")) {
+                            watch()
+                            pause(1000) // нажал «Отмена»
+                            send.cancel()
+                        }
+                    },
+                    ExperimentStep("с NonCancellable") {
+                        val send = scope.launch(CoroutineName("send")) {
+                            watch()
+                            try {
+                                pause(3000, "api.upload") // отправка
+                            } finally {
+                                withContext(NonCancellable) {
+                                    log("сохраняю черновик")
+                                    pause(500, "drafts.save") // в базу
+                                    log("черновик сохранён")
+                                }
+                            }
+                        }
+                        scope.launch(CoroutineName("user")) {
+                            watch()
+                            pause(1000) // нажал «Отмена»
+                            send.cancel()
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "with-timeout",
