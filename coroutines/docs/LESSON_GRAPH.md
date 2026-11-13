@@ -107,10 +107,10 @@ flowchart TD
   L17 --> L18
   L18 --> L19
   L18 --> L20
-  L8 --> L21
-  L11 --> L21
+  L10 --> L21
   L21 --> L22
   L9 --> L23
+  L11 --> L23
   L21 --> L23
   L11 --> L24
   L15 --> L25
@@ -169,7 +169,6 @@ flowchart TD
 | 5 | lifecycleScope | lifecycleScope (9) |
 | 5 | viewModelScope | viewModelScope (9) |
 | 10 | диспетчер — на каком потоке | диспетчер (11), Dispatchers.Default (11), Dispatchers.IO (11), Dispatchers.Main (11) |
-| 21 | мост из колбэка в suspend | suspendCancellableCoroutine (22) |
 
 ## Модуль 3. Контекст корутины
 
@@ -187,8 +186,8 @@ flowchart LR
   C43["NonCancellable (15)"]
   C48["SupervisorJob (20)"]
   C49["CoroutineExceptionHandler (20)"]
-  C52["ContinuationInterceptor (23)"]
-  C62["flowOn (29)"]
+  C53["ContinuationInterceptor (23)"]
+  C63["flowOn (29)"]
   C28["диспетчер (11)"]
   C32 --> C33
   C32 --> C34
@@ -196,8 +195,8 @@ flowchart LR
   C32 --> C43
   C32 --> C48
   C32 --> C49
-  C32 --> C52
-  C32 --> C62
+  C32 --> C53
+  C32 --> C63
   C32 -.-> C28
 ```
 
@@ -227,9 +226,9 @@ flowchart LR
 | 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), delay (4), launch (5), scope (5), дочерняя корутина (7), viewModelScope (9), CoroutineName (10), дерево корутин (17) |
 | 19 | async и ошибки | ошибка в async | корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), дочерняя корутина (7), async (8), await (8), coroutineScope (8), CoroutineName (10), ошибка идёт вверх (18) |
 | 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), coroutineScope (8), viewModelScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |
-| 21 | Точка приостановки | Continuation | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), await (8), CoroutineName (10), диспетчер (11) |
-| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), Continuation (21) |
-| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), кадр (1), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
+| 21 | Точка приостановки | Continuation, suspendCoroutine | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), CoroutineName (10) |
+| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), suspendCoroutine (21), Continuation (21) |
+| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
 | 24 | Общее изменяемое состояние | общее изменяемое состояние, гонка | поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11) |
 | 25 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (24), гонка (24) |
 | 26 | Один поток и неизменяемые данные | один поток, неизменяемые данные | фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (11), withContext (11), limitedParallelism (13), общее изменяемое состояние (24), гонка (24), Mutex (25) |

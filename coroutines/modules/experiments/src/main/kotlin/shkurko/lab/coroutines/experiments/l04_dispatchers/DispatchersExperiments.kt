@@ -122,40 +122,44 @@ val dispatchersExperiments = ExperimentTopic(
 
             Experiment(
                 id = "main-immediate",
-                title = "launch(Main) на main",
+                title = "Кнопка «Отправить»",
                 logThreads = true,
-                description = "Код уже идёт на main и запускает корутину на Dispatchers.Main. Что окажется в " +
-                    "логе раньше: строка из корутины или строка после launch? Предскажи и запусти.",
+                description = "Обработчик «Отправить» идёт на main и запускает корутину send на Dispatchers.Main: " +
+                    "спиннер, 0.5s отправки, «отправлено». В каком порядке выйдут четыре строки? Предскажи и " +
+                    "запусти.",
                 timeline = null,
             ) {
-                logPlain("перед launch(Main)")
+                logPlain("нажали «Отправить»")
                 scope.launch(
-                    Dispatchers.Main + CoroutineName("refresh"),
+                    Dispatchers.Main + CoroutineName("send"),
                 ) {
-                    log("внутри launch(Main)")
+                    watch()
+                    log("показываю спиннер")
+                    pause(500, "api.upload") // отправка
+                    log("отправлено")
                 }
-                logPlain("после launch(Main)")
+                logPlain("обработчик закончился")
             },
 
             Experiment(
                 id = "immediate-after-pause",
-                title = "immediate и пауза",
+                title = "Кнопка на immediate",
                 logThreads = true,
-                description = "Тот же код на main, но корутина — на Dispatchers.Main.immediate, а внутри — пауза. " +
-                    "В каком порядке выйдут четыре строки? Предскажи и запусти.",
+                description = "Тот же обработчик, но корутина send — на Dispatchers.Main.immediate. В каком порядке " +
+                    "выйдут четыре строки на этот раз? Предскажи и запусти.",
                 timeline = null,
             ) {
-                logPlain("перед launch")
+                logPlain("нажали «Отправить»")
                 scope.launch(
                     Dispatchers.Main.immediate +
-                        CoroutineName("immediate"),
+                        CoroutineName("send"),
                 ) {
                     watch()
-                    log("старт")
-                    pause(500)
-                    log("после паузы")
+                    log("показываю спиннер")
+                    pause(500, "api.upload") // отправка
+                    log("отправлено")
                 }
-                logPlain("после launch")
+                logPlain("обработчик закончился")
             },
 
             Experiment(

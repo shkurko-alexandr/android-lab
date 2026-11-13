@@ -1,14 +1,17 @@
 package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 7 — как корутина приостанавливается, продолжается и на каком потоке оказывается после этого. */
+/**
+ * Модуль 7 — как корутина приостанавливается, продолжается и на каком потоке оказывается после этого. Сквозной
+ * пример — редактор фото из модулей 4–6: чтение фото `repo.photo()`, список фильтров, отправка `api.upload`, черновик,
+ * старый SDK облака на колбэках `cloud.load`, кнопка «Отправить».
+ */
 internal val insideModule: LessonModule by lazy {
     LessonModule(
         number = 7,
@@ -18,43 +21,43 @@ internal val insideModule: LessonModule by lazy {
     )
 }
 
-private val compilerSplitsFunction = Claim(
-    "компилятор режет suspend-функцию по точкам приостановки; между ними `Continuation` хранит, что " +
-        "дальше, и переменные",
+private val continuationKeepsPlace = Claim(
+    "компилятор режет suspend-функцию на куски по точкам приостановки, и `Continuation` хранит, какой кусок " +
+        "следующий и значения переменных",
 )
 private val suspendHandsContinuation = Claim(
-    "приостановиться — отдать `Continuation` тому, кого ждёшь; он зовёт `resume`, и корутина продолжается " +
-        "прямо внутри него",
+    "suspend-функция приостанавливает корутину, отдав её `Continuation` тому, кого ждёт: корутина продолжится, " +
+        "когда он позовёт `resume`",
 )
 
 /*
- * Ситуация «где я остановился» → точка приостановки и Continuation → опыт: светофор — состояние в строке кода →
- * Continuation руками → опыт: звонок → проверь себя.
+ * Ситуация «где лежали место и переменные» → Continuation (урок 6 назвал объект, здесь — его имя и куски) → опыт:
+ * два альбома на одном потоке, у каждой корутины свой счёт → suspendCoroutine и resume → опыт: диалог «Сохранить
+ * черновик?» → проверь себя: сколько точек в send().
  */
 private val suspensionPoint = Lesson(
     number = 21,
     id = "suspension-point",
     title = "Точка приостановки",
-    question = "Как корутина отпускает поток и потом продолжает с той же строки?",
-    goal = "найти в коде точки приостановки и понять, что корутина хранит между ними.",
-    introduces = listOf(Concepts.continuation),
-    magic = listOf(Form("мост из колбэка в suspend", listOf(Concepts.suspendCancellable))),
-    claims = listOf(compilerSplitsFunction, suspendHandsContinuation),
+    question = "Где корутина хранит своё место и переменные, пока ждёт?",
+    goal = "найти в suspend-функции точки приостановки и сказать, что корутина хранит между ними.",
+    introduces = listOf(Concepts.continuation, Concepts.suspendCoroutine),
+    claims = listOf(continuationKeepsPlace, suspendHandsContinuation),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "resume-same-line-situation",
                 title = "Где я остановился",
                 subtitle = "ситуация",
-                definition = "Экран погоды. Пока `api.city()` ждёт сеть, главный поток рисует кадры и " +
-                    "обрабатывает касания.\n" +
-                    "Через секунду ответ пришёл — и функция продолжает со второй строки, с `city` в руках. " +
-                    "Где всё это время лежали её место и переменные, если поток был занят другим?",
+                definition = "Редактор фото открывает снимок: функция читает фото, потом грузит список фильтров. " +
+                    "Пока `api.filters()` ждёт сервер, главный поток рисует кадры и обрабатывает касания.\n" +
+                    "Ответ пришёл — и функция продолжает с `show`, а `photo` у неё в руках. Где всё это время " +
+                    "лежали её место и переменные, если поток был занят другим?",
                 code = """
-                    suspend fun weather() {
-                        val city = api.city()
-                        val days = api.forecast(city.id)
-                        show(city, days)
+                    suspend fun openEditor() {
+                        val photo = repo.photo()
+                        val filters = api.filters()
+                        show(photo, filters)
                     }
                 """.trimIndent(),
             ),
@@ -64,229 +67,221 @@ private val suspensionPoint = Lesson(
                 id = "continuation-first-look",
                 title = "Continuation",
                 subtitle = "продолжение",
-                definition = "Точка приостановки — вызов suspend-функции, которая может ждать. Компилятор " +
-                    "режет функцию на куски по таким точкам.\n" +
-                    "`Continuation` — объект \"что делать дальше\": какой кусок следующий и значения " +
-                    "переменных. Пока корутина ждёт, поток свободен: всё нужное лежит в нём.",
-                analogy = "Закладка, в которой записана страница и что ты успел выписать.",
+                definition = "В уроке ${lessonNumber("why-coroutines-win")} корутина была объектом в памяти: место " +
+                    "остановки и переменные. Этот объект — `Continuation`.\n" +
+                    "Остановиться корутина может в точке приостановки — на вызове suspend-функции. Компилятор " +
+                    "режет функцию на куски по таким точкам, и `Continuation` помнит, какой кусок следующий и " +
+                    "значения переменных.",
+                analogy =
+                    "Та же закладка из урока ${lessonNumber("what-is-coroutine")}, но на ней записана не только " +
+                        "страница, но и что ты успел выписать.",
             ),
-            serves = listOf(compilerSplitsFunction),
+            serves = listOf(continuationKeepsPlace),
         ),
-        Experiment(
-            21,
-            "traffic-light",
-            description = "Светофор — одна корутина: красный, зелёный, жёлтый по очереди, между ними — delay. " +
-                "Ни enum, ни таймеров. Где корутина хранит, какой свет следующий? Предскажи и запусти.",
-            serves = listOf(compilerSplitsFunction),
-        ),
+        Experiment(1, "two-albums", serves = listOf(continuationKeepsPlace)),
         Own(
             TheoryCard(
                 id = "continuation-by-hand",
                 title = "Continuation руками",
-                subtitle = "suspendCoroutine",
-                definition = "Приостановиться — отдать `Continuation` тому, кого ждёшь. " +
-                    "`suspendCoroutine { cont -> … }` приостанавливает корутину и даёт её `Continuation` в " +
-                    "руки: можно положить его в поле `waiting` и позвать `cont.resume(x)` позже, из любого места.\n" +
-                    "Если диспетчер не ставит продолжение в очередь (здесь так), корутина продолжится прямо " +
-                    "внутри `resume`; про очередь — позже.\n" +
-                    "Так снизу устроены `delay`, `await` и любая suspend-функция библиотеки.",
+                subtitle = "suspendCoroutine и resume",
+                definition = "Приостановиться — значит отдать свой `Continuation` тому, кого ждёшь.\n" +
+                    "`suspendCoroutine` приостанавливает корутину и даёт её `Continuation` в свой блок. Диалог " +
+                    "«Сохранить черновик?» кладёт его в своё поле `waiting`. Корутина спит, пока кто-нибудь не " +
+                    "позовёт `resume(x)`. Тогда она продолжится, и `x` станет результатом вызова.",
                 code = """
-                    suspend fun awaitGuest() =
+                    suspend fun ask(): Boolean =
                         suspendCoroutine { cont ->
-                            waiting = cont // уснула
+                            waiting = cont // спит
                         }
-                    // позже, по звонку:
-                    waiting?.resume("Соседка")
+                    // позже, по нажатию «Да»:
+                    waiting?.resume(true)
                 """.trimIndent(),
             ),
             serves = listOf(suspendHandsContinuation),
         ),
-        Experiment(
-            1,
-            "doorbell",
-            description = "«Ждать звонка»: suspendCoroutine кладёт Continuation в поле. «Позвонить»: ring() " +
-                "зовёт resume и пишет строки до и после него. Что окажется в логе раньше — «пришёл» или " +
-                "«ring(): после resume»? Предскажи и запусти.",
-            serves = listOf(suspendHandsContinuation),
-        ),
+        Experiment(1, "save-dialog", serves = listOf(suspendHandsContinuation)),
         Own(
             TheoryCard(
                 id = "count-suspension-points-check",
                 title = "Сколько точек",
                 subtitle = "проверь себя",
-                question = "`auth` и `load` — suspend-функции, `log` и `save` — обычные. Сколько в `sync` " +
-                    "точек приостановки и что хранит `Continuation` между ними?",
+                question = "Сколько в `send` точек приостановки и что `Continuation` хранит между ними?\n" +
+                    "• обычные функции: `blur`, `log`, `showDone`;\n" +
+                    "• suspend-функции: `drafts.save`, `api.upload`.",
                 code = """
-                    suspend fun sync() {
-                        val token = auth()
-                        log("токен есть")
-                        val data = load(token)
-                        save(data)
+                    suspend fun send(photo: Photo) {
+                        val done = blur(photo)
+                        drafts.save(done)
+                        log("черновик есть")
+                        api.upload(done)
+                        showDone()
                     }
                 """.trimIndent(),
-                definition = "Две: `auth()` и `load(token)`. Функция разрезана на три куска.\n" +
-                    "Между `auth` и `load` `Continuation` хранит, что дальше — `log` и `load`, — и значение " +
-                    "`token`. `log` и `save` — обычные вызовы: поток они не отпускают.",
+                definition = "Две: `drafts.save` и `api.upload`. Функция разрезана на три куска.\n" +
+                    "После каждой точки `Continuation` хранит номер следующего куска и значения, нужные дальше: " +
+                    "`done`. `blur` — обычный вызов: точкой приостановки он не станет.",
             ),
-            serves = listOf(compilerSplitsFunction),
+            serves = listOf(continuationKeepsPlace),
         ),
     ),
 )
 
-private val bridgeHearsCancel = Claim(
-    "`suspendCancellableCoroutine` слышит отмену: корутина выходит сразу, `invokeOnCancellation` " +
-        "прерывает сам запрос",
-)
 private val bridgePassesError = Claim(
-    "ошибку колбэка передаёт `resumeWithException`: мост бросает её, как обычная функция",
+    "колбэк ошибки продолжает корутину через `resumeWithException`: мост бросает исключение, и его ловит обычный " +
+        "`try`",
+)
+private val bridgeHearsCancel = Claim(
+    "мост на `suspendCancellableCoroutine` слышит отмену: отменённая корутина выходит из него сразу, не дожидаясь " +
+        "колбэка",
+)
+private val bridgeStopsRequest = Claim(
+    "сам запрос при отмене прерывает только `invokeOnCancellation`: без него запрос идёт дальше",
 )
 
 /*
- * Ситуация «колбэк в закрытый экран» → suspendCancellableCoroutine → опыт: отмена и мост → ошибка через мост
- * → опыт: onError стал catch → проверь себя: мост без invokeOnCancellation. Урок 6 показал мост снаружи (одна строка
- * loadAwait); здесь — внутри.
+ * Ситуация «мост к облаку: без сети вечный спиннер, после закрытия экрана загрузка идёт» → ошибка через
+ * resumeWithException → опыт: фото удалили из облака → suspendCancellableCoroutine и invokeOnCancellation → опыт:
+ * закрыли экран посреди загрузки → проверь себя: диалог урока 21 при закрытии экрана.
  */
 private val callbackBridge = Lesson(
     number = 22,
     id = "callback-bridge",
     title = "Колбэк → suspend изнутри",
-    question = "Как самому сделать suspend-функцию из API на колбэках, чтобы она слышала отмену и ошибки?",
-    goal = "написать мост на suspendCancellableCoroutine: результат, ошибка и отмена запроса.",
+    question = "Как написать мост из колбэка в suspend-функцию, чтобы он не зависал ни на ошибке, ни на отмене?",
+    goal = "написать мост из API на колбэках в suspend-функцию, который передаёт ошибку и слышит отмену.",
     introduces = listOf(Concepts.suspendCancellable),
-    claims = listOf(bridgeHearsCancel, bridgePassesError),
+    claims = listOf(bridgePassesError, bridgeHearsCancel, bridgeStopsRequest),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "callback-after-close-situation",
-                title = "Колбэк в закрытый экран",
+                title = "Мост к облаку",
                 subtitle = "ситуация",
-                definition = "Старый SDK погоды отвечает колбэком. Мост в suspend написали сами — и закрыли " +
-                    "экран посреди запроса.\n" +
-                    "Корутина экрана отменена, а запрос идёт дальше, тратит сеть и через 3s зовёт колбэк. " +
-                    "А при ошибке SDK корутина повисает навсегда. Что не так с мостом?",
+                definition = "Старый SDK облака скачивает фото и отвечает колбэком, как в уроке " +
+                    "${lessonNumber("before-coroutines")}. Мост — suspend-функцию, которая прячет колбэк, — написали " +
+                    "сами, на " +
+                    "`suspendCoroutine` из урока ${lessonNumber("suspension-point")}. У пользователей две беды:\n" +
+                    "• SDK ответил ошибкой — экран вечно крутит спиннер;\n" +
+                    "• экран закрыли посреди загрузки — она идёт дальше, тратит сеть, а через 3s фото " +
+                    "показывается в закрытом экране.\n" +
+                    "Что не так с мостом?",
                 code = """
-                    suspendCoroutine { c ->
-                        sdk.load(city,
-                            { c.resume(it) },
-                            { log(it) }) // ошибка
-                    }
-                """.trimIndent(),
-            ),
-        ),
-        Own(
-            TheoryCard(
-                id = "suspend-cancellable-first-look",
-                title = "suspendCancellableCoroutine",
-                subtitle = "мост, который слышит отмену",
-                definition = "Как `suspendCoroutine`, но отменяемый: корутину отменили — она выходит сразу, " +
-                    "не дожидаясь колбэка.\n" +
-                    "`invokeOnCancellation { … }` — что сделать при отмене: прервать сам запрос.\n" +
-                    "Готовые мосты библиотек устроены так же.",
-                analogy = "Отменил бронь столика — ресторан сам снимает её, а не держит стол весь вечер.",
-                code = """
-                    suspendCancellableCoroutine { c ->
-                        val r = sdk.load(city) {
-                            c.resume(it)
+                    suspend fun loadPhoto(id: String) =
+                        suspendCoroutine { c ->
+                            cloud.load(id,
+                                { c.resume(it) },
+                                { log(it) }) // ошибка
                         }
-                        c.invokeOnCancellation { r.stop() }
-                    }
                 """.trimIndent(),
             ),
-            serves = listOf(bridgeHearsCancel),
-        ),
-        Experiment(
-            1,
-            "cancel-suspend",
-            description = "Запрос погоды идёт 3s, через 1s — cancel(). Шаг «suspendCoroutine» — мост на " +
-                "нём, шаг «Cancellable» — на suspendCancellableCoroutine с invokeOnCancellation. Когда " +
-                "закончится корутина в каждом шаге и что станет с запросом на потоке legacy-api? Предскажи и " +
-                "запусти.",
-            serves = listOf(bridgeHearsCancel),
         ),
         Own(
             TheoryCard(
                 id = "bridge-error-and-once",
                 title = "Ошибка через мост",
-                subtitle = "onError становится исключением",
-                definition = "`resumeWithException(e)` — продолжить корутину исключением: мост бросит его, " +
-                    "как обычная функция, и его поймает обычный `try`.\n" +
-                    "В мост — второй колбэк: `{ c.resumeWithException(it) }`.",
+                subtitle = "resumeWithException",
+                definition = "Колбэк ошибки тоже должен разбудить корутину. Иначе она ждёт `resume`, которого не " +
+                    "будет, — вечно.\n" +
+                    "`resumeWithException` продолжает корутину исключением: мост бросает его, как обычная " +
+                    "функция, и его ловит обычный `try`.",
                 code = """
-                    try {
-                        show(load("Томск"))
-                    } catch (e: IOException) {
-                        showError()
-                    }
-                """.trimIndent(),
-            ),
-            serves = listOf(bridgePassesError),
-        ),
-        Experiment(
-            1,
-            "callback-error",
-            description = "Пустой город — SDK зовёт onError на своём потоке, мост передаёт ошибку через " +
-                "resumeWithException. Что напишет корутина \"weather\": погоду, ошибку из catch или " +
-                "ничего? Предскажи и запусти.",
-            serves = listOf(bridgePassesError),
-        ),
-        Own(
-            TheoryCard(
-                id = "bridge-bugs-check",
-                title = "Мост без отмены запроса",
-                subtitle = "проверь себя",
-                question = "Экран закрыли посреди запроса. Что станет с корутиной и с самим запросом?",
-                code = """
-                    suspendCancellableCoroutine { c ->
-                        val r = sdk.load(city,
+                    suspendCoroutine { c ->
+                        cloud.load(id,
                             { c.resume(it) },
                             { c.resumeWithException(it) })
                     }
                 """.trimIndent(),
-                definition = "Корутина выйдет сразу: мост слышит отмену. А запрос SDK идёт дальше и тратит " +
-                    "сеть — прервать его некому, колбэк потом позовут впустую.\n" +
-                    "Нужен `c.invokeOnCancellation { r.stop() }`.",
             ),
-            serves = listOf(bridgeHearsCancel),
+            serves = listOf(bridgePassesError),
+        ),
+        Experiment(1, "callback-error", serves = listOf(bridgePassesError)),
+        Own(
+            TheoryCard(
+                id = "suspend-cancellable-first-look",
+                title = "suspendCancellableCoroutine",
+                subtitle = "мост, который слышит отмену",
+                definition = "`suspendCoroutine` отмену не проверяет: он только ждёт `resume`. Отменяемый мост " +
+                    "suspendCancellableCoroutine устроен так же, но при отмене корутина выходит из него сразу.\n" +
+                    "Сам запрос — `call`, его возвращает `load`, — от этого не остановится. Его прерывают в " +
+                    "`invokeOnCancellation`: блок вызовут при отмене. Колбэки — как на прошлой карточке.",
+                analogy = "Передумал печатать: мало уйти от принтера — задание снимают из очереди, иначе он " +
+                    "напечатает в пустоту.",
+                code = """
+                    suspendCancellableCoroutine { c ->
+                        val call = cloud.load(id, …)
+                        c.invokeOnCancellation {
+                            call.cancel()
+                        }
+                    }
+                """.trimIndent(),
+            ),
+            serves = listOf(bridgeHearsCancel, bridgeStopsRequest),
+        ),
+        Experiment(1, "cancel-suspend", serves = listOf(bridgeHearsCancel, bridgeStopsRequest)),
+        Own(
+            TheoryCard(
+                id = "bridge-bugs-check",
+                title = "Диалог в закрытом экране",
+                subtitle = "проверь себя",
+                question = "Диалог из урока ${lessonNumber("suspension-point")} теперь показывает окно `popup`. " +
+                    "Экран закрыли — корутину отменили с главного потока, пока она ждала ответа. Корутина " +
+                    "висит, окно осталось. Что поменять в `ask()`?",
+                code = """
+                    suspend fun ask(): Boolean =
+                        suspendCoroutine { cont ->
+                            waiting = cont
+                            popup.show()
+                        }
+                """.trimIndent(),
+                definition = "Две правки:\n" +
+                    "• отменяемый мост этого урока вместо `suspendCoroutine` — корутина выйдет сразу;\n" +
+                    "• в `invokeOnCancellation` — `popup.hide()`: окно закроется.",
+            ),
+            serves = listOf(bridgeHearsCancel, bridgeStopsRequest),
         ),
     ),
 )
 
-private val dispatcherQueuesContinuation = Claim(
-    "диспетчер перехватывает каждое продолжение и ставит его в очередь своего потока: `launch(Main)` с " +
-        "главного потока выполнится после текущего кода",
+private val dispatcherQueuesPiece = Claim(
+    "диспетчер ставит каждый кусок корутины в очередь своего потока — `Main` тоже, даже если код уже идёт на " +
+        "главном",
 )
 private val mainImmediateSkipsQueue = Claim(
-    "`Main.immediate` не ставит в очередь, если код уже на главном потоке; на нём `viewModelScope` и " +
-        "`lifecycleScope`",
+    "`Main.immediate` не ставит кусок в очередь, когда код уже идёт на главном потоке",
+)
+private val androidScopesUseImmediate = Claim(
+    "`viewModelScope` и `lifecycleScope` запускают корутины на `Main.immediate`",
 )
 
 /*
- * Ситуация «launch(Main) выполнился не сразу» → диспетчер перехватывает продолжение → опыт: launch(Main) на main →
- * Main.immediate → опыт: сразу и после паузы → проверь себя: порядок строк с viewModelScope.
+ * Ситуация «спиннер после конца обработчика» → диспетчер перехватывает кусок → опыт: «Отправить» на Main →
+ * Main.immediate, на нём viewModelScope → опыт: тот же обработчик на immediate → проверь себя: что в status сразу после
+ * viewModelScope.launch и после launch(Main).
  */
 private val backToThread = Lesson(
     number = 23,
     id = "back-to-thread",
     title = "Возврат в поток",
-    question = "Как корутина после паузы попадает на свой поток и почему launch(Main) на main идёт не сразу?",
-    goal = "предсказать порядок строк с Main, Main.immediate и viewModelScope.",
+    question = "Когда выполнится корутина, запущенная с главного потока?",
+    goal = "предсказать порядок строк, когда корутину запускают с главного потока.",
     introduces = listOf(Concepts.interceptor, Concepts.immediate),
-    claims = listOf(dispatcherQueuesContinuation, mainImmediateSkipsQueue),
+    claims = listOf(dispatcherQueuesPiece, mainImmediateSkipsQueue, androidScopesUseImmediate),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "main-launch-later-situation",
                 title = "Не сразу",
                 subtitle = "ситуация",
-                definition = "Нажали «Обновить погоду». Обработчик уже идёт на главном потоке. Он запускает " +
-                    "корутину на `Dispatchers.Main`, чтобы показать спиннер, и пишет аналитику.\n" +
-                    "В логе аналитика — первой, спиннер — после. Мы же и так на main — почему корутина ждала?",
+                definition = "Редактор фото, кнопка «Отправить». Обработчик идёт на главном потоке: запускает " +
+                    "корутину на `Dispatchers.Main`, чтобы показать спиннер, и пишет строку в лог.\n" +
+                    "Спиннер появился только после строки «обработчик закончился», хотя `launch` выше. Мы же и " +
+                    "так на main — почему корутина ждала?",
                 code = """
-                    fun onRefresh() {
+                    fun onSend() {
                         scope.launch(Dispatchers.Main) {
-                            showSpinner() // 2-м
+                            showSpinner()
                         }
-                        analytics("refresh") // 1-м
+                        log("обработчик закончился")
                     }
                 """.trimIndent(),
             ),
@@ -295,66 +290,58 @@ private val backToThread = Lesson(
             TheoryCard(
                 id = "interceptor-first-look",
                 title = "ContinuationInterceptor",
-                subtitle = "диспетчер перехватывает resume",
-                definition = "Диспетчер — элемент контекста, который перехватывает каждое продолжение " +
-                    "корутины. `resume` не продолжает её сам, а отдаёт кусок диспетчеру — тот ставит его в " +
+                subtitle = "диспетчер перехватывает продолжение",
+                definition = "Кто бы ни позвал `resume` (`delay`, SDK или диалог), корутина не продолжается сама: " +
+                    "каждый кусок, начиная с первого после `launch`, попадает к её диспетчеру, а тот ставит его в " +
                     "очередь своего потока.\n" +
-                    "`Dispatchers.Main` ставит в очередь главного потока, даже если мы уже на нём: кусок " +
-                    "выполнится, когда текущий код закончится.\n" +
-                    "В контексте диспетчер лежит под ключом `ContinuationInterceptor`.",
-                analogy = "Окно выдачи работает по талонам — даже для тех, кто уже стоит рядом.",
+                    "`Dispatchers.Main` ставит в очередь главного потока, даже если код уже на нём: кусок " +
+                    "выполнится после текущей работы — здесь после обработчика.\n" +
+                    "В контексте диспетчер лежит под ключом ContinuationInterceptor — «перехватчик продолжений».",
+                analogy = "Тот же диспетчер такси из урока ${lessonNumber("suspend-not-background")}: машина у " +
+                    "подъезда, а заказ в очереди — сначала водитель довезёт того, кто уже едет.",
+                code = """
+                    val ctx = coroutineContext
+                    ctx[ContinuationInterceptor] // Main
+                """.trimIndent(),
             ),
-            serves = listOf(dispatcherQueuesContinuation),
+            serves = listOf(dispatcherQueuesPiece),
         ),
-        Experiment(
-            4,
-            "main-immediate",
-            description = "Код уже идёт на main и запускает корутину на Dispatchers.Main. Что окажется в " +
-                "логе раньше: строка из корутины или строка после launch? Предскажи и запусти.",
-            serves = listOf(dispatcherQueuesContinuation),
-        ),
+        Experiment(4, "main-immediate", serves = listOf(dispatcherQueuesPiece)),
         Own(
             TheoryCard(
                 id = "immediate-and-undispatched",
                 title = "Main.immediate",
                 subtitle = "без очереди, если уже на main",
-                definition = "`Dispatchers.Main.immediate` не ставит кусок в очередь, если код уже на главном " +
-                    "потоке: UI обновится в том же кадре. Пришло продолжение с другого потока — встанет в " +
-                    "очередь, как у `Main`.\n" +
-                    "`viewModelScope` и `lifecycleScope` держат его в своём контексте — `launch` без " +
-                    "диспетчера берёт его оттуда.",
-                analogy = "Окно для своих: без талона, если ты уже у окна.",
+                definition = "`Main.immediate` — тоже главный поток, но без лишней очереди. Если код уже идёт на " +
+                    "главном потоке, кусок выполняется сразу, до первой точки приостановки. Кусок пришёл с " +
+                    "другого потока — встанет в очередь, как у `Main`.\n" +
+                    "`viewModelScope` и `lifecycleScope` держат в контексте именно его, а не просто `Main` из урока " +
+                    "${lessonNumber("suspend-not-background")}: `launch` без диспетчера берёт его оттуда.",
             ),
-            serves = listOf(mainImmediateSkipsQueue),
+            serves = listOf(mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),
-        Experiment(
-            4,
-            "immediate-after-pause",
-            description = "Тот же код на main, но корутина — на Dispatchers.Main.immediate, а внутри — пауза. " +
-                "В каком порядке выйдут четыре строки? Предскажи и запусти.",
-            serves = listOf(mainImmediateSkipsQueue),
-        ),
+        Experiment(4, "immediate-after-pause", serves = listOf(mainImmediateSkipsQueue)),
         Own(
             TheoryCard(
                 id = "lines-order-check",
-                title = "Порядок строк",
+                title = "Две корутины",
                 subtitle = "проверь себя",
-                question = "Код идёт на главном потоке, в обработчике нажатия. В каком порядке напечатаются " +
-                    "строки?",
+                question = "Обработчик нажатия идёт на главном потоке и запускает две корутины. В каком порядке " +
+                    "выйдут строки?",
                 code = """
                     log("A")
-                    viewModelScope.launch {
-                        log("B")
-                        delay(100)
-                        log("C")
-                    }
+                    viewModelScope.launch(
+                        Dispatchers.Main,
+                    ) { log("B") }
+                    lifecycleScope.launch { log("C") }
                     log("D")
                 """.trimIndent(),
-                definition = "A, B, D, C.\n" +
-                    "`viewModelScope` — на `Main.immediate`: мы уже на main, и \"B\" печатается сразу. " +
-                    "На `delay` корутина отпускает поток — \"D\" идёт раньше, а \"C\" — через 100ms.",
+                definition = "A, C, D, B.\n" +
+                    "`lifecycleScope` идёт на `Main.immediate`: мы уже на main, и \"C\" выходит сразу. Для " +
+                    "первой корутины `Dispatchers.Main` заменил диспетчер scope — она в очереди и начнётся после " +
+                    "обработчика.",
             ),
-            serves = listOf(mainImmediateSkipsQueue),
+            serves = listOf(dispatcherQueuesPiece, mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),
     ),
 )

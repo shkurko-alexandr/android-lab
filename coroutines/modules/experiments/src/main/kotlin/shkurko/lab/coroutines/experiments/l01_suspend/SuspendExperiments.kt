@@ -1,6 +1,10 @@
 package shkurko.lab.coroutines.experiments.l01_suspend
 
+import java.io.IOException
 import kotlin.concurrent.thread
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.delay
@@ -25,6 +29,7 @@ val suspendExperiments = ExperimentTopic(
 ) {
     with(tracer) {
         val doorbell = Doorbell()
+        val dialog = SaveDialog()
 
         listOf(
             Experiment(
@@ -135,86 +140,122 @@ val suspendExperiments = ExperimentTopic(
             ),
 
             Experiment(
-                id = "callback-to-suspend",
-                title = "Колбэк → suspend",
+                id = "two-albums",
+                title = "Два альбома",
                 logThreads = true,
-                description = "Старый API отвечает колбэком на своём потоке legacy-api; loadAwait() на " +
-                    "suspendCancellableCoroutine делает из него обычный вызов. Сверху потоки: legacy-api занят " +
-                    "ожиданием, main свободен; корутина приостановлена и продолжает на main.",
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
+                description = "Две корутины на главном потоке отправляют по 3 фото: album-1 — по 200ms на фото, " +
+                    "album-2 — по 500ms. У каждой свой счёт sent. Пока album-2 отправляет первое фото, album-1 на " +
+                    "том же потоке успеет два. Какой счёт напишет album-2 в своей первой строке? Предскажи и " +
+                    "запусти.",
+                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                // поток api — на таймлайне, колбэк — в логе
-                val api = LegacyWeatherApi(2000, tracer)
-                scope.launch(CoroutineName("weather")) {
+                scope.launch(CoroutineName("album-1")) {
                     watch()
-                    log("запрашиваю погоду")
-                    val weather = suspended("loadAwait") { api.loadAwait("Томск") }
-                    log("$weather — и я снова на main")
+                    var sent = 0
+                    repeat(3) {
+                        pause(200, "api.upload") // отправка
+                        sent++
+                        log("отправлено $sent из 3")
+                    }
+                }
+                scope.launch(CoroutineName("album-2")) {
+                    watch()
+                    var sent = 0
+                    repeat(3) {
+                        pause(500, "api.upload") // отправка
+                        sent++
+                        log("отправлено $sent из 3")
+                    }
                 }
             },
 
             Experiment(
-                id = "cancel-suspend",
-                title = "Отмена и suspend",
-                description = "Запрос погоды идёт 3s, через 1s — cancel(). «suspendCoroutine»: отмену не " +
-                    "слышит — дорожка ждёт в ⊘ до колбэка, код после него выполняется, запрос не прерван. " +
-                    "«Cancellable»: suspendCancellableCoroutine — корутина отменена сразу, а " +
-                    "invokeOnCancellation прерывает запрос.",
-                timeline = Timeline(TimelineMode.COMPARE, startWindow = 4.seconds),
+                id = "save-dialog",
+                title = "Сохранить черновик?",
+                description = "«Закрыть редактор»: корутина editor спрашивает, сохранить ли черновик, и ждёт ответа " +
+                    "в ask(). «Нажать «Да»»: answer(true) зовёт resume. Пульс main на таймлайне — отметка каждого " +
+                    "кадра. Что напишет лог после каждой кнопки? Предскажи и запусти.",
+                timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 steps = listOf(
-                    ExperimentStep("suspendCoroutine") {
-                        val api = LegacyWeatherApi(3000, tracer)
-                        val job = scope.launch(CoroutineName("plain")) {
+                    ExperimentStep("Закрыть редактор") {
+                        scope.launch(CoroutineName("editor")) {
                             watch()
-                            val weather = suspended("suspendCoroutine") {
-                                api.loadPlain("Томск")
-                            }
-                            log("получил $weather, хоть и отменена")
-                        }
-                        scope.launch(CoroutineName("canceller")) {
-                            watch()
-                            pause(1000)
-                            log("job.cancel()")
-                            job.cancel()
+                            log("спрашиваю: сохранить черновик?")
+                            val yes = suspended("ask()") { dialog.ask() }
+                            log("ответ: ${if (yes) "да" else "нет"}")
                         }
                     },
-                    ExperimentStep("Cancellable") {
-                        val api = LegacyWeatherApi(3000, tracer)
-                        val name = CoroutineName("cancellable")
-                        val job = scope.launch(name) {
-                            watch()
-                            val weather = suspended("loadAwait") {
-                                api.loadAwait("Томск")
-                            }
-                            log("получил $weather")
-                        }
-                        scope.launch(CoroutineName("canceller")) {
-                            watch()
-                            pause(1000)
-                            log("job.cancel()")
-                            job.cancel()
-                        }
+                    ExperimentStep("Нажать «Да»") {
+                        dialog.answer(true)
                     },
                 ),
             ),
 
             Experiment(
-                id = "callback-error",
-                title = "Ошибка колбэка",
+                id = "callback-to-suspend",
+                title = "Колбэк → suspend",
                 logThreads = true,
-                description = "Пустой город — API зовёт onError на своём потоке. Мост передаёт ошибку через " +
-                    "resumeWithException: loadAwait бросает её, как обычная функция, и try ловит её на main. " +
-                    "Колбэк ошибки превратился в catch.",
-                timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.BOTH),
+                description = "Старый SDK облака отвечает колбэком на своём потоке cloud-sdk; loadPhoto() на " +
+                    "suspendCancellableCoroutine делает из него обычный вызов. На каком потоке продолжит корутина " +
+                    "после колбэка? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                val api = LegacyWeatherApi(1000, tracer)
-                scope.launch(CoroutineName("weather")) {
+                scope.launch(CoroutineName("editor")) {
+                    watch()
+                    log("гружу фото из облака")
+                    val photo = suspended("loadPhoto") { loadPhoto(cloud, "IMG_01.jpg") }
+                    log("показываю $photo")
+                }
+            },
+
+            Experiment(
+                id = "cancel-suspend",
+                title = "Закрыли экран",
+                description = "Облако отдаёт фото за 3s, мост — loadPhoto() на suspendCancellableCoroutine. Через " +
+                    "1s user закрывает экран: editor.cancel(). ✕ — корутину отменили. Что напишет лог " +
+                    "про корутину editor и про загрузку? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
+            ) {
+                val editor = scope.launch(
+                    CoroutineName("editor"),
+                ) {
+                    watch()
+                    val photo = suspended("loadPhoto") { loadPhoto(cloud, "IMG_01.jpg") }
+                    log("показываю $photo")
+                }
+                scope.launch(CoroutineName("user")) {
+                    watch()
+                    pause(1000)
+                    log("закрыл экран")
+                    editor.cancel()
+                }
+            },
+
+            Experiment(
+                id = "callback-error",
+                title = "Фото удалили",
+                description = "Фото IMG_07.jpg из облака удалили: через 1s SDK зовёт колбэк ошибки. Мост здесь — " +
+                    "suspendCoroutine с resumeWithException, как на карточке. Имя потока — в начале строки лога; " +
+                    "почему editor продолжит на main, разберём позже. Что напишет лог корутины editor? Предскажи и " +
+                    "запусти.",
+                logThreads = true,
+                timeline = Timeline(startWindow = 2.seconds, logEnds = true),
+            ) {
+                scope.launch(CoroutineName("editor")) {
                     watch()
                     try {
-                        val weather = suspended("loadAwait") { api.loadAwait("") }
-                        log("$weather")
-                    } catch (e: IllegalArgumentException) {
-                        log("поймал: ${e.message}")
+                        val photo = suspended("suspendCoroutine") {
+                            suspendCoroutine { c ->
+                                cloud.load(
+                                    "IMG_07.jpg",
+                                    { c.resume(it) },
+                                    { c.resumeWithException(it) },
+                                )
+                            }
+                        }
+                        log("показываю $photo")
+                    } catch (e: IOException) {
+                        log("показываю ошибку: ${e.message}")
                     }
                 }
             },

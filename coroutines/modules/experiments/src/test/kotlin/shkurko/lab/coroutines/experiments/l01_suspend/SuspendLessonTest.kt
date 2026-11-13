@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments.l01_suspend
 
+import java.io.IOException
 import kotlin.concurrent.thread
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -23,13 +24,13 @@ import org.junit.jupiter.api.Test
 class SuspendLessonTest {
 
     /** Фейк вместо настоящего API: сохраняет колбэки, а тест сам решает, когда их вызвать. */
-    private class FakeWeatherApi : LegacyWeatherApi {
-        var onSuccess: ((String) -> Unit)? = null
+    private class FakeCloud : Cloud {
+        var onDone: ((String) -> Unit)? = null
         var onError: ((Throwable) -> Unit)? = null
         var cancelled = false
 
-        override fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call {
-            this.onSuccess = onSuccess
+        override fun load(id: String, onDone: (String) -> Unit, onError: (Throwable) -> Unit): Call {
+            this.onDone = onDone
             this.onError = onError
             return Call { cancelled = true }
         }
@@ -42,63 +43,63 @@ class SuspendLessonTest {
     }
 
     @Test
-    fun loadAwaitReturnsValueFromCallback() = runTest {
-        val api = FakeWeatherApi()
-        val weather = async { api.loadAwait("Томск") }
+    fun loadPhotoReturnsValueFromCallback() = runTest {
+        val cloud = FakeCloud()
+        val photo = async { loadPhoto(cloud, "IMG_01.jpg") }
 
         runCurrent() // async стартовал и приостановился в suspendCancellableCoroutine
-        assertFalse(weather.isCompleted)
+        assertFalse(photo.isCompleted)
 
-        api.onSuccess!!("+18")
-        assertEquals("+18", weather.await())
+        cloud.onDone!!("IMG_01.jpg")
+        assertEquals("IMG_01.jpg", photo.await())
     }
 
     @Test
     fun callbackErrorBecomesException() = runTest {
-        val api = FakeWeatherApi()
+        val cloud = FakeCloud()
         var caught: Throwable? = null
         launch {
             try {
-                api.loadAwait("")
-            } catch (e: IllegalArgumentException) {
+                loadPhoto(cloud, "IMG_07.jpg")
+            } catch (e: IOException) {
                 caught = e
             }
         }
         runCurrent()
 
-        api.onError!!(IllegalArgumentException("пустой город"))
+        cloud.onError!!(IOException("IMG_07.jpg не найдено"))
         runCurrent() // корутина продолжилась и попала в catch
 
-        assertEquals("пустой город", caught?.message)
+        assertEquals("IMG_07.jpg не найдено", caught?.message)
     }
 
     @Test
     fun cancellingCoroutineCancelsRequestViaInvokeOnCancellation() = runTest {
-        val api = FakeWeatherApi()
-        val job = launch { api.loadAwait("Томск") }
+        val cloud = FakeCloud()
+        val job = launch { loadPhoto(cloud, "IMG_01.jpg") }
         runCurrent()
 
         job.cancel()
 
-        assertTrue(api.cancelled)
+        assertTrue(cloud.cancelled)
         assertTrue(job.isCancelled)
     }
 
     @Test
     fun suspendCoroutineBridgeIgnoresCancelUntilCallbackAndDoesNotCancelRequest() = runTest {
-        val api = FakeWeatherApi()
+        val cloud = FakeCloud()
         var got: String? = null
-        val job = launch { got = api.loadPlain("Томск") }
+        val job = launch { got = cloud.loadPhotoPlain("IMG_01.jpg") }
         runCurrent()
 
         job.cancel()
         runCurrent()
         assertFalse(job.isCompleted, "отмену не слышит — ждёт колбэк")
-        assertFalse(api.cancelled, "запрос не прерван")
+        assertFalse(cloud.cancelled, "запрос не прерван")
 
-        api.onSuccess!!("+18")
+        cloud.onDone!!("IMG_01.jpg")
         runCurrent()
-        assertEquals("+18", got, "колбэк пришёл — код после приостановки выполнился, хоть корутина и отменена")
+        assertEquals("IMG_01.jpg", got, "колбэк пришёл — код после приостановки выполнился, хоть корутина и отменена")
         assertTrue(job.isCancelled)
     }
 
@@ -116,6 +117,21 @@ class SuspendLessonTest {
         assertEquals("Курьер", guest)
 
         assertFalse(doorbell.ring("Почтальон"), "никто больше не ждёт")
+    }
+
+    @Test
+    fun saveDialogCoroutineWaitsForAnswer() = runTest {
+        val dialog = SaveDialog()
+        var answer: Boolean? = null
+        launch { answer = dialog.ask() }
+
+        runCurrent()
+        assertNull(answer) // спит в suspendCoroutine, Continuation — в поле диалога
+
+        dialog.answer(true)
+        runCurrent()
+        assertEquals(true, answer)
+        dialog.answer(false) // никто не ждёт — ничего не происходит
     }
 
     @Test

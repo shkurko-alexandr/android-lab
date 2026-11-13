@@ -165,12 +165,18 @@ object Concepts {
         suspendFunction,
         markers = listOf(api("Continuation"), api("resume"), stem("точк приостановки")),
     )
+    val suspendCoroutine = concept(
+        "suspendCoroutine",
+        continuation,
+        companionOf = continuation,
+        markers = listOf(api("suspendCoroutine")),
+    )
     val suspendCancellable = concept(
         "suspendCancellableCoroutine",
-        continuation,
+        suspendCoroutine,
         callback,
         cancel,
-        markers = listOf(api("suspendCancellableCoroutine"), api("suspendCoroutine")),
+        markers = listOf(api("suspendCancellableCoroutine"), api("invokeOnCancellation")),
     )
     val interceptor = concept(
         "ContinuationInterceptor",

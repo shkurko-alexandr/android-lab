@@ -110,7 +110,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                     }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(22, "LegacyWeatherApi.loadAwait: колбэк превращается в suspend"),
+                lessonLink(22, "Закрыли посреди загрузки: мост слышит отмену и прерывает запрос"),
             ),
         ),
         TheoryCard(

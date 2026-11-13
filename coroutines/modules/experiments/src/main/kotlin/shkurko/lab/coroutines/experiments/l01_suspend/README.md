@@ -14,15 +14,18 @@
 ## Как изучать
 
 1. **Теория** в приложении: раздел «Основы» — темы «Введение» и «Потоки» (Thread, Main Thread, Sync / Async и Blocking, Concurrency / Parallelism); раздел «Корутины» — тема «Основы» (Coroutine, suspend function) и «Под капотом» (Suspension Point, Continuation / State Machine, «Почему корутина дешёвая»).
-2. Открой `Suspend.kt` — что изучаем: `Doorbell`, `loadAwait`. Опыты экрана — в `SuspendExperiments.kt`,
-   подставки (старый API на потоках, замеры памяти) — в `SuspendSupport.kt`, их смотреть не обязательно.
+2. Открой `Suspend.kt` — что изучаем: `Doorbell`, `SaveDialog`, мост `loadPhoto(cloud, id)` к SDK облака `Cloud`. Опыты экрана —
+   в `SuspendExperiments.kt`, подставки (SDK облака на потоке `cloud-sdk`, замеры памяти) — в `SuspendSupport.kt`, их
+   смотреть не обязательно.
 3. В приложении по каждому опыту: прочитай описание → **предскажи**, что будет на таймлайне → запусти → сравни.
    - «delay не блокирует» и «sleep держит поток»: оба на одном потоке `worker` — сравни общее время и вид полос.
    - «Thread.sleep на main»: тот же `Thread.sleep`, но на main — пульс над таймлайном стоит.
    - «Фильтр в корутине»: расчёт идёт на main и фризит UI, хотя функция помечена `suspend`.
-   - «Звонок: Continuation»: Continuation руками. Порядок строк в логе после «Позвонить» — главный момент урока.
+   - «Два альбома»: две корутины на одном главном потоке, у каждой свой счёт `sent` — его хранит `Continuation`.
+   - «Звонок: Continuation» и «Сохранить черновик?»: Continuation руками — `suspendCoroutine` кладёт его в поле, `resume` будит корутину. Порядок строк в логе после «Позвонить» — вопрос 3 ниже.
    - «Колбэк → suspend»: мост из колбэка в suspend — на каком потоке колбэк, а на каком корутина.
-   - «Отмена и suspend»: тот же мост на `suspendCoroutine` и на `suspendCancellableCoroutine`, отмена через 1 с. Почему первая дорожка застряла в ⊘? (ответ ниже)
+   - «Фото удалили»: колбэк ошибки через `resumeWithException` стал `catch`.
+   - «Закрыли экран»: мост на `suspendCancellableCoroutine` — корутина отменена сразу, `invokeOnCancellation` прерывает загрузку.
    - «Потоки и корутины»: цена потока и цена корутины в одном запуске — 1000 потоков, потом 1000 корутин. Сравни в логе строки «+ N потоков» и «+ M МБ памяти». `measure` — замер, его код в `SuspendSupport.kt`. Время в debug-сборке на эмуляторе не показательно.
 4. **Playground** `playground/.../l01/L01_Continuation.kt` — запусти `main()`. Раздел 2 — машина состояний, написанная руками. Сравни её с `sumAB()`: это то же самое.
 5. **Тесты** `SuspendLessonTest.kt` — первое знакомство с `runTest`, `runCurrent`, `currentTime`. Последние два теста — потоки против корутин: 10 000 корутин с `delay(1000)` укладываются в 1 с виртуального времени.
@@ -52,7 +55,7 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 
 ## Идиомы и лайфхаки
 
-- Обёртка callback-API — всегда `suspendCancellableCoroutine` + `invokeOnCancellation { call.cancel() }`.
+- Обёртка callback-API — всегда `suspendCancellableCoroutine` + `resumeWithException` для ошибки + `invokeOnCancellation { call.cancel() }`.
 - Функция, которая может тормозить, должна сама уйти с main: `withContext(Dispatchers.Default/IO)` **внутри** неё (main-safety, урок 4).
 - `delay` в тестах бесплатный (виртуальное время), `Thread.sleep` — нет. Ещё одна причина не использовать `Thread.sleep`.
 
@@ -67,7 +70,7 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 1. В опыте «delay не блокирует» поменяй количество корутин на 1000. Как изменится время? А для `Thread.sleep`?
 2. В «1000 корутин» убери `withContext(Dispatchers.Default)` — корутины поедут на main. Сколько теперь потоков в процессе? Замирает ли пульс main, если корутин 10 000?
 3. Добавь в «Звонок» действие с `cancel()` до звонка. Почему дорожка ждёт в ⊘ до «Позвонить»? Перепиши `Doorbell` на `suspendCancellableCoroutine` — что изменилось?
-4. Оберни `loadAwait` в опыте «Ошибка колбэка» в `withTimeout(500)`: что придёт в `catch` и прервётся ли запрос `legacy-api`?
+4. Оберни `loadPhoto` в опыте «Закрыли экран» в `withTimeout(500)`: что придёт в `catch` и прервётся ли загрузка на `cloud-sdk`?
 5. В playground добавь в `sumAB` третий вызов и допиши ручную машину состояний (`label = 3`).
 
 ## Вопросы для самопроверки
@@ -76,7 +79,7 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 Пока корутина приостановлена, она не занимает поток. Все три «спят» одновременно, а поток в это время свободен.
 </details>
 
-<details><summary>2. Почему в «Отмена и suspend» корутина в suspendCoroutine застряла в ⊘, а строка «получил…» всё равно вывелась?</summary>
+<details><summary>2. Почему мост на suspendCoroutine после отмены всё равно ждёт колбэк и выполняет код после него?</summary>
 Отмена кооперативная: корутина должна сама заметить её в точке приостановки. `suspendCoroutine` не умеет реагировать на отмену и ждёт resume — а после resume код идёт дальше до следующей проверки. `suspendCancellableCoroutine` сразу продолжает корутину с CancellationException, а `invokeOnCancellation` прерывает сам запрос.
 </details>
 
@@ -84,6 +87,6 @@ fun sumAB(completion: Continuation<Int>): Any? {   // Any? = результат 
 Мы уже на main, а scope использует Main.immediate. Диспетчер не откладывает продолжение, и корутина выполняется прямо внутри вызова resume() до следующей точки приостановки (pause). Только потом resume() возвращает управление.
 </details>
 
-<details><summary>4. На каком потоке продолжится корутина после колбэка из «legacy-api»?</summary>
+<details><summary>4. На каком потоке продолжится корутина после колбэка с потока «cloud-sdk»?</summary>
 На потоке своего диспетчера (main). Continuation, которую даёт suspendCancellableCoroutine, «перехвачена» диспетчером: resume() отправляет продолжение в очередь main.
 </details>

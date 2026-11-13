@@ -143,14 +143,9 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
-    fun cancelSuspendPlainWaitsForCallbackAndCancellableEndsAtCancel() {
-        // Колбэк приходит с настоящего потока через 3s — виртуальное время его не ждёт: plain всё ещё висит
-        assertEquals(
-            LaneStatus.ACTIVE,
-            run(1, "cancel-suspend", step = 0)["plain"],
-            "suspendCoroutine не слышит отмену",
-        )
-        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend", step = 1)["cancellable"])
+    fun cancelSuspendCancellableBridgeEndsAtCancel() {
+        // колбэк облака пришёл бы с настоящего потока через 3s, а мост отменён на 1s виртуального времени
+        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend")["editor"])
     }
 
     @Test

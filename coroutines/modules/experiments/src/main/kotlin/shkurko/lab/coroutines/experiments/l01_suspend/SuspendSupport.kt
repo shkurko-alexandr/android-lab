@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.experiments.l01_suspend
 
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
@@ -25,34 +26,39 @@ val worker = Executors.newSingleThreadExecutor { Thread(it, "worker").apply { is
     .asCoroutineDispatcher()
 
 /**
- * «Старый» API для опытов. Функция с именем интерфейса, как `Job()`: в коде опыта видно,
- * что это тот самый [LegacyWeatherApi], к которому написан `loadAwait`.
+ * Старый SDK облака для опытов: `cloud` в коде опыта и в функциях, которые он вызывает. Фото [CLOUD_PHOTO] отдаёт
+ * через [CLOUD_LOAD_MS], другого фото в облаке нет — через [CLOUD_ERROR_MS] зовёт колбэк ошибки.
  */
-fun LegacyWeatherApi(delayMs: Long, tracer: Tracer? = null): LegacyWeatherApi = ThreadWeatherApi(delayMs, tracer)
+val Tracer.cloud: Cloud get() = ThreadCloud(this)
+
+/** Фото, которое есть в облаке. */
+const val CLOUD_PHOTO = "IMG_01.jpg"
+
+/** Сколько облако отдаёт фото. */
+const val CLOUD_LOAD_MS = 3_000L
+
+/** Через сколько облако отвечает «фото не найдено». */
+const val CLOUD_ERROR_MS = 1_000L
 
 /**
- * Реализация «старого» API: отвечает из отдельного потока через [delayMs]. [tracer] — показать этот поток
- * на таймлайне и писать в лог, где вызван колбэк.
+ * Реализация SDK: отвечает с отдельного потока «cloud-sdk» — он виден на таймлайне, а строки о колбэке и прерванном
+ * запросе идут в лог.
  */
-private class ThreadWeatherApi(private val delayMs: Long, private val tracer: Tracer?) : LegacyWeatherApi {
-    private fun log(text: String) {
-        tracer?.logPlain(text)
-    }
-
-    override fun load(city: String, onSuccess: (String) -> Unit, onError: (Throwable) -> Unit): Call {
-        val worker = thread(name = "legacy-api") {
+private class ThreadCloud(private val tracer: Tracer) : Cloud {
+    override fun load(id: String, onDone: (String) -> Unit, onError: (Throwable) -> Unit): Call {
+        val found = id == CLOUD_PHOTO
+        val worker = thread(name = "cloud-sdk") {
             try {
-                if (tracer ==
-                    null
-                ) {
-                    Thread.sleep(delayMs)
+                tracer.threadBusy("ждёт сервер") { Thread.sleep(if (found) CLOUD_LOAD_MS else CLOUD_ERROR_MS) }
+                if (found) {
+                    tracer.logPlain("SDK: $id скачано — зову колбэк")
+                    onDone(id)
                 } else {
-                    tracer.threadBusy("ждёт сервер") { Thread.sleep(delayMs) }
+                    tracer.logPlain("SDK: $id не найдено — зову колбэк ошибки")
+                    onError(FileNotFoundException("$id не найдено"))
                 }
-                log("колбэк вызван на потоке \"${Thread.currentThread().name}\"")
-                if (city.isBlank()) onError(IllegalArgumentException("пустой город")) else onSuccess("$city: +18°")
             } catch (_: InterruptedException) {
-                log("legacy-api: запрос прерван (call.cancel())")
+                tracer.logPlain("SDK: загрузка $id прервана")
             }
         }
         return Call { worker.interrupt() }

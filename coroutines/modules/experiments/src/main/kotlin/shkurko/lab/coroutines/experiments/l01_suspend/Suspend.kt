@@ -14,7 +14,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * awaitGuest() приостанавливает корутину и СОХРАНЯЕТ её продолжение (Continuation) в поле.
  * ring() вызывает continuation.resume(...) — и корутина продолжается с того же места.
  *
- * Важно: suspendCoroutine НЕ реагирует на отмену (опыт «Отмена и suspend»). Используется только на main-потоке.
+ * Важно: suspendCoroutine НЕ реагирует на отмену (это умеет suspendCancellableCoroutine). Используется только на
+ * main-потоке.
  */
 class Doorbell {
     private var waiting: Continuation<String>? = null
@@ -36,51 +37,68 @@ class Doorbell {
 }
 
 /**
- * Мост «колбэк → suspend». Это главный приём для интеграции с любым callback-API.
- *
- * suspendCancellableCoroutine (а не suspendCoroutine!):
- *  - корутина отменяется сразу, не дожидаясь колбэка;
- *  - через invokeOnCancellation можно отменить сам запрос.
+ * Диалог «Сохранить черновик?» как suspend-функция: [ask] приостанавливает корутину и кладёт её Continuation в поле,
+ * [answer] будит её ответом. Как и [Doorbell], на suspendCoroutine: отмену не слышит (урок о мосте это чинит).
  */
-suspend fun LegacyWeatherApi.loadAwait(
-    city: String,
-): String =
-    suspendCancellableCoroutine { cont ->
-        val call = load(
-            city = city,
-            onSuccess = { cont.resume(it) },
-            onError = cont::resumeWithException,
-        )
-        cont.invokeOnCancellation {
-            call.cancel()
+class SaveDialog {
+    private var waiting: Continuation<Boolean>? = null
+
+    suspend fun ask(): Boolean =
+        suspendCoroutine { cont ->
+            waiting = cont // корутина спит
         }
+
+    fun answer(yes: Boolean) {
+        waiting?.resume(yes)
+        waiting = null
+    }
+}
+
+/**
+ * Мост «колбэк → suspend» к старому SDK облака. Главный приём для любого API на колбэках.
+ *
+ * suspendCancellableCoroutine (а не suspendCoroutine):
+ *  - отменённая корутина выходит сразу, не дожидаясь колбэка;
+ *  - invokeOnCancellation прерывает сам запрос.
+ */
+suspend fun loadPhoto(
+    cloud: Cloud,
+    id: String,
+): String =
+    suspendCancellableCoroutine { c ->
+        val call = cloud.load(
+            id,
+            { c.resume(it) },
+            { c.resumeWithException(it) },
+        )
+        c.invokeOnCancellation { call.cancel() }
     }
 
 /**
  * Плохо: тот же мост на suspendCoroutine. Отмену не слышит — корутина ждёт колбэк до конца,
  * а запрос не прерывается: отменить его некому.
  */
-suspend fun LegacyWeatherApi.loadPlain(
-    city: String,
+suspend fun Cloud.loadPhotoPlain(
+    id: String,
 ): String =
-    suspendCoroutine { cont ->
+    suspendCoroutine { c ->
         load(
-            city = city,
-            onSuccess = { cont.resume(it) },
-            onError = cont::resumeWithException,
+            id,
+            { c.resume(it) },
+            { c.resumeWithException(it) },
         )
     }
 
-/** Отменяемый запрос из «старого» API. */
+/** Отменяемый запрос старого SDK. */
 fun interface Call {
     fun cancel()
 }
 
-/** Типичный «старый» API на колбэках — так устроены многие SDK. */
-interface LegacyWeatherApi {
+/** Старый SDK облака на колбэках — так устроены многие SDK: ответ или ошибка приходят на его потоке. */
+interface Cloud {
     fun load(
-        city: String,
-        onSuccess: (String) -> Unit,
+        id: String,
+        onDone: (String) -> Unit,
         onError: (Throwable) -> Unit,
     ): Call
 }
