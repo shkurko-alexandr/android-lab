@@ -5,6 +5,9 @@
 правки соседних (история — в git). Номер — следующий свободный в папке, не переиспользуется. Новая задача — файл и
 `python3 tools/issues.py` — пересобирает список ниже (руками не править). Общий топ всех папок таблицей — `python3 tools/issues.py --top 10`; задачи с «Решает владелец» — отдельной таблицей под ним. Задачи одной группы — `python3 tools/issues.py --group Отзывы`. Одна папка на проект — чтобы целиком перенести во внешнюю систему.
 
+Как ставить задачи Claude Code, чтобы не жечь лимит (размер шага, сброс контекста, проба перед серией) —
+[WORKFLOW.md](WORKFLOW.md).
+
 ```markdown
 # Название — что сделать, коротко
 
@@ -57,6 +60,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Звезда отзыва — один вид в «На практике» и в уроках](labkit/labkit-003-feedback-empty-star.md) — **50** (2·5·5), высокий · Отзывы
 - [Убрать «Отправить отзывы файлом»](labkit/labkit-040-remove-feedback-file-export.md) — **50** (2·5·5), высокий · Отзывы
 - [Оценки и отзывы: унифицировать после слияния теории и опытов в уроки](labkit/labkit-016-ratings-unify.md) — **45** (3·5·3), высокий · Отзывы
+- [Кнопка «домой» в списке уроков модуля](labkit/labkit-041-home-button-in-module.md) — **40** (2·4·5), средний · UI
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний · UI
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний · UI
@@ -84,7 +88,9 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
+- [Модуль 5 (уроки 14–17): ревью текста и опытов по брифу автора](coroutines/coroutines-048-module-5-review.md) — **75** (5·5·3), высокий · Уроки
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
+- [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
@@ -93,6 +99,8 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
+- [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
+- [Вопросы на повторение из прошлых модулей](coroutines/coroutines-061-retrieval-questions.md) — **36** (4·3·3), средний · Уроки
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний · Опыты
@@ -100,7 +108,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний · Техдолг
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
-- [Методика: модули 3–8 заново — с самопроверкой автора и повторным чтением](coroutines/coroutines-044-method-modules-3-8-redo.md) — **20** (5·4·1), средний · Уроки
+- [Довести курс: уроки 14–46 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий · UI
@@ -113,14 +121,25 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
 
 Ждут условия:
-- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-044` и дальше) — пересмотреть, что осталось · Уроки
-- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-044` и дальше) · Уроки
+- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
+- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-047`) · Уроки
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Уроки 30, 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-044` и дальше) — пересмотреть, что осталось · Уроки
-- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-044` и дальше) — пересмотреть, что осталось · Отзывы
-- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-044` и дальше) — пересмотреть, что осталось · Отзывы
-- [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-044` и дальше) · Уроки
-- [Методика: модули 9–14 (уроки 27–46) по каркасу](coroutines/coroutines-043-method-modules-9-14.md) — после `coroutines-044` · Уроки
+- [Уроки 30, 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
+- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
+- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
+- [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
+- [Модуль 6 (уроки 18–20): ревью текста и опытов по брифу автора](coroutines/coroutines-049-module-6-review.md) — после `coroutines-048`: проба на уроке 15 принята владельцем · Уроки
+- [Модуль 7 (уроки 21–23): ревью текста и опытов по брифу автора](coroutines/coroutines-050-module-7-review.md) — после `coroutines-049` · Уроки
+- [Модуль 8 (уроки 24–26): текст и опыты по брифу автора](coroutines/coroutines-051-module-8.md) — после `coroutines-050` · Уроки
+- [Модуль 9, часть 1 (уроки 27–30): текст и опыты по брифу автора](coroutines/coroutines-052-module-9-flow.md) — после `coroutines-051` · Уроки
+- [Модуль 9, часть 2 (уроки 31–33): текст и опыты по брифу автора](coroutines/coroutines-053-module-9-operators.md) — после `coroutines-052` · Уроки
+- [Модуль 10 (уроки 34–36): текст и опыты по брифу автора](coroutines/coroutines-054-module-10.md) — после `coroutines-053` · Уроки
+- [Модуль 11 (уроки 37–39): текст и опыты по брифу автора](coroutines/coroutines-055-module-11.md) — после `coroutines-054` · Уроки
+- [Модуль 12 (уроки 40–41): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — после `coroutines-055` · Уроки
+- [Модуль 13 (уроки 42–43): текст и опыты по брифу автора](coroutines/coroutines-057-module-13.md) — после `coroutines-056` · Уроки
+- [Модуль 14 (уроки 44–46): текст и опыты по брифу автора](coroutines/coroutines-058-module-14.md) — после `coroutines-057` · Уроки
+- [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — после `coroutines-063` · Уроки
+- [«Как не выстрелить себе в ногу»: собрать ловушки библиотеки в одном месте](coroutines/coroutines-063-footguns-topic.md) — после `coroutines-058` — список ловушек копится по ходу модулей · Уроки
 
 ## Compose Lab — `compose/`
 
