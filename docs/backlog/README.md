@@ -88,7 +88,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Модуль 5 (уроки 14–17): ревью текста и опытов по брифу автора](coroutines/coroutines-048-module-5-review.md) — **75** (5·5·3), высокий · Уроки
+- [Модуль 6 (уроки 18–20): ревью текста и опытов по брифу автора](coroutines/coroutines-049-module-6-review.md) — **75** (5·5·3), высокий · Уроки
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
@@ -128,7 +128,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 6 (уроки 18–20): ревью текста и опытов по брифу автора](coroutines/coroutines-049-module-6-review.md) — после `coroutines-048`: проба на уроке 15 принята владельцем · Уроки
 - [Модуль 7 (уроки 21–23): ревью текста и опытов по брифу автора](coroutines/coroutines-050-module-7-review.md) — после `coroutines-049` · Уроки
 - [Модуль 8 (уроки 24–26): текст и опыты по брифу автора](coroutines/coroutines-051-module-8.md) — после `coroutines-050` · Уроки
 - [Модуль 9, часть 1 (уроки 27–30): текст и опыты по брифу автора](coroutines/coroutines-052-module-9-flow.md) — после `coroutines-051` · Уроки
