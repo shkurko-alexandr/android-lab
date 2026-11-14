@@ -33,10 +33,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "cpu-loop-ignores-cancel",
                 title = "Отправка и фильтр",
-                description = "Обе корутины на Dispatchers.Default обрабатывают по 6 фото: send ждёт сервер, " +
-                    "filter накладывает фильтр: blur(500), 500ms счёта. Через 1.2s user нажимает «Отмена». В конце " +
-                    "лога: ✓ — корутина завершилась без отмены, ✕ — её отменили. Что напишет лог каждой корутины " +
-                    "после «Отмены»? Предскажи и запусти.",
+                description = "Редактор фото. Корутина send отправляет 6 фото на сервер, корутина filter " +
+                    "накладывает на 6 фото фильтр: считает без suspend-вызовов. Через 1.2s человек (user) " +
+                    "нажимает «Отмена». Проверяем, какая корутина остановится сразу. Сколько фото обработает " +
+                    "каждая после «Отмены»? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val send = scope.launch(
@@ -70,8 +70,9 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "loop-checks-cancel",
                 title = "Фильтр с проверкой",
-                description = "Тот же фильтр к 6 фото, но в начале каждого шага — ensureActive(). «Отмену» снова " +
-                    "нажимают через 1.2s. Сколько фото будет готово к концу? Предскажи и запусти.",
+                description = "Тот же фильтр на 6 фото, но в начале каждого шага цикла стоит ensureActive(). " +
+                    "Человек (user) снова нажимает «Отмена» через 1.2s. Проверяем, остановит ли проверка счёт. " +
+                    "Сколько фото будет готово? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
                 val filter = scope.launch(
