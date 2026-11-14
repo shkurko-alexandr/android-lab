@@ -95,10 +95,9 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-down",
                 title = "Две отмены в дереве",
-                description = "Редактор фото. Корутина экрана editor запускает отправку upload и фильтр filter, а " +
-                    "фильтр — превью preview. Сначала editor отменит только отправку, потом человек (user) закроет " +
-                    "экран. Проверяем, кого задевает каждая отмена. Кто остановится в первый раз и кто — во " +
-                    "второй? Предскажи и запусти.",
+                description = "Редактор фото. Корутина экрана editor запускает отправку upload и фильтр filter. " +
+                    "Сначала editor отменит только отправку, потом человек (user) закроет экран. Проверяем, кого " +
+                    "задевает каждая отмена. Кто остановится в первый раз и кто — во второй? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 5.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("ребёнок") {
@@ -121,12 +120,12 @@ val structuredExperiments = ExperimentTopic(
                     ExperimentStep("родитель") {
                         val editor = scope.launch(name("editor")) {
                             watch()
+                            launch(name("upload")) {
+                                watch()
+                                pause(3000)
+                            }
                             launch(name("filter")) {
                                 watch()
-                                launch(name("preview")) {
-                                    watch()
-                                    pause(3000)
-                                }
                                 pause(3000)
                             }
                             bodyFinished()

@@ -193,17 +193,17 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
-    fun cancelOfChildStaysBelowAndCancelOfParentReachesGrandchild() {
+    fun cancelOfChildStaysBelowAndCancelOfParentReachesAllChildren() {
         val child = virtualLanes(5, "cancel-down", step = 0).associate { it.name to it.endMs }
         // upload отменён в 1s, а брат filter и родитель editor доработали до 3s
         assertEquals(1_000L, child["upload"])
         assertEquals(3_000L, child["filter"])
         assertEquals(LaneStatus.COMPLETED, run(5, "cancel-down", step = 0)["editor"])
         val parent = run(5, "cancel-down", step = 1)
-        // экран закрыли в 1s: отмена editor дошла до ребёнка filter и внука preview
+        // экран закрыли в 1s: отмена editor дошла до обоих детей
         assertEquals(LaneStatus.CANCELLED, parent["editor"])
+        assertEquals(LaneStatus.CANCELLED, parent["upload"])
         assertEquals(LaneStatus.CANCELLED, parent["filter"])
-        assertEquals(LaneStatus.CANCELLED, parent["preview"])
     }
 
     @Test

@@ -35,8 +35,8 @@ val cancellationExperiments = ExperimentTopic(
                 title = "Отправка и фильтр",
                 description = "Редактор фото. Корутина send отправляет 6 фото на сервер, корутина filter " +
                     "накладывает на 6 фото фильтр: считает без suspend-вызовов. Через 1.2s человек (user) " +
-                    "нажимает «Отмена». Проверяем, какая корутина остановится сразу. Сколько фото обработает " +
-                    "каждая после «Отмены»? Предскажи и запусти.",
+                    "нажимает «Отмена». ✕ в логе — корутину отменили, пусть она и доработала. Сколько фото " +
+                    "обработает каждая после «Отмены»? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val send = scope.launch(
@@ -243,7 +243,7 @@ val cancellationExperiments = ExperimentTopic(
                 title = "Спиннер и лимит 2s",
                 description = "Редактор фото загружает список фильтров. Корутина catalog показывает спиннер и ждёт " +
                     "сервер не дольше 2s, а сервер ответит через 5s. Проверяем, что будет после срока: с " +
-                    "withTimeout и с withTimeoutOrNull. Когда catalog дойдёт до «показываю фильтры»? Предскажи " +
+                    "withTimeout и с withTimeoutOrNull. Дойдёт ли catalog до «показываю фильтры»? Предскажи " +
                     "и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
                 steps = listOf(
@@ -280,9 +280,9 @@ val cancellationExperiments = ExperimentTopic(
                     "таймаут счёт. Что покажет экран и через сколько секунд? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
-                val preview = Dispatchers.Default +
-                    name("preview")
-                scope.launch(preview) {
+                scope.launch(
+                    Dispatchers.Default + name("preview"),
+                ) {
                     watch()
                     val shown = withTimeoutOrNull(2.seconds) {
                         blur(3000)
