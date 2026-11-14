@@ -184,7 +184,8 @@ class ExperimentRunOfTopicsTest {
         val tree = run(5, "broken-tree")
         assertEquals(LaneStatus.CANCELLED, tree["editor"])
         assertEquals(LaneStatus.CANCELLED, tree["upload"])
-        assertEquals(LaneStatus.COMPLETED, tree["stats"])
+        // GlobalScope идёт на настоящем Default: к концу прогона stats ещё жива или не успела появиться — но не отменена
+        assertNotEquals(LaneStatus.CANCELLED, tree["stats"], "отмена экрана не трогает GlobalScope")
         val global = run(5, "global-scope", betweenMs = 1_500)
         assertEquals(LaneStatus.CANCELLED, global["local"])
         // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
@@ -193,12 +194,16 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun cancelOfChildStaysBelowAndCancelOfParentReachesGrandchild() {
-        val ends = virtualLanes(5, "cancel-down", step = 0).associate { it.name to it.endMs }
-        // upload отменён в 1s, а брат filter и его ребёнок preview дожили до отмены editor в 2s
-        assertEquals(1_000L, ends["upload"])
-        assertEquals(2_000L, ends["filter"])
-        assertEquals(2_000L, ends["preview"])
-        assertEquals(LaneStatus.CANCELLED, run(5, "cancel-down")["editor"])
+        val child = virtualLanes(5, "cancel-down", step = 0).associate { it.name to it.endMs }
+        // upload отменён в 1s, а брат filter и родитель editor доработали до 3s
+        assertEquals(1_000L, child["upload"])
+        assertEquals(3_000L, child["filter"])
+        assertEquals(LaneStatus.COMPLETED, run(5, "cancel-down", step = 0)["editor"])
+        val parent = run(5, "cancel-down", step = 1)
+        // экран закрыли в 1s: отмена editor дошла до ребёнка filter и внука preview
+        assertEquals(LaneStatus.CANCELLED, parent["editor"])
+        assertEquals(LaneStatus.CANCELLED, parent["filter"])
+        assertEquals(LaneStatus.CANCELLED, parent["preview"])
     }
 
     @Test

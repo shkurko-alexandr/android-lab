@@ -103,7 +103,7 @@ flowchart TD
   L14 --> L15
   L15 --> L16
   L9 --> L17
-  L10 --> L17
+  L10 --> L18
   L17 --> L18
   L18 --> L19
   L18 --> L20
@@ -222,7 +222,7 @@ flowchart LR
 | 14 | Отмена — просьба | кооперативная отмена, ensureActive | блокирующий вызов (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), Job (7), диспетчер (11), Dispatchers.Default (11) |
 | 15 | CancellationException и чистка | CancellationException, чистка в finally, NonCancellable | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), дочерняя корутина (7), Job (7), CoroutineContext (10), withContext (11), кооперативная отмена (14) |
 | 16 | Таймауты | withTimeout | блокирующий вызов (2), корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), наследование контекста (10), диспетчер (11), Dispatchers.Default (11), ensureActive (14), CancellationException (15) |
-| 17 | Дерево корутин | дерево корутин | корутина (4), delay (4), scope (5), launch (5), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (8), viewModelScope (9), CoroutineName (10) |
+| 17 | Дерево корутин | дерево корутин | корутина (4), delay (4), scope (5), launch (5), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (8), viewModelScope (9) |
 | 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), delay (4), launch (5), scope (5), дочерняя корутина (7), viewModelScope (9), CoroutineName (10), дерево корутин (17) |
 | 19 | async и ошибки | ошибка в async | корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), дочерняя корутина (7), async (8), await (8), coroutineScope (8), CoroutineName (10), ошибка идёт вверх (18) |
 | 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), coroutineScope (8), viewModelScope (9), CoroutineContext (10), CoroutineName (10), ошибка идёт вверх (18) |

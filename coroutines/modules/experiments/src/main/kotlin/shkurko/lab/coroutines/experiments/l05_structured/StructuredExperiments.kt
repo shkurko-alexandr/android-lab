@@ -95,42 +95,51 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-down",
                 title = "Две отмены в дереве",
-                description = "editor — работа экрана: у неё дети upload и filter, у filter — свой ребёнок " +
-                    "preview. Через 1s editor отменяет upload, через 2s user закрывает экран: editor.cancel(). " +
-                    "Родитель завершается после детей, поэтому его ✕ в логе — последний. Кто остановится после " +
-                    "каждой отмены? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
-            ) {
-                val editor = scope.launch(
-                    CoroutineName("editor"),
-                ) {
-                    watch()
-                    val upload = launch(
-                        CoroutineName("upload"),
-                    ) {
-                        watch()
-                        pause(4000)
-                    }
-                    launch(CoroutineName("filter")) {
-                        watch()
-                        launch(CoroutineName("preview")) {
+                description = "Редактор фото. Корутина экрана editor запускает отправку upload и фильтр filter, а " +
+                    "фильтр — превью preview. Сначала editor отменит только отправку, потом человек (user) закроет " +
+                    "экран. Проверяем, кого задевает каждая отмена. Кто остановится в первый раз и кто — во " +
+                    "второй? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 5.seconds, logEnds = true),
+                steps = listOf(
+                    ExperimentStep("ребёнок") {
+                        scope.launch(name("editor")) {
                             watch()
-                            pause(4000)
+                            val upload = launch(name("upload")) {
+                                watch()
+                                pause(3000)
+                            }
+                            launch(name("filter")) {
+                                watch()
+                                pause(3000)
+                            }
+                            pause(1000)
+                            log("отменяю upload")
+                            upload.cancel()
+                            bodyFinished()
                         }
-                        pause(4000)
-                    }
-                    pause(1000)
-                    log("отменяю upload")
-                    upload.cancel()
-                    bodyFinished()
-                }
-                scope.launch(CoroutineName("user")) {
-                    watch()
-                    pause(2000)
-                    log("закрыл экран")
-                    editor.cancel()
-                }
-            },
+                    },
+                    ExperimentStep("родитель") {
+                        val editor = scope.launch(name("editor")) {
+                            watch()
+                            launch(name("filter")) {
+                                watch()
+                                launch(name("preview")) {
+                                    watch()
+                                    pause(3000)
+                                }
+                                pause(3000)
+                            }
+                            bodyFinished()
+                        }
+                        scope.launch(name("user")) {
+                            watch()
+                            pause(1000)
+                            log("закрыл экран")
+                            editor.cancel()
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "error-up",
@@ -270,20 +279,18 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "broken-tree",
                 title = "Закрыли редактор",
-                description =
-                    "editor — работа экрана: upload она запускает обычным launch, а stats — через launch(Job()). " +
-                        "Через 1.5s user закрывает экран: editor.cancel(). Что напишет лог каждой корутины? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 4.seconds, logEnds = true),
+                description = "Редактор фото. Корутина экрана editor запускает отправку фото upload, а статистику " +
+                    "stats — в GlobalScope. Через 1.5s человек (user) закрывает экран. Проверяем, до кого дойдёт " +
+                    "отмена экрана. Кто остановится, а кто доработает? Предскажи и запусти.",
+                timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
-                val editor = scope.launch(
-                    CoroutineName("editor"),
-                ) {
+                val editor = scope.launch(name("editor")) {
                     watch()
-                    launch(CoroutineName("upload")) {
+                    launch(name("upload")) {
                         watch()
                         pause(4000)
                     }
-                    launch(Job() + CoroutineName("stats")) {
+                    GlobalScope.launch(name("stats")) {
                         watch()
                         repeat(3) { i ->
                             pause(1000)
@@ -292,7 +299,7 @@ val structuredExperiments = ExperimentTopic(
                     }
                     bodyFinished()
                 }
-                scope.launch(CoroutineName("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1500)
                     log("закрыл экран")
