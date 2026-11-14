@@ -241,53 +241,50 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "with-timeout",
                 title = "Спиннер и лимит 2s",
-                description = "Сервер ответит только через 5s: не 30s, чтобы опыт шёл недолго. Корутина catalog " +
-                    "показывает спиннер и ждёт список фильтров не дольше 2s — в withTimeout. Что напишет лог? " +
-                    "Предскажи и запусти.",
+                description = "Редактор фото загружает список фильтров. Корутина catalog показывает спиннер и ждёт " +
+                    "сервер не дольше 2s, а сервер ответит через 5s. Проверяем, что будет после срока: с " +
+                    "withTimeout и с withTimeoutOrNull. Когда catalog дойдёт до «показываю фильтры»? Предскажи " +
+                    "и запусти.",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
-            ) {
-                scope.launch(name("catalog")) {
-                    watch()
-                    log("показываю спиннер")
-                    val filters = withTimeout(2.seconds) {
-                        pause(5000, "api.filters") // сервер молчит
-                        "с сервера"
-                    }
-                    log("показываю фильтры: $filters")
-                }
-            },
-
-            Experiment(
-                id = "with-timeout-or-null",
-                title = "Фильтры с запасом",
-                description = "Тот же сервер и тот же лимит 2s, но корутина catalog ждёт список в " +
-                    "withTimeoutOrNull. Что напишет лог на этот раз? Предскажи и запусти.",
-                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
-            ) {
-                scope.launch(name("catalog")) {
-                    watch()
-                    log("показываю спиннер")
-                    val filters = withTimeoutOrNull(2.seconds) {
-                        pause(5000, "api.filters") // сервер молчит
-                        "с сервера"
-                    } ?: "встроенные"
-                    log("показываю фильтры: $filters")
-                }
-            },
+                steps = listOf(
+                    ExperimentStep("withTimeout") {
+                        scope.launch(name("catalog")) {
+                            watch()
+                            log("показываю спиннер")
+                            val filters = withTimeout(2.seconds) {
+                                pause(5000, "api.filters") // сервер молчит
+                                "с сервера"
+                            }
+                            log("показываю фильтры: $filters")
+                        }
+                    },
+                    ExperimentStep("OrNull") {
+                        scope.launch(name("catalog")) {
+                            watch()
+                            log("показываю спиннер")
+                            val filters = withTimeoutOrNull(2.seconds) {
+                                pause(5000, "api.filters") // сервер молчит
+                                "с сервера"
+                            } ?: "встроенные"
+                            log("показываю фильтры: $filters")
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "timeout-deaf-loop",
                 title = "Превью под таймаутом",
-                description = "Превью фильтра на Dispatchers.Default: blur(3000) — 3s счёта. Ждать его готовы 2s, " +
-                    "иначе показать фото без фильтра. Что покажет экран — превью или оригинал — и когда? " +
-                    "Предскажи и запусти.",
+                description = "Экран показывает превью фильтра. Корутина preview считает превью 3s, без " +
+                    "suspend-вызовов. Ждать готовы не дольше 2s, иначе покажем оригинал. Проверяем, остановит ли " +
+                    "таймаут счёт. Что покажет экран и через сколько секунд? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val preview = Dispatchers.Default +
                     name("preview")
                 scope.launch(preview) {
                     watch()
-                    val shown = withTimeoutOrNull(2000) {
+                    val shown = withTimeoutOrNull(2.seconds) {
                         blur(3000)
                         "превью"
                     } ?: "оригинал"

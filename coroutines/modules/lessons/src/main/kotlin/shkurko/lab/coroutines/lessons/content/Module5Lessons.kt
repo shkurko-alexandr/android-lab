@@ -262,9 +262,13 @@ private val timeoutOrNullFallback = Claim(
     "`withTimeoutOrNull` в срок вместо исключения возвращает `null`, и корутина идёт дальше к запасному варианту",
 )
 
+private val timeoutOnlyMarks = Claim(
+    "таймаут только помечает блок отменённым, поэтому блок без suspend-вызовов досчитает и вернёт результат",
+)
+
 /*
- * Ситуация «сервер молчит» → withTimeout → опыт: спиннер остался → withTimeoutOrNull → опыт: встроенные фильтры →
- * проверь себя: таймаут над blur без suspend-вызовов (перенос урока 14: таймер только помечает блок отменённым).
+ * Ситуация «сервер молчит» → withTimeout → withTimeoutOrNull → опыт: спиннер остался, потом встроенные фильтры →
+ * таймаут — тоже просьба → опыт: превью под таймаутом без suspend-вызовов → проверь себя: блокирующий SDK под таймаутом.
  */
 private val timeouts = Lesson(
     number = 16,
@@ -273,7 +277,7 @@ private val timeouts = Lesson(
     question = "Как не ждать ответ дольше заданного времени?",
     goal = "ограничить ожидание ответа и показать запасной вариант.",
     introduces = listOf(Concepts.timeout),
-    claims = listOf(timeoutCancelsBlock, timeoutOrNullFallback),
+    claims = listOf(timeoutCancelsBlock, timeoutOrNullFallback, timeoutOnlyMarks),
     steps = listOf(
         Own(
             TheoryCard(
@@ -295,10 +299,9 @@ private val timeouts = Lesson(
                 id = "with-timeout-first-look",
                 title = "withTimeout",
                 subtitle = "отмена по таймеру",
-                definition = "`withTimeout` ждёт блок не дольше срока — здесь 2s. Не успел — отменяет блок и " +
-                    "бросает исключение отмены.\n" +
-                    "Дальше всё как в уроке ${lessonNumber("cancellation-cleanup")}: непойманное, оно тихо " +
-                    "завершит корутину.",
+                definition = "`withTimeout` ограничивает время блока — здесь 2s. Блок не успел — `withTimeout` " +
+                    "отменяет его и бросает исключение отмены.\n" +
+                    "Если исключение не поймать, корутина тихо завершится: код после `withTimeout` не выполнится.",
                 code = """
                     // не успел за 2s — бросит
                     // TimeoutCancellationException,
@@ -310,15 +313,14 @@ private val timeouts = Lesson(
             ),
             serves = listOf(timeoutCancelsBlock),
         ),
-        Experiment(6, "with-timeout", serves = listOf(timeoutCancelsBlock)),
         Own(
             TheoryCard(
                 id = "with-timeout-or-null-first-look",
                 title = "withTimeoutOrNull",
                 subtitle = "запасной вариант",
-                definition = "`withTimeoutOrNull` так же отменяет блок в срок, но вместо исключения возвращает " +
-                    "`null`. Корутина идёт дальше, и через `?:` можно подставить запасной вариант — встроенные " +
-                    "фильтры.",
+                definition = "`withTimeoutOrNull` так же отменяет блок по сроку, но вместо исключения " +
+                    "возвращает `null`. Корутина идёт дальше, и через `?:` подставляют запасной вариант — " +
+                    "встроенные фильтры.",
                 analogy = "Ждёшь друга у входа до семи, а потом идёшь в кино один.",
                 code = """
                     val filters =
@@ -329,26 +331,38 @@ private val timeouts = Lesson(
             ),
             serves = listOf(timeoutOrNullFallback),
         ),
-        Experiment(6, "with-timeout-or-null", serves = listOf(timeoutOrNullFallback)),
+        Experiment(6, "with-timeout", serves = listOf(timeoutCancelsBlock, timeoutOrNullFallback)),
+        Own(
+            TheoryCard(
+                id = "timeout-is-request",
+                title = "Таймаут — тоже просьба",
+                subtitle = "таймер только помечает",
+                definition = "Таймаут останавливает блок так же, как `cancel()`: когда срок вышел, таймер только " +
+                    "помечает блок отменённым.\n" +
+                    "Блок, который ждёт в suspend-вызове, остановится сразу. А код без suspend-вызовов отмену " +
+                    "не заметит: он досчитает до конца, и таймаут вернёт его результат, будто срок не вышел.\n" +
+                    "Поэтому долгому счёту под таймаутом тоже нужна проверка — `ensureActive()`.",
+            ),
+            serves = listOf(timeoutOnlyMarks),
+        ),
+        Experiment(6, "timeout-deaf-loop", serves = listOf(timeoutOnlyMarks)),
         Own(
             TheoryCard(
                 id = "what-user-sees-check",
-                title = "Превью за 2s",
+                title = "SDK под таймаутом",
                 subtitle = "проверь себя",
-                question = "Превью фильтра ждут не дольше 2s, иначе показывают оригинал. `blur` считает 3s, " +
-                    "suspend-вызовов в нём нет. Через сколько экран покажет хоть что-то?",
+                question = "Старый SDK загружает фильтры блокирующим вызовом — 10s. Ждать готовы 2s. Через " +
+                    "сколько секунд код пойдёт дальше и с какими фильтрами?",
                 code = """
-                    val shown =
+                    val filters =
                         withTimeoutOrNull(2.seconds) {
-                            blur(photo) // 3s
-                        } ?: photo
-                    show(shown)
+                            sdk.loadFilters() // 10s
+                        } ?: builtInFilters
                 """.trimIndent(),
-                definition = "Через 3s — и это фото с фильтром, а не оригинал. Таймер только помечает блок " +
-                    "отменённым, как `cancel()`, а `blur` без suspend-вызовов этого не заметит (урок " +
-                    "${lessonNumber("cancel-is-request")}): досчитает, и `withTimeoutOrNull` вернёт его результат.",
+                definition = "Через 10s, с фильтрами из SDK. Блокирующий вызов отмену не проверяет, как и долгий " +
+                    "счёт: таймер пометил блок отменённым, но блок доработал и вернул результат.",
             ),
-            serves = listOf(timeoutOrNullFallback),
+            serves = listOf(timeoutOnlyMarks),
         ),
     ),
 )

@@ -227,9 +227,9 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun cancellationExperimentsEndAsDescribed() {
         // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
-        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout")["catalog"])
-        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout-or-null")["catalog"])
-        assertTrue("показываю фильтры: встроенные" in log(6, "with-timeout-or-null"), "null — запасной вариант")
+        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout", step = 0)["catalog"])
+        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout", step = 1)["catalog"])
+        assertTrue("показываю фильтры: встроенные" in log(6, "with-timeout", step = 1), "null — запасной вариант")
         assertTrue("показываю ошибку" in log(6, "catch-swallows-cancel", step = 0), "catch (e: Exception) ловит отмену")
         assertTrue(
             "показываю ошибку" !in log(6, "catch-swallows-cancel", step = 1),
