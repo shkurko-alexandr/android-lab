@@ -225,7 +225,7 @@ flowchart LR
 | 17 | Дерево корутин | дерево корутин | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), дочерняя корутина (7), cancel (7), Job (7), coroutineScope (8), viewModelScope (9) |
 | 18 | Ошибка идёт вверх | ошибка идёт вверх | корутина (4), delay (4), launch (5), scope (5), дочерняя корутина (7), viewModelScope (9), дерево корутин (17) |
 | 19 | async и ошибки | ошибка в async | корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), дочерняя корутина (7), async (8), await (8), coroutineScope (8), ошибка идёт вверх (18) |
-| 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), coroutineScope (8), viewModelScope (9), CoroutineContext (10), ошибка идёт вверх (18) |
+| 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), coroutineScope (8), viewModelScope (9), CoroutineContext (10), наследование контекста (10), ошибка идёт вверх (18) |
 | 21 | Точка приостановки | Continuation, suspendCoroutine | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), CoroutineName (10) |
 | 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), suspendCoroutine (21), Continuation (21) |
 | 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |

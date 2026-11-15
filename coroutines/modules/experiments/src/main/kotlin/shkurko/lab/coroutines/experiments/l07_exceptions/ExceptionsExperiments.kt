@@ -62,24 +62,25 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "async-fails-parent",
                 title = "Фильтры не пришли",
-                description = "editor грузит список фильтров в async list и тем временем 1.5s читает фото. " +
-                    "api.filters() через 0.5s падает: сервер фильтров не отвечает. Вокруг await стоит try со " +
-                    "встроенными фильтрами. Что напишет лог? Предскажи и запусти.",
+                description = "Редактор фото. Корутина экрана editor запросила список фильтров в дочерней корутине " +
+                    "filters и полторы секунды читает фото. Через полсекунды сервер фильтров упадёт. " +
+                    "Проверяем, спасёт ли try вокруг await: покажет ли editor встроенные фильтры. Что напишет" +
+                    " лог? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(name("editor")) {
                     watch()
-                    val list = async(name("list")) {
+                    val filters = async(name("filters")) {
                         watch()
                         api.filters() // падает через 0.5s
                     }
                     pause(1500, "repo.photo") // читает фото
-                    val filters = try {
-                        list.await()
+                    val shown = try {
+                        filters.await()
                     } catch (e: IOException) {
                         "встроенные"
                     }
-                    log("показываю фильтры: $filters")
+                    log("показываю фильтры: $shown")
                 }
             },
 
@@ -109,9 +110,10 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "coroutine-scope-rethrows",
                 title = "Открыть редактор",
-                description = "editor открывает редактор функцией open(): в рамке coroutineScope корутина photo 1.5s " +
-                    "читает фото, а list грузит список фильтров — api.filters() через 0.5s падает. try стоит " +
-                    "вокруг open(). Что напишет лог про каждую корутину? Предскажи и запусти.",
+                description = "Редактор фото. Корутина экрана editor вызывает функцию open(): в ней корутина photo " +
+                    "читает фото, а filters запрашивает фильтры. Через полсекунды сервер фильтров упадёт. " +
+                    "Проверяем, поймает ли ошибку try вокруг open() и что станет с чтением фото. Что напишет " +
+                    "лог о каждой корутине? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(name("editor")) {
@@ -128,9 +130,11 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "supervisor-scope",
                 title = "Одно фото отклонили",
-                description = "editor отправляет три фото в supervisorScope, каждое — своей корутиной. upload-2 " +
-                    "через 0.5s падает: сервер отклонил файл. Остальные отправляются 1s. Что напишет лог про " +
-                    "каждую корутину? Предскажи и запусти.",
+                description =
+                    "Редактор фото. Корутина экрана editor отправляет три фото в supervisorScope: upload-1, " +
+                        "upload-2 и upload-3. Через полсекунды сервер отклонит второе фото, и upload-2 упадёт. " +
+                        "Проверяем, что станет с соседними отправками и с приложением. Что напишет лог о каждой " +
+                        "корутине? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(name("editor")) {
@@ -184,8 +188,11 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "handler-where",
                 title = "Обрыв при отправке",
-                description = "Обработчики стоят у корневой корутины editor и у её ребёнка upload. upload через 1s " +
-                    "падает: сеть пропала. Что напишет лог? Предскажи и запусти.",
+                description =
+                    "Корутина экрана editor запустила отправку upload, и через секунду отправка упадёт: нет " +
+                        "сети. Обработчик ошибок стоит и у editor, и у upload. Проверяем, какой из двух получит " +
+                        "ошибку. В логе будут две записи 💥: упала upload, а за ней родитель editor. Какой " +
+                        "сработает? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
                 val atRoot =
@@ -217,9 +224,9 @@ private suspend fun Tracer.open() = coroutineScope {
         pause(1500, "repo.photo") // читает фото
         "фото"
     }
-    val list = async(name("list")) {
+    val filters = async(name("filters")) {
         watch()
         api.filters() // падает через 0.5s
     }
-    "${photo.await()} и ${list.await()}"
+    "${photo.await()} и ${filters.await()}"
 }

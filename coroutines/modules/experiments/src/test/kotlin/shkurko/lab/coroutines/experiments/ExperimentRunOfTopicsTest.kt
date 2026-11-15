@@ -259,7 +259,7 @@ class ExperimentRunOfTopicsTest {
         assertEquals(LaneStatus.FAILED, run(7, "try-around-launch", step = 0)["upload"])
         assertEquals(LaneStatus.COMPLETED, run(7, "try-around-launch", step = 1)["upload"])
         val parent = run(7, "async-fails-parent")
-        assertEquals(LaneStatus.FAILED, parent["list"])
+        assertEquals(LaneStatus.FAILED, parent["filters"])
         assertEquals(LaneStatus.FAILED, parent["editor"], "try вокруг await опоздал")
         val frame = run(7, "coroutine-scope-rethrows")
         assertEquals(LaneStatus.CANCELLED, frame["photo"])
