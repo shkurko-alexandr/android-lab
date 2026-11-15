@@ -378,7 +378,7 @@ private val treeBreaks = Claim(
 /*
  * Ситуация «статистика пережила экран» → structured concurrency: отмена только вниз → опыт: отмена ребёнка, потом
  * родителя → корутина вне дерева (GlobalScope; launch(Job()) — одной фразой) → опыт: статистика в GlobalScope →
- * проверь себя. Что родитель ждёт детей и отменяет их — урок 7; здесь — всё дерево и направление отмены.
+ * проверь себя: отмена корутины из середины дерева. Что родитель ждёт детей и отменяет их — урок 7; здесь — всё дерево и направление отмены.
  */
 private val coroutineTree = Lesson(
     number = 17,
@@ -449,22 +449,20 @@ private val coroutineTree = Lesson(
                 id = "what-cancels-check",
                 title = "Что отменится",
                 subtitle = "проверь себя",
-                question = "Экран закрыли, и `viewModelScope` отменён. Что остановится: фильтр, превью, статистика? " +
-                    "Все три функции — suspend и ждут сервер.",
+                question = "Это код внутри корутины экрана. Что остановит `filter.cancel()`: фильтр, превью, " +
+                    "отправку? Все три функции — suspend и ждут сервер.",
                 code = """
-                    viewModelScope.launch {
-                        launch {
-                            launch { makePreview(photo) }
-                            applyFilter(photo)
-                        }
-                        GlobalScope.launch { sendStats() }
+                    val filter = launch {
+                        launch { loadPreview(photo) }
+                        applyFilter(photo)
                     }
+                    launch { upload(photo) }
+                    filter.cancel()
                 """.trimIndent(),
-                definition = "• Фильтр и превью остановятся: отмена идёт вниз через все уровни, а превью — внук " +
-                    "корутины экрана.\n" +
-                    "• Статистика доработает: `GlobalScope` — не часть дерева экрана.",
+                definition = "• Фильтр и превью остановятся: отмена идёт вниз, а превью — ребёнок фильтра.\n" +
+                    "• Отправка и сама корутина экрана работают дальше: вверх и к соседям отмена не идёт.",
             ),
-            serves = listOf(cancelGoesDownOnly, treeBreaks),
+            serves = listOf(cancelGoesDownOnly),
         ),
     ),
 )
