@@ -143,20 +143,21 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "error-up",
                 title = "Отправка и черновик",
-                description = "editor — работа экрана: у неё дети upload и draft. upload через 1s падает: сеть " +
-                    "пропала, а draft пишет черновик в базу 2s. ✓ — корутина завершилась, ✕ — её отменили, 💥 — " +
-                    "упала с ошибкой; «упало бы» — опыт не даёт приложению закрыться. Что напишет лог про каждую " +
-                    "корутину? Предскажи и запусти.",
+                description =
+                    "Редактор фото. Корутина экрана editor запустила отправку upload и сохранение черновика " +
+                        "draft. Через секунду отправка упадёт: нет сети. Проверяем, кого заденет ошибка. В логе 💥" +
+                        " — корутина упала с ошибкой; «упало бы» — опыт не дал приложению закрыться. Что будет с " +
+                        "каждой из трёх? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(CoroutineName("editor")) {
+                scope.launch(name("editor")) {
                     watch()
-                    launch(CoroutineName("upload")) {
+                    launch(name("upload")) {
                         watch()
                         pause(1000, "api.upload") // отправка
                         throw IOException("сеть пропала")
                     }
-                    launch(CoroutineName("draft")) {
+                    launch(name("draft")) {
                         watch()
                         pause(2000, "drafts.save") // в базу
                         log("черновик сохранён")
