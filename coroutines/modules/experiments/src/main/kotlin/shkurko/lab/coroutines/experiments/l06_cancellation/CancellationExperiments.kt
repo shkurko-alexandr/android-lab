@@ -157,7 +157,7 @@ val cancellationExperiments = ExperimentTopic(
                         val send = scope.launch(name("send")) {
                             watch()
                             try {
-                                pause(3000, "api.upload") // отправка
+                                pause(3000, "api.upload")
                             } catch (e: Exception) {
                                 log("показываю ошибку")
                             }
@@ -173,7 +173,7 @@ val cancellationExperiments = ExperimentTopic(
                         val send = scope.launch(name("send")) {
                             watch()
                             try {
-                                pause(3000, "api.upload") // отправка
+                                pause(3000, "api.upload")
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -203,7 +203,7 @@ val cancellationExperiments = ExperimentTopic(
                         val send = scope.launch(name("send")) {
                             watch()
                             try {
-                                pause(3000, "api.upload") // отправка
+                                pause(3000, "api.upload")
                             } finally {
                                 log("сохраняю черновик")
                                 pause(500, "drafts.save") // в базу
@@ -220,7 +220,7 @@ val cancellationExperiments = ExperimentTopic(
                         val send = scope.launch(name("send")) {
                             watch()
                             try {
-                                pause(3000, "api.upload") // отправка
+                                pause(3000, "api.upload")
                             } finally {
                                 withContext(NonCancellable) {
                                     log("сохраняю черновик")

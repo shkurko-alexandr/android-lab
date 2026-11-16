@@ -37,7 +37,7 @@ val exceptionsExperiments = ExperimentTopic(
                         try {
                             scope.launch(name("upload")) {
                                 watch()
-                                pause(1000, "api.upload") // отправка
+                                pause(1000, "api.upload")
                                 throw IOException("сеть пропала")
                             }
                         } catch (e: IOException) {
@@ -49,7 +49,7 @@ val exceptionsExperiments = ExperimentTopic(
                         scope.launch(name("upload")) {
                             watch()
                             try {
-                                pause(1000, "api.upload") // отправка
+                                pause(1000, "api.upload")
                                 throw IOException("сеть пропала")
                             } catch (e: IOException) {
                                 log("показываю ошибку")
@@ -130,30 +130,30 @@ val exceptionsExperiments = ExperimentTopic(
             Experiment(
                 id = "supervisor-scope",
                 title = "Одно фото отклонили",
-                description =
-                    "Редактор фото. Корутина экрана editor отправляет три фото в supervisorScope: upload-1, " +
-                        "upload-2 и upload-3. Через полсекунды сервер отклонит второе фото, и upload-2 упадёт. " +
-                        "Проверяем, что станет с соседними отправками и с приложением. Что напишет лог о каждой " +
-                        "корутине? Предскажи и запусти.",
+                description = "Корутина экрана editor отправляет три фото в supervisorScope: upload-1, upload-2 и " +
+                    "upload-3. Через полсекунды сервер отклонит второе фото, и upload-2 упадёт. У editor " +
+                    "стоит обработчик ошибок, чтобы приложение не упало, — о нём дальше. Что станет с " +
+                    "соседними отправками? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                scope.launch(name("editor")) {
+                val handler = createHandler("editor")
+                scope.launch(handler + name("editor")) {
                     watch()
                     suspended("ждёт детей") {
                         supervisorScope {
                             launch(name("upload-1")) {
                                 watch()
-                                pause(1000, "api.upload") // отправка
+                                pause(1000, "api.upload")
                                 log("отправлено")
                             }
                             launch(name("upload-2")) {
                                 watch()
-                                pause(500, "api.upload") // отправка
+                                pause(500, "api.upload")
                                 throw IOException("файл отклонён")
                             }
                             launch(name("upload-3")) {
                                 watch()
-                                pause(1000, "api.upload") // отправка
+                                pause(1000, "api.upload")
                                 log("отправлено")
                             }
                         }
@@ -190,24 +190,18 @@ val exceptionsExperiments = ExperimentTopic(
                 title = "Обрыв при отправке",
                 description =
                     "Корутина экрана editor запустила отправку upload, и через секунду отправка упадёт: нет " +
-                        "сети. Обработчик ошибок стоит и у editor, и у upload. Проверяем, какой из двух получит " +
-                        "ошибку. В логе будут две записи 💥: упала upload, а за ней родитель editor. Какой " +
-                        "сработает? Предскажи и запусти.",
+                        "сети. Обработчик ошибок стоит у editor и у upload. Проверяем, какой из двух получит " +
+                        "ошибку. Красная строка в логе — запись обработчика; строки «КРАШ» нет — приложение живо." +
+                        " Какой сработает? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                val atRoot =
-                    CoroutineExceptionHandler { _, e ->
-                        logPlain("обработчик editor: ${e.message}")
-                    }
-                val atChild =
-                    CoroutineExceptionHandler { _, e ->
-                        logPlain("обработчик upload: ${e.message}")
-                    }
+                val atRoot = createHandler("editor")
+                val atChild = createHandler("upload")
                 scope.launch(atRoot + name("editor")) {
                     watch()
                     launch(atChild + name("upload")) {
                         watch()
-                        pause(1000, "api.upload") // отправка
+                        pause(1000, "api.upload")
                         throw IOException("сеть пропала")
                     }
                     bodyFinished()
@@ -230,3 +224,9 @@ private suspend fun Tracer.open() = coroutineScope {
     }
     "${photo.await()} и ${filters.await()}"
 }
+
+/** Обработчик ошибок у корутины [at]: пишет ошибку в лог красным, как `Log.e`. */
+private fun Tracer.createHandler(at: String) =
+    CoroutineExceptionHandler { _, e ->
+        logError("обработчик $at: ${e.message}")
+    }

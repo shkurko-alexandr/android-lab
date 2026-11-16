@@ -146,15 +146,15 @@ val structuredExperiments = ExperimentTopic(
                 description =
                     "Редактор фото. Корутина экрана editor запустила отправку upload и сохранение черновика " +
                         "draft. Через секунду отправка упадёт: нет сети. Проверяем, кого заденет ошибка. В логе 💥" +
-                        " — корутина упала с ошибкой; «упало бы» — опыт не дал приложению закрыться. Что будет с " +
-                        "каждой из трёх? Предскажи и запусти.",
+                        " — корутина упала, красная строка «КРАШ» — упало приложение. Что будет с каждой из трёх?" +
+                        " Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
                 scope.launch(name("editor")) {
                     watch()
                     launch(name("upload")) {
                         watch()
-                        pause(1000, "api.upload") // отправка
+                        pause(1000, "api.upload")
                         throw IOException("сеть пропала")
                     }
                     launch(name("draft")) {

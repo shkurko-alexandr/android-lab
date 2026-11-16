@@ -135,7 +135,7 @@ private val coroutineScopeRethrows = Claim(
 /*
  * Ситуация «try вокруг await не спас» → ошибка async идёт вверх сразу → опыт: родитель падает до await → coroutineScope
  * бросает ошибку из вызова → опыт: try вокруг рамки → проверь себя: где поставить try, чтобы фото открылось без
- * списка фильтров (ответ — внутри async, правило урока 18).
+ * списка фильтров (try внутри async, правило урока 18) — код open() целиком на карточке.
  */
 private val asyncErrors = Lesson(
     number = 19,
@@ -210,22 +210,22 @@ private val asyncErrors = Lesson(
                 id = "parallel-with-fallback-check",
                 title = "Где поставить try",
                 subtitle = "проверь себя",
-                question = "Редактор должен открыть фото, даже если список фильтров не пришёл, — тогда со " +
-                    "встроенными. Каждый `catch` ниже возвращает встроенные фильтры. Какой из трёх `try` это " +
-                    "сделает?",
+                question = "Редактор должен открыться и без списка фильтров — со встроенными. Поэтому `try` стоит " +
+                    "внутри `async`, а его `catch` возвращает встроенные фильтры. Сервер фильтров упал. Что будет " +
+                    "с чтением фото?",
                 code = """
-                    // 1: на экране
-                    try { open() } catch …
-                    // 2: в open()
-                    try { filters.await() } catch …
-                    // 3: в open()
-                    async { try { api.filters() } catch … }
+                    suspend fun open() = coroutineScope {
+                        val photo = async { repo.photo() }
+                        val filters = async {
+                            try { api.filters() } catch …
+                        }
+                        photo.await() to filters.await()
+                    }
                 """.trimIndent(),
-                definition = "Третий. Ошибка поймана внутри `async` и наружу не выходит: рамка о ней не узнаёт и " +
-                    "чтение фото не отменяет.\n" +
-                    "• Первый ошибку поймает, но поздно: рамка уже отменила чтение фото, и редактор не " +
-                    "открылся.\n" +
-                    "• Второй опоздает: ошибка `async` идёт в рамку сразу, не дожидаясь `await()`.",
+                definition = "Фото дочитается, и редактор откроется со встроенными фильтрами. Ошибка поймана " +
+                    "внутри `async`: рамка о ней не узнала и чтение фото не отменила.\n" +
+                    "`try` вокруг `open()` или вокруг `await()` не спас бы: рамка отменила бы чтение фото сразу, " +
+                    "как упал `async`.",
             ),
             serves = listOf(asyncErrorGoesUpAtOnce, coroutineScopeRethrows),
         ),
@@ -282,14 +282,14 @@ private val supervisorAndHandler = Lesson(
                 id = "supervisor-first-look",
                 title = "SupervisorJob",
                 subtitle = "ошибка остаётся у ребёнка",
-                definition = "Когда задачи независимы, ошибка одной не должна останавливать остальные. Для этого " +
-                    "есть `SupervisorJob` — `Job`, который не падает и не отменяет остальных детей, когда один " +
-                    "ребёнок упал.\n" +
+                definition = "`SupervisorJob` — `Job` для независимых задач: он не падает и не отменяет остальных " +
+                    "детей, когда один ребёнок упал.\n" +
                     "Получают его через `supervisorScope`: функция работает как `coroutineScope`, но родитель " +
                     "детей в ней — `SupervisorJob`.\n" +
                     "Ошибка при этом не исчезает. Вверх она не идёт, поэтому упавший ребёнок сам поступает с ней " +
-                    "как корень: не поймали — приложение падает.",
-                analogy = "Гирлянда: одна лампа перегорела, остальные горят.",
+                    "как корень: не поймали — приложение падает.\n" +
+                    "`viewModelScope` тоже построен на `SupervisorJob`. Но дети одной корутины в нём — обычные: " +
+                    "их ошибка идёт вверх, как раньше.",
                 code = """
                     supervisorScope {
                         for (photo in photos) {
@@ -316,7 +316,7 @@ private val supervisorAndHandler = Lesson(
                 code = """
                     val handler =
                         CoroutineExceptionHandler { _, e ->
-                            log("ошибка: ${'$'}{e.message}")
+                            logError("ошибка: ${'$'}{e.message}")
                         }
                     scope.launch(handler) { upload(photo) }
                 """.trimIndent(),
