@@ -161,7 +161,6 @@ class ExperimentCodeTest {
             // ▶ Позвонить
             ring()
 
-            // — что вызывает опыт —
             fun ring() = Unit
             """.trimIndent(),
             code,
@@ -381,7 +380,6 @@ class ExperimentCodeTest {
             currentUser.get()
             heavy()
 
-            // — что вызывает опыт —
             fun heavy() = Unit
             """.trimIndent(),
             code,

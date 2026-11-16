@@ -102,7 +102,7 @@ class LessonMethodTest {
         assertDebt(
             MethodDebt.longCode,
             long,
-            "видимого кода опыта (с блоком «что вызывает опыт») больше $CODE_LINES_MAX строк",
+            "видимого кода опыта (с функциями, которые он вызывает) больше $CODE_LINES_MAX строк",
         )
     }
 
@@ -176,7 +176,7 @@ private object MethodDebt {
     val noPrediction: Set<Int> = (27..46).toSet()
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
-    val longCode: Set<Int> = setOf(25, 26, 32, 33, 36, 37, 41, 42, 43)
+    val longCode: Set<Int> = setOf(25, 26, 32, 33, 37, 41, 42, 43)
 
     /** `Код` в тексте карточки длиннее предела (CARDS.md, «Код, `id`, оформление»): правится при проходе модуля. */
     val longInlineCode: Set<Int> =

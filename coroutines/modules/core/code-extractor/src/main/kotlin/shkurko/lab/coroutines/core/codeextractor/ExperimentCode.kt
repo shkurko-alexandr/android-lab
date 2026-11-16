@@ -32,7 +32,7 @@ object ExperimentCode {
         bodies.forEachIndexed { i, body ->
             parts += if (bodies.size > 1) "// ▶ ${labels.getOrElse(i) { "" }}\n$body" else body
         }
-        if (functions.isNotEmpty()) parts += "// — что вызывает опыт —\n" + functions.joinToString("\n\n")
+        parts += functions
         return parts.joinToString("\n\n")
     }
 
