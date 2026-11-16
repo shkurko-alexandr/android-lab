@@ -134,6 +134,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Лог из обычного (не suspend) кода — например, из обработчика нажатия кнопки. */
     fun logPlain(text: String, isError: Boolean = false): Unit = addLog(text, null, isError)
 
+    /** Запись об ошибке вне корутины — красная строка, как `Log.e` в приложении. */
+    fun logError(text: String): Unit = logPlain(text, isError = true)
+
     /** «▶ шаг» — экран запустил шаг опыта; строки опыта идут под ней. */
     fun logRun(label: String): Unit = addLog("▶ $label", null, isError = false, isRun = true)
 
@@ -292,7 +295,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private fun cancelling(job: Job, cause: Throwable) {
         val time = now()
         updateLane(job) { lane -> if (lane.cancelMs == null) lane.copy(cancelMs = time) else lane }
-        if (logEnds && cause !is CancellationException) failedFirst(job, cause)
+        if (logEnds && cause !is CancellationException) failedFirst(job)
     }
 
     /**
@@ -300,22 +303,21 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * сообщает родителю об ошибке раньше, чем зовёт наш обработчик конца, и без этого «✕» братьев, отменённых из-за
      * неё, стояли бы в логе раньше её «💥».
      */
-    private fun failedFirst(job: Job, cause: Throwable) {
+    private fun failedFirst(job: Job) {
         val lanes = _snapshot.value.lanes
         val lane = lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE } ?: return
         val byId = lanes.associateBy { it.id }
         fun Lane.isBelowFailed() = generateSequence(parentId) { byId[it]?.parentId }.any { it == lane.id }
         if (lanes.any { it.status == LaneStatus.ACTIVE && it.isBelowFailed() }) return
         endedFirst += job
-        val end = EndLogQueue.End(lane.id, lane.name, "💥 ошибка: ${errorMessage(cause)}", isError = true)
-        endLog.add(listOf(end), lanes) { addLog(it.text, it.name, it.isError) }
+        endLog.add(listOf(EndLogQueue.End(lane.id, lane.name, FAILED)), lanes, ::addEnd)
     }
 
     /** Чья строка «💥» уже в логе — [failedFirst]. */
     private val endedFirst: MutableSet<Job> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     /** Кого обработчик экрана поймал непойманным ([uncaught]): строка об этом встанет за строкой конца дорожки. */
-    private val uncaughtIn: MutableSet<Job> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
+    private val uncaughtIn: MutableMap<Job, Throwable> = Collections.synchronizedMap(WeakHashMap())
 
     /**
      * Ошибку корутины [job] никто не поймал — её получил обработчик scope экрана. Обработчик зовут раньше, чем
@@ -324,9 +326,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     fun uncaught(job: Job?, name: String, error: Throwable) {
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE }
         if (job != null && lane != null && logEnds) {
-            uncaughtIn += job
+            uncaughtIn[job] = error
         } else {
-            addLog("💥 в \"$name\" ошибку никто не поймал: приложение упало бы (${shortError(error)})", null, true)
+            addLog("$CRASH в \"$name\" (${fatal(error)})", null, isError = true)
         }
     }
 
@@ -353,7 +355,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         val (status, text) = when {
             cause == null -> LaneStatus.COMPLETED to "✓ завершена"
             error == null -> LaneStatus.CANCELLED to "✕ отменена"
-            else -> LaneStatus.FAILED to "💥 ошибка: $error"
+            else -> LaneStatus.FAILED to FAILED
         }
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         updateLane(job) {
@@ -361,20 +363,27 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         }
         if (logEnds) {
             val ends = listOfNotNull(
-                EndLogQueue.End(lane.id, lane.name, text, isError = status == LaneStatus.FAILED)
-                    .takeUnless { endedFirst.remove(job) },
-                EndLogQueue.End(lane.id, lane.name, UNCAUGHT, isError = true).takeIf { uncaughtIn.remove(job) },
+                EndLogQueue.End(lane.id, lane.name, text).takeUnless { endedFirst.remove(job) },
+                uncaughtIn.remove(job)?.let {
+                    EndLogQueue.End(lane.id, lane.name, "$CRASH (${fatal(it)})", isCrash = true)
+                },
             )
-            endLog.add(ends, _snapshot.value.lanes) { addLog(it.text, it.name, it.isError) }
+            endLog.add(ends, _snapshot.value.lanes, ::addEnd)
         }
     }
 
     private val endLog = EndLogQueue()
 
-    private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false) {
-        val line = LogLine(now(), currentThreadName(), lane, text, isError, isRun)
-        _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
-    }
+    private fun addEnd(end: EndLogQueue.End): Unit =
+        addLine(LogLine(now(), currentThreadName(), end.name, end.text, isError = end.isCrash, isEvent = !end.isCrash))
+
+    private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false): Unit =
+        addLine(LogLine(now(), currentThreadName(), lane, text, isError, isRun))
+
+    private fun addLine(line: LogLine): Unit = _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
+
+    /** Ошибка, как её пишет Logcat при падении приложения. */
+    private fun fatal(error: Throwable) = "FATAL EXCEPTION: ${shortError(error)}"
 
     private inline fun updateLane(job: Job, crossinline transform: (Lane) -> Lane) {
         _snapshot.update { snapshot ->
@@ -402,7 +411,8 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private companion object {
         const val MAX_LOG = 500
-        const val UNCAUGHT = "💥 ошибку никто не поймал: приложение упало бы"
+        const val FAILED = "💥 упала"
+        const val CRASH = "КРАШ приложения"
         const val NO_AXIS = Long.MIN_VALUE
     }
 }

@@ -60,7 +60,11 @@ data class Lane(
     val isCancelling: Boolean get() = status == LaneStatus.ACTIVE && cancelMs != null
 }
 
-/** [isRun] — строка «▶ шаг» от экрана: в логе она отбита от строк опыта. */
+/**
+ * [isRun] — строка «▶ шаг» от экрана: в логе она отбита от строк опыта. [isEvent] — отметка движка «чем кончилась
+ * корутина» (✓ ✕ 💥): приложение такой строки не написало бы, поэтому в логе она приглушена. [isError] — запись об
+ * ошибке, красная: её написал бы код приложения (`Log.e`) или система при краше.
+ */
 data class LogLine(
     val timeMs: Long,
     val thread: String,
@@ -68,6 +72,7 @@ data class LogLine(
     val text: String,
     val isError: Boolean,
     val isRun: Boolean = false,
+    val isEvent: Boolean = false,
 )
 
 /**

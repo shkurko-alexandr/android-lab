@@ -13,6 +13,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.codeAsset
+import shkurko.lab.coroutines.core.engine.trace.NAME_MAX
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Опыты всех тем: код из исходника совпадает с экраном, заголовки влезают в шапку, id не повторяются. */
@@ -22,6 +23,9 @@ class ExperimentCodeOfTopicsTest {
 
     /** Исходник опытов темы — файл `*Experiments.kt`, где объявлен её номер; рядом — изучаемый код `Xxx.kt`. */
     private class Sources(val experiments: String, val studied: String)
+
+    private val nameCall = Regex("""\bname\("([^"]*)"\)""")
+    private val nameTemplate = Regex("""\$\{[^}]*}""")
 
     private val sources: Map<Int, Sources> = File("src/main/kotlin").walk()
         .filter { it.name.endsWith("Experiments.kt") }
@@ -79,6 +83,19 @@ class ExperimentCodeOfTopicsTest {
             }
         }
         assertTrue(tooLong.isEmpty(), "строки кода шире экрана:\n" + tooLong.joinToString("\n"))
+    }
+
+    @Test
+    fun coroutineNamesFitLogColumn() {
+        val long = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+            codes(topic).flatMap { (id, code) ->
+                // `${i + 1}` в имени — одна цифра
+                nameCall.findAll(code).map { it.groupValues[1].replace(nameTemplate, "1") }
+                    .filter { it.length > NAME_MAX }
+                    .map { "тема ${topic.number}, $id: $it" }
+            }
+        }
+        assertTrue(long.isEmpty(), "имя в name(…) длиннее $NAME_MAX знаков:\n" + long.joinToString("\n"))
     }
 
     @Test

@@ -6,7 +6,8 @@ package shkurko.lab.coroutines.core.engine.trace
  * Потокобезопасна: корутины кончаются на разных потоках.
  */
 internal class EndLogQueue {
-    data class End(val laneId: Int, val name: String, val text: String, val isError: Boolean)
+    /** [isCrash] — строка о краше приложения, а не отметка «чем кончилась корутина». */
+    data class End(val laneId: Int, val name: String, val text: String, val isCrash: Boolean = false)
 
     private val pending = mutableListOf<End>()
 

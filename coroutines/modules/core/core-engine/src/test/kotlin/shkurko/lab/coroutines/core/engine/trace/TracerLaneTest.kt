@@ -158,13 +158,23 @@ class TracerLaneTest {
 
         assertEquals(
             listOf(
-                "upload: 💥 ошибка: сеть пропала",
+                "upload: 💥 упала",
                 "draft: ✕ отменена",
-                "editor: 💥 ошибка: сеть пропала",
-                "editor: 💥 ошибку никто не поймал: приложение упало бы",
+                "editor: 💥 упала",
+                "editor: КРАШ приложения (FATAL EXCEPTION: IOException: сеть пропала)",
             ),
             tracer.snapshot.value.log.map { "${it.coroutine}: ${it.text}" },
             "причина раньше следствия: библиотека отменяет братьев раньше, чем зовёт обработчик конца упавшего",
+        )
+        assertEquals(
+            listOf(false, false, false, true),
+            tracer.snapshot.value.log.map { it.isError },
+            "текст ошибки и красная строка — один раз, там, где ошибка уронила приложение",
+        )
+        assertEquals(
+            listOf(true, true, true, false),
+            tracer.snapshot.value.log.map { it.isEvent },
+            "чем кончилась корутина — отметка движка, а не запись приложения",
         )
     }
 
