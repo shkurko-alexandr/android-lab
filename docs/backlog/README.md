@@ -63,6 +63,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Кнопка «домой» в списке уроков модуля](labkit/labkit-041-home-button-in-module.md) — **40** (2·4·5), средний · UI
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний · UI
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
+- [«Продолжить» на главном экране — быстро вернуться к обучению](labkit/labkit-042-home-continue-widget.md) — **36** (3·4·3), средний · UI
 - [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний · UI
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний · Техдолг
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний · Техдолг
@@ -111,6 +112,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Довести курс: уроки 14–46 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
+- [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
 - [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий · UI
 - [default-cpu: очередь диспетчера пунктиром](coroutines/coroutines-006-default-cpu-queue.md) — **12** (2·2·3), низкий · Опыты
 - [Значения Flow на таймлайне](coroutines/coroutines-009-flow-values-on-timeline.md) — **12** (4·3·1), низкий · Опыты
