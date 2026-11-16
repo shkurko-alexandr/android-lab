@@ -74,7 +74,7 @@ val exceptionsExperiments = ExperimentTopic(
                         watch()
                         api.filters() // падает через 0.5s
                     }
-                    pause(1500, "repo.photo") // читает фото
+                    pause(1500, "repo.photo")
                     val shown = try {
                         filters.await()
                     } catch (e: IOException) {
@@ -215,7 +215,7 @@ val exceptionsExperiments = ExperimentTopic(
 private suspend fun Tracer.open() = coroutineScope {
     val photo = async(name("photo")) {
         watch()
-        pause(1500, "repo.photo") // читает фото
+        pause(1500, "repo.photo")
         "фото"
     }
     val filters = async(name("filters")) {
@@ -228,5 +228,6 @@ private suspend fun Tracer.open() = coroutineScope {
 /** Обработчик ошибок у корутины [at]: пишет ошибку в лог красным, как `Log.e`. */
 private fun Tracer.createHandler(at: String) =
     CoroutineExceptionHandler { _, e ->
-        logError("обработчик $at: ${e.message}")
+        val error = e.message
+        logError("обработчик $at: $error")
     }

@@ -91,6 +91,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
 - [Модуль 7 (уроки 21–23): ревью текста и опытов по брифу автора](coroutines/coroutines-050-module-7-review.md) — **60** (4·5·3), высокий · Уроки
+- [Строки кода с кириллицей переносятся, хотя тест ширины проходит](coroutines/coroutines-065-code-width-cyrillic.md) — **60** (3·4·5), высокий · Опыты
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг

@@ -48,8 +48,8 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
                 val color = when {
                     line.isError -> LabTheme.colors.failed
 
-                    // отметка движка, а не запись приложения: значок цветной, текст приглушён
-                    line.isEvent -> MaterialTheme.colorScheme.onSurfaceVariant
+                    // отметка движка, а не запись приложения: значок цветной, текст заметно бледнее лога
+                    line.isEvent -> MaterialTheme.colorScheme.outline
 
                     else -> MaterialTheme.colorScheme.onSurface
                 }
@@ -87,24 +87,19 @@ internal fun logColumns(log: List<LogLine>): LogColumns {
 }
 
 /**
- * «  120 [main] loader: » — время, поток (если [showThread]) и корутина перед текстом строки. Имена добиты пробелами
- * до ширины [columns]: текст строк начинается с одной колонки. Строка «▶ шаг» — заголовок, её не выравниваем.
+ * «  120 [main] loader: » — время, поток (если [showThread]) и корутина перед текстом строки. Имена прижаты вправо
+ * до ширины [columns]: двоеточия и текст строк корутин стоят в одной колонке. Строка вне корутины (обработчик
+ * ошибок, код до `launch`) и «▶ шаг» места под имя не оставляют.
  */
 internal fun logPrefix(line: LogLine, columns: LogColumns, showThread: Boolean = true): String {
     val time = "%5d".format(Locale.ROOT, line.timeMs)
     if (line.isRun) return "$time "
-    val thread = if (showThread) " [${line.thread}]".padEnd(columns.thread + THREAD_FRAME) else ""
-    val who = when {
-        columns.coroutine == 0 -> ""
-        else -> line.coroutine?.let { " $it:" }.orEmpty().padEnd(columns.coroutine + NAME_FRAME)
-    }
+    val thread = if (showThread) " " + "[${line.thread}]".padStart(columns.thread + THREAD_BRACKETS) else ""
+    val who = line.coroutine?.let { " " + it.padStart(columns.coroutine) + ":" }.orEmpty()
     return "$time$thread$who "
 }
 
 private fun Int?.orZero() = this ?: 0
 
-/** Пробел и скобки вокруг имени потока: « [main]». */
-private const val THREAD_FRAME = 3
-
-/** Пробел и двоеточие вокруг имени корутины: « loader:». */
-private const val NAME_FRAME = 2
+/** Скобки вокруг имени потока: «[main]». */
+private const val THREAD_BRACKETS = 2

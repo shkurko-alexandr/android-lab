@@ -30,7 +30,7 @@ class LogConsoleTest {
     }
 
     @Test
-    fun textStartsInOneColumnWhateverCoroutineAndThreadNamesAre() {
+    fun namesAreRightAlignedSoTextStartsInOneColumn() {
         val log = listOf(
             LogLine(1020, "main", "upload", "💥 упала", isError = false),
             LogLine(1036, "worker-1", "draft", "✕ отменена", isError = false),
@@ -39,11 +39,11 @@ class LogConsoleTest {
         val columns = logColumns(log)
 
         assertEquals(
-            listOf(" 1020 upload: ", " 1036 draft:  ", " 1040         "),
+            listOf(" 1020 upload: ", " 1036  draft: ", " 1040 "),
             log.map { logPrefix(it, columns, showThread = false) },
         )
         assertEquals(
-            listOf(" 1020 [main]     upload: ", " 1036 [worker-1] draft:  ", " 1040 [main]             "),
+            listOf(" 1020     [main] upload: ", " 1036 [worker-1]  draft: ", " 1040     [main] "),
             log.map { logPrefix(it, columns, showThread = true) },
         )
     }
@@ -56,7 +56,7 @@ class LogConsoleTest {
         )
         val columns = logColumns(log)
 
-        assertEquals("    0 a:          ", logPrefix(log[0], columns, showThread = false))
+        assertEquals("    0          a: ", logPrefix(log[0], columns, showThread = false))
         assertEquals("    0 very-long-coroutine-name: ", logPrefix(log[1], columns, showThread = false))
     }
 
