@@ -90,10 +90,10 @@ RICE не берём: Reach (сколько людей затронет) у уч
 ## Coroutines Lab — `coroutines/`
 
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
-- [Модуль 7 (уроки 21–23): ревью текста и опытов по брифу автора](coroutines/coroutines-050-module-7-review.md) — **60** (4·5·3), высокий · Уроки
 - [Строки кода с кириллицей переносятся, хотя тест ширины проходит](coroutines/coroutines-065-code-width-cyrillic.md) — **60** (3·4·5), высокий · Опыты
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
+- [Модуль 8 (уроки 24–26): текст и опыты по брифу автора](coroutines/coroutines-051-module-8.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
@@ -131,7 +131,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 8 (уроки 24–26): текст и опыты по брифу автора](coroutines/coroutines-051-module-8.md) — после `coroutines-050` · Уроки
 - [Модуль 9, часть 1 (уроки 27–30): текст и опыты по брифу автора](coroutines/coroutines-052-module-9-flow.md) — после `coroutines-051` · Уроки
 - [Модуль 9, часть 2 (уроки 31–33): текст и опыты по брифу автора](coroutines/coroutines-053-module-9-operators.md) — после `coroutines-052` · Уроки
 - [Модуль 10 (уроки 34–36): текст и опыты по брифу автора](coroutines/coroutines-054-module-10.md) — после `coroutines-053` · Уроки
