@@ -1,5 +1,6 @@
 package shkurko.lab.kit.shell
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -51,6 +52,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
@@ -170,6 +174,7 @@ private fun LabShellScope.HomeTopBar(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val confirm = remember { ConfirmTap() }
+    val buildToast = remember { SingleToast() }
     val resetAll by rememberUpdatedState(onResetAll)
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
     val fraction = state.collapsedFraction
@@ -230,21 +235,23 @@ private fun LabShellScope.HomeTopBar(
                 ) {
                     // без невидимого запаса до 48 dp: иначе блок выше видимой плашки
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                        Surface(
-                            onClick = { scope.launch { services.updater.check(manual = true) } },
-                            enabled = services.updater.enabled,
-                            shape = MaterialTheme.shapes.small,
-                            color = colors.primaryContainer,
-                            contentColor = colors.onPrimaryContainer,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
                         ) {
-                            Text(
-                                versionLabel(services.buildInfo),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(
-                                    horizontal = LabTheme.spacing.s,
-                                    vertical = LabTheme.spacing.xs,
-                                ),
+                            Plaque(
+                                services.buildInfo.versionName,
+                                enabled = services.updater.enabled,
+                                onClick = { scope.launch { services.updater.check(manual = true) } },
                             )
+                            buildLabel(services.buildInfo)?.let { build ->
+                                val built = buildTimeLabel(services.buildInfo.buildTime)
+                                Plaque(
+                                    build,
+                                    enabled = built != null,
+                                    onClick = { buildToast.show(context, built.orEmpty()) },
+                                )
+                            }
                         }
                     }
                 }
@@ -280,9 +287,47 @@ private fun TitleBadge(title: String, titleColor: Color, titleContentColor: Colo
 /** «из 101 карточки», «из 182 карточек» — без единицы непонятно, сколько чего. */
 private fun cardsOf(n: Int): String = plural(n, "карточки", "карточек", "карточек")
 
-/** «0.16.7 · сборка 158»; у сборки из IDE номера нет. */
-internal fun versionLabel(info: LabBuildInfo): String =
-    info.versionName + if (info.buildNumber > 0) " · сборка " + info.buildNumber else ""
+/** Плашка шапки: версия или сборка. */
+@Composable
+private fun Plaque(text: String, enabled: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.xs),
+        )
+    }
+}
+
+/** «сборка 158» — только в debug: тестировщикам на release номер не нужен; у сборки из IDE номера нет. */
+internal fun buildLabel(info: LabBuildInfo): String? =
+    if (info.debug && info.buildNumber > 0) "сборка ${info.buildNumber}" else null
+
+/** Тост, который заменяет прошлый: частые нажатия не копят очередь тостов. */
+private class SingleToast {
+    private var shown: Toast? = null
+
+    fun show(context: Context, text: String) {
+        shown?.cancel()
+        shown = Toast.makeText(context, text, Toast.LENGTH_SHORT).apply { show() }
+    }
+}
+
+/** «2026.11.23 20:12» — по часам телефона; у сборки из IDE времени нет. */
+internal fun buildTimeLabel(buildTime: Long, zone: ZoneId = ZoneId.systemDefault()): String? =
+    if (buildTime > 0) {
+        BUILD_TIME_FORMAT.format(Instant.ofEpochSecond(buildTime).atZone(zone))
+    } else {
+        null
+    }
+
+private val BUILD_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm")
 
 /** Высота свёрнутой шапки — как у верхней панели Material. */
 private val COLLAPSED_HEIGHT = 64.dp
