@@ -22,8 +22,11 @@ internal val insideModule: LessonModule by lazy {
 }
 
 private val continuationKeepsPlace = Claim(
-    "компилятор режет suspend-функцию на куски по точкам приостановки, и `Continuation` хранит, какой кусок " +
-        "следующий и значения переменных",
+    "пока корутина ждёт, место остановки и переменные лежат в объекте `Continuation`, а поток свободен",
+)
+private val compilerCutsPieces = Claim(
+    "компилятор добавляет `Continuation` скрытым параметром в каждую suspend-функцию и режет её на куски по " +
+        "точкам приостановки",
 )
 private val suspendHandsContinuation = Claim(
     "suspend-функция приостанавливает корутину, отдав её `Continuation` тому, кого ждёт: корутина продолжится, " +
@@ -31,7 +34,7 @@ private val suspendHandsContinuation = Claim(
 )
 
 /*
- * Ситуация «где лежали место и переменные» → Continuation (урок 6 назвал объект, здесь — его имя и куски) → опыт:
+ * Ситуация «где лежали место и переменные» → Continuation: зачем и что в нём → скрытый параметр и куски → опыт:
  * два альбома на одном потоке, у каждой корутины свой счёт → suspendCoroutine и resume → опыт: диалог «Сохранить
  * черновик?» → проверь себя: сколько точек в send().
  */
@@ -42,7 +45,7 @@ private val suspensionPoint = Lesson(
     question = "Где корутина хранит своё место и переменные, пока ждёт?",
     goal = "найти в suspend-функции точки приостановки и сказать, что корутина хранит между ними.",
     introduces = listOf(Concepts.continuation, Concepts.suspendCoroutine),
-    claims = listOf(continuationKeepsPlace, suspendHandsContinuation),
+    claims = listOf(continuationKeepsPlace, compilerCutsPieces, suspendHandsContinuation),
     steps = listOf(
         Own(
             TheoryCard(
@@ -67,16 +70,37 @@ private val suspensionPoint = Lesson(
                 id = "continuation-first-look",
                 title = "Continuation",
                 subtitle = "продолжение",
-                definition = "В уроке ${lessonNumber("why-coroutines-win")} корутина была объектом в памяти: место " +
-                    "остановки и переменные. Этот объект — `Continuation`.\n" +
-                    "Остановиться корутина может в точке приостановки — на вызове suspend-функции. Компилятор " +
-                    "режет функцию на куски по таким точкам, и `Continuation` помнит, какой кусок следующий и " +
-                    "значения переменных.",
-                analogy =
-                    "Та же закладка из урока ${lessonNumber("what-is-coroutine")}, но на ней записана не только " +
-                        "страница, но и что ты успел выписать.",
+                definition = "Пока корутина ждёт сервер, поток занят другим и её переменные держать не может. " +
+                    "Поэтому место остановки и переменные лежат в отдельном объекте — `Continuation`.\n" +
+                    "В `openEditor`, пока идёт `api.filters()`, в `Continuation` лежат место, с которого " +
+                    "продолжить, и `photo`. Ответ пришёл — корутина берёт `Continuation` и идёт дальше, к `show`, " +
+                    "с тем же `photo`.",
+                analogy = "Закладка с заметками: на ней страница, где остановился, и то, что успел выписать. " +
+                    "Книгу можно отложить и потом продолжить с того же места.",
             ),
             serves = listOf(continuationKeepsPlace),
+        ),
+        Own(
+            TheoryCard(
+                id = "continuation-hidden-parameter",
+                title = "Скрытый параметр",
+                subtitle = "откуда берётся Continuation",
+                definition = "`Continuation` руками не создают: компилятор добавляет его скрытым параметром в " +
+                    "каждую suspend-функцию.\n" +
+                    "Саму функцию компилятор режет на куски по точкам приостановки — вызовам других " +
+                    "suspend-функций. Место остановки в `Continuation` — это номер следующего куска.\n" +
+                    "Если функции надо ждать, она возвращает отметку «жду», и поток свободен. Следующий кусок " +
+                    "запустят через `Continuation`, когда придёт ответ.",
+                code = """
+                    // пишем:
+                    suspend fun openEditor()
+                    // компилятор делает:
+                    fun openEditor(
+                        cont: Continuation<Unit>,
+                    ): Any? // результат или «жду»
+                """.trimIndent(),
+            ),
+            serves = listOf(compilerCutsPieces),
         ),
         Experiment(1, "two-albums", serves = listOf(continuationKeepsPlace)),
         Own(
@@ -84,10 +108,13 @@ private val suspensionPoint = Lesson(
                 id = "continuation-by-hand",
                 title = "Continuation руками",
                 subtitle = "suspendCoroutine и resume",
-                definition = "Приостановиться — значит отдать свой `Continuation` тому, кого ждёшь.\n" +
-                    "`suspendCoroutine` приостанавливает корутину и даёт её `Continuation` в свой блок. Диалог " +
-                    "«Сохранить черновик?» кладёт его в своё поле `waiting`. Корутина спит, пока кто-нибудь не " +
-                    "позовёт `resume(x)`. Тогда она продолжится, и `x` станет результатом вызова.",
+                definition = "Иногда ждать надо не сервер, а человека, и готовой suspend-функции для этого нет. " +
+                    "Её пишут сами на `suspendCoroutine`.\n" +
+                    "`suspendCoroutine` приостанавливает корутину и передаёт её `Continuation` в свой блок. Функция " +
+                    "диалога «Сохранить черновик?» `ask()` кладёт `Continuation` в поле диалога `waiting` — и " +
+                    "корутина спит без потока.\n" +
+                    "Человек нажал «Да» — обработчик кнопки зовёт `resume(true)`. Корутина продолжится, и " +
+                    "`ask()` вернёт `true`.",
                 code = """
                     suspend fun ask(): Boolean =
                         suspendCoroutine { cont ->
@@ -121,7 +148,7 @@ private val suspensionPoint = Lesson(
                     "После каждой точки `Continuation` хранит номер следующего куска и значения, нужные дальше: " +
                     "`done`. `blur` — обычный вызов: точкой приостановки он не станет.",
             ),
-            serves = listOf(continuationKeepsPlace),
+            serves = listOf(compilerCutsPieces),
         ),
     ),
 )

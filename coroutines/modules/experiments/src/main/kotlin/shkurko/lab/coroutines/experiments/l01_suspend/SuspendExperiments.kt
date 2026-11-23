@@ -149,7 +149,7 @@ val suspendExperiments = ExperimentTopic(
                     "запусти.",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.BOTH),
             ) {
-                scope.launch(CoroutineName("album-1")) {
+                scope.launch(name("album-1")) {
                     watch()
                     var sent = 0
                     repeat(3) {
@@ -158,7 +158,7 @@ val suspendExperiments = ExperimentTopic(
                         log("отправлено $sent из 3")
                     }
                 }
-                scope.launch(CoroutineName("album-2")) {
+                scope.launch(name("album-2")) {
                     watch()
                     var sent = 0
                     repeat(3) {
@@ -172,13 +172,14 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "save-dialog",
                 title = "Сохранить черновик?",
-                description = "«Закрыть редактор»: корутина editor спрашивает, сохранить ли черновик, и ждёт ответа " +
-                    "в ask(). «Нажать «Да»»: answer(true) зовёт resume. Пульс main на таймлайне — отметка каждого " +
-                    "кадра. Что напишет лог после каждой кнопки? Предскажи и запусти.",
+                description = "Человек закрывает редактор, а черновик не сохранён. Корутина экрана editor " +
+                    "спрашивает «Сохранить черновик?» и ждёт; вторая кнопка — ответ «Да». Держит ли ждущая " +
+                    "корутина главный поток? Пульс main на таймлайне — отметка каждого кадра. Что будет в логе и " +
+                    "пульсе? Предскажи и запусти.",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 steps = listOf(
                     ExperimentStep("Закрыть редактор") {
-                        scope.launch(CoroutineName("editor")) {
+                        scope.launch(name("editor")) {
                             watch()
                             log("спрашиваю: сохранить черновик?")
                             val yes = suspended("ask()") { dialog.ask() }
