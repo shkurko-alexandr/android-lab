@@ -11,6 +11,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 4: опыты для экрана. Что изучаем — в Dispatchers.kt.
 
@@ -124,14 +125,15 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "main-immediate",
                 title = "Кнопка «Отправить»",
                 logThreads = true,
-                description = "Обработчик «Отправить» идёт на main и запускает корутину send на Dispatchers.Main: " +
-                    "спиннер, 0.5s отправки, «отправлено». В каком порядке выйдут четыре строки? Предскажи и " +
+                description = "Обработчик кнопки «Отправить» идёт на главном потоке и запускает корутину send на " +
+                    "Dispatchers.Main: она показывает спиннер и отправляет фото. Проверяем, когда корутина " +
+                    "начнётся: сразу на launch или после обработчика. В каком порядке выйдут строки? Предскажи и " +
                     "запусти.",
                 timeline = null,
             ) {
                 logPlain("нажали «Отправить»")
                 scope.launch(
-                    Dispatchers.Main + CoroutineName("send"),
+                    Dispatchers.Main + name("send"),
                 ) {
                     watch()
                     log("показываю спиннер")
@@ -152,7 +154,7 @@ val dispatchersExperiments = ExperimentTopic(
                 logPlain("нажали «Отправить»")
                 scope.launch(
                     Dispatchers.Main.immediate +
-                        CoroutineName("send"),
+                        name("send"),
                 ) {
                     watch()
                     log("показываю спиннер")

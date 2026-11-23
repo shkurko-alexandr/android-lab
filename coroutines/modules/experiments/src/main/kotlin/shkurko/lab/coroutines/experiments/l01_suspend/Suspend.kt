@@ -68,8 +68,10 @@ suspend fun loadPhoto(
     suspendCancellableCoroutine { c ->
         val call = cloud.load(
             id,
-            { c.resume(it) },
-            { c.resumeWithException(it) },
+            onDone = { c.resume(it) },
+            onError = {
+                c.resumeWithException(it)
+            },
         )
         c.invokeOnCancellation { call.cancel() }
     }

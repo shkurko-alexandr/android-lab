@@ -108,7 +108,7 @@ flowchart TD
   L10 --> L20
   L18 --> L20
   L5 --> L21
-  L10 --> L22
+  L7 --> L22
   L21 --> L22
   L9 --> L23
   L11 --> L23
@@ -228,8 +228,8 @@ flowchart LR
 | 19 | async и ошибки | ошибка в async | корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), дочерняя корутина (7), async (8), await (8), coroutineScope (8), ошибка идёт вверх (18) |
 | 20 | SupervisorJob и обработчик | SupervisorJob, CoroutineExceptionHandler | корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), coroutineScope (8), viewModelScope (9), CoroutineContext (10), наследование контекста (10), ошибка идёт вверх (18) |
 | 21 | Точка приостановки | Continuation, suspendCoroutine | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5) |
-| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), suspendCoroutine (21), Continuation (21) |
-| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
+| 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), suspendCoroutine (21), Continuation (21) |
+| 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
 | 24 | Общее изменяемое состояние | общее изменяемое состояние, гонка | поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), Job (7), CoroutineName (10), диспетчер (11), Dispatchers.Default (11) |
 | 25 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (24), гонка (24) |
 | 26 | Один поток и неизменяемые данные | один поток, неизменяемые данные | фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), Job (7), CoroutineName (10), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (11), withContext (11), limitedParallelism (13), общее изменяемое состояние (24), гонка (24), Mutex (25) |

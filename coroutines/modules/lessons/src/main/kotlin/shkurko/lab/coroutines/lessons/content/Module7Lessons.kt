@@ -184,9 +184,8 @@ private val callbackBridge = Lesson(
                 id = "callback-after-close-situation",
                 title = "Мост к облаку",
                 subtitle = "ситуация",
-                definition = "Старый SDK облака скачивает фото и отвечает колбэком, как в уроке " +
-                    "${lessonNumber("before-coroutines")}. Мост — suspend-функцию, которая прячет колбэк, — написали " +
-                    "сами, на " +
+                definition = "Старый SDK облака скачивает фото и отвечает колбэками: `onDone` — с фото, " +
+                    "`onError` — с ошибкой. Чтобы звать его из корутины, написали мост — suspend-функцию на " +
                     "`suspendCoroutine` из урока ${lessonNumber("suspension-point")}. У пользователей две беды:\n" +
                     "• SDK ответил ошибкой — экран вечно крутит спиннер;\n" +
                     "• экран закрыли посреди загрузки — она идёт дальше, тратит сеть, а через 3s фото " +
@@ -196,8 +195,8 @@ private val callbackBridge = Lesson(
                     suspend fun loadPhoto(id: String) =
                         suspendCoroutine { c ->
                             cloud.load(id,
-                                { c.resume(it) },
-                                { log(it) }) // ошибка
+                                onDone = { c.resume(it) },
+                                onError = { log(it) })
                         }
                 """.trimIndent(),
             ),
@@ -214,8 +213,10 @@ private val callbackBridge = Lesson(
                 code = """
                     suspendCoroutine { c ->
                         cloud.load(id,
-                            { c.resume(it) },
-                            { c.resumeWithException(it) })
+                            onDone = { c.resume(it) },
+                            onError = {
+                                c.resumeWithException(it)
+                            })
                     }
                 """.trimIndent(),
             ),
@@ -225,12 +226,14 @@ private val callbackBridge = Lesson(
         Own(
             TheoryCard(
                 id = "suspend-cancellable-first-look",
-                title = "suspendCancellableCoroutine",
-                subtitle = "мост, который слышит отмену",
-                definition = "`suspendCoroutine` отмену не проверяет: он только ждёт `resume`. Отменяемый мост " +
-                    "suspendCancellableCoroutine устроен так же, но при отмене корутина выходит из него сразу.\n" +
-                    "Сам запрос — `call`, его возвращает `load`, — от этого не остановится. Его прерывают в " +
-                    "`invokeOnCancellation`: блок вызовут при отмене. Колбэки — как на прошлой карточке.",
+                title = "Отменяемый мост",
+                subtitle = "suspendCancellableCoroutine",
+                definition = "`suspendCoroutine` отмену не слышит: отменённая корутина так и ждёт `resume`. Поэтому " +
+                    "мост пишут на suspendCancellableCoroutine. Устроен он так же, но при отмене корутина выходит " +
+                    "из него сразу.\n" +
+                    "Сам запрос SDK при этом не остановится, его прерывают отдельно: `load` возвращает запрос " +
+                    "`call`, а блок `invokeOnCancellation` вызовут при отмене. В нём и зовут `call.cancel()`. " +
+                    "Колбэки в `…` — как на прошлой карточке.",
                 analogy = "Передумал печатать: мало уйти от принтера — задание снимают из очереди, иначе он " +
                     "напечатает в пустоту.",
                 code = """
@@ -250,9 +253,9 @@ private val callbackBridge = Lesson(
                 id = "bridge-bugs-check",
                 title = "Диалог в закрытом экране",
                 subtitle = "проверь себя",
-                question = "Диалог из урока ${lessonNumber("suspension-point")} теперь показывает окно `popup`. " +
-                    "Экран закрыли — корутину отменили с главного потока, пока она ждала ответа. Корутина " +
-                    "висит, окно осталось. Что поменять в `ask()`?",
+                question = "Диалог «Сохранить черновик?» показывает окно `popup` и ждёт ответа в `ask()`. " +
+                    "Экран закрыли, и корутину отменили с главного потока, а она висит — и окно осталось на " +
+                    "экране. Что поменять в `ask()`?",
                 code = """
                     suspend fun ask(): Boolean =
                         suspendCoroutine { cont ->
@@ -261,8 +264,9 @@ private val callbackBridge = Lesson(
                         }
                 """.trimIndent(),
                 definition = "Две правки:\n" +
-                    "• отменяемый мост этого урока вместо `suspendCoroutine` — корутина выйдет сразу;\n" +
-                    "• в `invokeOnCancellation` — `popup.hide()`: окно закроется.",
+                    "• suspendCancellableCoroutine вместо `suspendCoroutine`: отменённая корутина выйдет из " +
+                    "ожидания сразу;\n" +
+                    "• в `invokeOnCancellation` — `popup.hide()`: окно закроется вместе с отменой.",
             ),
             serves = listOf(bridgeHearsCancel, bridgeStopsRequest),
         ),
@@ -282,8 +286,8 @@ private val androidScopesUseImmediate = Claim(
 
 /*
  * Ситуация «спиннер после конца обработчика» → диспетчер перехватывает кусок → опыт: «Отправить» на Main →
- * Main.immediate, на нём viewModelScope → опыт: тот же обработчик на immediate → проверь себя: что в status сразу после
- * viewModelScope.launch и после launch(Main).
+ * Main.immediate, на нём viewModelScope → опыт: тот же обработчик на immediate → проверь себя: порядок строк A–D
+ * при lifecycleScope.launch и launch(Main).
  */
 private val backToThread = Lesson(
     number = 23,
@@ -301,8 +305,9 @@ private val backToThread = Lesson(
                 subtitle = "ситуация",
                 definition = "Редактор фото, кнопка «Отправить». Обработчик идёт на главном потоке: запускает " +
                     "корутину на `Dispatchers.Main`, чтобы показать спиннер, и пишет строку в лог.\n" +
-                    "Спиннер появился только после строки «обработчик закончился», хотя `launch` выше. Мы же и " +
-                    "так на main — почему корутина ждала?",
+                    "Что `launch` сразу возвращается, а корутина начинается позже, мы видели в уроке " +
+                    "${lessonNumber("how-to-start-coroutine")}. Теперь разберём почему: мы и так на главном потоке, " +
+                    "а спиннер появился только после строки «обработчик закончился».",
                 code = """
                     fun onSend() {
                         scope.launch(Dispatchers.Main) {
@@ -317,15 +322,16 @@ private val backToThread = Lesson(
             TheoryCard(
                 id = "interceptor-first-look",
                 title = "ContinuationInterceptor",
-                subtitle = "диспетчер перехватывает продолжение",
-                definition = "Кто бы ни позвал `resume` (`delay`, SDK или диалог), корутина не продолжается сама: " +
-                    "каждый кусок, начиная с первого после `launch`, попадает к её диспетчеру, а тот ставит его в " +
-                    "очередь своего потока.\n" +
-                    "`Dispatchers.Main` ставит в очередь главного потока, даже если код уже на нём: кусок " +
+                subtitle = "перехватчик продолжений",
+                definition = "Корутину продолжает её диспетчер: кто бы ни разбудил корутину — `delay`, SDK или " +
+                    "диалог, — следующий кусок встаёт в очередь потока диспетчера. Первый кусок после `launch` — " +
+                    "тоже.\n" +
+                    "`Dispatchers.Main` ставит кусок в очередь, даже если код уже на главном потоке. Поэтому кусок " +
                     "выполнится после текущей работы — здесь после обработчика.\n" +
-                    "В контексте диспетчер лежит под ключом ContinuationInterceptor — «перехватчик продолжений».",
-                analogy = "Тот же диспетчер такси из урока ${lessonNumber("suspend-not-background")}: машина у " +
-                    "подъезда, а заказ в очереди — сначала водитель довезёт того, кто уже едет.",
+                    "Диспетчер перехватывает каждое продолжение, поэтому его ключ в контексте корутины так и " +
+                    "называется.",
+                analogy = "Диспетчер такси: машина у подъезда, но заказ встаёт в очередь — сначала водитель " +
+                    "довезёт того, кто уже едет.",
                 code = """
                     val ctx = coroutineContext
                     ctx[ContinuationInterceptor] // Main
@@ -339,11 +345,14 @@ private val backToThread = Lesson(
                 id = "immediate-and-undispatched",
                 title = "Main.immediate",
                 subtitle = "без очереди, если уже на main",
-                definition = "`Main.immediate` — тоже главный поток, но без лишней очереди. Если код уже идёт на " +
-                    "главном потоке, кусок выполняется сразу, до первой точки приостановки. Кусок пришёл с " +
-                    "другого потока — встанет в очередь, как у `Main`.\n" +
-                    "`viewModelScope` и `lifecycleScope` держат в контексте именно его, а не просто `Main` из урока " +
-                    "${lessonNumber("suspend-not-background")}: `launch` без диспетчера берёт его оттуда.",
+                definition = "`Dispatchers.Main` ставит корутину в очередь, даже когда код уже на главном потоке, и " +
+                    "спиннер ждёт конца обработчика. `Main.immediate` — тот же главный поток, но без лишней " +
+                    "очереди: если код уже на главном потоке, корутина начинается сразу и идёт до первой точки " +
+                    "приостановки.\n" +
+                    "После `delay` продолжение приходит позже и встаёт в очередь главного потока, как у " +
+                    "`Main`.\n" +
+                    "`viewModelScope` и `lifecycleScope` держат в контексте именно `Main.immediate`. Поэтому " +
+                    "`launch` в них без своего диспетчера начинает корутину сразу.",
             ),
             serves = listOf(mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),
@@ -364,9 +373,9 @@ private val backToThread = Lesson(
                     log("D")
                 """.trimIndent(),
                 definition = "A, C, D, B.\n" +
-                    "`lifecycleScope` идёт на `Main.immediate`: мы уже на main, и \"C\" выходит сразу. Для " +
-                    "первой корутины `Dispatchers.Main` заменил диспетчер scope — она в очереди и начнётся после " +
-                    "обработчика.",
+                    "`lifecycleScope` идёт на `Main.immediate`: мы уже на главном потоке, и \"C\" выходит сразу. " +
+                    "Диспетчер, переданный в `launch`, важнее диспетчера scope. Поэтому первая корутина идёт на " +
+                    "`Dispatchers.Main`, встаёт в очередь и начнётся после обработчика.",
             ),
             serves = listOf(dispatcherQueuesPiece, mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),

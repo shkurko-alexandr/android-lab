@@ -212,19 +212,18 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-suspend",
                 title = "Закрыли экран",
-                description = "Облако отдаёт фото за 3s, мост — loadPhoto() на suspendCancellableCoroutine. Через " +
-                    "1s user закрывает экран: editor.cancel(). ✕ — корутину отменили. Что напишет лог " +
-                    "про корутину editor и про загрузку? Предскажи и запусти.",
+                description = "Корутина экрана editor грузит фото через мост loadPhoto() на " +
+                    "suspendCancellableCoroutine; облако отдаёт фото за 3s. Корутина user — человек: через 1s он " +
+                    "закрывает экран. Проверяем, выйдет ли editor из моста сразу и остановится ли загрузка в SDK. " +
+                    "Что будет в логе? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
-                val editor = scope.launch(
-                    CoroutineName("editor"),
-                ) {
+                val editor = scope.launch(name("editor")) {
                     watch()
                     val photo = suspended("loadPhoto") { loadPhoto(cloud, "IMG_01.jpg") }
                     log("показываю $photo")
                 }
-                scope.launch(CoroutineName("user")) {
+                scope.launch(name("user")) {
                     watch()
                     pause(1000)
                     log("закрыл экран")
@@ -235,22 +234,24 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "callback-error",
                 title = "Фото удалили",
-                description = "Фото IMG_07.jpg из облака удалили: через 1s SDK зовёт колбэк ошибки. Мост здесь — " +
-                    "suspendCoroutine с resumeWithException, как на карточке. Имя потока — в начале строки лога; " +
-                    "почему editor продолжит на main, разберём позже. Что напишет лог корутины editor? Предскажи и " +
+                description = "Человек открывает фото IMG_07.jpg, а его уже удалили из облака. Через секунду SDK " +
+                    "зовёт onError на своём потоке cloud-sdk, а мост превращает ошибку в исключение. Проверяем, " +
+                    "поймает ли его обычный catch в корутине экрана editor. Что напишет editor? Предскажи и " +
                     "запусти.",
                 logThreads = true,
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
-                scope.launch(CoroutineName("editor")) {
+                scope.launch(name("editor")) {
                     watch()
                     try {
                         val photo = suspended("suspendCoroutine") {
                             suspendCoroutine { c ->
                                 cloud.load(
                                     "IMG_07.jpg",
-                                    { c.resume(it) },
-                                    { c.resumeWithException(it) },
+                                    onDone = { c.resume(it) },
+                                    onError = {
+                                        c.resumeWithException(it)
+                                    },
                                 )
                             }
                         }
