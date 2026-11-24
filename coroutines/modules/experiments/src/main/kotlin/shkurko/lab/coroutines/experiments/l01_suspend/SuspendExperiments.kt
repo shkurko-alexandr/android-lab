@@ -43,7 +43,7 @@ val suspendExperiments = ExperimentTopic(
                 timeline = Timeline(lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
-                    scope.launch(worker + name("C${i + 1}")) {
+                    scope.launch(worker + name("C", i)) {
                         watch()
                         log("начала, сейчас вызову delay")
                         pause(1000)
@@ -63,8 +63,7 @@ val suspendExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 repeat(3) { i ->
-                    val name = CoroutineName("C${i + 1}")
-                    scope.launch(worker + name) {
+                    scope.launch(worker + name("C", i)) {
                         watch()
                         log("начала, вызываю Thread.sleep")
                         blockThread(1000)

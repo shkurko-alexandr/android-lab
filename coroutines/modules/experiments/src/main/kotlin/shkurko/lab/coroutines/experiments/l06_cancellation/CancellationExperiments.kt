@@ -104,8 +104,7 @@ val cancellationExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 repeat(2) { i ->
-                    val name = CoroutineName("C${i + 1}")
-                    scope.launch(single + name) {
+                    scope.launch(single + name("C", i)) {
                         watch()
                         repeat(4) { part ->
                             crunch(300)

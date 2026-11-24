@@ -15,6 +15,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 import shkurko.lab.coroutines.experiments.l06_cancellation.crunch
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
@@ -130,8 +131,7 @@ val hotFlowsExperiments = ExperimentTopic(
                     ExperimentStep("Два на холодный") {
                         val cold = sensor()
                         val subs = List(2) { i ->
-                            val n = CoroutineName("cold ${i + 1}")
-                            scope.launch(n) {
+                            scope.launch(name("cold", i)) {
                                 watch()
                                 cold.collect { log("получил $it") }
                             }
@@ -144,8 +144,7 @@ val hotFlowsExperiments = ExperimentTopic(
                             SharingStarted.WhileSubscribed(),
                         )
                         val subs = List(2) { i ->
-                            val n = CoroutineName("hot ${i + 1}")
-                            scope.launch(n) {
+                            scope.launch(name("hot", i)) {
                                 watch()
                                 hot.collect { log("получил $it") }
                             }

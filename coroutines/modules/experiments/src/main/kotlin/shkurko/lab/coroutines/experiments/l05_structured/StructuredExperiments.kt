@@ -78,7 +78,7 @@ val structuredExperiments = ExperimentTopic(
             ) {
                 val screenScope = newScreenScope(scope)
                 repeat(3) { i ->
-                    screenScope.launch(name("load ${i + 1}")) {
+                    screenScope.launch(name("load", i)) {
                         watch()
                         pause(3000)
                         log("готово")

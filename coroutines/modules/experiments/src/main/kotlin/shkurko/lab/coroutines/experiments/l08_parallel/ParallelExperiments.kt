@@ -13,6 +13,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 8: опыты для экрана. Что изучаем — в Parallel.kt.
 
@@ -50,8 +51,7 @@ val parallelExperiments = ExperimentTopic(
             ) {
                 val sem = Semaphore(2)
                 repeat(8) { i ->
-                    val name = CoroutineName("photo-${i + 1}")
-                    scope.launch(name) {
+                    scope.launch(name("photo", i)) {
                         sem.withPermit {
                             watch()
                             pause(500, "отправка")

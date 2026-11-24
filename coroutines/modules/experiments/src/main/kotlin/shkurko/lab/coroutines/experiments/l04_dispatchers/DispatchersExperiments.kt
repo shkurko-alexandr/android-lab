@@ -37,16 +37,16 @@ val dispatchersExperiments = ExperimentTopic(
                     .availableProcessors()
                 logPlain("ядер: $cores")
                 repeat(cores) { i ->
-                    val name = CoroutineName("read-${i + 1}")
-                    scope.launch(Dispatchers.Default + name) {
+                    val n = name("read", i)
+                    scope.launch(Dispatchers.Default + n) {
                         watch()
                         blockThread(1000, "чтение фото")
                         log("фото прочитано")
                     }
                 }
                 repeat(2) { i ->
-                    val name = CoroutineName("blur-${i + 1}")
-                    scope.launch(Dispatchers.Default + name) {
+                    val n = name("blur", i)
+                    scope.launch(Dispatchers.Default + n) {
                         watch()
                         blur(500)
                         log("фильтр готов")
@@ -66,16 +66,16 @@ val dispatchersExperiments = ExperimentTopic(
                 val cores = Runtime.getRuntime()
                     .availableProcessors()
                 repeat(cores) { i ->
-                    val name = CoroutineName("read-${i + 1}")
-                    scope.launch(Dispatchers.IO + name) {
+                    val n = name("read", i)
+                    scope.launch(Dispatchers.IO + n) {
                         watch()
                         blockThread(1000, "чтение фото")
                         log("фото прочитано")
                     }
                 }
                 repeat(2) { i ->
-                    val name = CoroutineName("blur-${i + 1}")
-                    scope.launch(Dispatchers.Default + name) {
+                    val n = name("blur", i)
+                    scope.launch(Dispatchers.Default + n) {
                         watch()
                         blur(500)
                         log("фильтр готов")
@@ -97,8 +97,7 @@ val dispatchersExperiments = ExperimentTopic(
                         val two = Dispatchers.IO
                             .limitedParallelism(2)
                         repeat(8) { i ->
-                            val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(two + name) {
+                            scope.launch(two + name("photo", i)) {
                                 watch()
                                 blockThread(500, "sdk.upload")
                                 log("отправлено")
@@ -110,8 +109,7 @@ val dispatchersExperiments = ExperimentTopic(
                         val two = Dispatchers.IO
                             .limitedParallelism(2)
                         repeat(8) { i ->
-                            val name = CoroutineName("photo-${i + 1}")
-                            scope.launch(two + name) {
+                            scope.launch(two + name("photo", i)) {
                                 watch()
                                 pause(500, "api.upload")
                                 log("отправлено")
