@@ -80,9 +80,19 @@ private fun withCode(text: String): AnnotatedString {
         text.split("**").forEachIndexed { b, chunk ->
             if (b % 2 == 1) pushStyle(bold)
             chunk.split('`').forEachIndexed { i, part ->
-                if (i % 2 == 1) withStyle(code) { append(part) } else append(part)
+                if (i % 2 == 1) withStyle(code) { append(unbreakable(part)) } else append(part)
             }
             if (b % 2 == 1) pop()
         }
     }
 }
+
+/**
+ * [code] без мест для переноса: Compose рвёт строку и внутри кода — после `+`, на пробеле (`count+` / `+`,
+ * `val` / `config`). Word Joiner (U+2060) между знаками запрещает разрыв, пробел — неразрывный; на экране их не видно.
+ * Длинный код в текст карточки не пускает тест курса (не длиннее 20 знаков), так что строку он не растянет.
+ */
+internal fun unbreakable(code: String): String =
+    code.replace(' ', '\u00A0').toList().joinToString(WORD_JOINER)
+
+private const val WORD_JOINER = "\u2060"
