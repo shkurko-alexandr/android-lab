@@ -86,7 +86,7 @@ class SharedStateTest {
             "token"
         }
 
-        repeat(workers) { launch { cache.token() } }
+        repeat(workers) { launch { cache.current() } }
         testScheduler.advanceUntilIdle()
 
         assertEquals(workers, cache.loads, "между проверкой и сохранением все увидели null")
@@ -100,7 +100,7 @@ class SharedStateTest {
             "token"
         }
 
-        repeat(workers) { launch { mutex.withLock { cache.token() } } }
+        repeat(workers) { launch { mutex.withLock { cache.current() } } }
         testScheduler.advanceUntilIdle()
 
         assertEquals(1, cache.loads)

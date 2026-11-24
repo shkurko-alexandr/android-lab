@@ -120,5 +120,5 @@ private object ClaimsDebt {
     val unexplained: Set<Int> = emptySet()
 
     /** Составные утверждения каркаса: делятся при переделке модуля. */
-    val compound: Set<Int> = setOf(1, 3, 4, 6, 8, 24, 25, 26)
+    val compound: Set<Int> = setOf(1, 3, 4, 6, 8, 25, 26)
 }

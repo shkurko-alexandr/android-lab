@@ -73,17 +73,17 @@ class ConfinedCounter(
 class UnsafeTokenCache(
     private val load: suspend () -> String,
 ) {
-    private var token: String? = null
+    private var stored: String? = null
     var loads = 0
         private set
 
-    suspend fun token(): String {
-        val ready = token
+    suspend fun current(): String {
+        val ready = stored
         if (ready != null) return ready
         loads++
         // пока ждём, другие тоже видят null
         val fresh = load()
-        token = fresh
+        stored = fresh
         return fresh
     }
 }
