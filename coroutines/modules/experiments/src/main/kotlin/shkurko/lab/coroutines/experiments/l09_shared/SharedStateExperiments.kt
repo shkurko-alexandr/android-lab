@@ -36,14 +36,12 @@ val sharedStateExperiments = ExperimentTopic(
             ) {
                 var count = 0
                 val jobs = workers(scope, Dispatchers.Default) {
-                    repeat(10) {
-                        blur((30..70).random().milliseconds)
-                        val read = count // count++, растянутый
-                        holdThread(10.milliseconds)
-                        count = read + 1
+                    // миллион пикселей фото
+                    repeat(1_000_000) {
+                        count++
                     }
                 }
-                logTotal(scope, jobs) { count }
+                logTotal(scope, jobs, 4_000_000) { count }
             },
 
             Experiment(
@@ -207,9 +205,10 @@ val sharedStateExperiments = ExperimentTopic(
     }
 }
 
-private const val RACE = "Фильтр для 40 фото: workers запускает четыре корутины filter-1…filter-4, у каждой 10 " +
-    "снимков. После фильтра blur корутина прибавляет единицу к общему count. count++ растянут, чтобы гонку " +
-    "было видно сразу. logTotal пишет итог. Сколько из 40 дойдёт? Предскажи и запусти несколько раз."
+private const val RACE = "Фильтр идёт по пикселям большого фото: workers запускает четыре корутины " +
+    "filter-1…filter-4 на Default, у каждой миллион пикселей. После каждого пикселя корутина прибавляет единицу к " +
+    "общему count — это прогресс. logTotal пишет итог. Сколько дойдёт до счётчика? Предскажи и запусти несколько " +
+    "раз."
 
 private const val TOKEN_RACE = "Четыре корутины отправки фото upload-1…upload-4 стартуют разом на главном потоке, " +
     "и каждой нужен токен. api.token() — suspend-запрос к серверу на 0.5s: корутина ждёт, а поток свободен. " +

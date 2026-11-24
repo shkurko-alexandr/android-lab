@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
+import java.util.Locale
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +33,7 @@ suspend fun Tracer.blur(time: Duration): Unit = cpuWork(time.inWholeMilliseconds
 /** Держит поток [time] и не отпускает его другим корутинам — окно гонки между чтением и записью. */
 fun holdThread(time: Duration): Unit = Thread.sleep(time.inWholeMilliseconds)
 
-/** 4 корутины «filter-1…4» на [dispatcher] с одной и той же работой — по 10 фото каждая. */
+/** 4 корутины «filter-1…4» на [dispatcher] с одной и той же работой. */
 fun Tracer.workers(
     scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
@@ -44,14 +45,15 @@ fun Tracer.workers(
     }
 }
 
-/** Когда все закончат — итог в лог. */
+/** Когда все закончат — итог в лог: ждали [expected]. */
 fun Tracer.logTotal(
     scope: CoroutineScope,
     jobs: List<Job>,
+    expected: Int = 40,
     value: () -> Int,
 ) = scope.launch {
     jobs.joinAll()
-    logPlain("ожидали 40, получили ${value()}")
+    logPlain("ожидали ${spaced(expected)}, получили ${spaced(value())}")
 }
 
 /** Писатель ленты на своём потоке: три поста по одному раз в 150ms, пока читатель обходит ленту. */
@@ -66,3 +68,6 @@ fun Tracer.writer(
         log("добавил пост")
     }
 }
+
+/** 4000000 → «4 000 000»: так большое число читается с телефона. Пробел неразрывный — число не рвётся. */
+private fun spaced(number: Int): String = "%,d".format(Locale.ROOT, number).replace(',', '\u00A0')
