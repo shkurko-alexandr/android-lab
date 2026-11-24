@@ -93,7 +93,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Строки кода с кириллицей переносятся, хотя тест ширины проходит](coroutines/coroutines-065-code-width-cyrillic.md) — **60** (3·4·5), высокий · Опыты
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
-- [Модуль 8 (уроки 24–26): текст и опыты по брифу автора](coroutines/coroutines-051-module-8.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
