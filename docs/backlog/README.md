@@ -91,7 +91,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 ## Coroutines Lab — `coroutines/`
 
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
-- [Строки кода с кириллицей переносятся, хотя тест ширины проходит](coroutines/coroutines-065-code-width-cyrillic.md) — **60** (3·4·5), высокий · Опыты
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
@@ -107,6 +106,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний · Опыты
+- [Кириллица в строке кода: влезает ли строка в 46 знаков](coroutines/coroutines-065-code-width-cyrillic.md) — **30** (3·2·5), средний · Опыты
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний · Опыты
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний · Техдолг
