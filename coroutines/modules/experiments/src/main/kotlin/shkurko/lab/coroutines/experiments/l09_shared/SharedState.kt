@@ -102,7 +102,7 @@ class MutableFeed {
  * Писатель здесь один; несколько писателей — через атомарную замену ссылки.
  */
 class SnapshotFeed {
-    @Volatile // ссылку видят все потоки
+    @Volatile // новую ссылку видят все потоки
     var posts: List<String> = emptyList()
         private set
 
