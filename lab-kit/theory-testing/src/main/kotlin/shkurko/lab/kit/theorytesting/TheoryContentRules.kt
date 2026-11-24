@@ -3,6 +3,7 @@ package shkurko.lab.kit.theorytesting
 import kotlin.math.roundToInt
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.kit.designsystem.component.compactIndent
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -100,7 +101,7 @@ abstract class TheoryContentRules {
             val blocks = listOf(card.code to 7, card.bad to 5, card.good to 5)
             buildList {
                 blocks.forEach { (code, maxLines) ->
-                    val lines = code?.lines().orEmpty()
+                    val lines = code?.let(::compactIndent)?.lines().orEmpty()
                     if (lines.size > maxLines) add("${card.title}: ${lines.size} строк (можно $maxLines)")
                     lines.filter { it.length > MAX_CODE_WIDTH }.forEach { add("${card.title}: «$it» (${it.length})") }
                 }

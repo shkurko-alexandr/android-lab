@@ -40,6 +40,8 @@ import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
+import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
+import shkurko.lab.coroutines.core.engine.ui.shownLogLines
 
 /**
  * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки.
@@ -121,6 +123,16 @@ class ExperimentRunOfTopicsTest {
             }
         }.distinct()
         assertTrue(solid.isEmpty(), "родитель ждёт детей сплошной — нет bodyFinished():\n" + solid.joinToString("\n"))
+    }
+
+    @Test
+    fun logLinesFitScreenWidth() {
+        // строка шире экрана переносится, и колонка текста лога рвётся посреди фразы
+        val long = allRuns.filterNot { run -> LOG_WIDTH_DEBT.any { run.name.startsWith(it) } }.flatMap { run ->
+            run.shownLog.filter { it.length > LOG_WIDTH }.map { "${run.name}: ${it.length} › $it" }
+        }
+            .distinct()
+        assertTrue(long.isEmpty(), "строки лога шире экрана ($LOG_WIDTH):\n" + long.joinToString("\n"))
     }
 
     @Test
@@ -513,6 +525,7 @@ class ExperimentRunOfTopicsTest {
         val lanes: List<Lane>,
         val logLines: Int,
         val hasTimeline: Boolean,
+        val shownLog: List<String>,
     ) {
         val laneNames: Set<String> get() = lanes.map { it.name }.toSet()
     }
@@ -570,12 +583,32 @@ class ExperimentRunOfTopicsTest {
          */
         val allRuns: List<RunResult> by lazy { runAll() }
 
+        /**
+         * Опыты, где строка лога ещё шире экрана (тест появился 2026-11-25). Темы 1–4 — модули 0–4, их не трогаем без
+         * владельца; остальные — поправить при проходе модуля и вычеркнуть.
+         */
+        val LOG_WIDTH_DEBT = listOf(
+            "тема 1, sleep-freezes-main,", "тема 1, callback-to-suspend,", "тема 1, callback-error,",
+            "тема 3, thread-local,", "тема 3, thread-local-element,", "тема 4, unconfined,", "тема 4, pipeline,",
+            "тема 5, job-states,", "тема 14, on-completion,", "тема 16, callback-flow,",
+        )
+
+        /** Поток теста под именем, как на телефоне: главный поток JUnit — «main». */
+        private fun phoneThread(name: String) = if (name.startsWith("junit") ||
+            name.startsWith("Test worker")
+        ) {
+            "main"
+        } else {
+            name
+        }
+
         private class Run(
             val name: String,
             val scopeJob: Job,
             val tracer: Tracer,
             val calls: List<() -> Unit>,
             val hasTimeline: Boolean,
+            val logThreads: Boolean,
         )
 
         @Suppress("ForbiddenMethodCall") // опыты на настоящих потоках: ждём, пока кончатся, по настоящим часам
@@ -596,7 +629,14 @@ class ExperimentRunOfTopicsTest {
                         val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
                         val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
                         val name = "тема ${topic.number}, ${experiment.id}, шаги $order"
-                        Run(name, scopeJob, tracer, order.map { steps[it].run }, experiment.timeline != null)
+                        Run(
+                            name,
+                            scopeJob,
+                            tracer,
+                            order.map { steps[it].run },
+                            experiment.timeline != null,
+                            experiment.logThreads,
+                        )
                     }
                 }
             }
@@ -620,6 +660,10 @@ class ExperimentRunOfTopicsTest {
                         snapshot.lanes,
                         snapshot.log.size,
                         run.hasTimeline,
+                        shownLogLines(snapshot.log.map { it.copy(thread = phoneThread(it.thread)) }, run.logThreads)
+                            .zip(snapshot.log)
+                            .filterNot { (_, line) -> line.isError || line.isEvent }
+                            .map { it.first },
                     )
                 }
             } finally {

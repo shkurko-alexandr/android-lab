@@ -239,8 +239,11 @@ object ExperimentCode {
         return out
     }
 
-    /** Строка кода на вкладке не длиннее — столько помещается на экране шириной 393 dp (символ кода ~7 dp). */
-    const val WIDTH = 48
+    /**
+     * Строка кода на вкладке не длиннее — столько помещается на телефоне шириной 393 dp (замер на 0.44.2: 46
+     * влезает, 47 переносится). Меряется показанный текст — с отступом 2 (`compactIndent`).
+     */
+    const val WIDTH = 46
 
     private val EXPERIMENT = Regex("""\bExperiment\(""")
     private val STEP = Regex("""\bExperimentStep\(""")

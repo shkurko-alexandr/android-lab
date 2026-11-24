@@ -75,6 +75,15 @@ internal fun logText(text: String): String = text.replace(UNIT, "$1\u00A0$2")
 
 private val UNIT = Regex("(\\d) (МБ|КБ)(?!\\p{L})")
 
+/** Строки лога, как на экране: префикс и текст. По ним тест меряет ширину — не больше [LOG_WIDTH]. */
+fun shownLogLines(log: List<LogLine>, showThreads: Boolean): List<String> {
+    val columns = logColumns(log)
+    return log.map { logPrefix(it, columns, showThreads) + logText(it.text) }
+}
+
+/** Столько символов лога помещается в строку на телефоне шириной 393 dp (шрифт 11sp, замер на 0.44.2). */
+const val LOG_WIDTH = 50
+
 /** Ширина колонок потока и корутины в логе — по самому длинному имени, но не шире [NAME_MAX]. */
 internal data class LogColumns(val thread: Int, val coroutine: Int)
 

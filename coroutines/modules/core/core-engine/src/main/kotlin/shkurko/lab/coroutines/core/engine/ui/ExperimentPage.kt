@@ -44,6 +44,7 @@ import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
+import shkurko.lab.kit.designsystem.component.compactIndent
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -119,7 +120,7 @@ internal fun PageNumber(number: String, description: String, modifier: Modifier 
 
 /**
  * Вкладка «Код»: описание опыта цитатой (обычным шрифтом с чертой слева — компактнее, чем комментарий моноширинным)
- * и код с подсветкой. Строки кода не длиннее 48 символов (`ExperimentCode.WIDTH`) — влезают в экран; перенос — страховка.
+ * и код с подсветкой. Строки кода не длиннее 46 символов (`ExperimentCode.WIDTH`) — влезают в экран; перенос — страховка.
  * Прокрутки вбок нет: она спорила бы со свайпом между опытами.
  * [bottomSpace] под кодом — чтобы долистать последние строки выше крупного номера опыта.
  */
@@ -157,7 +158,7 @@ private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
             )
         }
         Text(
-            text = remember(code, colors) { highlightKotlin(code ?: "Код опыта не найден", colors) },
+            text = remember(code, colors) { highlightKotlin(compactIndent(code ?: "Код опыта не найден"), colors) },
             style = LabTheme.codeTypography.code,
             color = MaterialTheme.colorScheme.onSurface,
         )

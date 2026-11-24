@@ -67,11 +67,11 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier, label: String? = null
         }
         val codeColors = LabTheme.colors.code
         Text(
-            text = remember(code, codeColors) { highlightKotlin(code, codeColors) },
+            text = remember(code, codeColors) { highlightKotlin(compactIndent(code), codeColors) },
             style = LabTheme.codeTypography.code,
             color = foreground,
             // без горизонтальной прокрутки: она спорила бы с листанием карточек.
-            // Строки примеров ≤ 40 символов (TheoryContentTest), а если не влезло — перенос.
+            // Строки примеров ≤ 40 символов с отступом 2 (TheoryContentTest), а если не влезло — перенос.
         )
     }
 }
