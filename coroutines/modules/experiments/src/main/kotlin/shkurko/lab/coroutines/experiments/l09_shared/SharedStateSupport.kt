@@ -19,20 +19,19 @@ val Tracer.api: TokenApi get() = TokenApi(this)
 /** Сколько сервер выдаёт токен. */
 const val TOKEN_MS = 500L
 
-/** Запрос токена и фильтров — на таймлайне приостановки с подписями «api.token()», «api.filters()». */
+/** Сервер отправки фото: токен и сама отправка — на таймлайне приостановки «api.token()», «api.upload()». */
 class TokenApi(private val tracer: Tracer) {
     suspend fun token(): String {
         tracer.pause(TOKEN_MS, "api.token()")
         return "token"
     }
 
-    suspend fun filters(): List<String> {
-        tracer.pause(FILTERS_MS, "api.filters()")
-        return listOf("blur", "sepia")
+    suspend fun upload() {
+        tracer.pause(UPLOAD_MS, "api.upload()")
     }
 
     private companion object {
-        const val FILTERS_MS = 1_000L
+        const val UPLOAD_MS = 1_000L
     }
 }
 
@@ -52,13 +51,13 @@ class LockTrace(private val tracer: Tracer) {
     }
 }
 
-/** 4 корутины «worker-1…4» на [dispatcher] с одной и той же работой. */
+/** 4 корутины «test-1…4» стресс-теста на [dispatcher] с одной и той же работой. */
 fun Tracer.workers(
     scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
     work: suspend () -> Unit,
 ): List<Job> = List(4) { i ->
-    scope.launch(dispatcher + name("worker-${i + 1}")) {
+    scope.launch(dispatcher + name("test-${i + 1}")) {
         watch()
         work()
     }

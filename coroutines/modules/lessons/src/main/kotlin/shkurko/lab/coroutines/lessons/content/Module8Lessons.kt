@@ -131,45 +131,66 @@ private val atomicOneStep = Claim(
 )
 
 /*
- * Ситуация «токен грузят четыре раза» → Mutex → опыт: Mutex против замка потоков → atomic → опыт: AtomicInteger →
- * проверь себя: что выбрать.
+ * Ситуация «две гонки из урока 24» → atomic → опыт: стресс-тест на AtomicInteger → Mutex (atomic не покрывает
+ * «проверить и загрузить») → опыт: токен под Mutex, тот же, что «Токен четыре раза» → проверь себя: что выбрать.
+ * Порядок как в уроке 24: сначала счётчик, потом токен.
  */
 private val mutexAndAtomic = Lesson(
     number = 25,
     id = "mutex-and-atomic",
-    title = "Mutex и atomic",
+    title = "Atomic и Mutex",
     question = "Как защитить общие данные, не блокируя поток?",
-    goal = "выбрать между Mutex и atomic и поставить защиту вокруг всех шагов сразу.",
-    introduces = listOf(Concepts.mutex, Concepts.atomic),
-    claims = listOf(mutexLetsOneIn, atomicOneStep),
+    goal = "выбрать между atomic и Mutex и поставить защиту вокруг всех шагов сразу.",
+    introduces = listOf(Concepts.atomic, Concepts.mutex),
+    claims = listOf(atomicOneStep, mutexLetsOneIn),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "synchronized-suspend-situation",
-                title = "Токен грузят четыре раза",
+                title = "Две гонки",
                 subtitle = "ситуация",
-                definition = "Четыре отправки фото стартуют разом, и каждой нужен токен сервера. Пока первая " +
-                    "корутина ждёт ответ, кэш токена пуст — и остальные три тоже идут на сервер.\n" +
-                    "Нужно, чтобы за токеном сходила одна корутина, а остальные подождали и взяли готовый. Но " +
-                    "ждать придётся, пока сервер отвечает, — полсекунды и дольше. Как ждать, не занимая поток?",
+                definition = "В прошлом уроке сломались два места. Стресс-тест счётчика теряет прибавления: из " +
+                    "4 000 000 доходит меньше. Кэш токена отправляет на сервер четыре запроса вместо одного.\n" +
+                    "Нужна защита, при которой корутины не теряют чужие изменения. И пока одна корутина ждёт " +
+                    "сервер, остальные не должны держать поток. Чем починить каждое место?",
                 code = """
-                    suspend fun token(): String {
-                        saved?.let { return it } // проверка
-                        val fresh = api.token() // в сеть
-                        saved = fresh // сохранить
-                        return fresh
+                    count++ // теряет прибавления
+                    if (saved == null) { // 4 запроса
+                        saved = api.token()
                     }
                 """.trimIndent(),
             ),
         ),
         Own(
             TheoryCard(
+                id = "atomic-first-look",
+                title = "Atomic",
+                subtitle = "один неделимый шаг",
+                definition = "Счётчику замок не нужен. `AtomicInteger` прибавляет единицу одним неделимым " +
+                    "шагом: чтение, прибавление и запись не разорвать. Никто никого не ждёт.\n" +
+                    "Граница: atomic защищает одно значение и одну короткую операцию. «Проверить и загрузить " +
+                    "токен» так не сделать: между проверкой и сохранением идёт запрос в сеть. Два связанных поля " +
+                    "двумя atomic тоже не защитить.",
+                analogy = "Турникет: проход и подсчёт — одно движение, сбиться нельзя.",
+                code = """
+                    val count = AtomicInteger()
+                    scope.launch(Dispatchers.Default) {
+                        applyFilter(photo)
+                        count.incrementAndGet()
+                    }
+                """.trimIndent(),
+            ),
+            serves = listOf(atomicOneStep),
+        ),
+        Experiment(9, "atomic", serves = listOf(atomicOneStep)),
+        Own(
+            TheoryCard(
                 id = "mutex-first-look",
                 title = "Mutex",
                 subtitle = "замок для корутин",
-                definition = "Чтобы за токеном сходила одна корутина, нужен замок для корутин — `Mutex`. В " +
-                    "`withLock { … }` корутины входят по одной. Остальные ждут у входа приостановленными, как на " +
-                    "`delay`: поток свободен и делает другую работу.\n" +
+                definition = "Для кэша токена нужен замок для корутин — `Mutex`. В `withLock { … }` корутины " +
+                    "входят по одной. Остальные ждут у входа приостановленными, как на `delay`: поток свободен и " +
+                    "делает другую работу.\n" +
                     "Замок ставят вокруг всех шагов сразу — и проверки, и загрузки. Тогда вторая корутина " +
                     "войдёт, когда токен уже сохранён, и возьмёт готовый.\n" +
                     "В Kotlin есть и `synchronized`, но это замок для потоков, а не для корутин. Ждущий поток " +
@@ -188,31 +209,8 @@ private val mutexAndAtomic = Lesson(
         Experiment(9, "mutex", serves = listOf(mutexLetsOneIn)),
         Own(
             TheoryCard(
-                id = "atomic-first-look",
-                title = "Atomic",
-                subtitle = "один неделимый шаг",
-                definition = "Для одного числа замок — лишнее. `AtomicInteger` прибавляет единицу одним " +
-                    "неделимым шагом: чтение, прибавление и запись не разорвать. Никто никого не ждёт, поэтому " +
-                    "atomic быстрее `Mutex`.\n" +
-                    "Граница: atomic защищает одно значение. Два связанных поля — счётчик готовых фото и их " +
-                    "список — двумя atomic не защитить: между двумя изменениями успеет пройти чужой код. Для " +
-                    "них — `Mutex` вокруг обоих.",
-                analogy = "Турникет: проход и подсчёт — одно движение, сбиться нельзя.",
-                code = """
-                    val count = AtomicInteger()
-                    scope.launch(Dispatchers.Default) {
-                        applyFilter(photo)
-                        count.incrementAndGet()
-                    }
-                """.trimIndent(),
-            ),
-            serves = listOf(atomicOneStep),
-        ),
-        Experiment(9, "atomic", serves = listOf(atomicOneStep)),
-        Own(
-            TheoryCard(
                 id = "mutex-or-atomic-check",
-                title = "Mutex или atomic",
+                title = "Atomic или Mutex",
                 subtitle = "проверь себя",
                 question = "Что поставить?\n" +
                     "1. Счётчик просмотров поста.\n" +
@@ -223,7 +221,7 @@ private val mutexAndAtomic = Lesson(
                     "3. `Mutex` вокруг обоих полей. Два atomic по отдельности разорвут их: счётчик уже новый, " +
                     "а в списке ещё нет.",
             ),
-            serves = listOf(mutexLetsOneIn, atomicOneStep),
+            serves = listOf(atomicOneStep, mutexLetsOneIn),
         ),
     ),
 )

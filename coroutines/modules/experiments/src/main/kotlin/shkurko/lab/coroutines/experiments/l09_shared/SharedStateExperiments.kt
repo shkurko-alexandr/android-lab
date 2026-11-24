@@ -42,7 +42,7 @@ val sharedStateExperiments = ExperimentTopic(
                     id = "token-race",
                     title = "Токен четыре раза",
                     description = TOKEN_RACE,
-                    timeline = Timeline(startWindow = 2.seconds),
+                    timeline = Timeline(startWindow = 3.seconds),
                 ) {
                     var saved: String? = null
                     repeat(4) { i ->
@@ -52,7 +52,8 @@ val sharedStateExperiments = ExperimentTopic(
                                 log("токена нет, иду на сервер")
                                 saved = api.token() // сделать
                             }
-                            log("токен есть, отправляю")
+                            api.upload() // отправка фото
+                            log("фото отправлено")
                         }
                     }
                 },
@@ -96,22 +97,21 @@ val sharedStateExperiments = ExperimentTopic(
                     id = "mutex",
                     title = "Токен под Mutex",
                     description = MUTEX,
-                    timeline = Timeline(startWindow = 2.seconds),
+                    timeline = Timeline(startWindow = 3.seconds),
                 ) {
                     val mutex = Mutex()
                     var saved: String? = null
                     repeat(4) { i ->
-                        scope.launch(name("photo-${i + 1}")) {
+                        scope.launch(name("upload-${i + 1}")) {
                             watch()
                             mutex.withLock {
-                                if (saved == null) {
+                                if (saved == null) { // проверить
                                     log("токена нет, иду на сервер")
-                                    saved = api.token()
+                                    saved = api.token() // сделать
                                 }
                             }
-                            log("токен есть, качаю фильтры")
-                            api.filters()
-                            log("фильтры готовы")
+                            api.upload() // отправка фото
+                            log("фото отправлено")
                         }
                     }
                 },
@@ -177,22 +177,23 @@ private const val RACE = "Так гонку ловят на практике —
     "вплотную прибавляют к общему count по миллиону раз. Гонка, которая у пользователя случилась бы раз в неделю, " +
     "проявится за секунду. Сколько из 4 000 000 дойдёт до count? Предскажи и запусти несколько раз."
 
-private const val TOKEN_RACE = "Четыре корутины отправки фото upload-1…upload-4 стартуют разом на главном потоке, " +
-    "и каждой нужен токен. api.token() — suspend-запрос к серверу на 0.5s: корутина ждёт, а поток свободен. " +
-    "Спасёт ли один поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
+private const val TOKEN_RACE = "Четыре отправки фото upload-1…upload-4 стартуют разом на главном потоке. Перед " +
+    "отправкой (api.upload(), 1s) нужен токен: api.token() — suspend-запрос на 0.5s, поток он не держит. Спасёт " +
+    "ли один поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
 
-private const val MUTEX = "Четыре фото photo-1…photo-4 открываются в редакторе на главном потоке. Каждому " +
-    "нужны фильтры с сервера (api.filters(), 1s), а для запроса — токен. Его берут под mutex.withLock, сервер " +
-    "выдаёт его за 0.5s. Сколько раз сходят за токеном и когда остальные три возьмутся за фильтры? Предскажи и " +
-    "запусти."
+private const val MUTEX = "Тот же опыт, что «Токен четыре раза»: четыре отправки фото upload-1…upload-4 на " +
+    "главном потоке, каждой нужен токен. Но проверка и загрузка токена теперь внутри mutex.withLock. Сколько раз " +
+    "сходят за токеном и когда остальные три начнут отправку? Предскажи и запусти."
 
-private const val ATOMIC = "Тот же стресс-тест: четыре корутины на Default по миллиону прибавлений. Но count — " +
-    "AtomicInteger, и единицу прибавляет incrementAndGet(), без замка. Сколько дойдёт до счётчика? Предскажи и " +
-    "запусти несколько раз."
+private const val ATOMIC =
+    "Тот же «Стресс-тест счётчика»: четыре корутины на Default по миллиону прибавлений. Но count — " +
+        "AtomicInteger, и единицу прибавляет incrementAndGet(), без замка. Сколько дойдёт до счётчика? Предскажи и " +
+        "запусти несколько раз."
 
-private const val ONE_THREAD = "Тот же стресс-тест: четыре корутины на Default по миллиону прибавлений. Но " +
-    "прибавляют только внутри withContext(single) — диспетчера, который пускает одну корутину за раз; за один " +
-    "заход — тысяча прибавлений. Сколько дойдёт до счётчика? Предскажи и запусти."
+private const val ONE_THREAD =
+    "Тот же «Стресс-тест счётчика»: четыре корутины на Default по миллиону прибавлений. Но " +
+        "прибавляют только внутри withContext(single) — диспетчера, который пускает одну корутину за раз; за один " +
+        "заход — тысяча прибавлений. Сколько дойдёт до счётчика? Предскажи и запусти."
 
 private const val SNAPSHOT = "Лента из 6 постов. Корутина экрана screen рисует их на главном потоке, по 100ms на " +
     "пост. Тем временем загрузка loader на IO добавляет посты. «Изменяемый» — лента в изменяемом списке, " +
