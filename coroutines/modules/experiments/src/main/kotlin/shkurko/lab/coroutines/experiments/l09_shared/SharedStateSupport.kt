@@ -29,6 +29,9 @@ class TokenApi(private val tracer: Tracer) {
 /** Фильтр размытия из сквозного примера: [time] вычислений, поток занят. */
 suspend fun Tracer.blur(time: Duration): Unit = cpuWork(time.inWholeMilliseconds)
 
+/** Держит поток [time] и не отпускает его другим корутинам — окно гонки между чтением и записью. */
+fun holdThread(time: Duration): Unit = Thread.sleep(time.inWholeMilliseconds)
+
 /** 4 корутины «filter-1…4» на [dispatcher] с одной и той же работой — по 10 фото каждая. */
 fun Tracer.workers(
     scope: CoroutineScope,

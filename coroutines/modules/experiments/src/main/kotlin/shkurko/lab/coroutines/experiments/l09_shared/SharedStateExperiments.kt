@@ -34,16 +34,16 @@ val sharedStateExperiments = ExperimentTopic(
                 logThreads = true,
                 description = RACE,
             ) {
-                var done = 0
+                var count = 0
                 val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
                         blur((30..70).random().milliseconds)
-                        val read = done // done++, растянутый:
-                        Thread.sleep(10) // окно для гонки
-                        done = read + 1
+                        val read = count // count++, растянутый
+                        holdThread(10.milliseconds)
+                        count = read + 1
                     }
                 }
-                logTotal(scope, jobs) { done }
+                logTotal(scope, jobs) { count }
             },
 
             Experiment(
@@ -71,14 +71,14 @@ val sharedStateExperiments = ExperimentTopic(
                 logThreads = true,
                 description = ATOMIC,
             ) {
-                val done = AtomicInteger()
+                val count = AtomicInteger()
                 val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
                         blur((30..70).random().milliseconds)
-                        done.incrementAndGet()
+                        count.incrementAndGet()
                     }
                 }
-                logTotal(scope, jobs) { done.get() }
+                logTotal(scope, jobs) { count.get() }
             },
 
             Experiment(
@@ -89,18 +89,18 @@ val sharedStateExperiments = ExperimentTopic(
             ) {
                 val single = Dispatchers.Default
                     .limitedParallelism(1)
-                var done = 0
+                var count = 0
                 val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
                         blur((30..70).random().milliseconds)
                         withContext(single) {
-                            val read = done
-                            Thread.sleep(10) // окно для гонки
-                            done = read + 1
+                            val read = count
+                            holdThread(10.milliseconds)
+                            count = read + 1
                         }
                     }
                 }
-                logTotal(scope, jobs) { done }
+                logTotal(scope, jobs) { count }
             },
 
             Experiment(
@@ -111,35 +111,35 @@ val sharedStateExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
                 steps = listOf(
                     ExperimentStep("Mutex") {
-                        var done = 0
+                        var count = 0
                         val mutex = Mutex()
                         val jobs = workers(scope, Dispatchers.Default) {
                             repeat(10) {
                                 mutex.withLock {
-                                    val read = done
-                                    Thread.sleep(50) // окно
-                                    done = read + 1
+                                    val read = count
+                                    holdThread(50.milliseconds)
+                                    count = read + 1
                                 }
                             }
                         }
-                        logTotal(scope, jobs) { done }
+                        logTotal(scope, jobs) { count }
                     },
                     ExperimentStep("ReentrantLock") {
-                        var done = 0
+                        var count = 0
                         val lock = ReentrantLock()
                         val jobs = workers(scope, Dispatchers.Default) {
                             repeat(10) {
                                 blocking("lock()") { lock.lock() }
                                 try {
-                                    val read = done
-                                    Thread.sleep(50) // окно
-                                    done = read + 1
+                                    val read = count
+                                    holdThread(50.milliseconds)
+                                    count = read + 1
                                 } finally {
                                     lock.unlock()
                                 }
                             }
                         }
-                        logTotal(scope, jobs) { done }
+                        logTotal(scope, jobs) { count }
                     },
                 ),
             ),
@@ -182,7 +182,8 @@ val sharedStateExperiments = ExperimentTopic(
                         val reader = name("reader")
                         scope.launch(Dispatchers.Default + reader) {
                             watch()
-                            feed.posts.forEach { Thread.sleep(100) }
+                            val posts = feed.posts
+                            posts.forEach { blur(100.milliseconds) }
                             log("прочитал все")
                         }
                         writer(scope) { feed.add(it) }
@@ -194,7 +195,7 @@ val sharedStateExperiments = ExperimentTopic(
                         scope.launch(Dispatchers.Default + reader) {
                             watch()
                             val posts = feed.posts
-                            posts.forEach { Thread.sleep(100) }
+                            posts.forEach { blur(100.milliseconds) }
                             log("прочитал постов: ${posts.size}")
                             log("в ленте уже ${feed.posts.size}")
                         }
@@ -207,25 +208,26 @@ val sharedStateExperiments = ExperimentTopic(
 }
 
 private const val RACE = "Фильтр для 40 фото: workers запускает четыре корутины filter-1…filter-4, у каждой 10 " +
-    "снимков. После фильтра blur корутина прибавляет единицу к done. Чтобы гонку было видно сразу, done++ " +
-    "растянут на 10ms. logTotal ждёт всех и пишет итог. Сколько из 40 дойдёт? Предскажи и " +
-    "запусти несколько раз."
+    "снимков. После фильтра blur корутина прибавляет единицу к общему count. count++ растянут, чтобы гонку " +
+    "было видно сразу. logTotal пишет итог. Сколько из 40 дойдёт? Предскажи и запусти несколько раз."
+
 private const val TOKEN_RACE = "Четыре корутины отправки фото upload-1…upload-4 стартуют разом на главном потоке, " +
     "и каждой нужен токен. api.token() — suspend-запрос к серверу на 0.5s: корутина ждёт, а поток свободен. " +
     "Спасёт ли один поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
 
 private const val MUTEX = "Тот же счётчик: filter-1…filter-4 на Default, logTotal пишет итог. Теперь растянутый " +
-    "done++ под замком: Mutex — замок корутин, ReentrantLock — замок потоков. Сколько дойдёт до счётчика? И как " +
+    "count++ под замком: Mutex — замок корутин, ReentrantLock — замок потоков. Сколько дойдёт до счётчика? И как " +
     "ждут остальные, пока одна внутри, — посмотри на таймлайне потоков. Предскажи и запусти."
 
-private const val ATOMIC = "Те же filter-1…filter-4 на Default, но done — AtomicInteger, и единицу прибавляет " +
+private const val ATOMIC = "Те же filter-1…filter-4 на Default, но count — AtomicInteger, и единицу прибавляет " +
     "incrementAndGet(): без замка, а растянуть этот шаг нельзя — он неделимый. Проверяем, хватит ли atomic для " +
     "одного числа. Сколько дойдёт до счётчика? Предскажи и запусти."
 
-private const val ONE_THREAD = "Те же filter-1…filter-4 на Default и тот же растянутый done++, что терял обновления " +
+private const val ONE_THREAD = "Те же filter-1…filter-4 на Default и тот же растянутый count++, что терял обновления " +
     "в опыте гонки. Только теперь его делают внутри withContext(single) — диспетчера, который пускает одну " +
     "корутину за раз. Спасёт ли он без замка? Сколько дойдёт до счётчика? Предскажи и запусти."
 
-private const val SNAPSHOT = "Лента из 6 постов. Фоновая корутина reader обходит её, по 100ms на пост, а загрузка " +
-    "writer раз в 150ms добавляет пост. «Изменяемый» — лента в mutableListOf, «Неизменяемый» — каждое добавление " +
-    "кладёт новую копию. В конце reader сравнит своё с лентой. Дойдёт ли reader до конца? Предскажи и запусти."
+private const val SNAPSHOT =
+    "Лента из 6 постов. Фоновая корутина reader готовит превью к каждому, по 100ms, а загрузка " +
+        "writer раз в 150ms добавляет пост. «Изменяемый» — лента в mutableListOf, «Неизменяемый» — добавление " +
+        "кладёт новую копию. В конце reader сравнит своё с лентой. Дойдёт ли reader до конца? Предскажи и запусти."
