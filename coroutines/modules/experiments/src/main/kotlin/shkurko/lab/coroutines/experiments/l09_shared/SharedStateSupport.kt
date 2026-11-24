@@ -1,10 +1,12 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -74,26 +76,47 @@ fun Tracer.logTotal(
     logPlain("ожидали ${spaced(expected)}, получили ${spaced(value())}")
 }
 
-/** Загрузка ленты на IO: три поста по одному раз в 150ms, пока экран рисует ленту. */
-fun Tracer.loader(
+/** Настройки с сервера: два размера сжатия, обновление переключает их без остановки. */
+val HD = PhotoSize(1920, 1080)
+val SD = PhotoSize(1280, 720)
+
+/**
+ * Обновления настроек с сервера: корутина «server» на Default раз за разом кладёт то [HD], то [SD], пока её
+ * не остановит [uploads]. Вплотную, как стресс-тест: смесь, редкая у пользователя, видна за секунду.
+ */
+fun Tracer.serverUpdates(
     scope: CoroutineScope,
-    add: (String) -> Unit,
-) = scope.launch(Dispatchers.IO + name("loader")) {
+    apply: (PhotoSize) -> Unit,
+): Job = scope.launch(Dispatchers.Default + name("server")) {
     watch()
-    repeat(3) { i ->
-        pause(150)
-        add("новый $i")
-        log("добавил пост")
+    while (isActive) {
+        apply(HD)
+        apply(SD)
     }
 }
 
-/** Отрисовка поста: 100ms работы на главном потоке. */
-suspend fun Tracer.draw(post: String) {
-    check(post.isNotEmpty())
-    cpuWork(DRAW_MS)
+/**
+ * Отправки «test-1…4» на Default: каждая миллион раз читает размер через [read] и считает смеси — ширину от одного
+ * размера, высоту от другого (1920×720). Когда закончат — остановить [updates] и записать итог в лог.
+ */
+fun Tracer.uploads(
+    scope: CoroutineScope,
+    updates: Job,
+    read: () -> PhotoSize,
+) = scope.launch {
+    val mixed = AtomicInteger()
+    workers(scope, Dispatchers.Default) {
+        repeat(READS / 4) {
+            val size = read()
+            if (size != HD && size != SD) mixed.incrementAndGet()
+        }
+    }.joinAll()
+    updates.cancel()
+    logPlain("смесей: ${spaced(mixed.get())} из ${spaced(READS)}")
 }
 
-private const val DRAW_MS = 100L
+/** Сколько раз все четыре отправки читают настройки. */
+private const val READS = 4_000_000
 
 /** 4000000 → «4 000 000»: так большое число читается с телефона. Пробел неразрывный — число не рвётся. */
 private fun spaced(number: Int): String = "%,d".format(Locale.ROOT, number).replace(',', '\u00A0')

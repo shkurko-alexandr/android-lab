@@ -142,29 +142,26 @@ val sharedStateExperiments = ExperimentTopic(
 
                 Experiment(
                     id = "immutable-snapshot",
-                    title = "Неизменяемый снимок",
+                    title = "Настройки с сервера",
+                    logThreads = true,
                     description = SNAPSHOT,
-                    timeline = Timeline(startWindow = 2.seconds),
                     steps = listOf(
-                        ExperimentStep("Изменяемый") {
-                            val posts = MutableList(6) { "пост $it" }
-                            loader(scope) { posts += it }
-                            scope.launch(name("screen")) {
-                                watch()
-                                posts.forEach { draw(it) }
-                                log("нарисовал все")
+                        ExperimentStep("Изменяемые") {
+                            val settings = MutablePhotoSize(1920, 1080)
+                            val updates = serverUpdates(scope) { new ->
+                                settings.width = new.width
+                                settings.height = new.height
+                            }
+                            uploads(scope, updates) {
+                                PhotoSize(settings.width, settings.height)
                             }
                         },
-                        ExperimentStep("Неизменяемый") {
-                            var posts = List(6) { "пост $it" }
-                            loader(scope) { posts = posts + it }
-                            scope.launch(name("screen")) {
-                                watch()
-                                val shown = posts
-                                shown.forEach { draw(it) }
-                                log("нарисовал ${shown.size}")
-                                log("в ленте уже ${posts.size}")
+                        ExperimentStep("Неизменяемые") {
+                            var settings = PhotoSize(1920, 1080)
+                            val updates = serverUpdates(scope) { new ->
+                                settings = new
                             }
+                            uploads(scope, updates) { settings }
                         },
                     ),
                 ),
@@ -195,6 +192,6 @@ private const val ONE_THREAD =
         "прибавляют только внутри withContext(single) — диспетчера, который пускает одну корутину за раз; за один " +
         "заход — тысяча прибавлений. Сколько дойдёт до счётчика? Предскажи и запусти."
 
-private const val SNAPSHOT = "Лента из 6 постов. Корутина экрана screen рисует их на главном потоке, по 100ms на " +
-    "пост. Тем временем загрузка loader на IO добавляет посты. «Изменяемый» — лента в изменяемом списке, " +
-    "«Неизменяемый» — каждое добавление делает новую копию. Дорисует ли screen ленту? Предскажи и запусти."
+private const val SNAPSHOT = "Тоже стресс-тест. Фото сжимают до размера из настроек: 1920×1080 или 1280×720. " +
+    "Корутина server всё время меняет размер, отправки test-1…4 читают его по миллиону раз. «Изменяемые» — поля " +
+    "меняют по одному, «Неизменяемые» — объект целиком. Будет ли смесь вроде 1920×720? Предскажи и запусти."

@@ -116,7 +116,7 @@ flowchart TD
   L11 --> L24
   L24 --> L25
   L13 --> L26
-  L25 --> L26
+  L24 --> L26
   L10 --> L27
   L15 --> L28
   L27 --> L28
@@ -231,7 +231,7 @@ flowchart LR
 | 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
 | 24 | Общее изменяемое состояние | общее изменяемое состояние, гонка | главный поток (1), поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), диспетчер (11), Dispatchers.Default (11) |
 | 25 | Atomic и Mutex | atomic, Mutex | главный поток (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), диспетчер (11), Dispatchers.Default (11), общее изменяемое состояние (24), гонка (24) |
-| 26 | Один поток и неизменяемые данные | один поток, неизменяемые данные | главный поток (1), колбэк (3), корутина (4), suspend-функция (4), scope (5), launch (5), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), withContext (11), Dispatchers.Main (11), limitedParallelism (13), общее изменяемое состояние (24), гонка (24), Mutex (25) |
+| 26 | Один поток и неизменяемые данные | один поток, неизменяемые данные | главный поток (1), корутина (4), suspend-функция (4), scope (5), Dispatchers.Default (11), диспетчер (11), withContext (11), Dispatchers.IO (11), limitedParallelism (13), общее изменяемое состояние (24), гонка (24) |
 | 27 | Холодный Flow | Flow | suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), CoroutineName (10) |
 | 28 | Операторы | операторы Flow | delay (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), чистка в finally (15), Flow (27) |
 | 29 | flowOn | flowOn | блокирующий вызов (2), корутина (4), delay (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10), диспетчер (11), Dispatchers.IO (11), withContext (11), Flow (27) |

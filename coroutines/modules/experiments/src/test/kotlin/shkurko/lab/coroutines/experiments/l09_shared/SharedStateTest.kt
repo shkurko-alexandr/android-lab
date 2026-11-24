@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 
 class SharedStateTest {
 
@@ -104,32 +103,6 @@ class SharedStateTest {
         testScheduler.advanceUntilIdle()
 
         assertEquals(1, cache.loads)
-    }
-
-    @Test
-    fun mutableFeedFailsWhenPostAddedDuringIteration() {
-        val feed = MutableFeed()
-        repeat(3) { feed.add("пост $it") }
-
-        assertThrows<ConcurrentModificationException> {
-            for (post in feed.items) feed.add("новый")
-        }
-    }
-
-    @Test
-    fun snapshotFeedKeepsReaderSnapshotWhilePostsAreAdded() {
-        val feed = SnapshotFeed()
-        repeat(3) { feed.add("пост $it") }
-
-        val snapshot = feed.items
-        var read = 0
-        for (post in snapshot) {
-            feed.add("новый")
-            read++
-        }
-
-        assertEquals(3, read)
-        assertEquals(6, feed.items.size)
     }
 
     // Тест-исследование: Mutex не реентерабельный.

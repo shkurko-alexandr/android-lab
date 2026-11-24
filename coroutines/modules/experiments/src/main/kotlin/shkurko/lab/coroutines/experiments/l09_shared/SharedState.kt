@@ -88,25 +88,14 @@ class UnsafeTokenCache(
     }
 }
 
-/** Лента в изменяемом списке: пока один обходит, другой добавляет — обход падает. */
-class MutableFeed {
-    val items = mutableListOf<String>()
+/** Размер сжатия фото, поля меняют по одному: читатель между двумя записями увидит смесь. */
+class MutablePhotoSize(
+    var width: Int,
+    var height: Int,
+)
 
-    fun add(post: String) {
-        items += post
-    }
-}
-
-/**
- * Лента на неизменяемых списках: add кладёт новую копию, а читатель обходит свой снимок — его никто не меняет.
- * Писатель здесь один; несколько писателей — через атомарную замену ссылки.
- */
-class SnapshotFeed {
-    @Volatile // новую ссылку видят все потоки
-    var items: List<String> = emptyList()
-        private set
-
-    fun add(post: String) {
-        items = items + post
-    }
-}
+/** Размер сжатия фото без изменений: новый размер — новый объект, и взявший старый прочитает его целым. */
+data class PhotoSize(
+    val width: Int,
+    val height: Int,
+)
