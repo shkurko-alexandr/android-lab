@@ -88,7 +88,7 @@ internal class ExperimentsScreenState(
     /** Экран пересоздали (поворот) посреди опыта — следить за его концом заново, по кадрам нового экрана. */
     fun resumeWatch() = control.resume(scope) { withFrameMillis { } }
 
-    /** Нажали кнопку опыта на [page]: шаг запускается, экран переключается туда, где виден результат. */
+    /** Нажали кнопку опыта на [page]: шаг запускается; с кода экран переключается туда, где виден результат. */
     fun press(page: TopicPage.Experiment, markRan: (step: Int) -> Unit) {
         val experiment = experiments[page.index]
         control.press(
@@ -99,7 +99,7 @@ internal class ExperimentsScreenState(
             beforeRun = { repeat(2) { withFrameMillis { } } },
             poll = { withFrameMillis { } },
         )
-        selected = experiment.tabAfterRun
+        selected = experiment.tabAfterRun(from = selected)
     }
 
     fun toPage(target: TopicPage) = move(pages.indexOf(target))

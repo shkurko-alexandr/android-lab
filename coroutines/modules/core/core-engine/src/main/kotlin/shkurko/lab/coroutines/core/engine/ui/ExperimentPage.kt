@@ -197,8 +197,14 @@ internal enum class Tab { Code, Timeline, Log }
 /** Вкладки опыта: у опыта без таймлайна — только код и лог. */
 internal val Experiment.tabs: List<Tab> get() = if (timeline != null) Tab.entries else listOf(Tab.Code, Tab.Log)
 
-/** Куда переключиться после запуска: на таймлайн, а у опыта без него — на лог. */
-internal val Experiment.tabAfterRun: Tab get() = if (timeline != null) Tab.Timeline else Tab.Log
+/**
+ * Куда переключиться после запуска со вкладки [from]: с кода — на таймлайн, а у опыта без него — на лог. С лога и
+ * таймлайна никуда не уходим: в опытах на гонки смотрят, как пишется лог.
+ */
+internal fun Experiment.tabAfterRun(from: Tab): Tab = when (val tab = shown(from)) {
+    Tab.Code -> if (timeline != null) Tab.Timeline else Tab.Log
+    else -> tab
+}
 
 /** Выбранная вкладка [tab] у этого опыта; таймлайна у него нет — лог. */
 internal fun Experiment.shown(tab: Tab): Tab = if (tab in tabs) tab else Tab.Log
