@@ -112,7 +112,7 @@ class SharedStateTest {
         repeat(3) { feed.add("пост $it") }
 
         assertThrows<ConcurrentModificationException> {
-            for (post in feed.posts) feed.add("новый")
+            for (post in feed.items) feed.add("новый")
         }
     }
 
@@ -121,7 +121,7 @@ class SharedStateTest {
         val feed = SnapshotFeed()
         repeat(3) { feed.add("пост $it") }
 
-        val snapshot = feed.posts
+        val snapshot = feed.items
         var read = 0
         for (post in snapshot) {
             feed.add("новый")
@@ -129,7 +129,7 @@ class SharedStateTest {
         }
 
         assertEquals(3, read)
-        assertEquals(6, feed.posts.size)
+        assertEquals(6, feed.items.size)
     }
 
     // Тест-исследование: Mutex не реентерабельный.

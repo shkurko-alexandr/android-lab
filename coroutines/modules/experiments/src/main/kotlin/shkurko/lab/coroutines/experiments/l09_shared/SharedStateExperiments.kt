@@ -1,8 +1,6 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
@@ -14,7 +12,6 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
-import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.name
 
@@ -71,12 +68,12 @@ val sharedStateExperiments = ExperimentTopic(
             ) {
                 val count = AtomicInteger()
                 val jobs = workers(scope, Dispatchers.Default) {
-                    repeat(10) {
-                        blur((30..70).random().milliseconds)
+                    // миллион пикселей фото
+                    repeat(1_000_000) {
                         count.incrementAndGet()
                     }
                 }
-                logTotal(scope, jobs) { count.get() }
+                logTotal(scope, jobs, 4_000_000) { count.get() }
             },
 
             Experiment(
@@ -89,58 +86,35 @@ val sharedStateExperiments = ExperimentTopic(
                     .limitedParallelism(1)
                 var count = 0
                 val jobs = workers(scope, Dispatchers.Default) {
-                    repeat(10) {
-                        blur((30..70).random().milliseconds)
-                        withContext(single) {
-                            val read = count
-                            holdThread(10.milliseconds)
-                            count = read + 1
-                        }
+                    // 1000 строк по 1000 пикселей
+                    repeat(1_000) {
+                        withContext(single) { count += 1_000 }
                     }
                 }
-                logTotal(scope, jobs) { count }
+                logTotal(scope, jobs, 4_000_000) { count }
             },
 
             Experiment(
                 id = "mutex",
-                title = "Mutex против lock",
-                logThreads = true,
+                title = "Токен под Mutex",
                 description = MUTEX,
-                timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
-                steps = listOf(
-                    ExperimentStep("Mutex") {
-                        var count = 0
-                        val mutex = Mutex()
-                        val jobs = workers(scope, Dispatchers.Default) {
-                            repeat(10) {
-                                mutex.withLock {
-                                    val read = count
-                                    holdThread(50.milliseconds)
-                                    count = read + 1
-                                }
+                timeline = Timeline(startWindow = 2.seconds),
+            ) {
+                val mutex = Mutex()
+                var saved: String? = null
+                repeat(4) { i ->
+                    scope.launch(name("upload-${i + 1}")) {
+                        watch()
+                        mutex.withLock {
+                            if (saved == null) {
+                                log("токена нет, иду на сервер")
+                                saved = api.token()
                             }
                         }
-                        logTotal(scope, jobs) { count }
-                    },
-                    ExperimentStep("ReentrantLock") {
-                        var count = 0
-                        val lock = ReentrantLock()
-                        val jobs = workers(scope, Dispatchers.Default) {
-                            repeat(10) {
-                                blocking("lock()") { lock.lock() }
-                                try {
-                                    val read = count
-                                    holdThread(50.milliseconds)
-                                    count = read + 1
-                                } finally {
-                                    lock.unlock()
-                                }
-                            }
-                        }
-                        logTotal(scope, jobs) { count }
-                    },
-                ),
-            ),
+                        log("токен есть, отправляю")
+                    }
+                }
+            },
 
             Experiment(
                 id = "nested-lock",
@@ -175,29 +149,24 @@ val sharedStateExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
                     ExperimentStep("Изменяемый") {
-                        val feed = MutableFeed()
-                        repeat(6) { feed.add("пост $it") }
-                        val reader = name("reader")
-                        scope.launch(Dispatchers.Default + reader) {
+                        val posts = MutableList(6) { "пост $it" }
+                        loader(scope) { posts += it }
+                        scope.launch(name("screen")) {
                             watch()
-                            val posts = feed.posts
-                            posts.forEach { blur(100.milliseconds) }
-                            log("прочитал все")
+                            posts.forEach { draw(it) }
+                            log("нарисовал все")
                         }
-                        writer(scope) { feed.add(it) }
                     },
                     ExperimentStep("Неизменяемый") {
-                        val feed = SnapshotFeed()
-                        repeat(6) { feed.add("пост $it") }
-                        val reader = name("reader")
-                        scope.launch(Dispatchers.Default + reader) {
+                        var posts = List(6) { "пост $it" }
+                        loader(scope) { posts = posts + it }
+                        scope.launch(name("screen")) {
                             watch()
-                            val posts = feed.posts
-                            posts.forEach { blur(100.milliseconds) }
-                            log("прочитал постов: ${posts.size}")
-                            log("в ленте уже ${feed.posts.size}")
+                            val shown = posts
+                            shown.forEach { draw(it) }
+                            log("нарисовал ${shown.size}")
+                            log("в ленте уже ${posts.size}")
                         }
-                        writer(scope) { feed.add(it) }
                     },
                 ),
             ),
@@ -214,19 +183,18 @@ private const val TOKEN_RACE = "Четыре корутины отправки �
     "и каждой нужен токен. api.token() — suspend-запрос к серверу на 0.5s: корутина ждёт, а поток свободен. " +
     "Спасёт ли один поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
 
-private const val MUTEX = "Тот же счётчик: filter-1…filter-4 на Default, logTotal пишет итог. Теперь растянутый " +
-    "count++ под замком: Mutex — замок корутин, ReentrantLock — замок потоков. Сколько дойдёт до счётчика? И как " +
-    "ждут остальные, пока одна внутри, — посмотри на таймлайне потоков. Предскажи и запусти."
+private const val MUTEX = "Снова четыре отправки фото upload-1…upload-4 на главном потоке, и каждой нужен токен. " +
+    "Теперь проверка и загрузка — внутри mutex.withLock. api.token() — запрос к серверу на 0.5s. Сколько раз " +
+    "сходят за токеном и когда отправят фото остальные три? Предскажи и запусти."
 
-private const val ATOMIC = "Те же filter-1…filter-4 на Default, но count — AtomicInteger, и единицу прибавляет " +
-    "incrementAndGet(): без замка, а растянуть этот шаг нельзя — он неделимый. Проверяем, хватит ли atomic для " +
-    "одного числа. Сколько дойдёт до счётчика? Предскажи и запусти."
+private const val ATOMIC = "Тот же прогресс по пикселям, что в опыте гонки: filter-1…filter-4 на Default, у " +
+    "каждой миллион пикселей. Но count — AtomicInteger, и единицу прибавляет incrementAndGet(), без замка. " +
+    "Сколько дойдёт до счётчика? Предскажи и запусти несколько раз."
 
-private const val ONE_THREAD = "Те же filter-1…filter-4 на Default и тот же растянутый count++, что терял обновления " +
-    "в опыте гонки. Только теперь его делают внутри withContext(single) — диспетчера, который пускает одну " +
-    "корутину за раз. Спасёт ли он без замка? Сколько дойдёт до счётчика? Предскажи и запусти."
+private const val ONE_THREAD = "Тот же прогресс по пикселям: filter-1…filter-4 на Default, у каждой 1000 строк по " +
+    "1000 пикселей. После строки корутина прибавляет к count, но только внутри withContext(single) — диспетчера, " +
+    "который пускает одну корутину за раз. Сколько дойдёт до счётчика? Предскажи и запусти."
 
-private const val SNAPSHOT =
-    "Лента из 6 постов. Фоновая корутина reader готовит превью к каждому, по 100ms, а загрузка " +
-        "writer раз в 150ms добавляет пост. «Изменяемый» — лента в mutableListOf, «Неизменяемый» — добавление " +
-        "кладёт новую копию. В конце reader сравнит своё с лентой. Дойдёт ли reader до конца? Предскажи и запусти."
+private const val SNAPSHOT = "Лента из 6 постов. Корутина экрана screen рисует их на главном потоке, по 100ms на " +
+    "пост. Тем временем загрузка loader на IO добавляет посты. «Изменяемый» — лента в изменяемом списке, " +
+    "«Неизменяемый» — каждое добавление делает новую копию. Дорисует ли screen ленту? Предскажи и запусти."

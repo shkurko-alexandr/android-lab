@@ -90,10 +90,10 @@ class UnsafeTokenCache(
 
 /** Лента в изменяемом списке: пока один обходит, другой добавляет — обход падает. */
 class MutableFeed {
-    val posts = mutableListOf<String>()
+    val items = mutableListOf<String>()
 
     fun add(post: String) {
-        posts += post
+        items += post
     }
 }
 
@@ -103,10 +103,10 @@ class MutableFeed {
  */
 class SnapshotFeed {
     @Volatile // новую ссылку видят все потоки
-    var posts: List<String> = emptyList()
+    var items: List<String> = emptyList()
         private set
 
     fun add(post: String) {
-        posts = posts + post
+        items = items + post
     }
 }

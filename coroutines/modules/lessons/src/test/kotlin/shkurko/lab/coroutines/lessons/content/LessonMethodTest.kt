@@ -176,7 +176,7 @@ private object MethodDebt {
     val noPrediction: Set<Int> = (27..46).toSet()
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
-    val longCode: Set<Int> = setOf(26, 32, 33, 37, 41, 42, 43)
+    val longCode: Set<Int> = setOf(32, 33, 37, 41, 42, 43)
 
     /** `Код` в тексте карточки длиннее предела (CARDS.md, «Код, `id`, оформление»): правится при проходе модуля. */
     val longInlineCode: Set<Int> =

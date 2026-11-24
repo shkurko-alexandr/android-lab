@@ -28,7 +28,7 @@ val syncTopic = TheoryTopic(
                     }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(25, "Починка гонки через Mutex: ждущие корутины — пунктир, а не штриховка"),
+                lessonLink(25, "Mutex: за токеном ходит одна корутина, остальные ждут"),
             ),
         ),
         TheoryCard(
@@ -47,7 +47,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(25, "Гонка за общий счётчик и три способа её починить"),
+                lessonLink(25, "AtomicInteger: прогресс без потерь"),
             ),
         ),
         TheoryCard(
@@ -143,7 +143,7 @@ val syncTopic = TheoryTopic(
                 // saveLocked — без своего лока
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(25, "Повторный withLock зависает"),
+                lessonLink(25, "Mutex: замок для корутин"),
             ),
         ),
         TheoryCard(
