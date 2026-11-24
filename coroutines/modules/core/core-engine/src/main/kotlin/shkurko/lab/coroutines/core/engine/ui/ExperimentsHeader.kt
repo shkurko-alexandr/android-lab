@@ -66,7 +66,7 @@ internal fun ExperimentTopBarActions(onHome: (() -> Unit)?, counter: @Composable
 }
 
 @Composable
-private fun HomeButton(onHome: (() -> Unit)?) {
+internal fun HomeButton(onHome: (() -> Unit)?) {
     if (onHome == null) return
     IconButton(onClick = onHome) {
         Icon(LabIcons.Home, contentDescription = "На главный", tint = MaterialTheme.colorScheme.onSurfaceVariant)

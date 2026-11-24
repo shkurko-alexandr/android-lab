@@ -42,7 +42,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  * [stepIds] — шаги темы для прогресса: у опытов — опыты, у урока — ещё и карточки.
  * Уроки одного модуля — тот же экран: [title] и [hint] модуля, [overline] — путь к списку модулей, без сброса
- * ([canReset]): он сбросил бы все модули.
+ * ([canReset]): он сбросил бы все модули. [onHome] — домик в шапке, null — без него.
  */
 @Composable
 fun ExperimentTopicsScreen(
@@ -58,6 +58,7 @@ fun ExperimentTopicsScreen(
     hint: String = kind.hint,
     overline: (@Composable () -> Unit)? = null,
     canReset: Boolean = true,
+    onHome: (() -> Unit)? = null,
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
@@ -68,6 +69,7 @@ fun ExperimentTopicsScreen(
         onBack = onBack,
         overline = overline,
         actions = {
+            HomeButton(onHome)
             if (canReset) {
                 IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
                     Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")

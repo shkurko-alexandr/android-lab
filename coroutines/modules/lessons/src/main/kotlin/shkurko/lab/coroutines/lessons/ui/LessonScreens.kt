@@ -42,7 +42,7 @@ import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryCardView
 
-/** Уроки модуля с прогрессом — тем же экраном, что «Опыты»; путь наверху ведёт к модулям. */
+/** Уроки модуля с прогрессом — тем же экраном, что «Опыты»; путь наверху ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
     ExperimentTopicsScreen(
@@ -56,6 +56,7 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
         hint = module.subtitle,
         overline = { PathLine(listOf(Crumb(TopicKind.Lesson.listTitle, nav::back))) },
         canReset = false,
+        onHome = { nav.backTo(Route.Home) },
     )
 }
 
