@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
 
@@ -18,21 +19,46 @@ val Tracer.api: TokenApi get() = TokenApi(this)
 /** Сколько сервер выдаёт токен. */
 const val TOKEN_MS = 500L
 
-/** Запрос токена — на таймлайне приостановка с подписью «api.token()». */
+/** Запрос токена и фильтров — на таймлайне приостановки с подписями «api.token()», «api.filters()». */
 class TokenApi(private val tracer: Tracer) {
     suspend fun token(): String {
         tracer.pause(TOKEN_MS, "api.token()")
         return "token"
     }
+
+    suspend fun filters(): List<String> {
+        tracer.pause(FILTERS_MS, "api.filters()")
+        return listOf("blur", "sepia")
+    }
+
+    private companion object {
+        const val FILTERS_MS = 1_000L
+    }
 }
 
-/** 4 корутины «filter-1…4» на [dispatcher] с одной и той же работой. */
+/**
+ * `mutex.withLock` в опытах темы: ожидание замка видно на таймлайне пунктиром «lock». Сам `Mutex` трассировке
+ * не сообщает, что корутина ждёт, и ждущая рисовалась бы сплошной полосой «работает». Опыты открывают этот
+ * класс через `with`, и его `withLock` выигрывает у библиотечного — код на вкладке «Код» тот же.
+ */
+class LockTrace(private val tracer: Tracer) {
+    suspend fun <T> Mutex.withLock(action: suspend () -> T): T {
+        tracer.suspended("lock") { lock() }
+        try {
+            return action()
+        } finally {
+            unlock()
+        }
+    }
+}
+
+/** 4 корутины «worker-1…4» на [dispatcher] с одной и той же работой. */
 fun Tracer.workers(
     scope: CoroutineScope,
     dispatcher: CoroutineDispatcher,
     work: suspend () -> Unit,
 ): List<Job> = List(4) { i ->
-    scope.launch(dispatcher + name("filter-${i + 1}")) {
+    scope.launch(dispatcher + name("worker-${i + 1}")) {
         watch()
         work()
     }

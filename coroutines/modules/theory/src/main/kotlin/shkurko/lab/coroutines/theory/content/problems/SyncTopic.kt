@@ -47,7 +47,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(25, "AtomicInteger: прогресс без потерь"),
+                lessonLink(25, "AtomicInteger: стресс-тест без потерь"),
             ),
         ),
         TheoryCard(
