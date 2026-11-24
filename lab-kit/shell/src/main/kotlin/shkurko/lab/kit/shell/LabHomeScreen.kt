@@ -69,7 +69,7 @@ import shkurko.lab.kit.theory.readCount
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
  * ([Theory.title]), [more] — разделы под ней и внизу мелкими строками — очередь отзывов и имя для них.
- * Скрытый сброс всего прогресса — двойной тап по названию ([ConfirmTap]): теория и оценки — здесь,
+ * Скрытый сброс всего прогресса — удержание названия 6 секунд ([holdToConfirm]): теория и оценки — здесь,
  * свой прогресс курса (уроки) — [onResetProgress].
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -173,7 +173,7 @@ private fun LabShellScope.HomeTopBar(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val confirm = remember { ConfirmTap() }
+    val holdToast = remember { SingleToast() }
     val buildToast = remember { SingleToast() }
     val resetAll by rememberUpdatedState(onResetAll)
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
@@ -197,14 +197,24 @@ private fun LabShellScope.HomeTopBar(
                 // без ряби и подписи: сброс скрытый, о нём знает владелец; результат видно по плиткам
                 Box(
                     Modifier.height(COLLAPSED_HEIGHT).pointerInput(Unit) {
-                        detectTapGestures {
-                            if (confirm.tap()) {
-                                resetAll()
-                            } else {
-                                Toast.makeText(context, "Нажмите ещё раз, чтобы сбросить прогресс", Toast.LENGTH_SHORT)
-                                    .show()
-                            }
-                        }
+                        detectTapGestures(
+                            onPress = {
+                                val hold = scope.launch {
+                                    holdToConfirm(
+                                        RESET_HOLD_SECONDS,
+                                        onTick = { holdToast.show(context, "Удерживайте для сброса прогресса: $it") },
+                                    ) {
+                                        holdToast.show(context, "Прогресс сброшен")
+                                        resetAll()
+                                    }
+                                }
+                                tryAwaitRelease()
+                                if (hold.isActive) {
+                                    hold.cancel()
+                                    holdToast.cancel()
+                                }
+                            },
+                        )
                     },
                     contentAlignment = Alignment.CenterStart,
                 ) {
@@ -317,7 +327,15 @@ private class SingleToast {
         shown?.cancel()
         shown = Toast.makeText(context, text, Toast.LENGTH_SHORT).apply { show() }
     }
+
+    fun cancel() {
+        shown?.cancel()
+        shown = null
+    }
 }
+
+/** Сколько держать палец на названии, чтобы сбросить весь прогресс: случайное касание не должно его стереть. */
+private const val RESET_HOLD_SECONDS = 6
 
 /** «2026.11.23 20:12» — по часам телефона; у сборки из IDE времени нет. */
 internal fun buildTimeLabel(buildTime: Long, zone: ZoneId = ZoneId.systemDefault()): String? =
