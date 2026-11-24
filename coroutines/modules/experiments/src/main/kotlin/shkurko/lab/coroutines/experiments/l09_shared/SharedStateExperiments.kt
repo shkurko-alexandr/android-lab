@@ -32,10 +32,10 @@ val sharedStateExperiments = ExperimentTopic(
                     description = RACE,
                 ) {
                     var count = 0
-                    val jobs = workers(scope, Dispatchers.Default) {
+                    val jobs = workers(Dispatchers.Default) {
                         repeat(1_000_000) { count++ }
                     }
-                    logTotal(scope, jobs, 4_000_000) { count }
+                    logTotal(jobs, 4_000_000) { count }
                 },
 
                 Experiment(
@@ -46,7 +46,7 @@ val sharedStateExperiments = ExperimentTopic(
                 ) {
                     var saved: String? = null
                     repeat(4) { i ->
-                        scope.launch(name("upload-${i + 1}")) {
+                        scope.launch(name("upload", i)) {
                             watch()
                             if (saved == null) { // проверить
                                 log("токена нет, иду на сервер")
@@ -65,12 +65,12 @@ val sharedStateExperiments = ExperimentTopic(
                     description = ATOMIC,
                 ) {
                     val count = AtomicInteger()
-                    val jobs = workers(scope, Dispatchers.Default) {
+                    val jobs = workers(Dispatchers.Default) {
                         repeat(1_000_000) {
                             count.incrementAndGet()
                         }
                     }
-                    logTotal(scope, jobs, 4_000_000) { count.get() }
+                    logTotal(jobs, 4_000_000) { count.get() }
                 },
 
                 Experiment(
@@ -82,7 +82,7 @@ val sharedStateExperiments = ExperimentTopic(
                     val single = Dispatchers.Default
                         .limitedParallelism(1)
                     var count = 0
-                    val jobs = workers(scope, Dispatchers.Default) {
+                    val jobs = workers(Dispatchers.Default) {
                         repeat(1_000) {
                             // за один заход — тысяча прибавлений
                             withContext(single) {
@@ -90,7 +90,7 @@ val sharedStateExperiments = ExperimentTopic(
                             }
                         }
                     }
-                    logTotal(scope, jobs, 4_000_000) { count }
+                    logTotal(jobs, 4_000_000) { count }
                 },
 
                 Experiment(
@@ -102,7 +102,7 @@ val sharedStateExperiments = ExperimentTopic(
                     val mutex = Mutex()
                     var saved: String? = null
                     repeat(4) { i ->
-                        scope.launch(name("upload-${i + 1}")) {
+                        scope.launch(name("upload", i)) {
                             watch()
                             mutex.withLock {
                                 if (saved == null) { // проверить
@@ -142,26 +142,28 @@ val sharedStateExperiments = ExperimentTopic(
 
                 Experiment(
                     id = "immutable-snapshot",
-                    title = "Настройки с сервера",
-                    logThreads = true,
+                    title = "Смена валюты",
                     description = SNAPSHOT,
+                    timeline = Timeline(startWindow = 2.seconds),
                     steps = listOf(
                         ExperimentStep("Изменяемые") {
-                            val settings = MutablePhotoSize(1920, 1080)
-                            val updates = serverUpdates(scope) { new ->
-                                settings.width = new.width
-                                settings.height = new.height
-                            }
-                            uploads(scope, updates) {
-                                PhotoSize(settings.width, settings.height)
+                            val price = MutablePrice(9_000, "₽")
+                            screen { "${price.amount} ${price.currency}" }
+                            scope.launch(name("switch")) {
+                                watch()
+                                price.currency = "$"
+                                val rate = api.rate()
+                                price.amount = price.amount / rate
                             }
                         },
                         ExperimentStep("Неизменяемые") {
-                            var settings = PhotoSize(1920, 1080)
-                            val updates = serverUpdates(scope) { new ->
-                                settings = new
+                            var price = Price(9_000, "₽")
+                            screen { "${price.amount} ${price.currency}" }
+                            scope.launch(name("switch")) {
+                                watch()
+                                val rate = api.rate()
+                                price = Price(price.amount / rate, "$")
                             }
-                            uploads(scope, updates) { settings }
                         },
                     ),
                 ),
@@ -192,6 +194,7 @@ private const val ONE_THREAD =
         "прибавляют только внутри withContext(single) — диспетчера, который пускает одну корутину за раз; за один " +
         "заход — тысяча прибавлений. Сколько дойдёт до счётчика? Предскажи и запусти."
 
-private const val SNAPSHOT = "Тоже стресс-тест. Фото сжимают до размера из настроек: 1920×1080 или 1280×720. " +
-    "Корутина server всё время меняет размер, отправки test-1…4 читают его по миллиону раз. «Изменяемые» — поля " +
-    "меняют по одному, «Неизменяемые» — объект целиком. Будет ли смесь вроде 1920×720? Предскажи и запусти."
+private const val SNAPSHOT = "Корзина на 9000 ₽, пользователь переключил валюту на доллары. Корутина switch " +
+    "грузит курс api.rate() (1s) и пересчитывает сумму, а screen показывает её раз в 300ms. «Изменяемые» — " +
+    "поля меняют по одному, «Неизменяемые» — цену целиком. Что увидит пользователь, пока грузится курс? " +
+    "Предскажи и запусти."

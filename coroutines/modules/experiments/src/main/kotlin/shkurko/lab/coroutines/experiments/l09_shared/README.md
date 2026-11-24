@@ -24,15 +24,15 @@
 
 1. Теория, «Устранение проблем» → синхронизация: Race condition, Mutex, atomic, thread confinement.
 2. Открой `SharedState.kt` — что изучаем: `UnsafeCounter`, `MutexCounter`, `AtomicCounter`, `ConfinedCounter`,
-   `UnsafeTokenCache`, `MutablePhotoSize` и `PhotoSize`.
-   Опыты экрана — в `SharedStateExperiments.kt`, подставки (`workers`, `logTotal`, `api`, `serverUpdates`, `uploads`) — в `SharedStateSupport.kt`.
+   `UnsafeTokenCache`, `MutablePrice` и `Price`.
+   Опыты экрана — в `SharedStateExperiments.kt`, подставки (`workers`, `logTotal`, `api`, `screen`) — в `SharedStateSupport.kt`.
 3. В приложении по каждому опыту: прочитай описание → **предскажи** итог в логе → запусти → сравни.
    - «Стресс-тест счётчика»: четыре корутины по миллиону `count++` — итог меньше 4 000 000 и скачет.
    - «Токен четыре раза»: «проверить и сделать» — тоже гонка, даже на одном главном потоке.
    - «Токен под Mutex»: за токеном ходит одна корутина, остальные ждут пунктиром «lock», потом все отправляют фото.
    - «Счётчик на atomic» и «Один поток»: ровно 4 000 000.
    - «withLock дважды»: пунктир не кончается, пока не нажмёшь «Отменить всё».
-   - «Настройки с сервера»: изменяемые поля читаются смесью вроде 1920×720, неизменяемый объект — всегда целым.
+   - «Смена валюты»: пока грузится курс, изменяемая цена показывает «9000 $», неизменяемая — «9000 ₽», потом «100 $».
 4. Тесты `SharedStateTest.kt`: гонка воспроизводится на настоящих потоках `Dispatchers.Default` — в `runTest`
    всё на одном потоке и гонки не будет.
 5. Playground `l09/L09_Shared.kt` — гонка и три починки в консоли.

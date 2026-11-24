@@ -88,14 +88,14 @@ class UnsafeTokenCache(
     }
 }
 
-/** Размер сжатия фото, поля меняют по одному: читатель между двумя записями увидит смесь. */
-class MutablePhotoSize(
-    var width: Int,
-    var height: Int,
+/** Цена в корзине, поля меняют по одному: между двумя присваиваниями читатель увидит новую валюту со старой суммой. */
+class MutablePrice(
+    var amount: Int,
+    var currency: String,
 )
 
-/** Размер сжатия фото без изменений: новый размер — новый объект, и взявший старый прочитает его целым. */
-data class PhotoSize(
-    val width: Int,
-    val height: Int,
+/** Цена без изменений: новую готовят целиком и кладут одним присваиванием — читатель видит старую или новую. */
+data class Price(
+    val amount: Int,
+    val currency: String,
 )

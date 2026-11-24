@@ -1,15 +1,12 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
 
@@ -21,7 +18,7 @@ val Tracer.api: TokenApi get() = TokenApi(this)
 /** Сколько сервер выдаёт токен. */
 const val TOKEN_MS = 500L
 
-/** Сервер отправки фото: токен и сама отправка — на таймлайне приостановки «api.token()», «api.upload()». */
+/** Сервер для опытов: токен, отправка фото и курс валюты — на таймлайне приостановки «api.token()» и т. п. */
 class TokenApi(private val tracer: Tracer) {
     suspend fun token(): String {
         tracer.pause(TOKEN_MS, "api.token()")
@@ -32,8 +29,15 @@ class TokenApi(private val tracer: Tracer) {
         tracer.pause(UPLOAD_MS, "api.upload()")
     }
 
+    /** Сколько рублей за доллар: 90. */
+    suspend fun rate(): Int {
+        tracer.pause(RATE_MS, "api.rate()")
+        return 90
+    }
+
     private companion object {
         const val UPLOAD_MS = 1_000L
+        const val RATE_MS = 1_000L
     }
 }
 
@@ -54,69 +58,37 @@ class LockTrace(private val tracer: Tracer) {
 }
 
 /** 4 корутины «test-1…4» стресс-теста на [dispatcher] с одной и той же работой. */
-fun Tracer.workers(
-    scope: CoroutineScope,
+fun ExperimentEnv.workers(
     dispatcher: CoroutineDispatcher,
     work: suspend () -> Unit,
 ): List<Job> = List(4) { i ->
-    scope.launch(dispatcher + name("test-${i + 1}")) {
-        watch()
+    scope.launch(dispatcher + name("test", i)) {
+        tracer.watch()
         work()
     }
 }
 
-/** Когда все закончат — итог в лог: ждали [expected]. */
-fun Tracer.logTotal(
-    scope: CoroutineScope,
+/** Когда все закончат — итог в лог: сколько дошло из [expected]. */
+fun ExperimentEnv.logTotal(
     jobs: List<Job>,
-    expected: Int = 40,
+    expected: Int,
     value: () -> Int,
 ) = scope.launch {
     jobs.joinAll()
-    logPlain("ожидали ${spaced(expected)}, получили ${spaced(value())}")
+    tracer.logPlain("получили ${spaced(value())} из ${spaced(expected)}")
 }
 
-/** Настройки с сервера: два размера сжатия, обновление переключает их без остановки. */
-val HD = PhotoSize(1920, 1080)
-val SD = PhotoSize(1280, 720)
-
-/**
- * Обновления настроек с сервера: корутина «server» на Default раз за разом кладёт то [HD], то [SD], пока её
- * не остановит [uploads]. Вплотную, как стресс-тест: смесь, редкая у пользователя, видна за секунду.
- */
-fun Tracer.serverUpdates(
-    scope: CoroutineScope,
-    apply: (PhotoSize) -> Unit,
-): Job = scope.launch(Dispatchers.Default + name("server")) {
-    watch()
-    while (isActive) {
-        apply(HD)
-        apply(SD)
+/** Экран корзины: корутина «screen» на главном потоке пять раз через 300ms пишет в лог сумму из [show]. */
+fun ExperimentEnv.screen(show: () -> String) = scope.launch(name("screen")) {
+    tracer.watch()
+    repeat(SCREEN_FRAMES) {
+        tracer.log("сумма ${show()}")
+        tracer.pause(SCREEN_MS)
     }
 }
 
-/**
- * Отправки «test-1…4» на Default: каждая миллион раз читает размер через [read] и считает смеси — ширину от одного
- * размера, высоту от другого (1920×720). Когда закончат — остановить [updates] и записать итог в лог.
- */
-fun Tracer.uploads(
-    scope: CoroutineScope,
-    updates: Job,
-    read: () -> PhotoSize,
-) = scope.launch {
-    val mixed = AtomicInteger()
-    workers(scope, Dispatchers.Default) {
-        repeat(READS / 4) {
-            val size = read()
-            if (size != HD && size != SD) mixed.incrementAndGet()
-        }
-    }.joinAll()
-    updates.cancel()
-    logPlain("смесей: ${spaced(mixed.get())} из ${spaced(READS)}")
-}
-
-/** Сколько раз все четыре отправки читают настройки. */
-private const val READS = 4_000_000
+private const val SCREEN_FRAMES = 5
+private const val SCREEN_MS = 300L
 
 /** 4000000 → «4 000 000»: так большое число читается с телефона. Пробел неразрывный — число не рвётся. */
 private fun spaced(number: Int): String = "%,d".format(Locale.ROOT, number).replace(',', '\u00A0')
