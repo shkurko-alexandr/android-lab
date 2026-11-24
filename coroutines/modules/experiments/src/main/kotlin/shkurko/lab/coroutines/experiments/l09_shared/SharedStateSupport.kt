@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
+import kotlin.time.Duration
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,19 +26,23 @@ class TokenApi(private val tracer: Tracer) {
     }
 }
 
-/** 4 корутины «filter-1…4» на Default с одной и той же работой — по 10 фото каждая. */
+/** Фильтр размытия из сквозного примера: [time] вычислений, поток занят. */
+suspend fun Tracer.blur(time: Duration): Unit = cpuWork(time.inWholeMilliseconds)
+
+/** 4 корутины «filter-1…4» на [dispatcher] с одной и той же работой — по 10 фото каждая. */
 fun Tracer.workers(
     scope: CoroutineScope,
+    dispatcher: CoroutineDispatcher,
     work: suspend () -> Unit,
 ): List<Job> = List(4) { i ->
-    scope.launch(Dispatchers.Default + name("filter-${i + 1}")) {
+    scope.launch(dispatcher + name("filter-${i + 1}")) {
         watch()
         work()
     }
 }
 
 /** Когда все закончат — итог в лог. */
-fun Tracer.report(
+fun Tracer.logTotal(
     scope: CoroutineScope,
     jobs: List<Job>,
     value: () -> Int,

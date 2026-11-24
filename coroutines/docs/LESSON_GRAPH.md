@@ -230,7 +230,7 @@ flowchart LR
 | 21 | Точка приостановки | Continuation, suspendCoroutine | главный поток (1), кадр (1), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5) |
 | 22 | Колбэк → suspend изнутри | suspendCancellableCoroutine | колбэк (3), suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), cancel (7), suspendCoroutine (21), Continuation (21) |
 | 23 | Возврат в поток | ContinuationInterceptor, Main.immediate | главный поток (1), корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), CoroutineContext (10), диспетчер (11), Dispatchers.Main (11), Continuation (21) |
-| 24 | Общее изменяемое состояние | общее изменяемое состояние, гонка | главный поток (1), поток (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), диспетчер (11), Dispatchers.Default (11) |
+| 24 | Общее изменяемое состояние | общее изменяемое состояние, гонка | главный поток (1), поток (2), блокирующий вызов (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), диспетчер (11), Dispatchers.Default (11) |
 | 25 | Mutex и atomic | Mutex, atomic | suspend-функция (4), корутина (4), scope (5), launch (5), Dispatchers.Default (11), диспетчер (11), чистка в finally (15), общее изменяемое состояние (24), гонка (24) |
 | 26 | Один поток и неизменяемые данные | один поток, неизменяемые данные | фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), Dispatchers.IO (11), диспетчер (11), Dispatchers.Default (11), Dispatchers.Main (11), withContext (11), limitedParallelism (13), общее изменяемое состояние (24), гонка (24), Mutex (25) |
 | 27 | Холодный Flow | Flow | suspend-функция (4), корутина (4), delay (4), scope (5), launch (5), CoroutineName (10) |

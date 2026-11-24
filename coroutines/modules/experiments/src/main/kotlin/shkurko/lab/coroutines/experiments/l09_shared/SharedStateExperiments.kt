@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.experiments.l09_shared
 
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelChildren
@@ -35,14 +36,15 @@ val sharedStateExperiments = ExperimentTopic(
                 description = RACE,
             ) {
                 var done = 0
-                val jobs = workers(scope) {
+                val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
-                        val read = done // прочитать
-                        crunch(50) // фильтр, 50ms
-                        done = read + 1 // записать
+                        blur((30..70).random().milliseconds)
+                        val read = done // done++, растянутый:
+                        Thread.sleep(10) // окно для гонки
+                        done = read + 1
                     }
                 }
-                report(scope, jobs) { done }
+                logTotal(scope, jobs) { done }
             },
 
             Experiment(
@@ -73,13 +75,13 @@ val sharedStateExperiments = ExperimentTopic(
                     "запусти.",
             ) {
                 val done = AtomicInteger()
-                val jobs = workers(scope) {
+                val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
-                        crunch(50)
+                        blur(50.milliseconds)
                         done.incrementAndGet()
                     }
                 }
-                report(scope, jobs) { done.get() }
+                logTotal(scope, jobs) { done.get() }
             },
 
             Experiment(
@@ -92,13 +94,13 @@ val sharedStateExperiments = ExperimentTopic(
                 val one = Dispatchers.Default
                     .limitedParallelism(1)
                 var done = 0
-                val jobs = workers(scope) {
+                val jobs = workers(scope, Dispatchers.Default) {
                     repeat(10) {
-                        crunch(50)
+                        blur(50.milliseconds)
                         withContext(one) { done++ }
                     }
                 }
-                report(scope, jobs) { done }
+                logTotal(scope, jobs) { done }
             },
 
             Experiment(
@@ -113,33 +115,33 @@ val sharedStateExperiments = ExperimentTopic(
                     ExperimentStep("Mutex") {
                         var done = 0
                         val mutex = Mutex()
-                        val jobs = workers(scope) {
+                        val jobs = workers(scope, Dispatchers.Default) {
                             repeat(10) {
                                 mutex.withLock {
                                     val read = done
-                                    crunch(50)
+                                    blur(50.milliseconds)
                                     done = read + 1
                                 }
                             }
                         }
-                        report(scope, jobs) { done }
+                        logTotal(scope, jobs) { done }
                     },
                     ExperimentStep("ReentrantLock") {
                         var done = 0
                         val lock = ReentrantLock()
-                        val jobs = workers(scope) {
+                        val jobs = workers(scope, Dispatchers.Default) {
                             repeat(10) {
                                 blocking("lock()") { lock.lock() }
                                 try {
                                     val read = done
-                                    crunch(50)
+                                    blur(50.milliseconds)
                                     done = read + 1
                                 } finally {
                                     lock.unlock()
                                 }
                             }
                         }
-                        report(scope, jobs) { done }
+                        logTotal(scope, jobs) { done }
                     },
                 ),
             ),
@@ -208,10 +210,10 @@ val sharedStateExperiments = ExperimentTopic(
     }
 }
 
-private const val RACE = "Фильтр для 40 фото: workers запускает четыре корутины filter-1…filter-4 на Default, " +
-    "у каждой 10 снимков. crunch(50) — фильтр, он держит поток 50ms. Чтобы гонку было видно сразу, фильтр стоит " +
-    "между чтением и записью done. report пишет итог. Сколько из 40 обновлений дойдёт? Предскажи и запусти."
-
-private const val TOKEN_RACE = "Четыре корутины отправки фото upload-1…upload-4 стартуют разом, и каждой нужен " +
-    "токен. Все четыре — на главном потоке, а он один. api.token() — запрос к серверу на 0.5s. Спасёт ли один " +
-    "поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
+private const val RACE = "Фильтр для 40 фото: workers запускает четыре корутины filter-1…filter-4, у каждой 10 " +
+    "снимков. После фильтра blur корутина прибавляет единицу к done. Чтобы гонку было видно сразу, done++ " +
+    "растянут на 10ms. logTotal ждёт всех и пишет итог. Сколько из 40 дойдёт? Предскажи и " +
+    "запусти несколько раз."
+private const val TOKEN_RACE = "Четыре корутины отправки фото upload-1…upload-4 стартуют разом на главном потоке, " +
+    "и каждой нужен токен. api.token() — suspend-запрос к серверу на 0.5s: корутина ждёт, а поток свободен. " +
+    "Спасёт ли один поток от гонки «проверить и сделать»? Сколько раз сходят за токеном? Предскажи и запусти."
