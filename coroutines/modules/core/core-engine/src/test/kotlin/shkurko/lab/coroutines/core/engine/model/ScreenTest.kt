@@ -6,6 +6,7 @@ import androidx.lifecycle.LifecycleRegistry
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -23,7 +24,8 @@ class ScreenTest {
     @Test
     fun rotationInTheMiddleOfExperimentIsReportedSoLogShowsWhenScreenWasRecreated() {
         screen.attach(CoroutineScope(Job()), lifecycle) // открыли тему
-        screen.onScreen(1.seconds) { }
+        // работа ждёт: пустой блок на Default мог кончиться до поворота, и тест падал под нагрузкой
+        screen.onScreen(1.seconds) { awaitCancellation() }
         screen.detach()
         screen.attach(CoroutineScope(Job()), lifecycle) // повернули
 

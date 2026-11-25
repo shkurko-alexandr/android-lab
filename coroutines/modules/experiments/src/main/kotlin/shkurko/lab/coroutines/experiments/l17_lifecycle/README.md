@@ -19,8 +19,8 @@
 ## Как изучать
 
 1. Теория: «Лучшие практики» — Android (ViewModel, жизненный цикл, UiState), «Устранение проблем» — ошибки на Android.
-2. Открой `Lifecycle.kt` — что изучаем: `ticks`, `Events`. Опыты — в `LifecycleExperiments.kt`: `scope` опыта
-   живёт как `viewModelScope`, `screen.onScreen` — работа экрана, её scope умирает с экраном, как `lifecycleScope`.
+2. Открой `Lifecycle.kt` — что изучаем: `ticks`, `Events`. Опыты — в `LifecycleExperiments.kt`: `viewModelScope` —
+   scope опыта, переживает поворот; `screen.onScreen` — работа экрана, внутри `lifecycleScope`, он умирает с экраном.
 3. В приложении (включи автоповорот):
    - «Поворот экрана»: поверни телефон, пока идут загрузки, — «экран» ✕ и новая дорожка, «vm» — без перерыва.
    - «Сверни приложение»: сверни на 2–3 с и вернись — у «launch» тики шли в фоне, у «repeat» — пропуск и новый отсчёт.

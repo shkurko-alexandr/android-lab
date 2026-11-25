@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 
 /** Подпись перед [ExperimentTopic.goal]. */
@@ -53,7 +54,7 @@ class ExperimentTopic(
 fun ExperimentTopic.codeAsset(experiment: Experiment): String = "code/${codeTopic(experiment.id)}/${experiment.id}.kt"
 
 /**
- * Что получают опыты темы: [scope] живёт, пока открыта тема (как viewModelScope — переживает поворот), [tracer],
+ * Что получают опыты темы: [scope] живёт, пока открыта тема (переживает поворот), [tracer],
  * [screen] — экран, который пересоздаётся при повороте, и [appContext] — для WorkManager.
  */
 class ExperimentEnv(
@@ -61,7 +62,22 @@ class ExperimentEnv(
     val tracer: Tracer,
     val screen: Screen = Screen(),
     val appContext: Context? = null,
-)
+) {
+    /** [scope] под именем из Android: поворот переживает, как scope ViewModel. */
+    val viewModelScope: CoroutineScope get() = scope
+
+    private var currentScreenScope: CoroutineScope? = null
+
+    /**
+     * Scope «экрана», который опыт отменяет целиком, не трогая сам опыт. Дочерний к [scope] — сброс опыта
+     * останавливает и его; отменённый при следующем обращении заменяется новым — для следующего запуска.
+     */
+    val screenScope: CoroutineScope
+        get() = currentScreenScope?.takeIf { it.isActive }
+            ?: CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext[Job])).also {
+                currentScreenScope = it
+            }
+}
 
 /**
  * Опыт — страница темы. Шаги выполняются по очереди одной кнопкой: «Ждать звонка», потом «Позвонить».

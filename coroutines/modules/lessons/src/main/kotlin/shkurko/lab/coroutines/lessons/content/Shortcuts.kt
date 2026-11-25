@@ -20,12 +20,6 @@ val shortcuts: List<Shortcut> = listOf(
         6,
     ),
     Shortcut(
-        "newScreenScope(scope)",
-        "scope «экрана» — его можно отменить целиком",
-        "viewModelScope\nlifecycleScope",
-        9,
-    ),
-    Shortcut(
         "createHandler(\"editor\")",
         "обработчик ошибок: пишет их в лог",
         "CoroutineExceptionHandler { _, e ->\n  Log.e(TAG, \"ошибка\", e)\n}",

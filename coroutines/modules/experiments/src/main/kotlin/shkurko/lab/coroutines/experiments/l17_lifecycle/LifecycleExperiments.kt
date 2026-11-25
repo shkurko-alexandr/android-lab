@@ -20,8 +20,8 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 17: опыты для экрана. Что изучаем — в Lifecycle.kt.
-// scope опыта живёт, пока открыта тема, и переживает поворот — как viewModelScope;
-// screen.onScreen — работа экрана: её scope умирает с экраном, как lifecycleScope.
+// viewModelScope — scope опыта: живёт, пока открыта тема, и переживает поворот;
+// screen.onScreen — работа экрана: внутри lifecycleScope, он умирает с экраном.
 
 val lifecycleExperiments = ExperimentTopic(
     number = 17,
@@ -35,19 +35,19 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "rotation",
                 title = "Поворот экрана",
-                description = "Две загрузки по 6s: «vm» — в scope, который живёт как viewModelScope, «screen» — " +
-                    "в scope экрана, как lifecycleScope. Поверни телефон, пока они идут: «screen» ✕ и " +
-                    "начинается заново на новом экране, «vm» идёт дальше, как шла.",
+                description = "Две загрузки по 6s: «vm» — во viewModelScope, «screen» — в lifecycleScope " +
+                    "экрана. Поверни телефон, пока они идут: «screen» ✕ и начинается заново на новом экране, " +
+                    "«vm» идёт дальше, как шла.",
                 timeline = Timeline(startWindow = 7.seconds),
             ) {
-                scope.launch(name("vm")) {
+                viewModelScope.launch(name("vm")) {
                     watch()
                     log("загрузка во viewModelScope")
                     pause(6000)
                     log("готово")
                 }
                 screen.onScreen(8.seconds) {
-                    launch(name("screen")) {
+                    lifecycleScope.launch(name("screen")) {
                         watch()
                         log("загрузка в lifecycleScope")
                         pause(6000)
@@ -65,8 +65,8 @@ val lifecycleExperiments = ExperimentTopic(
                     "экран «закрывается» — обе ✕.",
                 timeline = Timeline(startWindow = 15.seconds),
             ) {
-                screen.onScreen(13.seconds) { lifecycle ->
-                    launch(CoroutineName("launch")) {
+                screen.onScreen(13.seconds) {
+                    lifecycleScope.launch(name("launch")) {
                         watch()
                         suspended("collect") {
                             ticks(12, 1000).collect {
@@ -74,7 +74,7 @@ val lifecycleExperiments = ExperimentTopic(
                             }
                         }
                     }
-                    launch(CoroutineName("repeat")) {
+                    lifecycleScope.launch(name("repeat")) {
                         watch()
                         lifecycle.repeatOnLifecycle(
                             Lifecycle.State.STARTED,
@@ -99,13 +99,13 @@ val lifecycleExperiments = ExperimentTopic(
                 steps = listOf(
                     ExperimentStep("StateFlow") {
                         val snackbar = MutableStateFlow<String?>(null)
-                        scope.launch(CoroutineName("vm")) {
+                        viewModelScope.launch(name("vm")) {
                             watch()
                             pause(1000)
                             snackbar.value = "ошибка загрузки"
                         }
                         screen.onScreen(8.seconds) {
-                            launch(CoroutineName("экран")) {
+                            lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
                                     snackbar.filterNotNull()
@@ -116,13 +116,13 @@ val lifecycleExperiments = ExperimentTopic(
                     },
                     ExperimentStep("Channel") {
                         val events = Events()
-                        scope.launch(CoroutineName("vm")) {
+                        viewModelScope.launch(name("vm")) {
                             watch()
                             pause(1000)
                             events.send("ошибка загрузки")
                         }
                         screen.onScreen(8.seconds) {
-                            launch(CoroutineName("экран")) {
+                            lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
                                     events.flow
@@ -144,12 +144,12 @@ val lifecycleExperiments = ExperimentTopic(
                 steps = listOf(
                     ExperimentStep("Подписка 5s") {
                         val state = source().stateIn(
-                            scope,
+                            viewModelScope,
                             SharingStarted.WhileSubscribed(5000),
                             0,
                         )
                         screen.onScreen(8.seconds) {
-                            launch(CoroutineName("экран")) {
+                            lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
                                     state.collect { log("на экране $it") }
@@ -159,12 +159,12 @@ val lifecycleExperiments = ExperimentTopic(
                     },
                     ExperimentStep("Подписка 0s") {
                         val state = source().stateIn(
-                            scope,
+                            viewModelScope,
                             SharingStarted.WhileSubscribed(0),
                             0,
                         )
                         screen.onScreen(8.seconds) {
-                            launch(CoroutineName("экран")) {
+                            lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
                                     state.collect { log("на экране $it") }

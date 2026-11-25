@@ -8,8 +8,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Экран, на котором идёт опыт, — для опытов про жизненный цикл (урок 17). Блок [onScreen] запускается сейчас и
- * заново на каждом новом экране (поворот пересоздаёт его) — в scope, который умирает вместе с экраном, как
- * `lifecycleScope`; [Lifecycle] — для `repeatOnLifecycle`. Опыт и таймлайн при этом живут дальше, как во ViewModel.
+ * заново на каждом новом экране (поворот пересоздаёт его); внутри — [ScreenContext], как в Activity. Опыт и таймлайн
+ * при этом живут дальше, как во ViewModel.
  */
 class Screen(private val onNewScreen: () -> Unit = {}) {
     private val works = mutableListOf<ScreenWork>()
@@ -19,7 +19,7 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
      * Работа экрана: сбор состояния, загрузка в lifecycleScope — то, что перезапускается с новым экраном.
      * [within] — сколько экран смотрят: настоящий экран живёт, пока открыт, а опыт должен кончиться сам.
      */
-    fun onScreen(within: Duration, block: suspend CoroutineScope.(Lifecycle) -> Unit) {
+    fun onScreen(within: Duration, block: suspend ScreenContext.() -> Unit) {
         val work = ScreenWork(within, block)
         works += work
         current?.let { (scope, lifecycle) -> scope.start(work, lifecycle) }
@@ -35,7 +35,7 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
 
     /** Работа, которая кончилась сама (или вышло её время), на новом экране не нужна: опыта уже нет. */
     private fun CoroutineScope.start(work: ScreenWork, lifecycle: Lifecycle) = launch {
-        withTimeoutOrNull(work.within) { work.block(this, lifecycle) }
+        withTimeoutOrNull(work.within) { ScreenContext(this, lifecycle).(work.block)() }
         works -= work
     }
 
@@ -48,4 +48,10 @@ class Screen(private val onNewScreen: () -> Unit = {}) {
     fun clear(): Unit = works.clear()
 }
 
-private class ScreenWork(val within: Duration, val block: suspend CoroutineScope.(Lifecycle) -> Unit)
+/**
+ * Что видно внутри [Screen.onScreen] — как в Activity: [lifecycleScope] умирает вместе с экраном,
+ * [lifecycle] — для `repeatOnLifecycle`.
+ */
+class ScreenContext(val lifecycleScope: CoroutineScope, val lifecycle: Lifecycle)
+
+private class ScreenWork(val within: Duration, val block: suspend ScreenContext.() -> Unit)

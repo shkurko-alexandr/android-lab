@@ -76,7 +76,6 @@ val structuredExperiments = ExperimentTopic(
                     "доработают или остановятся? Предскажи и запусти.",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
-                val screenScope = newScreenScope(scope)
                 repeat(3) { i ->
                     screenScope.launch(name("load", i)) {
                         watch()
