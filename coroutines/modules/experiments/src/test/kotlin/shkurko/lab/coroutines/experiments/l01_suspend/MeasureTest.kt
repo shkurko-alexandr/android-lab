@@ -22,7 +22,7 @@ class MeasureTest {
         val tracer = Tracer()
         val finished = AtomicInteger()
 
-        tracer.measureThreads("потоки") {
+        tracer.measureCost("потоки") {
             repeat(TASKS) {
                 thread {
                     Thread.sleep(WORK_MS)
@@ -32,7 +32,7 @@ class MeasureTest {
         }
         assertEquals(TASKS, finished.get(), "замер вернулся раньше, чем закончились потоки")
 
-        tracer.measureThreads("корутины") {
+        tracer.measureCost("корутины") {
             repeat(TASKS) {
                 launch {
                     delay(WORK_MS)

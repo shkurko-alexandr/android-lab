@@ -115,7 +115,7 @@ val shortcuts: List<Shortcut> = listOf(
         usage = Regex("""screen\.onScreen\("""),
     ),
     Shortcut(
-        "measureThreads(\"1000 корутин\") { … }",
+        "measureCost(\"1000 корутин\") { … }",
         "сколько потоков и памяти занял блок",
         "профайлер Android Studio",
         Measures,

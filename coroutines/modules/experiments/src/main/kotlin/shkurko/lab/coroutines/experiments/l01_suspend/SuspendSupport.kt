@@ -71,7 +71,7 @@ private class ThreadCloud(private val tracer: Tracer) : Cloud {
  * видна только суть: замер сам ждёт и корутины блока, и его потоки. [block] идёт на своём потоке: корутины
  * на нём не плодят потоков пула (на IO пробуждение после delay добавляло их и путало счёт).
  */
-suspend fun Tracer.measureThreads(label: String, block: suspend CoroutineScope.() -> Unit) {
+suspend fun Tracer.measureCost(label: String, block: suspend CoroutineScope.() -> Unit) {
     // строка «▶ замер» отбита в логе от прошлого замера, как запуск шага
     logRun(label)
     val report = measureSpawn(block)

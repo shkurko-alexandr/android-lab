@@ -264,19 +264,19 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "threads-1000",
                 title = "Потоки и корутины",
-                description = "1000 задач, каждая ждёт 1s: сначала потоками, потом корутинами. measure — замер: " +
+                description = "1000 задач, каждая ждёт 1s: сначала потоками, потом корутинами. measureCost — замер: " +
                     "в логе, сколько прибавилось потоков и памяти. Спящий поток не занимает ядро, но стоит стека; " +
                     "корутина на delay — почти ничего.",
                 timeline = null,
             ) {
                 scope.launch {
                     watch()
-                    measureThreads("1000 потоков") {
+                    measureCost("1000 потоков") {
                         repeat(1000) {
                             thread { Thread.sleep(1000) }
                         }
                     }
-                    measureThreads("1000 корутин") {
+                    measureCost("1000 корутин") {
                         repeat(1000) {
                             launch { delay(1000) }
                         }
