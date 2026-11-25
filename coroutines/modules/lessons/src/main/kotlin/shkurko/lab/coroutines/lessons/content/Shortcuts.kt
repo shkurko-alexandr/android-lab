@@ -14,7 +14,7 @@ val shortcuts: List<Shortcut> = listOf(
     ),
     Shortcut("blur(500)", "вычисления 0.5s — «фильтр фото»", "своя тяжёлая функция: обработка фото, разбор JSON", 1),
     Shortcut(
-        "measure(\"1000 корутин\") { … }",
+        "measureThreads(\"1000 корутин\") { … }",
         "сколько шёл блок и сколько потоков занял",
         "measureTimeMillis { … }\n// потоки — в профайлере",
         6,
@@ -48,9 +48,9 @@ val shortcuts: List<Shortcut> = listOf(
         call = "cancelAfter",
     ),
     Shortcut(
-        "timed(scope, test) { … }",
+        "scope.launchTimed(test) { … }",
         "запустить и записать, сколько шло на самом деле",
-        "measureTimeMillis { … }",
-        45,
+        "scope.launch(test) {\n  val ms = measureTimeMillis { … }\n  Log.d(TAG, \"\$ms ms\")\n}",
+        44,
     ),
 )

@@ -271,12 +271,12 @@ val suspendExperiments = ExperimentTopic(
             ) {
                 scope.launch {
                     watch()
-                    measure("1000 потоков") {
+                    measureThreads("1000 потоков") {
                         repeat(1000) {
                             thread { Thread.sleep(1000) }
                         }
                     }
-                    measure("1000 корутин") {
+                    measureThreads("1000 корутин") {
                         repeat(1000) {
                             launch { delay(1000) }
                         }

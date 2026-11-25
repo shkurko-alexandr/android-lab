@@ -100,6 +100,13 @@ class ExperimentEnv(
     /** Отменить корутину через [delay] — например, подписчика: горячий collect сам не кончается. */
     fun Job.cancelAfter(delay: Duration): Job = listOf(this).cancelAfter(delay)
 
+    /** Запустить [block] в [context] и записать в лог, сколько он шёл на самом деле, — рядом с виртуальным временем. */
+    fun CoroutineScope.launchTimed(context: CoroutineContext, block: () -> Unit): Job = launch(context) {
+        val start = System.currentTimeMillis()
+        block()
+        tracer.logPlain("на самом деле: ${System.currentTimeMillis() - start}ms")
+    }
+
     /** Отменить все корутины через [delay]. */
     fun List<Job>.cancelAfter(delay: Duration): Job = scope.launch {
         tracer.pause(delay.inWholeMilliseconds)

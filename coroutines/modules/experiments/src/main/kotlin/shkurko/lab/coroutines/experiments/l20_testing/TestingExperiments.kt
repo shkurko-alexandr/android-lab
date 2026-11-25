@@ -37,16 +37,12 @@ val testingExperiments = ExperimentTopic(
                     "виртуальное время. В логе — виртуальное время теста и сколько он шёл на самом деле.",
                 timeline = null,
             ) {
-                scope.launch(test) {
-                    val clock = System::currentTimeMillis
-                    val start = clock()
+                scope.launchTimed(test) {
                     runTest {
                         val sum = slowSum(2, 3)
                         logPlain("slowSum = $sum")
                         logPlain("виртуально: ${currentTime}ms")
                     }
-                    val real = clock() - start
-                    logPlain("на самом деле: ${real}ms")
                 }
             },
 
@@ -109,7 +105,7 @@ val testingExperiments = ExperimentTopic(
                 timeline = null,
                 steps = listOf(
                     ExperimentStep("Dispatchers.IO") {
-                        timed(scope, test) {
+                        scope.launchTimed(test) {
                             runTest {
                                 ProfileRepository().load()
                                 logPlain("виртуально: ${currentTime}ms")
@@ -117,7 +113,7 @@ val testingExperiments = ExperimentTopic(
                         }
                     },
                     ExperimentStep("Тестовый") {
-                        timed(scope, test) {
+                        scope.launchTimed(test) {
                             runTest {
                                 val io = StandardTestDispatcher(
                                     testScheduler,
