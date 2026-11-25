@@ -244,7 +244,7 @@ flowchart LR
 | 36 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), Flow (27) |
 | 37 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineName (10), Flow (27), StateFlow (34), SharedFlow (35) |
 | 38 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), CoroutineName (10), Semaphore (13), SharedFlow (35), Channel (37) |
-| 39 | select и channelFlow | select, channelFlow | колбэк (3), корутина (4), suspend-функция (4), launch (5), scope (5), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), callbackFlow (36), Channel (37), produce (38) |
+| 39 | select и channelFlow | select, channelFlow | колбэк (3), корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), callbackFlow (36), Channel (37), produce (38) |
 | 40 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), SharedFlow (35), callbackFlow (36) |
 | 41 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34), SharedFlow (35) |
 | 42 | WorkManager | WorkManager | корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (27) |

@@ -207,6 +207,7 @@ object ExperimentCode {
             .filterNot { it.trim() in HIDDEN }
             .map { line ->
                 line.replace(PAUSE) { "delay(${duration(it.groupValues[1].replace("_", "").toLong())})" }
+                    .replace(PAUSE_VARIABLE, "delay($1)")
                     .replace(BLOCK, "Thread.sleep($1)")
                     .replace(SUSPENDED_INLINE, "$1")
                     .replace("logPlain(", "log(")
@@ -269,6 +270,7 @@ object ExperimentCode {
     private val LOCAL_VAL = Regex("""\b(?:val|var)\s+(\w+)""")
     private const val STRING = """"(?:[^"\\]|\\.)*""""
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")
+    private val PAUSE_VARIABLE = Regex("""\bpause\(([a-z]\w*)(?:, $STRING)?\)""")
     private val BLOCK = Regex("""\bblockThread\((\d[\d_]*)(?:, $STRING)?\)""")
 
     // threadBusy, threadComputes — запись работы обычного потока (опыты без корутин): на вкладке виден только блок

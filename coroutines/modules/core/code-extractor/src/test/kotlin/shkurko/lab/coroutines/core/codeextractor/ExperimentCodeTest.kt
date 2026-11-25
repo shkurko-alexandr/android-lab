@@ -192,6 +192,12 @@ class ExperimentCodeTest {
     }
 
     @Test
+    fun pauseWithVariableBecomesDelayToo() {
+        // pause(ms) в функции-источнике виден на вкладке «Код» — в настоящем коде такой функции нет
+        assertEquals("delay(ms)\ndelay(stepMs)", ExperimentCode.clean("pause(ms)\npause(stepMs, \"шаг\")"))
+    }
+
+    @Test
     fun unwrapsSuspendedAndRenamesBlockThreadAndLogPlain() {
         val body = """
             suspended("a.join()") { a.join() }
