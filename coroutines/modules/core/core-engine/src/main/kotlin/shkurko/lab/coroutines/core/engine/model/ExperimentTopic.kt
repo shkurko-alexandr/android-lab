@@ -96,6 +96,16 @@ class ExperimentEnv(
         joinAll()
         tracer.logPlain(message())
     }
+
+    /** Отменить корутину через [delay] — например, подписчика: горячий collect сам не кончается. */
+    fun Job.cancelAfter(delay: Duration): Job = listOf(this).cancelAfter(delay)
+
+    /** Отменить все корутины через [delay]. */
+    fun List<Job>.cancelAfter(delay: Duration): Job = scope.launch {
+        tracer.pause(delay.inWholeMilliseconds)
+        tracer.logPlain("отписываем")
+        forEach { it.cancel() }
+    }
 }
 
 /**

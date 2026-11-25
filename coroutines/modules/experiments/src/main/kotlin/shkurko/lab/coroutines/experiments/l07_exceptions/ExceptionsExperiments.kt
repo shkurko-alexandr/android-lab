@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.experiments.l07_exceptions
 
 import java.io.IOException
 import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -136,7 +137,7 @@ val exceptionsExperiments = ExperimentTopic(
                     "соседними отправками? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                val handler = createHandler("editor")
+                val handler = exceptionHandler()
                 scope.launch(handler + name("editor")) {
                     watch()
                     suspended("ждёт детей") {
@@ -195,8 +196,8 @@ val exceptionsExperiments = ExperimentTopic(
                         " Какой сработает? Предскажи и запусти.",
                 timeline = Timeline(logEnds = true),
             ) {
-                val atRoot = createHandler("editor")
-                val atChild = createHandler("upload")
+                val atRoot = exceptionHandler()
+                val atChild = exceptionHandler()
                 scope.launch(atRoot + name("editor")) {
                     watch()
                     launch(atChild + name("upload")) {
@@ -225,9 +226,9 @@ private suspend fun Tracer.open() = coroutineScope {
     "${photo.await()} и ${filters.await()}"
 }
 
-/** Обработчик ошибок у корутины [at]: пишет ошибку в лог красным, как `Log.e`. */
-private fun Tracer.createHandler(at: String) =
-    CoroutineExceptionHandler { _, e ->
-        val error = e.message
-        logError("обработчик $at: $error")
+/** Обработчик ошибок: пишет ошибку в лог красным, как `Log.e`, с именем корутины, где её поймал. */
+private fun Tracer.exceptionHandler() =
+    CoroutineExceptionHandler { context, e ->
+        val at = context[CoroutineName]?.name
+        logError("обработчик $at: ${e.message}")
     }

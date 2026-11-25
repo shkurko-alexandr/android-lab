@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments.l15_hot_flows
 
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +53,7 @@ val hotFlowsExperiments = ExperimentTopic(
                     model.set(4)
                     model.set(5)
                 }
-                cancelAfter(scope, 2500, screen)
+                screen.cancelAfter(2500.milliseconds)
             },
 
             Experiment(
@@ -118,7 +119,7 @@ val hotFlowsExperiments = ExperimentTopic(
                     pause(1200)
                     replayed.collect { log("получил $it") }
                 }
-                cancelAfter(scope, 2500, a, b, c)
+                listOf(a, b, c).cancelAfter(2500.milliseconds)
             },
 
             Experiment(
@@ -137,7 +138,7 @@ val hotFlowsExperiments = ExperimentTopic(
                                 cold.collect { log("получил $it") }
                             }
                         }
-                        cancelAfter(scope, 2000, *subs.toTypedArray())
+                        subs.cancelAfter(2.seconds)
                     },
                     ExperimentStep("Два на shareIn") {
                         val hot = sensor().shareIn(
@@ -150,7 +151,7 @@ val hotFlowsExperiments = ExperimentTopic(
                                 hot.collect { log("получил $it") }
                             }
                         }
-                        cancelAfter(scope, 2000, *subs.toTypedArray())
+                        subs.cancelAfter(2.seconds)
                     },
                 ),
             ),
@@ -169,13 +170,13 @@ val hotFlowsExperiments = ExperimentTopic(
                     watch()
                     shared.collect { log("получил $it") }
                 }
-                cancelAfter(scope, 1500, a)
+                a.cancelAfter(1500.milliseconds)
                 val b = scope.launch(CoroutineName("B")) {
                     watch()
                     pause(3500)
                     shared.collect { log("получил $it") }
                 }
-                cancelAfter(scope, 4500, b)
+                b.cancelAfter(4500.milliseconds)
             },
         )
     }

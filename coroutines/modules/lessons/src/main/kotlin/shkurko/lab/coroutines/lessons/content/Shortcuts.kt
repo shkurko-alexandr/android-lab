@@ -20,7 +20,7 @@ val shortcuts: List<Shortcut> = listOf(
         6,
     ),
     Shortcut(
-        "createHandler(\"editor\")",
+        "exceptionHandler()",
         "обработчик ошибок: пишет их в лог",
         "CoroutineExceptionHandler { _, e ->\n  Log.e(TAG, \"ошибка\", e)\n}",
         20,
@@ -40,7 +40,13 @@ val shortcuts: List<Shortcut> = listOf(
         call = "logOnComplete",
     ),
     Shortcut("crunch(50)", "вычисления без проверки отмены", "своя тяжёлая функция без ensureActive()", 34),
-    Shortcut("cancelAfter(scope, 2000, job)", "отменить через 2 секунды", "delay(2000)\njob.cancel()", 34),
+    Shortcut(
+        "job.cancelAfter(2.seconds)",
+        "отменить корутину через 2 секунды",
+        "delay(2.seconds)\njob.cancel()",
+        34,
+        call = "cancelAfter",
+    ),
     Shortcut(
         "timed(scope, test) { … }",
         "запустить и записать, сколько шло на самом деле",
