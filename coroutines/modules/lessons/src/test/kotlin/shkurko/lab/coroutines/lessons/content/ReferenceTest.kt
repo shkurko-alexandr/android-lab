@@ -1,10 +1,10 @@
 package shkurko.lab.coroutines.lessons.content
 
+import java.io.File
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.coroutines.lessons.model.Shortcut
 import shkurko.lab.coroutines.lessons.model.conceptIndex
 import shkurko.lab.coroutines.lessons.model.experimentEntries
 import shkurko.lab.coroutines.lessons.model.matching
@@ -74,34 +74,56 @@ class ReferenceTest {
     }
 
     @Test
-    fun shortcutsAreUsedInLessonsAndListedByFirstLesson() {
+    fun shortcutsListExactlyTheLessonsThatUseThem() {
         val wrong = shortcuts.mapNotNull { shortcut ->
-            val used = lessonsUsing(callOf(shortcut))
-            val lesson = shortcut.lesson
+            val used = lessonsUsing(shortcut.usage)
+            val listed = shortcut.lessons
             when {
-                lesson == null && used.size < WIDELY_USED -> "${shortcut.code}: общее, а встречается в уроках $used"
-
-                lesson != null && used.firstOrNull() != lesson ->
-                    "${shortcut.code}: урок $lesson, а впервые — ${used.firstOrNull()}"
-
+                used.isEmpty() -> "${shortcut.code}: ни в одном уроке — убрать из справочника"
+                listed == null && used.size <= MANY -> "${shortcut.code}: «во многих», а уроки $used"
+                listed != null && listed != used -> "${shortcut.code}: $listed, а на деле $used"
                 else -> null
             }
         }
         assertEquals(emptyList<String>(), wrong)
     }
 
-    /** Вызов, как он стоит в коде урока; `name("upload", i)` — именно с номером, а не любое `name(…)`. */
-    private fun callOf(shortcut: Shortcut): Regex {
-        val call = Regex.escape(shortcut.call)
-        val indexed = shortcut.code.matches(Regex(""".*\("[^"]*", \w+\)"""))
-        return Regex(if (indexed) """(?<!\w)$call\("[^"]*", """ else """(?<!\w)$call\s*[({]""")
+    @Test
+    fun everyCourseHelperSeenInLessonsIsListed() {
+        val listed = shortcuts.joinToString(" ") { it.usage.pattern }
+        val missing = courseHelpers().filter { name ->
+            name !in LOOKS_LIKE_REAL_CODE && name !in listed &&
+                lessonsUsing(Regex("""(?<![\w.])$name(?=\s*[({.]| \+)""")).isNotEmpty()
+        }
+        assertEquals(emptyList<String>(), missing, "свой код курса в уроках, а в «Сокращениях курса» его нет")
     }
 
-    private fun lessonsUsing(call: Regex): List<Int> =
-        lessons.filter { lesson -> pieces(lesson).any { call.containsMatchIn(it.text) } }.map { it.number }
+    /**
+     * Свой код курса, который может попасть в код урока: объявления верхнего уровня в `*Support.kt` опытов и то, что
+     * движок даёт коду опытов — `Tracer`, `name`, `ExperimentEnv`, `Screen`.
+     */
+    private fun courseHelpers(): Set<String> {
+        val topLevel = Regex("""(?m)^(?:suspend |inline )*(?:fun|val) (?:<[^>]*> )?(?:[\w<>?]+\.)?(\w+)""")
+        val member = Regex("""(?m)^    (?:suspend |inline )*(?:fun|val) (?:<[^>]*> )?(?:[\w<>?]+\.)?(\w+)(?!.*,$)""")
+        val support = File("../experiments/src/main/kotlin").walk().filter { it.name.endsWith("Support.kt") }
+            .flatMap { file -> topLevel.findAll(file.readText()).map { it.groupValues[1] } }
+        val engine = File("../core/core-engine/src/main/kotlin/shkurko/lab/coroutines/core/engine")
+        val engineFiles = listOf("trace/Tracer.kt", "trace/Name.kt", "model/ExperimentTopic.kt", "model/Screen.kt")
+        val provided = engineFiles.flatMap { path ->
+            val text = File(engine, path).readText()
+            (topLevel.findAll(text) + member.findAll(text)).map { it.groupValues[1] }
+        }
+        return (support + provided).toSet()
+    }
+
+    private fun lessonsUsing(usage: Regex): List<Int> =
+        lessons.filter { lesson -> pieces(lesson).any { usage.containsMatchIn(it.text) } }.map { it.number }
 
     private companion object {
-        /** «Во всех уроках» — встречается хотя бы в стольких. */
-        const val WIDELY_USED = 5
+        /** «Во многих уроках» — больше стольких; меньше — номера уроков перечислены. */
+        const val MANY = 8
+
+        /** Свой код курса с именем настоящего API или обычной переменной — в справочнике не нужен. */
+        val LOOKS_LIKE_REAL_CODE = setOf("scope", "viewModelScope", "screenScope", "runOnUiThread", "tracer")
     }
 }

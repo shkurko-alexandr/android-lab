@@ -26,12 +26,11 @@ import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabShellScope
 
-/** Сокращения курса: общие и по урокам; тап раскрывает, как то же пишут в настоящем коде. Открыто одно. */
+/** Сокращения курса по группам; тап раскрывает, как то же пишут в настоящем коде и в каких уроках. Открыто одно. */
 @Composable
 fun LabShellScope.ShortcutsScreen(modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     val toggle = { shortcut: Shortcut -> open = shortcut.code.takeIf { it != open } }
-    val (common, byLesson) = shortcuts.partition { it.lesson == null }
     LabScaffold(title = "Сокращения курса", modifier = modifier, onBack = nav::back) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = listPadding()) {
             item {
@@ -42,8 +41,7 @@ fun LabShellScope.ShortcutsScreen(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            group("Во всех уроках", common, open, toggle)
-            group("В отдельных уроках", byLesson, open, toggle)
+            shortcuts.groupBy { it.group }.forEach { (group, list) -> group(group.title, list, open, toggle) }
         }
     }
 }
@@ -61,16 +59,19 @@ private fun ShortcutRow(shortcut: Shortcut, isOpen: Boolean, onClick: () -> Unit
         ListItem(
             headlineContent = { Text(shortcut.code, style = LabTheme.codeTypography.code) },
             supportingContent = { Text(shortcut.what) },
-            trailingContent = shortcut.lesson?.let {
-                { Text("урок $it", style = MaterialTheme.typography.labelSmall) }
-            },
             colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
         )
         if (isOpen) {
             CodeBlock(
                 shortcut.real,
                 label = "в настоящем коде",
-                modifier = Modifier.padding(horizontal = LabTheme.spacing.m).padding(bottom = LabTheme.spacing.s),
+                modifier = Modifier.padding(horizontal = LabTheme.spacing.m),
+            )
+            Text(
+                shortcut.where,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),
             )
         }
         HorizontalDivider()
