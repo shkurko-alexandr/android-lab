@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -13,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,8 +40,6 @@ fun TheoryPartsScreen(
     onOpenPart: (index: Int) -> Unit,
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
-    feedbackPending: Int = 0,
-    onExportFeedback: (() -> Unit)? = null,
     ratedKeys: Set<String> = emptySet(),
     onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
@@ -115,23 +111,6 @@ fun TheoryPartsScreen(
                     doneDescription = "Прочитано",
                     onClick = { onOpenPart(index) },
                 )
-            }
-            // Запасной канал отзывов: если до Google-таблицы не достучаться — отправить файлом
-            if (onExportFeedback != null) {
-                item {
-                    OutlinedButton(
-                        onClick = onExportFeedback,
-                        modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
-                    ) {
-                        Text(
-                            if (feedbackPending > 0) {
-                                "Отзывы файлом · не отправлено: $feedbackPending"
-                            } else {
-                                "Отправить отзывы файлом"
-                            },
-                        )
-                    }
-                }
             }
         }
     }

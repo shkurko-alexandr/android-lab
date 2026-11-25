@@ -11,7 +11,7 @@
   python3 read_feedback.py --since 2026-10-20   # с этой даты
   python3 read_feedback.py --mark       # дописать отметку «разобрано» — после разбора
   python3 read_feedback.py --raw        # все строки как есть
-  python3 read_feedback.py --csv file.csv       # из файла («Отправить отзывы файлом»)
+  python3 read_feedback.py --csv file.csv       # из файла с телефона (files/feedback_history.csv через run-as)
 """
 import argparse
 import csv

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import shkurko.lab.kit.config.DriveFolder
 import shkurko.lab.kit.config.httpGet
 
-/** Свой класс FileProvider — только чтобы не конфликтовать в манифесте с провайдером отзывов. */
+/** Свой класс FileProvider — только чтобы не конфликтовать в манифесте с FileProvider других библиотек. */
 class UpdateFileProvider : FileProvider()
 
 /**

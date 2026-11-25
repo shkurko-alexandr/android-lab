@@ -16,7 +16,6 @@
 - `files/feedback_outbox.csv` — неотправленные, пустеет после отправки: пустой файл = всё дошло;
 - `files/lesson_times.csv` — время на шагах уроков, только растёт;
 - `files/config.json` — конфиг курса, перезаписывается;
-- `cache/feedback/*-feedback.csv` — экспорт «Отправить отзывы файлом», перезаписывается;
 - `cache/updates/update.apk` — перезаписывается, после установки не удаляется (несколько МБ);
 - SharedPreferences: `theory_progress`, `experiments_progress`, `theme`, `updater`, `feedback_user`; `config` —
   от версий 0.42.0 / 0.6.0, больше не читается.

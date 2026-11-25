@@ -25,7 +25,7 @@ python3 .claude/skills/read-feedback/read_feedback.py --all        # все от
 python3 .claude/skills/read-feedback/read_feedback.py --since 2026-10-20   # с этой даты
 python3 .claude/skills/read-feedback/read_feedback.py --mark       # отметка «разобрано» — после разбора
 python3 .claude/skills/read-feedback/read_feedback.py --raw        # все строки
-python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       # файл из «Отправить отзывы файлом»
+python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       # файл с телефона (run-as … cat files/feedback_history.csv)
 ```
 
 Новые — строки ниже последней отметки «разобрано» (строка с `user = review`, `comment = last review`);

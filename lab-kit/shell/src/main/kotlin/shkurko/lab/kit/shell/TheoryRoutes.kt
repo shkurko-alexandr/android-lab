@@ -2,10 +2,7 @@ package shkurko.lab.kit.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.theme.NightPalette
-import shkurko.lab.kit.feedback.shareFeedbackCsv
 import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.SearchScreen
 import shkurko.lab.kit.theory.Theory
@@ -45,17 +42,12 @@ internal fun TheoryScreen(
     fun topicRoute(topic: TheoryTopic) = Route.TheoryTopic(theory.topics.indexOf(topic))
     when (route) {
         Route.Theory -> {
-            val context = LocalContext.current
-            val history by services.feedback.history.collectAsStateWithLifecycle()
-            val pending by services.feedback.outbox.collectAsStateWithLifecycle()
             TheoryPartsScreen(
                 theory = theory,
                 progress = services.readProgress,
                 onBack = nav::back,
                 onOpenPart = { part -> nav.open(Route.TheoryPart(part)) },
                 onSearch = { nav.open(Route.Search) },
-                feedbackPending = pending.size,
-                onExportFeedback = { shareFeedbackCsv(context, history) },
                 ratedKeys = feedback.ratedKeys(),
                 onForgetFeedback = feedback::forget,
             )

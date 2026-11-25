@@ -23,7 +23,7 @@ android {
         minSdk = LabConfig.MIN_SDK
         targetSdk = LabConfig.TARGET_SDK
         // Адрес таблицы для отзывов: feedback.url=https://script.google.com/…/exec.
-        // Нет адреса — отзывы только сохраняются и выгружаются файлом. Настройка — docs/setup/FEEDBACK.md.
+        // Нет адреса — отзывы только копятся в телефоне (достать — `run-as`). Настройка — docs/setup/FEEDBACK.md.
         buildConfigField("String", "FEEDBACK_URL", "\"${localProperties.getProperty("feedback.url", "")}\"")
         // Конфиг курса на Диске (docs/setup/DEPLOY.md): id папки с config.json — config.folder. В конфиге — откуда
         // брать обновления; нет config.folder — обновления выключены.

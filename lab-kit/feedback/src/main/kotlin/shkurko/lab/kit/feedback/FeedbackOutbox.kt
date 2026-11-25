@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Отзывы: сохранить локально и отправить очередь.
- * [sender] = null — адрес таблицы не настроен, работает только экспорт в CSV.
+ * [sender] = null — адрес таблицы не настроен: отзывы копятся в очереди, достать их можно только через `run-as`.
  *
  * flush() может прийти одновременно (старт приложения + новый отзыв).
  * Mutex не даёт двум отправкам взять одну и ту же очередь — иначе отзыв ушёл бы дважды.
@@ -27,7 +27,7 @@ class FeedbackOutbox(
     val history get() = store.history
     val outbox get() = store.outbox
 
-    /** Можно ли отправлять: адрес таблицы задан. Нет — очередь копится, уходит только файлом. */
+    /** Можно ли отправлять: адрес таблицы задан. Нет — очередь копится и не уходит. */
     val canSend: Boolean get() = sender != null
 
     private val _status = MutableStateFlow(SendStatus.Idle)

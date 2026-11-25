@@ -6,8 +6,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application>
-        <!-- Отдаёт скачанный APK системному установщику. Свой класс: у отзывов уже есть FileProvider,
-             два провайдера одного класса в манифесте конфликтуют. -->
+        <!-- Отдаёт скачанный APK системному установщику. Свой класс: androidx FileProvider может прийти
+             в манифест из другой библиотеки, два провайдера одного класса конфликтуют. -->
         <provider
             android:name="shkurko.lab.kit.updater.UpdateFileProvider"
             android:authorities="${applicationId}.updates"

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Папка, из которой FileProvider отдаёт CSV с отзывами -->
-<paths>
-    <cache-path name="feedback" path="feedback/" />
-</paths>
