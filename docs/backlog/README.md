@@ -94,6 +94,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
+- [Сокращения курса: убрать дубли, понятные имена, группы в справочнике](coroutines/coroutines-068-unify-course-shortcuts.md) — **45** (3·5·3), высокий · Опыты
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
 - [Каверзные вопросы — в одном месте](coroutines/coroutines-046-tricky-questions-once.md) — **40** (2·4·5), средний · UI
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
