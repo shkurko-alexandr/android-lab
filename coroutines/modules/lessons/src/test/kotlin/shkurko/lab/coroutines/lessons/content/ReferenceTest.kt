@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.lessons.model.LessonStep
+import shkurko.lab.coroutines.lessons.model.Shortcut
 import shkurko.lab.coroutines.lessons.model.conceptIndex
 import shkurko.lab.coroutines.lessons.model.experimentEntries
 import shkurko.lab.coroutines.lessons.model.matching
@@ -70,5 +71,37 @@ class ReferenceTest {
             assertEquals(steps.size, entries.size, "урок ${lesson.number}")
             entries.zip(steps).forEach { (entry, step) -> assertEquals(step, lesson.steps[entry.step]) }
         }
+    }
+
+    @Test
+    fun shortcutsAreUsedInLessonsAndListedByFirstLesson() {
+        val wrong = shortcuts.mapNotNull { shortcut ->
+            val used = lessonsUsing(callOf(shortcut))
+            val lesson = shortcut.lesson
+            when {
+                lesson == null && used.size < WIDELY_USED -> "${shortcut.code}: общее, а встречается в уроках $used"
+
+                lesson != null && used.firstOrNull() != lesson ->
+                    "${shortcut.code}: урок $lesson, а впервые — ${used.firstOrNull()}"
+
+                else -> null
+            }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
+    /** Вызов, как он стоит в коде урока; `name("upload", i)` — именно с номером, а не любое `name(…)`. */
+    private fun callOf(shortcut: Shortcut): Regex {
+        val call = Regex.escape(shortcut.call)
+        val indexed = shortcut.code.matches(Regex(""".*\("[^"]*", \w+\)"""))
+        return Regex(if (indexed) """(?<![\w.])$call\("[^"]*", """ else """(?<![\w.])$call\(""")
+    }
+
+    private fun lessonsUsing(call: Regex): List<Int> =
+        lessons.filter { lesson -> pieces(lesson).any { call.containsMatchIn(it.text) } }.map { it.number }
+
+    private companion object {
+        /** «Во всех уроках» — встречается хотя бы в стольких. */
+        const val WIDELY_USED = 5
     }
 }

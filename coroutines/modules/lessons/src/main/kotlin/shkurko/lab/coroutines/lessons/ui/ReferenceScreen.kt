@@ -34,11 +34,12 @@ object ReferenceRoutes {
     val Concepts = Route.CourseScreen("reference/concepts")
     val Experiments = Route.CourseScreen("reference/experiments")
     val About = Route.CourseScreen("about")
+    val Shortcuts = Route.CourseScreen("reference/shortcuts")
 }
 
 /**
  * Справочник: всё со ссылкой на урок — понятия и опыты (собраны из уроков), каверзные вопросы (раздел «На практике»)
- * и «О приложении».
+ * «О приложении» и сокращения курса.
  */
 @Composable
 fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
@@ -66,6 +67,11 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
             "как устроен курс, отзывы и прогресс, версии библиотек",
             LabIcons.Book,
         ) { nav.open(ReferenceRoutes.About) },
+        ReferenceItem(
+            "Сокращения курса",
+            "name, log и другие функции примеров — чем их заменить в настоящем коде",
+            LabIcons.Code,
+        ) { nav.open(ReferenceRoutes.Shortcuts) },
     )
     LabScaffold(title = "Справочник", modifier = modifier, onBack = nav::back) { padding ->
         LazyColumn(
@@ -75,7 +81,7 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
         ) {
             item {
                 Text(
-                    "Всё здесь ведёт в уроки: понятие — в карточку, где оно объяснено, опыт — на его шаг в уроке.",
+                    "Понятие ведёт в карточку урока, где оно объяснено, опыт — на его шаг в уроке.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),

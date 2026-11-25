@@ -13,6 +13,7 @@ import shkurko.lab.coroutines.lessons.ui.LessonModulesScreen
 import shkurko.lab.coroutines.lessons.ui.ReferenceExperimentsScreen
 import shkurko.lab.coroutines.lessons.ui.ReferenceRoutes
 import shkurko.lab.coroutines.lessons.ui.ReferenceScreen
+import shkurko.lab.coroutines.lessons.ui.ShortcutsScreen
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
@@ -82,6 +83,8 @@ class MainActivity : LabActivity() {
             ReferenceRoutes.Experiments -> ReferenceExperimentsScreen()
 
             ReferenceRoutes.About -> AboutScreen()
+
+            ReferenceRoutes.Shortcuts -> ShortcutsScreen()
 
             // незнакомый экран (после обновления) — корень справочника, а не пустота
             else -> ReferenceScreen()
