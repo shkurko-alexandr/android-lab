@@ -32,10 +32,11 @@ val sharedStateExperiments = ExperimentTopic(
                     description = RACE,
                 ) {
                     var count = 0
-                    val jobs = workers(Dispatchers.Default) {
+                    scope.launchMany(4, Dispatchers.Default) {
                         repeat(1_000_000) { count++ }
+                    }.logOnComplete {
+                        "получили $count из 4 000 000"
                     }
-                    logTotal(jobs, 4_000_000) { count }
                 },
 
                 Experiment(
@@ -65,12 +66,13 @@ val sharedStateExperiments = ExperimentTopic(
                     description = ATOMIC,
                 ) {
                     val count = AtomicInteger()
-                    val jobs = workers(Dispatchers.Default) {
+                    scope.launchMany(4, Dispatchers.Default) {
                         repeat(1_000_000) {
                             count.incrementAndGet()
                         }
+                    }.logOnComplete {
+                        "получили ${count.get()} из 4 000 000"
                     }
-                    logTotal(jobs, 4_000_000) { count.get() }
                 },
 
                 Experiment(
@@ -82,15 +84,16 @@ val sharedStateExperiments = ExperimentTopic(
                     val single = Dispatchers.Default
                         .limitedParallelism(1)
                     var count = 0
-                    val jobs = workers(Dispatchers.Default) {
+                    scope.launchMany(4, Dispatchers.Default) {
                         repeat(1_000) {
                             // за один заход — тысяча прибавлений
                             withContext(single) {
                                 repeat(1_000) { count++ }
                             }
                         }
+                    }.logOnComplete {
+                        "получили $count из 4 000 000"
                     }
-                    logTotal(jobs, 4_000_000) { count }
                 },
 
                 Experiment(

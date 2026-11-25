@@ -1,9 +1,5 @@
 package shkurko.lab.coroutines.experiments.l09_shared
 
-import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
@@ -57,27 +53,6 @@ class LockTrace(private val tracer: Tracer) {
     }
 }
 
-/** 4 корутины «test-1…4» стресс-теста на [dispatcher] с одной и той же работой. */
-fun ExperimentEnv.workers(
-    dispatcher: CoroutineDispatcher,
-    work: suspend () -> Unit,
-): List<Job> = List(4) { i ->
-    scope.launch(dispatcher + name("test", i)) {
-        tracer.watch()
-        work()
-    }
-}
-
-/** Когда все закончат — итог в лог: сколько дошло из [expected]. */
-fun ExperimentEnv.logTotal(
-    jobs: List<Job>,
-    expected: Int,
-    value: () -> Int,
-) = scope.launch {
-    jobs.joinAll()
-    tracer.logPlain("получили ${spaced(value())} из ${spaced(expected)}")
-}
-
 /** Экран корзины: корутина «screen» на главном потоке пять раз через 300ms пишет в лог сумму из [show]. */
 fun ExperimentEnv.screen(show: () -> String) = scope.launch(name("screen")) {
     tracer.watch()
@@ -89,6 +64,3 @@ fun ExperimentEnv.screen(show: () -> String) = scope.launch(name("screen")) {
 
 private const val SCREEN_FRAMES = 5
 private const val SCREEN_MS = 300L
-
-/** 4000000 → «4 000 000»: так большое число читается с телефона. Пробел неразрывный — число не рвётся. */
-private fun spaced(number: Int): String = "%,d".format(Locale.ROOT, number).replace(',', '\u00A0')

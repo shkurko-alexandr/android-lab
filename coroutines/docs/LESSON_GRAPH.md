@@ -239,7 +239,7 @@ flowchart LR
 | 31 | debounce и sample | debounce | delay (4), scope (5), launch (5), CoroutineName (10), Flow (27), операторы Flow (28) |
 | 32 | Комбинирование | комбинирование Flow | delay (4), scope (5), launch (5), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31) |
 | 33 | Ошибки и retry | ошибки Flow | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), ошибка идёт вверх (18), Flow (27), операторы Flow (28) |
-| 34 | StateFlow | StateFlow | delay (4), корутина (4), scope (5), launch (5), CoroutineName (10), Dispatchers.Default (11), гонка (24), неизменяемые данные (26), Flow (27) |
+| 34 | StateFlow | StateFlow | delay (4), корутина (4), scope (5), launch (5), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), гонка (24), неизменяемые данные (26), Flow (27) |
 | 35 | SharedFlow, stateIn, shareIn | SharedFlow | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), StateFlow (34) |
 | 36 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), CoroutineName (10), Flow (27) |
 | 37 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineName (10), Flow (27), StateFlow (34), SharedFlow (35) |

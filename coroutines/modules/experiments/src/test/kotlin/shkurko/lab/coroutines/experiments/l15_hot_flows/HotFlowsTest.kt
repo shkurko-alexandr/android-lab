@@ -107,7 +107,7 @@ class HotFlowsTest {
 
         hammer { state.addUnsafe(work) }
 
-        assertTrue(state.likes.value < 4000, "ожидали потерь, получили ${state.likes.value}")
+        assertTrue(state.count.value < 4000, "ожидали потерь, получили ${state.count.value}")
     }
 
     @Test
@@ -116,6 +116,6 @@ class HotFlowsTest {
 
         hammer { state.add(work) }
 
-        assertEquals(4000, state.likes.value)
+        assertEquals(4000, state.count.value)
     }
 }

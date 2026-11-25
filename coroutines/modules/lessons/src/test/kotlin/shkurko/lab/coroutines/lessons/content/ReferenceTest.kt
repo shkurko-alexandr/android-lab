@@ -94,7 +94,7 @@ class ReferenceTest {
     private fun callOf(shortcut: Shortcut): Regex {
         val call = Regex.escape(shortcut.call)
         val indexed = shortcut.code.matches(Regex(""".*\("[^"]*", \w+\)"""))
-        return Regex(if (indexed) """(?<![\w.])$call\("[^"]*", """ else """(?<![\w.])$call\(""")
+        return Regex(if (indexed) """(?<!\w)$call\("[^"]*", """ else """(?<!\w)$call\s*[({]""")
     }
 
     private fun lessonsUsing(call: Regex): List<Int> =

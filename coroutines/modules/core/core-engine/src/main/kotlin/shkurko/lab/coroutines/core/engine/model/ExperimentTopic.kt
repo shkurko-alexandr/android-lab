@@ -1,13 +1,17 @@
 package shkurko.lab.coroutines.core.engine.model
 
 import android.content.Context
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 /** Подпись перед [ExperimentTopic.goal]. */
 const val GOAL_LABEL = "После урока сможешь"
@@ -77,6 +81,21 @@ class ExperimentEnv(
             ?: CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext[Job])).also {
                 currentScreenScope = it
             }
+
+    /** [count] корутин «C-1», «C-2»… в [context] с одной и той же работой [work] — для стресс-тестов. */
+    fun CoroutineScope.launchMany(count: Int, context: CoroutineContext, work: suspend () -> Unit): List<Job> =
+        List(count) { i ->
+            launch(context + name("C", i)) {
+                tracer.watch()
+                work()
+            }
+        }
+
+    /** Когда все корутины закончат — строка [message] в лог: итог опыта. */
+    fun List<Job>.logOnComplete(message: () -> String): Job = scope.launch {
+        joinAll()
+        tracer.logPlain(message())
+    }
 }
 
 /**

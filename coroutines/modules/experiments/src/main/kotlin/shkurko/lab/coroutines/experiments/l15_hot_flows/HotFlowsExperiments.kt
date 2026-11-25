@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.experiments.l15_hot_flows
 
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,18 +65,18 @@ val hotFlowsExperiments = ExperimentTopic(
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
                     ExperimentStep("value = value + 1") {
-                        val state = LikesState()
-                        val jobs = likers(scope) {
-                            state.addUnsafe { crunch(50) }
-                        }
-                        report(scope, jobs) { state.likes.value }
+                        val likes = LikesState()
+                        scope.launchMany(4, Dispatchers.Default) {
+                            repeat(10) {
+                                likes.addUnsafe { crunch(50) }
+                            }
+                        }.logOnComplete { "${likes.count.value}/40" }
                     },
                     ExperimentStep("update") {
-                        val state = LikesState()
-                        val jobs = likers(scope) {
-                            state.add { crunch(50) }
-                        }
-                        report(scope, jobs) { state.likes.value }
+                        val likes = LikesState()
+                        scope.launchMany(4, Dispatchers.Default) {
+                            repeat(10) { likes.add { crunch(50) } }
+                        }.logOnComplete { "${likes.count.value}/40" }
                     },
                 ),
             ),
