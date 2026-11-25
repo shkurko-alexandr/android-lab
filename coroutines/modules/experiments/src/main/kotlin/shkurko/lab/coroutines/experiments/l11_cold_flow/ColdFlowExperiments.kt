@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.experiments.l11_cold_flow
 
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -82,13 +81,14 @@ val coldFlowExperiments = ExperimentTopic(
 
             Experiment(
                 id = "operator-chain",
-                title = "Цепочка операторов",
-                description = "map и filter не собирают список, а пропускают значения по одному: " +
-                    "1 проходит map → filter → collect, только потом источник делает 2. " +
-                    "Смотри порядок строк в логе.",
+                title = "По одному",
+                description = "Корутина `collector` собирает поток из четырёх чисел через `map` и `filter`. Строки " +
+                    "«emit», «map» и «collect» в логе показывают, где сейчас значение. Проверяем, идут ли " +
+                    "значения по одному. Предскажи: какая строка будет после «emit 1»? И дойдёт ли до " +
+                    "`collect` число 2?",
                 timeline = null,
             ) {
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("collector")) {
                     watch()
                     flow {
                         for (i in 1..4) {
@@ -108,10 +108,11 @@ val coldFlowExperiments = ExperimentTopic(
 
             Experiment(
                 id = "terminal",
-                title = "first() — стоп",
-                description = "Источник обещает 5 значений, но first() берёт первое и отменяет " +
-                    "поток: блок flow останавливается, finally пишет \"источник остановлен\". " +
-                    "Терминальный оператор и запускает, и останавливает.",
+                title = "Нужно одно значение",
+                description = "Поток `numbers` готов отдать пять чисел, а `collector` берёт только первое через " +
+                    "`first()`. `finally` в потоке пишет «источник остановлен», когда блок завершился — сам или " +
+                    "отменой. Проверяем, что станет с источником. Предскажи: сколько раз появится «emit» и " +
+                    "когда — «источник остановлен»?",
             ) {
                 val numbers = flow {
                     try {
@@ -124,19 +125,19 @@ val coldFlowExperiments = ExperimentTopic(
                         log("источник остановлен")
                     }
                 }
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("collector")) {
                     watch()
                     log("first() = ${numbers.first()}")
                 }
-                // под вопросом: узкий случай
             },
 
             Experiment(
                 id = "emit-wrong-context",
                 title = "emit из withContext",
-                description = "emit внутри withContext(IO) — нарушение правила: flow должен отдавать " +
-                    "значения в контексте коллектора. Коллектор падает с IllegalStateException " +
-                    "\"Flow invariant is violated\" 💥.",
+                description = "Повторим ошибку из ситуации урока: поток `broken` отдаёт значение изнутри " +
+                    "`withContext(Dispatchers.IO)`, а корутина `collector` его собирает. Проверяем, " +
+                    "пропустит ли Flow такой emit. Предскажи: напечатает ли `collector` строку лога или " +
+                    "приложение упадёт?",
                 timeline = null,
             ) {
                 val broken = flow {
@@ -144,36 +145,34 @@ val coldFlowExperiments = ExperimentTopic(
                         emit(1)
                     }
                 }
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("collector")) {
                     watch()
-                    broken.collect { log("не напечатается") }
+                    broken.collect { log("получил $it") }
                 }
             },
 
             Experiment(
                 id = "flow-on",
-                title = "flowOn",
+                title = "Чтение в фоне",
                 logThreads = true,
-                description = "flowOn(IO) переносит на IO всё, что выше него: у источника своя " +
-                    "дорожка другого цвета. Коллектор остаётся на main. Между ними — канал: " +
-                    "источник может идти на шаг впереди.",
+                description = "Источник `source` читает строки файла, корутина экрана `collector` их показывает. " +
+                    "`flowOn` увёл источник на IO, а `name(\"source\")` даёт ему имя в логе. `worker-1` в логе — " +
+                    "поток (thread) общего пула Default и IO. Предскажи: на каких потоках будут «читаю» и «показываю»?",
             ) {
                 val source = flow {
                     watch()
                     for (i in 1..3) {
-                        log("читаю $i")
+                        log("читаю строку $i")
                         pause(500)
                         emit(i)
                     }
                 }
-                val io = Dispatchers.IO
-                val name = CoroutineName("source")
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("collector")) {
                     watch()
                     suspended("collect") {
-                        source.flowOn(io + name).collect {
-                            log("показываю $it")
-                        }
+                        source
+                            .flowOn(Dispatchers.IO + name("source"))
+                            .collect { log("показываю строку $it") }
                     }
                 }
             },

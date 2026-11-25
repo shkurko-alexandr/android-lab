@@ -1,18 +1,17 @@
 package shkurko.lab.coroutines.experiments.l12_backpressure
 
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
+import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 12: опыты для экрана. Что изучаем — в Backpressure.kt.
 
@@ -26,69 +25,48 @@ val backpressureExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "slow-collector",
-                title = "Медленный коллектор",
-                description = "Источник даёт значение раз в 0.2s, коллектор тратит на каждое 0.5s. " +
-                    "Без буфера это одна корутина: emit ждёт, пока коллектор закончит. " +
-                    "6 значений — 4.2s, источник идёт темпом коллектора.",
+                title = "Медленный график",
+                description = "Датчик пульса `pulse` отдаёт значение раз в 0.2s, а корутина экрана " +
+                    "`collector` рисует каждое 0.5s. Буфера нет. Проверяем, кто задаёт темп потока. " +
+                    "Предскажи: за сколько пройдут все 6 значений — за 1.2s, за 3s или дольше?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("collector")) {
                     watch()
-                    numbers().collect { show(it) }
+                    pulse().collect { draw(it) }
                     log("готово")
                 }
             },
 
             Experiment(
-                id = "buffer",
-                title = "buffer",
-                description = "buffer() ставит канал между источником и коллектором: источник уходит " +
-                    "в свою корутину и выдаёт всё за 1.2s, не дожидаясь. Коллектор разбирает " +
-                    "очередь своим темпом — все 6 значений, 3.2s.",
-                timeline = Timeline(startWindow = 4.seconds),
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    suspended("collect") {
-                        numbers().buffer().collect { show(it) }
-                    }
-                    log("готово")
-                }
-            },
-
-            Experiment(
-                id = "conflate",
-                title = "conflate",
-                description = "conflate() — буфер на одно последнее значение. Пока коллектор занят, " +
-                    "новые значения затирают друг друга: \"показал\" есть не у всех чисел. " +
-                    "Подходит для состояния: важно свежее, а не каждое.",
+                id = "only-fresh",
+                title = "Только свежее",
+                description = "Тот же «Медленный график», но кнопки запускают его " +
+                    "с `conflate` и с `collectLatest`. Пока рисуется одна точка, датчик успевает отдать два " +
+                    "значения. На таймлайне у датчика своя дорожка — тоже `collector`. Предскажи для каждой " +
+                    "кнопки: какие значения график нарисует до конца?",
                 timeline = Timeline(startWindow = 3.seconds),
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    suspended("collect") {
-                        numbers().conflate().collect { show(it) }
-                    }
-                    log("готово")
-                }
-            },
-
-            Experiment(
-                id = "collect-latest",
-                title = "collectLatest",
-                description = "Новое значение ОТМЕНЯЕТ обработку старого и начинает заново. Каждое " +
-                    "\"начал\" в логе, но \"показал\" — только 6: на остальные не хватило 0.5s. " +
-                    "Так делают поиск: устаревший запрос не нужен.",
-                timeline = Timeline(startWindow = 3.seconds),
-            ) {
-                scope.launch(CoroutineName("collector")) {
-                    watch()
-                    suspended("collectLatest") {
-                        numbers().collectLatest { show(it) }
-                    }
-                    log("готово")
-                }
-            },
+                steps = listOf(
+                    ExperimentStep("conflate") {
+                        scope.launch(name("collector")) {
+                            watch()
+                            suspended("collect") {
+                                pulse().conflate().collect { draw(it) }
+                            }
+                            log("готово")
+                        }
+                    },
+                    ExperimentStep("collectLatest") {
+                        scope.launch(name("collector")) {
+                            watch()
+                            suspended("collectLatest") {
+                                pulse().collectLatest { draw(it) }
+                            }
+                            log("готово")
+                        }
+                    },
+                ),
+            ),
 
             Experiment(
                 id = "debounce",
@@ -98,7 +76,7 @@ val backpressureExperiments = ExperimentTopic(
                     "Повтор и запросы короче 2 букв отброшены.",
                 timeline = null,
             ) {
-                scope.launch(CoroutineName("search")) {
+                scope.launch(name("search")) {
                     watch()
                     searchQueries(typing()).collect {
                         log("ищу \"$it\"")
@@ -114,7 +92,7 @@ val backpressureExperiments = ExperimentTopic(
                     "в логе несколько строк вместо 20.",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                scope.launch(CoroutineName("progress")) {
+                scope.launch(name("progress")) {
                     watch()
                     progressUpdates(download(), 500).collect {
                         log("показываю $it %")
@@ -126,21 +104,21 @@ val backpressureExperiments = ExperimentTopic(
     }
 }
 
-/** Источник: 1..6 раз в 0.2s; при буфере — своя дорожка «source». */
-private fun Tracer.numbers(): Flow<Int> = flow {
+/** Датчик пульса: 6 значений раз в 0.2s. */
+private fun Tracer.pulse(): Flow<Int> = flow {
     watch()
     for (i in 1..6) {
         pause(200)
         log("emit $i")
         emit(i)
     }
-}.flowOn(CoroutineName("source"))
+}
 
-/** Медленный показ значения — 0.5s. */
-private suspend fun Tracer.show(value: Int) {
-    log("начал $value")
+/** Медленная отрисовка точки графика — 0.5s. */
+private suspend fun Tracer.draw(value: Int) {
+    log("рисую $value")
     pause(500)
-    log("показал $value")
+    log("нарисовал $value")
 }
 
 /** Набор «kot», пауза, «kotlin», пауза — как человек печатает. */

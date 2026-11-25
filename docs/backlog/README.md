@@ -126,11 +126,10 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-047`) · Уроки
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Уроки 30, 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
+- [Уроки 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 9, часть 1 (уроки 27–30): текст и опыты по брифу автора](coroutines/coroutines-052-module-9-flow.md) — после `coroutines-051` · Уроки
 - [Модуль 9, часть 2 (уроки 31–33): текст и опыты по брифу автора](coroutines/coroutines-053-module-9-operators.md) — после `coroutines-052` · Уроки
 - [Модуль 10 (уроки 34–36): текст и опыты по брифу автора](coroutines/coroutines-054-module-10.md) — после `coroutines-053` · Уроки
 - [Модуль 11 (уроки 37–39): текст и опыты по брифу автора](coroutines/coroutines-055-module-11.md) — после `coroutines-054` · Уроки

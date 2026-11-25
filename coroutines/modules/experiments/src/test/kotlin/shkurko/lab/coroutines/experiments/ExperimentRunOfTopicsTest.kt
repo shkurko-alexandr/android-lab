@@ -334,10 +334,8 @@ class ExperimentRunOfTopicsTest {
     }
 
     @Test
-    fun backpressureExperimentsFinishAndSourceGetsOwnLaneOnlyWithBuffer() {
-        assertEquals(null, run(12, "slow-collector")["source"], "без буфера источник — в корутине коллектора")
-        assertEquals(LaneStatus.COMPLETED, run(12, "buffer")["source"])
-        listOf("slow-collector", "buffer", "conflate", "collect-latest").forEach { id ->
+    fun backpressureExperimentsFinish() {
+        listOf("slow-collector", "only-fresh").forEach { id ->
             assertEquals(LaneStatus.COMPLETED, run(12, id)["collector"], id)
         }
         assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])

@@ -19,6 +19,7 @@ class ExperimentPairsTest {
         Triple(9, "token-race", "mutex"),
         Triple(9, "race", "atomic"),
         Triple(9, "race", "one-thread"),
+        Triple(12, "slow-collector", "only-fresh"),
     )
 
     @Test
