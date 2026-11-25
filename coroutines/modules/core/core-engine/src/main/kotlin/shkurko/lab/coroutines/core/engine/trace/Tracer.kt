@@ -120,7 +120,10 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         val context = currentCoroutineContext()
         if (isRetired(context.job)) return
         val lane = findLane(context.job)
-        if (lane != null) markThreadSwitch(lane.job)
+        if (lane != null) {
+            markThreadSwitch(lane.job)
+            markWorkInsideWait(lane.job)
+        }
         addLog(text, context[CoroutineName]?.name ?: lane?.name, isError = false)
     }
 
@@ -290,6 +293,19 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             last.waitsIn?.isCompleted == true -> mark(job, SegmentKind.RUNNING)
             last.thread != currentThreadName() -> mark(job, last.kind, last.note, last.waitsIn)
         }
+    }
+
+    /**
+     * Строка лога изнутри `suspended { }` — корутина в этот момент работает: короткая отметка «работает» и снова
+     * «ждёт». Иначе `collect` в `suspended("collect")` — один отрезок, будто все значения показаны разом.
+     * «Ждёт детей» (`waitsIn`) не трогаем: там пишут дети, а не сама корутина.
+     */
+    private fun markWorkInsideWait(job: Job) {
+        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val last = lane.segments.lastOrNull() ?: return
+        if (last.endMs != null || last.kind != SegmentKind.SUSPENDED || last.waitsIn != null) return
+        mark(job, SegmentKind.RUNNING)
+        mark(job, SegmentKind.SUSPENDED, last.note)
     }
 
     private fun cancelling(job: Job, cause: Throwable) {

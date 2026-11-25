@@ -213,4 +213,29 @@ class TracerLaneTest {
         hold.complete(Unit)
         assertEquals(SegmentKind.SUSPENDED, kind)
     }
+
+    @Test
+    fun logInsideSuspendedBlockMarksShortWorkSoCollectorShowsEachValue() = runTest {
+        // flow-on: collect обёрнут в suspended("collect"), и дорожка коллектора была одним отрезком «ждёт» —
+        // будто показал все строки разом в конце
+        val hold = CompletableDeferred<Unit>()
+        launch {
+            tracer.watch()
+            tracer.suspended("collect") {
+                clock = 500
+                tracer.log("показываю строку 1")
+                clock = 1_000
+                tracer.log("показываю строку 2")
+                hold.await()
+            }
+        }
+        testScheduler.runCurrent()
+
+        val segments = lane().segments
+        hold.complete(Unit)
+        val work = segments.drop(1).filter { it.kind == SegmentKind.RUNNING }.map { it.startMs }
+        assertEquals(listOf(500L, 1_000L), work, "у каждой строки лога — отметка «работает»")
+        assertEquals(SegmentKind.SUSPENDED, segments.last().kind, "после строки снова ждёт")
+        assertEquals("collect", segments.last().note)
+    }
 }
