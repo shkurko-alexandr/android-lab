@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -25,13 +26,13 @@ val backpressureExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "slow-collector",
-                title = "Медленный график",
-                description = "Датчик пульса `pulse` отдаёт значение раз в 0.2s, а корутина экрана " +
-                    "`collector` рисует каждое 0.5s. Буфера нет. Проверяем, кто задаёт темп потока. " +
-                    "Предскажи: за сколько пройдут все 6 значений — за 1.2s, за 3s или дольше?",
+                title = "Медленный экран",
+                description = "Фитнес-часы: датчик `pulse` меряет пульс раз в 0.2s, а корутина экрана `ui` " +
+                    "перерисовывает цифру 0.5s. Буфера нет. Проверяем, кто задаёт темп потока.\nПредскажи: за " +
+                    "сколько пройдут все 6 замеров — за 1.2s, за 3s или дольше?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
-                scope.launch(name("collector")) {
+                scope.launch(name("ui")) {
                     watch()
                     pulse().collect { draw(it) }
                     log("готово")
@@ -41,26 +42,31 @@ val backpressureExperiments = ExperimentTopic(
             Experiment(
                 id = "only-fresh",
                 title = "Только свежее",
-                description = "Тот же «Медленный график», но кнопки запускают его " +
-                    "с `conflate` и с `collectLatest`. Пока рисуется одна точка, датчик успевает отдать два " +
-                    "значения. На таймлайне у датчика своя дорожка — тоже `collector`. Предскажи для каждой " +
-                    "кнопки: какие значения график нарисует до конца?",
+                description = "Тот же «Медленный экран», но кнопки собирают пульс с `conflate` и с " +
+                    "`collectLatest`. Пока `ui` перерисовывает цифру, датчик успевает сделать два замера. Датчик " +
+                    "теперь в своей корутине `sensor`: `flowOn` здесь только даёт ей имя.\nПредскажи для каждой " +
+                    "кнопки: какие замеры часы покажут до конца?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("conflate") {
-                        scope.launch(name("collector")) {
+                        scope.launch(name("ui")) {
                             watch()
                             suspended("collect") {
-                                pulse().conflate().collect { draw(it) }
+                                pulse()
+                                    .flowOn(name("sensor"))
+                                    .conflate()
+                                    .collect { draw(it) }
                             }
                             log("готово")
                         }
                     },
                     ExperimentStep("collectLatest") {
-                        scope.launch(name("collector")) {
+                        scope.launch(name("ui")) {
                             watch()
                             suspended("collectLatest") {
-                                pulse().collectLatest { draw(it) }
+                                pulse()
+                                    .flowOn(name("sensor"))
+                                    .collectLatest { draw(it) }
                             }
                             log("готово")
                         }
@@ -104,7 +110,7 @@ val backpressureExperiments = ExperimentTopic(
     }
 }
 
-/** Датчик пульса: 6 значений раз в 0.2s. */
+/** Датчик пульса: 6 замеров раз в 0.2s. */
 private fun Tracer.pulse(): Flow<Int> = flow {
     watch()
     for (i in 1..6) {
@@ -114,7 +120,7 @@ private fun Tracer.pulse(): Flow<Int> = flow {
     }
 }
 
-/** Медленная отрисовка точки графика — 0.5s. */
+/** Медленная перерисовка цифры на часах — 0.5s. */
 private suspend fun Tracer.draw(value: Int) {
     log("рисую $value")
     pause(500)

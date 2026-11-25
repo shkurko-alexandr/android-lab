@@ -27,7 +27,9 @@ class ExperimentPairsTest {
         val wrong = pairs.flatMap { (topic, problem, fix) ->
             val a = experimentCode(topic, problem)
             val b = experimentCode(topic, fix)
-            listOf("имена корутин" to names, "вызовы api" to apiCalls, "строки лога" to logLines)
+            // Имена — не меньше, чем в проблеме: починка вправе добавить корутину (conflate уводит источник в свою).
+            val lostNames = (found(names, a) - found(names, b)).map { "$problem → $fix: пропали имена корутин [$it]" }
+            lostNames + listOf("вызовы api" to apiCalls, "строки лога" to logLines)
                 .filter { (_, pattern) -> found(pattern, a) != found(pattern, b) }
                 .map { (what, pattern) -> "$problem → $fix: $what ${found(pattern, a)} ≠ ${found(pattern, b)}" }
         }

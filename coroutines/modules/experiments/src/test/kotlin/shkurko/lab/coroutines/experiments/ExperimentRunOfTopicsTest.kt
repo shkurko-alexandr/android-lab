@@ -335,9 +335,15 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun backpressureExperimentsFinish() {
-        listOf("slow-collector", "only-fresh").forEach { id ->
-            assertEquals(LaneStatus.COMPLETED, run(12, id)["collector"], id)
+        assertEquals(mapOf("ui" to LaneStatus.COMPLETED), run(12, "slow-collector"), "без буфера — одна корутина")
+        listOf(0, 1).forEach { step ->
+            val fresh = run(12, "only-fresh", step)
+            assertEquals(LaneStatus.COMPLETED, fresh["ui"], "шаг $step")
+            assertEquals(LaneStatus.COMPLETED, fresh["sensor"], "датчик — своя дорожка, шаг $step")
         }
+        val shown = { step: Int -> log(12, "only-fresh", step).filter { it.startsWith("нарисовал") } }
+        assertEquals(listOf("нарисовал 1", "нарисовал 3", "нарисовал 5", "нарисовал 6"), shown(0), "conflate")
+        assertEquals(listOf("нарисовал 6"), shown(1), "collectLatest не дорисует, пока датчик работает")
         assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
         assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
     }

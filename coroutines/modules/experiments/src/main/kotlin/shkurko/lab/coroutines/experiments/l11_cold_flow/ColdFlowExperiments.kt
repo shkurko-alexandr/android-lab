@@ -27,10 +27,9 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-start",
                 title = "Секунда до collect",
-                description = "Корутина `collector` создала поток `numbers`, а собирает его только через " +
-                    "секунду. Строка «блок flow запущен» — первая строка кода внутри " +
-                    "`flow { }`. Проверяем, запускает ли поток само создание. Предскажи: «блок flow запущен» " +
-                    "появится сразу или через 1s? И на чьей дорожке?",
+                description = "Поток `numbers` описан сверху, а корутина `collector` вызывает у него `collect` " +
+                    "только через секунду. Проверяем, что запускает блок `flow { }`: описание потока или " +
+                    "`collect`.\nПредскажи: «блок flow запущен» появится сразу или через 1s? И на чьей дорожке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val numbers = flow {
@@ -42,7 +41,7 @@ val coldFlowExperiments = ExperimentTopic(
                 }
                 scope.launch(name("collector")) {
                     watch()
-                    log("flow создан, жду 1s")
+                    log("жду 1s до collect")
                     pause(1000)
                     numbers.collect { log("получил $it") }
                     log("collect закончился")
@@ -52,16 +51,16 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "two-collects",
                 title = "Два экрана",
-                description = "Два экрана, `экран A` и `экран B`, собирают один поток `rates`. Он раз в " +
-                    "секунду спрашивает курс у сервера, а сервер опыта знает три курса. `экран B` открыли на " +
-                    "1.2s позже. Проверяем, делят ли экраны один поток. Предскажи: сколько запросов уйдёт на " +
-                    "сервер и с какого курса начнёт `экран B`?",
+                description = "`экран A` и `экран B` собирают один поток `rates`: раз в секунду он запрашивает " +
+                    "курс у сервера. У сервера в опыте три курса — `serverRates`. `экран B` открыли на 1.2s позже. " +
+                    "Проверяем, делят ли экраны поток.\nПредскажи: сколько запросов уйдёт на сервер и с какого " +
+                    "курса начнёт `экран B`?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
-                val quotes = listOf("92,41", "92,38", "92,45")
+                val serverRates = listOf(92.41, 92.38, 92.45)
                 var requests = 0
                 val rates = flow {
-                    for (rate in quotes) {
+                    for (rate in serverRates) {
                         requests++
                         log("запрос к серверу №$requests")
                         emit(rate)
@@ -84,7 +83,7 @@ val coldFlowExperiments = ExperimentTopic(
                 title = "По одному",
                 description = "Корутина `collector` собирает поток из четырёх чисел через `map` и `filter`. Строки " +
                     "«emit», «map» и «collect» в логе показывают, где сейчас значение. Проверяем, идут ли " +
-                    "значения по одному. Предскажи: какая строка будет после «emit 1»? И дойдёт ли до " +
+                    "значения по одному.\nПредскажи: какая строка будет после «emit 1»? И дойдёт ли до " +
                     "`collect` число 2?",
                 timeline = null,
             ) {
@@ -111,7 +110,7 @@ val coldFlowExperiments = ExperimentTopic(
                 title = "Нужно одно значение",
                 description = "Поток `numbers` готов отдать пять чисел, а `collector` берёт только первое через " +
                     "`first()`. `finally` в потоке пишет «источник остановлен», когда блок завершился — сам или " +
-                    "отменой. Проверяем, что станет с источником. Предскажи: сколько раз появится «emit» и " +
+                    "отменой. Проверяем, что станет с источником.\nПредскажи: сколько раз появится «emit» и " +
                     "когда — «источник остановлен»?",
             ) {
                 val numbers = flow {
@@ -127,6 +126,8 @@ val coldFlowExperiments = ExperimentTopic(
                 }
                 scope.launch(name("collector")) {
                     watch()
+                    // first() останавливает поток исключением
+                    // из emit — поэтому сработает finally
                     log("first() = ${numbers.first()}")
                 }
             },
@@ -136,7 +137,7 @@ val coldFlowExperiments = ExperimentTopic(
                 title = "emit из withContext",
                 description = "Повторим ошибку из ситуации урока: поток `broken` отдаёт значение изнутри " +
                     "`withContext(Dispatchers.IO)`, а корутина `collector` его собирает. Проверяем, " +
-                    "пропустит ли Flow такой emit. Предскажи: напечатает ли `collector` строку лога или " +
+                    "пропустит ли Flow такой emit.\nПредскажи: напечатает ли `collector` строку лога или " +
                     "приложение упадёт?",
                 timeline = null,
             ) {
@@ -156,8 +157,8 @@ val coldFlowExperiments = ExperimentTopic(
                 title = "Чтение в фоне",
                 logThreads = true,
                 description = "Источник `source` читает строки файла, корутина экрана `collector` их показывает. " +
-                    "`flowOn` увёл источник на IO, а `name(\"source\")` даёт ему имя в логе. `worker-1` в логе — " +
-                    "поток (thread) общего пула Default и IO. Предскажи: на каких потоках будут «читаю» и «показываю»?",
+                    "`flowOn` увёл источник на IO, `worker-1` в логе — thread из пула IO.\nПредскажи: где пойдут " +
+                    "«читаю» и «показываю» — на main или на `worker-1`? И ждёт ли чтение показа?",
             ) {
                 val source = flow {
                     watch()
