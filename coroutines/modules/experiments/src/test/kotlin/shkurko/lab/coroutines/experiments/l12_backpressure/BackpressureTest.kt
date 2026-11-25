@@ -31,8 +31,6 @@ class BackpressureTest {
             delay(400)
             emit("kotl")
             emit("kotlin")
-            delay(400)
-            emit("kotlin")
         }
 
         assertEquals(listOf("kot", "kotlin"), searchQueries(typed).toList())

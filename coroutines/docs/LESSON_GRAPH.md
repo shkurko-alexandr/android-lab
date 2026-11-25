@@ -237,7 +237,7 @@ flowchart LR
 | 28 | Операторы | операторы Flow | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), чистка в finally (15), Flow (27) |
 | 29 | flowOn | flowOn | блокирующий вызов (2), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), CoroutineContext (10), диспетчер (11), Dispatchers.IO (11), withContext (11), Flow (27) |
 | 30 | Медленный коллектор | медленный коллектор | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), Flow (27), flowOn (29) |
-| 31 | debounce и sample | debounce | delay (4), scope (5), launch (5), Flow (27), операторы Flow (28) |
+| 31 | debounce и sample | debounce | delay (4), корутина (4), scope (5), launch (5), Flow (27), операторы Flow (28) |
 | 32 | Комбинирование | комбинирование Flow | delay (4), scope (5), launch (5), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31) |
 | 33 | Ошибки и retry | ошибки Flow | корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), CoroutineName (10), ошибка идёт вверх (18), Flow (27), операторы Flow (28) |
 | 34 | StateFlow | StateFlow | delay (4), корутина (4), scope (5), launch (5), CoroutineName (10), диспетчер (11), Dispatchers.Default (11), гонка (24), неизменяемые данные (26), Flow (27) |

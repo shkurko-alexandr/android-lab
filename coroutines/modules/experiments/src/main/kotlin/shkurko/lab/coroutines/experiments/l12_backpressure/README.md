@@ -20,14 +20,15 @@
 ## Как изучать
 
 1. Теория, раздел «Flow»: backpressure, buffer, conflate, collectLatest, debounce, sample.
-2. Открой `Backpressure.kt` — что изучаем: `searchQueries` (debounce + filter + distinctUntilChanged) и
+2. Открой `Backpressure.kt` — что изучаем: `searchQueries` (debounce) и
    `progressUpdates` (sample). Опыты экрана — в `BackpressureExperiments.kt`.
 3. В приложении — фитнес-часы: датчик `pulse` (6 замеров раз в 0.2s) и медленная перерисовка цифры `draw` (0.5s):
    - «Медленный экран»: одна корутина `ui`, 4.2s — датчик ждёт перерисовку.
    - «Только свежее», `conflate`: у датчика своя дорожка `sensor`, промежуточные замеры затёрты — 1, 3, 5, 6.
    - «Только свежее», `collectLatest`: «рисую» шесть раз, «нарисовал» — один: пока датчик работает, цифра не
      обновится ни разу.
-   - «debounce» и «sample»: сколько значений дошло до «ищу» и «показываю».
+   - «Поиск по мере ввода» (debounce) и «Прогресс отправки» (sample): сколько значений дошло до «ищу» и
+     «показываю»; 100 % до полоски не доходит — sample не отдаёт значение после последнего тика.
 4. Тесты `BackpressureTest.kt`: стратегии в виртуальном времени — сравни `currentTime` и списки.
 5. Playground `l12/L12_Backpressure.kt`.
 

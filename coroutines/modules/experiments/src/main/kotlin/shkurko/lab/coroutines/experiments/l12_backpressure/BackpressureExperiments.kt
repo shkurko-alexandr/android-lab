@@ -76,10 +76,11 @@ val backpressureExperiments = ExperimentTopic(
 
             Experiment(
                 id = "debounce",
-                title = "debounce",
-                description = "Набор текста: буквы через 0.1s, потом пауза. searchQueries ждёт 0.3s " +
-                    "тишины — запрос уходит только на \"kot\" и \"kotlin\", а не на каждую букву. " +
-                    "Повтор и запросы короче 2 букв отброшены.",
+                title = "Поиск по мере ввода",
+                description = "Поиск в мессенджере. Человек набирает \"kot\", замирает, допечатывает " +
+                    "\"kotlin\" и снова замирает. Корутина `search` отправляет запрос, когда текст не менялся " +
+                    "0.3s. Проверим, сколько запросов уйдёт к серверу.\nПредскажи: на какие тексты `search` " +
+                    "напишет «ищу»?",
                 timeline = null,
             ) {
                 scope.launch(name("search")) {
@@ -92,19 +93,18 @@ val backpressureExperiments = ExperimentTopic(
 
             Experiment(
                 id = "sample",
-                title = "sample",
-                description = "Загрузка сообщает прогресс каждые 0.1s, а экрану хватит раза в " +
-                    "0.5s. progressUpdates (sample) раз в период отдаёт последнее значение — " +
-                    "в логе несколько строк вместо 20.",
+                title = "Прогресс отправки",
+                description = "Мессенджер отправляет видео. Загрузка `upload` сообщает прогресс раз в 0.35s, а " +
+                    "корутина экрана `progress` обновляет полоску раз в 0.5s. Проверим, что увидит человек.\n" +
+                    "Предскажи: сколько раз `progress` напишет «показываю» и покажет ли 100 %?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(name("progress")) {
                     watch()
-                    progressUpdates(download(), 500).collect {
+                    progressUpdates(upload(), 500).collect {
                         log("показываю $it %")
                     }
                 }
-                // под вопросом: похож на урок 31.3 «debounce»
             },
         )
     }
@@ -127,21 +127,21 @@ private suspend fun Tracer.draw(value: Int) {
     log("нарисовал $value")
 }
 
-/** Набор «kot», пауза, «kotlin», пауза — как человек печатает. */
+/** Набор «kotlin»: человек замирает после «kot» и в конце — debounce отдаёт по паузе, а не по концу потока. */
 private fun Tracer.typing(): Flow<String> = flow {
-    for (word in listOf("kot", "kotlin")) {
-        for (n in 1..word.length) {
-            emit(word.take(n))
-            pause(100)
-        }
-        pause(500)
+    val word = "kotlin"
+    for (n in 1..word.length) {
+        emit(word.take(n))
+        pause(100)
+        if (n == 3) pause(500)
     }
+    pause(500)
 }
 
-/** Прогресс 5, 10 … 100 % раз в 0.1s. */
-private fun Tracer.download(): Flow<Int> = flow {
-    for (p in 5..100 step 5) {
-        pause(100)
+/** Прогресс отправки 20, 40 … 100 % раз в 0.35s: значения не совпадают с отметками sample, лог не скачет. */
+private fun Tracer.upload(): Flow<Int> = flow {
+    for (p in 20..100 step 20) {
+        pause(350)
         emit(p)
     }
 }
