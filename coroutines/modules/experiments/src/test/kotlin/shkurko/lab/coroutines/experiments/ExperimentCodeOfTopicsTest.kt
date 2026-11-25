@@ -80,7 +80,7 @@ class ExperimentCodeOfTopicsTest {
      * Поправил опыт при проходе его модуля — вычеркни.
      */
     private val widthDebt = setOf(
-        "6.blocking-cancel", "7.supervisor-job-trap", "11.two-collects", "13.flat-map-latest", "14.catch-upstream",
+        "6.blocking-cancel", "7.supervisor-job-trap", "13.flat-map-latest", "14.catch-upstream",
         "15.late-subscriber", "18.fast-typing", "18.search-state", "22.launched-effect", "22.remember-scope",
     )
 

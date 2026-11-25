@@ -173,7 +173,7 @@ class LessonMethodTest {
 private object MethodDebt {
     val undefined: Set<Int> = setOf(28, 45)
     val overloaded: Set<Int> = emptySet()
-    val noPrediction: Set<Int> = (27..46).toSet()
+    val noPrediction: Set<Int> = (28..46).toSet()
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
     val longCode: Set<Int> = setOf(32, 33, 37, 41, 42, 43)
