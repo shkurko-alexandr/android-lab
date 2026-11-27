@@ -353,25 +353,23 @@ class ExperimentRunOfTopicsTest {
         assertEquals(null, run(13, "flat-map-concat", step = 0)["user 1"], "concat — в корутине коллектора")
         assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", step = 1)["user 3"])
         val latest = run(13, "flat-map-latest")
-        assertEquals(LaneStatus.CANCELLED, latest["load ko"])
-        assertEquals(LaneStatus.COMPLETED, latest["load kotlin"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 0)["screen"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 1)["pairs"])
+        assertEquals(LaneStatus.CANCELLED, latest["ko"])
+        assertEquals(LaneStatus.COMPLETED, latest["kotlin"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 0)["chat"])
+        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 1)["chat"])
     }
 
     @Test
     fun flowErrorExperimentsEndAsDescribed() {
-        val catches = run(14, "catch-upstream")
-        assertEquals(LaneStatus.COMPLETED, catches["source"])
-        assertEquals(LaneStatus.FAILED, catches["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(14, "catch-upstream", step = 0)["screen"])
+        assertEquals(LaneStatus.FAILED, run(14, "catch-upstream", step = 1)["screen"])
         assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
         val completion = run(14, "on-completion")
         assertEquals(LaneStatus.COMPLETED, completion["normal"])
         assertEquals(LaneStatus.COMPLETED, completion["error"])
         assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
-        val retries = run(14, "retry")
-        assertEquals(LaneStatus.COMPLETED, retries["retry"])
-        assertEquals(LaneStatus.COMPLETED, retries["backoff"])
+        assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 0)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 1)["screen"])
     }
 
     @Test

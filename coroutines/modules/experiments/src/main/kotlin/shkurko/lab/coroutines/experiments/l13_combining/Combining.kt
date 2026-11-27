@@ -15,16 +15,19 @@ import kotlinx.coroutines.flow.flatMapLatest
 fun results(
     queries: Flow<String>,
     search: (String) -> Flow<String>,
-): Flow<String> = queries.flatMapLatest(search)
+): Flow<String> =
+    queries.flatMapLatest(search)
 
 /**
- * Состояние экрана из двух источников: каждое изменение
+ * Состояние экрана чата из двух источников: каждое изменение
  * любого из них даёт новую строку с последними значениями обоих.
  */
-fun uiState(
-    user: Flow<String>,
-    cart: Flow<Int>,
+fun chatState(
+    status: Flow<String>,
+    messages: Flow<Int>,
 ): Flow<String> =
-    combine(user, cart) { name, items ->
-        "$name: в корзине $items"
-    }
+    combine(status, messages, ::chatLine)
+
+/** Строка экрана чата: статус и число сообщений. */
+fun chatLine(status: String, count: Int) =
+    "$status, сообщений: $count"

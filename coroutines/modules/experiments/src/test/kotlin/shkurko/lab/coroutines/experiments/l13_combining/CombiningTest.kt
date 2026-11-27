@@ -45,22 +45,22 @@ class CombiningTest {
     }
 
     @Test
-    fun uiStateCombinesLatestOfBoth() = runTest {
-        val user = flow {
-            emit("Аня")
+    fun chatStateCombinesLatestOfBoth() = runTest {
+        val status = flow {
+            emit("в сети")
             delay(250)
-            emit("Боря")
+            emit("печатает")
         }
-        val cart = flow {
+        val messages = flow {
             delay(100)
             emit(1)
             delay(100)
             emit(2)
         }
 
-        val states = uiState(user, cart).toList()
+        val states = chatState(status, messages).toList()
 
-        assertEquals(listOf("Аня: в корзине 1", "Аня: в корзине 2", "Боря: в корзине 2"), states)
+        assertEquals(listOf("в сети, сообщений: 1", "в сети, сообщений: 2", "печатает, сообщений: 2"), states)
     }
 
     // Тесты-исследования: три flatMap и zip.

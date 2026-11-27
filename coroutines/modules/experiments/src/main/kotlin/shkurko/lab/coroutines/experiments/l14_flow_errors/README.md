@@ -17,13 +17,13 @@
 ## Как изучать
 
 1. Теория, раздел «Flow»: обработка ошибок, catch, onCompletion, retry, exception transparency.
-2. Открой `FlowErrors.kt` — что изучаем: `retryWithBackoff` (retryWhen с растущей паузой) и `orDefault` (catch с заглушкой).
+2. Открой `FlowErrors.kt` — что изучаем: `retryWithBackoff` (retryWhen с растущей паузой). catch с заглушкой — прямо в опыте «Где стоит catch».
    Опыты экрана — в `FlowErrorsExperiments.kt`.
 3. В приложении:
    - Опыт 1: catch ниже источника ловит, выше коллектора — нет.
    - Опыт 2: 💥 с «exception transparency».
    - Опыт 3: три строки «конец: …» с разной причиной.
-   - Опыт 4: три «запроса» оба раза; «С паузой» — пунктир пауз между ними растёт.
+   - Опыт 4: три «запроса» оба раза; «с паузой» — между ними 0.5s, потом 1s.
 4. Тесты `FlowErrorsTest.kt`.
 5. Playground `l14/L14_FlowErrors.kt`.
 

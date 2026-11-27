@@ -51,16 +51,6 @@ class FlowErrorsTest {
         assertEquals(0, currentTime)
     }
 
-    @Test
-    fun orDefaultReplacesSourceErrorWithDefault() = runTest {
-        val source = flow {
-            emit(1)
-            throw IOException("сеть")
-        }
-
-        assertEquals(listOf(1, -1), source.orDefault(-1).toList())
-    }
-
     // Тесты-исследования: catch, transparency, onCompletion.
 
     @Test

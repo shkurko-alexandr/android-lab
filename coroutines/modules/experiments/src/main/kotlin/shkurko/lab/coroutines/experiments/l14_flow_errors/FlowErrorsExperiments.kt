@@ -15,6 +15,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 14: опыты для экрана. Что изучаем — в FlowErrors.kt.
 
@@ -29,30 +30,29 @@ val flowErrorsExperiments = ExperimentTopic(
             Experiment(
                 id = "catch-upstream",
                 title = "Где стоит catch",
-                description = "catch ловит только то, что выше него по цепочке. «Ошибка источника»: источник " +
-                    "отдаёт 1, 2 и падает, orDefault (catch) ниже — отдаёт заглушку -1, коллектор завершается ✓. " +
-                    "«Ошибка коллектора»: падает сам коллектор на 2 — catch выше его не видит 💥.",
+                description = "Мессенджер грузит список чатов потоком `chats`, корутина экрана `screen` " +
+                    "показывает чаты. Под потоком стоит `catch` с заглушкой «нет сети». В одном шаге пропадает " +
+                    "сеть, в другом ломается показ. Проверим, какую ошибку поймает `catch`.\nПредскажи: что будет " +
+                    "после «чат 2» в каждом шаге?",
                 timeline = null,
                 steps = listOf(
-                    ExperimentStep("Ошибка источника") {
-                        scope.launch(CoroutineName("source")) {
+                    ExperimentStep("сеть") {
+                        scope.launch(name("screen")) {
                             watch()
-                            broken().orDefault(-1).collect {
-                                log("получил $it")
-                            }
+                            chats(offline = true)
+                                .catch { emit("нет сети") }
+                                .collect { log("показываю: $it") }
                         }
                     },
-                    ExperimentStep("Ошибка коллектора") {
-                        scope.launch(CoroutineName("collector")) {
+                    ExperimentStep("показ") {
+                        scope.launch(name("screen")) {
                             watch()
-                            val safe = numbers()
-                                .catch { log("catch: не напечатается") }
-                            safe.collect { value ->
-                                log("получил $value")
-                                if (value == 2) {
-                                    throw IOException("показ")
+                            chats(offline = false)
+                                .catch { emit("нет сети") }
+                                .collect { chat ->
+                                    log("показываю: $chat")
+                                    check(chat != "чат 2")
                                 }
-                            }
                         }
                     },
                 ),
@@ -62,8 +62,8 @@ val flowErrorsExperiments = ExperimentTopic(
                 id = "transparency",
                 title = "try вокруг emit",
                 description = "Источник ловит исключения вокруг emit — а emit вызывает код коллектора. " +
-                    "Коллектор падает, источник \"глотает\" его ошибку и пытается emit дальше. Flow " +
-                    "запрещает это: IllegalStateException 💥.",
+                    "Коллектор падает, источник \"глотает\" его ошибку и пытается emit дальше. Flow запрещает " +
+                    "это: IllegalStateException 💥.",
                 timeline = null,
             ) {
                 val sneaky = flow {
@@ -87,8 +87,8 @@ val flowErrorsExperiments = ExperimentTopic(
                 id = "on-completion",
                 title = "onCompletion",
                 description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
-                    "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили " +
-                    "через 0.5s (was cancelled).",
+                    "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили через " +
+                    "0.5s (was cancelled).",
                 timeline = null,
             ) {
                 val done = numbers().onCompletion {
@@ -120,28 +120,23 @@ val flowErrorsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "retry",
-                title = "retry и retryWhen",
-                description = "Сервер падает на первых двух запросах; повтор запускает источник с начала — " +
-                    "в логе три \"запрос\", на третьем данные. «Сразу»: retry(3) — без паузы такой повтор " +
-                    "долбит сервер. «С паузой»: retryWithBackoff (retryWhen) ждёт 0.5s, потом 1s и " +
-                    "повторяет только IOException.",
+                title = "Повтор запроса",
+                description = "Сервер мессенджера перегружен: на первые два запроса отвечает ошибкой. Корутина " +
+                    "экрана `screen` грузит чаты и повторяет запрос: в одном шаге сразу, в другом — с растущей " +
+                    "паузой.\nПредскажи: сколько раз появится «запрос» и насколько дольше ждать с паузой?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
-                    ExperimentStep("Сразу") {
-                        val server = flakyServer(failures = 2)
-                        scope.launch(CoroutineName("retry")) {
+                    ExperimentStep("сразу") {
+                        scope.launch(name("screen")) {
                             watch()
-                            server.retry(3).collect { log(it) }
+                            flakyServer().retry(3).collect { log(it) }
                         }
                     },
-                    ExperimentStep("С паузой") {
-                        val server = flakyServer(failures = 2)
-                        scope.launch(CoroutineName("backoff")) {
+                    ExperimentStep("с паузой") {
+                        scope.launch(name("screen")) {
                             watch()
-                            server
-                                .retryWithBackoff(3, 500) {
-                                    suspended("пауза") { delay(it) }
-                                }
+                            flakyServer()
+                                .retryWithBackoff(3, 500)
                                 .collect { log(it) }
                         }
                     },
@@ -149,6 +144,18 @@ val flowErrorsExperiments = ExperimentTopic(
             ),
         )
     }
+}
+
+/** Список чатов: «чат 1», «чат 2» и, если сеть не пропала, «чат 3» — раз в 0.4s. */
+private fun Tracer.chats(
+    offline: Boolean,
+): Flow<String> = flow {
+    emit("чат 1")
+    pause(400)
+    emit("чат 2")
+    pause(400)
+    if (offline) throw IOException()
+    emit("чат 3")
 }
 
 /** 1, 2, 3 раз в 0.4s. */
@@ -169,16 +176,14 @@ private fun Tracer.broken(): Flow<Int> = flow {
     throw IOException("сеть упала")
 }
 
-/** Сервер, который отвечает ошибкой на первые [failures] запросов. */
-private fun Tracer.flakyServer(failures: Int): Flow<String> {
+/** Перегруженный сервер: на первые два запроса отвечает ошибкой. */
+private fun Tracer.flakyServer(): Flow<String> {
     var attempt = 0
     return flow {
         attempt++
         log("запрос $attempt")
         pause(300)
-        if (attempt <= failures) {
-            throw IOException("503")
-        }
+        if (attempt < 3) throw IOException()
         emit("данные с попытки $attempt")
     }
 }

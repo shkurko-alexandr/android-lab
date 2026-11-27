@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.experiments.l13_combining
 
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapConcat
@@ -17,6 +16,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 13: опыты для экрана. Что изучаем — в Combining.kt.
 
@@ -32,13 +32,13 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "flat-map-concat",
                 title = "flatMapConcat/Merge",
-                description = "Для 3 пользователей грузим детали — 2 шага по 0.4s. «Concat»: внутренние " +
-                    "потоки по очереди, в той же корутине — одна дорожка, 2.4s, порядок 1, 2, 3. «Merge»: " +
-                    "каждый в своей корутине, все сразу — три дорожки, 0.8s, порядок в логе перемешан.",
+                description = "Для 3 пользователей грузим детали — 2 шага по 0.4s. «Concat»: внутренние потоки " +
+                    "по очереди, в той же корутине — одна дорожка, 2.4s, порядок 1, 2, 3. «Merge»: каждый в своей " +
+                    "корутине, все сразу — три дорожки, 0.8s, порядок в логе перемешан.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("Concat") {
-                        scope.launch(CoroutineName("concat")) {
+                        scope.launch(name("concat")) {
                             watch()
                             flowOf(1, 2, 3)
                                 .flatMapConcat { details(it) }
@@ -46,7 +46,7 @@ val combiningExperiments = ExperimentTopic(
                         }
                     },
                     ExperimentStep("Merge") {
-                        scope.launch(CoroutineName("merge")) {
+                        scope.launch(name("merge")) {
                             watch()
                             suspended("collect") {
                                 flowOf(1, 2, 3)
@@ -60,13 +60,14 @@ val combiningExperiments = ExperimentTopic(
 
             Experiment(
                 id = "flat-map-latest",
-                title = "flatMapLatest",
-                description = "Запросы приходят раз в 0.5s, поиск длится 0.8s. results " +
-                    "(flatMapLatest) отменяет поиск по старому запросу ✕, как только пришёл новый. " +
-                    "Ответ — только на последний.",
+                title = "Новый запрос",
+                description = "Поиск в мессенджере. Человек вводит \"ko\", \"kot\", \"kotlin\" раз в 0.5s, " +
+                    "а сервер ищет 0.8s. Корутина экрана `screen` собирает ответы через `flatMapLatest`. " +
+                    "У каждого поиска своя дорожка, подписанная запросом.\nПредскажи: сколько строк «найдено» " +
+                    "будет в логе и чьи дорожки кончатся ✕?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                scope.launch(CoroutineName("collector")) {
+                scope.launch(name("screen")) {
                     watch()
                     suspended("collect") {
                         results(queries()) { search(it) }
@@ -77,29 +78,29 @@ val combiningExperiments = ExperimentTopic(
 
             Experiment(
                 id = "combine",
-                title = "combine и zip",
-                description = "Два потока в один. «combine»: пользователь сменился раз, корзина — трижды; " +
-                    "новая строка на КАЖДОЕ изменение любого — с последними значениями обоих, так собирают " +
-                    "UiState. «zip»: строго парами — быстрый ждёт медленного, лишнее из быстрого пропадает.",
+                title = "Экран чата",
+                description = "Экран чата: поток `status` — статус собеседника, поток `messages` — число " +
+                    "сообщений. Статус меняется один раз, сообщения приходят трижды. Корутина экрана " +
+                    "`chat` соединяет их через `combine` или `zip`.\nПредскажи: сколько строк напишет " +
+                    "`chat` с `combine` и сколько — с `zip`?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("combine") {
-                        scope.launch(CoroutineName("screen")) {
+                        scope.launch(name("chat")) {
                             watch()
                             suspended("collect") {
-                                uiState(user(), cart())
+                                chatState(status(), messages())
                                     .collect { log(it) }
                             }
                         }
                     },
                     ExperimentStep("zip") {
-                        scope.launch(CoroutineName("pairs")) {
+                        scope.launch(name("chat")) {
                             watch()
-                            val digits = ticks("digits", 300, "1234")
-                            val letters = ticks("letters", 700, "abc")
                             suspended("collect") {
-                                digits.zip(letters) { d, l -> "$d$l" }
-                                    .collect { log("пара $it") }
+                                status()
+                                    .zip(messages(), ::chatLine)
+                                    .collect { log(it) }
                             }
                         }
                     },
@@ -116,7 +117,7 @@ private fun Tracer.details(id: Int): Flow<String> = flow {
     emit("$id: имя")
     pause(400)
     emit("$id: заказы")
-}.flowOn(CoroutineName("user $id"))
+}.flowOn(name("user $id"))
 
 /** Запросы «ko», «kot», «kotlin» раз в 0.5s. */
 private fun Tracer.queries(): Flow<String> = flow {
@@ -126,37 +127,24 @@ private fun Tracer.queries(): Flow<String> = flow {
     }
 }
 
-/** Поиск по [query] — 0.8s. */
-private fun Tracer.search(query: String): Flow<String> = flow {
+/** Поиск по запросу [q] — 0.8s. */
+private fun Tracer.search(q: String): Flow<String> = flow {
     watch()
     pause(800)
-    emit("найдено по \"$query\"")
-}.flowOn(CoroutineName("load $query"))
+    emit("найдено по \"$q\"")
+}.flowOn(name(q))
 
-/** Пользователь: Аня, через 1.5s — Боря. */
-private fun Tracer.user(): Flow<String> = flow {
-    emit("Аня")
+/** Статус собеседника: «в сети», через 1.5s — «печатает». */
+private fun Tracer.status(): Flow<String> = flow {
+    emit("в сети")
     pause(1500)
-    emit("Боря")
+    emit("печатает")
 }
 
-/** Корзина: 1, 2, 3 товара раз в 0.7s. */
-private fun Tracer.cart(): Flow<Int> = flow {
-    for (items in 1..3) {
+/** Число сообщений: 1, 2, 3 раз в 0.7s. */
+private fun Tracer.messages(): Flow<Int> = flow {
+    for (count in 1..3) {
         pause(700)
-        emit(items)
+        emit(count)
     }
 }
-
-/** [values] раз в [ms]; своя дорожка [name], если поток идёт в своей корутине. */
-private fun Tracer.ticks(
-    name: String,
-    ms: Long,
-    values: String,
-): Flow<Char> = flow {
-    watch()
-    for (v in values) {
-        pause(ms)
-        emit(v)
-    }
-}.flowOn(CoroutineName(name))
