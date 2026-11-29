@@ -46,6 +46,26 @@ class TracerLaneTest {
     }
 
     @Test
+    fun pauseOfUnwatchedChildDoesNotWakeLaneThatWaits() = runTest {
+        // как источник внутри flatMapLatest или combine: работает в корутине оператора без своей дорожки
+        launch(CoroutineName("screen")) {
+            tracer.watch()
+            tracer.suspended("collect") {
+                coroutineScope {
+                    launch { tracer.pause(500) }
+                    clock = 500
+                    tracer.pause(800)
+                }
+            }
+        }
+        testScheduler.advanceTimeBy(600)
+        testScheduler.runCurrent()
+
+        val last = lane("screen").segments.last()
+        assertEquals(SegmentKind.SUSPENDED, last.kind, "пауза чужой корутины кончилась — screen всё ещё ждёт")
+    }
+
+    @Test
     fun waitingForChildrenEndsWhenCoroutineScopeReturnsSoFinalWorkIsVisible() = runTest {
         val hold = CompletableDeferred<Unit>()
         launch {

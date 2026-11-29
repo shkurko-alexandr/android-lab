@@ -181,6 +181,9 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Отрезок [kind] на время [block]; после — снова «работает», возможно, уже на другом потоке. */
     private suspend fun <T> segment(kind: SegmentKind, note: String, block: suspend () -> T): T {
         val job = laneJob()
+        // Корутина без своей дорожки (источник внутри combine, flatMapLatest, sample), а дорожка ждёт в collect:
+        // её пауза — не жизнь дорожки. Иначе по концу паузы дорожка «заработает», хотя всё ещё ждёт.
+        if (currentCoroutineContext().job !== job && isWaiting(job)) return block()
         mark(job, kind, note)
         try {
             return block()
@@ -300,6 +303,11 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * «ждёт». Иначе `collect` в `suspended("collect")` — один отрезок, будто все значения показаны разом.
      * «Ждёт детей» (`waitsIn`) не трогаем: там пишут дети, а не сама корутина.
      */
+    private fun isWaiting(job: Job): Boolean {
+        val last = _snapshot.value.lanes.firstOrNull { it.job === job }?.segments?.lastOrNull() ?: return false
+        return last.endMs == null && last.kind == SegmentKind.SUSPENDED
+    }
+
     private fun markWorkInsideWait(job: Job) {
         val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         val last = lane.segments.lastOrNull() ?: return
