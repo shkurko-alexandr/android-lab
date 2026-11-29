@@ -130,7 +130,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 10 (уроки 34–36): текст и опыты по брифу автора](coroutines/coroutines-054-module-10.md) — после `coroutines-053` · Уроки
 - [Модуль 11 (уроки 37–39): текст и опыты по брифу автора](coroutines/coroutines-055-module-11.md) — после `coroutines-054` · Уроки
 - [Модуль 12 (уроки 40–41): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — после `coroutines-055` · Уроки
 - [Модуль 13 (уроки 42–43): текст и опыты по брифу автора](coroutines/coroutines-057-module-13.md) — после `coroutines-056` · Уроки
