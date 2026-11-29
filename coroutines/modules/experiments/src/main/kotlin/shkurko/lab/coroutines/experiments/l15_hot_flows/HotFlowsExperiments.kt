@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -32,52 +33,64 @@ val hotFlowsExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "state-flow",
-                title = "StateFlow",
-                description = "Экран подписан на CounterModel.count. Клики ставят 1, 1, 2, 2, 3, а потом 4 и 5 " +
-                    "подряд. Экран видит 0, 1, 2, 3, 5: повторы StateFlow пропускает, промежуточное 4 " +
-                    "затёрто. Сам collect не кончается — экран отписываем.",
+                title = "Поворот экрана",
+                description = "Мессенджер: ViewModel хранит число непрочитанных в `StateFlow` `unread`, сервер " +
+                    "`server` его меняет. В 1s телефон повернули: экран `before` отменён («отписываем»), " +
+                    "подписался новый экран `after`.\n" +
+                    "Предскажи: что `after` покажет сразу и придёт ли второй «1» от сервера?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                val model = CounterModel()
-                val name = CoroutineName("screen")
-                val screen = scope.launch(name) {
+                val unread = MutableStateFlow(0)
+                scope.launch(name("server")) {
                     watch()
-                    model.count.collect { log("показываю $it") }
-                }
-                scope.launch(CoroutineName("clicks")) {
-                    watch()
-                    for (v in listOf(1, 1, 2, 2, 3)) {
-                        pause(300)
-                        model.set(v)
+                    for (n in listOf(1, 1, 2, 3)) {
+                        pause(400)
+                        unread.value = n
                     }
-                    model.set(4)
-                    model.set(5)
                 }
-                screen.cancelAfter(2500.milliseconds)
+                val before = scope.launch(name("before")) {
+                    watch()
+                    unread.collect { log("показываю $it") }
+                }
+                before.cancelAfter(1.seconds)
+                val after = scope.launch(name("after")) {
+                    watch()
+                    pause(1000)
+                    unread.collect { log("показываю $it") }
+                }
+                after.cancelAfter(2500.milliseconds)
             },
 
             Experiment(
                 id = "state-update",
-                title = "update и гонка",
+                title = "Четыре лайка сразу",
                 logThreads = true,
-                description = "4 корутины на Default по 10 раз прибавляют лайк в StateFlow, между чтением и " +
-                    "записью — 50ms работы. «value = value + 1»: соседи пишут поверх — меньше 40. " +
-                    "«update»: запись проходит, только если значение не поменяли, — ровно 40.",
+                description = "Сообщение в групповом чате лайкают сразу несколько человек. Корутины C-1…C-4 " +
+                    "на `Dispatchers.Default` по 10 раз прибавляют лайк в `StateFlow` `likes`, между чтением " +
+                    "и записью — 50ms вычислений. В конце лог: сколько из 40 дошло.\n" +
+                    "Предскажи для `value` и `update`: сколько из 40 и что дольше?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
-                    ExperimentStep("value = value + 1") {
-                        val likes = LikesState()
+                    ExperimentStep("value") {
+                        val likes = MutableStateFlow(0)
                         scope.launchMany(4, Dispatchers.Default) {
                             repeat(10) {
-                                likes.addUnsafe { crunch(50) }
+                                val read = likes.value
+                                crunch(50)
+                                likes.value = read + 1
                             }
-                        }.logOnComplete { "${likes.count.value}/40" }
+                        }.logOnComplete { "${likes.value}/40" }
                     },
                     ExperimentStep("update") {
-                        val likes = LikesState()
+                        val likes = MutableStateFlow(0)
                         scope.launchMany(4, Dispatchers.Default) {
-                            repeat(10) { likes.add { crunch(50) } }
-                        }.logOnComplete { "${likes.count.value}/40" }
+                            repeat(10) {
+                                likes.update {
+                                    crunch(50)
+                                    it + 1
+                                }
+                            }
+                        }.logOnComplete { "${likes.value}/40" }
                     },
                 ),
             ),

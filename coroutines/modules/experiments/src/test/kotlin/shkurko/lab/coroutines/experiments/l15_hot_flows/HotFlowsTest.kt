@@ -3,10 +3,12 @@ package shkurko.lab.coroutines.experiments.l15_hot_flows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -103,19 +105,28 @@ class HotFlowsTest {
 
     @Test
     fun readThenWriteStateFlowLosesUpdatesOnSeveralThreads() {
-        val state = LikesState()
+        val likes = MutableStateFlow(0)
 
-        hammer { state.addUnsafe(work) }
+        hammer {
+            val read = likes.value
+            work()
+            likes.value = read + 1
+        }
 
-        assertTrue(state.count.value < 4000, "ожидали потерь, получили ${state.count.value}")
+        assertTrue(likes.value < 4000, "ожидали потерь, получили ${likes.value}")
     }
 
     @Test
     fun updateKeepsEveryChangeOnSeveralThreads() {
-        val state = LikesState()
+        val likes = MutableStateFlow(0)
 
-        hammer { state.add(work) }
+        hammer {
+            likes.update {
+                work()
+                it + 1
+            }
+        }
 
-        assertEquals(4000, state.count.value)
+        assertEquals(4000, likes.value)
     }
 }

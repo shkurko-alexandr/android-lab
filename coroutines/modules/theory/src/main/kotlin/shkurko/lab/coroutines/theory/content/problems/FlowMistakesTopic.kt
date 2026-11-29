@@ -50,7 +50,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "StateFlow пропускает одинаковые и промежуточные значения"),
+                lessonLink(34, "StateFlow пропускает значение, равное текущему"),
             ),
         ),
         TheoryCard(
