@@ -115,56 +115,73 @@ private val stateFlowLesson = Lesson(
 )
 
 /*
- * Урок 35. Ситуация «тост после поворота и два GPS» → SharedFlow → опыт: поздний подписчик → shareIn и stateIn →
- * опыты: один источник на двоих, WhileSubscribed → проверь себя.
+ * Урок 35. Ситуация «удалено дважды и сокет на каждый экран» → SharedFlow → опыт: поздний подписчик → shareIn и
+ * stateIn → опыты: одно соединение на двоих, сокет после ухода экрана → проверь себя.
  */
 private val sharedFlowLesson = Lesson(
     number = 35,
     id = "shared-flow",
     title = "SharedFlow, stateIn, shareIn",
     question = "Как раздать события и один источник нескольким подписчикам?",
-    goal = "выбрать SharedFlow для событий и превратить холодный поток в общий через stateIn или shareIn.",
+    goal = "выбрать SharedFlow для событий и превратить холодный flow в общий через stateIn или shareIn.",
     introduces = listOf(Concepts.sharedFlow),
     steps = listOf(
         Own(
             TheoryCard(
                 id = "toast-twice-situation",
-                title = "Тост дважды",
+                title = "Удалено дважды",
                 subtitle = "ситуация",
-                definition = "Событие \"сохранено\" положили в `StateFlow` — после поворота экран подписался " +
-                    "заново и снова показал тост.\n" +
-                    "А три экрана собирают один холодный поток локации — и GPS запущен трижды.",
-                analogy = "Объявление по радио записали на табло — и оно висит, хотя поезд ушёл.",
+                definition = "Мессенджер: человек удалил сообщение, и экран показал «Сообщение удалено». " +
+                    "Событие положили в `StateFlow`. Повернули телефон — новый экран подписался, сразу " +
+                    "получил текущее значение и показал «удалено» ещё раз.\n" +
+                    "Вторая беда — новые сообщения приходят из сокета холодным flow. Его собирают и список " +
+                    "чатов, и значок непрочитанных, поэтому каждый `collect` открывает своё соединение.\n" +
+                    "Нужны flow для разовых событий и способ раздать один источник всем подписчикам.",
             ),
         ),
         Own(
             TheoryCard(
                 id = "shared-flow-first-look",
                 title = "SharedFlow",
-                subtitle = "поток событий",
-                definition = "`MutableSharedFlow` — горячий поток без текущего значения. `emit` получают те, " +
-                    "кто подписан сейчас; кто пришёл позже — не увидит.\n" +
-                    "`replay = n` — новый подписчик сразу получит n последних.\n" +
-                    "`StateFlow` — для состояния, `SharedFlow` — для событий.",
-                analogy = "Радио: слышит тот, кто включил; запись последних новостей — replay.",
+                subtitle = "flow событий",
+                definition = "`SharedFlow` раздаёт события: значение получают те, кто подписан в момент " +
+                    "`emit`. Текущего значения у него нет, поэтому новый экран после поворота старое событие " +
+                    "не увидит.\n" +
+                    "Параметр `replay = 2` запоминает два последних значения и сразу отдаёт их новому " +
+                    "подписчику — например, последние сообщения чата.\n" +
+                    "Граница: событие без подписчиков пропадёт. Как его сохранить — в следующем модуле.",
+                analogy = "Радио: слышит тот, кто включил приёмник сейчас. `replay` — запись последних " +
+                    "новостей для тех, кто включил позже.",
+                code = """
+                    private val _events =
+                        MutableSharedFlow<Event>()
+                    val events = _events.asSharedFlow()
+
+                    _events.emit(Event.Deleted)
+                """.trimIndent(),
             ),
         ),
         Experiment(15, "late-subscriber"),
         Own(
             TheoryCard(
                 id = "state-in-share-in-first-look",
-                title = "stateIn и shareIn",
+                title = "shareIn(…) и stateIn(…)",
                 subtitle = "один источник на всех",
-                definition = "`shareIn(scope, …)` запускает холодный поток один раз в `scope` и раздаёт его " +
-                    "всем подписчикам. `stateIn(scope, …, initial)` — то же, но сразу `StateFlow`.\n" +
-                    "`SharingStarted.WhileSubscribed(5000)` — источник работает, пока есть подписчики, и ещё " +
-                    "5s после: поворот экрана его не перезапустит.",
-                analogy = "Одна трансляция на весь зал вместо телевизора каждому.",
+                definition = "`shareIn` и `stateIn` делают из холодного flow горячий: источник работает в " +
+                    "`scope` ViewModel, а его значения получают все подписчики. Так у всех экранов одно " +
+                    "соединение с сокетом. `stateIn` возвращает `StateFlow` с начальным значением, " +
+                    "`shareIn` — `SharedFlow`.\n" +
+                    "Когда источнику работать, решает параметр `started`. `WhileSubscribed(5000)` запускает " +
+                    "источник с первым подписчиком и останавливает через 5s после ухода последнего. Поворот " +
+                    "экрана короче 5s, поэтому источник не перезапустится.",
                 code = """
-                    val ui = repo.feed()
-                        .map { Ui(it) }
-                        .stateIn(viewModelScope,
-                            WhileSubscribed(5000), Ui())
+                    val chats = repo.chats()
+                        .map { ChatsUi(it) }
+                        .stateIn(
+                            viewModelScope,
+                            WhileSubscribed(5000),
+                            ChatsUi.Loading,
+                        )
                 """.trimIndent(),
             ),
         ),
@@ -175,28 +192,28 @@ private val sharedFlowLesson = Lesson(
                 id = "state-or-shared-check",
                 title = "Состояние или событие",
                 subtitle = "проверь себя",
-                question = "Что взять?\n" +
-                    "1. состояние экрана из репозитория;\n" +
-                    "2. событие \"показать тост\";\n" +
-                    "3. один сокет на три экрана.",
-                definition = "1. `stateIn(viewModelScope, WhileSubscribed(5000), начальное)` — есть текущее, " +
-                    "поворот не перезапустит.\n" +
-                    "2. `SharedFlow` без replay — после поворота тост не повторится.\n" +
-                    "3. `shareIn` — один источник на всех.",
+                question = "Что взять в ViewModel мессенджера?\n" +
+                    "1. список чатов из репозитория;\n" +
+                    "2. событие «сообщение удалено»;\n" +
+                    "3. один сокет новых сообщений на три экрана.",
+                definition = "1. `stateIn` с `WhileSubscribed(5000)`: у списка есть текущее значение, а " +
+                    "поворот не перезапустит загрузку.\n" +
+                    "2. `SharedFlow` без replay: после поворота «удалено» не покажется ещё раз.\n" +
+                    "3. `shareIn`: соединение одно на всех подписчиков.",
             ),
         ),
     ),
 )
 
 /*
- * Урок 36. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: GPS → без awaitClose → опыт: падает
- * → проверь себя. Мост для одного ответа — урок 22.
+ * Урок 36. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: геопозиция в чате → без
+ * awaitClose → опыт: падает → проверь себя. Мост для одного ответа — урок 22.
  */
 private val callbackFlowLesson = Lesson(
     number = 36,
     id = "callback-flow",
     title = "callbackFlow",
-    question = "Как сделать поток из слушателя, который зовётся много раз?",
+    question = "Как сделать flow из слушателя, который зовётся много раз?",
     goal = "обернуть слушателя в callbackFlow и снимать его в awaitClose.",
     introduces = listOf(Concepts.callbackFlow),
     steps = listOf(
@@ -205,28 +222,33 @@ private val callbackFlowLesson = Lesson(
                 id = "many-callbacks-situation",
                 title = "Колбэк много раз",
                 subtitle = "ситуация",
-                definition = "GPS зовёт слушателя раз в секунду, пока его не снимут. Мост из урока " +
-                    "${lessonNumber("callback-bridge")} не " +
-                    "подходит: продолжить корутину можно только один раз.\n" +
-                    "Нужен поток: каждая точка — значение, а когда экран ушёл — слушателя снять.",
-                analogy = "Не разовый звонок, а подписка на новости: приходят, пока не отпишешься.",
+                definition = "Друг делится в чате геопозицией, и экран показывает его точку на карте. GPS " +
+                    "зовёт слушателя раз в секунду, пока слушателя не снимут.\n" +
+                    "Колбэк с одним ответом уже оборачивали в suspend-функцию: корутина ждёт, а колбэк " +
+                    "один раз её продолжает (урок ${lessonNumber("callback-bridge")}). Здесь так не " +
+                    "выйдет: продолжить корутину можно только один раз, а точек много.\n" +
+                    "Нужен flow: каждая точка — значение, а когда экран закрыли — слушателя снять.",
             ),
         ),
         Own(
             TheoryCard(
                 id = "callback-flow-first-look",
-                title = "callbackFlow",
-                subtitle = "поток из слушателя",
-                definition = "Внутри `callbackFlow { }` регистрируют слушателя, а в колбэке зовут " +
-                    "`trySend(x)` — колбэк не suspend, ждать он не может.\n" +
-                    "`awaitClose { … }` держит поток открытым и выполняется, когда поток кончился или " +
-                    "коллектора отменили: тут слушателя снимают.",
-                analogy = "Оформил подписку — и сразу оставил адрес, куда прислать отказ.",
+                title = "callbackFlow { }",
+                subtitle = "flow из слушателя",
+                definition = "`callbackFlow { }` превращает слушателя во flow: каждый вызов колбэка " +
+                    "становится значением. В блоке регистрируют слушателя, а в колбэке зовут `trySend`. " +
+                    "Колбэк — обычная функция, не suspend, поэтому `emit` в нём вызвать нельзя.\n" +
+                    "`awaitClose { }` в конце блока ждёт, пока flow не закроют: коллектора отменили или " +
+                    "`take` взял сколько нужно. Тогда выполняется блок `awaitClose` — в нём слушателя " +
+                    "снимают.",
+                analogy = "Оформил подписку на новости — и сразу оставил адрес, куда прислать отказ.",
                 code = """
                     fun locations() = callbackFlow {
-                        val l = Listener { trySend(it) }
-                        gps.register(l)
-                        awaitClose { gps.unregister(l) }
+                        val onPoint = Listener { trySend(it) }
+                        gps.register(onPoint)
+                        awaitClose {
+                            gps.unregister(onPoint)
+                        }
                     }
                 """.trimIndent(),
             ),
@@ -237,11 +259,11 @@ private val callbackFlowLesson = Lesson(
                 id = "await-close-required",
                 title = "awaitClose обязателен",
                 subtitle = "иначе слушатель повиснет",
-                definition = "Без `awaitClose` блок `callbackFlow` кончается сразу, а слушатель остаётся " +
-                    "зарегистрированным навсегда. Поэтому `callbackFlow` проверяет и падает с " +
-                    "`IllegalStateException`.\n" +
-                    "Снять слушателя в `awaitClose` — единственное надёжное место: он выполнится при любом " +
-                    "конце потока.",
+                definition = "Без `awaitClose` блок `callbackFlow` доходит до конца сразу после `register`, " +
+                    "а слушатель остаётся зарегистрированным навсегда. Чтобы такую утечку заметили сразу, " +
+                    "`callbackFlow` в этом случае падает с `IllegalStateException`.\n" +
+                    "Снимать слушателя надо в `awaitClose`: он выполнится при любом конце flow — отмене, " +
+                    "`take` или ошибке.",
                 analogy = "Подписка без способа отписаться — спам до конца жизни.",
             ),
         ),
@@ -251,16 +273,18 @@ private val callbackFlowLesson = Lesson(
                 id = "forgot-unregister-check",
                 title = "Забыли снять",
                 subtitle = "проверь себя",
-                question = "`awaitClose` есть, но пустой. Экран собирает поток и уходит. Что будет?",
+                question = "`awaitClose` есть, но пустой. Экран карты собирает flow, потом его закрыли. Что " +
+                    "будет?",
                 code = """
                     callbackFlow {
                         gps.register { trySend(it) }
                         awaitClose { }
                     }
                 """.trimIndent(),
-                definition = "Поток закончится, а GPS будет звать слушателя дальше: батарея тратится, а " +
-                    "слушатель держит ссылку на поток — и на экран, если его захватили. Утечка.\n" +
-                    "В `awaitClose` — `gps.unregister(l)`.",
+                definition = "Flow закроется, а GPS продолжит звать слушателя: батарея тратится зря. GPS " +
+                    "хранит слушателя, а слушатель — всё, что захватил: flow и экран. Экран не освободится " +
+                    "из памяти — это утечка.\n" +
+                    "Слушателя сохраняют в переменную, а в `awaitClose` снимают через `unregister`.",
             ),
         ),
     ),

@@ -388,7 +388,7 @@ class ExperimentRunOfTopicsTest {
         val subscribed = run(15, "while-subscribed")
         assertEquals(LaneStatus.CANCELLED, subscribed["A"])
         assertEquals(LaneStatus.CANCELLED, subscribed["B"])
-        assertEquals(LaneStatus.CANCELLED, subscribed["sensor"], "источник заснул после ухода B")
+        assertEquals(LaneStatus.CANCELLED, subscribed["socket"], "источник заснул после ухода B")
     }
 
     @Test

@@ -9,6 +9,7 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
 
@@ -22,17 +23,17 @@ val bridgesExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "callback-flow",
-                title = "callbackFlow",
+                title = "Геопозиция в чате",
                 logThreads = true,
-                description = "\"GPS\" шлёт точки из своего потока через слушателя; locations() (callbackFlow) " +
-                    "регистрирует его при collect. Поток кончается — awaitClose снимает слушателя: " +
-                    "\"unregister\" в логе. «take(4)»: 4 точки и конец. «Уйти с экрана»: через 1.5s " +
-                    "экран отменяют — GPS останавливается, батарею не тратим.",
+                description = "Друг делится в чате геопозицией. `gps` — SDK со слушателем: зовёт его со " +
+                    "своего потока `[gps]` и сам пишет в лог register, unregister и «остановлен». Экран " +
+                    "`map` собирает `locations()`: 4 точки или пока `map` не отменит `navigation`.\n" +
+                    "Предскажи: когда в логе появится unregister и что станет с GPS?",
                 steps = listOf(
                     ExperimentStep("take(4)") {
                         // gps сам пишет в лог: register, unregister
                         val gps = GpsSource { logPlain(it) }
-                        scope.launch(CoroutineName("map")) {
+                        scope.launch(name("map")) {
                             watch()
                             suspended("collect") {
                                 gps.locations().take(4).collect {
@@ -42,10 +43,9 @@ val bridgesExperiments = ExperimentTopic(
                             log("collect закончился")
                         }
                     },
-                    ExperimentStep("Уйти с экрана") {
+                    ExperimentStep("уйти") {
                         val gps = GpsSource { logPlain(it) }
-                        val name = CoroutineName("screen")
-                        val screen = scope.launch(name) {
+                        val map = scope.launch(name("map")) {
                             watch()
                             suspended("collect") {
                                 gps.locations().collect {
@@ -53,11 +53,11 @@ val bridgesExperiments = ExperimentTopic(
                                 }
                             }
                         }
-                        scope.launch(CoroutineName("navigation")) {
+                        scope.launch(name("navigation")) {
                             watch()
                             pause(1500)
                             log("ушли с экрана: cancel()")
-                            screen.cancel()
+                            map.cancel()
                         }
                     },
                 ),
@@ -66,9 +66,9 @@ val bridgesExperiments = ExperimentTopic(
             Experiment(
                 id = "no-await-close",
                 title = "Без awaitClose",
-                description = "callbackFlow без awaitClose: блок кончается сразу, а слушатель остался бы " +
-                    "висеть навсегда. Поэтому callbackFlow падает с IllegalStateException 💥 — " +
-                    "awaitClose обязателен.",
+                description = "Тот же `gps`, но в `callbackFlow` забыли `awaitClose`. Экран `map` начинает " +
+                    "собирать flow.\n" +
+                    "Предскажи: что будет сразу после register?",
                 timeline = null,
             ) {
                 // gps сам пишет в лог: register, unregister
@@ -76,7 +76,7 @@ val bridgesExperiments = ExperimentTopic(
                 val leaky = callbackFlow {
                     gps.register { trySend(it) }
                 }
-                scope.launch(CoroutineName("map")) {
+                scope.launch(name("map")) {
                     watch()
                     leaky.collect { log("показываю $it") }
                 }

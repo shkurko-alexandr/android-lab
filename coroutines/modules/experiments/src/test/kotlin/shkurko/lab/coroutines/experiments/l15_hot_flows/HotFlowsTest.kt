@@ -4,8 +4,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.update
@@ -47,7 +49,7 @@ class HotFlowsTest {
     }
 
     @Test
-    fun sharedWhileSubscribedStartsOnceAndStopsAfterLastSubscriberLeaves() = runTest {
+    fun whileSubscribedStartsOnceAndStopsAfterLastSubscriberLeaves() = runTest {
         var starts = 0
         var running = false
         val source = flow {
@@ -63,7 +65,7 @@ class HotFlowsTest {
                 running = false
             }
         }
-        val shared = source.sharedWhileSubscribed(backgroundScope, stopMs = 500)
+        val shared = source.shareIn(backgroundScope, SharingStarted.WhileSubscribed(500))
 
         val a = launch { shared.collect { } }
         val b = launch { shared.collect { } }
@@ -121,9 +123,9 @@ class HotFlowsTest {
         val likes = MutableStateFlow(0)
 
         hammer {
-            likes.update {
+            likes.update { count ->
                 work()
-                it + 1
+                count + 1
             }
         }
 

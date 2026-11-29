@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.experiments.l15_hot_flows
 
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -85,9 +84,9 @@ val hotFlowsExperiments = ExperimentTopic(
                         val likes = MutableStateFlow(0)
                         scope.launchMany(4, Dispatchers.Default) {
                             repeat(10) {
-                                likes.update {
+                                likes.update { count ->
                                     crunch(50)
-                                    it + 1
+                                    count + 1
                                 }
                             }
                         }.logOnComplete { "${likes.value}/40" }
@@ -98,9 +97,10 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
-                description = "Источник раз в 0.5s меняет состояние и шлёт событие. Подписчики приходят " +
-                    "через 1.2s. StateFlow — сразу текущее \"s2\". SharedFlow без replay пропустил e1, e2 — " +
-                    "получит только e3. SharedFlow(replay = 2) сразу отдаёт два последних: e1, e2, потом e3.",
+                description = "Чат: `source` раз в 0.5s меняет `state` (s1, s2, s3) и шлёт событие (e1, e2, " +
+                    "e3) в `events` без replay и в `replayed` с `replay = 2`. Через 1.2s подписываются три " +
+                    "экрана: `state`, `shared` на `events` и `replay` на `replayed`.\n" +
+                    "Предскажи: что каждый экран получит сразу при подписке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val state = MutableStateFlow("s0")
@@ -108,7 +108,7 @@ val hotFlowsExperiments = ExperimentTopic(
                 val replayed = MutableSharedFlow<String>(
                     replay = 2,
                 )
-                scope.launch(CoroutineName("source")) {
+                scope.launch(name("source")) {
                     watch()
                     for (i in 1..3) {
                         pause(500)
@@ -117,17 +117,17 @@ val hotFlowsExperiments = ExperimentTopic(
                         replayed.emit("e$i")
                     }
                 }
-                val a = scope.launch(CoroutineName("state")) {
+                val a = scope.launch(name("state")) {
                     watch()
                     pause(1200)
                     state.collect { log("получил $it") }
                 }
-                val b = scope.launch(CoroutineName("shared")) {
+                val b = scope.launch(name("shared")) {
                     watch()
                     pause(1200)
                     events.collect { log("получил $it") }
                 }
-                val c = scope.launch(CoroutineName("replay")) {
+                val c = scope.launch(name("replay")) {
                     watch()
                     pause(1200)
                     replayed.collect { log("получил $it") }
@@ -137,31 +137,32 @@ val hotFlowsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "cold-vs-hot",
-                title = "Холодный и горячий",
-                description = "\"Два на холодный\": каждый подписчик запускает источник заново — " +
-                    "\"читаю\" в логе вдвое чаще. \"Два на shareIn\": один источник со своей " +
-                    "дорожкой на обоих, значения общие.",
+                title = "Сокет на двоих",
+                description = "Мессенджер: `socket()` — холодный flow новых сообщений. Его источник `socket` " +
+                    "пишет в лог «пришло N». Два экрана подписываются на него: сначала прямо (`cold-1`, " +
+                    "`cold-2`), потом через `shareIn` (`hot-1`, `hot-2`).\n" +
+                    "Предскажи: сколько раз в логе будет «пришло 1» с каждой кнопкой?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
-                    ExperimentStep("Два на холодный") {
-                        val cold = sensor()
+                    ExperimentStep("холодный") {
+                        val cold = socket()
                         val subs = List(2) { i ->
                             scope.launch(name("cold", i)) {
                                 watch()
-                                cold.collect { log("получил $it") }
+                                cold.collect { log("показываю $it") }
                             }
                         }
                         subs.cancelAfter(2.seconds)
                     },
-                    ExperimentStep("Два на shareIn") {
-                        val hot = sensor().shareIn(
+                    ExperimentStep("shareIn") {
+                        val hot = socket().shareIn(
                             scope,
                             SharingStarted.WhileSubscribed(),
                         )
                         val subs = List(2) { i ->
                             scope.launch(name("hot", i)) {
                                 watch()
-                                hot.collect { log("получил $it") }
+                                hot.collect { log("показываю $it") }
                             }
                         }
                         subs.cancelAfter(2.seconds)
@@ -171,23 +172,26 @@ val hotFlowsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "while-subscribed",
-                title = "WhileSubscribed",
-                description = "sharedWhileSubscribed(1000): источник стартует с подписчиком \"A\". " +
-                    "A уходит в 1.5s — источник ещё секунду работает и засыпает ✕. " +
-                    "Подписчик \"B\" в 3.5s будит его снова — новая дорожка источника.",
+                title = "Экран ушёл",
+                description = "Экран чата `A` собирает общий flow сокета с `WhileSubscribed(1000)`. В 1.5s " +
+                    "`A` закрыли («отписываем»), в 3.5s открыли экран `B`. «пришло» в логе кончилось — " +
+                    "сокет `socket` закрыт.\n" +
+                    "Предскажи: сколько сообщений придёт после ухода `A` и с какого номера начнёт `B`?",
                 timeline = Timeline(startWindow = 7.seconds),
             ) {
-                val shared = sensor()
-                    .sharedWhileSubscribed(scope, 1000)
-                val a = scope.launch(CoroutineName("A")) {
+                val shared = socket().shareIn(
+                    scope,
+                    SharingStarted.WhileSubscribed(1000),
+                )
+                val a = scope.launch(name("A")) {
                     watch()
-                    shared.collect { log("получил $it") }
+                    shared.collect { log("показываю $it") }
                 }
                 a.cancelAfter(1500.milliseconds)
-                val b = scope.launch(CoroutineName("B")) {
+                val b = scope.launch(name("B")) {
                     watch()
                     pause(3500)
-                    shared.collect { log("получил $it") }
+                    shared.collect { log("показываю $it") }
                 }
                 b.cancelAfter(4500.milliseconds)
             },
@@ -195,13 +199,13 @@ val hotFlowsExperiments = ExperimentTopic(
     }
 }
 
-/** Датчик: «читает» значение раз в 0.4s, бесконечно. */
-private fun Tracer.sensor(): Flow<Int> = flow {
+/** Сокет мессенджера: новое сообщение раз в 0.4s, пока flow собирают. */
+private fun Tracer.socket(): Flow<Int> = flow {
     watch()
     var i = 0
     while (true) {
         pause(400)
-        log("читаю ${++i}")
+        log("пришло ${++i}")
         emit(i)
     }
-}.flowOn(CoroutineName("sensor"))
+}.flowOn(name("socket"))
