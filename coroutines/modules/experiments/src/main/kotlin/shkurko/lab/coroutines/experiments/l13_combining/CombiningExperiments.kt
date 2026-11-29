@@ -3,7 +3,9 @@ package shkurko.lab.coroutines.experiments.l13_combining
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapConcat
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -24,15 +26,15 @@ import shkurko.lab.coroutines.core.engine.trace.name
 val combiningExperiments = ExperimentTopic(
     number = 13,
     title = "Flow: комбинирование",
-    summary = "Поток из потоков: flatMapConcat по очереди, flatMapMerge сразу, flatMapLatest — только " +
-        "последний. Два потока в один: combine — на каждое изменение, zip — строго парами.",
+    summary = "Flow из flow: flatMapConcat по очереди, flatMapMerge сразу, flatMapLatest — только " +
+        "последний. Два flow в один: combine — на каждое изменение, zip — строго парами.",
 ) {
     with(tracer) {
         listOf(
             Experiment(
                 id = "flat-map-concat",
                 title = "flatMapConcat/Merge",
-                description = "Для 3 пользователей грузим детали — 2 шага по 0.4s. «Concat»: внутренние потоки " +
+                description = "Для 3 пользователей грузим детали — 2 шага по 0.4s. «Concat»: внутренние flow " +
                     "по очереди, в той же корутине — одна дорожка, 2.4s, порядок 1, 2, 3. «Merge»: каждый в своей " +
                     "корутине, все сразу — три дорожки, 0.8s, порядок в логе перемешан.",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
@@ -70,7 +72,8 @@ val combiningExperiments = ExperimentTopic(
                 scope.launch(name("screen")) {
                     watch()
                     suspended("collect") {
-                        results(queries()) { search(it) }
+                        queries()
+                            .flatMapLatest { q -> search(q) }
                             .collect { log(it) }
                     }
                 }
@@ -79,29 +82,25 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "combine",
                 title = "Экран чата",
-                description = "Экран чата: поток `status` — статус собеседника, поток `messages` — число " +
+                description = "Экран чата: flow `status` — статус собеседника, flow `messages` — число " +
                     "сообщений. Статус меняется один раз, сообщения приходят трижды. Корутина экрана " +
                     "`chat` соединяет их через `combine` или `zip`.\nПредскажи: сколько строк напишет " +
                     "`chat` с `combine` и сколько — с `zip`?",
-                timeline = Timeline(startWindow = 3.seconds),
+                timeline = null,
                 steps = listOf(
                     ExperimentStep("combine") {
                         scope.launch(name("chat")) {
                             watch()
-                            suspended("collect") {
-                                chatState(status(), messages())
-                                    .collect { log(it) }
-                            }
+                            combine(status(), messages(), ::chatLine)
+                                .collect { log(it) }
                         }
                     },
                     ExperimentStep("zip") {
                         scope.launch(name("chat")) {
                             watch()
-                            suspended("collect") {
-                                status()
-                                    .zip(messages(), ::chatLine)
-                                    .collect { log(it) }
-                            }
+                            status()
+                                .zip(messages(), ::chatLine)
+                                .collect { log(it) }
                         }
                     },
                 ),

@@ -1,11 +1,14 @@
 package shkurko.lab.coroutines.experiments.l12_backpressure
 
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -16,6 +19,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 12: опыты для экрана. Что изучаем — в Backpressure.kt.
 
+@OptIn(FlowPreview::class)
 val backpressureExperiments = ExperimentTopic(
     number = 12,
     title = "Flow: backpressure",
@@ -29,7 +33,7 @@ val backpressureExperiments = ExperimentTopic(
                 title = "Медленный экран",
                 description = "Фитнес-часы: датчик `pulse` меряет пульс 5 раз в секунду (раз в 0.2s), а корутина " +
                     "экрана `ui` перерисовывает цифру 2 раза в секунду (за 0.5s). Буфера нет. Проверяем, кто " +
-                    "задаёт темп потока.\nПредскажи: за сколько пройдут все 6 замеров — за 1.2s, за 3s или дольше?",
+                    "задаёт темп flow.\nПредскажи: за сколько пройдут все 6 замеров — за 1.2s, за 3s или дольше?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 scope.launch(name("ui")) {
@@ -85,24 +89,27 @@ val backpressureExperiments = ExperimentTopic(
             ) {
                 scope.launch(name("search")) {
                     watch()
-                    searchQueries(typing()).collect {
-                        log("ищу \"$it\"")
-                    }
+                    typing()
+                        .debounce(300)
+                        .collect { log("ищу \"$it\"") }
                 }
             },
 
             Experiment(
                 id = "sample",
                 title = "Прогресс отправки",
-                description = "Мессенджер отправляет видео. Загрузка `upload` сообщает прогресс раз в 0.35s, а " +
-                    "корутина экрана `progress` обновляет полоску раз в 0.5s. Проверим, что увидит человек.\n" +
-                    "Предскажи: сколько раз `progress` напишет «показываю» и покажет ли 100 %?",
-                timeline = Timeline(startWindow = 3.seconds),
+                description = "Мессенджер отправляет видео. Загрузка `upload` сообщает прогресс по 25 % раз в " +
+                    "0.2s, а корутина экрана `progress` берёт свежее значение раз в 0.5s через `sample`. " +
+                    "Проверим, что увидит человек.\nПредскажи: какие проценты `progress` покажет и будет ли " +
+                    "среди них 100 %?",
+                timeline = Timeline(startWindow = 2.seconds),
             ) {
                 scope.launch(name("progress")) {
                     watch()
-                    progressUpdates(upload(), 500).collect {
-                        log("показываю $it %")
+                    suspended("collect") {
+                        upload()
+                            .sample(500)
+                            .collect { log("показываю $it %") }
                     }
                 }
             },
@@ -127,7 +134,7 @@ private suspend fun Tracer.draw(value: Int) {
     log("нарисовал $value")
 }
 
-/** Набор «kotlin»: человек замирает после «kot» и в конце — debounce отдаёт по паузе, а не по концу потока. */
+/** Набор «kotlin»: человек замирает после «kot» и в конце — debounce отдаёт по паузе, а не по концу flow. */
 private fun Tracer.typing(): Flow<String> = flow {
     val word = "kotlin"
     for (n in 1..word.length) {
@@ -138,10 +145,13 @@ private fun Tracer.typing(): Flow<String> = flow {
     pause(500)
 }
 
-/** Прогресс отправки 20, 40 … 100 % раз в 0.35s: значения не совпадают с отметками sample, лог не скачет. */
+/** Прогресс отправки по 25 % раз в 0.2s: 100 % придёт на 0.8s и кончит flow до отметки sample на 1.0s. */
 private fun Tracer.upload(): Flow<Int> = flow {
-    for (p in 20..100 step 20) {
-        pause(350)
-        emit(p)
-    }
-}
+    watch()
+    var percent = 0
+    do {
+        pause(200)
+        percent += 25
+        emit(percent)
+    } while (percent < 100)
+}.flowOn(name("upload"))

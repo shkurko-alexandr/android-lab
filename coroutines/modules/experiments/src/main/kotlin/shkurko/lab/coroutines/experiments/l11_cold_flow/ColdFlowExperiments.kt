@@ -18,8 +18,8 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 val coldFlowExperiments = ExperimentTopic(
     number = 11,
-    title = "Flow: холодные потоки",
-    summary = "Flow — описание потока значений: пока нет collect, ничего не происходит. emit и collect " +
+    title = "Flow: холодный",
+    summary = "Flow — описание значений во времени: пока нет collect, ничего не происходит. emit и collect " +
         "идут в одной корутине, шаг за шагом. Контекст источника меняет только flowOn.",
 ) {
     with(tracer) {
@@ -27,8 +27,8 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-start",
                 title = "Секунда до collect",
-                description = "Поток `numbers` описан сверху, а корутина `collector` вызывает у него `collect` " +
-                    "только через секунду. Проверяем, что запускает блок `flow { }`: описание потока или " +
+                description = "Flow `numbers` описан сверху, а корутина `collector` вызывает у него `collect` " +
+                    "только через секунду. Проверяем, что запускает блок `flow { }`: описание flow или " +
                     "`collect`.\nПредскажи: «блок flow запущен» появится сразу или через 1s? И на чьей дорожке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
@@ -51,9 +51,9 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "two-collects",
                 title = "Два экрана",
-                description = "`экран A` и `экран B` собирают один поток `rates`: раз в секунду он запрашивает " +
+                description = "`экран A` и `экран B` собирают один flow `rates`: раз в секунду он запрашивает " +
                     "курс у сервера. У сервера в опыте три курса — `serverRates`. `экран B` открыли на 1.2s позже. " +
-                    "Проверяем, делят ли экраны поток.\nПредскажи: сколько запросов уйдёт на сервер и с какого " +
+                    "Проверяем, делят ли экраны flow.\nПредскажи: сколько запросов уйдёт на сервер и с какого " +
                     "курса начнёт `экран B`?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
@@ -81,7 +81,7 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "operator-chain",
                 title = "По одному",
-                description = "Корутина `collector` собирает поток из четырёх чисел через `map` и `filter`. Строки " +
+                description = "Корутина `collector` собирает flow из четырёх чисел через `map` и `filter`. Строки " +
                     "«emit», «map» и «collect» в логе показывают, где сейчас значение. Проверяем, идут ли " +
                     "значения по одному.\nПредскажи: какая строка будет после «emit 1»? И дойдёт ли до " +
                     "`collect` число 2?",
@@ -108,8 +108,8 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "terminal",
                 title = "Нужно одно значение",
-                description = "Поток `numbers` готов отдать пять чисел, а `collector` берёт только первое через " +
-                    "`first()`. `finally` в потоке пишет «источник остановлен», когда блок завершился — сам или " +
+                description = "Flow `numbers` готов отдать пять чисел, а `collector` берёт только первое через " +
+                    "`first()`. `finally` во flow пишет «источник остановлен», когда блок завершился — сам или " +
                     "отменой. Проверяем, что станет с источником.\nПредскажи: сколько раз появится «emit» и " +
                     "когда — «источник остановлен»?",
             ) {
@@ -126,7 +126,7 @@ val coldFlowExperiments = ExperimentTopic(
                 }
                 scope.launch(name("collector")) {
                     watch()
-                    // first() останавливает поток исключением
+                    // first() останавливает flow исключением
                     // из emit — поэтому сработает finally
                     log("first() = ${numbers.first()}")
                 }
@@ -135,7 +135,7 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "emit-wrong-context",
                 title = "emit из withContext",
-                description = "Повторим ошибку из ситуации урока: поток `broken` отдаёт значение изнутри " +
+                description = "Повторим ошибку из ситуации урока: flow `broken` отдаёт значение изнутри " +
                     "`withContext(Dispatchers.IO)`, а корутина `collector` его собирает. Проверяем, " +
                     "пропустит ли Flow такой emit.\nПредскажи: напечатает ли `collector` строку лога или " +
                     "приложение упадёт?",

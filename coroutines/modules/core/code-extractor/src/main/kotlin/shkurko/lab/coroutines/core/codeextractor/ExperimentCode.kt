@@ -69,7 +69,11 @@ object ExperimentCode {
         val byName = all.filter { called(it.names.first()) }
         val claimed = byName.flatMap { it.names.drop(1) }.toSet()
         val byMember = all.filter { decl -> decl !in byName && decl.names.drop(1).any { called(it) && it !in claimed } }
-        return all.filter { it in byName || it in byMember }.map { decl ->
+        // в порядке первого упоминания в коде опыта: читаешь код сверху — функции идут в том же порядке
+        val firstUse = { decl: Declaration ->
+            decl.names.mapNotNull { Regex("""\b$it\b""").find(bare)?.range?.first }.minOrNull() ?: Int.MAX_VALUE
+        }
+        return all.filter { it in byName || it in byMember }.sortedBy(firstUse).map { decl ->
             clean(decl.text.replace(KDOC, ""))
                 .replace(PRIVATE, "")
                 .replace("fun Tracer.", "fun ")

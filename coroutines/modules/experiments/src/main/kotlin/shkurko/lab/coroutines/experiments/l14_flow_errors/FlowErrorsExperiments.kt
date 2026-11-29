@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.retry
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -23,31 +24,31 @@ val flowErrorsExperiments = ExperimentTopic(
     number = 14,
     title = "Flow: ошибки и retry",
     summary = "catch ловит только то, что выше него. Ловить ошибки коллектора вокруг emit нельзя. " +
-        "onCompletion видит любой конец потока. retry и retryWhen перезапускают источник.",
+        "onCompletion видит любой конец flow. retry и retryWhen перезапускают источник.",
 ) {
     with(tracer) {
         listOf(
             Experiment(
                 id = "catch-upstream",
                 title = "Где стоит catch",
-                description = "Мессенджер грузит список чатов потоком `chats`, корутина экрана `screen` " +
-                    "показывает чаты. Под потоком стоит `catch` с заглушкой «нет сети». В одном шаге пропадает " +
-                    "сеть, в другом ломается показ. Проверим, какую ошибку поймает `catch`.\nПредскажи: что будет " +
-                    "после «чат 2» в каждом шаге?",
+                description = "Мессенджер грузит список чатов из flow `chats`, корутина экрана `screen` " +
+                    "показывает чаты. После `chats` стоит `catch` с заглушкой «нет сети». С кнопкой «до catch» " +
+                    "падает загрузка, с «после catch» — показ чата.\nПредскажи: что будет после «чат 2» с " +
+                    "каждой кнопкой?",
                 timeline = null,
                 steps = listOf(
-                    ExperimentStep("сеть") {
+                    ExperimentStep("до catch") {
                         scope.launch(name("screen")) {
                             watch()
-                            chats(offline = true)
+                            chats()
                                 .catch { emit("нет сети") }
                                 .collect { log("показываю: $it") }
                         }
                     },
-                    ExperimentStep("показ") {
+                    ExperimentStep("после catch") {
                         scope.launch(name("screen")) {
                             watch()
-                            chats(offline = false)
+                            chats()
                                 .catch { emit("нет сети") }
                                 .collect { chat ->
                                     log("показываю: $chat")
@@ -86,7 +87,7 @@ val flowErrorsExperiments = ExperimentTopic(
             Experiment(
                 id = "on-completion",
                 title = "onCompletion",
-                description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" поток " +
+                description = "Три коллектора с onCompletion — в логе причина конца: у \"normal\" flow " +
                     "кончился сам (null), у \"error\" источник упал (сеть упала), \"cancelled\" отменили через " +
                     "0.5s (was cancelled).",
                 timeline = null,
@@ -123,20 +124,31 @@ val flowErrorsExperiments = ExperimentTopic(
                 title = "Повтор запроса",
                 description = "Сервер мессенджера перегружен: на первые два запроса отвечает ошибкой. Корутина " +
                     "экрана `screen` грузит чаты и повторяет запрос: в одном шаге сразу, в другом — с растущей " +
-                    "паузой.\nПредскажи: сколько раз появится «запрос» и насколько дольше ждать с паузой?",
+                    "паузой. Каждую ошибку пишем в лог.\nПредскажи: сколько раз появится «запрос» и насколько " +
+                    "дольше ждать с паузой?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("сразу") {
                         scope.launch(name("screen")) {
                             watch()
-                            flakyServer().retry(3).collect { log(it) }
+                            server()
+                                .retry(3) { e ->
+                                    log("ошибка: ${e.message}")
+                                    true
+                                }
+                                .collect { log(it) }
                         }
                     },
                     ExperimentStep("с паузой") {
                         scope.launch(name("screen")) {
                             watch()
-                            flakyServer()
-                                .retryWithBackoff(3, 500)
+                            server()
+                                .retryWhen { e, n ->
+                                    log("ошибка: ${e.message}")
+                                    val wait = 500L * (n + 1)
+                                    if (n < 3) pause(wait)
+                                    n < 3
+                                }
                                 .collect { log(it) }
                         }
                     },
@@ -146,16 +158,13 @@ val flowErrorsExperiments = ExperimentTopic(
     }
 }
 
-/** Список чатов: «чат 1», «чат 2» и, если сеть не пропала, «чат 3» — раз в 0.4s. */
-private fun Tracer.chats(
-    offline: Boolean,
-): Flow<String> = flow {
+/** Список чатов: «чат 1», «чат 2» раз в 0.4s, потом пропадает сеть. */
+private fun Tracer.chats(): Flow<String> = flow {
     emit("чат 1")
     pause(400)
     emit("чат 2")
     pause(400)
-    if (offline) throw IOException()
-    emit("чат 3")
+    throw IOException("нет сети")
 }
 
 /** 1, 2, 3 раз в 0.4s. */
@@ -176,14 +185,17 @@ private fun Tracer.broken(): Flow<Int> = flow {
     throw IOException("сеть упала")
 }
 
-/** Перегруженный сервер: на первые два запроса отвечает ошибкой. */
-private fun Tracer.flakyServer(): Flow<String> {
-    var attempt = 0
+/**
+ * Перегруженный сервер: запросы 1 и 2 падают с 503 (сервер занят), на 3-й приходят чаты.
+ * Счётчик снаружи flow: retry запускает блок flow с начала.
+ */
+private fun Tracer.server(): Flow<String> {
+    var request = 0
     return flow {
-        attempt++
-        log("запрос $attempt")
+        request++
+        log("запрос $request")
         pause(300)
-        if (attempt < 3) throw IOException()
-        emit("данные с попытки $attempt")
+        if (request <= 2) throw IOException("503")
+        emit("чаты")
     }
 }

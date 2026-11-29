@@ -346,6 +346,7 @@ class ExperimentRunOfTopicsTest {
         assertEquals(listOf("нарисовал 6"), shown(1), "collectLatest не дорисует, пока датчик работает")
         assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
         assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
+        assertEquals(listOf("показываю 50 %"), log(12, "sample"), "100 % — после конца flow, до отметки sample")
     }
 
     @Test
@@ -363,6 +364,7 @@ class ExperimentRunOfTopicsTest {
     fun flowErrorExperimentsEndAsDescribed() {
         assertEquals(LaneStatus.COMPLETED, run(14, "catch-upstream", step = 0)["screen"])
         assertEquals(LaneStatus.FAILED, run(14, "catch-upstream", step = 1)["screen"])
+        assertEquals("показываю: нет сети", log(14, "catch-upstream", step = 0).last(), "ошибка до catch")
         assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
         val completion = run(14, "on-completion")
         assertEquals(LaneStatus.COMPLETED, completion["normal"])
@@ -370,6 +372,9 @@ class ExperimentRunOfTopicsTest {
         assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
         assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 0)["screen"])
         assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 1)["screen"])
+        listOf(0, 1).forEach { step ->
+            assertEquals(2, log(14, "retry", step).count { it.startsWith("ошибка") }, "ошибки в логе, шаг $step")
+        }
     }
 
     @Test
