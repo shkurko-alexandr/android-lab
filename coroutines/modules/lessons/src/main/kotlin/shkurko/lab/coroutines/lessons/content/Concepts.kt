@@ -222,12 +222,17 @@ object Concepts {
         markers = listOf(api("combine"), api("zip"), api("flatMapLatest")),
     )
     val flowErrors = concept("ошибки Flow", flow, errorPropagation, markers = listOf(api("retry"), api("retryWhen")))
-    val stateFlow = concept("StateFlow", flow, markers = listOf(api("StateFlow"), api("MutableStateFlow")))
+    val stateFlow = concept(
+        "StateFlow",
+        flow,
+        scope,
+        markers = listOf(api("StateFlow"), api("MutableStateFlow"), api("stateIn")),
+    )
     val sharedFlow = concept(
         "SharedFlow",
         stateFlow,
         scope,
-        markers = listOf(api("SharedFlow"), api("stateIn"), api("shareIn")),
+        markers = listOf(api("SharedFlow"), api("shareIn")),
     )
     val callbackFlow = concept("callbackFlow", flow, callback, markers = listOf(api("callbackFlow"), api("awaitClose")))
 

@@ -66,7 +66,7 @@ flowchart TD
   end
   subgraph m10["10. Горячие потоки"]
     L34["34. StateFlow"]
-    L35["35. SharedFlow, stateIn, shareIn"]
+    L35["35. SharedFlow и shareIn"]
     L36["36. callbackFlow"]
   end
   subgraph m11["11. Каналы"]
@@ -128,10 +128,9 @@ flowchart TD
   L31 --> L32
   L18 --> L33
   L27 --> L33
+  L9 --> L34
   L26 --> L34
-  L27 --> L34
-  L9 --> L35
-  L29 --> L35
+  L29 --> L34
   L34 --> L35
   L7 --> L36
   L27 --> L36
@@ -139,16 +138,15 @@ flowchart TD
   L37 --> L38
   L36 --> L39
   L38 --> L39
-  L35 --> L40
+  L34 --> L40
   L36 --> L40
   L32 --> L41
-  L35 --> L41
+  L34 --> L41
   L9 --> L42
   L15 --> L42
   L27 --> L42
   L40 --> L43
   L5 --> L44
-  L9 --> L45
   L34 --> L45
   L44 --> L45
   L34 --> L46
@@ -240,14 +238,14 @@ flowchart LR
 | 31 | debounce и sample | debounce | кадр (1), delay (4), корутина (4), scope (5), launch (5), Flow (27), операторы Flow (28), flowOn (29) |
 | 32 | Комбинирование | комбинирование Flow | корутина (4), delay (4), scope (5), launch (5), Flow (27), операторы Flow (28), flowOn (29), debounce (31) |
 | 33 | Ошибки и retry | ошибки Flow | корутина (4), delay (4), scope (5), launch (5), ошибка идёт вверх (18), Flow (27) |
-| 34 | StateFlow | StateFlow | корутина (4), delay (4), scope (5), launch (5), диспетчер (11), Dispatchers.Default (11), гонка (24), Mutex (25), неизменяемые данные (26), Flow (27) |
-| 35 | SharedFlow, stateIn, shareIn | SharedFlow | delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34) |
+| 34 | StateFlow | StateFlow | корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.Default (11), гонка (24), Mutex (25), неизменяемые данные (26), Flow (27), flowOn (29) |
+| 35 | SharedFlow и shareIn | SharedFlow | корутина (4), delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34) |
 | 36 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), Flow (27) |
 | 37 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineName (10), Flow (27), StateFlow (34), SharedFlow (35) |
 | 38 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), CoroutineName (10), Semaphore (13), SharedFlow (35), Channel (37) |
 | 39 | select и channelFlow | select, channelFlow | колбэк (3), корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), callbackFlow (36), Channel (37), produce (38) |
-| 40 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), SharedFlow (35), callbackFlow (36) |
-| 41 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34), SharedFlow (35) |
+| 40 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), StateFlow (34), callbackFlow (36) |
+| 41 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34) |
 | 42 | WorkManager | WorkManager | корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (27) |
 | 43 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), repeatOnLifecycle (40) |
 | 44 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |

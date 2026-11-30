@@ -17,15 +17,15 @@ internal val hotFlowsModule: LessonModule by lazy {
 }
 
 /*
- * Урок 34. Ситуация «после поворота экран пуст» → StateFlow → опыт: поворот экрана → update → опыт: лайки с четырёх
- * потоков → проверь себя: тот же список.
+ * Урок 34. Ситуация «после поворота экран пуст» → stateIn и StateFlow → опыт: поворот экрана → MutableStateFlow для
+ * своего состояния → update → опыт: лайки с четырёх потоков → проверь себя: тот же список.
  */
 private val stateFlowLesson = Lesson(
     number = 34,
     id = "state-flow",
     title = "StateFlow",
-    question = "Как хранить состояние экрана, чтобы новый подписчик сразу видел текущее?",
-    goal = "держать состояние в MutableStateFlow и менять его через update новой копией.",
+    question = "Как держать в ViewModel последнее состояние экрана, чтобы после поворота не грузить его заново?",
+    goal = "превратить flow репозитория в StateFlow через stateIn и менять своё состояние через update.",
     introduces = listOf(Concepts.stateFlow),
     steps = listOf(
         Own(
@@ -33,46 +33,71 @@ private val stateFlowLesson = Lesson(
                 id = "empty-after-rotation-situation",
                 title = "Пусто после поворота",
                 subtitle = "ситуация",
-                definition = "Мессенджер показывает список чатов. ViewModel отдаёт его экрану холодным " +
-                    "`flow { }`, поэтому каждый `collect` заново идёт в сеть. Повернули телефон — Android " +
-                    "пересоздал экран, новый экран подписался, и запрос ушёл ещё раз. Секунду экран пустой, " +
-                    "хотя список загрузили минуту назад.\n" +
-                    "Нужно, чтобы ViewModel сама хранила последнее состояние, а новый экран сразу его получал.",
+                definition = "Мессенджер: репозиторий отдаёт список чатов flow `chats()`, ViewModel передаёт " +
+                    "его экрану как есть. Повернули телефон — Android пересоздал экран, новый экран снова " +
+                    "вызвал `collect`. Холодный flow начинает работу заново на каждый `collect`, поэтому " +
+                    "запрос ушёл в сеть ещё раз. Секунду экран пустой, а сервер получил лишний запрос.\n" +
+                    "Нужно, чтобы ViewModel держала последний список у себя, а новый экран сразу его получал.",
                 code = """
-                    // каждый collect — новый запрос
-                    val chats = flow {
-                        emit(api.chats())
-                    }
+                    // ViewModel
+                    val chats = repo.chats()
+
+                    // экран: каждый collect — запрос
+                    vm.chats.collect { show(it) }
                 """.trimIndent(),
             ),
         ),
         Own(
             TheoryCard(
                 id = "state-flow-first-look",
-                title = "StateFlow",
+                title = "stateIn(…) и StateFlow",
                 subtitle = "flow с текущим значением",
-                definition = "`StateFlow` хранит в ViewModel текущее состояние экрана — `value`. Новый " +
-                    "подписчик сразу получает `value`, а потом — новые значения. Поэтому экран после поворота " +
-                    "ничего не ждёт. Значение, равное текущему, `StateFlow` второй раз не отдаёт.\n" +
-                    "Такой flow называют горячим: он работает в ViewModel сам по себе, есть подписчики или " +
-                    "нет. `StateFlow` никогда не завершается, поэтому `collect` по нему не кончается — его " +
-                    "останавливает отмена корутины экрана.",
+                definition = "`stateIn` превращает flow репозитория в `StateFlow` — flow с текущим значением " +
+                    "`value`. Источник работает в `viewModelScope` один на всех, а не на каждый `collect`. " +
+                    "Поэтому новый экран после поворота сразу получает `value`, и запрос не повторяется.\n" +
+                    "Такой flow называют горячим. `StateFlow` никогда не завершается, поэтому `collect` по " +
+                    "нему останавливают отменой корутины экрана.\n" +
+                    "Второй параметр `stateIn` — когда источнику работать. `WhileSubscribed(5000)` держит " +
+                    "его, пока экран подписан, и ещё 5000ms после ухода: поворот экрана занимает меньше. " +
+                    "Третий параметр — значение до первого ответа.",
                 code = """
-                    private val _chats =
-                        MutableStateFlow(emptyList<Chat>())
-                    // экран читает, но поменять не может
-                    val chats = _chats.asStateFlow()
-                    _chats.value = api.chats()
+                    val chats = repo.chats().stateIn(
+                        viewModelScope,
+                        WhileSubscribed(5000),
+                        emptyList(),
+                    )
                 """.trimIndent(),
             ),
         ),
         Experiment(15, "state-flow"),
         Own(
             TheoryCard(
+                id = "mutable-state-flow",
+                title = "MutableStateFlow",
+                subtitle = "своё состояние ViewModel",
+                definition = "Не всё состояние приходит из репозитория. Фильтр «только непрочитанные» или " +
+                    "черновик сообщения меняет сама ViewModel. Для такого состояния берут " +
+                    "`MutableStateFlow` и записывают новое значение в `value`.\n" +
+                    "Экрану отдают `asStateFlow()` — только чтение, чтобы состояние менялось в одном месте.\n" +
+                    "Значение, равное текущему, `StateFlow` второй раз не отдаёт: экран не перерисует то же " +
+                    "самое.",
+                code = """
+                    private val _filter =
+                        MutableStateFlow(Filter.All)
+                    val filter = _filter.asStateFlow()
+
+                    fun showUnread() {
+                        _filter.value = Filter.Unread
+                    }
+                """.trimIndent(),
+            ),
+        ),
+        Own(
+            TheoryCard(
                 id = "state-flow-update",
                 title = "update { }",
                 subtitle = "прочитать и записать одним шагом",
-                definition = "Состояние обычно меняют так: читают `value`, делают копию с правкой и " +
+                definition = "Состояние часто меняют так: читают `value`, делают копию с правкой и " +
                     "записывают обратно. Это два шага. Если состояние меняют корутины на разных потоках, " +
                     "две из них прочитают одно и то же, и одна правка пропадёт — это гонка.\n" +
                     "`update { }` защищает от гонки без замка `Mutex`: он записывает новое значение, только " +
@@ -82,8 +107,8 @@ private val stateFlowLesson = Lesson(
                     "Блок может выполниться несколько раз, поэтому в нём только вычисление нового значения, " +
                     "без запросов в сеть.",
                 code = """
-                    // _chat: MutableStateFlow<Chat>
-                    _chat.update {
+                    // _message: MutableStateFlow<Message>
+                    _message.update {
                         it.copy(likes = it.likes + 1)
                     }
                 """.trimIndent(),
@@ -98,6 +123,7 @@ private val stateFlowLesson = Lesson(
                 question = "Пришло новое сообщение, его добавили в список и записали в `StateFlow`. Почему " +
                     "экран его не показал?",
                 code = """
+                    // _state: MutableStateFlow<List<Msg>>
                     val items = mutableListOf<Msg>()
                     _state.value = items
                     // пришло новое сообщение
@@ -105,8 +131,8 @@ private val stateFlowLesson = Lesson(
                     _state.value = items
                 """.trimIndent(),
                 definition = "`StateFlow` не отдаёт значение, равное текущему. Второй раз в `value` кладут " +
-                    "тот же объект `items`: он уже изменён на месте и поэтому равен текущему. Экран нового " +
-                    "значения не получит.\n" +
+                    "тот же самый объект `items`, что уже там лежит, только изменённый на месте. Сравнивать " +
+                    "его не с чем — это одно и то же, поэтому экран нового значения не получит.\n" +
                     "Нужен новый список на каждое изменение. В `StateFlow` хранят неизменяемый `List`, а " +
                     "сообщение добавляют копией: `update { it + msg }`.",
             ),
@@ -115,15 +141,15 @@ private val stateFlowLesson = Lesson(
 )
 
 /*
- * Урок 35. Ситуация «удалено дважды и сокет на каждый экран» → SharedFlow → опыт: поздний подписчик → shareIn и
- * stateIn → опыты: одно соединение на двоих, сокет после ухода экрана → проверь себя.
+ * Урок 35. Ситуация «удалено дважды и сокет на каждый экран» → SharedFlow → опыт: поздний подписчик → shareIn →
+ * опыт: сокет на двоих → проверь себя.
  */
 private val sharedFlowLesson = Lesson(
     number = 35,
     id = "shared-flow",
-    title = "SharedFlow, stateIn, shareIn",
+    title = "SharedFlow и shareIn",
     question = "Как раздать события и один источник нескольким подписчикам?",
-    goal = "выбрать SharedFlow для событий и превратить холодный flow в общий через stateIn или shareIn.",
+    goal = "выбрать SharedFlow для событий и раздать один источник всем через shareIn.",
     introduces = listOf(Concepts.sharedFlow),
     steps = listOf(
         Own(
@@ -150,13 +176,12 @@ private val sharedFlowLesson = Lesson(
                     "Параметр `replay = 2` запоминает два последних значения и сразу отдаёт их новому " +
                     "подписчику — например, последние сообщения чата.\n" +
                     "Граница: событие без подписчиков пропадёт. Как его сохранить — в следующем модуле.",
-                analogy = "Радио: слышит тот, кто включил приёмник сейчас. `replay` — запись последних " +
-                    "новостей для тех, кто включил позже.",
                 code = """
                     private val _events =
                         MutableSharedFlow<Event>()
                     val events = _events.asSharedFlow()
 
+                    // после удаления, в корутине ViewModel
                     _events.emit(Event.Deleted)
                 """.trimIndent(),
             ),
@@ -165,28 +190,23 @@ private val sharedFlowLesson = Lesson(
         Own(
             TheoryCard(
                 id = "state-in-share-in-first-look",
-                title = "shareIn(…) и stateIn(…)",
+                title = "shareIn(…)",
                 subtitle = "один источник на всех",
-                definition = "`shareIn` и `stateIn` делают из холодного flow горячий: источник работает в " +
-                    "`scope` ViewModel, а его значения получают все подписчики. Так у всех экранов одно " +
-                    "соединение с сокетом. `stateIn` возвращает `StateFlow` с начальным значением, " +
-                    "`shareIn` — `SharedFlow`.\n" +
-                    "Когда источнику работать, решает параметр `started`. `WhileSubscribed(5000)` запускает " +
-                    "источник с первым подписчиком и останавливает через 5s после ухода последнего. Поворот " +
-                    "экрана короче 5s, поэтому источник не перезапустится.",
+                definition = "`shareIn` делает из холодного flow горячий, как `stateIn`, но возвращает " +
+                    "`SharedFlow`: без `value` и начального значения, он просто раздаёт новые значения всем " +
+                    "подписчикам. Так у всех экранов одно соединение с сокетом.\n" +
+                    "`WhileSubscribed(5000)` запускает источник с первым подписчиком и останавливает через " +
+                    "5s после ухода последнего. Новый подписчик после остановки запустит источник заново.",
                 code = """
-                    val chats = repo.chats()
-                        .map { ChatsUi(it) }
-                        .stateIn(
+                    val incoming = socket.messages()
+                        .shareIn(
                             viewModelScope,
                             WhileSubscribed(5000),
-                            ChatsUi.Loading,
                         )
                 """.trimIndent(),
             ),
         ),
         Experiment(15, "cold-vs-hot"),
-        Experiment(15, "while-subscribed"),
         Own(
             TheoryCard(
                 id = "state-or-shared-check",
@@ -196,8 +216,8 @@ private val sharedFlowLesson = Lesson(
                     "1. список чатов из репозитория;\n" +
                     "2. событие «сообщение удалено»;\n" +
                     "3. один сокет новых сообщений на три экрана.",
-                definition = "1. `stateIn` с `WhileSubscribed(5000)`: у списка есть текущее значение, а " +
-                    "поворот не перезапустит загрузку.\n" +
+                definition = "1. `stateIn`: у списка есть текущее значение, а поворот не перезапустит " +
+                    "загрузку.\n" +
                     "2. `SharedFlow` без replay: после поворота «удалено» не покажется ещё раз.\n" +
                     "3. `shareIn`: соединение одно на всех подписчиков.",
             ),

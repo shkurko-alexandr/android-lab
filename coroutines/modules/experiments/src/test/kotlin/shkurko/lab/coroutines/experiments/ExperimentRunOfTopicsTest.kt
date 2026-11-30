@@ -382,13 +382,10 @@ class ExperimentRunOfTopicsTest {
         val rotation = run(15, "state-flow")
         assertEquals(LaneStatus.CANCELLED, rotation["before"])
         assertEquals(LaneStatus.CANCELLED, rotation["after"])
-        assertEquals(LaneStatus.COMPLETED, rotation["server"])
+        assertEquals(LaneStatus.COMPLETED, rotation["server"], "сервер прислал всё один раз")
         val hot = run(15, "cold-vs-hot")
         assertEquals(LaneStatus.CANCELLED, hot["hot-2"])
-        val subscribed = run(15, "while-subscribed")
-        assertEquals(LaneStatus.CANCELLED, subscribed["A"])
-        assertEquals(LaneStatus.CANCELLED, subscribed["B"])
-        assertEquals(LaneStatus.CANCELLED, subscribed["socket"], "источник заснул после ухода B")
+        assertEquals(LaneStatus.CANCELLED, hot["socket"], "сокет замолчал после ухода экранов")
     }
 
     @Test
