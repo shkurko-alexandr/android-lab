@@ -226,7 +226,13 @@ object Concepts {
         "StateFlow",
         flow,
         scope,
-        markers = listOf(api("StateFlow"), api("MutableStateFlow"), api("stateIn")),
+        markers = listOf(api("StateFlow"), api("stateIn")),
+    )
+    val mutableStateFlow = concept(
+        "MutableStateFlow и update",
+        stateFlow,
+        race,
+        markers = listOf(api("MutableStateFlow"), api("asStateFlow")),
     )
     val sharedFlow = concept(
         "SharedFlow",

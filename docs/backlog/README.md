@@ -110,7 +110,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
 - [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний · Техдолг
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
-- [Довести курс: уроки 14–46 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
+- [Довести курс: уроки 14–47 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
@@ -127,14 +127,14 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-047`) · Уроки
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Уроки 35, 41 — по 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
+- [Урок 42 — 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 11 (уроки 37–39): текст и опыты по брифу автора](coroutines/coroutines-055-module-11.md) — после `coroutines-054` · Уроки
-- [Модуль 12 (уроки 40–41): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — после `coroutines-055` · Уроки
-- [Модуль 13 (уроки 42–43): текст и опыты по брифу автора](coroutines/coroutines-057-module-13.md) — после `coroutines-056` · Уроки
-- [Модуль 14 (уроки 44–46): текст и опыты по брифу автора](coroutines/coroutines-058-module-14.md) — после `coroutines-057` · Уроки
+- [Модуль 11 (уроки 38–40): текст и опыты по брифу автора](coroutines/coroutines-055-module-11.md) — после `coroutines-054` · Уроки
+- [Модуль 12 (уроки 41–42): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — после `coroutines-055` · Уроки
+- [Модуль 13 (уроки 43–44): текст и опыты по брифу автора](coroutines/coroutines-057-module-13.md) — после `coroutines-056` · Уроки
+- [Модуль 14 (уроки 45–47): текст и опыты по брифу автора](coroutines/coroutines-058-module-14.md) — после `coroutines-057` · Уроки
 - [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — после `coroutines-063` · Уроки
 - [«Как не выстрелить себе в ногу»: собрать ловушки библиотеки в одном месте](coroutines/coroutines-063-footguns-topic.md) — после `coroutines-058` — список ловушек копится по ходу модулей · Уроки
 

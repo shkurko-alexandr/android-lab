@@ -84,7 +84,7 @@ val syncTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "MutableStateFlow внутри, StateFlow наружу"),
+                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(

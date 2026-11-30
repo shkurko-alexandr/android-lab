@@ -85,7 +85,7 @@ val androidTopic = TheoryTopic(
                 // или collectAsStateWithLifecycle()
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(40, "Сверни приложение: какой сбор остановился, а какой нет"),
+                lessonLink(41, "Сверни приложение: какой сбор остановился, а какой нет"),
             ),
         ),
         TheoryCard(
@@ -102,8 +102,8 @@ val androidTopic = TheoryTopic(
                         WhileSubscribed(5_000), Loading)
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "WhileSubscribed: источник засыпает после ухода подписчиков"),
-                lessonLink(40, "Поворот экрана не перезапускает загрузку"),
+                lessonLink(36, "WhileSubscribed: источник засыпает после ухода подписчиков"),
+                lessonLink(41, "Поворот экрана не перезапускает загрузку"),
             ),
         ),
         TheoryCard(
@@ -122,8 +122,8 @@ val androidTopic = TheoryTopic(
                 )
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(40, "один UiState вместо разрозненных полей"),
-                lessonLink(41, "экран поиска целиком на UDF"),
+                lessonLink(41, "один UiState вместо разрозненных полей"),
+                lessonLink(42, "экран поиска целиком на UDF"),
             ),
         ),
         TheoryCard(
@@ -141,7 +141,7 @@ val androidTopic = TheoryTopic(
                     _state.asStateFlow()
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(40, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
+                lessonLink(41, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
             ),
         ),
         TheoryCard(
@@ -198,7 +198,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(37, "Ошибка загрузки → Snackbar ровно один раз, даже после поворота"),
+                lessonLink(38, "Ошибка загрузки → Snackbar ровно один раз, даже после поворота"),
             ),
         ),
         TheoryCard(
@@ -217,7 +217,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Прогресс и отмена фоновой работы"),
+                lessonLink(43, "Прогресс и отмена фоновой работы"),
             ),
         ),
         TheoryCard(
@@ -236,7 +236,7 @@ val androidTopic = TheoryTopic(
                 appScope.launch { drafts.save(text) }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+                lessonLink(43, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
     ),

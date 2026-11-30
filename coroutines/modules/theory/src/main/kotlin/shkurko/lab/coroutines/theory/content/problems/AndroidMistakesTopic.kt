@@ -34,7 +34,7 @@ val androidMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(40, "repeatOnLifecycle: сбор останавливается в фоне"),
+                lessonLink(41, "repeatOnLifecycle: сбор останавливается в фоне"),
             ),
         ),
         TheoryCard(
@@ -55,7 +55,7 @@ val androidMistakesTopic = TheoryTopic(
                     .enqueue(uploadRequest)
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+                lessonLink(43, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
         TheoryCard(

@@ -50,7 +50,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(34, "StateFlow пропускает значение, равное текущему"),
+                lessonLink(35, "StateFlow пропускает значение, равное текущему"),
             ),
         ),
         TheoryCard(
@@ -70,7 +70,7 @@ val flowMistakesTopic = TheoryTopic(
                 // один запрос на обоих подписчиков
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "Холодный и горячий источник с двумя подписчиками"),
+                lessonLink(34, "Холодный и горячий источник с двумя подписчиками"),
             ),
         ),
         TheoryCard(
@@ -128,7 +128,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(41, "Поиск переживает ошибку сети"),
+                lessonLink(42, "Поиск переживает ошибку сети"),
             ),
         ),
     ),

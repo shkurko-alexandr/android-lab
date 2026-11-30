@@ -17,7 +17,7 @@ val shortcuts: List<Shortcut> = listOf(
         "имя с номером с единицы: «upload-1»",
         "CoroutineName(\"upload-\${i + 1}\")",
         NamesAndLog,
-        listOf(4, 9, 12, 13, 24, 25, 35),
+        listOf(4, 9, 12, 13, 24, 25, 34, 36),
         usage = Regex("""(?<![\w.])name\("[^"]*", """),
     ),
     Shortcut("log(\"готово\")", "строка лога: время, имя корутины, поток", "Log.d(TAG, \"готово\")", NamesAndLog, null),
@@ -72,7 +72,7 @@ val shortcuts: List<Shortcut> = listOf(
         "вычисления без проверки отмены",
         "своя тяжёлая функция без ensureActive()",
         FakeWork,
-        listOf(34),
+        listOf(35),
     ),
     Shortcut(
         "screen { \"…\" }",
@@ -87,7 +87,7 @@ val shortcuts: List<Shortcut> = listOf(
         "четыре корутины «C-1…C-4» с одной работой",
         "List(4) {\n  scope.launch(Dispatchers.Default) { … }\n}",
         LaunchAndResult,
-        listOf(24, 25, 26, 34),
+        listOf(24, 25, 26, 35),
         usage = Regex("""\.launchMany\("""),
     ),
     Shortcut(
@@ -95,7 +95,7 @@ val shortcuts: List<Shortcut> = listOf(
         "дождаться всех корутин и записать итог",
         "jobs.joinAll()\nLog.d(TAG, \"…\")",
         LaunchAndResult,
-        listOf(24, 25, 26, 34),
+        listOf(24, 25, 26, 35),
         usage = Regex("""\.logOnComplete \{"""),
     ),
     Shortcut(
@@ -103,7 +103,7 @@ val shortcuts: List<Shortcut> = listOf(
         "отменить корутину через 2 секунды",
         "delay(2.seconds)\njob.cancel()",
         LaunchAndResult,
-        listOf(34, 35),
+        listOf(34, 35, 36),
         usage = Regex("""\.cancelAfter\("""),
     ),
     Shortcut(
@@ -111,7 +111,7 @@ val shortcuts: List<Shortcut> = listOf(
         "работа экрана: после поворота запускается заново, внутри — lifecycleScope и lifecycle",
         "class MainActivity : AppCompatActivity() {\n  override fun onCreate(…) {\n    lifecycleScope.launch { … }\n  }\n}",
         Screen,
-        listOf(9, 37, 40),
+        listOf(9, 38, 41),
         usage = Regex("""screen\.onScreen\("""),
     ),
     Shortcut(
@@ -126,7 +126,7 @@ val shortcuts: List<Shortcut> = listOf(
         "запустить и записать, сколько шло на самом деле",
         "scope.launch(test) {\n  val ms = measureTimeMillis { … }\n  Log.d(TAG, \"\$ms ms\")\n}",
         Measures,
-        listOf(44, 45),
+        listOf(45, 46),
         usage = Regex("""\.launchTimed\("""),
     ),
 )

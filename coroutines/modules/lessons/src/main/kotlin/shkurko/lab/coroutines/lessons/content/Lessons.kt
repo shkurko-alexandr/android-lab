@@ -69,6 +69,7 @@ private val lessonOrder: List<String> = listOf(
     "combining-flows",
     "flow-errors",
     "state-flow",
+    "mutable-state-flow",
     "shared-flow",
     "callback-flow",
     "channel-and-events",

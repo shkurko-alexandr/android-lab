@@ -28,7 +28,7 @@ val trickyFlowTopic = TheoryTopic(
                 launch { repeat(5) { ch.send(it) } }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(37, "Типы буферов каналов на таймлайне"),
+                lessonLink(38, "Типы буферов каналов на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -46,7 +46,7 @@ val trickyFlowTopic = TheoryTopic(
                 events.collect { println(it) } // ?
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(35, "replay, буфер и переполнение SharedFlow"),
+                lessonLink(36, "replay, буфер и переполнение SharedFlow"),
             ),
         ),
         TheoryCard(
@@ -105,7 +105,7 @@ val trickyFlowTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(36, "callbackFlow и awaitClose"),
+                lessonLink(37, "callbackFlow и awaitClose"),
             ),
         ),
     ),

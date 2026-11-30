@@ -25,10 +25,10 @@ val bridgesExperiments = ExperimentTopic(
                 id = "callback-flow",
                 title = "Геопозиция в чате",
                 logThreads = true,
-                description = "Друг делится в чате геопозицией. `gps` — SDK со слушателем: зовёт его со " +
-                    "своего потока `[gps]` и сам пишет в лог register, unregister и «остановлен». Экран " +
-                    "`map` собирает `locations()`: 4 точки или пока `map` не отменит `navigation`.\n" +
-                    "Предскажи: когда в логе появится unregister и что станет с GPS?",
+                description = "Человек делится в чате геопозицией. `gps` — SDK: зовёт слушателя со своего " +
+                    "потока `[gps]` и пишет в лог register, unregister и «остановлен». Экран `map` " +
+                    "собирает `locations()`: в одном шаге берёт 4 точки, в другом его закрывает `navigation`.\n" +
+                    "Предскажи: когда появится unregister и что станет с GPS?",
                 steps = listOf(
                     ExperimentStep("take(4)") {
                         // gps сам пишет в лог: register, unregister

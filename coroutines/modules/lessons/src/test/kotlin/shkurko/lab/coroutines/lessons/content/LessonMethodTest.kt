@@ -171,17 +171,17 @@ class LessonMethodTest {
 
 /** Уроки, которые ещё не приведены к методике: номера убираются по мере прохода модулей (docs/LESSONS_PLAN.md). */
 private object MethodDebt {
-    val undefined: Set<Int> = setOf(45)
+    val undefined: Set<Int> = setOf(46)
     val overloaded: Set<Int> = emptySet()
-    val noPrediction: Set<Int> = (37..46).toSet()
+    val noPrediction: Set<Int> = (38..47).toSet()
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
-    val longCode: Set<Int> = setOf(37, 41, 42, 43)
+    val longCode: Set<Int> = setOf(38, 42, 43, 44)
 
     /** `Код` в тексте карточки длиннее предела (CARDS.md, «Код, `id`, оформление»): правится при проходе модуля. */
     val longInlineCode: Set<Int> =
-        setOf(1, 29, 39, 40, 41, 42, 43, 44, 45, 46)
+        setOf(1, 29, 40, 41, 42, 43, 44, 45, 46, 47)
 
     /** Опыт назван как карточка своего урока: переименовать по сцене при проходе модуля. */
-    val sameTitles: Set<Int> = setOf(38, 39, 42, 43, 44, 45, 46)
+    val sameTitles: Set<Int> = setOf(39, 40, 43, 44, 45, 46, 47)
 }
