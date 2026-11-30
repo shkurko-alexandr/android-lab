@@ -17,7 +17,7 @@ val shortcuts: List<Shortcut> = listOf(
         "имя с номером с единицы: «upload-1»",
         "CoroutineName(\"upload-\${i + 1}\")",
         NamesAndLog,
-        listOf(4, 9, 12, 13, 24, 25, 34, 36),
+        listOf(4, 9, 12, 13, 24, 25, 36),
         usage = Regex("""(?<![\w.])name\("[^"]*", """),
     ),
     Shortcut("log(\"готово\")", "строка лога: время, имя корутины, поток", "Log.d(TAG, \"готово\")", NamesAndLog, null),

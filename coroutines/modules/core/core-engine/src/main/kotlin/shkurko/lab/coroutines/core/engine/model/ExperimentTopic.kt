@@ -4,6 +4,7 @@ import android.content.Context
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -107,11 +108,17 @@ class ExperimentEnv(
         tracer.logPlain("на самом деле: ${System.currentTimeMillis() - start}ms")
     }
 
-    /** Отменить все корутины через [delay]. */
+    /**
+     * Отменить все корутины через [delay]. В лог — кого отписали и почему: «collector-1: отписан (экран закрыли)».
+     * Имя берётся из контекста: `launch` возвращает корутину, она же — свой [CoroutineScope].
+     */
     fun List<Job>.cancelAfter(delay: Duration): Job = scope.launch {
         tracer.pause(delay.inWholeMilliseconds)
-        tracer.logPlain("отписываем")
-        forEach { it.cancel() }
+        forEach { job ->
+            val name = (job as? CoroutineScope)?.coroutineContext?.get(CoroutineName)?.name
+            tracer.logPlain(if (name != null) "$name: отписан (экран закрыли)" else "отписан (экран закрыли)")
+            job.cancel()
+        }
     }
 }
 

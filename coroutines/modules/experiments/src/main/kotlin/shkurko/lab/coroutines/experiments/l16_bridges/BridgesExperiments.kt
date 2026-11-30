@@ -23,14 +23,14 @@ val bridgesExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "callback-flow",
-                title = "Геопозиция в чате",
+                title = "Когда unregister",
                 logThreads = true,
-                description = "Человек делится в чате геопозицией. `gps` — SDK: зовёт слушателя со своего " +
-                    "потока `[gps]` и пишет в лог register, unregister и «остановлен». Экран `map` " +
-                    "собирает `locations()`: в одном шаге берёт 4 точки, в другом его закрывает `navigation`.\n" +
-                    "Предскажи: когда появится unregister и что станет с GPS?",
+                description = "Экран карты `map` собирает точки из `locations()`, внутри — `callbackFlow` со " +
+                    "слушателем GPS. `gps` пишет в лог register и unregister. Сбор кончается двумя путями: " +
+                    "экран сам берёт 4 точки — или экран закрывает `navigation`.\n" +
+                    "Предскажи: в каком случае появится unregister?",
                 steps = listOf(
-                    ExperimentStep("take(4)") {
+                    ExperimentStep("взял 4 точки") {
                         // gps сам пишет в лог: register, unregister
                         val gps = GpsSource { logPlain(it) }
                         scope.launch(name("map")) {
@@ -43,7 +43,7 @@ val bridgesExperiments = ExperimentTopic(
                             log("collect закончился")
                         }
                     },
-                    ExperimentStep("уйти") {
+                    ExperimentStep("экран закрыли") {
                         val gps = GpsSource { logPlain(it) }
                         val map = scope.launch(name("map")) {
                             watch()

@@ -379,10 +379,9 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun hotFlowExperimentsEndAsDescribed() {
-        val rotation = run(15, "state-flow")
-        assertEquals(LaneStatus.CANCELLED, rotation["before"])
-        assertEquals(LaneStatus.CANCELLED, rotation["after"])
-        assertEquals(LaneStatus.COMPLETED, rotation["server"], "сервер прислал всё один раз")
+        val afterCollect = run(15, "code-after-collect")
+        assertEquals(LaneStatus.COMPLETED, afterCollect["cold"], "холодный collect кончился сам")
+        assertEquals(LaneStatus.CANCELLED, afterCollect["hot"], "горячий collect отменили")
         val hot = run(15, "cold-vs-hot")
         assertEquals(LaneStatus.CANCELLED, hot["hot-2"])
         assertEquals(LaneStatus.CANCELLED, hot["socket"], "сокет замолчал после ухода экранов")

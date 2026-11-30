@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.SharingStarted.Companion.WhileSubscribed
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.shareIn
@@ -33,125 +34,130 @@ val hotFlowsExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "cold-vs-state",
-                title = "Два экрана",
-                description = "Список чатов собирают два экрана: `screen-1` и `screen-2`. Сервер `server` пишет " +
-                    "«запрос», через 0.4s отдаёт «чаты». Сначала экраны собирают холодный `chats()`, потом " +
-                    "`StateFlow` из `stateIn` — его экраны в 1s закрывают («отписываем»).\n" +
-                    "Предскажи: сколько будет «запрос» и закончится ли `collect` сам?",
+                title = "Холодный и горячий",
+                description = "Два экрана показывают список чатов: `screen-1` подписывается сразу, " +
+                    "`screen-2` — через 0.8s, когда список уже пришёл. Каждый поход к серверу `server` — " +
+                    "строка «запрос» в логе.\n" +
+                    "Предскажи: сколько будет запросов в каждом шаге и что `screen-2` покажет сразу?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
-                    ExperimentStep("холодный") {
+                    ExperimentStep("холодный flow") {
                         val chats = chats()
-                        repeat(2) { i ->
-                            scope.launch(name("screen", i)) {
-                                watch()
-                                chats.collect { log("показываю $it") }
-                                log("collect закончился")
-                            }
+                        scope.launch(name("screen-1")) {
+                            watch()
+                            chats.collect { log("показываю $it") }
+                        }
+                        scope.launch(name("screen-2")) {
+                            watch()
+                            pause(800)
+                            chats.collect { log("показываю $it") }
                         }
                     },
-                    ExperimentStep("stateIn") {
+                    ExperimentStep("горячий stateIn") {
                         val chats = chats().stateIn(
-                            scope,
-                            SharingStarted.Eagerly,
-                            "пусто",
+                            scope = scope,
+                            started = SharingStarted.Eagerly,
+                            initialValue = "пусто",
                         )
-                        val screens = List(2) { i ->
-                            scope.launch(name("screen", i)) {
-                                watch()
-                                chats.collect { log("показываю $it") }
-                                log("collect закончился")
-                            }
-                        }
-                        screens.cancelAfter(1.seconds)
+                        scope.launch(name("screen-1")) {
+                            watch()
+                            chats.collect { log("показываю $it") }
+                        }.cancelAfter(1500.milliseconds)
+                        scope.launch(name("screen-2")) {
+                            watch()
+                            pause(800)
+                            chats.collect { log("показываю $it") }
+                        }.cancelAfter(1500.milliseconds)
                     },
                 ),
             ),
 
             Experiment(
-                id = "state-flow",
-                title = "Поворот экрана",
-                description = "Функция репозитория `unreadCount()` — flow числа непрочитанных: сервер " +
-                    "`server` присылает 1, 2, 3. ViewModel делает из него `StateFlow` через `stateIn`. В 1s " +
-                    "экран `before` закрыли поворотом («отписываем»), подписался новый `after`.\n" +
-                    "Предскажи: что `after` покажет сразу и начнёт ли `server` заново?",
-                timeline = Timeline(startWindow = 3.seconds),
+                id = "code-after-collect",
+                title = "Код после collect",
+                description = "Два экрана собирают список чатов и после `collect` пишут в лог «готово». " +
+                    "`cold` собирает холодный flow, `hot` — `StateFlow` из `stateIn`. Через 1.5s экран `hot` " +
+                    "закрывают.\n" +
+                    "Предскажи: у кого в логе появится «готово»?",
+                timeline = Timeline(startWindow = 2.seconds),
             ) {
-                val unread = unreadCount().stateIn(
-                    scope,
-                    SharingStarted.Eagerly,
-                    0,
+                val cold = chats()
+                val hot = chats().stateIn(
+                    scope = scope,
+                    started = SharingStarted.Eagerly,
+                    initialValue = "пусто",
                 )
-                val before = scope.launch(name("before")) {
+                scope.launch(name("cold")) {
                     watch()
-                    unread.collect { log("показываю $it") }
+                    cold.collect { log("показываю $it") }
+                    log("готово")
                 }
-                before.cancelAfter(1.seconds)
-                val after = scope.launch(name("after")) {
+                scope.launch(name("hot")) {
                     watch()
-                    pause(1000)
-                    unread.collect { log("показываю $it") }
-                }
-                after.cancelAfter(2500.milliseconds)
+                    hot.collect { log("показываю $it") }
+                    log("готово")
+                }.cancelAfter(1500.milliseconds)
             },
 
             Experiment(
                 id = "same-list",
                 title = "Тот же список",
-                description = "Сообщения чата лежат в `MutableStateFlow` `messages`, экран `chat` пишет «вижу N» " +
-                    "— сколько их видно. Сервер `server` дважды шлёт сообщение. В одном шаге список " +
-                    "меняют на месте, в другом кладут новый. Заметит ли `StateFlow` правку на месте?\n" +
+                description = "Сообщения чата лежат в `MutableStateFlow` `messagesState`, экран `chat` пишет " +
+                    "«вижу N» — сколько сообщений видно. Сервер `server` дважды присылает новое сообщение: " +
+                    "в одном шаге его добавляют в тот же список, в другом кладут новый.\n" +
                     "Предскажи: сколько сообщений увидит экран в каждом шаге?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
-                    ExperimentStep("на месте") {
-                        val list = mutableListOf("привет")
-                        val messages =
-                            MutableStateFlow<List<String>>(list)
-                        val chat = scope.launch(name("chat")) {
+                    ExperimentStep("тот же список") {
+                        val messages = mutableListOf("привет")
+                        val messagesState =
+                            MutableStateFlow<List<String>>(messages)
+                        scope.launch(name("chat")) {
                             watch()
-                            messages.collect { log("вижу ${it.size}") }
-                        }
+                            messagesState.collect {
+                                log("вижу ${it.size}")
+                            }
+                        }.cancelAfter(1200.milliseconds)
                         scope.launch(name("server")) {
                             watch()
                             for (text in listOf("как дела?", "ок")) {
                                 pause(400)
-                                list += text
-                                messages.value = list
+                                messages += text
+                                messagesState.value = messages
                             }
                         }
-                        chat.cancelAfter(1200.milliseconds)
                     },
-                    ExperimentStep("копия") {
-                        val messages =
+                    ExperimentStep("новый список") {
+                        val messagesState =
                             MutableStateFlow(listOf("привет"))
-                        val chat = scope.launch(name("chat")) {
+                        scope.launch(name("chat")) {
                             watch()
-                            messages.collect { log("вижу ${it.size}") }
-                        }
+                            messagesState.collect {
+                                log("вижу ${it.size}")
+                            }
+                        }.cancelAfter(1200.milliseconds)
                         scope.launch(name("server")) {
                             watch()
                             for (text in listOf("как дела?", "ок")) {
                                 pause(400)
-                                messages.value = messages.value + text
+                                messagesState.value += text
                             }
                         }
-                        chat.cancelAfter(1200.milliseconds)
                     },
                 ),
             ),
 
             Experiment(
                 id = "state-update",
-                title = "Четыре лайка сразу",
+                title = "Потерянные лайки",
                 logThreads = true,
-                description = "Сообщение в групповом чате лайкают сразу несколько человек. Корутины C-1…C-4 " +
-                    "на `Dispatchers.Default` по 10 раз прибавляют лайк в `StateFlow` `likes`, между чтением " +
-                    "и записью — 50ms вычислений. В конце лог: сколько из 40 дошло.\n" +
-                    "Предскажи для `value` и `update`: сколько из 40 и что дольше?",
+                description = "Сообщение в чате лайкают четыре человека, каждый по 10 раз — всего 40 лайков. " +
+                    "Каждый — своя корутина на `Dispatchers.Default` (`C-1`…`C-4`), счётчик — `StateFlow` " +
+                    "`likes`. В конце лог покажет, сколько записалось.\n" +
+                    "Предскажи: сколько из 40 лайков запишется в каждом шаге и какой закончится позже?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
-                    ExperimentStep("value") {
+                    ExperimentStep("вручную") {
                         val likes = MutableStateFlow(0)
                         scope.launchMany(4, Dispatchers.Default) {
                             repeat(10) {
@@ -159,7 +165,7 @@ val hotFlowsExperiments = ExperimentTopic(
                                 crunch(50)
                                 likes.value = read + 1
                             }
-                        }.logOnComplete { "${likes.value}/40" }
+                        }.logOnComplete { "${likes.value} из 40" }
                     },
                     ExperimentStep("update") {
                         val likes = MutableStateFlow(0)
@@ -170,7 +176,7 @@ val hotFlowsExperiments = ExperimentTopic(
                                     count + 1
                                 }
                             }
-                        }.logOnComplete { "${likes.value}/40" }
+                        }.logOnComplete { "${likes.value} из 40" }
                     },
                 ),
             ),
@@ -178,50 +184,48 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
-                description = "Чат: `source` раз в 0.5s шлёт событие e1, e2, e3 в два `SharedFlow`: `events` " +
-                    "без replay и `replayed` с `replay = 2`. Через 1.2s подписываются два экрана: " +
-                    "`screen-1` на `events` и `screen-2` на `replayed`.\n" +
+                description = "Сервер `source` раз в 0.5s шлёт сообщение 1, 2, 3 в два `SharedFlow`: " +
+                    "`noReplay` без replay и `replay2` с `replay = 2`. Через 1.2s на каждый подписывается " +
+                    "свой экран, дорожки названы по replay.\n" +
                     "Предскажи: что каждый экран получит сразу при подписке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
-                val events = MutableSharedFlow<String>()
-                val replayed =
+                val noReplay = MutableSharedFlow<String>()
+                val replay2 =
                     MutableSharedFlow<String>(replay = 2)
                 scope.launch(name("source")) {
                     watch()
                     for (i in 1..3) {
                         pause(500)
-                        events.emit("e$i")
-                        replayed.emit("e$i")
+                        noReplay.emit("сообщение $i")
+                        replay2.emit("сообщение $i")
                     }
                 }
-                val first = scope.launch(name("screen", 0)) {
+                scope.launch(name("replay=0")) {
                     watch()
                     pause(1200)
-                    events.collect { log("получил $it") }
-                }
-                val second = scope.launch(name("screen", 1)) {
+                    noReplay.collect { log("получил $it") }
+                }.cancelAfter(2500.milliseconds)
+                scope.launch(name("replay=2")) {
                     watch()
                     pause(1200)
-                    replayed.collect { log("получил $it") }
-                }
-                listOf(first, second)
-                    .cancelAfter(2500.milliseconds)
+                    replay2.collect { log("получил $it") }
+                }.cancelAfter(2500.milliseconds)
             },
 
             Experiment(
                 id = "cold-vs-hot",
                 title = "Сокет на двоих",
-                description = "Сокет `socket` присылает 8 сообщений и пишет «пришло N». Два экрана собирают его " +
-                    "через `shareIn` (`hot-1`, `hot-2`) и в 1.5s закрываются («отписываем»). Сравниваем " +
-                    "`Eagerly` и `WhileSubscribed(1000)`.\n" +
+                description = "Сокет `socket` присылает 8 сообщений, каждое — строка «пришло N». Два экрана " +
+                    "собирают его через `shareIn` (`hot-1`, `hot-2`) и в 1.5s закрываются. Шаги: `Eagerly` " +
+                    "и `WhileSubscribed(1000)` — остановить через 1s после ухода всех.\n" +
                     "Предскажи: когда «пришло» кончится в каждом шаге?",
                 timeline = Timeline(startWindow = 4.seconds),
                 steps = listOf(
                     ExperimentStep("Eagerly") {
                         val hot = socket().shareIn(
-                            scope,
-                            SharingStarted.Eagerly,
+                            scope = scope,
+                            started = SharingStarted.Eagerly,
                         )
                         val screens = List(2) { i ->
                             scope.launch(name("hot", i)) {
@@ -233,8 +237,8 @@ val hotFlowsExperiments = ExperimentTopic(
                     },
                     ExperimentStep("WhileSubscribed") {
                         val hot = socket().shareIn(
-                            scope,
-                            SharingStarted.WhileSubscribed(1000),
+                            scope = scope,
+                            started = WhileSubscribed(1000),
                         )
                         val screens = List(2) { i ->
                             scope.launch(name("hot", i)) {
@@ -256,16 +260,6 @@ private fun Tracer.chats(): Flow<String> = flow {
     log("запрос")
     pause(400)
     emit("чаты")
-}.flowOn(name("server"))
-
-/** Число непрочитанных с сервера: 1, 2, 3 раз в 0.4s. */
-private fun Tracer.unreadCount(): Flow<Int> = flow {
-    watch()
-    for (n in 1..3) {
-        pause(400)
-        log("пришло $n")
-        emit(n)
-    }
 }.flowOn(name("server"))
 
 /** Сокет мессенджера: 8 сообщений раз в 0.4s, пока flow собирают. */
