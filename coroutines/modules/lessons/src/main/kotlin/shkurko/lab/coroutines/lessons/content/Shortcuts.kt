@@ -68,13 +68,6 @@ val shortcuts: List<Shortcut> = listOf(
         listOf(1, 2, 11, 12, 14, 16, 21),
     ),
     Shortcut(
-        "crunch(50)",
-        "вычисления без проверки отмены",
-        "своя тяжёлая функция без ensureActive()",
-        FakeWork,
-        listOf(35),
-    ),
-    Shortcut(
         "screen { \"…\" }",
         "экран: пять раз через 0.3s пишет в лог строку",
         "lifecycleScope.launch {\n  repeat(5) {\n    show(…)\n    delay(300)\n  }\n}",
@@ -87,7 +80,7 @@ val shortcuts: List<Shortcut> = listOf(
         "четыре корутины «C-1…C-4» с одной работой",
         "List(4) {\n  scope.launch(Dispatchers.Default) { … }\n}",
         LaunchAndResult,
-        listOf(24, 25, 26, 35),
+        listOf(24, 25, 26),
         usage = Regex("""\.launchMany\("""),
     ),
     Shortcut(
@@ -95,7 +88,7 @@ val shortcuts: List<Shortcut> = listOf(
         "дождаться всех корутин и записать итог",
         "jobs.joinAll()\nLog.d(TAG, \"…\")",
         LaunchAndResult,
-        listOf(24, 25, 26, 35),
+        listOf(24, 25, 26),
         usage = Regex("""\.logOnComplete \{"""),
     ),
     Shortcut(

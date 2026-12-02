@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.experiments.l15_hot_flows
 
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +19,6 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
-import shkurko.lab.coroutines.experiments.l06_cancellation.crunch
 
 // Урок 15: опыты для экрана. Что изучаем — в HotFlows.kt.
 
@@ -110,14 +108,14 @@ val hotFlowsExperiments = ExperimentTopic(
                 steps = listOf(
                     ExperimentStep("тот же список") {
                         val messages = mutableListOf("привет")
-                        val messagesState =
-                            MutableStateFlow<List<String>>(messages)
+                        val messagesState = MutableStateFlow(messages)
                         scope.launch(name("chat")) {
                             watch()
                             messagesState.collect {
                                 log("вижу ${it.size}")
                             }
                         }.cancelAfter(1200.milliseconds)
+
                         scope.launch(name("server")) {
                             watch()
                             for (text in listOf("как дела?", "ок")) {
@@ -136,11 +134,13 @@ val hotFlowsExperiments = ExperimentTopic(
                                 log("вижу ${it.size}")
                             }
                         }.cancelAfter(1200.milliseconds)
+
                         scope.launch(name("server")) {
                             watch()
                             for (text in listOf("как дела?", "ок")) {
                                 pause(400)
-                                messagesState.value += text
+                                val oldMessages = messagesState.value
+                                messagesState.value = oldMessages + text
                             }
                         }
                     },
@@ -149,34 +149,43 @@ val hotFlowsExperiments = ExperimentTopic(
 
             Experiment(
                 id = "state-update",
-                title = "Потерянные лайки",
-                logThreads = true,
-                description = "Сообщение в чате лайкают четыре человека, каждый по 10 раз — всего 40 лайков. " +
-                    "Каждый — своя корутина на `Dispatchers.Default` (`C-1`…`C-4`), счётчик — `StateFlow` " +
-                    "`likes`. В конце лог покажет, сколько записалось.\n" +
-                    "Предскажи: сколько из 40 лайков запишется в каждом шаге и какой закончится позже?",
-                timeline = Timeline(startWindow = 2.seconds),
+                title = "Потерянный фильтр",
+                description = "Экран чатов: в `MutableStateFlow` `state` лежат номер страницы и фильтр. Корутина " +
+                    "`load` подгружает следующую страницу, сервер отвечает 0.6s. Пока он отвечает, человек " +
+                    "`user` включает фильтр «новые». В конце `load` пишет, какой фильтр остался.\n" +
+                    "Предскажи: какой фильтр будет в каждом шаге?",
+                timeline = Timeline(startWindow = 1.seconds),
                 steps = listOf(
-                    ExperimentStep("вручную") {
-                        val likes = MutableStateFlow(0)
-                        scope.launchMany(4, Dispatchers.Default) {
-                            repeat(10) {
-                                val read = likes.value
-                                crunch(50)
-                                likes.value = read + 1
-                            }
-                        }.logOnComplete { "${likes.value} из 40" }
+                    ExperimentStep("старая копия") {
+                        val state = MutableStateFlow(ChatsState())
+                        scope.launch(name("load")) {
+                            watch()
+                            val old = state.value
+                            pause(600) // ждём сервер
+                            state.value = old.copy(page = 2)
+                            log("фильтр «${state.value.filter}»")
+                        }
+
+                        scope.launch(name("user")) {
+                            watch()
+                            pause(300)
+                            state.update { it.copy(filter = "новые") }
+                        }
                     },
                     ExperimentStep("update") {
-                        val likes = MutableStateFlow(0)
-                        scope.launchMany(4, Dispatchers.Default) {
-                            repeat(10) {
-                                likes.update { count ->
-                                    crunch(50)
-                                    count + 1
-                                }
-                            }
-                        }.logOnComplete { "${likes.value} из 40" }
+                        val state = MutableStateFlow(ChatsState())
+                        scope.launch(name("load")) {
+                            watch()
+                            pause(600) // ждём сервер
+                            state.update { it.copy(page = 2) }
+                            log("фильтр «${state.value.filter}»")
+                        }
+
+                        scope.launch(name("user")) {
+                            watch()
+                            pause(300)
+                            state.update { it.copy(filter = "новые") }
+                        }
                     },
                 ),
             ),
@@ -261,6 +270,12 @@ private fun Tracer.chats(): Flow<String> = flow {
     pause(400)
     emit("чаты")
 }.flowOn(name("server"))
+
+/** Состояние экрана чатов: сколько страниц загружено и какой фильтр. */
+private data class ChatsState(
+    val page: Int = 1,
+    val filter: String = "все",
+)
 
 /** Сокет мессенджера: 8 сообщений раз в 0.4s, пока flow собирают. */
 private fun Tracer.socket(): Flow<Int> = flow {
