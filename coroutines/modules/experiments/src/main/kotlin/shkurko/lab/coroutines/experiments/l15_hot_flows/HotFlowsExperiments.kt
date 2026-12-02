@@ -152,7 +152,7 @@ val hotFlowsExperiments = ExperimentTopic(
                 title = "Потерянный фильтр",
                 description = "Экран чатов: в `MutableStateFlow` `state` лежат номер страницы и фильтр. Корутина " +
                     "`load` подгружает следующую страницу, сервер отвечает 0.6s. Пока он отвечает, человек " +
-                    "`user` включает фильтр «новые». В конце `load` пишет, какой фильтр остался.\n" +
+                    "`user` меняет фильтр «все» на «новые». В конце `load` пишет, какой фильтр остался.\n" +
                     "Предскажи: какой фильтр будет в каждом шаге?",
                 timeline = Timeline(startWindow = 1.seconds),
                 steps = listOf(
@@ -169,6 +169,7 @@ val hotFlowsExperiments = ExperimentTopic(
                         scope.launch(name("user")) {
                             watch()
                             pause(300)
+                            log("«${state.value.filter}» → «новые»")
                             state.update { it.copy(filter = "новые") }
                         }
                     },
@@ -184,6 +185,7 @@ val hotFlowsExperiments = ExperimentTopic(
                         scope.launch(name("user")) {
                             watch()
                             pause(300)
+                            log("«${state.value.filter}» → «новые»")
                             state.update { it.copy(filter = "новые") }
                         }
                     },
