@@ -8,7 +8,7 @@
 - Уверенность: 5 — просьба владельца
 - Сложность: M
 - Группа: Техдолг
-- Решает владелец: когда делать — перед модулем 11 (`coroutines-055`) или сразу после последнего модуля курса
+- Решение владельца (2026-12-03): делать сейчас, до модуля 11 (`coroutines-055`)
 
 ## Детали
 В проекте Kotlin 2.2.10. Стабильная линия — 2.4 (2.4.0 — лето 2026, дальше 2.4.20), 2.5 в бете. Владелец хочет
@@ -24,9 +24,11 @@ AGP, плагин Compose, detekt, Spotless/ktlint и kotlinx-coroutines. Сбо
 val chats: StateFlow<List<Chat>>
     field = MutableStateFlow(emptyList())
 ```
-- **Обязательно — карточка 34.2 `state-flow-first-look`** (`Module10Lessons.kt`): здесь `StateFlow` вводится впервые.
-  Основной код — `field`, а пару `_chats` + `asStateFlow()` упомянуть одной фразой: так написано в большинстве
-  существующих проектов.
+- **Обязательно — карточка 35.2 `mutable-state-flow`** (`Module10Lessons.kt`): здесь `MutableStateFlow` и пара
+  `_filter` + `asStateFlow()` вводятся впервые (модуль 10 переделан: в 34.3 `StateFlow` делается через `stateIn`,
+  backing field там не нужен). Основной код — `field`, а пару `_x` + `asStateFlow()` упомянуть одной фразой: так
+  написано в большинстве существующих проектов. Дальше по модулю 10 — тем же видом: 35.6 (`_message`), 35.4
+  (`_state`), 36.2 (`_reactions` + `asSharedFlow()`); опыты темы 15 — `HotFlowsExperiments.kt`.
 - Где ещё есть пара `_x` + `asStateFlow()` / `asSharedFlow()`: `Module11Lessons.kt`, `HotFlows.kt` и его
   `README.md`, «На практике» — `FlowPracticesTopic.kt`, `StatePracticesTopic.kt`, `AndroidTopic.kt`, `Testing.kt`.
   Список собрать заново: `grep -rn "asStateFlow\|asSharedFlow\|private val _"`.
