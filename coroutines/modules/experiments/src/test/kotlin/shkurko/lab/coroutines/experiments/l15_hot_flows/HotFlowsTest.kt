@@ -98,7 +98,7 @@ class HotFlowsTest {
     @Suppress("ForbiddenMethodCall") // окно гонки в 5 мкс: Thread.sleep так коротко не умеет
     private val work = {
         val end = System.nanoTime() + 5_000
-        while (System.nanoTime() < end) Unit
+        while (System.nanoTime() < end) continue
     }
 
     private fun hammer(add: () -> Unit) = runTest {
