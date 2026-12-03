@@ -7,7 +7,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,12 +45,11 @@ fun ticker(): Flow<Int> =
 
 /** Счётчик со StateFlow — как простая ViewModel. */
 class Counter {
-    private val _count = MutableStateFlow(0)
-    val count: StateFlow<Int> =
-        _count.asStateFlow()
+    val count: StateFlow<Int>
+        field = MutableStateFlow(0)
 
     fun increment() {
-        _count.value++
+        count.value++
     }
 }
 

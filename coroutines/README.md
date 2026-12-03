@@ -83,7 +83,7 @@ docs/THEORY_PLAN.md        план раздела «На практике» (б
 
 ## Стек
 
-Kotlin 2.2, kotlinx-coroutines 1.11, Jetpack Compose + Material 3 (используется минимально, только для UI-обвязки),
+Kotlin 2.4, kotlinx-coroutines 1.11, Jetpack Compose + Material 3 (используется минимально, только для UI-обвязки),
 Lifecycle 2.11, WorkManager 2.11, тесты: JUnit 5 + kotlinx-coroutines-test + [Turbine](https://github.com/cashapp/turbine) 1.2.
 Содержимое курса сверено с этими версиями — в приложении это карточка «Версии» в теме «О приложении»; меняешь
 версию в `gradle/libs.versions.toml` — поправь обе.

@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.experiments.l15_hot_flows
 
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
 // Урок 15: что изучаем. Эту логику проверяют тесты (src/test/.../l15_hot_flows), опыты экрана — в HotFlowsExperiments.kt.
@@ -11,14 +11,14 @@ import kotlinx.coroutines.flow.update
  * внутри, StateFlow снаружи — менять можно лишь через методы.
  */
 class CounterModel {
-    private val _count = MutableStateFlow(0)
-    val count = _count.asStateFlow()
+    val count: StateFlow<Int>
+        field = MutableStateFlow(0)
 
     fun set(value: Int) {
-        _count.value = value
+        count.value = value
     }
 
     fun increment() {
-        _count.update { it + 1 }
+        count.update { it + 1 }
     }
 }

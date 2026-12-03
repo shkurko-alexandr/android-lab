@@ -11,7 +11,8 @@
   одинаковые значения подряд пропускаются, промежуточные затираются (conflated).
 - **`SharedFlow`** — события: без текущего значения. `replay` — сколько последних отдать новому подписчику,
   `extraBufferCapacity` и `onBufferOverflow` — что делать с медленными подписчиками.
-- **Инкапсуляция:** `private val _state = MutableStateFlow(…)`, наружу `val state = _state.asStateFlow()`.
+- **Инкапсуляция:** `val state: StateFlow<T>` и `field = MutableStateFlow(…)` (Kotlin 2.4): внутри класса —
+  `MutableStateFlow`, снаружи — только чтение. В старом коде — пара `_state` + `asStateFlow()`.
 - **`shareIn` / `stateIn`** превращают холодный поток в горячий: один источник на всех подписчиков.
   `SharingStarted.WhileSubscribed(ms)` — источник работает, пока есть подписчики, и засыпает через `ms` после ухода
   последнего. `Eagerly` / `Lazily` — работает до отмены scope.

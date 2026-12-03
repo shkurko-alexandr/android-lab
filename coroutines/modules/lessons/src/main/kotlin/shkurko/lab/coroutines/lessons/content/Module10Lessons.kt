@@ -144,17 +144,18 @@ private val mutableStateFlowLesson = Lesson(
                 title = "MutableStateFlow",
                 subtitle = "StateFlow, в который можно записать",
                 definition = "`MutableStateFlow` — `StateFlow`, в который ViewModel пишет сама: новое значение " +
-                    "кладут в `value`, и подписчики его получают. Экрану отдают `asStateFlow()` — только " +
-                    "чтение, чтобы состояние менялось в одном месте.\n" +
+                    "кладут в `value`, и подписчики его получают.\n" +
+                    "Свойство объявляют как `StateFlow`, а в `field` кладут `MutableStateFlow`: ViewModel " +
+                    "пишет, экран только читает. До Kotlin 2.4 то же писали парой `_filter` и " +
+                    "`asStateFlow()` — её много в старом коде.\n" +
                     "Значение, равное текущему, `StateFlow` подписчикам не отдаёт: сравнивает через `equals`. " +
                     "Так экран не перерисует то же самое.",
                 code = """
-                    private val _filter =
-                        MutableStateFlow(Filter.All)
-                    val filter = _filter.asStateFlow()
+                    val filter: StateFlow<Filter>
+                        field = MutableStateFlow(Filter.All)
 
                     fun showUnread() {
-                        _filter.value = Filter.Unread
+                        filter.value = Filter.Unread
                     }
                 """.trimIndent(),
             ),
@@ -175,7 +176,7 @@ private val mutableStateFlowLesson = Lesson(
                     "`value = Filter.Unread`, пишут без него.",
                 code = """
                     val page = repo.nextPage()
-                    _state.update {
+                    state.update {
                         it.copy(chats = it.chats + page)
                     }
                 """.trimIndent(),
@@ -189,7 +190,7 @@ private val mutableStateFlowLesson = Lesson(
                 subtitle = "проверь себя",
                 question = "Человек поставил один лайк, а в аналитику иногда уходит два события «like». Почему?",
                 code = """
-                    _message.update {
+                    message.update {
                         analytics.track("like")
                         it.copy(likes = it.likes + 1)
                     }
@@ -241,12 +242,10 @@ private val sharedFlowLesson = Lesson(
                 analogy = "Прямой эфир: гол видит тот, кто смотрит сейчас, а `replay` — повтор последних " +
                     "голов для тех, кто включил позже.",
                 code = """
-                    private val _reactions =
-                        MutableSharedFlow<Reaction>()
-                    val reactions =
-                        _reactions.asSharedFlow()
+                    val reactions: SharedFlow<Reaction>
+                        field = MutableSharedFlow<Reaction>()
 
-                    _reactions.emit(Reaction.Heart)
+                    reactions.emit(Reaction.Heart)
                 """.trimIndent(),
             ),
         ),

@@ -23,10 +23,8 @@ val flowPracticesTopic = TheoryTopic(
                 "а все изменения видны в одном месте.",
             analogy = "Табло показывает расписание всем, но править его может только диспетчер.",
             code = """
-                private val _state =
-                    MutableStateFlow(UiState())
-                val state: StateFlow<UiState> =
-                    _state.asStateFlow()
+                val state: StateFlow<UiState>
+                    field = MutableStateFlow(UiState())
             """.trimIndent(),
             experiments = listOf(
                 lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),

@@ -50,16 +50,15 @@ val statePracticesTopic = TheoryTopic(
             id = "expose-read-only-state",
             title = "Наружу — только чтение",
             subtitle = "MutableStateFlow остаётся внутри",
-            definition = "ViewModel хранит `MutableStateFlow` в приватном поле, а наружу отдаёт `StateFlow`.\n" +
+            definition = "ViewModel объявляет свойство как `StateFlow`, а в `field` кладёт `MutableStateFlow`: " +
+                "внутри ViewModel оно изменяемое, снаружи — только для чтения.\n" +
                 "Экран читает состояние и шлёт события, но поменять его в обход ViewModel не может. " +
                 "Так у состояния остаётся один владелец.",
             analogy = "Витрина в музее: смотреть может каждый, а трогать — только смотритель.",
             code = """
-                class ProfileVm : ViewModel() {
-                    private val _ui =
-                        MutableStateFlow(ProfileUi())
-                    val ui = _ui.asStateFlow()
-                }
+                // в ProfileVm
+                val ui: StateFlow<ProfileUi>
+                    field = MutableStateFlow(ProfileUi())
             """.trimIndent(),
         ),
     ),

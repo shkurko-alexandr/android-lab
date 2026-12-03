@@ -137,8 +137,8 @@ val androidTopic = TheoryTopic(
             analogy = "LiveData — розетка только для Android, StateFlow — стандартная вилка для всех.",
             code = """
                 // LiveData → StateFlow
-                val state: StateFlow<UiState> =
-                    _state.asStateFlow()
+                val state: StateFlow<UiState>
+                    field = MutableStateFlow(UiState())
             """.trimIndent(),
             experiments = listOf(
                 lessonLink(41, "Экран собирает StateFlow через collectAsStateWithLifecycle"),
