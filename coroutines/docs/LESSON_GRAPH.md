@@ -243,7 +243,7 @@ flowchart LR
 | 33 | Ошибки и retry | ошибки Flow | корутина (4), delay (4), scope (5), launch (5), ошибка идёт вверх (18), Flow (27) |
 | 34 | Горячий flow и StateFlow | StateFlow | корутина (4), delay (4), scope (5), launch (5), lifecycleScope (9), viewModelScope (9), Flow (27), flowOn (29) |
 | 35 | MutableStateFlow и update | MutableStateFlow и update | delay (4), корутина (4), scope (5), launch (5), гонка (24), Flow (27), StateFlow (34) |
-| 36 | SharedFlow и shareIn | SharedFlow | delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34), MutableStateFlow и update (35) |
+| 36 | SharedFlow и shareIn | SharedFlow | suspend-функция (4), delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34), MutableStateFlow и update (35) |
 | 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), Continuation (21), suspendCancellableCoroutine (22), Flow (27) |
 | 38 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineName (10), Flow (27), StateFlow (34), MutableStateFlow и update (35), SharedFlow (36) |
 | 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), CoroutineName (10), Semaphore (13), SharedFlow (36), Channel (38) |
