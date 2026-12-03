@@ -24,10 +24,9 @@ val bridgesExperiments = ExperimentTopic(
             Experiment(
                 id = "callback-flow",
                 title = "Когда unregister",
-                logThreads = true,
-                description = "Экран карты `map` собирает точки из `locations()`, внутри — `callbackFlow` со " +
-                    "слушателем GPS. `gps` пишет в лог register и unregister. Сбор кончается двумя путями: " +
-                    "экран сам берёт 4 точки — или экран закрывает `navigation`.\n" +
+                description = "Экран карты `map` собирает точки из `locations()` — это `callbackFlow` со " +
+                    "слушателем GPS. `gps` пишет в лог register, unregister и «остановлен», когда слушателей " +
+                    "не осталось. Сбор кончается так: экран берёт 4 точки или его закрывает `navigation`.\n" +
                     "Предскажи: в каком случае появится unregister?",
                 steps = listOf(
                     ExperimentStep("взял 4 точки") {
