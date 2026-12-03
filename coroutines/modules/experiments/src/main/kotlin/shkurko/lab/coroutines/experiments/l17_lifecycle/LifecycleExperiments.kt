@@ -5,9 +5,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
@@ -27,7 +25,7 @@ val lifecycleExperiments = ExperimentTopic(
     number = 17,
     title = "ViewModel и жизненный цикл",
     summary = "Что переживает поворот экрана, а что нет: viewModelScope против lifecycleScope, repeatOnLifecycle " +
-        "в фоне, one-shot события и stateIn(WhileSubscribed). Опыты — с поворотом телефона и сворачиванием.",
+        "в фоне и stateIn(WhileSubscribed). Опыты — с поворотом телефона и сворачиванием.",
 ) {
     with(tracer) {
 
@@ -88,51 +86,6 @@ val lifecycleExperiments = ExperimentTopic(
                     }
                 }
             },
-
-            Experiment(
-                id = "one-shot-event",
-                title = "Событие один раз",
-                description = "Через 1s загрузка падает, и vm просит экран показать Snackbar. Поверни телефон " +
-                    "после него. «StateFlow»: новый экран получает последнее значение — Snackbar ещё раз. " +
-                    "«Channel»: событие уже забрали — новый экран его не видит.",
-                timeline = Timeline(startWindow = 10.seconds),
-                steps = listOf(
-                    ExperimentStep("StateFlow") {
-                        val snackbar = MutableStateFlow<String?>(null)
-                        viewModelScope.launch(name("vm")) {
-                            watch()
-                            pause(1000)
-                            snackbar.value = "ошибка загрузки"
-                        }
-                        screen.onScreen(8.seconds) {
-                            lifecycleScope.launch(name("экран")) {
-                                watch()
-                                suspended("collect") {
-                                    snackbar.filterNotNull()
-                                        .collect { log("Snackbar: $it") }
-                                }
-                            }
-                        }
-                    },
-                    ExperimentStep("Channel") {
-                        val events = Events()
-                        viewModelScope.launch(name("vm")) {
-                            watch()
-                            pause(1000)
-                            events.send("ошибка загрузки")
-                        }
-                        screen.onScreen(8.seconds) {
-                            lifecycleScope.launch(name("экран")) {
-                                watch()
-                                suspended("collect") {
-                                    events.flow
-                                        .collect { log("Snackbar: $it") }
-                                }
-                            }
-                        }
-                    },
-                ),
-            ),
 
             Experiment(
                 id = "state-in-rotation",

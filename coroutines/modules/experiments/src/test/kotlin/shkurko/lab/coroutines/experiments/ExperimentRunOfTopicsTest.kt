@@ -313,17 +313,22 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun channelExperimentsFinish() {
-        listOf("rendezvous", "conflated", "unlimited").forEach { id ->
+        listOf("conflated", "unlimited").forEach { id ->
             val lanes = run(10, id)
             assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
             assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
         }
-        assertEquals(LaneStatus.COMPLETED, run(10, "pipeline")["printer"])
-        val fanOut = run(10, "fan-out")
-        assertEquals(LaneStatus.COMPLETED, fanOut["worker 3"])
+        listOf(0, 1).forEach { step ->
+            val noScreen = run(10, "no-screen", step = step)
+            assertEquals(LaneStatus.COMPLETED, noScreen["vm"], "no-screen, шаг $step")
+            assertEquals(LaneStatus.COMPLETED, noScreen["screen"], "no-screen, шаг $step")
+            assertEquals(LaneStatus.COMPLETED, run(10, "pipeline", step = step)[if (step == 0) "album" else "upload"])
+        }
+        assertEquals(LaneStatus.CANCELLED, run(10, "after-rotation", step = 1)["screen-2"])
+        assertEquals(LaneStatus.COMPLETED, run(10, "fan-out")["upload-3"])
         val select = run(10, "select")
-        assertEquals(LaneStatus.COMPLETED, select["collector"])
-        assertEquals(LaneStatus.CANCELLED, select["slow"])
+        assertEquals(LaneStatus.COMPLETED, select["screen"])
+        assertEquals(LaneStatus.CANCELLED, select["mirror-1"], "медленное зеркало отменено вручную")
     }
 
     @Test
@@ -393,8 +398,8 @@ class ExperimentRunOfTopicsTest {
         assertEquals(LaneStatus.FAILED, run(16, "no-await-close")["map"])
         val channel = run(16, "channel-flow")
         assertEquals(LaneStatus.COMPLETED, channel["cache"])
-        assertEquals(LaneStatus.COMPLETED, channel["network"])
-        assertEquals(LaneStatus.COMPLETED, channel["screen"])
+        assertEquals(LaneStatus.COMPLETED, channel["server"])
+        assertEquals(LaneStatus.COMPLETED, channel["screen"], "collect кончился вместе с корутинами channelFlow")
     }
 
     @Test

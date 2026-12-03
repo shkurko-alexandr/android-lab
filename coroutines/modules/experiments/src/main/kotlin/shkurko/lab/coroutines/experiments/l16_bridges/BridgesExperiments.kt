@@ -1,14 +1,12 @@
 package shkurko.lab.coroutines.experiments.l16_bridges
 
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
@@ -17,7 +15,7 @@ val bridgesExperiments = ExperimentTopic(
     number = 16,
     title = "callbackFlow и channelFlow",
     summary = "Мосты к старому коду: callbackFlow превращает слушателя в Flow и снимает его в awaitClose. " +
-        "channelFlow — поток, в который шлют несколько корутин.",
+        "channelFlow — flow, в который шлют несколько корутин.",
 ) {
     with(tracer) {
         listOf(
@@ -83,31 +81,31 @@ val bridgesExperiments = ExperimentTopic(
 
             Experiment(
                 id = "channel-flow",
-                title = "channelFlow",
-                description = "cacheThenNetwork (channelFlow) запускает две корутины: кэш (0.3s) и сеть " +
-                    "(1.2s), обе шлют в один поток. Экран сначала показывает кэш, потом свежие " +
-                    "данные. В обычном flow { } emit из launch запрещён.",
+                title = "Кэш, потом сервер",
+                description = "Экран чатов `screen` собирает flow `feed`. Внутри `channelFlow` две корутины: " +
+                    "`cache` отдаёт список из кэша через 0.3s, `server` — свежий с сервера через 1.2s.\n" +
+                    "Предскажи: что и в каком порядке покажет экран и когда закончится `collect`?",
             ) {
-                scope.launch(CoroutineName("screen")) {
+                val feed = channelFlow {
+                    launch(name("cache")) {
+                        watch()
+                        pause(300)
+                        send("чаты из кэша")
+                    }
+                    launch(name("server")) {
+                        watch()
+                        pause(1200)
+                        send("чаты с сервера")
+                    }
+                }
+                scope.launch(name("screen")) {
                     watch()
                     suspended("collect") {
-                        cacheThenNetwork(
-                            cache = { load("cache", 300) },
-                            network = { load("network", 1200) },
-                        ).collect { log("показываю: $it") }
+                        feed.collect { log("показываю $it") }
                     }
+                    log("collect закончился")
                 }
             },
         )
     }
-}
-
-/** Загрузка «[name]» за [ms] — своя дорожка. */
-private suspend fun Tracer.load(
-    name: String,
-    ms: Long,
-): String = withContext(CoroutineName(name)) {
-    watch()
-    pause(ms)
-    "данные из $name"
 }

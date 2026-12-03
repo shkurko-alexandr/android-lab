@@ -73,7 +73,7 @@ flowchart TD
   subgraph m11["11. Каналы"]
     L38["38. Channel и события"]
     L39["39. produce и fan-out"]
-    L40["40. select и channelFlow"]
+    L40["40. channelFlow и select"]
   end
   subgraph m12["12. Android"]
     L41["41. Жизненный цикл"]
@@ -141,7 +141,7 @@ flowchart TD
   L13 --> L39
   L38 --> L39
   L37 --> L40
-  L39 --> L40
+  L38 --> L40
   L34 --> L41
   L37 --> L41
   L32 --> L42
@@ -246,9 +246,9 @@ flowchart LR
 | 35 | MutableStateFlow и update | MutableStateFlow и update | delay (4), корутина (4), scope (5), launch (5), гонка (24), Flow (27), StateFlow (34) |
 | 36 | SharedFlow и shareIn | SharedFlow | delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34) |
 | 37 | callbackFlow | callbackFlow | колбэк (3), корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), cancel (7), Continuation (21), suspendCancellableCoroutine (22), Flow (27) |
-| 38 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), viewModelScope (9), lifecycleScope (9), CoroutineName (10), Flow (27), StateFlow (34), MutableStateFlow и update (35), SharedFlow (36) |
-| 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), CoroutineName (10), Semaphore (13), SharedFlow (36), Channel (38) |
-| 40 | select и channelFlow | select, channelFlow | колбэк (3), корутина (4), delay (4), suspend-функция (4), launch (5), scope (5), cancel (7), Deferred (8), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), callbackFlow (37), Channel (38), produce (39) |
+| 38 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Flow (27), StateFlow (34), MutableStateFlow и update (35), SharedFlow (36) |
+| 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), Semaphore (13), SharedFlow (36), Channel (38) |
+| 40 | channelFlow и select | channelFlow, select | колбэк (3), корутина (4), delay (4), launch (5), scope (5), cancel (7), Deferred (8), async (8), Flow (27), callbackFlow (37), Channel (38) |
 | 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), StateFlow (34), callbackFlow (37) |
 | 42 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34), MutableStateFlow и update (35) |
 | 43 | WorkManager | WorkManager | корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (27) |
