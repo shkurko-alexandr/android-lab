@@ -195,7 +195,7 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
-                description = "Сервер `source` раз в 0.5s шлёт сообщение 1, 2, 3 в два `SharedFlow`: " +
+                description = "Эфир `source` раз в 0.5s шлёт реакции 1, 2, 3 в два `SharedFlow`: " +
                     "`noReplay` без replay и `replay2` с `replay = 2`. Через 1.2s на каждый подписывается " +
                     "свой экран, дорожки названы по replay.\n" +
                     "Предскажи: что каждый экран получит сразу при подписке?",
@@ -208,8 +208,8 @@ val hotFlowsExperiments = ExperimentTopic(
                     watch()
                     for (i in 1..3) {
                         pause(500)
-                        noReplay.emit("сообщение $i")
-                        replay2.emit("сообщение $i")
+                        noReplay.emit("❤ $i")
+                        replay2.emit("❤ $i")
                     }
                 }
                 scope.launch(name("replay=0")) {
@@ -227,7 +227,7 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-vs-hot",
                 title = "Сокет на двоих",
-                description = "Сокет `socket` присылает 8 сообщений, каждое — строка «пришло N». Два экрана " +
+                description = "Сокет `socket` присылает 8 реакций, каждая — строка «пришло N». Два экрана " +
                     "собирают его через `shareIn` (`hot-1`, `hot-2`) и в 1.5s закрываются. Шаги: `Eagerly` " +
                     "и `WhileSubscribed(1000)` — остановить через 1s после ухода всех.\n" +
                     "Предскажи: когда «пришло» кончится в каждом шаге?",
@@ -279,7 +279,7 @@ private data class ChatsState(
     val filter: String = "все",
 )
 
-/** Сокет мессенджера: 8 сообщений раз в 0.4s, пока flow собирают. */
+/** Сокет эфира: 8 реакций раз в 0.4s, пока flow собирают. */
 private fun Tracer.socket(): Flow<Int> = flow {
     watch()
     for (i in 1..8) {
