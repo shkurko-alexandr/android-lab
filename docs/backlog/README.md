@@ -93,6 +93,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
+- [Модуль 12 (уроки 41–42): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Тесты отмены: ждать старта корутины, а не delay(50)](coroutines/coroutines-030-cancellation-test-waits-start.md) — **45** (3·3·5), высокий · Техдолг
 - [Описания опытов уроков 1–37: цель первой фразой](coroutines/coroutines-070-experiment-goal-first.md) — **45** (3·5·3), высокий · Опыты
@@ -133,7 +134,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Модуль 12 (уроки 41–42): текст и опыты по брифу автора](coroutines/coroutines-056-module-12.md) — после `coroutines-055` · Уроки
 - [Модуль 13 (уроки 43–44): текст и опыты по брифу автора](coroutines/coroutines-057-module-13.md) — после `coroutines-056` · Уроки
 - [Модуль 14 (уроки 45–47): текст и опыты по брифу автора](coroutines/coroutines-058-module-14.md) — после `coroutines-057` · Уроки
 - [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — после `coroutines-063` · Уроки
