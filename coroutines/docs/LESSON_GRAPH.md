@@ -249,10 +249,10 @@ flowchart LR
 | 38 | Channel и события | Channel | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Flow (27), StateFlow (34), MutableStateFlow и update (35), SharedFlow (36) |
 | 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), Semaphore (13), Channel (38) |
 | 40 | channelFlow и select | channelFlow, select | корутина (4), delay (4), launch (5), scope (5), cancel (7), Deferred (8), async (8), Flow (27), комбинирование Flow (32), MutableStateFlow и update (35), SharedFlow (36), Channel (38) |
-| 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), delay (4), корутина (4), launch (5), lifecycleScope (9), viewModelScope (9), CoroutineName (10), Flow (27), flowOn (29), StateFlow (34), callbackFlow (37) |
-| 42 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34), MutableStateFlow и update (35) |
-| 43 | WorkManager | WorkManager | корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), CoroutineName (10), ensureActive (14), чистка в finally (15), Flow (27) |
-| 44 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), CoroutineName (10), withContext (11), Flow (27), repeatOnLifecycle (41) |
+| 41 | Жизненный цикл | repeatOnLifecycle | колбэк (3), корутина (4), delay (4), launch (5), lifecycleScope (9), viewModelScope (9), Flow (27), flowOn (29), StateFlow (34), callbackFlow (37) |
+| 42 | Мини-фича «поиск» |  | delay (4), scope (5), launch (5), viewModelScope (9), Flow (27), операторы Flow (28), flowOn (29), debounce (31), комбинирование Flow (32), StateFlow (34), MutableStateFlow и update (35) |
+| 43 | WorkManager | WorkManager | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), чистка в finally (15), Flow (27) |
+| 44 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), withContext (11), Flow (27), repeatOnLifecycle (41) |
 | 45 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |
 | 46 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), Dispatchers.Main (11), withContext (11), StateFlow (34), runTest (45) |
 | 47 | Turbine | Turbine | фоновый поток (3), корутина (4), delay (4), scope (5), launch (5), Flow (27), StateFlow (34), MutableStateFlow и update (35), runTest (45) |

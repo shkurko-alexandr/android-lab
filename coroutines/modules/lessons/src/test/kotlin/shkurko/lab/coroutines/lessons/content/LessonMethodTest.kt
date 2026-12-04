@@ -173,15 +173,15 @@ class LessonMethodTest {
 private object MethodDebt {
     val undefined: Set<Int> = setOf(46)
     val overloaded: Set<Int> = emptySet()
-    val noPrediction: Set<Int> = (41..47).toSet()
+    val noPrediction: Set<Int> = (45..47).toSet()
 
     /** Опыты с подставками и классами на вкладке «Код»: убираются при переделке модуля. */
     val longCode: Set<Int> = setOf(42, 43, 44)
 
     /** `Код` в тексте карточки длиннее предела (CARDS.md, «Код, `id`, оформление»): правится при проходе модуля. */
     val longInlineCode: Set<Int> =
-        setOf(1, 29, 41, 42, 43, 44, 45, 46, 47)
+        setOf(1, 29, 45, 46, 47)
 
     /** Опыт назван как карточка своего урока: переименовать по сцене при проходе модуля. */
-    val sameTitles: Set<Int> = setOf(43, 44, 45, 46, 47)
+    val sameTitles: Set<Int> = setOf(45, 46, 47)
 }
