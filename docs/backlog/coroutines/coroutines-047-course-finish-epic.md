@@ -30,6 +30,8 @@
 12. [coroutines-063](coroutines-063-footguns-topic.md) — «Как не выстрелить себе в ногу»: ловушки библиотеки одним
     местом в «На практике». Список ловушек автор модуля дополняет по ходу — строкой в этой задаче.
 13. [coroutines-059](coroutines-059-practice-cards.md) — карточки «На практике».
+14. [coroutines-070](coroutines-070-experiment-goal-first.md) — описания опыта уроков 1–37: цель первой фразой
+    (после всех модулей, вместе с владельцем).
 
 В стороне, в любой момент: [coroutines-060](coroutines-060-readability-test.md) — тест читаемости (лучше до модуля 8);
 [coroutines-061](coroutines-061-retrieval-questions.md) — вопросы на повторение (решает владелец);
