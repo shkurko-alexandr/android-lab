@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.experiments.l16_bridges
 
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.take
@@ -7,6 +10,7 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 16: опыты для экрана. Что изучаем — в Bridges.kt.
@@ -81,31 +85,49 @@ val bridgesExperiments = ExperimentTopic(
 
             Experiment(
                 id = "channel-flow",
-                title = "Кэш, потом сервер",
-                description = "Экран чатов `screen` собирает flow `feed`. Внутри `channelFlow` две корутины: " +
-                    "`cache` отдаёт список из кэша через 0.3s, `server` — свежий с сервера через 1.2s.\n" +
-                    "Предскажи: что и в каком порядке покажет экран и когда закончится `collect`?",
-            ) {
-                val feed = channelFlow {
-                    launch(name("cache")) {
-                        watch()
-                        pause(300)
-                        send("чаты из кэша")
-                    }
-                    launch(name("server")) {
-                        watch()
-                        pause(1200)
-                        send("чаты с сервера")
-                    }
-                }
-                scope.launch(name("screen")) {
-                    watch()
-                    suspended("collect") {
-                        feed.collect { log("показываю $it") }
-                    }
-                    log("collect закончился")
-                }
-            },
+                title = "Пока список открыт",
+                description = "Проверим, сколько живёт работа внутри `channelFlow`. Repository отдаёт экрану " +
+                    "`screen` список чатов из базы `db`, а `refresh` тем временем обновляет базу с сервера. " +
+                    "Сервер отвечает за 1.2s, экран закрывают позже или раньше.\n" +
+                    "Предскажи: что покажет экран и чем кончится `refresh` в каждом случае?",
+                timeline = Timeline(startWindow = 3.seconds, logEnds = true),
+                steps = listOf(
+                    ExperimentStep("закрыли позже") {
+                        val db = MutableStateFlow("3 чата из базы")
+                        val chats = channelFlow {
+                            launch(name("refresh")) {
+                                watch()
+                                pause(1200) // сервер
+                                db.value = "5 чатов с сервера"
+                            }
+                            db.collect { send(it) }
+                        }
+                        scope.launch(name("screen")) {
+                            watch()
+                            suspended("collect") {
+                                chats.collect { log("показываю $it") }
+                            }
+                        }.cancelAfter(2000.milliseconds)
+                    },
+                    ExperimentStep("закрыли раньше") {
+                        val db = MutableStateFlow("3 чата из базы")
+                        val chats = channelFlow {
+                            launch(name("refresh")) {
+                                watch()
+                                pause(1200) // сервер
+                                db.value = "5 чатов с сервера"
+                            }
+                            db.collect { send(it) }
+                        }
+                        scope.launch(name("screen")) {
+                            watch()
+                            suspended("collect") {
+                                chats.collect { log("показываю $it") }
+                            }
+                        }.cancelAfter(600.milliseconds)
+                    },
+                ),
+            ),
         )
     }
 }

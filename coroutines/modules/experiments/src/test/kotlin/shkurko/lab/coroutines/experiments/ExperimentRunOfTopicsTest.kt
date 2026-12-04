@@ -318,10 +318,10 @@ class ExperimentRunOfTopicsTest {
             assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
             assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
         }
+        assertTrue("потеряно" in log(10, "no-screen", step = 0), "без буфера trySend не нашёл получателя")
+        assertEquals(LaneStatus.CANCELLED, run(10, "no-screen", step = 0)["screen"], "экран так и не дождался")
+        assertTrue("Snackbar: удалено" in log(10, "no-screen", step = 1), "с буфером событие дождалось")
         listOf(0, 1).forEach { step ->
-            val noScreen = run(10, "no-screen", step = step)
-            assertEquals(LaneStatus.COMPLETED, noScreen["vm"], "no-screen, шаг $step")
-            assertEquals(LaneStatus.COMPLETED, noScreen["screen"], "no-screen, шаг $step")
             assertEquals(LaneStatus.COMPLETED, run(10, "pipeline", step = step)[if (step == 0) "album" else "upload"])
         }
         assertEquals(LaneStatus.CANCELLED, run(10, "after-rotation", step = 1)["screen-2"])
@@ -396,10 +396,9 @@ class ExperimentRunOfTopicsTest {
     fun bridgeExperimentsEndAsDescribed() {
         // callback-flow и unsubscribe идут от настоящего потока «gps» — их проверяет BridgesTest
         assertEquals(LaneStatus.FAILED, run(16, "no-await-close")["map"])
-        val channel = run(16, "channel-flow")
-        assertEquals(LaneStatus.COMPLETED, channel["cache"])
-        assertEquals(LaneStatus.COMPLETED, channel["server"])
-        assertEquals(LaneStatus.COMPLETED, channel["screen"], "collect кончился вместе с корутинами channelFlow")
+        assertEquals(LaneStatus.COMPLETED, run(16, "channel-flow", step = 0)["refresh"], "сервер успел")
+        assertTrue("показываю 5 чатов с сервера" in log(16, "channel-flow", step = 0))
+        assertEquals(LaneStatus.CANCELLED, run(16, "channel-flow", step = 1)["refresh"], "ушёл экран — ушёл refresh")
     }
 
     @Test

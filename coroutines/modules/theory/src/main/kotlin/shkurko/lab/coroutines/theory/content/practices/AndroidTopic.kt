@@ -198,7 +198,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(38, "Snackbar «не отправлено» один раз, даже после поворота"),
+                lessonLink(38, "Snackbar «Сообщение удалено» один раз, даже после поворота"),
             ),
         ),
         TheoryCard(

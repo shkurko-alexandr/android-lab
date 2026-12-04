@@ -96,7 +96,7 @@ val shortcuts: List<Shortcut> = listOf(
         "отменить корутину через 2 секунды",
         "delay(2.seconds)\njob.cancel()",
         LaunchAndResult,
-        listOf(34, 35, 36, 38),
+        listOf(34, 35, 36, 38, 40),
         usage = Regex("""\.cancelAfter\("""),
     ),
     Shortcut(

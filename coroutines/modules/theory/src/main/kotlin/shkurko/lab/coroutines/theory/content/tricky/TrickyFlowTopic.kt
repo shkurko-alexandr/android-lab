@@ -28,7 +28,7 @@ val trickyFlowTopic = TheoryTopic(
                 launch { repeat(5) { ch.send(it) } }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(38, "Канал без буфера и с буфером: когда send ждёт"),
+                lessonLink(38, "Канал без буфера и с буфером: когда событие теряется"),
             ),
         ),
         TheoryCard(

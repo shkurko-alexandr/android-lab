@@ -34,39 +34,41 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "no-screen",
                 title = "Пока экрана нет",
-                description = "Мессенджер, экран чата поворачивают. Старый экран уже закрыт, а новый `screen` " +
-                    "заберёт событие из канала только через 1.5s. Тем временем ViewModel чата `vm` кладёт в " +
-                    "канал событие «не отправлено» и пишет в лог, когда `send` вернулся.\n" +
-                    "Предскажи: когда `vm` пройдёт `send` без буфера и с `BUFFERED`?",
-                timeline = Timeline(startWindow = 2.seconds),
+                description = "Проверим, дойдёт ли событие, отправленное через `trySend`, пока экрана нет. " +
+                    "Человек удалил сообщение во время поворота, и ViewModel `vm` шлёт событие. Новый " +
+                    "экран `screen` начнёт слушать канал через 1.5s.\n" +
+                    "Предскажи: увидит ли человек Snackbar без буфера и с `BUFFERED`?",
+                timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
-                    ExperimentStep("без буфера") {
+                    ExperimentStep("Channel()") {
                         val events = Channel<String>()
                         scope.launch(name("vm")) {
                             watch()
                             pause(300)
-                            suspended("send") { events.send("не отправлено") }
-                            log("send вернулся")
+                            val sent = events.trySend("удалено")
+                            if (sent.isFailure) log("потеряно")
                         }
                         scope.launch(name("screen")) {
                             watch()
                             pause(1500)
-                            log("Snackbar: ${events.receive()}")
-                        }
+                            val event = suspended("receive") { events.receive() }
+                            log("Snackbar: $event")
+                        }.cancelAfter(2500.milliseconds)
                     },
                     ExperimentStep("BUFFERED") {
                         val events = Channel<String>(Channel.BUFFERED)
                         scope.launch(name("vm")) {
                             watch()
                             pause(300)
-                            suspended("send") { events.send("не отправлено") }
-                            log("send вернулся")
+                            val sent = events.trySend("удалено")
+                            if (sent.isFailure) log("потеряно")
                         }
                         scope.launch(name("screen")) {
                             watch()
                             pause(1500)
-                            log("Snackbar: ${events.receive()}")
-                        }
+                            val event = suspended("receive") { events.receive() }
+                            log("Snackbar: $event")
+                        }.cancelAfter(2500.milliseconds)
                     },
                 ),
             ),
@@ -74,9 +76,9 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "after-rotation",
                 title = "После поворота",
-                description = "Через 0.3s сообщение не уходит, и ViewModel чата `vm` просит экран показать " +
-                    "Snackbar «не отправлено». В 1s экран поворачивают: `screen-1` закрывается, а в 1.2s " +
-                    "подписывается новый `screen-2`, его закроют в 2s.\n" +
+                description = "Сравним, как StateFlow и Channel доставляют событие, когда экран поворачивают. " +
+                    "Человек удалил сообщение, и ViewModel чата `vm` просит показать Snackbar. Потом старый " +
+                    "экран `screen-1` сменяет новый `screen-2`.\n" +
                     "Предскажи: покажет ли `screen-2` Snackbar ещё раз?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
@@ -85,7 +87,7 @@ val channelsExperiments = ExperimentTopic(
                         scope.launch(name("vm")) {
                             watch()
                             pause(300)
-                            snackbar.value = "не отправлено"
+                            snackbar.value = "сообщение удалено"
                         }
                         scope.launch(name("screen-1")) {
                             watch()
@@ -105,7 +107,7 @@ val channelsExperiments = ExperimentTopic(
                         scope.launch(name("vm")) {
                             watch()
                             pause(300)
-                            events.send("не отправлено")
+                            events.send("сообщение удалено")
                         }
                         scope.launch(name("screen-1")) {
                             watch()
@@ -163,9 +165,9 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "pipeline",
                 title = "Сжать и загрузить",
-                description = "Мессенджер отправляет в чат альбом из 4 фото. Каждое фото сжимается 0.3s и " +
-                    "грузится 0.3s. «по очереди»: всё делает одна корутина `album`. «конвейер»: `compress` " +
-                    "сжимает и кладёт фото в канал, `upload` забирает и грузит.\n" +
+                description = "Сравним, сколько выигрывает конвейер. Мессенджер отправляет альбом из 4 фото, " +
+                    "каждое сжимается 0.3s и грузится 0.3s. «по очереди» всё делает одна корутина `album`. " +
+                    "В «конвейере» `compress` сжимает фото, а `upload` грузит.\n" +
                     "Предскажи: когда в каждом шаге появится «альбом ушёл»?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
@@ -206,10 +208,9 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "fan-out",
                 title = "Три загрузки",
-                description = "Альбом из 9 фото уже сжат: канал `compressed` отдаёт их по одному. Три " +
-                    "загрузчика `upload-1`, `upload-2`, `upload-3` читают его через `for`, каждое фото " +
-                    "грузится 0.6s.\n" +
-                    "Предскажи: сколько фото грузится одновременно и сколько достанется каждому загрузчику?",
+                description = "Проверим, как три корутины делят один канал. 9 сжатых фото альбома лежат в " +
+                    "канале `compressed`, их грузят `upload-1`, `upload-2` и `upload-3`, каждое фото — 0.6s.\n" +
+                    "Предскажи: сколько фото грузится одновременно и когда загрузчики увидят, что канал пуст?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val compressed = scope.produce {
@@ -222,6 +223,7 @@ val channelsExperiments = ExperimentTopic(
                             log("гружу фото $photo")
                             pause(600)
                         }
+                        log("канал пуст")
                     }
                 }
             },
@@ -229,9 +231,9 @@ val channelsExperiments = ExperimentTopic(
             Experiment(
                 id = "select",
                 title = "Два зеркала",
-                description = "Файл лежит на двух зеркалах сервера. Экран `screen` просит его у обоих сразу: " +
-                    "`mirror-1` ответит через 1.2s, `mirror-2` — через 0.7s. Проверяем, чей ответ возьмёт " +
-                    "`select` и что станет с проигравшим.\n" +
+                description = "Проверим, чей ответ возьмёт `select` и что станет с проигравшим. Файл лежит на " +
+                    "двух зеркалах сервера, экран `screen` просит его у обоих сразу: `mirror-1` ответит через " +
+                    "1.2s, `mirror-2` — через 0.7s.\n" +
                     "Предскажи: какой файл покажет экран и чем кончится `mirror-1`?",
                 timeline = Timeline(logEnds = true),
             ) {
