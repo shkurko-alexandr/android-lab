@@ -24,7 +24,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: Boolean = true) {
     val state = rememberLazyListState()
     val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
-    val columns = remember(log) { logColumns(log) }
+    val columns = remember(log) { runColumns(log) }
     LaunchedEffect(log.size) {
         if (log.isNotEmpty()) state.scrollToItem(log.lastIndex)
     }
@@ -56,7 +56,7 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
                 // «▶ шаг» отбит от строк опыта: видно, где кончился один запуск и начался другой
                 val gap = if (line.isRun) LabTheme.spacing.s else 0.dp
                 Row(Modifier.padding(top = if (i > 0) gap else 0.dp, bottom = gap)) {
-                    Text(logPrefix(line, columns, showThreads), style = LabTheme.codeTypography.log, color = color)
+                    Text(logPrefix(line, columns[i], showThreads), style = LabTheme.codeTypography.log, color = color)
                     Text(
                         withLaneMarks(logText(line.text)),
                         inlineContent = marks,
@@ -77,8 +77,8 @@ private val UNIT = Regex("(\\d) (МБ|КБ)(?!\\p{L})")
 
 /** Строки лога, как на экране: префикс и текст. По ним тест меряет ширину — не больше [LOG_WIDTH]. */
 fun shownLogLines(log: List<LogLine>, showThreads: Boolean): List<String> {
-    val columns = logColumns(log)
-    return log.map { logPrefix(it, columns, showThreads) + logText(it.text) }
+    val columns = runColumns(log)
+    return log.mapIndexed { i, line -> logPrefix(line, columns[i], showThreads) + logText(line.text) }
 }
 
 /** Столько символов лога помещается в строку на телефоне шириной 393 dp (шрифт 11sp, замер на 0.44.2). */
@@ -86,6 +86,19 @@ const val LOG_WIDTH = 50
 
 /** Ширина колонок потока и корутины в логе — по самому длинному имени, но не шире [NAME_MAX]. */
 internal data class LogColumns(val thread: Int, val coroutine: Int)
+
+/**
+ * Колонки для каждой строки лога — свои у каждого запуска «▶ шаг»: строки следующего шага с длинными именами не
+ * сдвигают уже показанный шаг.
+ */
+internal fun runColumns(log: List<LogLine>): List<LogColumns> {
+    val runs = mutableListOf<MutableList<LogLine>>()
+    for (line in log) {
+        if (line.isRun || runs.isEmpty()) runs += mutableListOf<LogLine>()
+        runs.last() += line
+    }
+    return runs.flatMap { run -> List(run.size) { logColumns(run) } }
+}
 
 internal fun logColumns(log: List<LogLine>): LogColumns {
     val lines = log.filterNot { it.isRun }

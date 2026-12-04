@@ -61,6 +61,24 @@ class LogConsoleTest {
     }
 
     @Test
+    fun nextStepDoesNotShiftLinesOfPreviousStep() {
+        val first = listOf(
+            LogLine(0, "main", null, "▶ по очереди", isError = false, isRun = true),
+            LogLine(300, "main", "album", "сжал фото 1", isError = false),
+        )
+        val second = listOf(
+            LogLine(0, "main", null, "▶ конвейер", isError = false, isRun = true),
+            LogLine(300, "main", "compress", "сжал фото 1", isError = false),
+        )
+
+        val before = shownLogLines(first, showThreads = false)
+        val after = shownLogLines(first + second, showThreads = false)
+
+        assertEquals(before, after.take(first.size))
+        assertEquals("  300 compress: сжал фото 1", after.last())
+    }
+
+    @Test
     fun runLineIsNotPadded() {
         val run = LogLine(0, "main", null, "▶ снаружи", isError = false, isRun = true)
         val columns = logColumns(listOf(run, LogLine(5, "main", "upload", "старт", isError = false)))
