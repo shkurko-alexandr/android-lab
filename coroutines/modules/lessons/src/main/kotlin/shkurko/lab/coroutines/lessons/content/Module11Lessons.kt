@@ -24,8 +24,8 @@ private val channelAndEvents = Lesson(
     number = 38,
     id = "channel-and-events",
     title = "Channel и события",
-    question = "Как передать экрану событие, чтобы поворот его не повторил и не потерял?",
-    goal = "передавать события экрана через Channel и выбирать буфер канала.",
+    question = "Как показать экрану событие, чтобы поворот его не повторил и не потерял?",
+    goal = "выбрать между StateFlow и Channel и не потерять событие, отправленное из обычной функции.",
     introduces = listOf(Concepts.channel),
     steps = listOf(
         Own(
@@ -131,8 +131,8 @@ private val produceAndFanOut = Lesson(
     number = 39,
     id = "produce-and-fan-out",
     title = "produce и fan-out",
-    question = "Как разложить работу на шаги и раздать её нескольким корутинам?",
-    goal = "собрать конвейер через produce и раздать задачи нескольким корутинам из одного канала.",
+    question = "Как сжимать и грузить альбом одновременно и не забить сеть?",
+    goal = "собрать конвейер через produce и ограничить число загрузок через fan-out.",
     introduces = listOf(Concepts.produce, Concepts.fanOut),
     steps = listOf(
         Own(
@@ -233,8 +233,8 @@ private val selectAndChannelFlow = Lesson(
     number = 40,
     id = "select-and-channel-flow",
     title = "channelFlow и select",
-    question = "Как запустить работу внутри flow и как взять первый из ответов?",
-    goal = "запускать работу внутри flow через channelFlow и взять первый ответ через select.",
+    question = "Как обновлять список, только пока его видят, и не ждать медленный ответ?",
+    goal = "запускать работу внутри flow через channelFlow и брать первый из ответов через select.",
     introduces = listOf(Concepts.channelFlow, Concepts.select),
     steps = listOf(
         Own(
@@ -255,13 +255,15 @@ private val selectAndChannelFlow = Lesson(
                 title = "channelFlow { }",
                 subtitle = "flow со своей работой внутри",
                 definition = "`channelFlow { }` строит flow, внутри которого можно запускать корутины. Они " +
-                    "живут, пока flow собирают: экран закрыли и сбор отменился — отменятся и они. Значения " +
-                    "отдают через `send` из любой из них.\n" +
+                    "живут, пока flow собирают: экран закрыли и сбор отменился — отменятся и они.\n" +
+                    "Корутины внутри могут звать `send`, но здесь обновление только пишет в базу. Список " +
+                    "экрану отдаёт `dao.chats()`: он видит запись в базу и шлёт свежий список через `send`.\n" +
                     "Если источники уже flow, `channelFlow` не нужен: `merge(a, b)` отдаёт значения обоих по " +
                     "мере прихода, а `combine` — их пару.",
                 code = """
                     // ChatRepository
                     fun chats() = channelFlow {
+                        // пишет в базу
                         launch { refreshFromServer() }
                         dao.chats().collect { send(it) }
                     }
