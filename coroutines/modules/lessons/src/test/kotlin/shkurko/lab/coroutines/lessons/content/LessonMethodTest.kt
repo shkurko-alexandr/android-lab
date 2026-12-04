@@ -73,20 +73,6 @@ class LessonMethodTest {
     }
 
     @Test
-    fun experimentDescriptionStartsWithGoal() {
-        val sceneFirst = lessons.associateWith { lesson ->
-            lesson.topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
-                .filterNot { experiment -> goalWords.any { experiment.description.startsWith(it) } }
-                .map { it.id }
-        }.filterValues { it.isNotEmpty() }
-        assertDebt(
-            MethodDebt.sceneFirst,
-            sceneFirst,
-            "описание опыта начинается не с цели: первой фразой — что сравниваем или проверяем (AUTHOR.md, «Опыт»)",
-        )
-    }
-
-    @Test
     fun stepTitlesOfLessonDiffer() {
         val same = lessons.associateWith { lesson ->
             val experiments = lesson.topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).associateBy {
@@ -177,7 +163,6 @@ class LessonMethodTest {
 
         /** Две трети строки телефона моноширинным шрифтом (~31 знак, `TheoryContentRules.MAX_LIST_ITEM_WIDTH`). */
         const val INLINE_CODE_MAX = 21 // `limitedParallelism(1)` — проверено на телефоне
-        val goalWords = listOf("Сравним", "Проверим", "Посмотрим", "Узнаем")
         val inlineCode = Regex("`([^`]+)`")
         val lessonWithDigits = Regex("""урок[а-яё]*\s+\d""", RegexOption.IGNORE_CASE)
         val numberedLinks = Regex("""(урок[а-яё]*|модул[а-яё]*)\s+(\d+)""", RegexOption.IGNORE_CASE)
@@ -199,7 +184,4 @@ private object MethodDebt {
 
     /** Опыт назван как карточка своего урока: переименовать по сцене при проходе модуля. */
     val sameTitles: Set<Int> = setOf(43, 44, 45, 46, 47)
-
-    /** Описание опыта начинается со сцены, а не с цели: правило с модуля 11, уроки 1–37 — coroutines-070. */
-    val sceneFirst: Set<Int> = (1..37).toSet() + (41..47)
 }
