@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.experiments.l20_testing
 
 import app.cash.turbine.test
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -15,6 +14,7 @@ import kotlinx.coroutines.test.runTest
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо assert. runTest блокирует поток,
 // поэтому опыты запускают его на Dispatchers.IO. Код, который тестируем, — в Testing.kt.
@@ -27,14 +27,16 @@ val testingExperiments = ExperimentTopic(
         "backgroundScope для бесконечных потоков, Turbine для проверки Flow.",
 ) {
     with(tracer) {
-        val test = Dispatchers.IO + CoroutineName("тест")
+        val test = Dispatchers.IO + name("тест")
 
         listOf(
             Experiment(
                 id = "virtual-time",
                 title = "Виртуальное время",
-                description = "slowSum ждёт 10s. Внутри runTest delay не ждёт: планировщик сразу двигает " +
-                    "виртуальное время. В логе — виртуальное время теста и сколько он шёл на самом деле.",
+                description = "Проверим, сколько на самом деле идёт тест, который ждёт 10s. `slowSum` складывает " +
+                    "числа после delay(10_000), тест вызывает её внутри runTest. В логе — время на часах теста " +
+                    "и сколько тест шёл на самом деле.\n" +
+                    "Предскажи: что покажут часы теста и сколько пройдёт на самом деле?",
                 timeline = null,
             ) {
                 scope.launchTimed(test) {
@@ -48,10 +50,11 @@ val testingExperiments = ExperimentTopic(
 
             Experiment(
                 id = "advance-time",
-                title = "Шаги времени",
-                description = "Напоминания через 1 и 2s. advanceTimeBy(1500) — сдвинуть время: сработало " +
-                    "первое. advanceUntilIdle() — до конца всех задач: второе. runCurrent() — выполнить " +
-                    "готовое, не двигая время.",
+                title = "Два напоминания",
+                description = "Проверим, что выполняет каждая команда времени. Код ставит два напоминания: " +
+                    "через 1s и через 2s. Тест по очереди зовёт runCurrent(), advanceTimeBy(1_500) и " +
+                    "advanceUntilIdle().\n" +
+                    "Предскажи: после какой команды сработает каждое напоминание?",
                 timeline = null,
             ) {
                 scope.launch(test) {
@@ -72,9 +75,9 @@ val testingExperiments = ExperimentTopic(
             Experiment(
                 id = "standard-unconfined",
                 title = "Порядок запуска",
-                description = "launch внутри runTest. «Standard» (по умолчанию): корутина встаёт в очередь — " +
-                    "«после launch» раньше «в launch». «Unconfined»: корутина стартует сразу, до первой " +
-                    "приостановки — порядок обратный. Unconfined удобен для сбора StateFlow в тесте.",
+                description = "Сравним, когда стартует корутина на каждом тестовом диспетчере. Тест запускает " +
+                    "`launch` и сразу пишет строку после него.\n" +
+                    "Предскажи: какая строка будет первой в каждом шаге?",
                 timeline = null,
                 steps = listOf(
                     ExperimentStep("Standard") {
@@ -98,10 +101,11 @@ val testingExperiments = ExperimentTopic(
 
             Experiment(
                 id = "inject-dispatcher",
-                title = "Диспетчер — параметр",
-                description = "ProfileRepository ходит в «сеть» на 1s внутри withContext(io). «Dispatchers.IO»: " +
-                    "delay на настоящем IO ждёт по-настоящему — тест идёт 1s, а виртуальные часы стоят на 0. " +
-                    "«Тестовый»: StandardTestDispatcher(testScheduler) — та же 1s виртуально и мгновенно.",
+                title = "Тест репозитория",
+                description = "Сравним, сколько идёт тест репозитория с настоящим IO и с тестовым диспетчером. " +
+                    "`ProfileRepository` грузит профиль внутри withContext(io), «сеть» — delay на 1s. В логе — " +
+                    "время на часах теста и сколько тест шёл на самом деле.\n" +
+                    "Предскажи: что покажут часы теста в каждом шаге?",
                 timeline = null,
                 steps = listOf(
                     ExperimentStep("Dispatchers.IO") {
@@ -128,10 +132,11 @@ val testingExperiments = ExperimentTopic(
 
             Experiment(
                 id = "background-scope",
-                title = "backgroundScope",
-                description = "ticker() бесконечный. runTest ждёт всех своих детей — обычный launch с ним " +
-                    "не закончился бы никогда. backgroundScope отменяется сам в конце теста: собираем 3.5s " +
-                    "виртуального времени — три тика — и тест закончен.",
+                title = "Бесконечный тикер",
+                description = "Проверим, закончится ли тест, который собирает бесконечный flow. `ticker` выдаёт " +
+                    "число раз в секунду и сам не кончается. Тест собирает его в backgroundScope и двигает часы " +
+                    "на 3.5s.\n" +
+                    "Предскажи: сколько тиков попадёт в лог и чем закончится тест?",
                 timeline = null,
             ) {
                 scope.launch(test) {
@@ -142,17 +147,18 @@ val testingExperiments = ExperimentTopic(
                             }
                         }
                         advanceTimeBy(3_500)
-                        logPlain("конец теста — тикер отменён")
+                        logPlain("конец теста: тикер отменят")
                     }
                 }
             },
 
             Experiment(
                 id = "turbine",
-                title = "Turbine",
-                description = "Counter — StateFlow, как ViewModel. test { } из Turbine подписывается на поток: " +
-                    "awaitItem() ждёт следующее значение. Сначала 0, после increment() — 1. Лишнее значение " +
-                    "или его нехватка — тест падает.",
+                title = "Счётчик по шагам",
+                description = "Проверим, какие значения StateFlow Turbine отдаёт по шагам. `Counter` хранит число в " +
+                    "StateFlow, как ViewModel хранит состояние. Тест ждёт значение, вызывает increment() и ждёт " +
+                    "снова; cancelAndIgnoreRemainingEvents() в конце — остальное проверять не нужно.\n" +
+                    "Предскажи: что вернёт каждый awaitItem()?",
                 timeline = null,
             ) {
                 scope.launch(test) {
