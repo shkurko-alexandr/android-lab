@@ -1,12 +1,12 @@
 package shkurko.lab.coroutines.experiments.l22_compose
 
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 22: опыты для экрана. Что изучаем — в Compose.kt.
 
@@ -20,17 +20,18 @@ val composeExperiments = ExperimentTopic(
         listOf(
             Experiment(
                 id = "launched-effect",
-                title = "LaunchedEffect",
-                description = "Модель LaunchedEffect(city): эффект грузит погоду раз в 0.5s. В 1s — " +
-                    "рекомпозиция с тем же городом: эффект идёт дальше. В 2s город сменился — «Москва» ✕, " +
-                    "«Казань» стартует. В 3.5s экран ушёл — ✕ и она.",
+                title = "Смена города",
+                description = "Проверим, когда LaunchedEffect(city) перезапускает загрузку. Это модель на " +
+                    "обычных корутинах: дорожка эффекта названа городом, `экран` делает рекомпозиции и в конце " +
+                    "уходит. Город сначала остаётся «Москвой», потом меняется на «Казань».\n" +
+                    "Предскажи: после какой рекомпозиции отменится «Москва»?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 val screen = CompositionModel(scope)
                 val weather = LaunchedEffectModel(
                     screen,
                 ) { city ->
-                    withContext(CoroutineName(city)) {
+                    withContext(name(city)) {
                         watch()
                         repeat(10) {
                             log("загружаю")
@@ -38,7 +39,7 @@ val composeExperiments = ExperimentTopic(
                         }
                     }
                 }
-                scope.launch(CoroutineName("экран")) {
+                scope.launch(name("экран")) {
                     watch()
                     weather.enter("Москва")
                     pause(1000)
@@ -55,27 +56,28 @@ val composeExperiments = ExperimentTopic(
 
             Experiment(
                 id = "remember-scope",
-                title = "Scope экрана",
-                description = "Модель rememberCoroutineScope: по нажатию отправка на 3s запущена дважды — в " +
-                    "scope экрана и в scope ViewModel. Через 1s пользователь ушёл с экрана: «экран» ✕, " +
-                    "«vm» доходит до «отправлено».",
+                title = "Панель закрылась",
+                description = "Проверим, что станет с отправкой, когда Composable уйдёт с экрана. Модель на " +
+                    "обычных корутинах: кнопка в нижней панели запустила отправку на 3s дважды — в scope " +
+                    "панели (`панель`) и во viewModelScope (`vm`). Через 1s панель закрывается (`уход`).\n" +
+                    "Предскажи: какая отправка дойдёт до «отправлено»?",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val screen = CompositionModel(scope)
-                screen.scope.launch(CoroutineName("экран")) {
+                screen.scope.launch(name("панель")) {
                     watch()
                     pause(3000)
                     log("отправлено")
                 }
-                scope.launch(CoroutineName("vm")) {
+                viewModelScope.launch(name("vm")) {
                     watch()
                     pause(3000)
                     log("отправлено")
                 }
-                scope.launch(CoroutineName("уход")) {
+                scope.launch(name("уход")) {
                     watch()
                     pause(1000)
-                    log("ушли с экрана")
+                    log("панель закрыта")
                     screen.leave()
                 }
             },

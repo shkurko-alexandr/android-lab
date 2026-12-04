@@ -5,7 +5,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
@@ -14,6 +13,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 19: опыты для экрана. Что изучаем — в Work.kt.
 
@@ -33,16 +33,17 @@ val workExperiments = ExperimentTopic(
             Experiment(
                 id = "work-progress",
                 title = "Работа с прогрессом",
-                description = "UploadWorker — 5 шагов по 0.6s, после каждого setProgress. Экран собирает " +
-                    "getWorkInfoByIdFlow: ENQUEUED → RUNNING с процентами → SUCCEEDED. Работу ведёт WorkManager, " +
-                    "а не экран: уйди с темы и вернись — она уже готова.",
+                description = "Проверим, как экран следит за работой WorkManager. " +
+                    "`UploadWorker` отправляет видео 3s и сообщает прогресс. `экран` собирает состояния работы: " +
+                    "ENQUEUED — в очереди, RUNNING — идёт, SUCCEEDED — готово, CANCELLED — отменена.\n" +
+                    "Предскажи: через какие состояния пройдёт работа от постановки до конца?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 val request =
                     OneTimeWorkRequestBuilder<UploadWorker>()
                         .build()
                 work.enqueue(request)
-                scope.launch(CoroutineName("экран")) {
+                scope.launch(name("экран")) {
                     watch()
                     suspended("collect") {
                         work.getWorkInfoByIdFlow(request.id)
@@ -59,9 +60,10 @@ val workExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-work",
                 title = "Отмена работы",
-                description = "«Запустить» — та же выгрузка. «Отменить работу» — cancelWorkById: WorkManager " +
-                    "отменяет корутину doWork, на экране CANCELLED, прогресс дальше не идёт. Отмена работы — " +
-                    "по её id или тегу, а не через scope экрана.",
+                description = "Проверим, что отмена работы останавливает корутину внутри воркера. " +
+                    "«Запустить» ставит ту же выгрузку видео, `экран` следит за ней. «Отменить работу» — " +
+                    "человек передумал, и экран зовёт cancelWorkById. Нажми её, пока идут проценты.\n" +
+                    "Предскажи: какое состояние увидит экран и пойдёт ли прогресс дальше?",
                 timeline = Timeline(TimelineMode.CHRONOLOGY),
                 steps = listOf(
                     ExperimentStep("Запустить") {
@@ -70,7 +72,7 @@ val workExperiments = ExperimentTopic(
                                 .build()
                         lastWork = request.id
                         work.enqueue(request)
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 work.getWorkInfoByIdFlow(request.id)

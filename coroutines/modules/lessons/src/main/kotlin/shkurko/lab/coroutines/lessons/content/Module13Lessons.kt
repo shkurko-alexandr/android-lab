@@ -33,10 +33,13 @@ private val workManagerLesson = Lesson(
                 id = "upload-interrupted-situation",
                 title = "Выгрузка оборвалась",
                 subtitle = "ситуация",
-                definition = "Видео на 200 МБ отправляется в `viewModelScope`. Пользователь закрыл приложение — " +
-                    "ViewModel уничтожена, корутина отменена, выгрузка пропала.\n" +
-                    "А если система выгрузит процесс из памяти, не спасёт и scope приложения.",
-                analogy = "Отправил курьера, а сам уехал — и курьер вернулся с посылкой назад.",
+                definition = "Человек снял видео на 200 МБ и отправил его в чат. Выгрузка идёт в " +
+                    "`viewModelScope`. Человек закрыл чат, не дождавшись конца: ViewModel уничтожена, корутина " +
+                    "отменена, видео не дошло.\n" +
+                    "Свой scope в `Application` переживёт закрытие экрана, но не процесс. Свёрнутое " +
+                    "приложение система " +
+                    "может выгрузить из памяти, и корутина умрёт вместе с ним.\n" +
+                    "Нужна работа, о которой помнит система, а не приложение.",
             ),
         ),
         Own(
@@ -44,10 +47,11 @@ private val workManagerLesson = Lesson(
                 id = "coroutine-worker-first-look",
                 title = "CoroutineWorker",
                 subtitle = "работа под присмотром системы",
-                definition = "WorkManager хранит задачу на диске и выполнит её, даже если приложение закрыли " +
-                    "или телефон перезагрузили. Условия — сеть, зарядка — задаются при постановке.\n" +
-                    "`CoroutineWorker.doWork()` — suspend-функция: внутри обычный код корутин. " +
-                    "`setProgress` сообщает экрану, сколько сделано.",
+                definition = "WorkManager — служба Android для работы, которая должна дойти до конца. Он хранит " +
+                    "задачу на диске и выполнит её, даже если приложение закрыли, процесс выгрузили или телефон " +
+                    "перезагрузили. Условия, например «есть сеть», задают при постановке.\n" +
+                    "Саму работу пишут в `CoroutineWorker`. Его `doWork()` — suspend-функция, внутри обычный код " +
+                    "корутин. Через `setProgress` воркер сообщает, сколько уже сделано.",
                 analogy = "Сдал посылку на почту: дойдёт, даже если ты уехал в отпуск.",
                 code = """
                     // class Upload : CoroutineWorker
@@ -62,13 +66,19 @@ private val workManagerLesson = Lesson(
         Own(
             TheoryCard(
                 id = "cancel-work-by-id",
-                title = "Отмена работы",
-                subtitle = "по id, а не через scope",
-                definition = "Работа не принадлежит экрану: уход с экрана её не отменит. Отменяют её у " +
-                    "WorkManager — `cancelWorkById(id)` или по тегу. Тогда WorkManager отменит корутину " +
-                    "`doWork`, и сработает всё из модуля 5: `finally`, `ensureActive`.\n" +
-                    "Экран лишь следит: `getWorkInfoByIdFlow(id)` — поток состояний работы.",
+                title = "cancelWorkById(id)",
+                subtitle = "отмена по id, а не через scope",
+                definition = "Работа WorkManager не принадлежит экрану, поэтому уход с экрана её не отменит. " +
+                    "Отменяют её у самого WorkManager — по id запроса или по тегу. WorkManager отменит " +
+                    "корутину `doWork`, и дальше всё как при обычной отмене: `delay` бросит исключение отмены, " +
+                    "`finally` выполнится.\n" +
+                    "Экран при этом только следит за работой: собирает flow её состояний по тому же id.",
                 analogy = "Отозвать посылку можно на почте по номеру, а не выключив свет дома.",
+                code = """
+                    work.enqueue(request)
+                    // человек нажал «Отменить»
+                    work.cancelWorkById(request.id)
+                """.trimIndent(),
             ),
         ),
         Experiment(19, "cancel-work"),
@@ -80,10 +90,11 @@ private val workManagerLesson = Lesson(
                 question = "Где запустить:\n" +
                     "1. загрузку ленты для экрана;\n" +
                     "2. выгрузку фото в облако;\n" +
-                    "3. анимацию прокрутки по нажатию.",
-                definition = "1. `viewModelScope` — нужна, пока открыт экран.\n" +
-                    "2. WorkManager — должна дойти до конца, даже если приложение закрыли.\n" +
-                    "3. Scope экрана — без экрана она не нужна; как его взять в Compose — разберём позже.",
+                    "3. прокрутку списка наверх по нажатию.",
+                definition = "1. `viewModelScope` — лента нужна, пока открыт экран, и поворот её не перезапустит.\n" +
+                    "2. WorkManager — выгрузка должна дойти до конца, даже если приложение закрыли.\n" +
+                    "3. `lifecycleScope` экрана — без экрана прокрутка не нужна. В Compose для этого свой scope, о " +
+                    "нём — в следующем уроке.",
             ),
         ),
     ),
@@ -107,10 +118,13 @@ private val composeLesson = Lesson(
                 id = "weather-stale-city-situation",
                 title = "Старый город",
                 subtitle = "ситуация",
-                definition = "Экран погоды грузит прогноз в `LaunchedEffect(Unit) { … }`. Пользователь выбрал " +
-                    "другой город — а прогноз всё про старый.\n" +
-                    "А кнопка \"Обновить\" с `GlobalScope.launch` продолжает грузить, даже когда экран закрыт.",
-                analogy = "Заказал такси на старый адрес и переехал — машина едет туда.",
+                definition = "Экран погоды получает город параметром и грузит прогноз в `LaunchedEffect`, ключом " +
+                    "поставили `Unit`. Человек выбрал другой город, и Compose вызвал `Weather` заново с новым " +
+                    "`city` — это рекомпозиция (Recomposition). А прогноз всё про старый город: блок с ключом " +
+                    "`Unit` запустился один раз и больше не " +
+                    "перезапускается.\n" +
+                    "Вторая беда — кнопка «Обновить» грузит прогноз через `GlobalScope.launch`. Человек ушёл с " +
+                    "экрана, а загрузка идёт дальше: отменить её некому.",
                 code = """
                     @Composable
                     fun Weather(city: String) {
@@ -124,33 +138,34 @@ private val composeLesson = Lesson(
         Own(
             TheoryCard(
                 id = "launched-effect-first-look",
-                title = "LaunchedEffect",
-                subtitle = "корутина композиции",
-                definition = "`LaunchedEffect(key) { … }` — `launch` в scope композиции: блок стартует, когда " +
-                    "Composable появился на экране, и отменяется, когда ушёл.\n" +
-                    "Ключ сменился — старый блок отменён, новый запущен. Ключ — то, от чего зависит работа: " +
-                    "`LaunchedEffect(city)`.",
+                title = "LaunchedEffect(key) { }",
+                subtitle = "корутина, пока Composable на экране",
+                definition = "`LaunchedEffect` запускает корутину, которая живёт, пока Composable на экране: блок " +
+                    "стартует, когда Composable появился, и отменяется, когда тот ушёл. Поэтому загрузка не " +
+                    "переживёт экран.\n" +
+                    "Ключ — то, от чего зависит работа. Сменился ключ — старый блок отменён, новый запущен с " +
+                    "новым значением. Рекомпозиция с тем же ключом блок не трогает. Для погоды ключ — город.",
                 analogy = "Таймер у плиты: сменил блюдо — ставишь заново, ушёл с кухни — выключаешь.",
+                code = """
+                    LaunchedEffect(city) {
+                        show(api.load(city))
+                    }
+                """.trimIndent(),
             ),
         ),
-        Experiment(
-            22,
-            "launched-effect",
-            description = "Модель на обычных корутинах. Эффект грузит погоду раз в 0.5s. В 1s рекомпозиция с " +
-                "тем же городом — эффект идёт дальше. В 2s город сменился — «Москва» ✕, «Казань» стартует. " +
-                "В 3.5s экран ушёл — ✕ и она.",
-        ),
+        Experiment(22, "launched-effect"),
         Own(
             TheoryCard(
                 id = "remember-coroutine-scope-first-look",
-                title = "rememberCoroutineScope",
+                title = "rememberCoroutineScope()",
                 subtitle = "scope экрана для нажатий",
-                definition = "`rememberCoroutineScope()` даёт тот же scope композиции, но запускать в нём — по " +
-                    "событию: нажатие, свайп. Ушёл с экрана — всё в нём отменено.\n" +
-                    "Для работы экрана: прокрутка, Snackbar. Сохранение данных — во ViewModel.\n" +
-                    "Ещё два моста: `collectAsStateWithLifecycle()` — сбор с `repeatOnLifecycle` внутри (урок " +
-                    "41), `snapshotFlow { }` — состояние Compose как Flow.",
-                analogy = "Пульт от телевизора в этой комнате: вышел — с собой не унесёшь.",
+                definition = "Часть работы экрана начинается не при показе, а по событию. Человек нажал «Наверх», " +
+                    "и список надо прокрутить, а прокрутка — suspend-функция. `LaunchedEffect` здесь не поможет: " +
+                    "он Composable, а из `onClick` Composable не вызвать.\n" +
+                    "Тогда берут scope из rememberCoroutineScope: он живёт, пока Composable на экране. В нём " +
+                    "запускают корутину по нажатию. Composable ушёл — всё в этом scope отменено. Поэтому в нём " +
+                    "только работа самого экрана: прокрутка, Snackbar. Работа, которая должна пережить закрытие " +
+                    "панели или вкладки, — во `viewModelScope`.",
                 code = """
                     val scope = rememberCoroutineScope()
                     Button(onClick = {
@@ -161,25 +176,22 @@ private val composeLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(
-            22,
-            "remember-scope",
-            description = "Модель на обычных корутинах. По нажатию отправка на 3s запущена дважды — в scope " +
-                "экрана и в scope ViewModel. Через 1s пользователь ушёл с экрана: «экран» ✕, «vm» доходит до " +
-                "«отправлено».",
-        ),
+        Experiment(22, "remember-scope"),
         Own(
             TheoryCard(
                 id = "compose-effect-check",
                 title = "Что выбрать",
                 subtitle = "проверь себя",
-                question = "Что взять:\n" +
+                question = "Что взять в Compose:\n" +
                     "1. загрузить профиль по `userId`, когда экран открыт;\n" +
                     "2. показать Snackbar по нажатию;\n" +
-                    "3. сохранить черновик письма.",
-                definition = "1. `LaunchedEffect(userId)` — новый `userId` перезапустит загрузку.\n" +
-                    "2. `rememberCoroutineScope().launch { snackbar.showSnackbar(…) }` — это работа экрана.\n" +
-                    "3. ViewModel (`viewModelScope`) — сохранение не должно оборваться при уходе с экрана.",
+                    "3. отправить письмо кнопкой в нижней панели, которая сразу закрывается.",
+                definition = "1. `LaunchedEffect` с ключом `userId` — новый `userId` перезапустит загрузку.\n" +
+                    "2. Scope из rememberCoroutineScope — Snackbar нужен, пока открыт экран, а начинается он " +
+                    "по нажатию.\n" +
+                    "3. `viewModelScope` — панель закроется, а ViewModel экрана живёт, и отправка дойдёт.\n" +
+                    "Ещё одно: flow из ViewModel Compose собирает через collectAsStateWithLifecycle — внутри тот же " +
+                    "`repeatOnLifecycle` (урок ${lessonNumber("lifecycle-collect")}).",
             ),
         ),
     ),
