@@ -1,12 +1,13 @@
 package shkurko.lab.coroutines.experiments.l18_search
 
 import java.io.IOException
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -19,10 +20,11 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
+import shkurko.lab.coroutines.core.engine.trace.name
 
 // Урок 18: опыты для экрана. Что изучаем — в Search.kt.
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 val searchExperiments = ExperimentTopic(
     number = 18,
     title = "Мини-фича «поиск»",
@@ -36,13 +38,14 @@ val searchExperiments = ExperimentTopic(
             Experiment(
                 id = "fast-typing",
                 title = "Быстрый набор",
-                description = "Пользователь печатает «поток» по букве раз в 0.1s, запрос идёт 0.3s. «Без " +
-                    "debounce»: запрос на каждую букву — пять дорожек, старые отменяет flatMapLatest ✕. «С " +
-                    "debounce»: searchAs ждёт паузу в наборе — один запрос по готовому слову.",
+                description = "Сравним, сколько запросов уйдёт, пока человек набирает «поток» (пункты 1 и 2). " +
+                    "Буква — раз в 0.1s, запрос идёт 0.3s, его дорожка названа текстом запроса. `экран` " +
+                    "показывает ответ.\n" +
+                    "Предскажи: сколько запросов начнётся без `debounce` и сколько с ним? Чей ответ дойдёт до экрана?",
                 timeline = Timeline(TimelineMode.COMPARE),
                 steps = listOf(
                     ExperimentStep("Без debounce") {
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 typing("поток")
@@ -52,11 +55,12 @@ val searchExperiments = ExperimentTopic(
                         }
                     },
                     ExperimentStep("С debounce") {
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 typing("поток")
-                                    .searchAs { load(it) }
+                                    .debounce(300)
+                                    .flatMapLatest { load(it) }
                                     .collect { log(it.line) }
                             }
                         }
@@ -66,20 +70,23 @@ val searchExperiments = ExperimentTopic(
 
             Experiment(
                 id = "search-state",
-                title = "UiState: combine",
-                description = "Ввод — StateFlow, ответы — searchAs по нему. searchState() собирает их через " +
-                    "combine в одно состояние экрана: на каждую букву и каждый ответ — новая строка в логе. " +
-                    "Во ViewModel поверх — stateIn(viewModelScope), экран только рисует.",
+                title = "Что видит экран",
+                description = "Проверим, что видит экран, если ввод и ответы собраны в одно состояние (пункт 3). " +
+                    "`ввод` — человек печатает «поток» в поле, `экран` рисует состояние из `combine` ввода и " +
+                    "ответов, `поток` — запрос после паузы в наборе. Поиск — с двух букв.\n" +
+                    "Предскажи: в каких строках экран покажет «загрузка…»?",
             ) {
                 val input = MutableStateFlow("")
-                scope.launch(CoroutineName("ввод")) {
+                scope.launch(name("ввод")) {
                     watch()
                     typing("поток").collect { input.value = it }
                 }
-                scope.launch(CoroutineName("экран")) {
+                scope.launch(name("экран")) {
                     watch()
                     suspended("collect") {
-                        val answers = input.searchAs { load(it) }
+                        val answers = input
+                            .debounce(300)
+                            .flatMapLatest { load(it) }
                         searchState(input, answers)
                             .onEach { log(it.line) }
                             .first { it.items.isNotEmpty() }
@@ -97,7 +104,7 @@ val searchExperiments = ExperimentTopic(
                 steps = listOf(
                     ExperimentStep("Первый раз") {
                         cache.clear()
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 cachedSearch("поток", cache) {
@@ -107,7 +114,7 @@ val searchExperiments = ExperimentTopic(
                         }
                     },
                     ExperimentStep("Второй раз") {
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 cachedSearch("поток", cache) {
@@ -122,27 +129,32 @@ val searchExperiments = ExperimentTopic(
             Experiment(
                 id = "network-error",
                 title = "Ошибка сети",
-                description = "Запросы «кот» (сеть падает) и через 0.6s «поток». «catch снаружи»: ошибка " +
-                    "доходит до catch за flatMapLatest — поток поиска закончен, «поток» уже не ищется. " +
-                    "«catch внутри»: orError ловит ошибку одного запроса — следующий работает.",
+                description = "Проверим, переживёт ли поиск ошибку одного запроса (пункт 4). Человек ищет «кот», " +
+                    "и на этом запросе сеть падает. Через 1s он ищет «поток». Дорожка запроса названа его " +
+                    "текстом, `экран` показывает ответы.\n" +
+                    "Предскажи: найдётся ли «поток», когда `catch` стоит снаружи и когда внутри?",
                 steps = listOf(
                     ExperimentStep("catch снаружи") {
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 twoQueries()
-                                    .searchAs { load(it) }
+                                    .flatMapLatest { load(it) }
                                     .catch { log("💥 поиск закончен") }
                                     .collect { log(it.line) }
                             }
                         }
                     },
                     ExperimentStep("catch внутри") {
-                        scope.launch(CoroutineName("экран")) {
+                        scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
                                 twoQueries()
-                                    .searchAs { load(it).orError(it) }
+                                    .flatMapLatest { q ->
+                                        load(q).catch {
+                                            emit(Answer(q, error = "сеть"))
+                                        }
+                                    }
                                     .collect { log(it.line) }
                             }
                         }
@@ -159,12 +171,14 @@ private fun typing(word: String): Flow<String> = flow {
         delay(100)
         emit(word.take(i))
     }
+    // человек дописал слово и ждёт ответа: поле ещё открыто
+    delay(500)
 }
 
-/** Два запроса с паузой длиннее debounce: «кот», через 0.6s — «поток». */
+/** Два запроса: «кот», через 1s — «поток»; к тому времени «кот» уже упал. */
 private fun twoQueries(): Flow<String> = flow {
     emit("кот")
-    delay(600)
+    delay(1000)
     emit("поток")
 }
 
@@ -179,12 +193,12 @@ private suspend fun Tracer.network(
     return (1..3).map { "$query $it" }
 }
 
-/** Запрос по [query] — своя дорожка: видно, сколько запросов ушло и какие отменены. */
+/** Запрос по [query] — своя дорожка с его текстом: видно, сколько запросов ушло и какие отменены. */
 private fun Tracer.load(query: String): Flow<Answer> = flow {
     watch()
     log("запрос «$query»")
     emit(Answer(query, network(query)))
-}.flowOn(CoroutineName("поиск $query"))
+}.flowOn(name(query))
 
 private val Answer.line: String
     get() = when {
@@ -197,6 +211,7 @@ private val SearchState.line: String
     get() = when {
         query.isEmpty() -> "поле пустое"
         loading -> "«$query»: загрузка…"
+        items.isEmpty() && error == null -> "«$query»: пусто"
         error != null -> "«$query»: ошибка"
         else -> "«$query»: ${items.size} на экране"
     }

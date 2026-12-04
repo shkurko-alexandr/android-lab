@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.experiments.l17_lifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
@@ -33,22 +32,22 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "rotation",
                 title = "Поворот экрана",
-                description = "Две загрузки по 6s: «vm» — во viewModelScope, «screen» — в lifecycleScope " +
+                description = "Две загрузки по 4s: «vm» — во viewModelScope, «screen» — в lifecycleScope " +
                     "экрана. Поверни телефон, пока они идут: «screen» ✕ и начинается заново на новом экране, " +
                     "«vm» идёт дальше, как шла.",
-                timeline = Timeline(startWindow = 7.seconds),
+                timeline = Timeline(startWindow = 5.seconds),
             ) {
                 viewModelScope.launch(name("vm")) {
                     watch()
                     log("загрузка во viewModelScope")
-                    pause(6000)
+                    pause(4000)
                     log("готово")
                 }
-                screen.onScreen(8.seconds) {
+                screen.onScreen(5.seconds) {
                     lifecycleScope.launch(name("screen")) {
                         watch()
                         log("загрузка в lifecycleScope")
-                        pause(6000)
+                        pause(4000)
                         log("готово")
                     }
                 }
@@ -57,17 +56,17 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "repeat-on-lifecycle",
                 title = "Сверни приложение",
-                description = "Экран собирает тикер двумя способами. Сверни приложение на пару секунд и " +
-                    "вернись. «launch» собирал и в фоне — тики шли, батарея тратилась. «repeat» " +
-                    "(repeatOnLifecycle(STARTED)) остановился и после возврата начал с «тик 1». Через 13s " +
-                    "экран «закрывается» — обе ✕.",
-                timeline = Timeline(startWindow = 15.seconds),
+                description = "Проверим, идёт ли сбор в свёрнутом приложении. Экран собирает тикер двумя " +
+                    "способами: `launch` — просто в lifecycleScope, `repeat` — внутри repeatOnLifecycle. " +
+                    "Через 9s экран закроется сам.\n" +
+                    "Предскажи: что напишет каждый, если свернуть приложение на пару секунд и вернуться?",
+                timeline = Timeline(startWindow = 13.seconds),
             ) {
-                screen.onScreen(13.seconds) {
+                screen.onScreen(9.seconds) {
                     lifecycleScope.launch(name("launch")) {
                         watch()
                         suspended("collect") {
-                            ticks(12, 1000).collect {
+                            ticks(8, 1000).collect {
                                 log("тик $it")
                             }
                         }
@@ -78,7 +77,7 @@ val lifecycleExperiments = ExperimentTopic(
                             Lifecycle.State.STARTED,
                         ) {
                             suspended("collect") {
-                                ticks(12, 1000).collect {
+                                ticks(8, 1000).collect {
                                     log("тик $it")
                                 }
                             }
@@ -90,10 +89,11 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "state-in-rotation",
                 title = "stateIn и поворот",
-                description = "vm держит источник через stateIn, экран 8s его собирает. Поверни телефон. " +
-                    "«Подписка 5s» (WhileSubscribed(5000)): новый экран подписался быстрее 5s — источник не " +
-                    "заметил поворота. «Подписка 0s»: источник остановился ✕ и запустился заново.",
-                timeline = Timeline(startWindow = 15.seconds),
+                description = "Проверим, заметит ли источник поворот телефона. ViewModel держит `источник` " +
+                    "через stateIn, `экран` собирает его 5s. Поверни телефон, пока идут числа: старый экран " +
+                    "отпишется, новый подпишется через долю секунды.\n" +
+                    "Предскажи: с какой подпиской источник начнёт счёт заново?",
+                timeline = Timeline(startWindow = 13.seconds),
                 steps = listOf(
                     ExperimentStep("Подписка 5s") {
                         val state = source().stateIn(
@@ -101,7 +101,7 @@ val lifecycleExperiments = ExperimentTopic(
                             SharingStarted.WhileSubscribed(5000),
                             0,
                         )
-                        screen.onScreen(8.seconds) {
+                        screen.onScreen(5.seconds) {
                             lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
@@ -116,7 +116,7 @@ val lifecycleExperiments = ExperimentTopic(
                             SharingStarted.WhileSubscribed(0),
                             0,
                         )
-                        screen.onScreen(8.seconds) {
+                        screen.onScreen(5.seconds) {
                             lifecycleScope.launch(name("экран")) {
                                 watch()
                                 suspended("collect") {
@@ -139,4 +139,4 @@ private fun Tracer.source(): Flow<Int> = flow {
         pause(500)
         emit(++i)
     }
-}.flowOn(CoroutineName("источник"))
+}.flowOn(name("источник"))

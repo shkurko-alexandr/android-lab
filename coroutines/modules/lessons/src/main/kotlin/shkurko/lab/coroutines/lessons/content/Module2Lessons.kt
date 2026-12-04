@@ -299,7 +299,7 @@ private val whereCoroutinesLive = Lesson(
         Experiment(
             17,
             "rotation",
-            description = "Две загрузки по 6s: \"vm\" — во viewModelScope, \"screen\" — в lifecycleScope " +
+            description = "Две загрузки по 4s: \"vm\" — во viewModelScope, \"screen\" — в lifecycleScope " +
                 "экрана (screen.onScreen — работа экрана). Поверни телефон, пока " +
                 "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
             serves = listOf(androidScopesLifetime),
