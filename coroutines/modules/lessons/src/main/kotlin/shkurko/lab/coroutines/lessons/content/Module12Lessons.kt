@@ -17,8 +17,8 @@ internal val androidModule: LessonModule by lazy {
 }
 
 /*
- * Ситуация «свернул, а сбор идёт» → repeatOnLifecycle → опыт: свернуть приложение → поворот и WhileSubscribed(5000)
- * → опыт: поворот → проверь себя. Механика WhileSubscribed — урок 36; здесь — зачем 5s на настоящем повороте.
+ * Ситуация «свернул, а сбор идёт» → repeatOnLifecycle → опыт: свернуть приложение → опыт: поворот и
+ * WhileSubscribed(5000) → проверь себя. Механика WhileSubscribed — урок 36, здесь только опыт на настоящем повороте.
  */
 private val lifecycleLesson = Lesson(
     number = 41,
@@ -34,15 +34,15 @@ private val lifecycleLesson = Lesson(
                 id = "collects-in-background-situation",
                 title = "Свернул, а сбор идёт",
                 subtitle = "ситуация",
-                definition = "Карта кафе показывает, где ты стоишь. Экран карты собирает flow точек GPS в " +
-                    "`lifecycleScope`. Человек свернул приложение, чтобы ответить на сообщение. Карту никто не " +
-                    "видит, а сбор идёт: GPS работает, батарея тает.\n" +
+                definition = "Экран тренировки показывает пульс с часов по Bluetooth: он собирает flow замеров " +
+                    "в `lifecycleScope`. Человек свернул приложение, чтобы ответить на сообщение. Экран никто не " +
+                    "видит, а сбор идёт: Bluetooth работает, батарея тает.\n" +
                     "Причина в том, что `lifecycleScope` отменяется, только когда экран уничтожен. Свёрнутый " +
                     "экран ещё жив, поэтому живёт и корутина сбора.",
                 analogy = "Ушёл из дома и оставил телевизор включённым: смотреть некому, а счёт идёт.",
                 code = """
                     lifecycleScope.launch {
-                        vm.locations.collect {
+                        vm.pulse.collect {
                             show(it)
                         }
                     }
@@ -55,14 +55,16 @@ private val lifecycleLesson = Lesson(
                 title = "repeatOnLifecycle(state) { }",
                 subtitle = "собирать, пока экран виден",
                 definition = "Чтобы сбор шёл, только пока экран видно, `collect` оборачивают в " +
-                    "`repeatOnLifecycle`. Он запускает блок, когда экран стал видимым (`STARTED`), и отменяет " +
-                    "блок, когда экран скрылся. Человек вернулся — блок запускается заново.\n" +
-                    "Отмена закрывает flow точек, и блок `awaitClose` в `callbackFlow` снимает слушателя GPS.",
-                analogy = "Свет с датчиком движения: горит, пока ты в комнате.",
+                    "`repeatOnLifecycle`. Видимый экран — в состоянии `STARTED`. Свернули приложение или открыли " +
+                    "сверху другой экран — он уходит в `STOPPED`, и блок отменяется. Вернулся — блок запускается " +
+                    "заново.\n" +
+                    "Отменить блок — значит отменить его корутину: `collect` прерывается, flow замеров " +
+                    "закрывается, подключение к часам отключается.",
+                analogy = "Лампочка в холодильнике: горит, только пока открыта дверь.",
                 code = """
                     lifecycleScope.launch {
                         repeatOnLifecycle(STARTED) {
-                            vm.locations.collect {
+                            vm.pulse.collect {
                                 show(it)
                             }
                         }
@@ -71,46 +73,27 @@ private val lifecycleLesson = Lesson(
             ),
         ),
         Experiment(17, "repeat-on-lifecycle"),
-        Own(
-            TheoryCard(
-                id = "rotation-while-subscribed",
-                title = "Поворот и 5 секунд",
-                subtitle = "зачем WhileSubscribed(5000)",
-                definition = "Источник данных — сеть, сокет или GPS — запускает ViewModel через `stateIn`, а экран " +
-                    "только подписывается на него. При повороте старый экран отписывается, а новый подписывается " +
-                    "через долю секунды. С `WhileSubscribed(5000)` источник ждёт 5s после ухода последнего " +
-                    "подписчика, поэтому поворота не замечает и не грузит данные заново.\n" +
-                    "Если приложение свернули надолго, через 5s источник остановится и не будет тратить " +
-                    "батарею.",
-                analogy = "Официант не уносит тарелку, если ты на минутку отошёл, — но и не ждёт до закрытия.",
-                code = """
-                    val places = repo.places()
-                        .stateIn(
-                            viewModelScope,
-                            WhileSubscribed(5000),
-                            emptyList(),
-                        )
-                """.trimIndent(),
-            ),
-        ),
         Experiment(17, "state-in-rotation"),
         Own(
             TheoryCard(
-                id = "collect-in-on-create-check",
-                title = "Сбор в onCreate",
+                id = "collect-in-on-start-check",
+                title = "Сбор в onStart",
                 subtitle = "проверь себя",
-                question = "Экран карты собирает точки GPS так. Что не так с этим кодом в `onCreate`?",
+                question = "Что не так с этим кодом?",
                 code = """
-                    lifecycleScope.launch {
-                        vm.locations.collect {
-                            show(it)
+                    override fun onStart() {
+                        super.onStart()
+                        lifecycleScope.launch {
+                            vm.pulse.collect { show(it) }
                         }
                     }
                 """.trimIndent(),
-                definition = "Сбор идёт и в свёрнутом приложении — пока экран не уничтожен, поэтому GPS тратит " +
-                    "батарею впустую. Нужно обернуть `collect` в `repeatOnLifecycle`.\n" +
-                    "В старом коде встречается `launchWhenStarted`. Он приостанавливал корутину, но не отменял её: " +
-                    "flow не закрывался, и GPS работал в фоне. Поэтому его объявили устаревшим.",
+                definition = "Каждый возврат в приложение вызывает `onStart` и запускает ещё один сбор, а " +
+                    "старые корутины живы: `lifecycleScope` отменяется, только когда экран уничтожен. Свернул и " +
+                    "вернулся три раза — пульс собирают четыре корутины, и все работают даже в свёрнутом " +
+                    "приложении. Нужен один `repeatOnLifecycle` в `onCreate`.\n" +
+                    "В старом коде встречается `launchWhenStarted`. Он приостанавливал сбор, но не отменял: flow " +
+                    "не закрывался, и подключение работало в фоне. Поэтому его объявили устаревшим.",
             ),
         ),
     ),

@@ -1,12 +1,14 @@
 package shkurko.lab.coroutines.experiments.l17_lifecycle
 
-import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.Lifecycle.State.STARTED
 import androidx.lifecycle.repeatOnLifecycle
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -56,29 +58,29 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "repeat-on-lifecycle",
                 title = "Сверни приложение",
-                description = "Проверим, идёт ли сбор в свёрнутом приложении. Экран собирает тикер двумя " +
-                    "способами: `launch` — просто в lifecycleScope, `repeat` — внутри repeatOnLifecycle. " +
-                    "Через 9s экран закроется сам.\n" +
-                    "Предскажи: что напишет каждый, если свернуть приложение на пару секунд и вернуться?",
+                description = "Проверим, идёт ли сбор в свёрнутом приложении. Экран тренировки собирает пульс " +
+                    "двумя корутинами: `всегда` — просто в lifecycleScope, `на экране` — внутри " +
+                    "repeatOnLifecycle. Запусти, сверни приложение на 2–3s и вернись.\n" +
+                    "Предскажи: что напишет каждая, пока приложение свёрнуто, и после возврата?",
                 timeline = Timeline(startWindow = 13.seconds),
+                logGap = 900.milliseconds,
             ) {
                 screen.onScreen(9.seconds) {
-                    lifecycleScope.launch(name("launch")) {
+                    lifecycleScope.launch(name("всегда")) {
                         watch()
                         suspended("collect") {
-                            ticks(8, 1000).collect {
-                                log("тик $it")
-                            }
+                            pulse().collect { log("замер $it") }
                         }
                     }
-                    lifecycleScope.launch(name("repeat")) {
+                    lifecycleScope.launch(name("на экране")) {
                         watch()
-                        lifecycle.repeatOnLifecycle(
-                            Lifecycle.State.STARTED,
-                        ) {
-                            suspended("collect") {
-                                ticks(8, 1000).collect {
-                                    log("тик $it")
+                        suspended("repeatOnLifecycle") {
+                            lifecycle.repeatOnLifecycle(STARTED) {
+                                log("сбор начат")
+                                try {
+                                    pulse().collect { log("замер $it") }
+                                } finally {
+                                    log("сбор отменён")
                                 }
                             }
                         }
@@ -89,10 +91,10 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "state-in-rotation",
                 title = "stateIn и поворот",
-                description = "Проверим, заметит ли источник поворот телефона. ViewModel держит `источник` " +
-                    "через stateIn, `экран` собирает его 5s. Поверни телефон, пока идут числа: старый экран " +
-                    "отпишется, новый подпишется через долю секунды.\n" +
-                    "Предскажи: с какой подпиской источник начнёт счёт заново?",
+                description = "Проверим, заметит ли источник поворот телефона. Корутин две: `источник` во " +
+                    "ViewModel считает раз в 0.5s, его держит stateIn; `экран` показывает счёт, и поворот " +
+                    "создаёт его заново. Поверни телефон, пока идут числа.\n" +
+                    "Предскажи: в каком шаге после поворота источник напишет «старт» второй раз?",
                 timeline = Timeline(startWindow = 13.seconds),
                 steps = listOf(
                     ExperimentStep("Подписка 5s") {
@@ -139,4 +141,5 @@ private fun Tracer.source(): Flow<Int> = flow {
         pause(500)
         emit(++i)
     }
-}.flowOn(name("источник"))
+}.onStart { log("старт") }
+    .flowOn(name("источник"))

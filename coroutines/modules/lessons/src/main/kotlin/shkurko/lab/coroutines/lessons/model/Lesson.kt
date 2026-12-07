@@ -140,4 +140,4 @@ sealed interface LessonStep {
 }
 
 private fun Experiment.withDescription(text: String?): Experiment =
-    if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads, plainThreads)
+    if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads, plainThreads, logGap)

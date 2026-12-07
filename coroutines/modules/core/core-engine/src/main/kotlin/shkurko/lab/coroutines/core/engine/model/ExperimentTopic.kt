@@ -146,6 +146,11 @@ class Experiment(
      * занят в `threadBusy` или `threadComputes` ([shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy]).
      */
     val plainThreads: Boolean = false,
+    /**
+     * Пауза между строками лога, после которой строка отбита пустой строкой: тики раз в секунду читаются по одному,
+     * а промежуток, когда ничего не шло, виден сразу. null — лог сплошной.
+     */
+    val logGap: Duration? = null,
 ) {
     /** Как шаги делят таймлайн; без таймлайна — как отдельные опыты. Умолчание — здесь, а не у каждого вызова. */
     val mode: TimelineMode get() = timeline?.mode ?: TimelineMode.SEPARATE
@@ -157,8 +162,18 @@ class Experiment(
         timeline: Timeline? = Timeline(),
         logThreads: Boolean = false,
         plainThreads: Boolean = false,
+        logGap: Duration? = null,
         run: () -> Unit,
-    ) : this(id, title, description, listOf(ExperimentStep("Запустить", run = run)), timeline, logThreads, plainThreads)
+    ) : this(
+        id,
+        title,
+        description,
+        listOf(ExperimentStep("Запустить", run = run)),
+        timeline,
+        logThreads,
+        plainThreads,
+        logGap,
+    )
 
     companion object {
         const val TITLE_MAX = 20

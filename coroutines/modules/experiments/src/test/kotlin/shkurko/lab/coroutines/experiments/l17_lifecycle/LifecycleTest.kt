@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -19,8 +20,8 @@ import org.junit.jupiter.api.Test
 class LifecycleTest {
 
     @Test
-    fun tickerGivesCountValuesOnePerPeriod() = runTest {
-        assertEquals(listOf(1, 2, 3), ticks(3, 1000).toList())
+    fun pulseGivesMeasureNumberOncePerSecond() = runTest {
+        assertEquals(listOf(1, 2, 3), pulse().take(3).toList())
         assertEquals(3_000, testScheduler.currentTime)
     }
 

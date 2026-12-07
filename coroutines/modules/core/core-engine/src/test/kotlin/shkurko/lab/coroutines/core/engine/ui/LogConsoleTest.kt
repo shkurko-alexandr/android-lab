@@ -1,10 +1,25 @@
 package shkurko.lab.coroutines.core.engine.ui
 
+import kotlin.time.Duration.Companion.milliseconds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.trace.LogLine
 
 class LogConsoleTest {
+
+    @Test
+    fun lineAfterPauseIsSetApartButRunLineAndFirstLineAreNot() {
+        val log = listOf(
+            LogLine(0, "main", "a", "тик 1", isError = false),
+            LogLine(950, "main", "a", "тик 2", isError = false),
+            LogLine(1100, "main", "b", "тик 2", isError = false),
+            LogLine(5000, "main", null, "▶ шаг", isError = false, isRun = true),
+            LogLine(6000, "main", "a", "тик 1", isError = false),
+        )
+
+        assertEquals(listOf(false, true, false, false, false), logPauses(log, 900.milliseconds))
+        assertEquals(List(log.size) { false }, logPauses(log, null))
+    }
 
     @Test
     fun numberStaysWithItsUnitSoMegabytesDoNotWrapToNextLine() {

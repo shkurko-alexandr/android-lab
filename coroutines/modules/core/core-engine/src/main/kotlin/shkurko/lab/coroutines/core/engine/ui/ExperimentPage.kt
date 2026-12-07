@@ -86,7 +86,12 @@ internal fun ExperimentPage(
                 )
             }
 
-            Tab.Log -> LogConsole(snapshot.log, Modifier.fillMaxSize(), showThreads = experiment.logThreads)
+            Tab.Log -> LogConsole(
+                snapshot.log,
+                Modifier.fillMaxSize(),
+                showThreads = experiment.logThreads,
+                gap = experiment.logGap,
+            )
         }
         PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
     }

@@ -27,5 +27,15 @@ class LessonTopicTest {
         assertTrue(wrong.isEmpty(), "опыт урока потерял настройки опыта:\n" + wrong.joinToString("\n"))
     }
 
-    private fun Experiment.flags() = listOf(id, title, steps.map { it.label }, timeline, logThreads, plainThreads)
+    private fun Experiment.flags() = listOf(
+        id,
+        title,
+        steps.map {
+            it.label
+        },
+        timeline,
+        logThreads,
+        plainThreads,
+        logGap,
+    )
 }

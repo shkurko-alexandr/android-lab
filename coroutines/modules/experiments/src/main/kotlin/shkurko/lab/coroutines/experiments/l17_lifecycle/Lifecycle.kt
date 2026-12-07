@@ -8,15 +8,16 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 // Урок 17: что изучаем. Эту логику проверяют тесты (src/test/.../l17_lifecycle), опыты экрана — в LifecycleExperiments.kt.
 
-/** Тикер: [count] значений раз в [periodMs] — источник, который экран собирает. */
-fun ticks(
-    count: Int,
-    periodMs: Long,
-): Flow<Int> =
+/**
+ * Пульс с часов по Bluetooth: номер замера раз в секунду, пока flow собирают. Новый сбор — новое подключение,
+ * замеры снова с первого.
+ */
+fun pulse(): Flow<Int> =
     flow {
-        repeat(count) { i ->
-            delay(periodMs)
-            emit(i + 1)
+        var measure = 0
+        while (true) {
+            delay(1000)
+            emit(++measure)
         }
     }
 

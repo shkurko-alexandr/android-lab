@@ -15,16 +15,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import kotlin.time.Duration
+import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.trace.LogLine
 import shkurko.lab.coroutines.core.engine.trace.NAME_MAX
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
-/** Лог: «время мс [поток] корутина: текст», текст — с одной колонки. Автоматически прокручивается вниз. */
+/**
+ * Лог: «время мс [поток] корутина: текст», текст — с одной колонки. Автоматически прокручивается вниз.
+ * [gap] — пауза, после которой строка отбита пустой строкой ([Experiment.logGap]).
+ */
 @Composable
-fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: Boolean = true) {
+fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: Boolean = true, gap: Duration? = null) {
     val state = rememberLazyListState()
     val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
     val columns = remember(log) { runColumns(log) }
+    val pauses = remember(log, gap) { logPauses(log, gap) }
     LaunchedEffect(log.size) {
         if (log.isNotEmpty()) state.scrollToItem(log.lastIndex)
     }
@@ -54,8 +60,10 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 // «▶ шаг» отбит от строк опыта: видно, где кончился один запуск и начался другой
-                val gap = if (line.isRun) LabTheme.spacing.s else 0.dp
-                Row(Modifier.padding(top = if (i > 0) gap else 0.dp, bottom = gap)) {
+                val runGap = if (line.isRun) LabTheme.spacing.s else 0.dp
+                // пауза — пустой строкой: промежуток, когда ничего не шло, виден без чтения времени
+                val top = if (pauses[i]) LabTheme.spacing.l else runGap
+                Row(Modifier.padding(top = if (i > 0) top else 0.dp, bottom = runGap)) {
                     Text(logPrefix(line, columns[i], showThreads), style = LabTheme.codeTypography.log, color = color)
                     Text(
                         withLaneMarks(logText(line.text)),
@@ -68,6 +76,16 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
             }
         }
     }
+}
+
+/**
+ * Перед какими строками пауза дольше [gap]: строка отбита пустой. Первая строка и «▶ шаг» не отбиваются — у шага
+ * свой отступ, а время шага с прошлым запуском не сравнивают.
+ */
+fun logPauses(log: List<LogLine>, gap: Duration?): List<Boolean> = log.mapIndexed { i, line ->
+    val previous = log.getOrNull(i - 1)
+    gap != null && previous != null && !line.isRun && !previous.isRun &&
+        line.timeMs - previous.timeMs >= gap.inWholeMilliseconds
 }
 
 /** Число не отрывается от единицы: «3 МБ» не переносится так, что «МБ» уходит на следующую строку. Время пишется слитно — «1045ms». */

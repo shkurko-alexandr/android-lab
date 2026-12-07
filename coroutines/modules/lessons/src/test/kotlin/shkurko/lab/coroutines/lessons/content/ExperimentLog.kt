@@ -16,6 +16,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.trace.LogLine
+import shkurko.lab.coroutines.core.engine.ui.logPauses
 import shkurko.lab.coroutines.experiments.l00_threads.uiThread
 
 /**
@@ -41,7 +42,11 @@ object ExperimentLog {
             val chronologyFirst = experiment.mode == TimelineMode.CHRONOLOGY && step < experiment.steps.lastIndex
             if (chronologyFirst) Thread.sleep(CHRONOLOGY_PAUSE_MS).let { true } else awaitEnd(runner)
         }
-        val log = runner.tracer.snapshot.value.log.map { line(it, experiment.logThreads) }
+        val lines = runner.tracer.snapshot.value.log
+        val pauses = logPauses(lines, experiment.logGap)
+        val log = lines.flatMapIndexed { i, it ->
+            listOfNotNull("".takeIf { pauses[i] }, line(it, experiment.logThreads))
+        }
         runner.close()
         if (ended) log else log + "(опыт не кончился за ${STEP_LIMIT_MS / 1_000}s — лог неполный)"
     }
