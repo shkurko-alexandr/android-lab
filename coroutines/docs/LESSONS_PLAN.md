@@ -329,9 +329,10 @@
 | У36 SharedFlow, stateIn, shareIn | SharedFlow, stateIn, shareIn | тост дважды, три GPS | `15/late-subscriber`, `15/cold-vs-hot`, `15/while-subscribed` | состояние, событие, сокет |
 | У37 callbackFlow | callbackFlow, awaitClose | колбэк зовётся много раз | `16/callback-flow`, `16/no-await-close` | пустой awaitClose — утечка |
 
-Опыты темы 18 (поиск) не тронуты — они для У42 «Мини-фича: поиск».
-
-## Модули 11–14. Каналы, Android, тестирование
+## Модули 11–13. Каналы, Android, тестирование
+Решение владельца (2026-12-09): урок «Мини-фича: поиск» убран — нового понятия в нём не было, он повторял уроки
+31–36 и выбивал из формата «беда → понятие → опыт»; опыты темы 18 удалены. Модули «Android» и «Android: фон и
+Compose» слиты в один модуль 12 «Android»: жизненный цикл, WorkManager, Compose.
 Формат тот же: ситуация → понятие → опыт → вторая карточка → опыт → проверь себя.
 
 | Урок | Вводит | Ситуация | Опыты | Проверь себя |
@@ -340,12 +341,11 @@
 | У39 produce и fan-out | produce, fan-out | фото по шагам | `10/pipeline`, `10/fan-out` | канал против SharedFlow |
 | У40 select и channelFlow | select, channelFlow | кэш и сеть | `10/select`, `16/channel-flow` | сеть быстрее кэша |
 | У41 Жизненный цикл | repeatOnLifecycle | свернул, а сбор идёт | `17/repeat-on-lifecycle`, `17/state-in-rotation` | сбор в onCreate, launchWhenStarted |
-| У42 Мини-фича «поиск» | — (собирает модули 9–12) | требования к поиску | `18/fast-typing`, `18/search-state`, `18/network-error` | собери цепочку |
-| У43 WorkManager | WorkManager, CoroutineWorker | выгрузка оборвалась | `19/work-progress`, `19/cancel-work` | где запускать |
-| У44 Корутины в Compose | LaunchedEffect, rememberCoroutineScope | старый город | `22/launched-effect`, `22/remember-scope` (новые, модель) | что выбрать |
-| У45 runTest | runTest, виртуальное время | тест на 10 секунд | `20/virtual-time`, `20/advance-time` | сколько на часах |
-| У46 Диспетчеры в тестах | тестовые диспетчеры, setMain | IO в тесте | `20/standard-unconfined`, `20/inject-dispatcher` (новый) | почему тест долгий |
-| У47 Turbine | Turbine, backgroundScope | что выдал поток | `20/turbine`, `20/background-scope` | почему упал |
+| У42 WorkManager | WorkManager, CoroutineWorker | выгрузка оборвалась | `19/work-progress`, `19/cancel-work` | где запускать |
+| У43 Корутины в Compose | LaunchedEffect, rememberCoroutineScope | старый город | `22/launched-effect`, `22/remember-scope` (новые, модель) | что выбрать |
+| У44 runTest | runTest, виртуальное время | тест на 10 секунд | `20/virtual-time`, `20/advance-time` | сколько на часах |
+| У45 Диспетчеры в тестах | тестовые диспетчеры, setMain | IO в тесте | `20/standard-unconfined`, `20/inject-dispatcher` (новый) | почему тест долгий |
+| У46 Turbine | Turbine, backgroundScope | что выдал поток | `20/turbine`, `20/background-scope` | почему упал |
 
 Тема 22 «Корутины в Compose» — модель эффектов на обычных корутинах: движок опытов не рисует Composable.
 Настоящие эффекты — в Compose Lab, раздел «Побочные эффекты».
@@ -458,8 +458,8 @@
 | не уронить и не проглотить ошибку | У15, У18, У19, У20; для Flow — У34 | — |
 | защитить общие данные | У25, У26, У27, У35 (`update`) | — |
 | собрать поток данных; выбрать между Flow, StateFlow, SharedFlow, Channel | У28–У34, У35, У36, У38 | выбор из четырёх разнесён по трём «проверь себя» (У36, У38, У39) — собрать в одном месте при проходе модулей 10–11 |
-| связать с Android | У9, У35, У41, У42, У43, У44 | — |
-| проверить тестом | У45, У46, У47 | — |
+| связать с Android | У9, У35, У41, У42, У43 | — |
+| проверить тестом | У44, У45, У46 | — |
 | прочитать и починить чужой код | У3, У10 (имена в логе), У22, У37; «На практике» | — |
 
 Уроки, которые не даёт ни одно умение:
@@ -632,7 +632,7 @@ scope), один лишний урок (У24) и одно умение без с
 | У26 ✓ | `9/mutex`, `9/atomic` (описания урока) | свои: ситуация, Mutex, atomic, проверь себя |
 | У27 ✓ | `9/one-thread`, `9/immutable-snapshot` (новый) | свои: ситуация, thread confinement, неизменяемые данные, проверь себя |
 | У28–У37 ✓ | см. таблицу модуля 9; новый — `15/state-update` | свои: ситуация, понятие, вторая карточка, проверь себя |
-| У38–У47 ✓ | см. таблицу модулей 11–14; новые — `22/launched-effect`, `22/remember-scope`, `20/inject-dispatcher` | свои: ситуация, понятие, вторая карточка, проверь себя |
+| У38–У46 ✓ | см. таблицу модулей 11–13; новые — `22/launched-effect`, `22/remember-scope`, `20/inject-dispatcher` | свои: ситуация, понятие, вторая карточка, проверь себя |
 
 ## Открытые вопросы
 - `CoroutineName` и свои диспетчеры (`worker`) в коде готовых опытов: пока поясняем в описании урока

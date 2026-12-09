@@ -128,7 +128,7 @@ val flowMistakesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Поиск переживает ошибку сети"),
+                lessonLink(33, "catch снаружи: ошибка завершает flow"),
             ),
         ),
     ),

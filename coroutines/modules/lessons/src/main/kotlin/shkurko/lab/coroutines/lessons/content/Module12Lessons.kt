@@ -6,13 +6,13 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 12 — корутины и Flow на экране Android: жизненный цикл и фича целиком. */
+/** Модуль 12 — корутины на Android: жизненный цикл экрана, работа в фоне, Compose. */
 internal val androidModule: LessonModule by lazy {
     LessonModule(
         number = 12,
         title = "Android",
-        subtitle = "жизненный цикл, поворот, мини-фича «поиск»",
-        lessons = listOf(lifecycleLesson, searchFeature),
+        subtitle = "жизненный цикл, WorkManager, корутины в Compose",
+        lessons = listOf(lifecycleLesson, workManagerLesson, composeLesson),
     )
 }
 
@@ -100,101 +100,181 @@ private val lifecycleLesson = Lesson(
 )
 
 /*
- * Ситуация «требования к поиску» → опыт: быстрый набор → состояние экрана через combine и stateIn → опыт → ошибка
- * одного запроса → опыт: catch снаружи и внутри → проверь себя: собрать цепочку. Новых понятий нет — урок собирает
- * модули 9–12 в одну фичу.
+ * Ситуация «выгрузка оборвалась, когда закрыли приложение» → WorkManager и CoroutineWorker → опыт: прогресс → отмена
+ * работы → опыт: cancelWorkById → проверь себя: где запускать.
  */
-private val searchFeature = Lesson(
+private val workManagerLesson = Lesson(
     number = 42,
-    id = "search-feature",
-    title = "Мини-фича «поиск»",
-    question = "Как собрать поиск из операторов Flow, чтобы он был быстрым, не путал ответы и переживал ошибки?",
-    goal = "собрать цепочку поиска во ViewModel: debounce, flatMapLatest, catch внутри, stateIn.",
-    introduces = emptyList(),
+    id = "work-manager",
+    title = "WorkManager",
+    question = "Как сделать работу, которая доживёт до конца, даже если приложение закрыли?",
+    goal = "вынести важную работу в CoroutineWorker и следить за её прогрессом из экрана.",
+    introduces = listOf(Concepts.workManager),
     steps = listOf(
         Own(
             TheoryCard(
-                id = "search-requirements-situation",
-                title = "Требования к поиску",
+                id = "upload-interrupted-situation",
+                title = "Выгрузка оборвалась",
                 subtitle = "ситуация",
-                definition = "Приложение со статьями, экран поиска: человек набирает слово, под полем появляются " +
-                    "статьи. Что нужно от поиска:\n" +
-                    "1. не слать запрос на каждую букву;\n" +
-                    "2. ответ на старый запрос не перетирает новый;\n" +
-                    "3. экран рисует одно состояние: текст, спиннер, результаты;\n" +
-                    "4. ошибка одного запроса не ломает следующий.\n" +
-                    "Для каждого пункта есть оператор из прошлых уроков. Здесь соберём их в одну цепочку во " +
-                    "ViewModel.",
+                definition = "Человек снял видео на 200 МБ и отправил его в чат. Выгрузка идёт в " +
+                    "`viewModelScope`. Человек закрыл чат, не дождавшись конца: ViewModel уничтожена, корутина " +
+                    "отменена, видео не дошло.\n" +
+                    "Свой scope в `Application` переживёт закрытие экрана, но не процесс. Свёрнутое " +
+                    "приложение система " +
+                    "может выгрузить из памяти, и корутина умрёт вместе с ним.\n" +
+                    "Нужна работа, о которой помнит система, а не приложение.",
             ),
         ),
-        Experiment(18, "fast-typing"),
         Own(
             TheoryCard(
-                id = "search-ui-state",
-                title = "Одно состояние экрана",
-                subtitle = "combine и stateIn",
-                definition = "Экран поиска рисует текст, спиннер, статьи и ошибку. Если отдать их разными flow, " +
-                    "они будут меняться вразнобой, и экран на миг покажет спиннер рядом со старыми статьями. " +
-                    "Поэтому ViewModel отдаёт одно состояние — `SearchState`.\n" +
-                    "Текст запроса лежит в `MutableStateFlow`, ответы — цепочка операторов по тексту " +
-                    "запроса. `combine` собирает " +
-                    "новое состояние при каждом изменении любого из них, а `stateIn` держит последнее для " +
-                    "экрана. Экран только рисует состояние и передаёт ввод в ViewModel.",
+                id = "coroutine-worker-first-look",
+                title = "CoroutineWorker",
+                subtitle = "работа под присмотром системы",
+                definition = "WorkManager — служба Android для работы, которая должна дойти до конца. Он хранит " +
+                    "задачу на диске и выполнит её, даже если приложение закрыли, процесс выгрузили или телефон " +
+                    "перезагрузили. Условия, например «есть сеть», задают при постановке.\n" +
+                    "Саму работу пишут в `CoroutineWorker`. Его `doWork()` — suspend-функция, внутри обычный код " +
+                    "корутин. Через `setProgress` воркер сообщает, сколько уже сделано.",
+                analogy = "Сдал посылку на почту: дойдёт, даже если ты уехал в отпуск.",
                 code = """
-                    combine(query, answers) { q, a ->
-                        SearchState(q, a)
-                    }.stateIn(
-                        viewModelScope,
-                        WhileSubscribed(5000),
-                        SearchState(),
-                    )
+                    // class Upload : CoroutineWorker
+                    override suspend fun doWork(): Result {
+                        api.upload(file) // suspend
+                        return Result.success()
+                    }
                 """.trimIndent(),
             ),
         ),
-        Experiment(18, "search-state"),
+        Experiment(19, "work-progress"),
         Own(
             TheoryCard(
-                id = "search-error-inside",
-                title = "Ошибка одного запроса",
-                subtitle = "catch внутри flatMapLatest",
-                definition = "`catch` после `flatMapLatest` ловит ошибку любого запроса, но источник после ошибки " +
-                    "уже не продолжит: flow поиска закончен (урок ${lessonNumber("flow-errors")}). Человек " +
-                    "наберёт новое слово, а искать его некому.\n" +
-                    "Поэтому `catch` ставят внутри `flatMapLatest`, у каждого запроса. Упал один запрос — экран " +
-                    "покажет ошибку, а следующий запрос пойдёт как обычно.",
-                analogy = "Сгорела одна лампочка — меняют её, а не всю проводку.",
+                id = "cancel-work-by-id",
+                title = "cancelWorkById(id)",
+                subtitle = "отмена по id, а не через scope",
+                definition = "Работа WorkManager не принадлежит экрану, поэтому уход с экрана её не отменит. " +
+                    "Отменяют её у самого WorkManager — по id запроса или по тегу. WorkManager отменит " +
+                    "корутину `doWork`, и дальше всё как при обычной отмене: `delay` бросит исключение отмены, " +
+                    "`finally` выполнится.\n" +
+                    "Экран при этом только следит за работой: собирает flow её состояний по тому же id.",
+                analogy = "Отозвать посылку можно на почте по номеру, а не выключив свет дома.",
                 code = """
-                    query
-                        .debounce(300)
-                        .flatMapLatest { q ->
-                            search(q)
-                                .catch { emit(Error) }
-                        }
+                    work.enqueue(request)
+                    // человек нажал «Отменить»
+                    work.cancelWorkById(request.id)
                 """.trimIndent(),
             ),
         ),
-        Experiment(18, "network-error"),
+        Experiment(19, "cancel-work"),
         Own(
             TheoryCard(
-                id = "search-chain-check",
-                title = "Собери цепочку",
+                id = "where-to-run-check",
+                title = "Где запускать",
                 subtitle = "проверь себя",
-                question = "Требования к поиску: 1 — не слать запрос на каждую букву, 2 — старый ответ не " +
-                    "перетирает новый, 3 — одно состояние для экрана, 4 — ошибка не ломает следующий запрос. " +
-                    "Какой оператор закрывает каждый пункт?",
+                question = "Где запустить:\n" +
+                    "1. загрузку ленты для экрана;\n" +
+                    "2. выгрузку фото в облако;\n" +
+                    "3. прокрутку списка наверх по нажатию.",
+                definition = "1. `viewModelScope` — лента нужна, пока открыт экран, и поворот её не перезапустит.\n" +
+                    "2. WorkManager — выгрузка должна дойти до конца, даже если приложение закрыли.\n" +
+                    "3. `lifecycleScope` экрана — без экрана прокрутка не нужна. В Compose для этого свой scope, о " +
+                    "нём — в следующем уроке.",
+            ),
+        ),
+    ),
+)
+
+/*
+ * Ситуация «погода не обновилась при смене города» → LaunchedEffect → опыт: перезапуск по ключу → rememberCoroutineScope
+ * → опыт: scope экрана против ViewModel → проверь себя. Опыты — модель на обычных корутинах; настоящие эффекты —
+ * в Compose Lab.
+ */
+private val composeLesson = Lesson(
+    number = 43,
+    id = "coroutines-in-compose",
+    title = "Корутины в Compose",
+    question = "Как Compose запускает и отменяет корутины экрана?",
+    goal = "выбрать LaunchedEffect с правильным ключом или rememberCoroutineScope для нажатия.",
+    introduces = listOf(Concepts.launchedEffect, Concepts.rememberCoroutineScope),
+    steps = listOf(
+        Own(
+            TheoryCard(
+                id = "weather-stale-city-situation",
+                title = "Старый город",
+                subtitle = "ситуация",
+                definition = "Экран погоды получает город параметром и грузит прогноз в `LaunchedEffect`, ключом " +
+                    "поставили `Unit`. Человек выбрал другой город, и Compose вызвал `Weather` заново с новым " +
+                    "`city` — это рекомпозиция (Recomposition). А прогноз всё про старый город: блок с ключом " +
+                    "`Unit` запустился один раз и больше не " +
+                    "перезапускается.\n" +
+                    "Вторая беда — кнопка «Обновить» грузит прогноз через `GlobalScope.launch`. Человек ушёл с " +
+                    "экрана, а загрузка идёт дальше: отменить её некому.",
                 code = """
-                    query
-                        .debounce(300)
-                        .flatMapLatest { q ->
-                            search(q).catch { emit(Error) }
+                    @Composable
+                    fun Weather(city: String) {
+                        LaunchedEffect(Unit) {
+                            show(api.load(city))
                         }
-                        .stateIn(viewModelScope,
-                            WhileSubscribed(5000), Idle)
+                    }
                 """.trimIndent(),
-                definition = "1. `debounce(300)` — запрос после паузы в наборе.\n" +
-                    "2. `flatMapLatest` — новый запрос отменяет старый.\n" +
-                    "3. `stateIn` — одно состояние для экрана (с `combine`, если частей несколько).\n" +
-                    "4. `catch` внутри `flatMapLatest` — ошибка не убивает поиск.",
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "launched-effect-first-look",
+                title = "LaunchedEffect(key) { }",
+                subtitle = "корутина, пока Composable на экране",
+                definition = "`LaunchedEffect` запускает корутину, которая живёт, пока Composable на экране: блок " +
+                    "стартует, когда Composable появился, и отменяется, когда тот ушёл. Поэтому загрузка не " +
+                    "переживёт экран.\n" +
+                    "Ключ — то, от чего зависит работа. Сменился ключ — старый блок отменён, новый запущен с " +
+                    "новым значением. Рекомпозиция с тем же ключом блок не трогает. Для погоды ключ — город.",
+                analogy = "Таймер у плиты: сменил блюдо — ставишь заново, ушёл с кухни — выключаешь.",
+                code = """
+                    LaunchedEffect(city) {
+                        show(api.load(city))
+                    }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(22, "launched-effect"),
+        Own(
+            TheoryCard(
+                id = "remember-coroutine-scope-first-look",
+                title = "rememberCoroutineScope()",
+                subtitle = "scope экрана для нажатий",
+                definition = "Часть работы экрана начинается не при показе, а по событию. Человек нажал «Наверх», " +
+                    "и список надо прокрутить, а прокрутка — suspend-функция. `LaunchedEffect` здесь не поможет: " +
+                    "он Composable, а из `onClick` Composable не вызвать.\n" +
+                    "Тогда берут scope из rememberCoroutineScope: он живёт, пока Composable на экране. В нём " +
+                    "запускают корутину по нажатию. Composable ушёл — всё в этом scope отменено. Поэтому в нём " +
+                    "только работа самого экрана: прокрутка, Snackbar. Работа, которая должна пережить закрытие " +
+                    "панели или вкладки, — во `viewModelScope`.",
+                code = """
+                    val scope = rememberCoroutineScope()
+                    Button(onClick = {
+                        scope.launch {
+                            list.animateScrollToItem(0)
+                        }
+                    }) { Text("Наверх") }
+                """.trimIndent(),
+            ),
+        ),
+        Experiment(22, "remember-scope"),
+        Own(
+            TheoryCard(
+                id = "compose-effect-check",
+                title = "Что выбрать",
+                subtitle = "проверь себя",
+                question = "Что взять в Compose:\n" +
+                    "1. загрузить профиль по `userId`, когда экран открыт;\n" +
+                    "2. показать Snackbar по нажатию;\n" +
+                    "3. отправить письмо кнопкой в нижней панели, которая сразу закрывается.",
+                definition = "1. `LaunchedEffect` с ключом `userId` — новый `userId` перезапустит загрузку.\n" +
+                    "2. Scope из rememberCoroutineScope — Snackbar нужен, пока открыт экран, а начинается он " +
+                    "по нажатию.\n" +
+                    "3. `viewModelScope` — панель закроется, а ViewModel экрана живёт, и отправка дойдёт.\n" +
+                    "Ещё одно: flow из ViewModel Compose собирает через collectAsStateWithLifecycle — внутри тот же " +
+                    "`repeatOnLifecycle` (урок ${lessonNumber("lifecycle-collect")}).",
             ),
         ),
     ),

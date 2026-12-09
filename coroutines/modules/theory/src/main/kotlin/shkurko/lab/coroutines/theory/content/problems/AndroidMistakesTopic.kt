@@ -55,7 +55,7 @@ val androidMistakesTopic = TheoryTopic(
                     .enqueue(uploadRequest)
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(43, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+                lessonLink(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
         TheoryCard(

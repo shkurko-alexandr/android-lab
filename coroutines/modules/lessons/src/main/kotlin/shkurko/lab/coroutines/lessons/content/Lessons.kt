@@ -19,7 +19,6 @@ val lessonModules: List<LessonModule> by lazy {
         hotFlowsModule,
         channelsModule,
         androidModule,
-        backgroundAndComposeModule,
         testingModule,
     )
 }
@@ -76,7 +75,6 @@ private val lessonOrder: List<String> = listOf(
     "produce-and-fan-out",
     "select-and-channel-flow",
     "lifecycle-collect",
-    "search-feature",
     "work-manager",
     "coroutines-in-compose",
     "run-test",

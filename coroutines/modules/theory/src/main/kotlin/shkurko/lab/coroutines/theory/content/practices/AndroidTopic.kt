@@ -122,8 +122,7 @@ val androidTopic = TheoryTopic(
                 )
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(41, "один UiState вместо разрозненных полей"),
-                lessonLink(42, "экран поиска целиком на UDF"),
+                lessonLink(34, "StateFlow хранит состояние экрана"),
             ),
         ),
         TheoryCard(
@@ -217,7 +216,7 @@ val androidTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(43, "Прогресс и отмена фоновой работы"),
+                lessonLink(42, "Прогресс и отмена фоновой работы"),
             ),
         ),
         TheoryCard(
@@ -236,7 +235,7 @@ val androidTopic = TheoryTopic(
                 appScope.launch { drafts.save(text) }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(43, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+                lessonLink(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
     ),

@@ -19,7 +19,6 @@ import shkurko.lab.coroutines.experiments.l14_flow_errors.flowErrorsExperiments
 import shkurko.lab.coroutines.experiments.l15_hot_flows.hotFlowsExperiments
 import shkurko.lab.coroutines.experiments.l16_bridges.bridgesExperiments
 import shkurko.lab.coroutines.experiments.l17_lifecycle.lifecycleExperiments
-import shkurko.lab.coroutines.experiments.l18_search.searchExperiments
 import shkurko.lab.coroutines.experiments.l19_work.workExperiments
 import shkurko.lab.coroutines.experiments.l20_testing.testingExperiments
 import shkurko.lab.coroutines.experiments.l21_no_threads.noThreadsExperiments
@@ -44,7 +43,6 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     hotFlowsExperiments,
     bridgesExperiments,
     lifecycleExperiments,
-    searchExperiments,
     workExperiments,
     composeExperiments,
     testingExperiments,

@@ -82,7 +82,8 @@ val flowPracticesTopic = TheoryTopic(
                     .flatMapLatest { repo.search(it) }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "Мини-фича \"поиск\": отмена устаревшего запроса на таймлайне"),
+                lessonLink(31, "debounce: запрос после паузы в наборе"),
+                lessonLink(32, "flatMapLatest отменяет устаревший запрос"),
             ),
         ),
         TheoryCard(
@@ -100,7 +101,7 @@ val flowPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(43, "Прогресс CoroutineWorker на экране"),
+                lessonLink(42, "Прогресс CoroutineWorker на экране"),
             ),
         ),
         TheoryCard(
@@ -118,7 +119,7 @@ val flowPracticesTopic = TheoryTopic(
                     UiState())
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(42, "UiState экрана поиска собирается через combine"),
+                lessonLink(32, "combine: новое значение при изменении любого источника"),
             ),
         ),
         TheoryCard(

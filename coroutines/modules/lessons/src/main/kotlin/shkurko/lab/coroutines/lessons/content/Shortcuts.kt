@@ -119,7 +119,7 @@ val shortcuts: List<Shortcut> = listOf(
         "запустить и записать, сколько шло на самом деле",
         "scope.launch(test) {\n  val ms = measureTimeMillis { … }\n  Log.d(TAG, \"\$ms ms\")\n}",
         Measures,
-        listOf(45, 46),
+        listOf(44, 45),
         usage = Regex("""\.launchTimed\("""),
     ),
 )
