@@ -130,19 +130,41 @@ private val workManagerLesson = Lesson(
                 id = "coroutine-worker-first-look",
                 title = "CoroutineWorker",
                 subtitle = "работа под присмотром системы",
-                definition = "WorkManager — служба Android для работы, которая должна дойти до конца. Он хранит " +
-                    "задачу на диске и выполнит её, даже если приложение закрыли, процесс выгрузили или телефон " +
-                    "перезагрузили. Условия, например «есть сеть», задают при постановке.\n" +
+                definition = "WorkManager — служба Android для работы, которая должна дойти до конца. Задачу он " +
+                    "записывает на диск, поэтому о ней помнит система, а не приложение. Когда приходит время, " +
+                    "система сама запускает процесс приложения, если его нет, и выполняет работу внутри него. Так " +
+                    "работа переживёт и закрытое приложение, и перезагрузку телефона.\n" +
                     "Саму работу пишут в `CoroutineWorker`. Его `doWork()` — suspend-функция, внутри обычный код " +
-                    "корутин. Через `setProgress` воркер сообщает, сколько сделано, а данные для него собирает " +
-                    "`workDataOf` из WorkManager — как `mapOf`.",
-                analogy = "Сдал посылку на почту: дойдёт, даже если ты уехал в отпуск.",
+                    "корутин.",
+                analogy = "Сдал посылку на почту: дальше её везёт почта, тебе не нужно ехать с ней.",
                 code = """
                     // class Upload : CoroutineWorker
                     override suspend fun doWork(): Result {
                         api.upload(file) // suspend
                         return Result.success()
                     }
+                """.trimIndent(),
+            ),
+        ),
+        Own(
+            TheoryCard(
+                id = "enqueue-and-watch",
+                title = "enqueue(request)",
+                subtitle = "поставить работу и следить за ней",
+                definition = "Работу описывают запросом и отдают WorkManager через `enqueue`. Это не запуск, а " +
+                    "постановка в очередь: `doWork` вызовет система, обычно сразу, а с условием «есть сеть» — " +
+                    "когда сеть появится.\n" +
+                    "Экран следит за работой по id запроса: `getWorkInfoByIdFlow` отдаёт flow её состояний. " +
+                    "Процент воркер сообщает через `setProgress`, а данные для него собирает `workDataOf` — " +
+                    "как `mapOf`. Обе функции — из WorkManager.",
+                code = """
+                    val request =
+                        OneTimeWorkRequestBuilder<Upload>()
+                            .build()
+                    workManager.enqueue(request)
+                    workManager
+                        .getWorkInfoByIdFlow(request.id)
+                        .collect { show(it) }
                 """.trimIndent(),
             ),
         ),
