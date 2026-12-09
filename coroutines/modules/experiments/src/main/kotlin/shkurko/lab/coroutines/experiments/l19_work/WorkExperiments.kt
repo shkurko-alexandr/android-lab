@@ -2,11 +2,13 @@ package shkurko.lab.coroutines.experiments.l19_work
 
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
+import androidx.work.WorkInfo.State.RUNNING
 import androidx.work.WorkManager
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
@@ -26,7 +28,7 @@ val workExperiments = ExperimentTopic(
 ) {
     with(tracer) {
         // WorkManager — только на телефоне: опыты создают и без Context, для списка тем
-        val work by lazy { WorkManager.getInstance(checkNotNull(appContext)) }
+        val workManager by lazy { WorkManager.getInstance(checkNotNull(appContext)) }
         var lastWork: UUID? = null
 
         listOf(
@@ -42,17 +44,17 @@ val workExperiments = ExperimentTopic(
                 val request =
                     OneTimeWorkRequestBuilder<UploadWorker>()
                         .build()
-                work.enqueue(request)
+                workManager.enqueue(request)
                 scope.launch(name("экран")) {
                     watch()
                     suspended("collect") {
-                        work.getWorkInfoByIdFlow(request.id)
+                        workManager
+                            .getWorkInfoByIdFlow(request.id)
                             .filterNotNull()
-                            .transformWhile { update ->
-                                emit(update)
-                                !update.state.isFinished
+                            .onEach { workInfo ->
+                                log(status(workInfo))
                             }
-                            .collect { log(it.line) }
+                            .first { it.state.isFinished }
                     }
                 }
             },
@@ -71,22 +73,24 @@ val workExperiments = ExperimentTopic(
                             OneTimeWorkRequestBuilder<UploadWorker>()
                                 .build()
                         lastWork = request.id
-                        work.enqueue(request)
+                        workManager.enqueue(request)
                         scope.launch(name("экран")) {
                             watch()
                             suspended("collect") {
-                                work.getWorkInfoByIdFlow(request.id)
+                                workManager
+                                    .getWorkInfoByIdFlow(request.id)
                                     .filterNotNull()
-                                    .transformWhile { update ->
-                                        emit(update)
-                                        !update.state.isFinished
+                                    .onEach { workInfo ->
+                                        log(status(workInfo))
                                     }
-                                    .collect { log(it.line) }
+                                    .first { it.state.isFinished }
                             }
                         }
                     },
                     ExperimentStep("Отменить работу", cancels = true) {
-                        lastWork?.let { work.cancelWorkById(it) }
+                        lastWork?.let { id ->
+                            workManager.cancelWorkById(id)
+                        }
                     },
                 ),
             ),
@@ -94,9 +98,12 @@ val workExperiments = ExperimentTopic(
     }
 }
 
-private val WorkInfo.line: String
-    get() = if (state == WorkInfo.State.RUNNING) {
-        "RUNNING: ${progress.getInt(PERCENT, 0)} %"
-    } else {
-        state.name
+/** Строка лога: состояние работы, у идущей — ещё процент. */
+private fun status(info: WorkInfo): String {
+    if (info.state != RUNNING) {
+        return info.state.name
     }
+    val key = UploadWorker.PERCENT_KEY
+    val percent = info.progress.getInt(key, 0)
+    return "RUNNING: $percent %"
+}

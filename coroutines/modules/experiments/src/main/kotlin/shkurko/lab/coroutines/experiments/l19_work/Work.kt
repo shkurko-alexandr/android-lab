@@ -8,18 +8,15 @@ import kotlinx.coroutines.delay
 
 // Урок 19: что изучаем. Логику проверяют тесты (src/test/.../l19_work), опыты экрана — в WorkExperiments.kt.
 
-/** Ключ прогресса в данных работы. */
-const val PERCENT = "progress"
-
-/** Выгрузка: [steps] шагов по [stepMs], после каждого — прогресс в процентах. Без Android: её проверяют тесты. */
+/** Выгрузка: [parts] частей по [partMs], после каждой — прогресс в процентах. Без Android: её проверяют тесты. */
 suspend fun upload(
-    steps: Int,
-    stepMs: Long,
+    parts: Int = 5,
+    partMs: Long = 600,
     progress: suspend (Int) -> Unit,
 ) {
-    repeat(steps) { i ->
-        delay(stepMs)
-        progress((i + 1) * 100 / steps)
+    repeat(parts) { i ->
+        delay(partMs)
+        progress((i + 1) * 100 / parts)
     }
 }
 
@@ -32,11 +29,16 @@ class UploadWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        upload(5, 600) { percent ->
+        upload { percent ->
             setProgress(
-                workDataOf(PERCENT to percent),
+                workDataOf(PERCENT_KEY to percent),
             )
         }
         return Result.success()
+    }
+
+    companion object {
+        /** Ключ, под которым воркер кладёт процент, а экран его читает. */
+        const val PERCENT_KEY = "percent"
     }
 }

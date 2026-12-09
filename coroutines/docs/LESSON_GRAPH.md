@@ -142,8 +142,7 @@ flowchart TD
   L15 --> L41
   L34 --> L41
   L9 --> L42
-  L15 --> L42
-  L27 --> L42
+  L28 --> L42
   L41 --> L43
   L5 --> L44
   L34 --> L45
@@ -245,7 +244,7 @@ flowchart LR
 | 39 | produce и fan-out | produce, fan-out | корутина (4), delay (4), scope (5), launch (5), Semaphore (13), Channel (38) |
 | 40 | channelFlow и select | channelFlow, select | корутина (4), delay (4), launch (5), scope (5), cancel (7), Deferred (8), async (8), Flow (27), комбинирование Flow (32), MutableStateFlow и update (35), SharedFlow (36), Channel (38) |
 | 41 | Жизненный цикл | repeatOnLifecycle | корутина (4), delay (4), launch (5), lifecycleScope (9), viewModelScope (9), чистка в finally (15), Flow (27), flowOn (29), StateFlow (34) |
-| 42 | WorkManager | WorkManager | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), чистка в finally (15), Flow (27) |
+| 42 | WorkManager | WorkManager | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), чистка в finally (15), Flow (27), операторы Flow (28) |
 | 43 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), withContext (11), Flow (27), repeatOnLifecycle (41) |
 | 44 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |
 | 45 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), Dispatchers.Main (11), withContext (11), StateFlow (34), runTest (44) |

@@ -134,7 +134,8 @@ private val workManagerLesson = Lesson(
                     "задачу на диске и выполнит её, даже если приложение закрыли, процесс выгрузили или телефон " +
                     "перезагрузили. Условия, например «есть сеть», задают при постановке.\n" +
                     "Саму работу пишут в `CoroutineWorker`. Его `doWork()` — suspend-функция, внутри обычный код " +
-                    "корутин. Через `setProgress` воркер сообщает, сколько уже сделано.",
+                    "корутин. Через `setProgress` воркер сообщает, сколько сделано, а данные для него собирает " +
+                    "`workDataOf` из WorkManager — как `mapOf`.",
                 analogy = "Сдал посылку на почту: дойдёт, даже если ты уехал в отпуск.",
                 code = """
                     // class Upload : CoroutineWorker
@@ -156,11 +157,10 @@ private val workManagerLesson = Lesson(
                     "корутину `doWork`, и дальше всё как при обычной отмене: `delay` бросит исключение отмены, " +
                     "`finally` выполнится.\n" +
                     "Экран при этом только следит за работой: собирает flow её состояний по тому же id.",
-                analogy = "Отозвать посылку можно на почте по номеру, а не выключив свет дома.",
                 code = """
-                    work.enqueue(request)
+                    workManager.enqueue(request)
                     // человек нажал «Отменить»
-                    work.cancelWorkById(request.id)
+                    workManager.cancelWorkById(request.id)
                 """.trimIndent(),
             ),
         ),
@@ -176,8 +176,7 @@ private val workManagerLesson = Lesson(
                     "3. прокрутку списка наверх по нажатию.",
                 definition = "1. `viewModelScope` — лента нужна, пока открыт экран, и поворот её не перезапустит.\n" +
                     "2. WorkManager — выгрузка должна дойти до конца, даже если приложение закрыли.\n" +
-                    "3. `lifecycleScope` экрана — без экрана прокрутка не нужна. В Compose для этого свой scope, о " +
-                    "нём — в следующем уроке.",
+                    "3. `lifecycleScope` экрана — без экрана прокрутка не нужна.",
             ),
         ),
     ),
