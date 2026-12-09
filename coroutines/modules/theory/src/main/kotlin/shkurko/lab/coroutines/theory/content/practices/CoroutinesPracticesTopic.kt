@@ -89,7 +89,7 @@ val coroutinesPracticesTopic = TheoryTopic(
                 }
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(45, "Тест репозитория с подменённым IO"),
+                lessonLink(44, "Тест репозитория с подменённым IO"),
             ),
         ),
         TheoryCard(

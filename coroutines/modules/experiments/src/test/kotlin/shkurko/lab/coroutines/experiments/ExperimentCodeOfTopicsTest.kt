@@ -82,8 +82,6 @@ class ExperimentCodeOfTopicsTest {
     private val widthDebt = setOf(
         "6.blocking-cancel",
         "7.supervisor-job-trap",
-        "22.launched-effect",
-        "22.remember-scope",
     )
 
     @Test

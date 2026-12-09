@@ -258,12 +258,6 @@ object Concepts {
     val repeatOnLifecycle =
         concept("repeatOnLifecycle", lifecycleScope, flow, markers = listOf(api("repeatOnLifecycle")))
     val workManager = concept("WorkManager", coroutine, markers = listOf(api("WorkManager"), api("CoroutineWorker")))
-    val launchedEffect = concept("LaunchedEffect", launch, scope, markers = listOf(api("LaunchedEffect")))
-    val rememberCoroutineScope = concept(
-        "rememberCoroutineScope",
-        launchedEffect,
-        markers = listOf(api("rememberCoroutineScope")),
-    )
 
     // Модуль 13. Тестирование
     val runTest = concept(

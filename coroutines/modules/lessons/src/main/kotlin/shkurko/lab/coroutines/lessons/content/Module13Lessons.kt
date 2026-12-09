@@ -20,7 +20,7 @@ internal val testingModule: LessonModule by lazy {
  * Ситуация «тест идёт 5 секунд» → runTest и виртуальное время → опыт → шаги времени → опыт → проверь себя.
  */
 private val runTestLesson = Lesson(
-    number = 44,
+    number = 43,
     id = "run-test",
     title = "runTest и виртуальное время",
     question = "Как тестировать код с delay и таймаутами быстро и без случайных падений?",
@@ -109,7 +109,7 @@ private val runTestLesson = Lesson(
  * диспетчер — параметр → опыт: IO против тестового → проверь себя.
  */
 private val testDispatchersLesson = Lesson(
-    number = 45,
+    number = 44,
     id = "test-dispatchers",
     title = "Диспетчеры в тестах",
     question = "Как заставить код с Dispatchers.IO и Dispatchers.Main жить в виртуальном времени теста?",
@@ -203,7 +203,7 @@ private val testDispatchersLesson = Lesson(
  * потоков → опыт → проверь себя.
  */
 private val turbineLesson = Lesson(
-    number = 46,
+    number = 45,
     id = "turbine",
     title = "Turbine",
     question = "Как проверить, какие значения и в каком порядке выдал flow?",

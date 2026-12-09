@@ -22,7 +22,6 @@ import shkurko.lab.coroutines.experiments.l17_lifecycle.lifecycleExperiments
 import shkurko.lab.coroutines.experiments.l19_work.workExperiments
 import shkurko.lab.coroutines.experiments.l20_testing.testingExperiments
 import shkurko.lab.coroutines.experiments.l21_no_threads.noThreadsExperiments
-import shkurko.lab.coroutines.experiments.l22_compose.composeExperiments
 
 /** Готовые темы опытов — в порядке изучения. */
 val experimentTopics: List<ExperimentTopic> = listOf(
@@ -44,7 +43,6 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     bridgesExperiments,
     lifecycleExperiments,
     workExperiments,
-    composeExperiments,
     testingExperiments,
     noThreadsExperiments,
 )

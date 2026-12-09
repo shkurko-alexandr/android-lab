@@ -76,7 +76,6 @@ private val lessonOrder: List<String> = listOf(
     "select-and-channel-flow",
     "lifecycle-collect",
     "work-manager",
-    "coroutines-in-compose",
     "run-test",
     "test-dispatchers",
     "turbine",

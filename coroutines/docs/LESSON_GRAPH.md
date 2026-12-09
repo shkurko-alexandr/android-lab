@@ -78,12 +78,11 @@ flowchart TD
   subgraph m12["12. Android"]
     L41["41. Жизненный цикл"]
     L42["42. WorkManager"]
-    L43["43. Корутины в Compose"]
   end
   subgraph m13["13. Тестирование"]
-    L44["44. runTest и виртуальное время"]
-    L45["45. Диспетчеры в тестах"]
-    L46["46. Turbine"]
+    L43["43. runTest и виртуальное время"]
+    L44["44. Диспетчеры в тестах"]
+    L45["45. Turbine"]
   end
   L1 --> L2
   L2 --> L3
@@ -143,12 +142,11 @@ flowchart TD
   L34 --> L41
   L9 --> L42
   L28 --> L42
-  L41 --> L43
-  L5 --> L44
-  L34 --> L45
-  L44 --> L45
-  L35 --> L46
-  L44 --> L46
+  L5 --> L43
+  L34 --> L44
+  L43 --> L44
+  L35 --> L45
+  L43 --> L45
   classDef planned stroke-dasharray: 5 5
   class  planned
 ```
@@ -245,7 +243,6 @@ flowchart LR
 | 40 | channelFlow и select | channelFlow, select | корутина (4), delay (4), launch (5), scope (5), cancel (7), Deferred (8), async (8), Flow (27), комбинирование Flow (32), MutableStateFlow и update (35), SharedFlow (36), Channel (38) |
 | 41 | Жизненный цикл | repeatOnLifecycle | корутина (4), delay (4), launch (5), lifecycleScope (9), viewModelScope (9), чистка в finally (15), Flow (27), flowOn (29), StateFlow (34) |
 | 42 | WorkManager | WorkManager | корутина (4), suspend-функция (4), delay (4), scope (5), launch (5), viewModelScope (9), lifecycleScope (9), чистка в finally (15), Flow (27), операторы Flow (28) |
-| 43 | Корутины в Compose | LaunchedEffect, rememberCoroutineScope | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5), Job (7), cancel (7), viewModelScope (9), CoroutineContext (10), withContext (11), Flow (27), repeatOnLifecycle (41) |
-| 44 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |
-| 45 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), Dispatchers.Main (11), withContext (11), StateFlow (34), runTest (44) |
-| 46 | Turbine | Turbine | фоновый поток (3), корутина (4), delay (4), scope (5), launch (5), Flow (27), StateFlow (34), MutableStateFlow и update (35), runTest (44) |
+| 43 | runTest и виртуальное время | runTest | кадр (1), delay (4), корутина (4), suspend-функция (4), runBlocking (5), scope (5), launch (5) |
+| 44 | Диспетчеры в тестах | тестовые диспетчеры | delay (4), корутина (4), suspend-функция (4), scope (5), launch (5), viewModelScope (9), диспетчер (11), Dispatchers.IO (11), Dispatchers.Main (11), withContext (11), StateFlow (34), runTest (43) |
+| 45 | Turbine | Turbine | фоновый поток (3), корутина (4), delay (4), scope (5), launch (5), Flow (27), StateFlow (34), MutableStateFlow и update (35), runTest (43) |

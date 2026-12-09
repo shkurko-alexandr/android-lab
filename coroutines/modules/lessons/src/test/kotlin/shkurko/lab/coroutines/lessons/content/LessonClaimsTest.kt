@@ -111,10 +111,10 @@ class LessonClaimsTest {
 /** Уроки, ещё не размеченные по каркасу: номера убираются по мере прохода модулей (docs/LESSONS_PLAN.md). */
 private object ClaimsDebt {
     /** Таблицы нет: уроки 27–46 ждут каркаса. */
-    val unplanned: Set<Int> = (27..46).toSet()
+    val unplanned: Set<Int> = (27..45).toSet()
 
     /** План есть, шаги ещё не переписаны под него. */
-    val unmarked: Set<Int> = (27..46).toSet()
+    val unmarked: Set<Int> = (27..45).toSet()
 
     /** Утверждения из плана, у которых ещё нет карточки-объяснения. */
     val unexplained: Set<Int> = emptySet()
