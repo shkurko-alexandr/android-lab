@@ -2,6 +2,7 @@ package shkurko.lab.coroutines.experiments.l20_testing
 
 import app.cash.turbine.test
 import kotlin.system.measureTimeMillis
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,15 +26,16 @@ class TestingTest {
     }
 
     @Test
-    fun advanceTimeByRunsOnlyWhatIsDue() = runTest {
+    fun launchWaitsInQueueAndAdvanceTimeByRunsOnlyWhatIsDue() = runTest {
         val shown = mutableListOf<String>()
         reminders { shown += it }
+        assertEquals(emptyList<String>(), shown, "launch в runTest только ставит корутину в очередь")
         runCurrent()
-        assertEquals(emptyList<String>(), shown)
+        assertEquals(listOf("1s ждёт", "2s ждёт"), shown)
         advanceTimeBy(1_500)
-        assertEquals(listOf("напоминание 1s"), shown)
+        assertEquals(listOf("1s ждёт", "2s ждёт", "напоминание 1s"), shown)
         advanceUntilIdle()
-        assertEquals(listOf("напоминание 1s", "напоминание 2s"), shown)
+        assertEquals(listOf("1s ждёт", "2s ждёт", "напоминание 1s", "напоминание 2s"), shown)
     }
 
     @Test
@@ -92,5 +94,18 @@ class TestingTest {
 
         assertEquals("профиль", repo.load())
         assertEquals(1_000, currentTime)
+    }
+
+    @Test
+    fun testDispatcherWithoutTestSchedulerHasOwnClockAndRunTestFailsAtOnce() {
+        val ownClock = StandardTestDispatcher() // как поле класса теста
+        val error = runCatching {
+            runTest(timeout = 2.seconds) {
+                ProfileRepository(ownClock).load()
+            }
+        }.exceptionOrNull()
+
+        assertTrue(error is IllegalStateException, "проверь себя 44.6: $error")
+        assertTrue("different schedulers" in error?.message.orEmpty(), "двое часов: ${error?.message}")
     }
 }

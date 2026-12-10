@@ -539,6 +539,23 @@ class ExperimentRunOfTopicsTest {
         val laneNames: Set<String> get() = lanes.map { it.name }.toSet()
     }
 
+    @Test
+    fun onlyTestingExperimentsLabelTheRealTimeColumnOfTheLog() {
+        fun ids(filter: (Experiment) -> Boolean) = experimentTopics.flatMap { topic ->
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter(filter).map {
+                "${topic.number}/${it.id}"
+            }
+        }
+        val testing = ids { true }.filter { it.startsWith("20/") }
+        assertEquals(
+            testing,
+            ids {
+                it.logTimeLabel != null
+            },
+            "в строках опытов runTest — часы теста, колонка — настоящие",
+        )
+    }
+
     private companion object {
         /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
         fun screenEnv(scope: CoroutineScope, tracer: Tracer): ExperimentEnv {

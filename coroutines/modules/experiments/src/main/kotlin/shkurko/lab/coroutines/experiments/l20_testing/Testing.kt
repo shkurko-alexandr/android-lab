@@ -24,10 +24,12 @@ fun CoroutineScope.reminders(
     show: (String) -> Unit,
 ) {
     launch {
+        show("1s ждёт")
         delay(1_000)
         show("напоминание 1s")
     }
     launch {
+        show("2s ждёт")
         delay(2_000)
         show("напоминание 2s")
     }
@@ -58,11 +60,11 @@ class Counter {
  * его delay тоже виртуальный.
  */
 class ProfileRepository(
-    private val io: CoroutineDispatcher =
+    private val dispatcher: CoroutineDispatcher =
         Dispatchers.IO,
 ) {
     suspend fun load(): String =
-        withContext(io) {
+        withContext(dispatcher) {
             delay(1_000) // сеть
             "профиль"
         }

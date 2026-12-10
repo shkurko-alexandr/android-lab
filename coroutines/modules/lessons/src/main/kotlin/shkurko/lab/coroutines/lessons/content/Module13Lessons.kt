@@ -33,14 +33,19 @@ private val runTestLesson = Lesson(
                 title = "Тест на 5 секунд",
                 subtitle = "ситуация",
                 definition = "Приложение заметок при ошибке синхронизации повторяет запрос через 5s. Тест проверяет, " +
-                    "что после ошибки уходит второй запрос. На `runBlocking` тест честно ждёт эти 5s. Сотня таких " +
-                    "тестов — восемь минут на прогон, и их перестают запускать.\n" +
-                    "А напоминание «через час» так не проверить вовсе: не ждать же час.",
+                    "что после ошибки ушёл второй запрос. `FakeApi` — подставной сервер: роняет первый запрос и " +
+                    "считает все. `shouldBe` — проверка из библиотеки Kotest.\n" +
+                    "`sync()` — suspend-функция, поэтому тесту нужна корутина. `runBlocking` её даёт, но ждёт " +
+                    "по-настоящему: тест идёт 5s. Таких тестов в проекте десятки, и сборка на CI тянется минутами " +
+                    "просто на ожидании.\n" +
+                    "Настоящее время ещё и ненадёжно. Сервер отвечает за 0.9s при таймауте 1s — на загруженном CI " +
+                    "такой тест то проходит, то падает.",
                 code = """
                     @Test
                     fun retriesAfterError() = runBlocking {
-                        sync.start() // ошибка, 5s, повтор
-                        assertEquals(2, api.calls)
+                        val api = FakeApi(failFirst = true)
+                        NoteSync(api).sync() // 5s, повтор
+                        api.calls shouldBe 2
                     }
                 """.trimIndent(),
             ),
@@ -50,19 +55,19 @@ private val runTestLesson = Lesson(
                 id = "run-test-first-look",
                 title = "runTest { }",
                 subtitle = "виртуальное время",
-                definition = "Чтобы тест не ждал, `runTest` идёт в виртуальном времени. У теста свои часы: " +
-                    "когда все корутины теста ждут, `runTest` сразу переводит часы к ближайшему `delay`. " +
-                    "Порядок событий тот же, что в жизни, а прогон длится миллисекунды. `currentTime` " +
-                    "показывает, сколько виртуального времени прошло.\n" +
-                    "`runTest` дожидается всех корутин, запущенных внутри, и падает, если одна из них упала. " +
-                    "`runBlockingTest` из старых примеров устарел — в новом коде только `runTest`.",
+                definition = "Для тестов корутин есть свой билдер — `runTest`. Он:\n" +
+                    "• дожидается всех корутин, запущенных внутри теста, и падает, если одна из них упала;\n" +
+                    "• идёт в виртуальном времени: `delay` не ждёт, а сразу переводит часы теста вперёд.\n" +
+                    "Ошибка, пауза и повтор идут в том же порядке, что в жизни, а тест длится миллисекунды. " +
+                    "`currentTime` показывает, сколько прошло по часам теста: повтор ушёл ровно через 5s.",
                 analogy = "Перевести стрелки будильника, а не ждать до утра.",
                 code = """
                     @Test
                     fun retriesAfterError() = runTest {
-                        sync.start()
-                        assertEquals(2, api.calls)
-                        assertEquals(5_000, currentTime)
+                        val api = FakeApi(failFirst = true)
+                        NoteSync(api).sync() // 5s, повтор
+                        api.calls shouldBe 2
+                        currentTime shouldBe 5_000
                     }
                 """.trimIndent(),
             ),
@@ -74,10 +79,12 @@ private val runTestLesson = Lesson(
                 title = "advanceTimeBy(ms)",
                 subtitle = "время двигаешь сам",
                 definition = "Часто проверяют не только итог, но и середину: «через секунду — спиннер, через три — " +
-                    "данные». Для этого часы теста двигают вручную:\n" +
-                    "• `runCurrent()` — выполнить то, что готово сейчас, не двигая часы;\n" +
-                    "• `advanceTimeBy(1_500)` — сдвинуть часы на 1.5s и выполнить всё, что подошло;\n" +
-                    "• `advanceUntilIdle()` — двигать часы, пока не кончатся все задачи.",
+                    "данные». Для этого корутинами теста управляют вручную.\n" +
+                    "В `runTest` `launch` не запускает корутину сразу, а ставит её в очередь. Корутины из очереди " +
+                    "стартуют, когда тест отдаёт поток: ждёт сам, заканчивается или зовёт команду:\n" +
+                    "• `runCurrent()` — запустить всё, что стоит в очереди, не двигая часы;\n" +
+                    "• `advanceTimeBy(1_500)` — сдвинуть часы на 1.5s и выполнить то, что назначено раньше;\n" +
+                    "• `advanceUntilIdle()` — двигать часы, пока задачи не кончатся.",
                 analogy = "Перемотка фильма: можно на кадр, на минуту или до титров.",
             ),
         ),
@@ -106,7 +113,7 @@ private val runTestLesson = Lesson(
 
 /*
  * Ситуация «delay на IO ждёт по-настоящему, Main нет в тесте» → тестовые диспетчеры → опыт: Standard и Unconfined →
- * диспетчер — параметр → опыт: IO против тестового → проверь себя.
+ * диспетчер — параметр, Main — правилом → опыт: IO против тестового → проверь себя: двое часов.
  */
 private val testDispatchersLesson = Lesson(
     number = 44,
@@ -122,32 +129,33 @@ private val testDispatchersLesson = Lesson(
                 title = "IO в тесте",
                 subtitle = "ситуация",
                 definition = "Тест репозитория профиля написан на `runTest`, но идёт целую секунду. Внутри " +
-                    "репозиторий уходит в фон на `Dispatchers.IO`. Настоящий IO о часах теста не знает, поэтому " +
-                    "его `delay` ждёт по-настоящему.\n" +
+                    "репозиторий уходит в фон на `Dispatchers.IO`. Корутина на `Dispatchers.IO` идёт по " +
+                    "настоящим часам, а не по часам теста, поэтому `delay` в ней ждёт по-настоящему.\n" +
                     "Тест ViewModel того же экрана вообще падает: «Module with the Main dispatcher had failed to " +
-                    "initialize». " +
-                    "`viewModelScope` работает на Main, а в unit-тесте главного потока Android нет.",
-                analogy = "Перевёл стрелки своих часов, а у соседа — свои.",
+                    "initialize». `viewModelScope` работает на Main, а в unit-тесте главного потока Android нет.",
+                analogy = "Перевёл свои часы на час вперёд — а поезд всё равно уйдёт по расписанию вокзала.",
             ),
         ),
         Own(
             TheoryCard(
                 id = "test-dispatchers-first-look",
                 title = "Тестовые диспетчеры",
-                subtitle = "диспетчеры на часах теста",
-                definition = "Чтобы код жил в виртуальном времени, его корутины должны идти на тестовом " +
-                    "диспетчере. Он работает на планировщике `runTest` — его часах и очереди задач, поэтому в " +
-                    "тесте его создают с `testScheduler`. Тестовых " +
-                    "диспетчеров два, и разница в том, когда стартует новая корутина:\n" +
-                    "• Standard — встаёт в очередь и стартует, когда тест отдаст поток. Его `runTest` берёт по " +
-                    "умолчанию: порядок предсказуем.\n" +
-                    "• Unconfined — стартует сразу и идёт до первой паузы. Так удобно собирать `StateFlow` в " +
-                    "фоне теста: коллектор подписан уже на следующей строке.",
+                subtitle = "Standard и Unconfined",
+                definition = "Чтобы `delay` в коде шёл по часам теста, корутины кода должны идти на тестовом " +
+                    "диспетчере. Их два, и разница в том, когда стартует `launch`:\n" +
+                    "• Standard ставит корутину в очередь, как в уроке ${lessonNumber("run-test")}. `runTest` " +
+                    "берёт его сам, и почти всегда нужен именно он: порядок предсказуем.\n" +
+                    "• Unconfined запускает корутину сразу. Его берут для сборщика flow, который " +
+                    "должен подписаться раньше следующей строки теста.\n" +
+                    "Свой диспетчер создают на `testScheduler` — это часы и очередь `runTest`. Тогда у теста " +
+                    "одни часы на всех.",
                 code = """
-                    // очередь, по умолчанию в runTest
-                    StandardTestDispatcher(testScheduler)
+                    // в очередь — по умолчанию
+                    launch { … }
                     // сразу, до первой паузы
-                    UnconfinedTestDispatcher(testScheduler)
+                    launch(UnconfinedTestDispatcher(
+                        testScheduler,
+                    )) { … }
                 """.trimIndent(),
             ),
         ),
@@ -159,17 +167,19 @@ private val testDispatchersLesson = Lesson(
                 subtitle = "и Main в тесте",
                 definition = "Если IO зашит в класс, тест его не заменит. Поэтому диспетчер передают в класс " +
                     "параметром: в приложении по умолчанию идёт IO, а тест передаёт тестовый диспетчер на " +
-                    "планировщике `runTest` — `testScheduler`. Тогда `delay` в репозитории идёт по часам теста.\n" +
-                    "Main параметром не передать: `viewModelScope` берёт его сам. Поэтому Main подменяют на " +
-                    "время теста через `setMain` и возвращают через `resetMain`.",
-                analogy = "Розетка в стене, а не провод, припаянный к прибору: в тесте втыкаешь своё.",
+                    "`testScheduler`. Тогда `delay` в репозитории идёт по часам теста.\n" +
+                    "Main так не передать: `viewModelScope` берёт его сам. Main подменяют правилом JUnit " +
+                    "`MainDispatcherRule`: перед каждым тестом оно ставит тестовый диспетчер, после — " +
+                    "возвращает настоящий. Код правила — десяток строк из документации Android, его кладут в " +
+                    "проект один раз.",
                 code = """
+                    @get:Rule
+                    val mainRule = MainDispatcherRule()
+
                     // в тесте
-                    val dispatcher = StandardTestDispatcher(
+                    val repo = Repo(StandardTestDispatcher(
                         testScheduler,
-                    )
-                    val repo = Repo(dispatcher)
-                    Dispatchers.setMain(dispatcher)
+                    ))
                 """.trimIndent(),
             ),
         ),
@@ -177,22 +187,21 @@ private val testDispatchersLesson = Lesson(
         Own(
             TheoryCard(
                 id = "test-dispatcher-check",
-                title = "Почему тест долгий",
+                title = "Тест падает сразу",
                 subtitle = "проверь себя",
-                question = "Тест идёт 3 секунды, хотя он на `runTest`. Почему и как исправить?",
+                question = "Диспетчер передан параметром, а тест падает сразу, до проверки. Почему?",
                 code = """
-                    class Repo {
-                        suspend fun load() =
-                            withContext(Dispatchers.IO) {
-                                delay(3_000)
-                                api.get()
-                            }
+                    class RepoTest {
+                        val io = StandardTestDispatcher()
+                        @Test
+                        fun loads() = runTest {
+                            Repo(io).load() shouldBe profile
+                        }
                     }
                 """.trimIndent(),
-                definition = "`Dispatchers.IO` зашит в класс, поэтому `delay` идёт на настоящем IO, мимо часов " +
-                    "теста.\n" +
-                    "Исправить — передать диспетчер параметром: в приложении по умолчанию IO, а в тесте — " +
-                    "тестовый диспетчер на `testScheduler`.",
+                definition = "Диспетчер, созданный без аргумента, заводит свои часы, а у `runTest` — свои. " +
+                    "Смешать двое часов библиотека не даёт и падает: «Detected use of different schedulers».\n" +
+                    "Исправить — создать диспетчер внутри теста и передать ему часы `runTest` — `testScheduler`.",
             ),
         ),
     ),
@@ -219,7 +228,8 @@ private val turbineLesson = Lesson(
                     "сначала был спиннер, потом данные — и ничего лишнего.\n" +
                     "`toList()` на `StateFlow` не вернётся никогда, потому что `StateFlow` не кончается. А " +
                     "`first()` видит только первое значение — спиннер.",
-                analogy = "Проверить, как прошёл парад, по одной фотографии.",
+                analogy = "Прямой эфир: записи целиком не дождёшься — эфир не кончается, а первый кадр — " +
+                    "только заставка.",
             ),
         ),
         Own(
@@ -231,14 +241,14 @@ private val turbineLesson = Lesson(
                     "значения копятся в очереди. Внутри блока их забирают по одному:\n" +
                     "• `awaitItem()` — ждёт следующее значение и возвращает его;\n" +
                     "• `awaitComplete()` — ждёт конца flow, `awaitError()` — ошибки.\n" +
-                    "В конце блока очередь должна быть пуста: осталось непроверенное значение — тест падает. " +
-                    "Так flow проверен целиком.",
+                    "Блок кончается вместе с последней строкой: Turbine отписывается от flow и смотрит в очередь. " +
+                    "Осталось непроверенное значение — тест падает. Так flow проверен целиком.",
                 analogy = "Принимать парад по одному: каждая колонна — отметка в списке.",
                 code = """
                     vm.state.test {
-                        assertEquals(Loading, awaitItem())
+                        awaitItem() shouldBe Loading
                         vm.load()
-                        assertEquals(Data, awaitItem())
+                        awaitItem() shouldBe Data
                     }
                 """.trimIndent(),
             ),
@@ -254,7 +264,8 @@ private val turbineLesson = Lesson(
                     "таймауту.\n" +
                     "Для такого сбора есть `backgroundScope`. Его корутины `runTest` не ждёт, а в конце теста " +
                     "отменяет сам.",
-                analogy = "Фоновая музыка на экзамене: выключат вместе со светом, ждать её конца не нужно.",
+                analogy = "Радио в машине: доехал, заглушил мотор — радио выключилось само, дослушивать песню " +
+                    "не нужно.",
             ),
         ),
         Experiment(20, "background-scope"),
@@ -263,18 +274,19 @@ private val turbineLesson = Lesson(
                 id = "turbine-check",
                 title = "Почему упал",
                 subtitle = "проверь себя",
-                question = "`increment()` вызывают дважды, а значение ждут одно. Что вернёт второй `awaitItem()` " +
-                    "и почему тест падает?",
+                question = "`Counter` хранит число в `StateFlow`, `increment()` прибавляет 1. `increment()` " +
+                    "вызывают дважды, а значение ждут одно. Что вернёт второй `awaitItem()` и почему тест падает?",
                 code = """
                     counter.count.test {
-                        assertEquals(0, awaitItem())
+                        awaitItem() shouldBe 0
                         counter.increment()
                         counter.increment()
-                        assertEquals(1, awaitItem())
+                        awaitItem() shouldBe 1
                     }
                 """.trimIndent(),
-                definition = "`awaitItem()` вернёт `1`, и проверка пройдёт: `test { }` подписан сразу и кладёт в " +
-                    "очередь каждое значение.\n" +
+                definition = "`awaitItem()` вернёт `1`, и проверка пройдёт. Turbine собирает flow на " +
+                    "Unconfined-диспетчере: сборщик получает каждое значение сразу, и `StateFlow` не успевает " +
+                    "их склеить.\n" +
                     "Тест падает в конце блока: `2` осталось в очереди непроверенным. Нужен ещё один " +
                     "`awaitItem()` для `2`.",
             ),

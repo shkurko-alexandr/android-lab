@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.experiments.l20_testing
 
 import app.cash.turbine.test
-import kotlinx.coroutines.Dispatchers
+import kotlin.time.measureTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -14,10 +14,13 @@ import kotlinx.coroutines.test.runTest
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentStep
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.trace.name
 
-// Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо assert. runTest блокирует поток,
-// поэтому опыты запускают его на Dispatchers.IO. Код, который тестируем, — в Testing.kt.
+// Урок 20: опыты для экрана — те же тесты, что в src/test, только с логом вместо проверок. Код опыта — тело теста:
+// runTest прямо на main. В виртуальном времени он идёт миллисекунды, экран этого не замечает; дольше держит main
+// только шаг с настоящим IO (секунда). Код, который тестируем, — в Testing.kt.
+
+/** Колонка времени в логе — настоящие часы, а в строках опытов — часы теста. */
+private const val REAL_TIME_LABEL = "слева — реальное время, мс"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 val testingExperiments = ExperimentTopic(
@@ -27,48 +30,46 @@ val testingExperiments = ExperimentTopic(
         "backgroundScope для бесконечных потоков, Turbine для проверки Flow.",
 ) {
     with(tracer) {
-        val test = Dispatchers.IO + name("тест")
-
         listOf(
             Experiment(
                 id = "virtual-time",
                 title = "Виртуальное время",
                 description = "Проверим, сколько на самом деле идёт тест, который ждёт 10s. `slowSum` складывает " +
-                    "числа после delay(10_000), тест вызывает её внутри runTest. В логе — время на часах теста " +
-                    "и сколько тест шёл на самом деле.\n" +
+                    "числа после delay(10_000). Тест меряет её вызов настоящими часами (`measureTime`) и " +
+                    "печатает часы теста.\n" +
                     "Предскажи: что покажут часы теста и сколько пройдёт на самом деле?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
             ) {
-                scope.launchTimed(test) {
-                    runTest {
-                        val sum = slowSum(2, 3)
-                        logPlain("slowSum = $sum")
-                        logPlain("виртуально: ${currentTime}ms")
-                    }
+                runTest {
+                    val real = measureTime {
+                        slowSum(2, 3)
+                    }.inWholeMilliseconds
+                    logPlain("часы теста: ${currentTime}ms")
+                    logPlain("на самом деле: ${real}ms")
                 }
             },
 
             Experiment(
                 id = "advance-time",
                 title = "Два напоминания",
-                description = "Проверим, что выполняет каждая команда времени. Код ставит два напоминания: " +
-                    "через 1s и через 2s. Тест по очереди зовёт runCurrent(), advanceTimeBy(1_500) и " +
-                    "advanceUntilIdle().\n" +
-                    "Предскажи: после какой команды сработает каждое напоминание?",
+                description = "Проверим, когда в runTest стартуют корутины и что выполняет каждая команда. " +
+                    "`reminders` запускает два напоминания, через 1s и 2s; стартуя, каждое пишет «ждёт».\n" +
+                    "Предскажи: после какой команды корутины стартуют и когда сработает каждое напоминание?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
             ) {
-                scope.launch(test) {
-                    runTest {
-                        reminders {
-                            logPlain("${currentTime}ms: $it")
-                        }
-                        runCurrent()
-                        logPlain("runCurrent: ещё ничего")
-                        advanceTimeBy(1_500)
-                        logPlain("advanceTimeBy(1500)")
-                        advanceUntilIdle()
-                        logPlain("advanceUntilIdle: всё")
+                runTest {
+                    reminders {
+                        logPlain("${currentTime}ms: $it")
                     }
+                    logPlain("после reminders")
+                    runCurrent()
+                    logPlain("после runCurrent")
+                    advanceTimeBy(1_500)
+                    logPlain("после advanceTimeBy")
+                    advanceUntilIdle()
+                    logPlain("после advanceUntilIdle")
                 }
             },
 
@@ -76,24 +77,26 @@ val testingExperiments = ExperimentTopic(
                 id = "standard-unconfined",
                 title = "Порядок запуска",
                 description = "Сравним, когда стартует корутина на каждом тестовом диспетчере. Тест запускает " +
-                    "`launch` и сразу пишет строку после него.\n" +
+                    "`launch` и сразу пишет строку после него: сначала на Standard, который runTest берёт сам, " +
+                    "потом на Unconfined.\n" +
                     "Предскажи: какая строка будет первой в каждом шаге?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
                 steps = listOf(
                     ExperimentStep("Standard") {
-                        scope.launch(test) {
-                            runTest(StandardTestDispatcher()) {
-                                launch { logPlain("в launch") }
-                                logPlain("после launch")
-                            }
+                        runTest {
+                            launch { logPlain("в launch") }
+                            logPlain("после launch")
                         }
                     },
                     ExperimentStep("Unconfined") {
-                        scope.launch(test) {
-                            runTest(UnconfinedTestDispatcher()) {
-                                launch { logPlain("в launch") }
-                                logPlain("после launch")
-                            }
+                        runTest {
+                            launch(
+                                UnconfinedTestDispatcher(
+                                    testScheduler,
+                                ),
+                            ) { logPlain("в launch") }
+                            logPlain("после launch")
                         }
                     },
                 ),
@@ -103,28 +106,31 @@ val testingExperiments = ExperimentTopic(
                 id = "inject-dispatcher",
                 title = "Тест репозитория",
                 description = "Сравним, сколько идёт тест репозитория с настоящим IO и с тестовым диспетчером. " +
-                    "`ProfileRepository` грузит профиль внутри withContext(io), «сеть» — delay на 1s. В логе — " +
-                    "время на часах теста и сколько тест шёл на самом деле.\n" +
+                    "`ProfileRepository` грузит профиль внутри withContext(dispatcher), «сеть» — delay на 1s. Тест " +
+                    "меряет загрузку настоящими часами и печатает часы теста.\n" +
                     "Предскажи: что покажут часы теста в каждом шаге?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
                 steps = listOf(
                     ExperimentStep("Dispatchers.IO") {
-                        scope.launchTimed(test) {
-                            runTest {
+                        runTest {
+                            val real = measureTime {
                                 ProfileRepository().load()
-                                logPlain("виртуально: ${currentTime}ms")
-                            }
+                            }.inWholeMilliseconds
+                            logPlain("часы теста: ${currentTime}ms")
+                            logPlain("на самом деле: ${real}ms")
                         }
                     },
                     ExperimentStep("Тестовый") {
-                        scope.launchTimed(test) {
-                            runTest {
-                                val io = StandardTestDispatcher(
-                                    testScheduler,
-                                )
-                                ProfileRepository(io).load()
-                                logPlain("виртуально: ${currentTime}ms")
-                            }
+                        runTest {
+                            val dispatcher = StandardTestDispatcher(
+                                testScheduler,
+                            )
+                            val real = measureTime {
+                                ProfileRepository(dispatcher).load()
+                            }.inWholeMilliseconds
+                            logPlain("часы теста: ${currentTime}ms")
+                            logPlain("на самом деле: ${real}ms")
                         }
                     },
                 ),
@@ -138,17 +144,16 @@ val testingExperiments = ExperimentTopic(
                     "на 3.5s.\n" +
                     "Предскажи: сколько тиков попадёт в лог и чем закончится тест?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
             ) {
-                scope.launch(test) {
-                    runTest {
-                        backgroundScope.launch {
-                            ticker().collect {
-                                logPlain("тик $it")
-                            }
+                runTest {
+                    backgroundScope.launch {
+                        ticker().collect {
+                            logPlain("${currentTime}ms: тик $it")
                         }
-                        advanceTimeBy(3_500)
-                        logPlain("конец теста: тикер отменят")
                     }
+                    advanceTimeBy(3_500)
+                    logPlain("конец теста: тикер отменят")
                 }
             },
 
@@ -156,20 +161,19 @@ val testingExperiments = ExperimentTopic(
                 id = "turbine",
                 title = "Счётчик по шагам",
                 description = "Проверим, какие значения StateFlow Turbine отдаёт по шагам. `Counter` хранит число в " +
-                    "StateFlow, как ViewModel хранит состояние. Тест ждёт значение, вызывает increment() и ждёт " +
-                    "снова; cancelAndIgnoreRemainingEvents() в конце — остальное проверять не нужно.\n" +
+                    "StateFlow, как ViewModel — состояние. Тест ждёт значение, вызывает increment() и ждёт " +
+                    "снова. cancelAndIgnoreRemainingEvents() — отписаться, не проверяя остаток.\n" +
                     "Предскажи: что вернёт каждый awaitItem()?",
                 timeline = null,
+                logTimeLabel = REAL_TIME_LABEL,
             ) {
-                scope.launch(test) {
-                    runTest {
-                        val counter = Counter()
-                        counter.count.test {
-                            logPlain("awaitItem: ${awaitItem()}")
-                            counter.increment()
-                            logPlain("awaitItem: ${awaitItem()}")
-                            cancelAndIgnoreRemainingEvents()
-                        }
+                runTest {
+                    val counter = Counter()
+                    counter.count.test {
+                        logPlain("awaitItem: ${awaitItem()}")
+                        counter.increment()
+                        logPlain("awaitItem: ${awaitItem()}")
+                        cancelAndIgnoreRemainingEvents()
                     }
                 }
             },
