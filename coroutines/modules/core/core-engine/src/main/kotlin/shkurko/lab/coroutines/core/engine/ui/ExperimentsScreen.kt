@@ -73,6 +73,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param kind подписи раздела: «Опыты» или «Уроки».
  * @param feed лента урока — карточки теории между опытами; null — только опыты.
  * @param onPageShow открылась страница — урок по нему замеряет время на шагах.
+ * @param courseEnd свой финал раздела за последней темой (уроки) — и жестом, и кнопкой; null — финал опытов.
  */
 @Composable
 fun ExperimentsScreen(
@@ -94,6 +95,7 @@ fun ExperimentsScreen(
     kind: TopicKind = TopicKind.Experiments,
     feed: LessonFeed? = null,
     onPageShow: (TopicPage) -> Unit = {},
+    courseEnd: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -104,7 +106,7 @@ fun ExperimentsScreen(
     val pages = remember(feed, experiments) { feed?.pages ?: TopicPages.of(experiments.size) }
     val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed?.cardIds.orEmpty()) }
     val topicProgress = remember(allProgress, stepIds) { TopicProgress(topic.number, stepIds, allProgress, kind.step) }
-    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic, hasCourseEnd = kind == TopicKind.Experiments)
+    val exits = TopicExits.of(onBack, onNextTopic, onPreviousTopic, kind, hasOwnEnd = courseEnd != null)
     val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialStep), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
@@ -215,11 +217,12 @@ fun ExperimentsScreen(
         )
     }
     if (state.courseEnd) {
-        ExperimentsEndDialog(
+        val dismiss = { state.courseEnd = false }
+        courseEnd?.invoke(dismiss) ?: ExperimentsEndDialog(
             percent = allTopics.map { TopicProgress(it.number, it.experimentIds, allProgress) }.percent(),
             onOpenTheory = onOpenTheory,
             onOpenTopics = onBack,
-            onDismiss = { state.courseEnd = false },
+            onDismiss = dismiss,
         )
     }
 }

@@ -155,6 +155,8 @@ internal class TopicExits(
     val nextTopic: (() -> Unit)?,
     val previousTopic: (() -> Unit)?,
     val hasCourseEnd: Boolean = true,
+    /** Финал и по кнопке «Далее», а не только жестом: за последним уроком курс кончается, это не «к списку». */
+    val endOnButton: Boolean = false,
 ) {
     /** Назад со стартового экрана: в прошлую тему, у первой — назад из темы. */
     fun toPrevious() = previousTopic?.invoke() ?: back()
@@ -162,7 +164,18 @@ internal class TopicExits(
     /** Дальше из темы: в следующую; за последней жест открывает финал ([courseEnd]), кнопка — назад к темам. */
     fun toNext(byGesture: Boolean, courseEnd: () -> Unit) = when {
         nextTopic != null -> nextTopic.invoke()
-        byGesture && hasCourseEnd -> courseEnd()
+        hasCourseEnd && (byGesture || endOnButton) -> courseEnd()
         else -> back()
+    }
+
+    companion object {
+        /** Финал есть у опытов (жестом) и у раздела со своим финалом — уроков (и кнопкой). */
+        fun of(
+            back: () -> Unit,
+            nextTopic: (() -> Unit)?,
+            previousTopic: (() -> Unit)?,
+            kind: TopicKind,
+            hasOwnEnd: Boolean,
+        ) = TopicExits(back, nextTopic, previousTopic, kind == TopicKind.Experiments || hasOwnEnd, hasOwnEnd)
     }
 }

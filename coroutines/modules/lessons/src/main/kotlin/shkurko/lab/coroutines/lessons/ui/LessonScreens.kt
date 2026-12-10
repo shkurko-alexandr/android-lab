@@ -17,6 +17,7 @@ import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
+import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
@@ -106,6 +107,19 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         kind = TopicKind.Lesson,
         feed = feed,
         onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
+        courseEnd = { onDismiss ->
+            val all by progress.progress.collectAsStateWithLifecycle()
+            LessonsEndDialog(
+                percent = lessons.map { it.progress(all) }.percent(),
+                // «назад» из «На практике» — на главный, а не в конец урока
+                onOpenPractice = {
+                    nav.backTo(Route.Home)
+                    nav.open(Route.Theory)
+                },
+                onOpenLessons = nav::back,
+                onDismiss = onDismiss,
+            )
+        },
     )
 }
 

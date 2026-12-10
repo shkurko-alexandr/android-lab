@@ -7,11 +7,12 @@ class TopicExitsTest {
 
     private val log = mutableListOf<String>()
 
-    private fun exits(next: Boolean, hasCourseEnd: Boolean = true) = TopicExits(
+    private fun exits(next: Boolean, hasCourseEnd: Boolean = true, endOnButton: Boolean = false) = TopicExits(
         back = { log += "back" },
         nextTopic = if (next) ({ log += "next" }) else null,
         previousTopic = null,
         hasCourseEnd = hasCourseEnd,
+        endOnButton = endOnButton,
     )
 
     @Test
@@ -27,9 +28,15 @@ class TopicExitsTest {
     }
 
     @Test
-    fun gesturePastLastLessonGoesBackWithoutCourseEnd() {
+    fun topicWithoutCourseEndGoesBackPastLastTopic() {
         exits(next = false, hasCourseEnd = false).toNext(byGesture = true) { log += "end" }
         assertEquals(listOf("back"), log)
+    }
+
+    @Test
+    fun buttonPastLastLessonOpensCourseEndToo() {
+        exits(next = false, endOnButton = true).toNext(byGesture = false) { log += "end" }
+        assertEquals(listOf("end"), log)
     }
 
     @Test
