@@ -70,6 +70,14 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         _snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
 
+    /**
+     * Начать ось сейчас, по нажатию, а не с первой корутины ([watch]): опыт без своих корутин (`runTest` прямо на
+     * main) иначе писал бы 0 в каждой строке лога.
+     */
+    fun startAxis() {
+        origin.compareAndSet(NO_AXIS, clock())
+    }
+
     /** Новый запуск с нуля, но прошлые дорожки остаются — чтобы сравнить два запуска. */
     fun restartAxis(): Unit = origin.set(NO_AXIS)
 

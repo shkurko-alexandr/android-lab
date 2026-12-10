@@ -151,6 +151,11 @@ class Experiment(
      * а промежуток, когда ничего не шло, виден сразу. null — лог сплошной.
      */
     val logGap: Duration? = null,
+    /**
+     * Подпись над логом к колонке времени. Нужна, где в опыте двое часов: в тестах (`runTest`) время в строках —
+     * виртуальное, а колонка — настоящее. null — подписи нет.
+     */
+    val logTimeLabel: String? = null,
 ) {
     /** Как шаги делят таймлайн; без таймлайна — как отдельные опыты. Умолчание — здесь, а не у каждого вызова. */
     val mode: TimelineMode get() = timeline?.mode ?: TimelineMode.SEPARATE
@@ -163,6 +168,7 @@ class Experiment(
         logThreads: Boolean = false,
         plainThreads: Boolean = false,
         logGap: Duration? = null,
+        logTimeLabel: String? = null,
         run: () -> Unit,
     ) : this(
         id,
@@ -173,6 +179,7 @@ class Experiment(
         logThreads,
         plainThreads,
         logGap,
+        logTimeLabel,
     )
 
     companion object {

@@ -23,16 +23,24 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Лог: «время мс [поток] корутина: текст», текст — с одной колонки. Автоматически прокручивается вниз.
- * [gap] — пауза, после которой строка отбита пустой строкой ([Experiment.logGap]).
+ * [gap] — пауза, после которой строка отбита пустой строкой ([Experiment.logGap]); [timeLabel] — подпись над логом
+ * к колонке времени ([Experiment.logTimeLabel]).
  */
 @Composable
-fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: Boolean = true, gap: Duration? = null) {
+fun LogConsole(
+    log: List<LogLine>,
+    modifier: Modifier = Modifier,
+    showThreads: Boolean = true,
+    gap: Duration? = null,
+    timeLabel: String? = null,
+) {
     val state = rememberLazyListState()
     val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
     val columns = remember(log) { runColumns(log) }
     val pauses = remember(log, gap) { logPauses(log, gap) }
     LaunchedEffect(log.size) {
-        if (log.isNotEmpty()) state.scrollToItem(log.lastIndex)
+        // подпись времени — первым элементом списка, поэтому последняя строка лога на одну дальше
+        if (log.isNotEmpty()) state.scrollToItem(log.lastIndex + if (timeLabel != null) 1 else 0)
     }
     Surface(
         modifier = modifier,
@@ -40,6 +48,16 @@ fun LogConsole(log: List<LogLine>, modifier: Modifier = Modifier, showThreads: B
         shape = MaterialTheme.shapes.medium,
     ) {
         LazyColumn(state = state, contentPadding = PaddingValues(LabTheme.spacing.m)) {
+            if (timeLabel != null && log.isNotEmpty()) {
+                item {
+                    Text(
+                        timeLabel,
+                        style = LabTheme.codeTypography.log,
+                        color = MaterialTheme.colorScheme.outline,
+                        modifier = Modifier.padding(bottom = LabTheme.spacing.s),
+                    )
+                }
+            }
             if (log.isEmpty()) {
                 item {
                     Text(

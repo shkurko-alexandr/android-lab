@@ -91,6 +91,7 @@ internal fun ExperimentPage(
                 Modifier.fillMaxSize(),
                 showThreads = experiment.logThreads,
                 gap = experiment.logGap,
+                timeLabel = experiment.logTimeLabel,
             )
         }
         PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))

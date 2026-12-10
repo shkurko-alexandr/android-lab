@@ -61,6 +61,8 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
         val current = experiment.steps[step]
         tracer.logRun(if (experiment.steps.size == 1) experiment.title else current.label)
         plainThreadsSince = if (experiment.plainThreads) System.currentTimeMillis() else null
+        // в опыте тестов колонка лога подписана «реальное время» — она должна идти с нажатия
+        if (experiment.logTimeLabel != null) tracer.startAxis()
         current.run()
     }
 

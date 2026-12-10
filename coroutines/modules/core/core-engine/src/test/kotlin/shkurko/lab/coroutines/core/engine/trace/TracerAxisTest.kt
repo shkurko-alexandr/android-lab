@@ -29,6 +29,17 @@ class TracerAxisTest {
     }
 
     @Test
+    fun experimentWithoutOwnCoroutinesStartsAxisOnPressSoLogShowsRealTime() {
+        clock = 1_000
+        tracer.reset()
+        tracer.startAxis() // runTest прямо на main: watch() не будет
+        clock = 2_008
+        tracer.logPlain("на самом деле: 1008ms")
+
+        assertEquals(1_008L, tracer.snapshot.value.log.single().timeMs)
+    }
+
+    @Test
     fun coroutineOfPreviousRunDoesNotWriteIntoNewRunAfterReset() = runTest {
         val goOn = CompletableDeferred<Unit>()
         launch {
