@@ -569,16 +569,18 @@ class ExperimentRunOfTopicsTest {
         }
 
         /**
-         * Опыты на настоящих потоках (Default, IO, свой пул, Thread.sleep, колбэк-API): их длительность виртуальное
-         * время не показывает — окно подбирать на эмуляторе. Ключ — «тема.опыт»: id в разных темах повторяются.
+         * Опыты на настоящих потоках (Default, IO, GlobalScope, свой пул, Thread.sleep, колбэк-API): их длительность
+         * виртуальное время не показывает — окно подбирать на эмуляторе. Без опыта в списке тест ловит его на полпути,
+         * и тем чаще, чем занятее процессор. Ключ — «тема.опыт»: id в разных темах повторяются.
          */
         val REAL_THREADS = setOf(
             "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
-            "1.callback-error",
+            "1.callback-error", "1.delay-not-blocking", "1.thread-sleep-blocks",
             "2.run-blocking",
             "3.with-context-temporary", "4.default-busy", "4.reads-on-io", "4.unconfined", "4.immediate-compare",
-            "4.limited-parallelism", "4.pipeline",
-            "6.cpu-loop-ignores-cancel", "6.blocking-cancel",
+            "4.limited-parallelism", "4.pipeline", "5.broken-tree",
+            "6.cpu-loop-ignores-cancel", "6.loop-checks-cancel", "6.yield-shares-thread",
+            "6.blocking-cancel", "6.timeout-deaf-loop",
             "9.race", "9.token-race", "9.atomic", "9.one-thread", "9.mutex", "9.immutable-snapshot", "11.flow-on",
             "16.callback-flow",
         )

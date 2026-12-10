@@ -90,7 +90,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Нестабильный тест: опыт 6 «Фильтр с проверкой» иногда «не кончился в виртуальном времени»](coroutines/coroutines-072-flaky-loop-checks-cancel.md) — **75** (3·5·5), высокий · Техдолг
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
