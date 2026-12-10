@@ -3,11 +3,22 @@
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
     import lab_env
 """
+import os
 import pathlib
 import re
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-JAVA_HOME = pathlib.Path.home() / "Applications/Android Studio.app/Contents/jbr/Contents/Home"
+
+
+def _java_home():
+    """JDK из Android Studio: путь по умолчанию — в tools/env.sh, одном месте для shell и Python."""
+    if os.environ.get("JAVA_HOME"):
+        return pathlib.Path(os.environ["JAVA_HOME"])
+    default = re.search(r'JAVA_HOME:-([^}]+)\}', (REPO / "tools/env.sh").read_text()).group(1)
+    return pathlib.Path(default.replace("$HOME", str(pathlib.Path.home())))
+
+
+JAVA_HOME = _java_home()
 COURSES = {"coroutines": "Coroutines Lab", "compose": "Compose Lab"}
 
 
