@@ -1,6 +1,6 @@
 # Граф уроков Coroutines Lab
 
-Генерирует `LessonGraphDocTest` из `Concepts.kt`, `PlannedConcepts.kt` и уроков — руками не править.
+Генерирует `LessonGraphDocTest` из `Concepts.kt` и уроков — руками не править.
 Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.
 Правила — `docs/product/content/LESSONS.md`.
 
@@ -149,8 +149,6 @@ flowchart TD
   L43 --> L44
   L35 --> L45
   L43 --> L45
-  classDef planned stroke-dasharray: 5 5
-  class  planned
 ```
 
 ## Магия

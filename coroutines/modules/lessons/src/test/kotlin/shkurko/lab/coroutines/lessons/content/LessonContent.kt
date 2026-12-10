@@ -38,8 +38,8 @@ fun pieces(lesson: Lesson): List<Piece> = buildList {
 fun found(text: String): List<Concept> =
     allConcepts.filter { concept -> concept.markers.any { it.containsMatchIn(text) } }
 
-/** Все понятия: готовых уроков и плана. */
-val allConcepts: List<Concept> = Concepts.all + PlannedConcepts.all
+/** Все понятия курса. */
+val allConcepts: List<Concept> = Concepts.all
 
 /** Код опытов по темам — как на вкладке «Код»: из исходников `*Experiments.kt` и изучаемого `Xxx.kt` рядом. */
 private val codes: Map<Int, Map<String, String>> by lazy {

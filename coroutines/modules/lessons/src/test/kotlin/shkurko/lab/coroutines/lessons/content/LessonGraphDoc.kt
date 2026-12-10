@@ -11,7 +11,7 @@ object LessonGraphDoc {
         appendLine("# Граф уроков Coroutines Lab")
         appendLine()
         appendLine(
-            "Генерирует `LessonGraphDocTest` из `Concepts.kt`, `PlannedConcepts.kt` и уроков — руками не править.",
+            "Генерирует `LessonGraphDocTest` из `Concepts.kt` и уроков — руками не править.",
         )
         appendLine(
             "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.",
@@ -41,8 +41,6 @@ object LessonGraphDoc {
             appendLine("  end")
         }
         lessonEdges().forEach { (from, to) -> appendLine("  L$from --> L$to") }
-        appendLine("  classDef planned stroke-dasharray: 5 5")
-        appendLine("  class ${Course.lessons.filter { it.planned }.joinToString(",") { "L${it.number}" }} planned")
         appendLine("```")
         appendLine()
     }
@@ -119,8 +117,7 @@ object LessonGraphDoc {
         appendLine("|---|---|---|---|")
         Course.lessons.forEach { lesson ->
             val relies = Course.reliesOn(lesson).sortedBy { lessonOf(it) }.joinToString { "$it (${lessonOf(it)})" }
-            val title = if (lesson.planned) "${lesson.title} *(план)*" else lesson.title
-            appendLine("| ${lesson.number} | $title | ${lesson.introduces.joinToString()} | $relies |")
+            appendLine("| ${lesson.number} | ${lesson.title} | ${lesson.introduces.joinToString()} | $relies |")
         }
     }
 }

@@ -3,9 +3,7 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Concept
 import shkurko.lab.coroutines.lessons.model.Form
 
-/**
- * Урок курса для графа — готовый или из плана. [found] — понятия, найденные в его содержимом (у плана — пусто).
- */
+/** Урок курса для графа. [found] — понятия, найденные в его содержимом. */
 class CourseLesson(
     val number: Int,
     val module: Int,
@@ -14,10 +12,9 @@ class CourseLesson(
     val introduces: List<Concept>,
     val magic: List<Form>,
     val found: Set<Concept>,
-    val planned: Boolean,
 )
 
-/** Весь курс: готовые уроки, за ними — план. */
+/** Весь курс. */
 object Course {
     val lessons: List<CourseLesson> by lazy {
         shkurko.lab.coroutines.lessons.content.lessons.map { lesson ->
@@ -30,18 +27,6 @@ object Course {
                 lesson.introduces,
                 lesson.magic,
                 pieces(lesson).flatMap { found(it.text) }.toSet(),
-                planned = false,
-            )
-        } + plannedLessons.map {
-            CourseLesson(
-                it.number,
-                it.module,
-                plannedModuleTitles.getValue(it.module),
-                it.title,
-                it.introduces,
-                emptyList(),
-                emptySet(),
-                planned = true,
             )
         }
     }

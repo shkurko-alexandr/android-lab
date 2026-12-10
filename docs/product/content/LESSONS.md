@@ -55,7 +55,7 @@ Coroutines Lab (план — `coroutines/docs/LESSONS_PLAN.md`, граф — `co
 Шумная метка (сработала не на понятие: «пульс» ≈ «пул») — уточнить метку, а не прикрывать вхождение магией.
 
 ## Новый курс
-Сейчас механизм — в Coroutines Lab: `Concepts.kt`, `PlannedConcepts.kt`, `Lesson.magic` в `coroutines/modules/lessons/`,
+Сейчас механизм — в Coroutines Lab: `Concepts.kt`, `Lesson.magic` в `coroutines/modules/lessons/`,
 проверки — `LessonConceptsTest`, `LessonMethodTest`, граф — `LessonGraphDocTest`. Второму курсу (Compose Lab) — вынести модель и
 проверки в lab-kit (`docs/backlog/labkit/labkit-008-concept-graph-to-lab-kit.md`), словарь и уроки оставить в курсе. Начинать с графа: понятия курса с `needs`,
 состав модулей планом — и только потом писать уроки.

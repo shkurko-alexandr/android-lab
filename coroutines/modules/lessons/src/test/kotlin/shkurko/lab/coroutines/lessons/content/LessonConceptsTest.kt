@@ -7,18 +7,13 @@ import shkurko.lab.coroutines.lessons.content.Course.where
 
 /**
  * Граф понятий: урок опирается только на введённое раньше, а до своего урока понятие встречается только в знакомой
- * форме («магия» с пояснением на месте) — docs/product/content/LESSONS.md. Курс — готовые уроки и уроки из плана
- * ([plannedLessons]); содержимое сканируется у готовых.
+ * форме («магия» с пояснением на месте) — docs/product/content/LESSONS.md.
  */
 class LessonConceptsTest {
 
     @Test
-    fun plannedLessonsContinueBuiltOnes() {
-        assertEquals(
-            (1..Course.lessons.size).toList(),
-            Course.lessons.map { it.number },
-            "уроки плана — сразу после готовых, подряд",
-        )
+    fun lessonsAreNumberedInARowFromOne() {
+        assertEquals((1..Course.lessons.size).toList(), Course.lessons.map { it.number }, "уроки — подряд с первого")
     }
 
     @Test
