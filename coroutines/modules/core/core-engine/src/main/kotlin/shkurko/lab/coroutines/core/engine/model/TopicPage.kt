@@ -27,7 +27,7 @@ enum class StepKind(val label: String, val action: String) {
 data class StepLabel(val kind: StepKind, val title: String)
 
 /**
- * Страницы темы по порядку: стартовый экран, потом шаги — опыты, а в уроке опыты вперемешку с карточками.
+ * Страницы урока по порядку: стартовый экран, потом шаги — опыты вперемешку с карточками.
  * Шаг — всё, кроме стартового экрана: полоса шагов, прогресс и «Продолжить» считают шаги, pager — страницы.
  */
 class TopicPages(val steps: List<TopicPage>) {
@@ -46,19 +46,13 @@ class TopicPages(val steps: List<TopicPage>) {
     fun stepOf(page: TopicPage): Int = steps.indexOf(page)
 
     /**
-     * Номер страницы в углу: «тема.шаг» — сквозной по шагам, в уроке карточки и опыты считаются вместе («7.4»),
-     * в теме опытов шаг — это опыт.
+     * Номер страницы в углу: «тема.шаг» — сквозной по шагам, карточки и опыты считаются вместе («7.4»).
      */
     fun numberOf(topic: Int, page: TopicPage): String = "$topic.${stepOf(page) + 1}"
 
     /**
-     * Открыть тему сразу на шаге [step] (с нуля; в теме опытов это номер опыта): ссылка с карточки теории, «назад»
-     * со старта — на последний шаг прошлой темы или урока. Нет такого шага — стартовый экран.
+     * Открыть урок сразу на шаге [step] (с нуля): ссылка на шаг урока, «назад» со старта — на последний шаг
+     * прошлого урока. Нет такого шага — стартовый экран.
      */
     fun link(step: Int?): TopicPage = step?.let(steps::getOrNull) ?: TopicPage.Intro
-
-    companion object {
-        /** Тема опытов: стартовый экран и [count] опытов подряд. */
-        fun of(count: Int): TopicPages = TopicPages(List(count) { TopicPage.Experiment(it) })
-    }
 }

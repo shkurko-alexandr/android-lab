@@ -15,16 +15,13 @@ class PageTitleTest {
     @Test
     fun lessonStepIsTitledByNumberAndAction() {
         val kinds = listOf(StepKind.Situation, StepKind.Experiment, StepKind.Check)
-        val titles = pages.steps.zip(kinds) { page, step -> pageTitle(page, TopicKind.Lesson, lesson, pages, step) }
+        val titles = pages.steps.zip(kinds) { page, step -> pageTitle(page, lesson, pages, step) }
         assertEquals(listOf("10.1 · Подумай", "10.2 · Запусти", "10.3 · Ответь"), titles)
-        assertEquals("10.1 · Изучи", pageTitle(pages.steps[0], TopicKind.Lesson, lesson, pages, StepKind.Theory))
+        assertEquals("10.1 · Изучи", pageTitle(pages.steps[0], lesson, pages, StepKind.Theory))
     }
 
     @Test
-    fun introIsNamedByTopicAndExperimentTopicCountsExperiments() {
-        assertEquals("Урок 10", pageTitle(TopicPage.Intro, TopicKind.Lesson, lesson, pages, step = null))
-        val topicPages = TopicPages.of(3)
-        val title = pageTitle(TopicPage.Experiment(1), TopicKind.Experiments, lesson, topicPages, StepKind.Experiment)
-        assertEquals("Опыт 10.2", title)
+    fun introIsNamedByLesson() {
+        assertEquals("Урок 10", pageTitle(TopicPage.Intro, lesson, pages, step = null))
     }
 }

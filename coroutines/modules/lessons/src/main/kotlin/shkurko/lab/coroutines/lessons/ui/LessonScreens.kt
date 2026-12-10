@@ -21,7 +21,7 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
-import shkurko.lab.coroutines.core.engine.ui.TopicKind
+import shkurko.lab.coroutines.core.engine.ui.LessonLabels
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -43,7 +43,7 @@ import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryCardView
 
-/** Уроки модуля с прогрессом — тем же экраном, что «Опыты»; путь наверху ведёт к модулям, домик — на главный. */
+/** Уроки модуля с прогрессом; путь наверху ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
     ExperimentTopicsScreen(
@@ -51,11 +51,10 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
         progress = progress,
         onBack = nav::back,
         onOpen = { nav.open(Route.Lesson(it.number)) },
-        kind = TopicKind.Lesson,
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
         title = module.title,
         hint = module.subtitle,
-        overline = { PathLine(listOf(Crumb(TopicKind.Lesson.listTitle, nav::back))) },
+        overline = { PathLine(listOf(Crumb(LessonLabels.TITLE, nav::back))) },
         canReset = false,
         onHome = { nav.backTo(Route.Home) },
     )
@@ -72,7 +71,7 @@ private val StepRole.kind: StepKind
 
 /**
  * Урок — лента на экране опытов: карточки рисует теория ([TheoryCardView]), отзыв о карточке уходит туда же, куда
- * из теории (тот же код — те же черновик и оценка), отзыв об опыте — как из «Опытов».
+ * из теории (тот же код — те же черновик и оценка).
  */
 @Composable
 fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: ExperimentProgress, theory: Theory) {
@@ -95,7 +94,6 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         onBack = nav::back,
         initialStep = step,
         onNextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
-        // назад со старта — на последний шаг прошлого урока, как в «Опытах»
         onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous ->
             { showLesson(previous, previous.steps.lastIndex) }
         },
@@ -104,7 +102,6 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         feedback = { experiment, _, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
         nightPalette = night,
         onNightPalette = services.themeSettings::setNight,
-        kind = TopicKind.Lesson,
         feed = feed,
         onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
         courseEnd = { onDismiss ->
@@ -193,7 +190,7 @@ internal fun introSubject(lesson: Lesson) = FeedbackSubject(
 )
 
 /**
- * Отзыв об опыте урока — на лист опытов под его темой опытов (черновик и оценка общие с «Опытами»); в заголовке —
+ * Отзыв об опыте урока — на лист опытов под его темой опытов; в заголовке —
  * номер шага урока, как в углу страницы.
  */
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {

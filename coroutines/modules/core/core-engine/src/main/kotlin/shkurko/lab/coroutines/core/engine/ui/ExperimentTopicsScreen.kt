@@ -38,7 +38,7 @@ import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * «Опыты» (или «Уроки», [kind]) — темы с прогрессом «пройдено N из M», как разделы теории.
+ * Уроки модуля с прогрессом «пройдено N из M», как разделы теории.
  * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
  * [stepIds] — шаги темы для прогресса: у опытов — опыты, у урока — ещё и карточки.
  * Уроки одного модуля — тот же экран: [title] и [hint] модуля, [overline] — путь к списку модулей, без сброса
@@ -52,10 +52,9 @@ fun ExperimentTopicsScreen(
     onOpen: (ExperimentTopic) -> Unit,
     modifier: Modifier = Modifier,
     onReset: () -> Unit = {},
-    kind: TopicKind = TopicKind.Experiments,
     stepIds: (ExperimentTopic) -> List<String> = { it.experimentIds },
-    title: String = kind.listTitle,
-    hint: String = kind.hint,
+    title: String = LessonLabels.TITLE,
+    hint: String = LessonLabels.HINT,
     overline: (@Composable () -> Unit)? = null,
     canReset: Boolean = true,
     onHome: (() -> Unit)? = null,
@@ -102,8 +101,8 @@ fun ExperimentTopicsScreen(
 
     if (confirmReset) {
         ResetExperimentsDialog(
-            title = kind.resetAllTitle,
-            text = kind.resetAllText,
+            title = LessonLabels.RESET_ALL_TITLE,
+            text = LessonLabels.RESET_ALL_TEXT,
             onReset = {
                 progress.resetAll()
                 onReset()

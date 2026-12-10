@@ -28,7 +28,7 @@ import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Нижний ряд стартового экрана: «К темам» ([backLabel]), звезда отзыва ([feedback] — у урока, у темы опытов её нет)
+ * Нижний ряд стартового экрана: «К урокам» ([backLabel]), звезда отзыва ([feedback])
  * и кнопка «Начать» / «Продолжить» / «Повторить».
  */
 @Composable
@@ -36,13 +36,13 @@ internal fun IntroBottomBar(
     onBack: () -> Unit,
     backLabel: String,
     startLabel: String,
-    feedback: (@Composable () -> Unit)?,
+    feedback: @Composable () -> Unit,
     onStart: () -> Unit,
 ) {
     BarRow {
         TextButton(onClick = onBack) { Text(backLabel) }
         Spacer(Modifier.weight(1f))
-        feedback?.invoke()
+        feedback()
         Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
         }

@@ -38,12 +38,10 @@ import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
-import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
-import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.progress.stepIds
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
@@ -57,23 +55,20 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
- * Тема опытов: стартовый экран (о чём тема, какие опыты) и по странице на опыт ([TopicPage]).
- * Все опыты темы — страницы одного экрана с общим scope. Пока опыт идёт, кнопка ждёт его конца; уход со страницы
+ * Урок: стартовый экран (о чём урок, какие шаги) и по странице на шаг ([TopicPage]) — карточку ленты ([feed]) или опыт.
+ * Все опыты урока — страницы одного экрана с общим scope. Пока опыт идёт, кнопка ждёт его конца; уход со страницы
  * идущего опыта останавливает его, уход с экрана отменяет всё. Решения — в [ExperimentsScreenState], [TopicProgress]
  * и [shkurko.lab.coroutines.core.engine.run.ExperimentControl]; здесь — раскладка.
  *
  * @param initialStep с какого шага открыть (с нуля: ссылка с карточки теории, «назад» из следующей темы); null —
  *   со стартового экрана.
- * @param onNextTopic к следующей теме — кнопка на последнем опыте; null — «К темам».
+ * @param onNextTopic к следующей теме — кнопка на последнем шаге; null — за темой финал ([courseEnd]).
  * @param onPreviousTopic жест «назад» со стартового экрана — к последнему шагу прошлой темы; null — [onBack].
- * @param allTopics все темы опытов — для процента в финале (жест «вперёд» на последнем опыте последней темы).
- * @param onOpenTheory «Повторить теорию» в финале опытов; null — кнопки нет.
  * @param feedback кнопка отзыва об опыте в нижней панели (опыт, его номер в теме и текст вкладки «Код»); рисует её приложение.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
- * @param kind подписи раздела: «Опыты» или «Уроки».
- * @param feed лента урока — карточки теории между опытами; null — только опыты.
+ * @param feed лента урока — карточки теории между опытами.
+ * @param courseEnd финал курса за последней темой — и жестом, и кнопкой.
  * @param onPageShow открылась страница — урок по нему замеряет время на шагах.
- * @param courseEnd свой финал раздела за последней темой (уроки) — и жестом, и кнопкой; null — финал опытов.
  */
 @Composable
 fun ExperimentsScreen(
@@ -81,21 +76,18 @@ fun ExperimentsScreen(
     topicCount: Int,
     progress: ExperimentProgress,
     onBack: () -> Unit,
+    feed: LessonFeed,
+    courseEnd: @Composable (onDismiss: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
     initialStep: Int? = null,
     onNextTopic: (() -> Unit)? = null,
     onPreviousTopic: (() -> Unit)? = null,
-    allTopics: List<ExperimentTopic> = listOf(topic),
-    onOpenTheory: (() -> Unit)? = null,
     onHome: (() -> Unit)? = null,
     feedback: (@Composable (experiment: Experiment, number: Int, code: String) -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
-    kind: TopicKind = TopicKind.Experiments,
-    feed: LessonFeed? = null,
     onPageShow: (TopicPage) -> Unit = {},
-    courseEnd: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -103,10 +95,12 @@ fun ExperimentsScreen(
     val codes = rememberExperimentCodes(topic, experiments)
     val snapshot by runner.tracer.snapshot.collectAsStateWithLifecycle()
     val allProgress by progress.progress.collectAsStateWithLifecycle()
-    val pages = remember(feed, experiments) { feed?.pages ?: TopicPages.of(experiments.size) }
-    val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed?.cardIds.orEmpty()) }
-    val topicProgress = remember(allProgress, stepIds) { TopicProgress(topic.number, stepIds, allProgress, kind.step) }
-    val exits = TopicExits.of(onBack, onNextTopic, onPreviousTopic, kind, hasOwnEnd = courseEnd != null)
+    val pages = remember(feed) { feed.pages }
+    val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed.cardIds) }
+    val topicProgress = remember(allProgress, stepIds) {
+        TopicProgress(topic.number, stepIds, allProgress, LessonLabels.STEP)
+    }
+    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic)
     val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialStep), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
@@ -127,11 +121,11 @@ fun ExperimentsScreen(
         overline = if (landscape) {
             null
         } else {
-            { TopicPath(topic, kind, page, onBack) { state.toPage(TopicPage.Intro) } }
+            { TopicPath(topic, page, onBack) { state.toPage(TopicPage.Intro) } }
         },
         titleContent = {
             val step = stepKind(page, experiments, feed)
-            StepTitle(pageTitle(page, kind, topic, pages, step), step)
+            StepTitle(pageTitle(page, topic, pages, step), step)
         },
         onBack = onBack,
         actions = {
@@ -155,7 +149,6 @@ fun ExperimentsScreen(
                 TopicPageContent(pages.at(pagerIndex), feed, { pages.numberOf(topic.number, it) }, intro = {
                     ExperimentTopicIntro(
                         topic,
-                        kind,
                         topicCount,
                         pages.steps.map { stepLabel(it, experiments, feed) },
                         topicProgress,
@@ -176,12 +169,17 @@ fun ExperimentsScreen(
             }
             val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> IntroBottomBar(onBack, kind.toList, topicProgress.startLabel, feed?.introFeedback) {
+                TopicPage.Intro -> IntroBottomBar(
+                    onBack,
+                    LessonLabels.TO_LIST,
+                    topicProgress.startLabel,
+                    feed.introFeedback,
+                ) {
                     state.start(topicProgress)
                 }
 
                 is TopicPage.Card -> CardPageBar(state, landscape, { state.next(topicProgress) }, nextKind) {
-                    feed?.cardFeedback?.invoke(page.index)
+                    feed.cardFeedback(page.index)
                 }
 
                 is TopicPage.Experiment -> {
@@ -207,7 +205,7 @@ fun ExperimentsScreen(
     if (confirmReset) {
         ResetExperimentsDialog(
             title = "Сбросить прогресс темы?",
-            text = kind.resetText(topic.title),
+            text = LessonLabels.resetText(topic.title),
             onReset = {
                 progress.reset(topic.number)
                 onReset()
@@ -216,37 +214,25 @@ fun ExperimentsScreen(
             onDismiss = { confirmReset = false },
         )
     }
-    if (state.courseEnd) {
-        val dismiss = { state.courseEnd = false }
-        courseEnd?.invoke(dismiss) ?: ExperimentsEndDialog(
-            percent = allTopics.map { TopicProgress(it.number, it.experimentIds, allProgress) }.percent(),
-            onOpenTheory = onOpenTheory,
-            onOpenTopics = onBack,
-            onDismiss = dismiss,
-        )
-    }
+    if (state.courseEnd) courseEnd { state.courseEnd = false }
 }
 
 /** Содержимое страницы pager: стартовый экран ([intro]), карточка урока (рисует [feed]) или опыт ([experiment]). */
 @Composable
 private fun TopicPageContent(
     page: TopicPage,
-    feed: LessonFeed?,
+    feed: LessonFeed,
     numberOf: (TopicPage) -> String,
     intro: @Composable () -> Unit,
     experiment: @Composable (TopicPage.Experiment) -> Unit,
 ) = when (page) {
     TopicPage.Intro -> intro()
 
-    is TopicPage.Card -> if (feed != null) {
-        // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве
-        Box(Modifier.fillMaxSize()) {
-            feed.card(page.index)
-            val number = numberOf(page)
-            PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
-        }
-    } else {
-        Unit
+    // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве
+    is TopicPage.Card -> Box(Modifier.fillMaxSize()) {
+        feed.card(page.index)
+        val number = numberOf(page)
+        PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
     }
 
     is TopicPage.Experiment -> experiment(page)

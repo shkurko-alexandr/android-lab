@@ -2,7 +2,7 @@
 
 Модуль `coroutines/modules/lessons`: `model` — `Lesson`, `LessonStep`, `LessonModule`; `content` — `lessonModules`
 (по файлу на модуль); `ui` — `LessonModulesScreen`, `LessonModuleScreen`, `LessonFeedScreen`; лента —
-`ExperimentsScreen` с `LessonFeed` и `TopicKind.Lesson` (`core-engine`, [experiments.md](experiments.md)).
+`ExperimentsScreen` с `LessonFeed` и `LessonLabels` (`core-engine`, [experiments.md](experiments.md)).
 План курса и принципы — `coroutines/docs/LESSONS_PLAN.md`. С 0.43 — главный раздел курса: теория стала «На практике»
 (без дублей уроков), опыты открываются только из уроков и справочника ([reference.md](reference.md)).
 

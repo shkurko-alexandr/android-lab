@@ -9,61 +9,23 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 
 /**
- * Подписи экрана темы: раздел «Опыты» (тема из опытов) или «Уроки» (лента из карточек и опытов).
- * [section] — первый шаг пути в шапке, [listTitle] — заголовок списка тем,
- * [topicWord] — «Тема 5» / «Урок 1», [toList] — кнопка стартового экрана,
- * [step] — как называть шаг: «Продолжить: опыт 2», «8 шагов»; [hint] — подсказка над списком тем.
+ * Подписи экрана урока: [title] — раздел (первый шаг пути в шапке, заголовок списка), [topicWord] — «Урок 1»,
+ * [toList] — кнопка стартового экрана, [step] — как называть шаг: «8 шагов»; [hint] — подсказка над списком.
  */
-enum class TopicKind(
-    val section: String,
-    val listTitle: String,
-    val topicWord: String,
-    val toList: String,
-    val step: String,
-    val steps2to4: String,
-    val stepsMany: String,
-    val hint: String,
-) {
-    Experiments(
-        "Опыты",
-        "Опыты",
-        "Тема",
-        "К темам",
-        "опыт",
-        "опыта",
-        "опытов",
-        "Запусти код и смотри на таймлайн: что выполняется, что ждёт, на каком потоке.",
-    ),
-    Lesson(
-        "Уроки",
-        "Уроки",
-        "Урок",
-        "К урокам",
-        "шаг",
-        "шага",
-        "шагов",
-        "Теория и опыты одной лентой — прочитал карточку, тут же проверил на таймлайне.",
-    ),
-    ;
+object LessonLabels {
+    const val TITLE = "Уроки"
+    const val TOPIC_WORD = "Урок"
+    const val TO_LIST = "К урокам"
+    const val STEP = "шаг"
+    const val STEPS_2_TO_4 = "шага"
+    const val STEPS_MANY = "шагов"
+    const val HINT = "Теория и опыты одной лентой — прочитал карточку, тут же проверил на таймлайне."
+    const val RESET_ALL_TITLE = "Сбросить прогресс уроков?"
+    const val RESET_ALL_TEXT = "Все уроки снова станут непройденными, а прошлые оценки их карточек и опытов — забытыми."
 
-    /** Подтверждение сброса всех тем: заголовок и текст. */
-    val resetAllTitle: String
-        get() = when (this) {
-            Experiments -> "Сбросить прогресс опытов?"
-            Lesson -> "Сбросить прогресс уроков?"
-        }
-
-    val resetAllText: String
-        get() = when (this) {
-            Experiments -> "Все опыты снова станут непройденными, а прошлые оценки опытов — забытыми."
-            Lesson -> "Все уроки снова станут непройденными, а прошлые оценки их карточек и опытов — забытыми."
-        }
-
-    /** Текст подтверждения сброса темы: пройденное и прошлые оценки. */
-    fun resetText(title: String): String = when (this) {
-        Experiments -> "Опыты темы \"$title\" снова станут непройденными, а прошлые оценки — забытыми."
-        Lesson -> "Карточки и опыты урока \"$title\" снова станут непройденными, а прошлые оценки — забытыми."
-    }
+    /** Текст подтверждения сброса урока: пройденное и прошлые оценки. */
+    fun resetText(title: String): String =
+        "Карточки и опыты урока \"$title\" снова станут непройденными, а прошлые оценки — забытыми."
 }
 
 /**
@@ -84,34 +46,26 @@ class LessonFeed(
 }
 
 /**
- * Название в шапке: на стартовом экране — «Тема 5»; на шаге урока — номер и что сделать ([step]): «10.3 · Запусти»;
- * в теме опытов — «Опыт 5.2». Вид шага показывает значок рядом, название опыта стоит на его странице.
+ * Название в шапке: на стартовом экране — «Урок 10»; на шаге — номер и что сделать ([step]): «10.3 · Запусти».
+ * Вид шага показывает значок рядом, название опыта стоит на его странице.
  */
-internal fun pageTitle(
-    page: TopicPage,
-    kind: TopicKind,
-    topic: ExperimentTopic,
-    pages: TopicPages,
-    step: StepKind?,
-): String = when (page) {
-    TopicPage.Intro -> "${kind.topicWord} ${topic.number}"
+internal fun pageTitle(page: TopicPage, topic: ExperimentTopic, pages: TopicPages, step: StepKind?): String =
+    when (page) {
+        TopicPage.Intro -> "${LessonLabels.TOPIC_WORD} ${topic.number}"
 
-    is TopicPage.Experiment, is TopicPage.Card -> {
-        val number = pages.numberOf(topic.number, page)
-        when (kind) {
-            TopicKind.Experiments -> "${kind.step.replaceFirstChar { it.uppercase() }} $number"
-            TopicKind.Lesson -> "$number · ${checkNotNull(step).action}"
-        }
+        is TopicPage.Experiment, is TopicPage.Card -> "${pages.numberOf(
+            topic.number,
+            page,
+        )} · ${checkNotNull(step).action}"
     }
-}
 
 /** Вид страницы для значка в шапке; у стартового экрана его нет. */
-internal fun stepKind(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): StepKind? =
+internal fun stepKind(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed): StepKind? =
     if (page == TopicPage.Intro) null else stepLabel(page, experiments, feed).kind
 
 /** Вид и название шага — для списка стартового экрана и значка в шапке. */
-internal fun stepLabel(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed?): StepLabel = when (page) {
+internal fun stepLabel(page: TopicPage, experiments: List<Experiment>, feed: LessonFeed): StepLabel = when (page) {
     is TopicPage.Experiment -> StepLabel(StepKind.Experiment, experiments[page.index].title)
-    is TopicPage.Card -> checkNotNull(feed).cardLabels[page.index]
+    is TopicPage.Card -> feed.cardLabels[page.index]
     TopicPage.Intro -> error("стартовый экран — не шаг")
 }

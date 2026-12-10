@@ -64,7 +64,7 @@ internal class ExperimentsScreenState(
     var finishing by mutableStateOf(false)
         private set
 
-    /** Жестом дошли до конца последней темы — открыт финал опытов. */
+    /** Дошли до конца последней темы — открыт финал курса. */
     var courseEnd by mutableStateOf(false)
 
     /** Вкладка, которую выбрали; на опыте без неё показывается [tabOn]. */
@@ -106,7 +106,7 @@ internal class ExperimentsScreenState(
 
     fun previous() = move(pager.currentPage - 1)
 
-    fun next(progress: TopicProgress) = if (isLast) finish(progress, byGesture = false) else move(pager.currentPage + 1)
+    fun next(progress: TopicProgress) = if (isLast) finish(progress) else move(pager.currentPage + 1)
 
     fun start(progress: TopicProgress) {
         scope.launch { pager.scrollToPage(pages.indexOf(pages.steps[progress.startStep])) }
@@ -120,12 +120,12 @@ internal class ExperimentsScreenState(
         PageMove.PreviousPage -> previous()
         PageMove.NextPage -> move(pager.currentPage + 1)
         PageMove.PreviousTopic -> exits().toPrevious()
-        PageMove.NextTopic -> finish(progress, byGesture = true)
+        PageMove.NextTopic -> finish(progress)
     }
 
-    private fun finish(progress: TopicProgress, byGesture: Boolean) {
+    private fun finish(progress: TopicProgress) {
         when {
-            !progress.allRan -> exits().toNext(byGesture) { courseEnd = true }
+            !progress.allRan -> exits().toNext { courseEnd = true }
 
             finishing -> Unit
 
@@ -133,8 +133,8 @@ internal class ExperimentsScreenState(
                 finishing = true
                 scope.launch {
                     delay(FINISH_FLASH_MS)
-                    exits().toNext(byGesture) { courseEnd = true }
-                    // за последней темой экран остаётся (финал опытов) — полоса снова показывает прогресс
+                    exits().toNext { courseEnd = true }
+                    // за последней темой экран остаётся (финал курса) — полоса снова показывает прогресс
                     finishing = false
                 }
             }
@@ -147,35 +147,17 @@ internal class ExperimentsScreenState(
 }
 
 /**
- * Куда уходят из темы: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад;
- * [hasCourseEnd] — за последней темой жест открывает финал (у опытов), иначе ведёт назад (у уроков).
+ * Куда уходят из темы: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад.
+ * За последней темой и жест, и кнопка «Далее» открывают финал: курс кончается, это не «к списку».
  */
 internal class TopicExits(
     val back: () -> Unit,
     val nextTopic: (() -> Unit)?,
     val previousTopic: (() -> Unit)?,
-    val hasCourseEnd: Boolean = true,
-    /** Финал и по кнопке «Далее», а не только жестом: за последним уроком курс кончается, это не «к списку». */
-    val endOnButton: Boolean = false,
 ) {
     /** Назад со стартового экрана: в прошлую тему, у первой — назад из темы. */
     fun toPrevious() = previousTopic?.invoke() ?: back()
 
-    /** Дальше из темы: в следующую; за последней жест открывает финал ([courseEnd]), кнопка — назад к темам. */
-    fun toNext(byGesture: Boolean, courseEnd: () -> Unit) = when {
-        nextTopic != null -> nextTopic.invoke()
-        hasCourseEnd && (byGesture || endOnButton) -> courseEnd()
-        else -> back()
-    }
-
-    companion object {
-        /** Финал есть у опытов (жестом) и у раздела со своим финалом — уроков (и кнопкой). */
-        fun of(
-            back: () -> Unit,
-            nextTopic: (() -> Unit)?,
-            previousTopic: (() -> Unit)?,
-            kind: TopicKind,
-            hasOwnEnd: Boolean,
-        ) = TopicExits(back, nextTopic, previousTopic, kind == TopicKind.Experiments || hasOwnEnd, hasOwnEnd)
-    }
+    /** Дальше из темы: в следующую, за последней — финал ([courseEnd]). */
+    fun toNext(courseEnd: () -> Unit) = nextTopic?.invoke() ?: courseEnd()
 }

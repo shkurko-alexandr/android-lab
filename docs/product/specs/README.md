@@ -37,7 +37,7 @@
 | шаг | `ExperimentStep`, `steps`, `Experiment.STEPS_MAX` | одно нажатие кнопки опыта | `ExperimentAction`, «действие» |
 | «Где посмотреть вживую» | `ExperimentTopicLink`, `experimentTopic(N, focus)` / `lessonLink(N, focus)`, поле карточки `experiments`, `TheoryLinks` | ссылка с карточки на тему опытов N или урок N | `experimentTopic(N, focus)` |
 | — | урок: папка `experiments/lNN_*` (модуль `:experiments`) | единица репозитория: README, логика, тесты, playground, опыты | — |
-| Уроки | модуль `:lessons` (`model`, `content`, `ui`): `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `TopicKind.Lesson` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
+| Уроки | модуль `:lessons` (`model`, `content`, `ui`): `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `LessonLabels` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
 | утверждение | `Claim`, `Lesson.claims`, `LessonStep.serves`, `StepRole` | проверяемая мысль урока и роль шага для неё: объяснение, показ, перенос ([METHOD.md](../content/METHOD.md)) | — |
 | конфиг курса | `CourseConfig`, `RemoteConfig` (`lab-kit/config`), `config.json` | параметры на Диске, которые читают и раздаваемые версии ([updates.md](updates.md)) | — |
 | модуль (уроков) | `LessonModule`, `lessonModules`, `LessonModulesScreen`, `LessonModuleScreen`, `Route.LessonModule` | уроки на одну большую тему, как раздел теории; номер с 0 | — |

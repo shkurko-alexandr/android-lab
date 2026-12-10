@@ -5,9 +5,11 @@ import org.junit.jupiter.api.Test
 
 class TopicPageTest {
 
+    private val threeExperiments = TopicPages(List(3) { TopicPage.Experiment(it) })
+
     @Test
     fun pagerPageZeroIsIntroAndExperimentsFollow() {
-        val pages = TopicPages.of(3)
+        val pages = threeExperiments
         assertEquals(TopicPage.Intro, pages.at(0))
         assertEquals(TopicPage.Experiment(0), pages.at(1))
         assertEquals(3, pages.indexOf(TopicPage.Experiment(2)))
@@ -16,7 +18,7 @@ class TopicPageTest {
 
     @Test
     fun cardLinkOpensExperimentAndUnknownIndexOpensIntro() {
-        val pages = TopicPages.of(3)
+        val pages = threeExperiments
         assertEquals(TopicPage.Intro, pages.link(null))
         assertEquals(TopicPage.Experiment(1), pages.link(1))
         assertEquals(TopicPage.Intro, pages.link(7))
@@ -34,7 +36,6 @@ class TopicPageTest {
     fun pageNumberCountsCardsAndExperimentsTogetherInLesson() {
         val pages = TopicPages(listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1)))
         assertEquals(listOf("7.1", "7.2", "7.3"), pages.steps.map { pages.numberOf(7, it) })
-        assertEquals("3.2", TopicPages.of(3).numberOf(3, TopicPage.Experiment(1)), "в теме опытов шаг — опыт")
     }
 
     @Test

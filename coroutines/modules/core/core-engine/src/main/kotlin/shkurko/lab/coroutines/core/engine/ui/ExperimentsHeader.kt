@@ -30,12 +30,11 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 @Composable
 internal fun TopicPath(
     topic: ExperimentTopic,
-    kind: TopicKind,
     page: TopicPage,
     onBack: () -> Unit,
     toTopic: () -> Unit,
 ) {
-    val crumbs = listOf(Crumb(kind.section, onBack))
+    val crumbs = listOf(Crumb(LessonLabels.TITLE, onBack))
     PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 

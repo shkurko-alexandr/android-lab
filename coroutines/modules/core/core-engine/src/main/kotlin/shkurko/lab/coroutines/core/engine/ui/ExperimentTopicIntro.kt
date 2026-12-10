@@ -41,7 +41,6 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 @Composable
 internal fun ExperimentTopicIntro(
     topic: ExperimentTopic,
-    kind: TopicKind,
     topicCount: Int,
     steps: List<StepLabel>,
     progress: TopicProgress,
@@ -61,7 +60,7 @@ internal fun ExperimentTopicIntro(
         ) {
             Column {
                 Text(
-                    "${kind.topicWord} ${topic.number} из $topicCount",
+                    "${LessonLabels.TOPIC_WORD} ${topic.number} из $topicCount",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -88,7 +87,14 @@ internal fun ExperimentTopicIntro(
             )
             Column {
                 Text(
-                    plural(steps.size, kind.step, kind.steps2to4, kind.stepsMany).replaceFirstChar { it.uppercase() } +
+                    plural(
+                        steps.size,
+                        LessonLabels.STEP,
+                        LessonLabels.STEPS_2_TO_4,
+                        LessonLabels.STEPS_MANY,
+                    ).replaceFirstChar {
+                        it.uppercase()
+                    } +
                         " · пройдено ${progress.ranCount}",
                     style = MaterialTheme.typography.labelLarge,
                     color = muted,

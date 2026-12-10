@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
+import shkurko.lab.coroutines.core.engine.ui.LessonLabels
 import shkurko.lab.coroutines.core.engine.ui.ResetExperimentsDialog
-import shkurko.lab.coroutines.core.engine.ui.TopicKind
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.progress
@@ -47,10 +47,9 @@ fun LessonModulesScreen(
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
-    val kind = TopicKind.Lesson
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle(kind.listTitle, modules.flatMap { it.progress(all) }.percent()) },
+        titleContent = { ProgressTitle(LessonLabels.TITLE, modules.flatMap { it.progress(all) }.percent()) },
         onBack = onBack,
         actions = {
             IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
@@ -69,7 +68,7 @@ fun LessonModulesScreen(
         ) {
             item {
                 Text(
-                    "${kind.hint} Модули идут от простого к сложному.",
+                    "${LessonLabels.HINT} Модули идут от простого к сложному.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),
@@ -94,8 +93,8 @@ fun LessonModulesScreen(
 
     if (confirmReset) {
         ResetExperimentsDialog(
-            title = kind.resetAllTitle,
-            text = kind.resetAllText,
+            title = LessonLabels.RESET_ALL_TITLE,
+            text = LessonLabels.RESET_ALL_TEXT,
             onReset = {
                 progress.resetAll()
                 onReset()
