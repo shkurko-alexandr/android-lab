@@ -15,7 +15,9 @@ Android-разработчик, который пишет на Kotlin, но ко
 - функции, классы, `val` / `var`, `null` и `?.`;
 - лямбды и функции с лямбдой последним аргументом (`repeat(3) { … }`, `list.map { … }`);
 - `try` / `catch` / `finally`, исключения;
-- коллекции: `List`, `Map`, `forEach`, `map`, `filter`.
+- коллекции: `List`, `Map`, `forEach`, `map`, `filter`;
+- то, чем каждый день пишут в стабильном Kotlin, даже свежее: явное поле свойства
+  (`val count: StateFlow<Int>` + `field = MutableStateFlow(0)`, Kotlin 2.4). Редкие возможности языка — не база.
 
 **Android**
 - экран (Activity или Fragment) и обработчик нажатия;
