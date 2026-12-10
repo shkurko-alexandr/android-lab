@@ -12,15 +12,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -31,50 +27,38 @@ import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.kit.designsystem.component.CounterText
+import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Уроки модуля с прогрессом «пройдено N из M», как разделы теории.
- * [onReset] — после сброса прогресса всех тем (приложение забывает отзывы на опыты).
- * [stepIds] — шаги темы для прогресса: у опытов — опыты, у урока — ещё и карточки.
- * Уроки одного модуля — тот же экран: [title] и [hint] модуля, [overline] — путь к списку модулей, без сброса
- * ([canReset]): он сбросил бы все модули. [onHome] — домик в шапке, null — без него.
+ * Уроки модуля ([title], [hint]) с прогрессом «пройдено N из M», как разделы теории; путь наверху — к списку модулей.
+ * [stepIds] — шаги урока для прогресса: карточки и опыты. Сброса здесь нет: он сбросил бы все модули — он на их списке.
  */
 @Composable
 fun ExperimentTopicsScreen(
     topics: List<ExperimentTopic>,
+    stepIds: (ExperimentTopic) -> List<String>,
+    title: String,
+    hint: String,
     progress: ExperimentProgress,
     onBack: () -> Unit,
+    onHome: () -> Unit,
     onOpen: (ExperimentTopic) -> Unit,
     modifier: Modifier = Modifier,
-    onReset: () -> Unit = {},
-    stepIds: (ExperimentTopic) -> List<String> = { it.experimentIds },
-    title: String = LessonLabels.TITLE,
-    hint: String = LessonLabels.HINT,
-    overline: (@Composable () -> Unit)? = null,
-    canReset: Boolean = true,
-    onHome: (() -> Unit)? = null,
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
-    var confirmReset by remember { mutableStateOf(false) }
     val percent = topics.map { TopicProgress(it.number, stepIds(it), all) }.percent()
     LabScaffold(
         modifier = modifier,
         titleContent = { ProgressTitle(title, percent) },
         onBack = onBack,
-        overline = overline,
-        actions = {
-            HomeButton(onHome)
-            if (canReset) {
-                IconButton(onClick = { confirmReset = true }, enabled = !all.isEmpty) {
-                    Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
-                }
-            }
-        },
+        overline = { PathLine(listOf(Crumb(LessonLabels.TITLE, onBack))) },
+        actions = { HomeButton(onHome) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
@@ -97,18 +81,6 @@ fun ExperimentTopicsScreen(
                 ExperimentTopicCard(topic, TopicProgress(topic.number, stepIds(topic), all)) { onOpen(topic) }
             }
         }
-    }
-
-    if (confirmReset) {
-        ResetExperimentsDialog(
-            title = LessonLabels.RESET_ALL_TITLE,
-            text = LessonLabels.RESET_ALL_TEXT,
-            onReset = {
-                progress.resetAll()
-                onReset()
-            },
-            onDismiss = { confirmReset = false },
-        )
     }
 }
 

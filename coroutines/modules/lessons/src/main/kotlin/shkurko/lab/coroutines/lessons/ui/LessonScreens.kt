@@ -21,7 +21,6 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
-import shkurko.lab.coroutines.core.engine.ui.LessonLabels
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -32,8 +31,6 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
-import shkurko.lab.kit.designsystem.component.Crumb
-import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
@@ -48,15 +45,13 @@ import shkurko.lab.kit.theory.TheoryCardView
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
     ExperimentTopicsScreen(
         topics = module.lessons.map { it.topic },
-        progress = progress,
-        onBack = nav::back,
-        onOpen = { nav.open(Route.Lesson(it.number)) },
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
         title = module.title,
         hint = module.subtitle,
-        overline = { PathLine(listOf(Crumb(LessonLabels.TITLE, nav::back))) },
-        canReset = false,
+        progress = progress,
+        onBack = nav::back,
         onHome = { nav.backTo(Route.Home) },
+        onOpen = { nav.open(Route.Lesson(it.number)) },
     )
 }
 
