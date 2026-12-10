@@ -27,8 +27,8 @@ import shkurko.lab.kit.shell.Route
  */
 @Composable
 fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modifier = Modifier) {
-    val allLessons by lessonProgress.progress.collectAsStateWithLifecycle()
-    val lessonSteps = lessons.map { it.progress(allLessons) }
+    val allProgress by lessonProgress.progress.collectAsStateWithLifecycle()
+    val lessonSteps = lessons.map { it.progress(allProgress) }
     LabHomeScreen(
         modifier = modifier,
         title = "Coroutines Lab",

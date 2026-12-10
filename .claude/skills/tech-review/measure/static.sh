@@ -52,7 +52,9 @@ find "$SRC" -name '*.kt' -exec wc -l {} + | awk '$2 != "total" && $1 > 400 {n=sp
 # Структурные метрики обзора «имена и границы» 2026-10-31 — по всему курсу и lab-kit, не только по модулю
 cd "$ROOT" || exit 1
 CODE=$(find "$COURSE/app" "$COURSE/modules" lab-kit -name '*.kt' -not -path '*/build/*')
-OLD='Scenario|ExperimentAction|PracticeReader|LessonCatalog|LessonLink|LessonEnv|LessonRunners?|LessonsScreen|LessonScreen|TopicReader|PartsScreen|TopicsScreen|CardsScreen|allLessons|plannedLessons|[A-Z][A-Za-z]+Lesson|scenarios?|lessonCount'
+# Имена тем опытов до обзора «имена и границы» 2026-10-31. «Урок» с тех пор — живое понятие (LessonCatalog,
+# CourseLesson), поэтому общего шаблона «…Lesson» здесь нет: только имена, которых в коде быть не должно.
+OLD='Scenario|ExperimentAction|PracticeReader|LessonLink|LessonEnv|LessonRunners?|LessonsScreen|LessonScreen|TopicReader|PartsScreen|TopicsScreen|CardsScreen|allLessons|scenarios?|lessonCount'
 echo "прежних имён в коде: $(grep -ohwE "$OLD|lesson\(" $CODE | wc -l | tr -d ' ')"
 python3 -I - "$COURSE" $CODE <<'PY2'
 import re, sys, collections
