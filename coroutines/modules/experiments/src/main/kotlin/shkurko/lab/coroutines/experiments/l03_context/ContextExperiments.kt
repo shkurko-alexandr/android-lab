@@ -24,9 +24,10 @@ val contextExperiments = ExperimentTopic(
             Experiment(
                 id = "context-elements",
                 title = "До launch и после",
-                description = "Контекст ctx собрали сами: в нём один элемент — имя \"feed\". Опыт ищет в нём Job, " +
-                    "потом запускает корутину с этим контекстом и ищет Job уже в ней. Найдётся ли Job до " +
-                    "launch и внутри корутины? Предскажи и запусти.",
+                description = "Проверим, где есть `Job`: в контексте, который собрали сами, или в контексте " +
+                    "запущенной корутины. `ctx` — наш контекст, в нём только имя feed. Опыт ищет `Job` в `ctx`, " +
+                    "потом запускает с ним корутину feed и ищет `Job` в ней.\n" +
+                    "Предскажи: найдётся ли `Job` до `launch` и внутри корутины?",
                 timeline = null,
             ) {
                 val ctx = CoroutineName("feed")
@@ -42,10 +43,10 @@ val contextExperiments = ExperimentTopic(
                 id = "inheritance",
                 title = "Дети корутины feed",
                 logThreads = true,
-                description = "Корутина \"feed\" идёт на Default и запускает двух детей: первому в launch не " +
-                    "передали ничего, второму — имя \"img\". Потоки Default в логе — worker-N, номер у каждой " +
-                    "корутины может быть свой. Что из контекста \"feed\" достанется каждому: имя, диспетчер, " +
-                    "Job? Предскажи и запусти.",
+                description = "Проверим, что ребёнок получает из контекста родителя. Корутина feed идёт на " +
+                    "`Default` и запускает двух детей: первому в `launch` не передали ничего, второму — имя img. " +
+                    "Потоки `Default` в логе — worker-N, номер может меняться.\n" +
+                    "Предскажи: что каждый ребёнок получит от feed — имя, диспетчер, `Job`?",
                 timeline = null,
             ) {
                 val feed = Dispatchers.Default +
