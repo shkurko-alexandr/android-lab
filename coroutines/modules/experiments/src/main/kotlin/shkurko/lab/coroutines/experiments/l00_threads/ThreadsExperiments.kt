@@ -20,9 +20,10 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "main-freeze",
                 title = "Sleep на main",
-                description = "Нажали «Открыть», а «чтение файла» — Thread.sleep(2000) — идёт прямо на главном " +
-                    "потоке. Пульс main стоит: кадры не рисуются, касания не доходят. Таймлайн появится, только " +
-                    "когда main освободится — рисовать его тоже некому.",
+                description = "Проверим, что видит человек, когда долгая работа идёт на главном потоке. Нажали " +
+                    "\"Открыть\", и main читает файл — чтение изображает `Thread.sleep(2000)`. Пульс main отмечает " +
+                    "каждый кадр. Запусти и сразу коснись экрана.\n" +
+                    "Предскажи: что будет с пульсом и с касанием эти 2s?",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -35,8 +36,9 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "anr",
                 title = "ANR вживую",
-                description = "Главный поток уснёт на 12s. Сразу коснись заголовка: касание будет ждать, и через " +
-                    "~5s система покажет «Приложение не отвечает» — это ANR. «Подождать» — диалог уйдёт сам.",
+                description = "Проверим, как система поступает с приложением, которое не отвечает. main уснёт на " +
+                    "12s. Запусти, сразу коснись заголовка и жди; появится диалог — выбери \"Подождать\".\n" +
+                    "Предскажи: через сколько секунд система вмешается и что предложит?",
                 timeline = Timeline(mainPulse = true, startWindow = 13.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -49,9 +51,10 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "one-thread-queue",
                 title = "Очередь на поток",
-                description = "Три запроса по 1s отдали одному фоновому потоку loader. Thread.sleep — " +
-                    "блокирующий вызов: пока запрос ждёт ответа, поток занят, и следующий стоит в очереди. " +
-                    "Всё заняло ~3s, а процессор при этом почти не работал.",
+                description = "Проверим, может ли поток делать другую работу, пока блокирующий вызов ждёт. Три " +
+                    "запроса отдали одному фоновому потоку loader. Каждый ждёт ответа 1s — ожидание изображает " +
+                    "`Thread.sleep`.\n" +
+                    "Предскажи: сколько займут все три запроса?",
                 timeline = Timeline(startWindow = 4.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -68,9 +71,9 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "cpu-pool",
                 title = "Вычисления на ядрах",
-                description = "Фильтр для фото — секунда работы процессора. Пул потоков — по числу ядер, фото " +
-                    "на два больше. Одновременно считают столько, сколько ядер; два последних ждут свободного " +
-                    "потока. Больше потоков не ускорит — ядер не прибавится.",
+                description = "Проверим, сколько вычислений пул потоков ведёт разом. Фильтр для фото — секунда " +
+                    "работы процессора. Потоков cpu в пуле столько, сколько ядер, а фото на два больше.\n" +
+                    "Предскажи: сколько фото считаются одновременно и что станет с двумя лишними?",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
@@ -92,9 +95,10 @@ val threadsExperiments = ExperimentTopic(
             Experiment(
                 id = "back-to-main",
                 title = "Обратно на main",
-                description = "Фоновый поток loader «загружает» 1s. Показать результат можно только с главного " +
-                    "потока: runOnUiThread кладёт эту работу в очередь main. В логе видно, на каком потоке " +
-                    "каждая строка.",
+                description = "Проверим, как результат фоновой работы попадает на экран. Фоновый поток loader " +
+                    "\"загружает\" снимок, а показать его можно только с main. Имя потока стоит в начале строки " +
+                    "лога.\n" +
+                    "Предскажи: на каком потоке окажется каждая строка?",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,

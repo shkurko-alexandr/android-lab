@@ -75,10 +75,6 @@ private val whyScreenFreezes = Lesson(
         Experiment(
             0,
             "main-freeze",
-            description = "Проверим, что видит человек, когда долгая работа идёт на главном потоке. Нажали " +
-                "\"Открыть\", и main читает файл — чтение изображает `Thread.sleep(2000)`. Пульс main отмечает " +
-                "каждый кадр. Запусти и сразу коснись экрана.\n" +
-                "Предскажи: что будет с пульсом и с касанием эти 2s?",
             serves = listOf(mainThreadIsOne),
         ),
         Card(
@@ -99,9 +95,6 @@ private val whyScreenFreezes = Lesson(
         Experiment(
             0,
             "anr",
-            description = "Проверим, как система поступает с приложением, которое не отвечает. main уснёт на " +
-                "12s. Запусти, сразу коснись заголовка и жди; появится диалог — выбери \"Подождать\".\n" +
-                "Предскажи: через сколько секунд система вмешается и что предложит?",
             serves = listOf(longWorkJankAnr),
         ),
         Card(
@@ -185,10 +178,6 @@ private val waitOrCompute = Lesson(
         Experiment(
             0,
             "one-thread-queue",
-            description = "Проверим, может ли поток делать другую работу, пока блокирующий вызов ждёт. Три " +
-                "запроса отдали одному фоновому потоку loader. Каждый ждёт ответа 1s — ожидание изображает " +
-                "`Thread.sleep`.\n" +
-                "Предскажи: сколько займут все три запроса?",
             serves = listOf(blockingHoldsThread),
         ),
         Card(
@@ -230,9 +219,6 @@ private val waitOrCompute = Lesson(
         Experiment(
             0,
             "cpu-pool",
-            description = "Проверим, сколько вычислений пул потоков ведёт разом. Фильтр для фото — секунда " +
-                "работы процессора. Потоков cpu в пуле столько, сколько ядер, а фото на два больше.\n" +
-                "Предскажи: сколько фото считаются одновременно и что станет с двумя лишними?",
             serves = listOf(poolSpeedsComputing),
         ),
         Card(
@@ -297,10 +283,6 @@ private val beforeCoroutines = Lesson(
         Experiment(
             0,
             "back-to-main",
-            description = "Проверим, как результат фоновой работы попадает на экран. Фоновый поток loader " +
-                "\"загружает\" снимок, а показать его можно только с main. Имя потока стоит в начале строки " +
-                "лога.\n" +
-                "Предскажи: на каком потоке окажется каждая строка?",
             serves = listOf(backgroundAndBack),
         ),
         Card(
