@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import shkurko.lab.kit.config.DriveFolder
 import shkurko.lab.kit.config.httpGet
 
@@ -56,6 +57,7 @@ class Updater(
     }
 
     private val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
+    private val cache = ApkCache(File(context.cacheDir, "updates"))
     private val _state = MutableStateFlow<State>(State.Idle)
     val state: StateFlow<State> = _state.asStateFlow()
 
@@ -85,8 +87,12 @@ class Updater(
         _state.value = if (!manual && result !is State.Available) State.Idle else result
     }
 
-    /** Скачать APK и проверить контрольную сумму; дальше — [install]. */
+    /** Скачать APK и проверить контрольную сумму; уже скачан — взять из кэша. Дальше — [install]. */
     suspend fun download(available: State.Available) {
+        withContext(io) { cache.find(available.meta.sha256) }?.let { cached ->
+            _state.value = State.Ready(cached)
+            return
+        }
         _state.value = State.Downloading(0)
         _state.value = try {
             fetch(available)
@@ -115,12 +121,7 @@ class Updater(
 
             sha256(bytes) != available.meta.sha256 -> State.Failed("Файл скачался с ошибкой (не совпала сумма)")
 
-            else -> State.Ready(
-                File(context.cacheDir, "updates/update.apk").apply {
-                    parentFile?.mkdirs()
-                    writeBytes(bytes)
-                },
-            )
+            else -> State.Ready(withContext(io) { cache.save(bytes) })
         }
     }
 
