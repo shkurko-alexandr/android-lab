@@ -34,10 +34,10 @@ val buildersExperiments = ExperimentTopic(
                 id = "run-blocking",
                 title = "launch и runBlocking",
                 logThreads = true,
-                description =
-                    "Корутина на main. Сначала delay(1s) — пульс main идёт: корутина ждёт, поток свободен. " +
-                        "Потом runBlocking { delay(1s) } — пульс стоит: delay внутри отпускает поток, но сам " +
-                        "runBlocking держит main, пока блок не кончится.",
+                description = "Проверим, держит ли `runBlocking` поток, на котором его вызвали. Корутина button " +
+                    "запущена на main: сначала ждёт секунду через `delay`, потом ещё секунду внутри " +
+                    "`runBlocking { delay(…) }`. Пульс main отмечает каждый кадр.\n" +
+                    "Предскажи: на каком из двух ожиданий пульс остановится?",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(name("button")) {
