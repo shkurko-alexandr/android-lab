@@ -6,31 +6,30 @@ description: Прочитать и разобрать отзывы о карто
 # Отзывы о карточках
 
 Отзывы из приложения уходят в Google-таблицу (см. `docs/setup/FEEDBACK.md`). Таблица открыта по ссылке на чтение;
-ссылка — `feedback.sheetUrl` в `<курс>/local.properties`. Скрипт скачивает CSV-выгрузку таблицы и печатает сводку.
+ссылка — `feedback.sheetUrl` в `<курс>/local.properties`. Скрипт скачивает CSV-выгрузкой лист и печатает сводку.
 У каждого курса своя таблица: `--course coroutines` (по умолчанию) или `--course compose` — во всех командах ниже.
-В таблице лист на вид отзывов и минорную версию: `theory-0.18.X`, `experiments-0.18.X`, все патчи
-версии на одном листе. По умолчанию скрипт читает теорию текущей версии курса (`appVersion` в `<курс>/app/build.gradle.kts`),
-отзывы на опыты CRL — `--kind experiments`, другой лист — `--sheet theory-0.43.X`. Отметка `--mark` ставится на тот же лист.
-**Смотреть все листы курса, а не только текущий:** отзывы на старую версию приходят и после отметки «разобрано» —
-прогнать `--sheet` по каждой версии, что есть в таблице (лишние скрипт отбрасывает «нет в таблице»), и сообщить
-хвосты. Отзывы владельца могут лежать в очереди на телефоне и не дойти до таблицы — `run-as`, `docs/setup/FEEDBACK.md`.
+В таблице два листа: `inbox` — всё неразобранное, всех версий и видов (`kind`: теория, опыты), `archive` — разобранное.
+Отзывы владельца могут лежать в очереди на телефоне и не дойти до таблицы — `run-as`, `docs/setup/FEEDBACK.md`.
 Отзыв на опыт: `topic` — номер темы опытов, `cardId` — код опыта; найти: `grep -rn 'id = "<код>"' coroutines/modules/experiments`.
 Оценка «текст» у опыта — его описание (комментарий на вкладке «Код»), аналогии нет.
 
 ## Как читать
 
 ```bash
-python3 .claude/skills/read-feedback/read_feedback.py              # сводка новых отзывов
-python3 .claude/skills/read-feedback/read_feedback.py --all        # все отзывы
-python3 .claude/skills/read-feedback/read_feedback.py --since 2026-10-20   # с этой даты
-python3 .claude/skills/read-feedback/read_feedback.py --mark       # отметка «разобрано» — после разбора
+python3 .claude/skills/read-feedback/read_feedback.py              # сводка неразобранного (лист inbox)
+python3 .claude/skills/read-feedback/read_feedback.py --since 2026-10-20   # только с этой даты
 python3 .claude/skills/read-feedback/read_feedback.py --raw        # все строки
+python3 .claude/skills/read-feedback/read_feedback.py --archive    # после разбора: показанное — на archive
+python3 .claude/skills/read-feedback/read_feedback.py --archive --keep <cardId>   # кроме отзывов на эту карточку
+python3 .claude/skills/read-feedback/read_feedback.py --sheet archive      # что писали раньше
 python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       # файл с телефона (run-as … cat files/feedback_history.csv)
 ```
 
-Новые — строки ниже последней отметки «разобрано» (строка с `user = review`, `comment = last review`);
-её дописывает `--mark` через тот же Apps Script, что принимает отзывы. Отметок нет — показываются все.
-Строки с `user = Claude` — тестовые, скрипт их пропускает.
+Запуск запоминает показанные строки (`<курс>/build/feedback-shown.json`); `--archive` переносит именно их
+через тот же Apps Script, что принимает отзывы. Пришедшие во время разбора остаются на `inbox`.
+Строки с `user = Claude` — тестовые: в сводку не идут, в архив уходят.
+Скрипт пишет «запусти migrate()» — таблица ещё на старых листах по версиям: шаги — `docs/setup/FEEDBACK.md`,
+«Переход со старых листов».
 Если скрипт пишет про страницу входа — таблица закрыта: подсказать шаги из «Чтение отзывов» в `docs/setup/FEEDBACK.md`.
 
 Колонки `part` и `topic` — коды раздела и темы (`basics`, `cancellation`); найти тему по коду:
@@ -49,8 +48,8 @@ python3 .claude/skills/read-feedback/read_feedback.py --csv путь.csv       #
 3. Общие закономерности: одна тема или раздел проседает, жалобы на одно и то же, разница между людьми.
 4. Хорошие отзывы — коротко, что нравится (чтобы не сломать при правках).
 
-5. Отметку `read_feedback.py --mark` ставить, когда разобранное записано в задачи или исправлено.
-   Следующий запуск покажет только то, что пришло после неё.
+5. `read_feedback.py --archive`, когда разобранное записано в задачи или исправлено. Отзыв, который
+   ещё не решили, куда деть, — оставить: `--keep <cardId>`. На `inbox` должно оставаться только то, что не разобрали.
 
 Правки в карточки **не вносить без согласия владельца** — сначала показать список предложений.
 Отзыв относится к версии `appVersion`: если карточку уже меняли после этой версии, отметить это.
