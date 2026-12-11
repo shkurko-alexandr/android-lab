@@ -54,6 +54,13 @@ naming:
   MatchingDeclarationName:
     active: false # файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу
 style:
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlinx.coroutines.flow.asStateFlow'
+        reason: 'Kotlin 2.4: val x: StateFlow<T> с field = MutableStateFlow(…) — docs/code/KOTLIN.md'
+      - value: 'kotlinx.coroutines.flow.asSharedFlow'
+        reason: 'Kotlin 2.4: val x: SharedFlow<T> с field = MutableSharedFlow(…) — docs/code/KOTLIN.md'
   MultilineLambdaItParameter:
     active: true
   UseLet:

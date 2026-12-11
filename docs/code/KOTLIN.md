@@ -40,6 +40,15 @@ val suspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "�
 scope, колбэки): равенство по полям у них ложное; поэтому detekt `UseDataClass` не включён. Изменяемое — приватно, наружу — `StateFlow`/Compose State.
 Публичный `var` у долгоживущего объекта — признак того, что значение надо передать параметром.
 
+Поток состояния — одно свойство с явным `field` (Kotlin 2.4), а не пара `_state` + `asStateFlow()`:
+```kotlin
+val state: StateFlow<State>
+    field = MutableStateFlow(State())
+```
+Снаружи виден `StateFlow`, внутри класса — `MutableStateFlow`: `state.value = …`, `state.update { }`.
+`asStateFlow`/`asSharedFlow` запрещает detekt `ForbiddenMethodCall`. `Channel` + `receiveAsFlow()` так не
+переписать: `Channel` — не Flow.
+
 Один признак — одно значение: «прочитано» и «где остановился» хранятся раздельно. Производное число считается
 в одном месте: процент в заголовке и галочки — из одной функции. Меняешь хранение или смысл данных — продумай старые
 данные на телефоне: совместимость на 0.X.Y не держим, но поведение должно быть разумным (запасной вариант, а не

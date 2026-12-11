@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
@@ -19,12 +18,12 @@ import kotlinx.coroutines.flow.update
 class ReadProgress(private val store: ProgressStore) {
     constructor(context: Context) : this(SharedPreferencesStore(context.getSharedPreferences("theory_progress", 0)))
 
-    private val _readIds = MutableStateFlow(store.getStringSet(KEY))
-    val readIds: StateFlow<Set<String>> = _readIds.asStateFlow()
+    val readIds: StateFlow<Set<String>>
+        field = MutableStateFlow(store.getStringSet(KEY))
 
     fun markRead(card: TheoryCard) {
-        if (card.id in _readIds.value) return
-        _readIds.update { it + card.id }
+        if (card.id in readIds.value) return
+        readIds.update { it + card.id }
         save()
     }
 
@@ -34,17 +33,17 @@ class ReadProgress(private val store: ProgressStore) {
     fun setLastCard(topic: TheoryTopic, card: TheoryCard): Unit = store.putString(LAST_CARD + topic.id, card.id)
 
     fun reset(part: TheoryPart) {
-        _readIds.update { ids -> ids - part.topics.flatMap { it.cards }.map { it.id }.toSet() }
+        readIds.update { ids -> ids - part.topics.flatMap { it.cards }.map { it.id }.toSet() }
         save()
         part.topics.forEach { store.remove(LAST_CARD + it.id) }
     }
 
     fun resetAll() {
-        _readIds.value = emptySet()
+        readIds.value = emptySet()
         store.clear()
     }
 
-    private fun save() = store.putStringSet(KEY, _readIds.value)
+    private fun save() = store.putStringSet(KEY, readIds.value)
 
     private companion object {
         const val KEY = "read_card_ids"

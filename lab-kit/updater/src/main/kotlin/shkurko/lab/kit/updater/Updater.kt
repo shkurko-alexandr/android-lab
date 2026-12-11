@@ -12,7 +12,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import shkurko.lab.kit.config.DriveFolder
 import shkurko.lab.kit.config.httpGet
@@ -58,12 +57,12 @@ class Updater(
 
     private val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
     private val cache = ApkCache(File(context.cacheDir, "updates"))
-    private val _state = MutableStateFlow<State>(State.Idle)
-    val state: StateFlow<State> = _state.asStateFlow()
+    val state: StateFlow<State>
+        field = MutableStateFlow<State>(State.Idle)
 
     /** Закрыть диалог: вернуться в покой. */
     fun dismiss() {
-        _state.value = State.Idle
+        state.value = State.Idle
     }
 
     /**
@@ -75,7 +74,7 @@ class Updater(
         if (!enabled) return
         val now = System.currentTimeMillis()
         if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
-        if (manual) _state.value = State.Checking
+        if (manual) state.value = State.Checking
         // ловим только сеть: отмена (ушли с экрана) должна пройти дальше, а не стать «нет сети»
         val result = try {
             folder()?.let { latest(it) } ?: State.Failed("Не задана папка обновлений")
@@ -84,17 +83,17 @@ class Updater(
         }
         if (UpdatePolicy.countsAsCheck(result)) prefs.edit { putLong(LAST_CHECK, now) }
         // на старте молчим, если нечего показать
-        _state.value = if (!manual && result !is State.Available) State.Idle else result
+        state.value = if (!manual && result !is State.Available) State.Idle else result
     }
 
     /** Скачать APK и проверить контрольную сумму; уже скачан — взять из кэша. Дальше — [install]. */
     suspend fun download(available: State.Available) {
         withContext(io) { cache.find(available.meta.sha256) }?.let { cached ->
-            _state.value = State.Ready(cached)
+            state.value = State.Ready(cached)
             return
         }
-        _state.value = State.Downloading(0)
-        _state.value = try {
+        state.value = State.Downloading(0)
+        state.value = try {
             fetch(available)
         } catch (ignored: IOException) {
             State.Failed("Не удалось скачать: нет сети или сервер недоступен")
@@ -113,7 +112,7 @@ class Updater(
 
     /** Скачать APK и сверить: это архив и сумма та же, что в описании сборки. */
     private suspend fun fetch(available: State.Available): State {
-        val bytes = httpGet(DriveFolder.downloadUrl(available.apkId), io) { _state.value = State.Downloading(it) }
+        val bytes = httpGet(DriveFolder.downloadUrl(available.apkId), io) { state.value = State.Downloading(it) }
         return when {
             // Диск отдал страницу (предупреждение, вход) вместо файла
             !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->

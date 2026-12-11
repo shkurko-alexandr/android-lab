@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -30,10 +29,9 @@ class FeedbackOutbox(
     /** Можно ли отправлять: адрес таблицы задан. Нет — очередь копится и не уходит. */
     val canSend: Boolean get() = sender != null
 
-    private val _status = MutableStateFlow(SendStatus.Idle)
-
     /** Чем кончилась последняя отправка — для строки очереди на главном. */
-    val status: StateFlow<SendStatus> = _status.asStateFlow()
+    val status: StateFlow<SendStatus>
+        field = MutableStateFlow(SendStatus.Idle)
 
     /** Прочитать сохранённые отзывы — на старте приложения, до первого показа истории. */
     suspend fun load() {
@@ -59,7 +57,7 @@ class FeedbackOutbox(
         mutex.withLock {
             withContext(io) { store.load() }
             if (store.outbox.value.isEmpty()) return
-            _status.value = SendStatus.Sending
+            status.value = SendStatus.Sending
             var failed = false
             try {
                 for (feedback in store.outbox.value) {
@@ -70,7 +68,7 @@ class FeedbackOutbox(
                     withContext(io) { store.markSent(feedback) }
                 }
             } finally {
-                _status.value = if (failed) SendStatus.Failed else SendStatus.Idle
+                status.value = if (failed) SendStatus.Failed else SendStatus.Idle
             }
         }
     }

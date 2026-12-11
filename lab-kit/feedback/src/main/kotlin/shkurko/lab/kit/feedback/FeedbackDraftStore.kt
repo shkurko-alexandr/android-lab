@@ -2,7 +2,6 @@ package shkurko.lab.kit.feedback
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** Черновик отзыва: шторка его сохраняет, а отправляется он, когда читатель уходит с карточки. */
@@ -17,11 +16,11 @@ data class FeedbackDraft(val parts: PartRatings = PartRatings(), val comment: St
  * Живут в памяти: процесс могут выгрузить, поэтому при уходе в фон отправляется всё.
  */
 class FeedbackDraftStore {
-    private val _drafts = MutableStateFlow<Map<String, FeedbackDraft>>(emptyMap())
-    val drafts: StateFlow<Map<String, FeedbackDraft>> = _drafts.asStateFlow()
+    val drafts: StateFlow<Map<String, FeedbackDraft>>
+        field = MutableStateFlow<Map<String, FeedbackDraft>>(emptyMap())
 
     /** С чем открыть шторку: черновик, а если его нет — прошлые оценки без прошлого комментария. */
-    fun initialFor(cardId: String, history: List<Feedback>): FeedbackDraft = _drafts.value[cardId]
+    fun initialFor(cardId: String, history: List<Feedback>): FeedbackDraft = drafts.value[cardId]
         ?: FeedbackDraft(history.lastOrNull { it.key == cardId }?.parts ?: PartRatings())
 
     /**
@@ -31,27 +30,27 @@ class FeedbackDraftStore {
     fun close(cardId: String, initial: FeedbackDraft, draft: FeedbackDraft) {
         when {
             draft == initial -> Unit
-            draft.isEmpty -> _drafts.update { it - cardId }
-            else -> _drafts.update { it + (cardId to draft) }
+            draft.isEmpty -> drafts.update { it - cardId }
+            else -> drafts.update { it + (cardId to draft) }
         }
     }
 
     /** Забрать черновик карточки на отправку; нет его — null. */
     fun take(cardId: String): FeedbackDraft? {
-        val draft = _drafts.value[cardId]
-        _drafts.update { it - cardId }
+        val draft = drafts.value[cardId]
+        drafts.update { it - cardId }
         return draft
     }
 
     /** Удалить черновики с ключами [keys] — при сбросе прогресса. */
     fun forget(keys: Set<String>) {
-        _drafts.update { it - keys }
+        drafts.update { it - keys }
     }
 
     /** Забрать все черновики — при уходе приложения в фон. */
     fun takeAll(): Map<String, FeedbackDraft> {
-        val all = _drafts.value
-        _drafts.value = emptyMap()
+        val all = drafts.value
+        drafts.value = emptyMap()
         return all
     }
 }

@@ -6,7 +6,6 @@ import androidx.core.content.edit
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Кто оставляет отзывы: имя (спрашиваем один раз при первом запуске), id установки и телефон.
@@ -15,8 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 class FeedbackUser(context: Context) {
     private val prefs = context.getSharedPreferences("feedback_user", Context.MODE_PRIVATE)
 
-    private val _name = MutableStateFlow(prefs.getString(KEY_NAME, "").orEmpty())
-    val name: StateFlow<String> = _name.asStateFlow()
+    val name: StateFlow<String>
+        field = MutableStateFlow(prefs.getString(KEY_NAME, "").orEmpty())
 
     /** Спрашивали ли имя: «Пропустить» — тоже ответ, второй раз не спрашиваем. */
     val nameAsked: Boolean get() = prefs.getBoolean(KEY_ASKED, false)
@@ -30,7 +29,7 @@ class FeedbackUser(context: Context) {
     val android: String = "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
 
     fun saveName(name: String) {
-        _name.value = name.trim()
+        this.name.value = name.trim()
         prefs.edit {
             putString(KEY_NAME, name.trim())
             putBoolean(KEY_ASKED, true)

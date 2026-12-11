@@ -14,7 +14,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.yield
@@ -36,10 +35,9 @@ import kotlinx.coroutines.yield
  */
 class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
-    private val _snapshot = MutableStateFlow(TraceSnapshot())
-
     /** Всё, что знает трейсер. Экран подписывается на этот StateFlow и перерисовывается. */
-    val snapshot: StateFlow<TraceSnapshot> = _snapshot.asStateFlow()
+    val snapshot: StateFlow<TraceSnapshot>
+        field = MutableStateFlow(TraceSnapshot())
 
     /**
      * Начало оси по [clock]; [NO_AXIS] — ось ещё не началась. Её начинает первая корутина ([watch]), а не нажатие:
@@ -66,8 +64,8 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         endLog.clear()
         endedFirst.clear()
         uncaughtIn.clear()
-        retired += _snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
-        _snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
+        retired += snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
+        snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
 
     /**
@@ -82,7 +80,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     fun restartAxis(): Unit = origin.set(NO_AXIS)
 
     /** Следующие дорожки — запуск [label]: в сравнении над ними подпись, чей это запуск. */
-    fun startRun(label: String): Unit = _snapshot.update { it.copy(runs = it.runs + label) }
+    fun startRun(label: String): Unit = snapshot.update { it.copy(runs = it.runs + label) }
 
     // ---------------------------------------------------------------------------------------------
     // Регистрация корутин
@@ -96,7 +94,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     suspend fun watch() {
         val context = currentCoroutineContext()
         val job = context.job
-        if (_snapshot.value.lanes.any { it.job === job } || isRetired(job)) return // уже следим или прошлый запуск
+        if (snapshot.value.lanes.any { it.job === job } || isRetired(job)) return // уже следим или прошлый запуск
         origin.compareAndSet(NO_AXIS, clock())
 
         val parent = findLane(job.parent)
@@ -106,10 +104,10 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             depth = parent?.let { it.depth + 1 } ?: 0,
             job = job,
             segments = listOf(Segment(SegmentKind.RUNNING, currentThreadName(), now(), seq = events.incrementAndGet())),
-            run = _snapshot.value.runs.lastIndex.coerceAtLeast(0),
+            run = snapshot.value.runs.lastIndex.coerceAtLeast(0),
             parentId = parent?.id,
         )
-        _snapshot.update { it.copy(lanes = it.lanes + lane) }
+        snapshot.update { it.copy(lanes = it.lanes + lane) }
 
         // invokeOnCompletion вызывается, когда Job полностью завершён (в т.ч. все дети).
         job.invokeOnCompletion { cause -> finish(job, cause) }
@@ -242,13 +240,13 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             seq = events.incrementAndGet(),
             kind = kind,
         )
-        _snapshot.update { it.copy(threadWork = it.threadWork + work) }
+        snapshot.update { it.copy(threadWork = it.threadWork + work) }
         try {
             return block()
         } finally {
             val ended = work.copy(endMs = now(), endSeq = events.incrementAndGet())
-            _snapshot.update { snapshot ->
-                snapshot.copy(threadWork = snapshot.threadWork.map { if (it.id == work.id) ended else it })
+            snapshot.update { current ->
+                current.copy(threadWork = current.threadWork.map { if (it.id == work.id) ended else it })
             }
         }
     }
@@ -275,7 +273,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private suspend fun laneJob(): Job {
         val context = currentCoroutineContext()
         val byName = context[CoroutineName]?.name?.let { name ->
-            _snapshot.value.lanes.lastOrNull { it.name == name && it.status == LaneStatus.ACTIVE }
+            snapshot.value.lanes.lastOrNull { it.name == name && it.status == LaneStatus.ACTIVE }
         }
         return (findLane(context.job) ?: byName)?.job ?: context.job
     }
@@ -283,7 +281,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     /** Ищем ближайшую «наблюдаемую» корутину, поднимаясь по родителям. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun findLane(job: Job?): Lane? {
-        val lanes = _snapshot.value.lanes
+        val lanes = snapshot.value.lanes
         var current = job
         while (current != null) {
             lanes.firstOrNull { it.job === current }?.let { return it }
@@ -297,7 +295,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     /** Корутина снова что-то делает: сменила поток или вышла из `coroutineScope`, где ждала детей. */
     private fun markThreadSwitch(job: Job) {
-        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         val last = lane.segments.lastOrNull() ?: return
         when {
             last.endMs != null -> Unit
@@ -312,12 +310,12 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * «Ждёт детей» (`waitsIn`) не трогаем: там пишут дети, а не сама корутина.
      */
     private fun isWaiting(job: Job): Boolean {
-        val last = _snapshot.value.lanes.firstOrNull { it.job === job }?.segments?.lastOrNull() ?: return false
+        val last = snapshot.value.lanes.firstOrNull { it.job === job }?.segments?.lastOrNull() ?: return false
         return last.endMs == null && last.kind == SegmentKind.SUSPENDED
     }
 
     private fun markWorkInsideWait(job: Job) {
-        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         val last = lane.segments.lastOrNull() ?: return
         if (last.endMs != null || last.kind != SegmentKind.SUSPENDED || last.waitsIn != null) return
         mark(job, SegmentKind.RUNNING)
@@ -336,7 +334,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * неё, стояли бы в логе раньше её «💥».
      */
     private fun failedFirst(job: Job) {
-        val lanes = _snapshot.value.lanes
+        val lanes = snapshot.value.lanes
         val lane = lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE } ?: return
         val byId = lanes.associateBy { it.id }
         fun Lane.isBelowFailed() = generateSequence(parentId) { byId[it]?.parentId }.any { it == lane.id }
@@ -356,7 +354,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      * корутина кончится, поэтому у корутины с дорожкой строка ждёт строки её конца; без дорожки — сразу.
      */
     fun uncaught(job: Job?, name: String, error: Throwable) {
-        val lane = _snapshot.value.lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE }
+        val lane = snapshot.value.lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE }
         if (job != null && lane != null && logEnds) {
             uncaughtIn[job] = error
         } else {
@@ -389,7 +387,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
             error == null -> LaneStatus.CANCELLED to "✕ отменена"
             else -> LaneStatus.FAILED to FAILED
         }
-        val lane = _snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
         updateLane(job) {
             it.copy(segments = it.segments.completed(time, seq), status = status, endMs = time, cause = error)
         }
@@ -400,7 +398,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
                     EndLogQueue.End(lane.id, lane.name, "$CRASH (${fatal(it)})", isCrash = true)
                 },
             )
-            endLog.add(ends, _snapshot.value.lanes, ::addEnd)
+            endLog.add(ends, snapshot.value.lanes, ::addEnd)
         }
     }
 
@@ -412,15 +410,15 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false): Unit =
         addLine(LogLine(now(), currentThreadName(), lane, text, isError, isRun))
 
-    private fun addLine(line: LogLine): Unit = _snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
+    private fun addLine(line: LogLine): Unit = snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
 
     /** Ошибка, как её пишет Logcat при падении приложения. */
     private fun fatal(error: Throwable) = "FATAL EXCEPTION: ${shortError(error)}"
 
     private inline fun updateLane(job: Job, crossinline transform: (Lane) -> Lane) {
-        _snapshot.update { snapshot ->
-            val lanes = snapshot.lanes.map { lane -> if (lane.job === job) transform(lane) else lane }
-            snapshot.copy(lanes = lanes)
+        snapshot.update { current ->
+            val lanes = current.lanes.map { lane -> if (lane.job === job) transform(lane) else lane }
+            current.copy(lanes = lanes)
         }
     }
 

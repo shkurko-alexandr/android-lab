@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
@@ -12,8 +11,8 @@ import kotlinx.coroutines.flow.update
  * потока. Хранилище передаётся функциями, чтобы в тестах обойтись без SharedPreferences.
  */
 class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>) -> Unit) {
-    private val _progress = MutableStateFlow(decode(load()))
-    val progress: StateFlow<Progress> = _progress.asStateFlow()
+    val progress: StateFlow<Progress>
+        field = MutableStateFlow(decode(load()))
 
     /** Сделан шаг [step] из [steps] опыта [key]. */
     fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1): Unit = change { it.withStep(key, step, steps) }
@@ -23,9 +22,9 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     fun resetAll(): Unit = change { Progress() }
 
     private fun change(transform: (Progress) -> Progress) {
-        val before = _progress.value
-        _progress.update(transform)
-        if (_progress.value != before) save(encode(_progress.value))
+        val before = progress.value
+        progress.update(transform)
+        if (progress.value != before) save(encode(progress.value))
     }
 
     companion object {

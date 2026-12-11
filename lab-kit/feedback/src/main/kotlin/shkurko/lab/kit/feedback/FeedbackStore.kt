@@ -3,7 +3,6 @@ package shkurko.lab.kit.feedback
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
@@ -21,35 +20,35 @@ class FeedbackStore(dir: File) {
     private val historyFile = File(dir, "feedback_history.csv")
     private val outboxFile = File(dir, "feedback_outbox.csv")
 
-    private val _history = MutableStateFlow<List<Feedback>>(emptyList())
-    val history: StateFlow<List<Feedback>> = _history.asStateFlow()
+    val history: StateFlow<List<Feedback>>
+        field = MutableStateFlow<List<Feedback>>(emptyList())
 
-    private val _outbox = MutableStateFlow<List<Feedback>>(emptyList())
-    val outbox: StateFlow<List<Feedback>> = _outbox.asStateFlow()
+    val outbox: StateFlow<List<Feedback>>
+        field = MutableStateFlow<List<Feedback>>(emptyList())
 
     private var loaded = false
 
     /** Прочитать файлы — один раз; повторный вызов ничего не делает. */
     fun load() {
         if (loaded) return
-        _history.value = read(historyFile)
-        _outbox.value = read(outboxFile)
+        history.value = read(historyFile)
+        outbox.value = read(outboxFile)
         loaded = true
     }
 
     fun add(feedback: Feedback) {
         load()
-        _history.update { it + feedback }
-        _outbox.update { it + feedback }
-        write(historyFile, _history.value)
-        write(outboxFile, _outbox.value)
+        history.update { it + feedback }
+        outbox.update { it + feedback }
+        write(historyFile, history.value)
+        write(outboxFile, outbox.value)
     }
 
     /** Убрать из очереди то, что дошло до таблицы. */
     fun markSent(sent: Feedback) {
         load()
-        _outbox.update { it - sent }
-        write(outboxFile, _outbox.value)
+        outbox.update { it - sent }
+        write(outboxFile, outbox.value)
     }
 
     /**
@@ -58,8 +57,8 @@ class FeedbackStore(dir: File) {
      */
     fun forget(keys: Set<String>) {
         load()
-        _history.update { all -> all.filterNot { it.key in keys } }
-        write(historyFile, _history.value)
+        history.update { all -> all.filterNot { it.key in keys } }
+        write(historyFile, history.value)
     }
 
     private fun read(file: File): List<Feedback> =

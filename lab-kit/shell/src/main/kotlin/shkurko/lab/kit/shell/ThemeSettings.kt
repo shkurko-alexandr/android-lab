@@ -4,17 +4,16 @@ import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /** Выбранная палитра тёмной темы — в SharedPreferences; LabShell отдаёт её в тему, сменилась — тема сразу другая. */
 class ThemeSettings(context: Context) {
     private val prefs = context.getSharedPreferences("theme", Context.MODE_PRIVATE)
-    private val _night = MutableStateFlow(NightPalette.fromKey(prefs.getString(NIGHT, null)))
-    val night: StateFlow<NightPalette> = _night.asStateFlow()
+    val night: StateFlow<NightPalette>
+        field = MutableStateFlow(NightPalette.fromKey(prefs.getString(NIGHT, null)))
 
     fun setNight(palette: NightPalette) {
-        _night.value = palette
+        night.value = palette
         prefs.edit { putString(NIGHT, palette.key) }
     }
 
