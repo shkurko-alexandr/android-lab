@@ -112,11 +112,11 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний · Опыты
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
+- [Альбомная ориентация — без строки пути «Уроки › урок»](coroutines/coroutines-014-landscape-path-line.md) — **20** (1·4·5), средний · UI
 - [Довести курс: уроки 14–45 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
-- [Альбомная ориентация — без строки пути «Опыты › тема»](coroutines/coroutines-014-landscape-path-line.md) — **15** (1·3·5), низкий · UI
 - [default-cpu: очередь диспетчера пунктиром](coroutines/coroutines-006-default-cpu-queue.md) — **12** (2·2·3), низкий · Опыты
 - [Значения Flow на таймлайне](coroutines/coroutines-009-flow-values-on-timeline.md) — **12** (4·3·1), низкий · Опыты
 - [Сравнение запусков с дорожками потоков](coroutines/coroutines-013-compare-thread-lanes.md) — **12** (2·2·3), низкий · Опыты
