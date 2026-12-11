@@ -33,7 +33,7 @@ class FeedbackPartsTest {
     }
 
     @Test
-    fun experimentGoesToItsOwnSheetAndKeepsKindInQueue() {
+    fun experimentKeepsKindAndTraceInRow() {
         val experiment = feedback.copy(
             appVersion = "0.18.2",
             kind = FeedbackKind.Experiments,
@@ -43,11 +43,11 @@ class FeedbackPartsTest {
             parts = PartRatings(text = 5, code = 3, trace = 4),
         )
 
-        assertEquals("theory-0.14.X", feedback.sheet())
-        assertEquals("experiments-0.18.X", experiment.sheet())
         assertEquals("experiments:1/doorbell", experiment.key)
         assertEquals("cancellation", feedback.key)
-        assertEquals("4", Feedback.COLUMNS.zip(experiment.values()).toMap()["traceRating"])
+        val row = Feedback.COLUMNS.zip(experiment.values()).toMap()
+        assertEquals("experiments", row["kind"])
+        assertEquals("4", row["traceRating"])
         assertEquals(listOf(experiment), FeedbackCsv.parse(FeedbackCsv.document(listOf(experiment))))
     }
 }

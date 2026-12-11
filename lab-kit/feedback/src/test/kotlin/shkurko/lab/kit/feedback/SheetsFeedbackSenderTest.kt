@@ -49,9 +49,7 @@ class SheetsFeedbackSenderTest {
         assertEquals(1, received.size) // по редиректу не пошли — запрос один
         assertEquals("Пример бы & побольше = лучше", received[0]["comment"])
         assertEquals("4", received[0]["textRating"])
-        assertEquals(Feedback.COLUMNS.toSet() + "_columns" + "_sheet", received[0].keys)
-        // лист выбирает приложение: вид отзыва и минорная версия
-        assertEquals("theory-0.11.X", received[0]["_sheet"])
+        assertEquals(Feedback.COLUMNS.toSet() + "_columns", received[0].keys)
         // порядок колонок для заголовков нового листа
         assertEquals(Feedback.COLUMNS.joinToString(","), received[0]["_columns"])
     }

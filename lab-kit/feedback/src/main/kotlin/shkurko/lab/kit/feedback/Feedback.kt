@@ -2,12 +2,12 @@ package shkurko.lab.kit.feedback
 
 /**
  * Один отзыв: о карточке теории или об опыте ([kind]). Одна строка в таблице и в CSV — порядок полей задаёт
- * [Feedback.COLUMNS]. Лист таблицы выбирает приложение ([sheet]), скрипт только пишет.
+ * [Feedback.COLUMNS]. Все отзывы — на один лист таблицы, вид отзыва — колонка `kind`.
  *
  * @param timestamp время отзыва, ISO-8601 (UTC).
  * @param user имя, которое человек ввёл при первом запуске; пусто — анонимно, тогда смотрим на [installId].
  * @param installId случайный id установки — отличает анонимных пользователей друг от друга.
- * @param kind о чём отзыв — от него зависит лист таблицы.
+ * @param kind о чём отзыв: карточка или опыт.
  * @param part код раздела теории (`basics`); у опыта — `experiments`.
  * @param topic код темы (`cancellation`); у опыта — номер темы опытов.
  * @param cardId код карточки (`launch-vs-async`) или опыта (`doorbell`).
@@ -34,11 +34,6 @@ data class Feedback(
         listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId) +
             listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
             listOf(comment, cardText)
-
-    /** Лист таблицы: вид отзыва и минорная версия — `theory-0.18.X`; все патчи версии — на одном листе. */
-    fun sheet(): String = kind.id + "-" + appVersion.split('.').let { v ->
-        if (v.size >= 2) v[0] + "." + v[1] + ".X" else "без версии"
-    }
 
     /** Чей это отзыв на экране: у карточки — её код, у опыта — «тема/опыт» (коды опытов разных тем могут совпасть). */
     val key: String get() = key(kind, topic, cardId)
@@ -94,7 +89,7 @@ data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code
     fun average(): Double? = given.takeIf { it.isNotEmpty() }?.average()
 }
 
-/** О чём отзыв: [id] — начало имени листа в таблице и значение колонки `kind`. */
+/** О чём отзыв: [id] — значение колонки `kind`. */
 enum class FeedbackKind(val id: String) {
     Theory("theory"),
     Experiments("experiments"),

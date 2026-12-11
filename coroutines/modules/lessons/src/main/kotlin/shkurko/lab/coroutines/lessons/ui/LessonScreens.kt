@@ -150,7 +150,7 @@ private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
 }
 
 /**
- * Отзыв о карточке урока. Карточка теории — как из теории (лист теории, коды раздела, темы и карточки — общие
+ * Отзыв о карточке урока. Карточка теории — как из теории (`kind = theory`, коды раздела, темы и карточки — общие
  * черновик и оценка); своя карточка урока — раздел `lessons`, тема — код урока.
  */
 private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardStep, card: TheoryCard): FeedbackSubject {
@@ -167,7 +167,7 @@ private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardSte
 }
 
 /**
- * Отзыв о стартовом экране урока — как о своей карточке урока: лист теории, раздел `lessons`, тема — код урока.
+ * Отзыв о стартовом экране урока — как о своей карточке урока: `kind = theory`, раздел `lessons`, тема — код урока.
  * В снимок — название, вопрос и цель: урок могут переписать, а отзыв останется понятным.
  */
 internal fun introSubject(lesson: Lesson) = FeedbackSubject(
@@ -185,7 +185,7 @@ internal fun introSubject(lesson: Lesson) = FeedbackSubject(
 )
 
 /**
- * Отзыв об опыте урока — на лист опытов под его темой опытов; в заголовке —
+ * Отзыв об опыте урока — `kind = experiments` под его темой опытов; в заголовке —
  * номер шага урока, как в углу страницы.
  */
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
