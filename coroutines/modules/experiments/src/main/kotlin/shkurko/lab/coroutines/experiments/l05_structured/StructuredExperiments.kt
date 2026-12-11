@@ -39,8 +39,10 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "parent-waits",
                 title = "Родитель ждёт детей",
-                description = "Тело родителя заканчивается сразу, но сам родитель НЕ завершается, пока не закончатся " +
-                    "все дети (точки \"ждёт детей\" — состояние Completing). Никаких join() не нужно.",
+                description = "Проверим, когда завершается родитель, если его тело кончилось раньше детей. " +
+                    "Корутина parent запускает child 1…3 разной длины и сразу доходит до конца тела; " +
+                    "`join()` нигде нет. Точки на дорожке — тело корутины закончилось, но сама корутина ещё нет.\n" +
+                    "Предскажи: когда в логе появится \"parent завершён\"?",
                 timeline = Timeline(startWindow = 4.seconds),
             ) {
                 val parent = scope.launch(name("parent")) {
@@ -71,9 +73,10 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "close-screen",
                 title = "Закрыть экран",
-                description = "screenScope — scope экрана, в нём три загрузки по 3s. Через секунду " +
-                    "\"user\" закрывает экран: screenScope.cancel(). Что станет с загрузками — " +
-                    "доработают или остановятся? Предскажи и запусти.",
+                description = "Проверим, что станет с корутинами, когда отменяют их scope. `screenScope` — scope " +
+                    "экрана, в нём три загрузки load-1…load-3. Посреди загрузок корутина user закрывает экран: " +
+                    "`screenScope.cancel()`.\n" +
+                    "Предскажи: загрузки доработают или остановятся?",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
                 repeat(3) { i ->

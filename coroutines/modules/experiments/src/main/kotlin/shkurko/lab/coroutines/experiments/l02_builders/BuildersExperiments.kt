@@ -55,9 +55,10 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "launch-job",
                 title = "launch → Job",
-                description = "launch возвращает Job — ручку корутины. Загрузка \"orders\" идёт 0.8s, \"avatar\" — " +
-                    "3s. \"button\" держит оба Job: ждёт orders через join(), потом отменяет avatar через " +
-                    "cancel(). В логе — isActive и isCompleted до и после.",
+                description = "Проверим, что можно сделать с корутиной через её `Job`. orders и avatar — " +
+                    "две загрузки, avatar дольше. button держит Job обеих: ждёт orders через `join()`, " +
+                    "отменяет avatar через `cancel()` и пишет `isActive` и `isCompleted`.\n" +
+                    "Предскажи: что button напишет до `join()`, после него и после `cancel()`?",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
                 val orders = scope.launch(name("orders")) {
@@ -81,10 +82,11 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "sequential",
                 title = "По очереди и async",
-                description = "«По очереди»: код в корутине идёт по порядку — avatar(), потом orders(), ~2s. " +
-                    "Запрос — ожидание сети: корутина приостановлена (пунктир), поток свободен. " +
-                    "«Вместе»: async запускает оба запроса сразу, await() ждёт результаты — ~1s, " +
-                    "дети вложены под \"root\".",
+                description = "Сравним, сколько ждёт экран: два независимых запроса по очереди или вместе. " +
+                    "root грузит `api.avatar(id)` и `api.orders(id)`, по 1s на запрос. «По очереди» — " +
+                    "один за другим; «Вместе» — каждый в своём `async` (avatar, orders), root ждёт оба " +
+                    "через `await()`.\n" +
+                    "Предскажи: сколько займёт каждый вариант?",
                 timeline = Timeline(TimelineMode.COMPARE, startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("По очереди") {
@@ -182,8 +184,10 @@ val buildersExperiments = ExperimentTopic(
             Experiment(
                 id = "coroutine-scope-waits",
                 title = "coroutineScope ждёт",
-                description = "coroutineScope { } — suspend-функция, которая не вернётся, пока не закончатся ВСЕ " +
-                    "корутины, запущенные внутри. Строка \"после coroutineScope\" появится только через 1.5s.",
+                description = "Проверим, когда `coroutineScope` возвращает управление. Корутина root вызывает " +
+                    "`coroutineScope`, внутри запускает загрузки avatar и orders (avatar дольше), и тело блока сразу " +
+                    "кончается — это отмечено точкой.\n" +
+                    "Предскажи: когда в логе появится \"после coroutineScope\"?",
             ) {
                 scope.launch(name("root")) {
                     watch()

@@ -75,9 +75,6 @@ private val launchAndJob = Lesson(
         Experiment(
             2,
             "launch-job",
-            description = "Загрузка \"orders\" идёт 0.8s, \"avatar\" — 3s. \"button\" держит Job обеих: ждёт " +
-                "orders через join(), потом отменяет avatar через cancel(). Что покажут isActive и isCompleted " +
-                "до и после? Предскажи и запусти.",
             serves = listOf(jobJoinsAndCancels),
         ),
         Card(
@@ -101,9 +98,6 @@ private val launchAndJob = Lesson(
         Experiment(
             5,
             "parent-waits",
-            description = "Родитель запускает трёх детей на 1, 2 и 3s, и его тело кончается сразу; join() " +
-                "нигде нет. Точки на дорожке — тело корутины закончилось. Когда завершится сам \"parent\"? " +
-                "Предскажи и запусти.",
             serves = listOf(childBelongsToParent),
         ),
         Card(
@@ -191,8 +185,6 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "sequential",
-            description = "Запросы по 1s. \"По очереди\": avatar(), потом orders(). \"Вместе\": оба через " +
-                "async, потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба.",
             serves = listOf(asyncRunsTogether),
         ),
         Card(
@@ -219,8 +211,6 @@ private val asyncAndAwait = Lesson(
         Experiment(
             2,
             "coroutine-scope-waits",
-            description = "Тело coroutineScope запускает \"avatar\" (1.5s) и \"orders\" (1s) и кончается сразу. " +
-                "Когда появится строка \"после coroutineScope\"? Предскажи и запусти.",
             serves = listOf(coroutineScopeWaitsAll),
         ),
         Card(
@@ -299,9 +289,6 @@ private val whereCoroutinesLive = Lesson(
         Experiment(
             17,
             "rotation",
-            description = "Две загрузки по 4s: \"vm\" — во viewModelScope, \"screen\" — в lifecycleScope " +
-                "экрана (screen.onScreen — работа экрана). Поверни телефон, пока " +
-                "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
             serves = listOf(androidScopesLifetime),
         ),
         Card(

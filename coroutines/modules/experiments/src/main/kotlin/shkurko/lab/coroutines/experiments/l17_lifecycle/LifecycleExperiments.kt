@@ -34,9 +34,10 @@ val lifecycleExperiments = ExperimentTopic(
             Experiment(
                 id = "rotation",
                 title = "Поворот экрана",
-                description = "Две загрузки по 4s: «vm» — во viewModelScope, «screen» — в lifecycleScope " +
-                    "экрана. Поверни телефон, пока они идут: «screen» ✕ и начинается заново на новом экране, " +
-                    "«vm» идёт дальше, как шла.",
+                description = "Сравним, какой scope переживает поворот экрана. Загрузка vm — во `viewModelScope`, " +
+                    "screen — в `lifecycleScope`; `screen.onScreen` — наша работа экрана, после поворота " +
+                    "она запускается заново. Запусти и поверни телефон, пока загрузки идут.\n" +
+                    "Предскажи: какая из двух начнётся заново?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 viewModelScope.launch(name("vm")) {
