@@ -63,10 +63,10 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "flat-map-latest",
                 title = "Новый запрос",
-                description = "Поиск в мессенджере. Человек вводит \"ko\", \"kot\", \"kotlin\" раз в 0.5s, " +
-                    "а сервер ищет 0.8s. Корутина экрана `screen` собирает ответы через `flatMapLatest`. " +
-                    "У каждого поиска своя дорожка, подписанная запросом.\nПредскажи: сколько строк «найдено» " +
-                    "будет в логе и чьи дорожки кончатся ✕?",
+                description = "Проверим, отменит ли `flatMapLatest` поиск по старому запросу. Человек вводит " +
+                    "\"ko\", \"kot\", \"kotlin\" раз в 0.5s, а сервер ищет 0.8s. Корутина экрана `screen` " +
+                    "собирает ответы; у каждого поиска своя дорожка с именем запроса.\n" +
+                    "Предскажи: сколько строк «найдено» будет в логе и чьи дорожки кончатся ✕?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 scope.launch(name("screen")) {
@@ -82,10 +82,10 @@ val combiningExperiments = ExperimentTopic(
             Experiment(
                 id = "combine",
                 title = "Экран чата",
-                description = "Экран чата: flow `status` — статус собеседника, flow `messages` — число " +
-                    "сообщений. Статус меняется один раз, сообщения приходят трижды. Корутина экрана " +
-                    "`chat` соединяет их через `combine` или `zip`.\nПредскажи: сколько строк напишет " +
-                    "`chat` с `combine` и сколько — с `zip`?",
+                description = "Сравним, как соединяют два flow `combine` и `zip`. На экране чата `status` — статус " +
+                    "собеседника, меняется один раз; `messages` — число сообщений, растёт трижды. Корутина " +
+                    "экрана `chat` пишет строку на каждое значение.\n" +
+                    "Предскажи: сколько строк напишет `chat` с `combine` и сколько — с `zip`?",
                 timeline = null,
                 steps = listOf(
                     ExperimentStep("combine") {

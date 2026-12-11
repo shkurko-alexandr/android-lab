@@ -27,9 +27,9 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-start",
                 title = "Секунда до collect",
-                description = "Flow `numbers` описан сверху, а корутина `collector` вызывает у него `collect` " +
-                    "только через секунду. Проверяем, что запускает блок `flow { }`: описание flow или " +
-                    "`collect`.\nПредскажи: «блок flow запущен» появится сразу или через 1s? И на чьей дорожке?",
+                description = "Проверим, что запускает блок `flow { }`: описание flow или `collect`. Flow `numbers` " +
+                    "описан сразу, а корутина `collector` вызывает у него `collect` через секунду.\n" +
+                    "Предскажи: «блок flow запущен» появится сразу или через 1s? И на чьей дорожке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val numbers = flow {
@@ -51,10 +51,10 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "two-collects",
                 title = "Два экрана",
-                description = "`экран A` и `экран B` собирают один flow `rates`: раз в секунду он запрашивает " +
-                    "курс у сервера. У сервера в опыте три курса — `serverRates`. `экран B` открыли на 1.2s позже. " +
-                    "Проверяем, делят ли экраны flow.\nПредскажи: сколько запросов уйдёт на сервер и с какого " +
-                    "курса начнёт `экран B`?",
+                description = "Проверим, делят ли два коллектора один flow. `экран A` и `экран B` собирают flow " +
+                    "`rates`, который раз в секунду запрашивает курс у сервера; у сервера три курса — " +
+                    "`serverRates`. `экран B` открыли позже.\n" +
+                    "Предскажи: сколько запросов уйдёт на сервер и с какого курса начнёт `экран B`?",
                 timeline = Timeline(startWindow = 5.seconds),
             ) {
                 val serverRates = listOf(92.41, 92.38, 92.45)
@@ -81,10 +81,10 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "operator-chain",
                 title = "По одному",
-                description = "Корутина `collector` собирает flow из четырёх чисел через `map` и `filter`. Строки " +
-                    "«emit», «map» и «collect» в логе показывают, где сейчас значение. Проверяем, идут ли " +
-                    "значения по одному.\nПредскажи: какая строка будет после «emit 1»? И дойдёт ли до " +
-                    "`collect` число 2?",
+                description = "Проверим, идут ли значения по цепочке операторов по одному. Корутина `collector` " +
+                    "собирает flow из четырёх чисел через `map` и `filter`; строки «emit», «map» и «collect» " +
+                    "в логе показывают, где сейчас значение.\n" +
+                    "Предскажи: какая строка будет после «emit 1»? И дойдёт ли до `collect` число 2?",
                 timeline = null,
             ) {
                 scope.launch(name("collector")) {
@@ -108,10 +108,10 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "terminal",
                 title = "Нужно одно значение",
-                description = "Flow `numbers` готов отдать пять чисел, а `collector` берёт только первое через " +
-                    "`first()`. `finally` во flow пишет «источник остановлен», когда блок завершился — сам или " +
-                    "отменой. Проверяем, что станет с источником.\nПредскажи: сколько раз появится «emit» и " +
-                    "когда — «источник остановлен»?",
+                description = "Проверим, что станет с источником, когда `first()` взял значение. Flow `numbers` " +
+                    "готов отдать пять чисел, а корутина `collector` берёт первое. `finally` " +
+                    "пишет «источник остановлен», когда блок завершился — сам или отменой.\n" +
+                    "Предскажи: сколько раз появится «emit» и когда — «источник остановлен»?",
             ) {
                 val numbers = flow {
                     try {
@@ -135,10 +135,10 @@ val coldFlowExperiments = ExperimentTopic(
             Experiment(
                 id = "emit-wrong-context",
                 title = "emit из withContext",
-                description = "Повторим ошибку из ситуации урока: flow `broken` отдаёт значение изнутри " +
-                    "`withContext(Dispatchers.IO)`, а корутина `collector` его собирает. Проверяем, " +
-                    "пропустит ли Flow такой emit.\nПредскажи: напечатает ли `collector` строку лога или " +
-                    "приложение упадёт?",
+                description = "Проверим, пропустит ли Flow `emit` из чужого контекста. Это ошибка из ситуации урока: " +
+                    "flow `broken` отдаёт значение изнутри `withContext(Dispatchers.IO)`, а корутина " +
+                    "`collector` его собирает.\n" +
+                    "Предскажи: напечатает ли `collector` строку лога или приложение упадёт?",
                 timeline = null,
             ) {
                 val broken = flow {
@@ -156,9 +156,11 @@ val coldFlowExperiments = ExperimentTopic(
                 id = "flow-on",
                 title = "Чтение в фоне",
                 logThreads = true,
-                description = "Источник `source` читает строки файла, корутина экрана `collector` их показывает. " +
-                    "`flowOn` увёл источник на IO, `worker-1` в логе — thread из пула IO.\nПредскажи: где пойдут " +
-                    "«читаю» и «показываю» — на main или на `worker-1`? И ждёт ли чтение показа?",
+                description = "Проверим, где после `flowOn` работают источник и коллектор. Источник `source` читает " +
+                    "файл, корутина экрана `collector` показывает строки; `flowOn` увёл источник на IO, " +
+                    "`worker-1` — thread из пула IO.\n" +
+                    "Предскажи: где пойдут «читаю» и «показываю» — на main или на `worker-1`? И ждёт ли " +
+                    "чтение показа?",
             ) {
                 val source = flow {
                     watch()
