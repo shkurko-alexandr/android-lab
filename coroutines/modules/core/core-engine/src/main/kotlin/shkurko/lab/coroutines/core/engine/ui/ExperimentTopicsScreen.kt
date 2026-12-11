@@ -36,13 +36,15 @@ import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Уроки модуля ([title], [hint]) с прогрессом «пройдено N из M», как разделы теории; путь наверху — к списку модулей.
+ * Уроки модуля ([title], [hint]) с прогрессом «пройдено N из M», как разделы теории; путь наверху ([path] —
+ * «Модуль 1») — к списку модулей.
  * [stepIds] — шаги урока для прогресса: карточки и опыты. Сброса здесь нет: он сбросил бы все модули — он на их списке.
  */
 @Composable
 fun ExperimentTopicsScreen(
     topics: List<ExperimentTopic>,
     stepIds: (ExperimentTopic) -> List<String>,
+    path: String,
     title: String,
     hint: String,
     progress: ExperimentProgress,
@@ -57,7 +59,7 @@ fun ExperimentTopicsScreen(
         modifier = modifier,
         titleContent = { ProgressTitle(title, percent) },
         onBack = onBack,
-        overline = { PathLine(listOf(Crumb(LessonLabels.TITLE, onBack))) },
+        overline = { PathLine(listOf(Crumb(path, onBack))) },
         actions = { HomeButton(onHome) },
     ) { padding ->
         LazyColumn(

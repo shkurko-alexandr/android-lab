@@ -14,6 +14,10 @@ class LessonModule(
     val subtitle: String,
     val lessons: List<Lesson>,
 ) {
+    /** «Модуль 1» — в шапке урока и списка его уроков: видно, где ты в курсе. */
+    val label: String
+        get() = "Модуль $number"
+
     /** «3 урока: 1–3» — уроки нумеруются сквозь модули, по номерам видно, в каком модуле искать урок. */
     val lessonsLabel: String
         get() = "${plural(lessons.size, "урок", "урока", "уроков")}: " +

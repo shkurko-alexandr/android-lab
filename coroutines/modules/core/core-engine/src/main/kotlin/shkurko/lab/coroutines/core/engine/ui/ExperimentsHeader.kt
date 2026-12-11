@@ -26,15 +26,19 @@ import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
-/** Путь в шапке: на стартовом экране тема — в названии, на шаге путь ведёт и к стартовому экрану темы. */
+/**
+ * Путь в шапке: [section] — модуль, ведёт к списку его уроков; на стартовом экране тема — в названии,
+ * на шаге путь ведёт и к стартовому экрану темы.
+ */
 @Composable
 internal fun TopicPath(
+    section: String,
     topic: ExperimentTopic,
     page: TopicPage,
     onBack: () -> Unit,
     toTopic: () -> Unit,
 ) {
-    val crumbs = listOf(Crumb(LessonLabels.TITLE, onBack))
+    val crumbs = listOf(Crumb(section, onBack))
     PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 

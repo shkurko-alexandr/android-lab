@@ -21,6 +21,8 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
+import shkurko.lab.coroutines.core.engine.ui.SectionIntro
+import shkurko.lab.coroutines.core.engine.ui.TopicSection
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -37,12 +39,13 @@ import shkurko.lab.kit.shell.Route
 import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.TheoryCardView
 
-/** Уроки модуля с прогрессом; путь наверху ведёт к модулям, домик — на главный. */
+/** Уроки модуля с прогрессом; путь наверху — «Модуль N», ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
     ExperimentTopicsScreen(
         topics = module.lessons.map { it.topic },
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
+        path = module.label,
         title = module.title,
         hint = module.subtitle,
         progress = progress,
@@ -50,6 +53,13 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
         onHome = { nav.backTo(Route.Home) },
         onOpen = { nav.open(Route.Lesson(it.number)) },
     )
+}
+
+/** Модуль урока в шапке; у первого урока модуля — ещё блок модуля над стартовым экраном. */
+private fun sectionOf(lesson: Lesson): TopicSection {
+    val module = moduleOf(lesson)
+    val intro = SectionIntro(module.label, module.title, module.subtitle).takeIf { module.lessons.first() == lesson }
+    return TopicSection(module.label, intro)
 }
 
 /** Вид шага для значка и шапки — по роли шага в уроке. */
@@ -93,6 +103,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         onNightPalette = services.themeSettings::setNight,
         feed = feed,
         onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
+        section = sectionOf(lesson),
         courseEnd = { onDismiss ->
             val all by progress.progress.collectAsStateWithLifecycle()
             LessonsEndDialog(

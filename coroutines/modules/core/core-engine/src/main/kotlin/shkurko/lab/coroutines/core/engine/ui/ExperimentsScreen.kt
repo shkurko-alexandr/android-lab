@@ -69,6 +69,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param feed лента урока — карточки теории между опытами.
  * @param courseEnd финал курса за последней темой — и жестом, и кнопкой.
  * @param onPageShow открылась страница — урок по нему замеряет время на шагах.
+ * @param section модуль урока: крошка в шапке и блок модуля над стартовым экраном его первого урока.
  */
 @Composable
 fun ExperimentsScreen(
@@ -88,6 +89,7 @@ fun ExperimentsScreen(
     onNightPalette: (NightPalette) -> Unit = {},
     onReset: () -> Unit = {},
     onPageShow: (TopicPage) -> Unit = {},
+    section: TopicSection = TopicSection(LessonLabels.TITLE),
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -121,7 +123,7 @@ fun ExperimentsScreen(
         overline = if (landscape) {
             null
         } else {
-            { TopicPath(topic, page, onBack) { state.toPage(TopicPage.Intro) } }
+            { TopicPath(section.path, topic, page, onBack) { state.toPage(TopicPage.Intro) } }
         },
         titleContent = {
             val step = stepKind(page, experiments, feed)
@@ -149,6 +151,7 @@ fun ExperimentsScreen(
                 TopicPageContent(pages.at(pagerIndex), feed, { pages.numberOf(topic.number, it) }, intro = {
                     ExperimentTopicIntro(
                         topic,
+                        section.intro,
                         topicCount,
                         pages.steps.map { stepLabel(it, experiments, feed) },
                         topicProgress,
