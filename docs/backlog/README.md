@@ -90,6 +90,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 ## Coroutines Lab — `coroutines/`
 
 - [Где я в курсе: границы модулей в списке уроков](coroutines/coroutines-033-course-map-modules.md) — **60** (4·5·3), высокий · UI
+- [lastLesson в тесте «На практике» — из числа уроков, а не руками](coroutines/coroutines-001-last-lesson-from-topics.md) — **50** (2·5·5), высокий · Техдолг
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [«Как не выстрелить себе в ногу»: собрать ловушки библиотеки в одном месте](coroutines/coroutines-063-footguns-topic.md) — **48** (4·4·3), высокий · Уроки
@@ -110,9 +111,8 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Кириллица в строке кода: влезает ли строка в 46 знаков](coroutines/coroutines-065-code-width-cyrillic.md) — **30** (3·2·5), средний · Опыты
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний · Опыты
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
-- [Связать lastLesson с темами опытов](coroutines/coroutines-001-last-lesson-from-topics.md) — **25** (1·5·5), средний · Техдолг
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
-- [Довести курс: уроки 14–47 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
+- [Довести курс: уроки 14–45 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
@@ -126,10 +126,8 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
 
 Ждут условия:
-- [Опыты «под вопросом» в уроках — решение владельца](coroutines/coroutines-008-questionable-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-047`) · Уроки
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Урок 42 — 3 опыта, а правило — не больше 2](coroutines/coroutines-028-lessons-with-three-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Уроки
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки

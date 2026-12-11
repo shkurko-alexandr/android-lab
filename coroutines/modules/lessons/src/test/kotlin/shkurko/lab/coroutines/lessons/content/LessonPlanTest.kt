@@ -47,9 +47,9 @@ class LessonPlanTest {
     fun lessonHasTwoExperimentsOrOneInFirstModules() {
         val wrong = lessons.filter { lesson ->
             val needed = if (moduleOf(lesson).number <= 1) 1 else 2
-            lesson.steps.count { it is LessonStep.Experiment } < needed
+            lesson.steps.count { it is LessonStep.Experiment } !in needed..MAX_EXPERIMENTS
         }.map { "урок ${it.number}" }
-        assertEquals(emptyList<String>(), wrong, "мало опытов")
+        assertEquals(emptyList<String>(), wrong, "опытов меньше нужного или больше $MAX_EXPERIMENTS")
     }
 
     @Test
@@ -97,5 +97,9 @@ class LessonPlanTest {
         assertEquals(lessonModules.indices.toList(), lessonModules.map { it.number }, "модули — по порядку с нуля")
         assertTrue(lessonModules.none { it.lessons.isEmpty() }, "пустой модуль")
         assertEquals((1..lessons.size).toList(), lessons.map { it.number }, "уроки — сквозь модули, с 1 подряд")
+    }
+
+    private companion object {
+        const val MAX_EXPERIMENTS = 2
     }
 }
