@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
-import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.progress
@@ -15,6 +14,8 @@ import shkurko.lab.coroutines.lessons.ui.ReferenceRoutes
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
+import shkurko.lab.kit.designsystem.component.MenuProgress
+import shkurko.lab.kit.designsystem.component.ProgressWords
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabHomeScreen
@@ -42,7 +43,13 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
             item {
                 MenuCard(
                     title = "Уроки",
-                    subtitle = "${lessons.size} уроков: от потоков до тестов\n${lessonSteps.doneLabel()}",
+                    subtitle = "${lessons.size} уроков: от потоков до тестов",
+                    progress = MenuProgress.of(
+                        lessonSteps.sumOf { it.ranCount },
+                        lessonSteps.sumOf { it.count },
+                        lessonSteps.percent(),
+                        stepWords,
+                    ),
                     leading = {
                         Icon(LabIcons.Lightbulb, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
@@ -64,6 +71,10 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
     }
 }
 
-/** «Пройдено 12 из 283 шагов · 4 %» — шаги всех уроков и процент из одной функции, как в заголовке списка уроков. */
-private fun List<TopicProgress>.doneLabel(): String =
-    "Пройдено ${sumOf { it.ranCount }} из ${plural(sumOf { it.count }, "шага", "шагов", "шагов")} · ${percent()} %"
+/** «Пройдено 12 из 283 шагов», всё — «Пройдены все 283 шага»; процент — у полоски, из той же функции, что в списке уроков. */
+private val stepWords = ProgressWords(
+    partial = "Пройдено",
+    complete = "Пройдены все",
+    of = { plural(it, "шага", "шагов", "шагов") },
+    all = { plural(it, "шаг", "шага", "шагов") },
+)
