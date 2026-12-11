@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.experiments.l06_cancellation
 
 import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.TimeoutCancellationException
@@ -26,11 +27,13 @@ class CancellationTest {
     @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun crunchIgnoresCancelAndCodeAfterItStillRuns() = runBlocking {
         var after = false
+        val started = CompletableDeferred<Unit>()
         val job = launch(Dispatchers.Default) {
+            started.complete(Unit)
             crunch(300)
             after = true // строка после цикла выполнится: suspend-точек не было
         }
-        delay(50)
+        started.await()
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
@@ -42,11 +45,13 @@ class CancellationTest {
     @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun crunchCancellableStopsRightAfterCancel() = runBlocking {
         var after = false
+        val started = CompletableDeferred<Unit>()
         val job = launch(Dispatchers.Default) {
+            started.complete(Unit)
             crunchCancellable(3000)
             after = true
         }
-        delay(50)
+        started.await()
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
@@ -57,8 +62,12 @@ class CancellationTest {
     @Test
     @Suppress("ForbiddenMethodCall") // Thread.sleep и замер настоящего времени: виртуальное время runTest их не видит
     fun sleepInterruptibleStopsOnCancel() = runBlocking {
-        val job = launch(Dispatchers.IO) { sleepInterruptible(3000) }
-        delay(50)
+        val started = CompletableDeferred<Unit>()
+        val job = launch(Dispatchers.IO) {
+            started.complete(Unit)
+            sleepInterruptible(3000)
+        }
+        started.await()
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
