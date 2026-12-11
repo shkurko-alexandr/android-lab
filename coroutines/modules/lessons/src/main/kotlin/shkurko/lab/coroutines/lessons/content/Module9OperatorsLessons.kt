@@ -1,8 +1,8 @@
 package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /*
@@ -19,7 +19,7 @@ internal val debounceAndSample = Lesson(
     goal = "проредить flow: debounce — дождаться паузы, sample — брать последнее раз в период.",
     introduces = listOf(Concepts.debounce),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "request-per-letter-situation",
                 title = "Запрос на каждую букву",
@@ -35,7 +35,7 @@ internal val debounceAndSample = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "debounce-first-look",
                 title = "debounce(timeout)",
@@ -56,7 +56,7 @@ internal val debounceAndSample = Lesson(
             ),
         ),
         Experiment(12, "debounce"),
-        Own(
+        Card(
             TheoryCard(
                 id = "sample-first-look",
                 title = "sample(period)",
@@ -78,7 +78,7 @@ internal val debounceAndSample = Lesson(
             ),
         ),
         Experiment(12, "sample"),
-        Own(
+        Card(
             TheoryCard(
                 id = "debounce-or-sample-check",
                 title = "debounce(…) или sample(…)?",
@@ -107,7 +107,7 @@ internal val combiningFlows = Lesson(
     goal = "собрать состояние экрана через combine и отменять устаревшие запросы через flatMapLatest.",
     introduces = listOf(Concepts.combining),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "two-flows-one-screen-situation",
                 title = "Два flow — один экран",
@@ -119,7 +119,7 @@ internal val combiningFlows = Lesson(
                     "ответ на старый запрос иногда приходит позже нового — и перетирает его на экране.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "combine-zip-first-look",
                 title = "combine(…) и zip(…)",
@@ -139,7 +139,7 @@ internal val combiningFlows = Lesson(
             ),
         ),
         Experiment(13, "combine"),
-        Own(
+        Card(
             TheoryCard(
                 id = "flat-map-latest-first-look",
                 title = "flatMapLatest { }",
@@ -159,7 +159,7 @@ internal val combiningFlows = Lesson(
             ),
         ),
         Experiment(13, "flat-map-latest"),
-        Own(
+        Card(
             TheoryCard(
                 id = "combine-or-zip-check",
                 title = "Какой оператор",
@@ -188,7 +188,7 @@ internal val flowErrors = Lesson(
     goal = "поставить catch в нужное место цепочки и повторять с паузой через retryWhen.",
     introduces = listOf(Concepts.flowErrors),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-network-failed-situation",
                 title = "Сеть пропала — экран упал",
@@ -203,7 +203,7 @@ internal val flowErrors = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-catch-first-look",
                 title = "catch { }",
@@ -222,7 +222,7 @@ internal val flowErrors = Lesson(
             ),
         ),
         Experiment(14, "catch-upstream"),
-        Own(
+        Card(
             TheoryCard(
                 id = "retry-first-look",
                 title = "retry(n) и retryWhen { }",
@@ -244,7 +244,7 @@ internal val flowErrors = Lesson(
             ),
         ),
         Experiment(14, "retry"),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-catch-where-check",
                 title = "Что поймает catch",

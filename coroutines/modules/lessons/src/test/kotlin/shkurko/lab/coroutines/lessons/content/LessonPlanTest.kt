@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.experiments.experimentTopic
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.coroutines.theory.coroutinesTheory
 
 /** Объём урока — docs/product/content/METHOD.md, разделы 1 и 6. */
 class LessonPlanTest {
@@ -16,9 +15,7 @@ class LessonPlanTest {
         val missing = lessons.flatMap { lesson ->
             lesson.steps.mapNotNull { step ->
                 when (step) {
-                    is LessonStep.TheoryRef -> step.id.takeIf { coroutinesTheory.findCard(it) == null }
-
-                    is LessonStep.Own -> null
+                    is LessonStep.Card -> null
 
                     is LessonStep.Experiment -> "${step.topic}/${step.id}".takeIf {
                         step.id !in experimentTopic(step.topic).experimentIds
@@ -38,7 +35,7 @@ class LessonPlanTest {
     @Test
     fun atMostThreeCardsInRowWithoutExperiment() {
         val wrong = lessons.filter { lesson ->
-            lesson.steps.windowed(4).any { window -> window.all { it is LessonStep.CardStep } }
+            lesson.steps.windowed(4).any { window -> window.all { it is LessonStep.Card } }
         }.map { "урок ${it.number}" }
         assertEquals(emptyList<String>(), wrong, "больше 3 карточек подряд")
     }
@@ -66,13 +63,6 @@ class LessonPlanTest {
     }
 
     @Test
-    fun ownCardsDoNotReuseTheoryIdsBecauseFeedbackWouldMerge() {
-        val clash = lessons.flatMap { it.cardSteps }.filterIsInstance<LessonStep.Own>()
-            .map { it.card.id }.filter { coroutinesTheory.findCard(it) != null }
-        assertEquals(emptyList<String>(), clash, "своя карточка урока с кодом карточки теории")
-    }
-
-    @Test
     fun lessonDescriptionsFitCodeTab() {
         val long = lessons.flatMap { lesson ->
             lesson.steps.filterIsInstance<LessonStep.Experiment>()
@@ -80,16 +70,6 @@ class LessonPlanTest {
                 .map { "урок ${lesson.number}: ${it.id}" }
         }
         assertEquals(emptyList<String>(), long, "описание длиннее ${Experiment.DESCRIPTION_MAX}")
-    }
-
-    @Test
-    fun cardWithoutCodeHadCodeToHide() {
-        val pointless = lessons.flatMap { lesson ->
-            lesson.cardSteps.filterIsInstance<LessonStep.TheoryRef>()
-                .filter { it.withoutCode && coroutinesTheory.findCard(it.id)?.second?.code == null }
-                .map { "урок ${lesson.number}: ${it.id}" }
-        }
-        assertTrue(pointless.isEmpty(), "\"без кода\" у карточки, где кода и так нет: $pointless")
     }
 
     @Test

@@ -60,7 +60,6 @@ class MainActivity : LabActivity() {
                 },
                 route.step,
                 lessonProgress,
-                theory,
             )
 
             is Route.CourseScreen -> ReferenceRoute(route)

@@ -10,7 +10,6 @@ import shkurko.lab.coroutines.lessons.model.Concept
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.theory.asText
 
 /** Кусок урока на экране: [where] — где он, для сообщения теста. */
@@ -23,7 +22,7 @@ fun pieces(lesson: Lesson): List<Piece> = buildList {
     val experiments = lesson.topic.experiments(env).associateBy { it.id }
     lesson.steps.forEach { step ->
         when (step) {
-            is LessonStep.CardStep -> add(Piece("карточка ${step.cardId}", step.shown(coroutinesTheory).asText()))
+            is LessonStep.Card -> add(Piece("карточка ${step.id}", step.card.asText()))
 
             is LessonStep.Experiment -> {
                 val experiment = experiments.getValue(step.id)

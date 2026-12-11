@@ -4,8 +4,8 @@ import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.coroutines.lessons.model.byName
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -47,7 +47,7 @@ private val whatIsCoroutine = Lesson(
     ),
     claims = listOf(coroutineFreesThread, suspendOnlyInCoroutine),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "load-profile-situation",
                 title = "Загрузить и не подвесить",
@@ -59,7 +59,7 @@ private val whatIsCoroutine = Lesson(
                     "Нужен код, который ждёт ответа, не держа поток, и читается сверху вниз.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutine-first-look",
                 title = "Coroutine",
@@ -82,7 +82,7 @@ private val whatIsCoroutine = Lesson(
             ),
             serves = listOf(coroutineFreesThread),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "suspend-function-first-look",
                 title = "suspend function",
@@ -110,7 +110,7 @@ private val whatIsCoroutine = Lesson(
                 "заняли 3s (урок ${lessonNumber("wait-or-compute")}). Сколько займут эти? Предскажи и запусти.",
             serves = listOf(coroutineFreesThread),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "suspend-call-check",
                 title = "Откуда звать",
@@ -152,7 +152,7 @@ private val howToStartCoroutine = Lesson(
     magic = listOf(Concepts.lifecycleScope.byName(), Concepts.viewModelScope.byName()),
     claims = listOf(launchReturnsAtOnce, runBlockingHoldsThread, scopeEndCancels),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "call-suspend-from-click-situation",
                 title = "Из обычной функции",
@@ -168,7 +168,7 @@ private val howToStartCoroutine = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "launch-first-look",
                 title = "launch",
@@ -188,7 +188,7 @@ private val howToStartCoroutine = Lesson(
             ),
             serves = listOf(launchReturnsAtOnce),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "runblocking-first-look",
                 title = "runBlocking",
@@ -214,7 +214,7 @@ private val howToStartCoroutine = Lesson(
                 "отметка каждого кадра. На каком из двух участков пульс остановится? Предскажи и запусти.",
             serves = listOf(launchReturnsAtOnce, runBlockingHoldsThread),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutine-scope-first-look",
                 title = "CoroutineScope",
@@ -233,7 +233,7 @@ private val howToStartCoroutine = Lesson(
             ),
             serves = listOf(scopeEndCancels),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "which-start-freezes-check",
                 title = "Что подвесит экран",
@@ -278,7 +278,7 @@ private val whyCoroutinesWin = Lesson(
     introduces = emptyList(),
     claims = listOf(coroutineCheaperThanThread, codeTopToBottom),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "why-coroutine-cheap-first-look",
                 title = "Почему корутина дешёвая",
@@ -299,7 +299,7 @@ private val whyCoroutinesWin = Lesson(
                 "тысяче корутин? Предскажи и запусти.",
             serves = listOf(coroutineCheaperThanThread),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "what-else-coroutines-give",
                 title = "Что выигрываешь",
@@ -320,7 +320,7 @@ private val whyCoroutinesWin = Lesson(
             ),
             serves = listOf(codeTopToBottom),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "threads-or-coroutines-check",
                 title = "5000 соединений",

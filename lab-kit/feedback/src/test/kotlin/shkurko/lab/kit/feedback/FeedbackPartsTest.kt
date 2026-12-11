@@ -33,20 +33,20 @@ class FeedbackPartsTest {
     }
 
     @Test
-    fun experimentKeepsKindAndTraceInRow() {
+    fun lessonExperimentKeepsKindAndTraceInRow() {
         val experiment = feedback.copy(
             appVersion = "0.18.2",
-            kind = FeedbackKind.Experiments,
-            part = "experiments",
-            topic = "1",
+            kind = FeedbackKind.Lessons,
+            part = "lessons",
+            topic = "why-freeze",
             cardId = "doorbell",
             parts = PartRatings(text = 5, code = 3, trace = 4),
         )
 
-        assertEquals("experiments:1/doorbell", experiment.key)
+        assertEquals("lessons:why-freeze/doorbell", experiment.key)
         assertEquals("cancellation", feedback.key)
         val row = Feedback.COLUMNS.zip(experiment.values()).toMap()
-        assertEquals("experiments", row["kind"])
+        assertEquals("lessons", row["kind"])
         assertEquals("4", row["traceRating"])
         assertEquals(listOf(experiment), FeedbackCsv.parse(FeedbackCsv.document(listOf(experiment))))
     }

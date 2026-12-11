@@ -3,8 +3,8 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 2 — запустить, дождаться и отменить корутину; где она живёт. */
@@ -36,7 +36,7 @@ private val launchAndJob = Lesson(
     introduces = listOf(Concepts.job, Concepts.join, Concepts.cancel, Concepts.childCoroutine),
     claims = listOf(jobJoinsAndCancels, childBelongsToParent),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "refresh-twice-situation",
                 title = "Обновить дважды",
@@ -52,7 +52,7 @@ private val launchAndJob = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "job-first-look",
                 title = "Job",
@@ -80,7 +80,7 @@ private val launchAndJob = Lesson(
                 "до и после? Предскажи и запусти.",
             serves = listOf(jobJoinsAndCancels),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "child-coroutine-first-look",
                 title = "Child Coroutine",
@@ -106,7 +106,7 @@ private val launchAndJob = Lesson(
                 "Предскажи и запусти.",
             serves = listOf(childBelongsToParent),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "search-job-check",
                 title = "Поиск по буквам",
@@ -154,7 +154,7 @@ private val asyncAndAwait = Lesson(
     introduces = listOf(Concepts.async, Concepts.deferred, Concepts.await, Concepts.coroutineScope),
     claims = listOf(asyncRunsTogether, coroutineScopeWaitsAll),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "two-requests-situation",
                 title = "Два запроса",
@@ -170,7 +170,7 @@ private val asyncAndAwait = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "async-first-look",
                 title = "async и await",
@@ -195,7 +195,7 @@ private val asyncAndAwait = Lesson(
                 "async, потом await(). Сколько займёт каждый вариант? Предскажи и запусти оба.",
             serves = listOf(asyncRunsTogether),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutinescope-first-look",
                 title = "coroutineScope",
@@ -223,7 +223,7 @@ private val asyncAndAwait = Lesson(
                 "Когда появится строка \"после coroutineScope\"? Предскажи и запусти.",
             serves = listOf(coroutineScopeWaitsAll),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "await-right-away-check",
                 title = "await сразу",
@@ -261,7 +261,7 @@ private val whereCoroutinesLive = Lesson(
     introduces = listOf(Concepts.viewModelScope, Concepts.lifecycleScope),
     claims = listOf(scopeEndCancels, androidScopesLifetime, coroutineScopeWaitsAll),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "screen-left-situation",
                 title = "Закрыли или повернули",
@@ -275,7 +275,7 @@ private val whereCoroutinesLive = Lesson(
             ),
         ),
         Experiment(5, "close-screen", serves = listOf(scopeEndCancels)),
-        Own(
+        Card(
             TheoryCard(
                 id = "android-scopes-first-look",
                 title = "viewModelScope и lifecycleScope",
@@ -304,7 +304,7 @@ private val whereCoroutinesLive = Lesson(
                 "они идут. Какая из двух начнётся заново? Предскажи и поверни.",
             serves = listOf(androidScopesLifetime),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "which-scope-check",
                 title = "Какой scope",

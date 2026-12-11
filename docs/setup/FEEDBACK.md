@@ -178,8 +178,8 @@ function text(s) {
 | appVersion | версия приложения |
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
-| kind | о чём отзыв: `theory` или `experiments` (с 0.18.0) |
-| part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`); раньше — названия. У опыта — `experiments`, номер темы опытов и код опыта (`doorbell`) |
+| kind | о чём отзыв: `theory` — карточка «На практике», `lessons` — шаг урока (с 2026-12-11); до того — `experiments`, опыт темы опытов |
+| part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`). У шага урока — `lessons`, код урока и ключ шага: `card:<код>`, код опыта (`doorbell`) или `intro` — стартовый экран |
 | comment | комментарий |
 | cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте. У опыта — заголовок и вкладка «Код» |
 | textRating, analogyRating, codeRating | оценки 1–5 текста, аналогии и кода, каждая по желанию; пусто — не оценили или кода нет. У опыта текст — его описание, аналогии нет |

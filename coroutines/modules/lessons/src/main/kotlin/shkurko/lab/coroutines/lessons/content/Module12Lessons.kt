@@ -2,8 +2,8 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 12 — корутины на Android: жизненный цикл экрана и работа, которая переживает приложение. */
@@ -29,7 +29,7 @@ private val lifecycleLesson = Lesson(
         "WhileSubscribed(5000).",
     introduces = listOf(Concepts.repeatOnLifecycle),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "collects-in-background-situation",
                 title = "Свернул, а сбор идёт",
@@ -49,7 +49,7 @@ private val lifecycleLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "repeat-on-lifecycle-first-look",
                 title = "repeatOnLifecycle(state) { }",
@@ -74,7 +74,7 @@ private val lifecycleLesson = Lesson(
         ),
         Experiment(17, "repeat-on-lifecycle"),
         Experiment(17, "state-in-rotation"),
-        Own(
+        Card(
             TheoryCard(
                 id = "collect-in-on-start-check",
                 title = "Сбор в onStart",
@@ -111,7 +111,7 @@ private val workManagerLesson = Lesson(
     goal = "вынести важную работу в CoroutineWorker и следить за её прогрессом из экрана.",
     introduces = listOf(Concepts.workManager),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "upload-interrupted-situation",
                 title = "Выгрузка оборвалась",
@@ -125,7 +125,7 @@ private val workManagerLesson = Lesson(
                     "Нужна работа, о которой помнит система, а не приложение.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutine-worker-first-look",
                 title = "CoroutineWorker",
@@ -146,7 +146,7 @@ private val workManagerLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "enqueue-and-watch",
                 title = "enqueue(request)",
@@ -169,7 +169,7 @@ private val workManagerLesson = Lesson(
             ),
         ),
         Experiment(19, "work-progress"),
-        Own(
+        Card(
             TheoryCard(
                 id = "cancel-work-by-id",
                 title = "cancelWorkById(id)",
@@ -187,7 +187,7 @@ private val workManagerLesson = Lesson(
             ),
         ),
         Experiment(19, "cancel-work"),
-        Own(
+        Card(
             TheoryCard(
                 id = "where-to-run-check",
                 title = "Где запускать",

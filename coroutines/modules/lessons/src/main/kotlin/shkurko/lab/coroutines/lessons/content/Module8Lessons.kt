@@ -3,8 +3,8 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 8 — общие данные корутин на разных потоках: где гонка и три способа её убрать. */
@@ -38,7 +38,7 @@ private val sharedMutableState = Lesson(
     introduces = listOf(Concepts.sharedState, Concepts.race),
     claims = listOf(raceLosesUpdates, readPauseWrite),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "lost-updates-situation",
                 title = "Готово 37 из 40",
@@ -59,7 +59,7 @@ private val sharedMutableState = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "shared-mutable-state-first-look",
                 title = "Shared Mutable State",
@@ -77,7 +77,7 @@ private val sharedMutableState = Lesson(
             serves = listOf(raceLosesUpdates),
         ),
         Experiment(9, "race", serves = listOf(raceLosesUpdates)),
-        Own(
+        Card(
             TheoryCard(
                 id = "check-then-act",
                 title = "Схема гонки",
@@ -102,7 +102,7 @@ private val sharedMutableState = Lesson(
             serves = listOf(readPauseWrite),
         ),
         Experiment(9, "token-race", serves = listOf(readPauseWrite)),
-        Own(
+        Card(
             TheoryCard(
                 id = "is-it-race-check",
                 title = "Гонка или нет",
@@ -144,7 +144,7 @@ private val mutexAndAtomic = Lesson(
     introduces = listOf(Concepts.atomic, Concepts.mutex),
     claims = listOf(atomicOneStep, mutexLetsOneIn),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "synchronized-suspend-situation",
                 title = "Две гонки",
@@ -155,7 +155,7 @@ private val mutexAndAtomic = Lesson(
                     "сервер, остальные не должны держать поток. Чем починить каждое место?",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "atomic-first-look",
                 title = "Atomic",
@@ -177,7 +177,7 @@ private val mutexAndAtomic = Lesson(
             serves = listOf(atomicOneStep),
         ),
         Experiment(9, "atomic", serves = listOf(atomicOneStep)),
-        Own(
+        Card(
             TheoryCard(
                 id = "mutex-first-look",
                 title = "Mutex",
@@ -201,7 +201,7 @@ private val mutexAndAtomic = Lesson(
             serves = listOf(mutexLetsOneIn),
         ),
         Experiment(9, "mutex", serves = listOf(mutexLetsOneIn)),
-        Own(
+        Card(
             TheoryCard(
                 id = "mutex-or-atomic-check",
                 title = "Atomic или Mutex",
@@ -241,7 +241,7 @@ private val confinement = Lesson(
     introduces = listOf(Concepts.confinement, Concepts.immutableData),
     claims = listOf(oneThreadNoRace, immutableSnapshot),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "forgot-one-lock-situation",
                 title = "9000 долларов",
@@ -253,7 +253,7 @@ private val confinement = Lesson(
                     "данные так, чтобы замки были не нужны?",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "thread-confinement-first-look",
                 title = "Thread Confinement",
@@ -276,7 +276,7 @@ private val confinement = Lesson(
             serves = listOf(oneThreadNoRace),
         ),
         Experiment(9, "one-thread", serves = listOf(oneThreadNoRace)),
-        Own(
+        Card(
             TheoryCard(
                 id = "immutable-data-first-look",
                 title = "Immutable Data",
@@ -299,7 +299,7 @@ private val confinement = Lesson(
             serves = listOf(immutableSnapshot),
         ),
         Experiment(9, "immutable-snapshot", serves = listOf(immutableSnapshot)),
-        Own(
+        Card(
             TheoryCard(
                 id = "cart-without-locks-check",
                 title = "Корзина без замков",

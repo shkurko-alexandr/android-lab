@@ -2,8 +2,8 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 9 — холодный Flow и операторы (здесь), темп, комбинирование и ошибки (`Module9OperatorsLessons`). */
@@ -36,7 +36,7 @@ private val coldFlow = Lesson(
     goal = "написать flow\u00A0{\u00A0}, собрать его через collect и предсказать, когда запустится блок.",
     introduces = listOf(Concepts.flow),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "usd-rate-every-second-situation",
                 title = "Курс каждую секунду",
@@ -56,7 +56,7 @@ private val coldFlow = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-first-look",
                 title = "Flow",
@@ -81,7 +81,7 @@ private val coldFlow = Lesson(
             ),
         ),
         Experiment(11, "cold-start"),
-        Own(
+        Card(
             TheoryCard(
                 id = "each-collect-again",
                 title = "Cold Flow",
@@ -97,7 +97,7 @@ private val coldFlow = Lesson(
             ),
         ),
         Experiment(11, "two-collects"),
-        Own(
+        Card(
             TheoryCard(
                 id = "cold-flow-order-check",
                 title = "Когда стартует блок",
@@ -131,7 +131,7 @@ private val flowOperators = Lesson(
     goal = "собрать цепочку map, filter, onEach и понять, какой оператор запускает flow.",
     introduces = listOf(Concepts.flowOperators),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "all-in-collect-situation",
                 title = "Всё в collect",
@@ -151,7 +151,7 @@ private val flowOperators = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-operators-first-look",
                 title = "Operators",
@@ -174,7 +174,7 @@ private val flowOperators = Lesson(
             ),
         ),
         Experiment(11, "operator-chain"),
-        Own(
+        Card(
             TheoryCard(
                 id = "terminal-operators",
                 title = "Терминальные операторы",
@@ -189,7 +189,7 @@ private val flowOperators = Lesson(
             ),
         ),
         Experiment(11, "terminal"),
-        Own(
+        Card(
             TheoryCard(
                 id = "operators-print-check",
                 title = "Что напечатается",
@@ -222,7 +222,7 @@ private val flowOnLesson = Lesson(
     goal = "перенести источник и операторы в фон через flowOn и не нарушить правило контекста.",
     introduces = listOf(Concepts.flowOn),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "file-lines-freeze-situation",
                 title = "Файл подвесил экран",
@@ -242,7 +242,7 @@ private val flowOnLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-on-first-look",
                 title = "flowOn",
@@ -263,7 +263,7 @@ private val flowOnLesson = Lesson(
             ),
         ),
         Experiment(11, "flow-on"),
-        Own(
+        Card(
             TheoryCard(
                 id = "emit-in-collector-context",
                 title = "Context Preservation",
@@ -285,7 +285,7 @@ private val flowOnLesson = Lesson(
             ),
         ),
         Experiment(11, "emit-wrong-context"),
-        Own(
+        Card(
             TheoryCard(
                 id = "flow-on-where-check",
                 title = "Где выполняется",
@@ -317,7 +317,7 @@ private val slowCollector = Lesson(
     goal = "выбрать buffer, conflate или collectLatest под задачу.",
     introduces = listOf(Concepts.backpressure),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "rare-pulse-situation",
                 title = "Редкие замеры",
@@ -328,7 +328,7 @@ private val slowCollector = Lesson(
                     "Датчик не делает новый замер, пока экран не перерисовал прошлый, — простаивает.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "emit-waits-collector",
                 title = "emit ждёт коллектора",
@@ -341,7 +341,7 @@ private val slowCollector = Lesson(
             ),
         ),
         Experiment(12, "slow-collector"),
-        Own(
+        Card(
             TheoryCard(
                 id = "buffer-conflate-latest",
                 title = "buffer, conflate, collectLatest",
@@ -356,7 +356,7 @@ private val slowCollector = Lesson(
             ),
         ),
         Experiment(12, "only-fresh"),
-        Own(
+        Card(
             TheoryCard(
                 id = "which-backpressure-check",
                 title = "Что поставить",

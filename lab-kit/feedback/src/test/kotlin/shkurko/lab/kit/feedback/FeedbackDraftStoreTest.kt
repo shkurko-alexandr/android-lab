@@ -78,8 +78,8 @@ class FeedbackDraftStoreTest {
     @Test
     fun forgettingKeysDropsOnlyTheirDrafts() {
         val draft = FeedbackDraft(PartRatings(text = 3), "черновик")
-        val five = Feedback.key(FeedbackKind.Experiments, "5", "race")
-        val fifteen = Feedback.key(FeedbackKind.Experiments, "15", "race")
+        val five = Feedback.key(FeedbackKind.Lessons, "five", "race")
+        val fifteen = Feedback.key(FeedbackKind.Lessons, "fifteen", "race")
         listOf("c1", "c2", five, fifteen).forEach { drafts.close(it, FeedbackDraft(), draft) }
 
         drafts.forget(setOf("c1", five))

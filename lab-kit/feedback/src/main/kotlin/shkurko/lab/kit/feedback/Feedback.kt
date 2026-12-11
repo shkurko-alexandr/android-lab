@@ -1,16 +1,16 @@
 package shkurko.lab.kit.feedback
 
 /**
- * Один отзыв: о карточке теории или об опыте ([kind]). Одна строка в таблице и в CSV — порядок полей задаёт
+ * Один отзыв: о карточке теории или о шаге урока ([kind]). Одна строка в таблице и в CSV — порядок полей задаёт
  * [Feedback.COLUMNS]. Все отзывы — на один лист таблицы, вид отзыва — колонка `kind`.
  *
  * @param timestamp время отзыва, ISO-8601 (UTC).
  * @param user имя, которое человек ввёл при первом запуске; пусто — анонимно, тогда смотрим на [installId].
  * @param installId случайный id установки — отличает анонимных пользователей друг от друга.
- * @param kind о чём отзыв: карточка или опыт.
- * @param part код раздела теории (`basics`); у опыта — `experiments`.
- * @param topic код темы (`cancellation`); у опыта — номер темы опытов.
- * @param cardId код карточки (`launch-vs-async`) или опыта (`doorbell`).
+ * @param kind о чём отзыв: карточка теории или шаг урока.
+ * @param part код раздела теории (`basics`); у урока — `lessons`.
+ * @param topic код темы (`cancellation`) или урока.
+ * @param cardId код карточки (`launch-vs-async`), опыта урока (`doorbell`) или `intro` — стартовый экран урока.
  * @param parts оценки текста, аналогии и кода: 1 — «непонятно» … 5 — «отлично», каждая по желанию.
  * @param cardText текст карточки в момент отзыва: карточки правятся, а отзыв должен остаться понятным.
  */
@@ -35,7 +35,7 @@ data class Feedback(
             listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
             listOf(comment, cardText)
 
-    /** Чей это отзыв на экране: у карточки — её код, у опыта — «тема/опыт» (коды опытов разных тем могут совпасть). */
+    /** Чей это отзыв на экране: у карточки теории — её код, у шага урока — «урок/шаг» (шаги разных уроков могут совпасть). */
     val key: String get() = key(kind, topic, cardId)
 
     companion object {
@@ -92,5 +92,5 @@ data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code
 /** О чём отзыв: [id] — значение колонки `kind`. */
 enum class FeedbackKind(val id: String) {
     Theory("theory"),
-    Experiments("experiments"),
+    Lessons("lessons"),
 }

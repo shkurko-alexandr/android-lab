@@ -4,8 +4,8 @@ import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.coroutines.lessons.model.byName
 import shkurko.lab.kit.theory.TheoryCard
 
@@ -43,7 +43,7 @@ private val whyScreenFreezes = Lesson(
     ),
     claims = listOf(mainThreadIsOne, longWorkJankAnr),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "frozen-screen-situation",
                 title = "Экран замер",
@@ -59,7 +59,7 @@ private val whyScreenFreezes = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "main-thread-first-look",
                 title = "Main Thread",
@@ -80,7 +80,7 @@ private val whyScreenFreezes = Lesson(
                 "будет с пульсом эти 2s? Предскажи, запусти и попробуй коснуться экрана.",
             serves = listOf(mainThreadIsOne),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "jank-anr-first-look",
                 title = "Jank и ANR",
@@ -102,7 +102,7 @@ private val whyScreenFreezes = Lesson(
                 "когда касание останется без ответа? Предскажи и запусти. Появится диалог — выбери \"Подождать\".",
             serves = listOf(longWorkJankAnr),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "freezing-handler-check",
                 title = "Какой подвесит",
@@ -150,7 +150,7 @@ private val waitOrCompute = Lesson(
     magic = listOf(Concepts.backgroundThread.byName()),
     claims = listOf(blockingHoldsThread, workWaitsOrComputes, poolSpeedsComputing),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "two-long-tasks-situation",
                 title = "Две долгие работы",
@@ -161,7 +161,7 @@ private val waitOrCompute = Lesson(
                     "Со стороны обе \"долгие\", но устроены по-разному — и нужно им разное.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "blocking-call-first-look",
                 title = "Blocking Call",
@@ -187,7 +187,7 @@ private val waitOrCompute = Lesson(
                 "Thread.sleep, блокирующий вызов. Сколько займут все три? Предскажи и запусти.",
             serves = listOf(blockingHoldsThread),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "io-cpu-bound-first-look",
                 title = "I/O-Bound и CPU-Bound",
@@ -202,7 +202,7 @@ private val waitOrCompute = Lesson(
             ),
             serves = listOf(workWaitsOrComputes),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "thread-pool-first-look",
                 title = "Thread Pool",
@@ -231,7 +231,7 @@ private val waitOrCompute = Lesson(
                 "и запусти.",
             serves = listOf(poolSpeedsComputing),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "io-or-cpu-check",
                 title = "Ждёт или считает",
@@ -270,7 +270,7 @@ private val beforeCoroutines = Lesson(
     magic = listOf(Concepts.coroutine.byName()),
     claims = listOf(backgroundAndBack, callbackLadder, workOutlivesScreen),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "background-thread-first-look",
                 title = "Фоновый поток",
@@ -298,7 +298,7 @@ private val beforeCoroutines = Lesson(
                 "строки.",
             serves = listOf(backgroundAndBack),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "callback-first-look",
                 title = "Callback",
@@ -318,7 +318,7 @@ private val beforeCoroutines = Lesson(
             ),
             serves = listOf(callbackLadder),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "work-outlives-screen",
                 title = "Работа переживает экран",
@@ -333,7 +333,7 @@ private val beforeCoroutines = Lesson(
             ),
             serves = listOf(workOutlivesScreen),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "leaking-screen-check",
                 title = "Ушёл с экрана",

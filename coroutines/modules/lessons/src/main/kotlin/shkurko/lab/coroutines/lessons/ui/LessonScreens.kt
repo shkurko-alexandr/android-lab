@@ -31,13 +31,10 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
-import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 import shkurko.lab.kit.theory.ExperimentCatalog
-import shkurko.lab.kit.theory.Theory
-import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryCardView
 
 /** Уроки модуля с прогрессом; путь наверху ведёт к модулям, домик — на главный. */
@@ -64,20 +61,17 @@ private val StepRole.kind: StepKind
         StepRole.Transfer -> StepKind.Check
     }
 
-/**
- * Урок — лента на экране опытов: карточки рисует теория ([TheoryCardView]), отзыв о карточке уходит туда же, куда
- * из теории (тот же код — те же черновик и оценка).
- */
+/** Урок — лента на экране опытов: карточки рисует теория ([TheoryCardView]), отзыв — о шаге урока. */
 @Composable
-fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: ExperimentProgress, theory: Theory) {
+fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: ExperimentProgress) {
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
-    val cards = remember(lesson) { lesson.cardSteps.map { it.shown(theory) } }
+    val cards = remember(lesson) { lesson.cardSteps.map { it.card } }
     val feed = LessonFeed(
         steps = lesson.pages,
         cardIds = cards.map { it.id },
         cardLabels = lesson.cardSteps.zip(cards) { cardStep, card -> StepLabel(cardStep.role.kind, card.title) },
         card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
-        cardFeedback = { feedbackButton(cardSubject(theory, lesson, lesson.cardSteps[it], cards[it])) },
+        cardFeedback = { feedbackButton(cardSubject(lesson, lesson.cardSteps[it])) },
         introFeedback = { feedbackButton(introSubject(lesson)) },
     )
     val timer = rememberLessonTimer(lesson)
@@ -149,52 +143,26 @@ private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
     nav.open(Route.Lesson(lesson.number, step))
 }
 
-/**
- * Отзыв о карточке урока. Карточка теории — как из теории (`kind = theory`, коды раздела, темы и карточки — общие
- * черновик и оценка); своя карточка урока — раздел `lessons`, тема — код урока.
- */
-private fun cardSubject(theory: Theory, lesson: Lesson, step: LessonStep.CardStep, card: TheoryCard): FeedbackSubject {
-    val number = lesson.cardNumber(step, theory)
-    val (part, topic, title) = when (step) {
-        is LessonStep.TheoryRef -> {
-            val (theoryTopic, _) = checkNotNull(theory.findCard(card.id))
-            Triple(theory.partOf(theoryTopic).id, theoryTopic.id, number)
-        }
-
-        is LessonStep.Own -> Triple("lessons", lesson.id, "урока $number")
-    }
-    return FeedbackSubject.card(card, part, topic, title = "Оцените карточку $title")
-}
-
-/**
- * Отзыв о стартовом экране урока — как о своей карточке урока: `kind = theory`, раздел `lessons`, тема — код урока.
- * В снимок — название, вопрос и цель: урок могут переписать, а отзыв останется понятным.
- */
-internal fun introSubject(lesson: Lesson) = FeedbackSubject(
-    kind = FeedbackKind.Theory,
-    part = "lessons",
-    topic = lesson.id,
-    id = lesson.introFeedbackId,
-    title = "Оцените урок ${lesson.number}",
-    text = listOf(lesson.title, lesson.question, "$GOAL_LABEL: ${lesson.goal}").joinToString("\n\n"),
-    hasCode = false,
-    hasAnalogy = false,
-    subject = "этом уроке",
-    textLabel = "Текст",
-    hasTrace = false,
+/** Отзывы урока — о шагах урока: урок и код шага; в заголовке — номер шага, как в углу страницы. */
+internal fun cardSubject(lesson: Lesson, step: LessonStep.Card) = FeedbackSubject.lessonCard(
+    step.card,
+    lesson.id,
+    step = lesson.stepId(step),
+    title = "Оцените карточку урока ${lesson.stepNumber(step)}",
 )
 
-/**
- * Отзыв об опыте урока — `kind = experiments` под его темой опытов; в заголовке —
- * номер шага урока, как в углу страницы.
- */
+internal fun introSubject(lesson: Lesson) = FeedbackSubject.lessonIntro(
+    lesson.id,
+    title = "Оцените урок ${lesson.number}",
+    text = listOf(lesson.title, lesson.question, "$GOAL_LABEL: ${lesson.goal}").joinToString("\n\n"),
+)
+
 private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
-    val topic = lesson.topic.codeTopic(experiment.id)
-    val step = lesson.steps.indexOfFirst { it is LessonStep.Experiment && it.id == experiment.id } + 1
+    val step = lesson.steps.first { it is LessonStep.Experiment && it.id == experiment.id }
     return FeedbackSubject.experiment(
-        topic = topic,
-        id = experiment.id,
-        title = "Оцените опыт урока ${lesson.number}.$step",
+        lesson.id,
+        step = lesson.stepId(step),
+        title = "Оцените опыт урока ${lesson.stepNumber(step)}",
         experimentTitle = experiment.title,
         description = experiment.description,
         code = code,

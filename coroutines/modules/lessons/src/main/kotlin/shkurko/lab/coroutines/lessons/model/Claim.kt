@@ -18,9 +18,7 @@ val LessonStep.role: StepRole
     get() = when (this) {
         is LessonStep.Experiment -> StepRole.Show
 
-        is LessonStep.TheoryRef -> StepRole.Explanation
-
-        is LessonStep.Own -> when {
+        is LessonStep.Card -> when {
             card.question != null -> StepRole.Transfer
             card.subtitle == SITUATION -> StepRole.Question
             else -> StepRole.Explanation

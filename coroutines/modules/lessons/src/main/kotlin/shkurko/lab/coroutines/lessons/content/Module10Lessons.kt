@@ -2,8 +2,8 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 10 — горячие flow: состояние, своё состояние, события и общий источник, мост из колбэка. */
@@ -28,7 +28,7 @@ private val stateFlowLesson = Lesson(
     goal = "отличить холодный flow от горячего и превратить flow репозитория в StateFlow через stateIn.",
     introduces = listOf(Concepts.stateFlow),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "empty-after-rotation-situation",
                 title = "Пусто после поворота",
@@ -51,7 +51,7 @@ private val stateFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "cold-and-hot-flow",
                 title = "Холодный и горячий flow",
@@ -67,7 +67,7 @@ private val stateFlowLesson = Lesson(
                     "эфир: включил и видишь то, что идёт сейчас.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "state-flow-first-look",
                 title = "StateFlow и stateIn(…)",
@@ -93,7 +93,7 @@ private val stateFlowLesson = Lesson(
         ),
         Experiment(15, "cold-vs-state"),
         Experiment(15, "code-after-collect"),
-        Own(
+        Card(
             TheoryCard(
                 id = "second-collect-check",
                 title = "Второй collect",
@@ -126,7 +126,7 @@ private val mutableStateFlowLesson = Lesson(
     goal = "держать своё состояние в MutableStateFlow и менять его копией через update.",
     introduces = listOf(Concepts.mutableStateFlow),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "own-state-situation",
                 title = "Фильтр чатов",
@@ -138,7 +138,7 @@ private val mutableStateFlowLesson = Lesson(
                     "`StateFlow`, в который ViewModel пишет сама.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "mutable-state-flow",
                 title = "MutableStateFlow",
@@ -161,7 +161,7 @@ private val mutableStateFlowLesson = Lesson(
             ),
         ),
         Experiment(15, "same-list"),
-        Own(
+        Card(
             TheoryCard(
                 id = "state-flow-update",
                 title = "update { }",
@@ -183,7 +183,7 @@ private val mutableStateFlowLesson = Lesson(
             ),
         ),
         Experiment(15, "state-update"),
-        Own(
+        Card(
             TheoryCard(
                 id = "analytics-in-update-check",
                 title = "Два события like",
@@ -216,7 +216,7 @@ private val sharedFlowLesson = Lesson(
     goal = "отличать SharedFlow от StateFlow и раздавать один источник всем через shareIn.",
     introduces = listOf(Concepts.sharedFlow),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "live-reactions-situation",
                 title = "Реакции в эфире",
@@ -229,7 +229,7 @@ private val sharedFlowLesson = Lesson(
                     "Нужен горячий flow, который передаёт каждое значение тем, кто сейчас подписан.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "shared-flow-first-look",
                 title = "SharedFlow",
@@ -250,7 +250,7 @@ private val sharedFlowLesson = Lesson(
             ),
         ),
         Experiment(15, "late-subscriber"),
-        Own(
+        Card(
             TheoryCard(
                 id = "state-in-share-in-first-look",
                 title = "shareIn(…)",
@@ -274,7 +274,7 @@ private val sharedFlowLesson = Lesson(
             ),
         ),
         Experiment(15, "cold-vs-hot"),
-        Own(
+        Card(
             TheoryCard(
                 id = "state-or-shared-check",
                 title = "StateFlow или SharedFlow",
@@ -307,7 +307,7 @@ private val callbackFlowLesson = Lesson(
     goal = "обернуть слушателя в callbackFlow и снимать его в awaitClose.",
     introduces = listOf(Concepts.callbackFlow),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "many-callbacks-situation",
                 title = "Колбэк много раз",
@@ -328,7 +328,7 @@ private val callbackFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "callback-flow-first-look",
                 title = "callbackFlow { }",
@@ -351,7 +351,7 @@ private val callbackFlowLesson = Lesson(
             ),
         ),
         Experiment(16, "callback-flow"),
-        Own(
+        Card(
             TheoryCard(
                 id = "await-close-required",
                 title = "awaitClose обязателен",
@@ -365,7 +365,7 @@ private val callbackFlowLesson = Lesson(
             ),
         ),
         Experiment(16, "no-await-close"),
-        Own(
+        Card(
             TheoryCard(
                 id = "forgot-unregister-check",
                 title = "Забыли снять",

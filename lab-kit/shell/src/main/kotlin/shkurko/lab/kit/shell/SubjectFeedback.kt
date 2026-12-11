@@ -14,10 +14,10 @@ import shkurko.lab.kit.theory.hasAnalogy
 import shkurko.lab.kit.theory.hasCode
 
 /**
- * Отзыв не о карточке теории, а о другом экране курса — например, об опыте CRL: что показать в шторке
+ * Отзыв не о карточке теории, а о другом экране курса — например, о шаге урока: что показать в шторке
  * и что записать в строку таблицы. Шторка, черновики и очередь — те же, что у карточек.
  *
- * @param topic код темы (у опыта — номер темы опытов); @param id код опыта.
+ * @param topic код темы или урока; @param id код шага: карточки, опыта, `intro`.
  * @param title заголовок шторки в одну строку («Оцените опыт 1.1»); @param subject — о чём отзыв, в предложном
  * падеже («этом опыте»): для подсказки в комментарии.
  * @param text снимок того, что видел человек (заголовок и код): опыт могут переписать, а отзыв останется понятным.
@@ -37,21 +37,21 @@ data class FeedbackSubject(
 ) {
     companion object {
         /**
-         * Отзыв об опыте CRL — `kind = experiments` под номером его темы [topic]. В снимок — заголовок, описание и код опыта:
+         * Отзыв об опыте урока [lesson] — шаг [step], как и его карточки. В снимок — заголовок, описание и код опыта:
          * так отзыв понятен, даже когда опыт перепишут.
          */
         fun experiment(
-            topic: Int,
-            id: String,
+            lesson: String,
+            step: String,
             title: String,
             experimentTitle: String,
             description: String,
             code: String,
         ) = FeedbackSubject(
-            kind = FeedbackKind.Experiments,
-            part = "experiments",
-            topic = "$topic",
-            id = id,
+            kind = FeedbackKind.Lessons,
+            part = LESSONS_PART,
+            topic = lesson,
+            id = step,
             title = title,
             text = listOf(experimentTitle, description, code).joinToString("\n\n"),
             hasCode = true,
@@ -61,12 +61,12 @@ data class FeedbackSubject(
             hasTrace = true,
         )
 
-        /** Отзыв о карточке вне экрана теории (лента урока): что оценивать — по самой карточке. */
-        fun card(card: TheoryCard, part: String, topic: String, title: String) = FeedbackSubject(
-            kind = FeedbackKind.Theory,
-            part = part,
-            topic = topic,
-            id = card.id,
+        /** Отзыв о карточке урока [lesson], шаг [step]: что оценивать — по самой карточке. */
+        fun lessonCard(card: TheoryCard, lesson: String, step: String, title: String) = FeedbackSubject(
+            kind = FeedbackKind.Lessons,
+            part = LESSONS_PART,
+            topic = lesson,
+            id = step,
             title = title,
             text = card.asText(),
             hasCode = card.hasCode,
@@ -75,6 +75,29 @@ data class FeedbackSubject(
             textLabel = "Текст",
             hasTrace = false,
         )
+
+        /**
+         * Отзыв о стартовом экране урока [lesson]. [text] — снимок: название, вопрос и цель — урок могут переписать,
+         * а отзыв останется понятным.
+         */
+        fun lessonIntro(lesson: String, title: String, text: String) = FeedbackSubject(
+            kind = FeedbackKind.Lessons,
+            part = LESSONS_PART,
+            topic = lesson,
+            id = LESSON_INTRO,
+            title = title,
+            text = text,
+            hasCode = false,
+            hasAnalogy = false,
+            subject = "этом уроке",
+            textLabel = "Текст",
+            hasTrace = false,
+        )
+
+        /** Код отзыва о стартовом экране урока — среди кодов его шагов. */
+        const val LESSON_INTRO = "intro"
+
+        private const val LESSONS_PART = "lessons"
     }
 
     /** Ключ черновика и оценки — как [Feedback.key] у отправленного отзыва. */

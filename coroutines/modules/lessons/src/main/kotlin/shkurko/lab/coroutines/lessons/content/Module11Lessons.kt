@@ -2,8 +2,8 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 11 — каналы: события экрана, конвейер и fan-out, flow из нескольких корутин, первый из ответов. */
@@ -28,7 +28,7 @@ private val channelAndEvents = Lesson(
     goal = "выбрать между StateFlow и Channel и не потерять событие, отправленное из обычной функции.",
     introduces = listOf(Concepts.channel),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "snackbar-twice-situation",
                 title = "Snackbar после поворота",
@@ -44,7 +44,7 @@ private val channelAndEvents = Lesson(
                     "один раз.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "channel-first-look",
                 title = "Channel",
@@ -60,7 +60,7 @@ private val channelAndEvents = Lesson(
                     "держит: его позовут, когда появится стул, а пока он занят другим.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "try-send-first-look",
                 title = "trySend(…)",
@@ -79,7 +79,7 @@ private val channelAndEvents = Lesson(
             ),
         ),
         Experiment(10, "no-screen"),
-        Own(
+        Card(
             TheoryCard(
                 id = "one-off-events-channel",
                 title = "receiveAsFlow()",
@@ -104,7 +104,7 @@ private val channelAndEvents = Lesson(
             ),
         ),
         Experiment(10, "after-rotation"),
-        Own(
+        Card(
             TheoryCard(
                 id = "state-or-channel-check",
                 title = "StateFlow или Channel",
@@ -135,7 +135,7 @@ private val produceAndFanOut = Lesson(
     goal = "собрать конвейер через produce и ограничить число загрузок через fan-out.",
     introduces = listOf(Concepts.produce, Concepts.fanOut),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "photo-steps-situation",
                 title = "Альбом в чат",
@@ -147,7 +147,7 @@ private val produceAndFanOut = Lesson(
                     "Хочется сжимать следующее фото, пока грузится предыдущее, и грузить несколько фото сразу.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "produce-first-look",
                 title = "produce { }",
@@ -171,7 +171,7 @@ private val produceAndFanOut = Lesson(
             ),
         ),
         Experiment(10, "pipeline"),
-        Own(
+        Card(
             TheoryCard(
                 id = "fan-out-first-look",
                 title = "Fan-Out",
@@ -194,7 +194,7 @@ private val produceAndFanOut = Lesson(
             ),
         ),
         Experiment(10, "fan-out"),
-        Own(
+        Card(
             TheoryCard(
                 id = "semaphore-or-fan-out",
                 title = "Semaphore или Fan-Out",
@@ -208,7 +208,7 @@ private val produceAndFanOut = Lesson(
                     "корутин нет: три загрузчика сами берут следующее фото.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "fan-out-check",
                 title = "Где узкое место",
@@ -237,7 +237,7 @@ private val selectAndChannelFlow = Lesson(
     goal = "запускать работу внутри flow через channelFlow и брать первый из ответов через select.",
     introduces = listOf(Concepts.channelFlow, Concepts.select),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "cache-and-network-situation",
                 title = "База и сервер",
@@ -249,7 +249,7 @@ private val selectAndChannelFlow = Lesson(
                     "экран закрыли: список, который никто не видит, обновлять незачем.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "channel-flow-first-look",
                 title = "channelFlow { }",
@@ -271,7 +271,7 @@ private val selectAndChannelFlow = Lesson(
             ),
         ),
         Experiment(16, "channel-flow"),
-        Own(
+        Card(
             TheoryCard(
                 id = "select-first-look",
                 title = "select { }",
@@ -294,7 +294,7 @@ private val selectAndChannelFlow = Lesson(
             ),
         ),
         Experiment(10, "select"),
-        Own(
+        Card(
             TheoryCard(
                 id = "two-screens-check",
                 title = "Два экрана",

@@ -3,8 +3,8 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
@@ -43,7 +43,7 @@ private val errorGoesUp = Lesson(
     introduces = listOf(Concepts.errorPropagation),
     claims = listOf(childErrorGoesUp, catchInsideCoroutine),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "upload-crashed-all-situation",
                 title = "Упала отправка",
@@ -60,7 +60,7 @@ private val errorGoesUp = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "error-propagation-first-look",
                 title = "Ошибка идёт вверх",
@@ -77,7 +77,7 @@ private val errorGoesUp = Lesson(
             serves = listOf(childErrorGoesUp),
         ),
         Experiment(5, "error-up", serves = listOf(childErrorGoesUp)),
-        Own(
+        Card(
             TheoryCard(
                 id = "try-inside-launch",
                 title = "try внутри корутины",
@@ -101,7 +101,7 @@ private val errorGoesUp = Lesson(
             serves = listOf(catchInsideCoroutine),
         ),
         Experiment(7, "try-around-launch", serves = listOf(catchInsideCoroutine)),
-        Own(
+        Card(
             TheoryCard(
                 id = "where-to-catch-check",
                 title = "Где ловить",
@@ -146,7 +146,7 @@ private val asyncErrors = Lesson(
     introduces = listOf(Concepts.asyncErrors),
     claims = listOf(asyncErrorGoesUpAtOnce, coroutineScopeRethrows),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "try-around-await-situation",
                 title = "try вокруг await",
@@ -167,7 +167,7 @@ private val asyncErrors = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "async-fails-at-once",
                 title = "Ошибка в async",
@@ -181,7 +181,7 @@ private val asyncErrors = Lesson(
             serves = listOf(asyncErrorGoesUpAtOnce),
         ),
         Experiment(7, "async-fails-parent", serves = listOf(asyncErrorGoesUpAtOnce)),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutine-scope-rethrows",
                 title = "Ошибка из coroutineScope",
@@ -205,7 +205,7 @@ private val asyncErrors = Lesson(
             serves = listOf(coroutineScopeRethrows),
         ),
         Experiment(7, "coroutine-scope-rethrows", serves = listOf(coroutineScopeRethrows)),
-        Own(
+        Card(
             TheoryCard(
                 id = "parallel-with-fallback-check",
                 title = "Где поставить try",
@@ -258,7 +258,7 @@ private val supervisorAndHandler = Lesson(
     introduces = listOf(Concepts.supervisorJob, Concepts.exceptionHandler),
     claims = listOf(supervisorKeepsSiblings, handlerAtRoot, ownScope),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "independent-uploads-situation",
                 title = "Три фото",
@@ -277,7 +277,7 @@ private val supervisorAndHandler = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "supervisor-first-look",
                 title = "SupervisorJob",
@@ -301,7 +301,7 @@ private val supervisorAndHandler = Lesson(
             serves = listOf(supervisorKeepsSiblings),
         ),
         Experiment(7, "supervisor-scope", serves = listOf(supervisorKeepsSiblings)),
-        Own(
+        Card(
             TheoryCard(
                 id = "exception-handler-first-look",
                 title = "CoroutineExceptionHandler",
@@ -324,7 +324,7 @@ private val supervisorAndHandler = Lesson(
             serves = listOf(handlerAtRoot),
         ),
         Experiment(7, "handler-where", serves = listOf(handlerAtRoot)),
-        Own(
+        Card(
             TheoryCard(
                 id = "own-scope-first-look",
                 title = "Свой scope",
@@ -347,7 +347,7 @@ private val supervisorAndHandler = Lesson(
             ),
             serves = listOf(ownScope),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "supervisor-job-trap-check",
                 title = "Какие дойдут",

@@ -2,8 +2,8 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Модуль 13 — тесты корутин и Flow: виртуальное время, диспетчеры, проверка потоков. */
@@ -27,7 +27,7 @@ private val runTestLesson = Lesson(
     goal = "писать тесты корутин на runTest и двигать виртуальное время самому.",
     introduces = listOf(Concepts.runTest),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "ten-second-test-situation",
                 title = "Тест на 5 секунд",
@@ -50,7 +50,7 @@ private val runTestLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "run-test-first-look",
                 title = "runTest { }",
@@ -73,7 +73,7 @@ private val runTestLesson = Lesson(
             ),
         ),
         Experiment(20, "virtual-time"),
-        Own(
+        Card(
             TheoryCard(
                 id = "advance-time",
                 title = "advanceTimeBy(ms)",
@@ -89,7 +89,7 @@ private val runTestLesson = Lesson(
             ),
         ),
         Experiment(20, "advance-time"),
-        Own(
+        Card(
             TheoryCard(
                 id = "virtual-time-check",
                 title = "Сколько на часах",
@@ -123,7 +123,7 @@ private val testDispatchersLesson = Lesson(
     goal = "передать тестовый диспетчер в класс и подменить Main в unit-тесте.",
     introduces = listOf(Concepts.testDispatchers),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "real-io-in-test-situation",
                 title = "IO в тесте",
@@ -136,7 +136,7 @@ private val testDispatchersLesson = Lesson(
                 analogy = "Перевёл свои часы на час вперёд — а поезд всё равно уйдёт по расписанию вокзала.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "test-dispatchers-first-look",
                 title = "Тестовые диспетчеры",
@@ -160,7 +160,7 @@ private val testDispatchersLesson = Lesson(
             ),
         ),
         Experiment(20, "standard-unconfined"),
-        Own(
+        Card(
             TheoryCard(
                 id = "dispatcher-as-parameter",
                 title = "Диспетчер — параметр",
@@ -184,7 +184,7 @@ private val testDispatchersLesson = Lesson(
             ),
         ),
         Experiment(20, "inject-dispatcher"),
-        Own(
+        Card(
             TheoryCard(
                 id = "test-dispatcher-check",
                 title = "Тест падает сразу",
@@ -219,7 +219,7 @@ private val turbineLesson = Lesson(
     goal = "проверить flow по шагам через Turbine и собирать бесконечный flow в backgroundScope.",
     introduces = listOf(Concepts.turbine),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "check-flow-values-situation",
                 title = "Что выдал flow",
@@ -232,7 +232,7 @@ private val turbineLesson = Lesson(
                     "только заставка.",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "turbine-first-look",
                 title = "Turbine",
@@ -254,7 +254,7 @@ private val turbineLesson = Lesson(
             ),
         ),
         Experiment(20, "turbine"),
-        Own(
+        Card(
             TheoryCard(
                 id = "background-scope",
                 title = "backgroundScope",
@@ -269,7 +269,7 @@ private val turbineLesson = Lesson(
             ),
         ),
         Experiment(20, "background-scope"),
-        Own(
+        Card(
             TheoryCard(
                 id = "turbine-check",
                 title = "Почему упал",

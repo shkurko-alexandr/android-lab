@@ -11,7 +11,6 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
@@ -56,7 +55,7 @@ class LessonTextTest {
             appendLine()
             val number = "${lesson.number}.${index + 1}"
             when (step) {
-                is LessonStep.CardStep -> append(card(number, step.shown(coroutinesTheory)))
+                is LessonStep.Card -> append(card(number, step.card))
 
                 is LessonStep.Experiment -> {
                     val experiment = experiments.getValue(step.id)

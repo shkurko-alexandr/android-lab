@@ -64,7 +64,7 @@ private fun Lesson.explanations(): List<IndexedValue<TheoryCard>> =
     ownCards().filter { (index, _) -> steps[index].role == StepRole.Explanation }
 
 private fun Lesson.ownCards(): List<IndexedValue<TheoryCard>> =
-    steps.withIndex().mapNotNull { (index, step) -> (step as? LessonStep.Own)?.let { IndexedValue(index, it.card) } }
+    steps.withIndex().mapNotNull { (index, step) -> (step as? LessonStep.Card)?.let { IndexedValue(index, it.card) } }
 
 private fun TheoryCard.mentions(concept: Concept): Boolean =
     listOf(definition, code, question, bad, good).any { concept.isIn(it) }

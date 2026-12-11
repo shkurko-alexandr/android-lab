@@ -73,15 +73,17 @@ class FeedbackStoreTest {
     fun forgettingKeysDropsTheirHistoryButKeepsQueue() {
         val card = feedback(comment = "карточка").copy(cardId = "c1")
         val other = feedback(comment = "другая карточка").copy(cardId = "c2")
-        val five = feedback(comment = "опыт 5").copy(kind = FeedbackKind.Experiments, topic = "5", cardId = "race")
-        val fifteen = feedback(comment = "опыт 15").copy(kind = FeedbackKind.Experiments, topic = "15", cardId = "race")
+        val five = feedback(comment = "урок 5").copy(kind = FeedbackKind.Lessons, topic = "five", cardId = "race")
+        val fifteen = feedback(
+            comment = "урок 15",
+        ).copy(kind = FeedbackKind.Lessons, topic = "fifteen", cardId = "race")
         FeedbackStore(dir).apply {
             listOf(card, other, five, fifteen).forEach(::add)
             forget(setOf(card.key, five.key))
         }
 
         val restarted = FeedbackStore(dir).apply { load() }
-        assertEquals(listOf(other, fifteen), restarted.history.value, "опыт с тем же кодом в другой теме остаётся")
+        assertEquals(listOf(other, fifteen), restarted.history.value, "шаг с тем же кодом в другом уроке остаётся")
         assertEquals(listOf(card, other, five, fifteen), restarted.outbox.value, "неотправленное всё равно уйдёт")
     }
 }

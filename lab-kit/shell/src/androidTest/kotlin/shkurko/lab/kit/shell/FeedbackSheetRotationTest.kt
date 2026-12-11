@@ -49,7 +49,7 @@ class FeedbackSheetRotationTest {
         LabBuildInfo(course = "test", versionName = "0.0.0"),
     )
     private val subject = FeedbackSubject(
-        kind = FeedbackKind.Experiments,
+        kind = FeedbackKind.Lessons,
         part = "",
         topic = "1",
         id = "e1",

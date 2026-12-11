@@ -5,7 +5,6 @@ import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.role
-import shkurko.lab.coroutines.theory.coroutinesTheory
 
 /** docs/LESSON_CLAIMS.md — таблицы «утверждение × роль» из уроков; сверяет `LessonClaimsDocTest`. */
 object LessonClaimsDoc {
@@ -68,7 +67,7 @@ object LessonClaimsDoc {
 
     private fun label(lesson: Lesson, index: Int, step: LessonStep): String {
         val what = when (step) {
-            is LessonStep.CardStep -> "«${step.shown(coroutinesTheory).title}»"
+            is LessonStep.Card -> "«${step.card.title}»"
             is LessonStep.Experiment -> "`${step.topic}/${step.id}`"
         }
         return "${lesson.number}.${index + 1} $what"

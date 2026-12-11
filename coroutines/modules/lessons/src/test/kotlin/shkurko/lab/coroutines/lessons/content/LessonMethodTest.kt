@@ -11,7 +11,6 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.definingStep
-import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.theorytesting.OLD_TIME_UNIT
 
 /**
@@ -80,7 +79,7 @@ class LessonMethodTest {
             }
             lesson.steps.map { step ->
                 when (step) {
-                    is LessonStep.CardStep -> step.shown(coroutinesTheory).title
+                    is LessonStep.Card -> step.card.title
                     is LessonStep.Experiment -> experiments.getValue(step.id).title
                 }
             }.groupingBy { it.lowercase() }.eachCount().filterValues { it > 1 }.keys
@@ -138,7 +137,7 @@ class LessonMethodTest {
     @Test
     fun inlineCodeInCardTextIsShort() {
         val long = lessons.associateWith { lesson ->
-            lesson.cardSteps.map { it.shown(coroutinesTheory) }.flatMap { card ->
+            lesson.cardSteps.map { it.card }.flatMap { card ->
                 inlineCode.findAll(listOfNotNull(card.question, card.definition).joinToString("\n"))
                     .map { it.groupValues[1] }.filter { it.length > INLINE_CODE_MAX }.map { "${card.id}: `$it`" }
             }

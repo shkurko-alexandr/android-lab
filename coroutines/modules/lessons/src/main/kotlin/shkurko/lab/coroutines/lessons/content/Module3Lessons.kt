@@ -4,8 +4,8 @@ import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
@@ -46,7 +46,7 @@ private val contextAndInheritance = Lesson(
     ),
     claims = listOf(contextIsKeyedSet, plusReplacesSameKey, childInheritsContext),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "which-coroutine-situation",
                 title = "Чья это корутина",
@@ -57,7 +57,7 @@ private val contextAndInheritance = Lesson(
                     "Где корутина хранит имя, раз оно досталось и картинкам?",
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "coroutine-context-first-look",
                 title = "CoroutineContext",
@@ -80,7 +80,7 @@ private val contextAndInheritance = Lesson(
             serves = listOf(contextIsKeyedSet),
         ),
         Experiment(3, "context-elements", serves = listOf(contextIsKeyedSet)),
-        Own(
+        Card(
             TheoryCard(
                 id = "context-plus-first-look",
                 title = "Сложение контекстов",
@@ -97,7 +97,7 @@ private val contextAndInheritance = Lesson(
             ),
             serves = listOf(plusReplacesSameKey),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "context-inheritance-first-look",
                 title = "Наследование",
@@ -120,7 +120,7 @@ private val contextAndInheritance = Lesson(
             serves = listOf(childInheritsContext),
         ),
         Experiment(3, "inheritance", serves = listOf(childInheritsContext)),
-        Own(
+        Card(
             TheoryCard(
                 id = "child-context-check",
                 title = "Что у ребёнка",

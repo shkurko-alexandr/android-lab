@@ -3,8 +3,8 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
@@ -47,7 +47,7 @@ private val suspensionPoint = Lesson(
     introduces = listOf(Concepts.continuation, Concepts.suspendCoroutine),
     claims = listOf(continuationKeepsPlace, compilerCutsPieces, suspendHandsContinuation),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "resume-same-line-situation",
                 title = "Где я остановился",
@@ -65,7 +65,7 @@ private val suspensionPoint = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "continuation-first-look",
                 title = "Continuation",
@@ -80,7 +80,7 @@ private val suspensionPoint = Lesson(
             ),
             serves = listOf(continuationKeepsPlace),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "continuation-hidden-parameter",
                 title = "Скрытый параметр",
@@ -103,7 +103,7 @@ private val suspensionPoint = Lesson(
             serves = listOf(compilerCutsPieces),
         ),
         Experiment(1, "two-albums", serves = listOf(continuationKeepsPlace)),
-        Own(
+        Card(
             TheoryCard(
                 id = "continuation-by-hand",
                 title = "Continuation руками",
@@ -127,7 +127,7 @@ private val suspensionPoint = Lesson(
             serves = listOf(suspendHandsContinuation),
         ),
         Experiment(1, "save-dialog", serves = listOf(suspendHandsContinuation)),
-        Own(
+        Card(
             TheoryCard(
                 id = "count-suspension-points-check",
                 title = "Сколько точек",
@@ -179,7 +179,7 @@ private val callbackBridge = Lesson(
     introduces = listOf(Concepts.suspendCancellable),
     claims = listOf(bridgePassesError, bridgeHearsCancel, bridgeStopsRequest),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "callback-after-close-situation",
                 title = "Мост к облаку",
@@ -201,7 +201,7 @@ private val callbackBridge = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "bridge-error-and-once",
                 title = "Ошибка через мост",
@@ -223,7 +223,7 @@ private val callbackBridge = Lesson(
             serves = listOf(bridgePassesError),
         ),
         Experiment(1, "callback-error", serves = listOf(bridgePassesError)),
-        Own(
+        Card(
             TheoryCard(
                 id = "suspend-cancellable-first-look",
                 title = "Отменяемый мост",
@@ -248,7 +248,7 @@ private val callbackBridge = Lesson(
             serves = listOf(bridgeHearsCancel, bridgeStopsRequest),
         ),
         Experiment(1, "cancel-suspend", serves = listOf(bridgeHearsCancel, bridgeStopsRequest)),
-        Own(
+        Card(
             TheoryCard(
                 id = "bridge-bugs-check",
                 title = "Диалог в закрытом экране",
@@ -298,7 +298,7 @@ private val backToThread = Lesson(
     introduces = listOf(Concepts.interceptor, Concepts.immediate),
     claims = listOf(dispatcherQueuesPiece, mainImmediateSkipsQueue, androidScopesUseImmediate),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "main-launch-later-situation",
                 title = "Не сразу",
@@ -318,7 +318,7 @@ private val backToThread = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "interceptor-first-look",
                 title = "ContinuationInterceptor",
@@ -340,7 +340,7 @@ private val backToThread = Lesson(
             serves = listOf(dispatcherQueuesPiece),
         ),
         Experiment(4, "main-immediate", serves = listOf(dispatcherQueuesPiece)),
-        Own(
+        Card(
             TheoryCard(
                 id = "immediate-and-undispatched",
                 title = "Main.immediate",
@@ -357,7 +357,7 @@ private val backToThread = Lesson(
             serves = listOf(mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),
         Experiment(4, "immediate-after-pause", serves = listOf(mainImmediateSkipsQueue)),
-        Own(
+        Card(
             TheoryCard(
                 id = "lines-order-check",
                 title = "Две корутины",

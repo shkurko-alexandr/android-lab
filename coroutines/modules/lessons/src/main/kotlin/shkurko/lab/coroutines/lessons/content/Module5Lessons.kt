@@ -3,8 +3,8 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
-import shkurko.lab.coroutines.lessons.model.LessonStep.Own
 import shkurko.lab.kit.theory.TheoryCard
 
 /**
@@ -39,7 +39,7 @@ private val cancelIsRequest = Lesson(
     introduces = listOf(Concepts.cooperativeCancellation, Concepts.ensureActive),
     claims = listOf(cancelStopsAtSuspend, loopChecksItself),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "cancel-did-not-stop-situation",
                 title = "Отменил, а он считает",
@@ -58,7 +58,7 @@ private val cancelIsRequest = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "cooperative-cancellation-first-look",
                 title = "Cooperative Cancellation",
@@ -74,7 +74,7 @@ private val cancelIsRequest = Lesson(
             serves = listOf(cancelStopsAtSuspend),
         ),
         Experiment(6, "cpu-loop-ignores-cancel", serves = listOf(cancelStopsAtSuspend)),
-        Own(
+        Card(
             TheoryCard(
                 id = "ensure-active-first-look",
                 title = "ensureActive",
@@ -95,7 +95,7 @@ private val cancelIsRequest = Lesson(
             serves = listOf(loopChecksItself),
         ),
         Experiment(6, "loop-checks-cancel", serves = listOf(loopChecksItself)),
-        Own(
+        Card(
             TheoryCard(
                 id = "which-loop-stops-check",
                 title = "Какие остановятся",
@@ -142,7 +142,7 @@ private val cancellationCleanup = Lesson(
     introduces = listOf(Concepts.cancellationException, Concepts.finallyCleanup, Concepts.nonCancellable),
     claims = listOf(cancelIsException, catchSwallowsCancel, finallyNeedsNonCancellable),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "cancelled-but-alive-situation",
                 title = "Ошибка после «Отмены»",
@@ -162,7 +162,7 @@ private val cancellationCleanup = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "cancellation-exception-first-look",
                 title = "CancellationException",
@@ -185,7 +185,7 @@ private val cancellationCleanup = Lesson(
             ),
             serves = listOf(cancelIsException),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "catch-exception-catches-cancel",
                 title = "catch и отмена",
@@ -207,7 +207,7 @@ private val cancellationCleanup = Lesson(
             serves = listOf(catchSwallowsCancel),
         ),
         Experiment(6, "catch-swallows-cancel", serves = listOf(cancelIsException, catchSwallowsCancel)),
-        Own(
+        Card(
             TheoryCard(
                 id = "finally-non-cancellable-first-look",
                 title = "finally и NonCancellable",
@@ -231,7 +231,7 @@ private val cancellationCleanup = Lesson(
             serves = listOf(finallyNeedsNonCancellable),
         ),
         Experiment(6, "finally-non-cancellable", serves = listOf(finallyNeedsNonCancellable)),
-        Own(
+        Card(
             TheoryCard(
                 id = "what-runs-after-cancel-check",
                 title = "Что выполнится",
@@ -279,7 +279,7 @@ private val timeouts = Lesson(
     introduces = listOf(Concepts.timeout),
     claims = listOf(timeoutCancelsBlock, timeoutOrNullFallback, timeoutOnlyMarks),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "request-hangs-situation",
                 title = "Сервер молчит",
@@ -294,7 +294,7 @@ private val timeouts = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "with-timeout-first-look",
                 title = "withTimeout",
@@ -313,7 +313,7 @@ private val timeouts = Lesson(
             ),
             serves = listOf(timeoutCancelsBlock),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "with-timeout-or-null-first-look",
                 title = "withTimeoutOrNull",
@@ -332,7 +332,7 @@ private val timeouts = Lesson(
             serves = listOf(timeoutOrNullFallback),
         ),
         Experiment(6, "with-timeout", serves = listOf(timeoutCancelsBlock, timeoutOrNullFallback)),
-        Own(
+        Card(
             TheoryCard(
                 id = "timeout-is-request",
                 title = "Таймаут — тоже просьба",
@@ -347,7 +347,7 @@ private val timeouts = Lesson(
             serves = listOf(timeoutOnlyMarks),
         ),
         Experiment(6, "timeout-deaf-loop", serves = listOf(timeoutOnlyMarks)),
-        Own(
+        Card(
             TheoryCard(
                 id = "what-user-sees-check",
                 title = "SDK под таймаутом",
@@ -389,7 +389,7 @@ private val coroutineTree = Lesson(
     introduces = listOf(Concepts.coroutineTree),
     claims = listOf(cancelGoesDownOnly, treeBreaks),
     steps = listOf(
-        Own(
+        Card(
             TheoryCard(
                 id = "upload-outlived-screen-situation",
                 title = "Статистика пережила экран",
@@ -409,7 +409,7 @@ private val coroutineTree = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Own(
+        Card(
             TheoryCard(
                 id = "structured-concurrency-first-look",
                 title = "Structured Concurrency",
@@ -428,7 +428,7 @@ private val coroutineTree = Lesson(
             serves = listOf(cancelGoesDownOnly),
         ),
         Experiment(5, "cancel-down", serves = listOf(cancelGoesDownOnly)),
-        Own(
+        Card(
             TheoryCard(
                 id = "broken-tree-first-look",
                 title = "Корутина вне дерева",
@@ -444,7 +444,7 @@ private val coroutineTree = Lesson(
             serves = listOf(treeBreaks),
         ),
         Experiment(5, "broken-tree", serves = listOf(treeBreaks)),
-        Own(
+        Card(
             TheoryCard(
                 id = "what-cancels-check",
                 title = "Что отменится",

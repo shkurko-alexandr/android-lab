@@ -30,7 +30,7 @@ class ReferenceTest {
         assertEquals(emptyList<String>(), atStart, "не нашлась карточка с понятием — откроется стартовый экран")
         index.forEach { entry ->
             entry.step?.let {
-                assertTrue(entry.lesson.steps[it] is LessonStep.Own, "${entry.concept}: шаг — не карточка")
+                assertTrue(entry.lesson.steps[it] is LessonStep.Card, "${entry.concept}: шаг — не карточка")
             }
         }
     }

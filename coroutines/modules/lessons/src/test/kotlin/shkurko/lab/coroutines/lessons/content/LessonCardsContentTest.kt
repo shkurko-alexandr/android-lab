@@ -29,7 +29,7 @@ class LessonCardsContentTest : TheoryContentRules() {
         title = "Уроки",
         subtitle = "свои карточки уроков",
         topics = lessons.map { lesson ->
-            val own = lesson.cardSteps.filterIsInstance<LessonStep.Own>().map { it.card }.filter(take)
+            val own = lesson.cardSteps.filterIsInstance<LessonStep.Card>().map { it.card }.filter(take)
             TheoryTopic(id = "${lesson.id}-$id", title = "Урок ${lesson.number}", subtitle = lesson.title, cards = own)
         },
     )
