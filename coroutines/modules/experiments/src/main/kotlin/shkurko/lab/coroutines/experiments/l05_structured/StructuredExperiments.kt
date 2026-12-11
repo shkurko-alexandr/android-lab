@@ -97,9 +97,11 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-down",
                 title = "Две отмены в дереве",
-                description = "Редактор фото. Корутина экрана editor запускает отправку upload и фильтр filter. " +
-                    "Сначала editor отменит только отправку, потом человек (user) закроет экран. Проверяем, кого " +
-                    "задевает каждая отмена. Кто остановится в первый раз и кто — во второй? Предскажи и запусти.",
+                description =
+                    "Сравним, кого задевает отмена ребёнка и отмена родителя. Корутина экрана editor запускает " +
+                        "отправку upload и фильтр filter. В варианте «ребёнок» editor отменяет только upload, " +
+                        "в варианте «родитель» человек user закрывает экран — отменяет editor.\n" +
+                        "Предскажи: кто остановится в каждом варианте?",
                 timeline = Timeline(startWindow = 5.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("ребёнок") {
@@ -281,9 +283,11 @@ val structuredExperiments = ExperimentTopic(
             Experiment(
                 id = "broken-tree",
                 title = "Закрыли редактор",
-                description = "Редактор фото. Корутина экрана editor запускает отправку фото upload, а статистику " +
-                    "stats — в GlobalScope. Через 1.5s человек (user) закрывает экран. Проверяем, до кого дойдёт " +
-                    "отмена экрана. Кто остановится, а кто доработает? Предскажи и запусти.",
+                description =
+                    "Проверим, до кого дойдёт отмена экрана. Корутина экрана editor запускает отправку фото " +
+                        "upload, а статистику stats — в `GlobalScope`. Человек user закрывает экран, пока обе " +
+                        "работают.\n" +
+                        "Предскажи: кто остановится, а кто доработает?",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
                 val editor = scope.launch(name("editor")) {

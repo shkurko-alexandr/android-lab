@@ -33,10 +33,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "cpu-loop-ignores-cancel",
                 title = "Отправка и фильтр",
-                description = "Редактор фото. Корутина send отправляет 6 фото на сервер, корутина filter " +
-                    "накладывает на 6 фото фильтр: считает без suspend-вызовов. Через 1.2s человек (user) " +
-                    "нажимает «Отмена». ✕ в логе — корутину отменили, пусть она и доработала. Сколько фото " +
-                    "обработает каждая после «Отмены»? Предскажи и запусти.",
+                description = "Проверим, остановит ли «Отмена» ожидание и счёт. " +
+                    "send отправляет 6 фото и ждёт сервер, filter накладывает фильтр на 6 фото без suspend-вызовов. " +
+                    "Человек user отменяет обе. ✕ в логе — корутину отменили, даже если она доработала.\n" +
+                    "Предскажи: сколько фото обработает каждая после «Отмены»?",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val send = scope.launch(
@@ -70,9 +70,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "loop-checks-cancel",
                 title = "Фильтр с проверкой",
-                description = "Тот же фильтр на 6 фото, но в начале каждого шага цикла стоит ensureActive(). " +
-                    "Человек (user) снова нажимает «Отмена» через 1.2s. Проверяем, остановит ли проверка счёт. " +
-                    "Сколько фото будет готово? Предскажи и запусти.",
+                description =
+                    "Проверим, остановит ли счёт `ensureActive()` в начале каждого шага цикла. Тот же фильтр " +
+                        "filter на 6 фото, каждое считается 0.5s; человек user нажимает «Отмена» через 1.2s.\n" +
+                        "Предскажи: сколько фото будет готово?",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
                 val filter = scope.launch(
@@ -146,10 +147,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "catch-swallows-cancel",
                 title = "Отмена отправки",
-                description = "Корутина send отправляет фото, а человек (user) через секунду нажимает «Отмена». " +
-                    "Проверяем, что сделает send после отмены: с широким catch и с rethrow исключения " +
-                    "отмены. Отменённая корутина получает в логе ✕, даже если после отмены ещё поработала. " +
-                    "Когда send покажет ошибку? Предскажи и запусти.",
+                description = "Сравним, что делают с отменой широкий `catch` и `catch` с rethrow. Корутина send " +
+                    "отправляет фото, человек user нажимает «Отмена» посреди отправки. ✕ в логе — корутину отменили, " +
+                    "даже если после отмены она ещё поработала.\n" +
+                    "Предскажи: покажет ли send ошибку в каждом варианте?",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("catch") {
@@ -192,10 +193,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "finally-non-cancellable",
                 title = "Черновик при отмене",
-                description = "Корутина send отправляет фото, а человек (user) через секунду нажимает «Отмена». " +
-                    "В finally send сохраняет черновик в базу — это полсекунды ожидания. Проверяем, сохранится " +
-                    "ли черновик после отмены без NonCancellable и с ним. Когда в логе будет «черновик " +
-                    "сохранён»? Предскажи и запусти оба.",
+                description = "Проверим, сохранится ли черновик после отмены — без `NonCancellable` и с ним. " +
+                    "send отправляет фото, user нажимает «Отмена» посреди отправки. В `finally` send сохраняет " +
+                    "черновик в базу suspend-вызовом.\n" +
+                    "Предскажи: появится ли в логе «черновик сохранён» в каждом варианте?",
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("finally") {
@@ -240,10 +241,9 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "with-timeout",
                 title = "Спиннер и лимит 2s",
-                description = "Редактор фото загружает список фильтров. Корутина catalog показывает спиннер и ждёт " +
-                    "сервер не дольше 2s, а сервер ответит через 5s. Проверяем, что будет после срока: с " +
-                    "withTimeout и с withTimeoutOrNull. Дойдёт ли catalog до «показываю фильтры»? Предскажи " +
-                    "и запусти.",
+                description = "Сравним, чем кончается срок у `withTimeout` и у `withTimeoutOrNull`. Корутина catalog " +
+                    "показывает спиннер и загружает список фильтров: ждёт сервер не дольше 2s, а сервер не успеет.\n" +
+                    "Предскажи: дойдёт ли catalog до «показываю фильтры» в каждом варианте?",
                 timeline = Timeline(startWindow = 3.seconds, logEnds = true),
                 steps = listOf(
                     ExperimentStep("withTimeout") {
@@ -274,9 +274,10 @@ val cancellationExperiments = ExperimentTopic(
             Experiment(
                 id = "timeout-deaf-loop",
                 title = "Превью под таймаутом",
-                description = "Экран показывает превью фильтра. Корутина preview считает превью 3s, без " +
-                    "suspend-вызовов. Ждать готовы не дольше 2s, иначе покажем оригинал. Проверяем, остановит ли " +
-                    "таймаут счёт. Что покажет экран и через сколько секунд? Предскажи и запусти.",
+                description =
+                    "Проверим, остановит ли таймаут счёт без suspend-вызовов. Корутина preview считает превью " +
+                        "фильтра 3s, а ждать его готовы не дольше 2s — иначе экран покажет оригинал.\n" +
+                        "Предскажи: что покажет экран и через сколько секунд?",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 scope.launch(
