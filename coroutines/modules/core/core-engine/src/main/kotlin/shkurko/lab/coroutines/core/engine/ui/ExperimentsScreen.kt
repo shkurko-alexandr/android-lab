@@ -181,7 +181,7 @@ fun ExperimentsScreen(
                     state.start(topicProgress)
                 }
 
-                is TopicPage.Card -> CardPageBar(state, landscape, { state.next(topicProgress) }, nextKind) {
+                is TopicPage.Card -> CardPageBar(state, { state.next(topicProgress) }, nextKind) {
                     feed.cardFeedback(page.index)
                 }
 

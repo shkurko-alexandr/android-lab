@@ -41,8 +41,8 @@ internal fun IntroBottomBar(
 ) {
     BarRow {
         TextButton(onClick = onBack) { Text(backLabel) }
-        Spacer(Modifier.weight(1f))
-        feedback()
+        // звезда — посередине между кнопками, как в «На практике»
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback() }
         Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
         }
@@ -70,12 +70,7 @@ internal fun ExperimentBottomBar(
         Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
         // место под иконку справа — противовес звезде: кнопка опыта остаётся по центру экрана
         if (!landscape) Spacer(Modifier.width(LabTheme.spacing.xl * 2))
-        IconButton(onClick = onNext) {
-            Icon(
-                if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
-                contentDescription = nextKind.description,
-            )
-        }
+        NextButton(onNext, nextKind)
     }
 }
 
@@ -112,24 +107,32 @@ internal fun ExperimentPageBar(
     )
 }
 
-/** Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают. */
+/**
+ * Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают, и звезда стоит
+ * по центру, как в «На практике».
+ */
 @Composable
 internal fun CardPageBar(
     state: ExperimentsScreenState,
-    landscape: Boolean,
     onNext: () -> Unit,
     nextKind: NextKind,
     feedback: @Composable () -> Unit,
 ) {
-    ExperimentBottomBar(
-        landscape = landscape,
-        tabs = {},
-        step = {},
-        feedback = feedback,
-        onPrevious = state::previous,
-        onNext = onNext,
-        nextKind = nextKind,
-    )
+    BarRow {
+        IconButton(onClick = state::previous) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback() }
+        NextButton(onNext, nextKind)
+    }
+}
+
+@Composable
+private fun NextButton(onNext: () -> Unit, nextKind: NextKind) {
+    IconButton(onClick = onNext) {
+        Icon(
+            if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
+            contentDescription = nextKind.description,
+        )
+    }
 }
 
 @Composable
