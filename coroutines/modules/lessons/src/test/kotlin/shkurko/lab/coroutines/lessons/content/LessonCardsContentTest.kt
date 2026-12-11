@@ -13,7 +13,7 @@ import shkurko.lab.kit.theorytesting.TheoryContentRules
  * в раздел вопросов.
  */
 class LessonCardsContentTest : TheoryContentRules() {
-    override val lastLesson = 21
+    override val lastLesson = 45
     override val questionsPartId = "lesson-checks"
     override val analogyOnEveryCard = false
 

@@ -12,7 +12,7 @@ import shkurko.lab.kit.theory.TheoryCard
  * ```
  * class TheoryContentTest : TheoryContentRules() {
  *     override val theory = coroutinesTheory
- *     override val lastLesson = 21
+ *     override val lastLesson = 45
  * }
  * ```
  * Главное правило — каждая карточка влезает в один экран телефона без прокрутки.
