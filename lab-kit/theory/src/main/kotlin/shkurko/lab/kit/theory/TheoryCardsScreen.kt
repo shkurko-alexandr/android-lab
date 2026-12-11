@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,10 +57,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onOpenTopic переход к следующей теме с последней карточки.
  * @param onPreviousTopic жест «назад» со стартового экрана — в предыдущую тему (у первой темы — [onOpenPart]).
  * @param onOpenAllExperiments к списку опытов — кнопка финала теории; null — у курса нет опытов.
- * @param onFeedback отзыв о текущей карточке (модуль :feedback подключает :app); null — кнопки нет.
- * @param ratings по id карточки — средняя оценка последнего отзыва (0 — отзыв без оценок): её показывает кнопка.
- * @param draftRatings черновики отзывов, ещё не отправленные: id карточки → средняя оценка (0 — только комментарий).
- * @param onLeaveCard ушли с карточки (на другую или с экрана) — тут отправляется её черновик отзыва.
+ * @param feedback кнопка отзыва о карточке на экране (её даёт каркас); null — кнопки нет.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
  * @param experiments уроки курса — для ссылок «Где посмотреть вживую».
@@ -80,10 +76,7 @@ fun TheoryCardsScreen(
     onOpenTopic: (TheoryTopic) -> Unit = {},
     onPreviousTopic: (TheoryTopic) -> Unit = {},
     onOpenAllExperiments: (() -> Unit)? = null,
-    onFeedback: ((TheoryCard) -> Unit)? = null,
-    ratings: Map<String, Double> = emptyMap(),
-    draftRatings: Map<String, Double> = emptyMap(),
-    onLeaveCard: (TheoryCard) -> Unit = {},
+    feedback: (@Composable (TheoryCard) -> Unit)? = null,
     onHome: (() -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
@@ -111,7 +104,7 @@ fun TheoryCardsScreen(
     // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
     val introCard = remember(topic) { theory.introCard(topic) }
     val pageCard: (Int) -> TheoryCard = { page -> reader.card(page) ?: introCard }
-    MarkReadWhileReading(pager, topic, reader, progress) { onLeaveCard(pageCard(it)) }
+    MarkReadWhileReading(pager, topic, reader, progress)
 
     LabScaffold(
         modifier = modifier,
@@ -156,12 +149,7 @@ fun TheoryCardsScreen(
                 hasNextTopic = theory.nextTopic(topic) != null,
                 onOpenPart = onOpenPart,
                 onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
-                feedback = onFeedback?.let { open ->
-                    {
-                        val card = pageCard(state.page)
-                        FeedbackButton(draft = draftRatings[card.id], sent = ratings[card.id]) { open(card) }
-                    }
-                },
+                feedback = feedback?.let { button -> { button(pageCard(state.page)) } },
             )
         }
     }
@@ -179,8 +167,7 @@ fun TheoryCardsScreen(
 /**
  * Чтение темы: пролистанные карточки засчитываются, место запоминается. Корутина экрана: snapshotFlow превращает
  * состояние Compose во Flow. currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не
- * останавливается на промежуточных карточках, и settledPage их бы пропустил. Ушли со страницы или с экрана —
- * [onLeave] (там отправляется черновик отзыва).
+ * останавливается на промежуточных карточках, и settledPage их бы пропустил.
  */
 @Composable
 private fun MarkReadWhileReading(
@@ -188,10 +175,7 @@ private fun MarkReadWhileReading(
     topic: TheoryTopic,
     reader: TheoryTopicReader,
     progress: ReadProgress,
-    onLeave: (page: Int) -> Unit,
 ) {
-    // эффекты ниже живут дольше одной recomposition — берём свежую лямбду
-    val leave by rememberUpdatedState(onLeave)
     LaunchedEffect(pager, topic) {
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
@@ -200,12 +184,8 @@ private fun MarkReadWhileReading(
                 val place = reader.placeAfter(progress.lastCard(topic), page)
                 progress.setLastCard(topic, topic.cards.first { it.id == place })
             }
-            if (page != previous) leave(previous)
             previous = page
         }
-    }
-    DisposableEffect(topic) {
-        onDispose { leave(pager.currentPage) }
     }
 }
 

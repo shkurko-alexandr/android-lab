@@ -1,10 +1,10 @@
 package shkurko.lab.kit.shell
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.kit.feedback.FeedbackDraft
+import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.PartRatings
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
@@ -19,18 +19,20 @@ class CardFeedbackTest {
         Theory(listOf(TheoryPart(id = "basics", title = "Основы", subtitle = "", topics = listOf(topic))))
     private val author = FeedbackAuthor("Аня", "a1b2c3d4", "Xiaomi", "15")
 
-    private fun feedback(cardId: String, draft: FeedbackDraft = FeedbackDraft(PartRatings(text = 4), " ок ")) =
-        theory.feedbackFor(cardId, draft, author, appVersion = "0.16.7", timestamp = "2026-10-24T10:00:00Z")
+    private fun feedback(card: TheoryCard, draft: FeedbackDraft = FeedbackDraft(PartRatings(text = 4), " ок ")) =
+        theory.feedbackSubject(card).feedback(draft, author, appVersion = "0.16.7", timestamp = "2026-10-24T10:00:00Z")
 
     @Test
     fun partAndTopicAreIdsNotTitlesSoRenamingKeepsHistory() {
-        val row = feedback("job")!!
+        val row = feedback(card)
+        assertEquals(FeedbackKind.Theory, row.kind)
         assertEquals(listOf("basics", "cancellation", "job"), listOf(row.part, row.topic, row.cardId))
+        assertEquals("job", row.key)
     }
 
     @Test
     fun feedbackHasAuthorVersionRatingsTrimmedCommentAndTextSnapshot() {
-        val row = feedback("job")!!
+        val row = feedback(card)
         assertEquals("Аня", row.user)
         assertEquals("0.16.7", row.appVersion)
         assertEquals(4, row.parts.text)
@@ -39,12 +41,17 @@ class CardFeedbackTest {
     }
 
     @Test
-    fun feedbackOnTopicIntroHasIntroId() {
-        assertEquals(theory.introCard(topic).id, feedback("intro:cancellation")!!.cardId)
+    fun sheetTitleHasCardNumberAndAsksOnlyForPartsTheCardHas() {
+        val subject = theory.feedbackSubject(card)
+        assertEquals("Оцените карточку 1.1.1", subject.title)
+        assertEquals(true to false, subject.hasAnalogy to subject.hasCode)
     }
 
     @Test
-    fun removedCardGivesNoFeedbackNotCrash() {
-        assertNull(feedback("gone"))
+    fun feedbackOnTopicIntroHasIntroIdAndTopicTitle() {
+        val intro = theory.introCard(topic)
+        val subject = theory.feedbackSubject(intro)
+        assertEquals("intro:cancellation", subject.id)
+        assertEquals("Оцените тему 1.1", subject.title)
     }
 }

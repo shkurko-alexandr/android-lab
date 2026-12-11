@@ -121,21 +121,21 @@ data class FeedbackSubject(
 }
 
 /**
- * Звезда отзыва об экране курса (у опыта — в нижней панели, слева от кнопки шага). Как у карточки:
- * контур — черновик ещё не отправлен или отзыва нет, заливка — отзыв отправлен.
+ * Звезда отзыва — одна на карточке, опыте и стартовом экране: контур — отзыва нет или черновик ещё не отправлен
+ * (тогда цветной), заливка — отзыв отправлен.
  */
 @Composable
-internal fun FeedbackIconButton(draft: Double?, sent: Double?, onClick: () -> Unit) {
+internal fun FeedbackIconButton(draft: Boolean, sent: Boolean, onClick: () -> Unit) {
     val description = when {
-        draft != null -> "Отзыв сохранён, ещё не отправлен"
-        sent != null -> "Отзыв отправлен — изменить"
+        draft -> "Отзыв сохранён, ещё не отправлен"
+        sent -> "Отзыв отправлен — изменить"
         else -> "Оценить"
     }
     IconButton(onClick = onClick) {
         Icon(
-            if (draft == null && sent != null) LabIcons.Star else LabIcons.StarOutline,
+            if (!draft && sent) LabIcons.Star else LabIcons.StarOutline,
             contentDescription = description,
-            tint = if (draft != null || sent != null) {
+            tint = if (draft || sent) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant

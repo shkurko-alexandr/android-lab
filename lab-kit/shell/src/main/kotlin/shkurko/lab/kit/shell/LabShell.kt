@@ -56,7 +56,7 @@ fun LabShell(
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
     LabAppTheme(nightPalette = night) {
         val nav = rememberLabNavigator()
-        val feedback = rememberShellFeedback(theory, services)
+        val feedback = rememberShellFeedback(services)
         // Приложение ушло в фон — отправляем все черновики: процесс могут выгрузить, а живут они в памяти
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { feedback.sendAll() }
         // Имя спрашиваем один раз — при первом запуске
@@ -66,7 +66,7 @@ fun LabShell(
                 nav,
                 services,
                 editUserName = { askName = true },
-                feedbackButton = { feedback.SubjectButton(it) },
+                feedbackButton = { feedback.Star(it) },
                 forgetFeedback = feedback::forget,
                 forgetAllFeedback = feedback::forgetAll,
             )

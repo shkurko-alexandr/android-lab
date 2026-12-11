@@ -14,7 +14,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
-import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryPart
@@ -48,55 +47,38 @@ class FeedbackSheetRotationTest {
         InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as Application,
         LabBuildInfo(course = "test", versionName = "0.0.0"),
     )
-    private val subject = FeedbackSubject(
-        kind = FeedbackKind.Lessons,
-        part = "",
-        topic = "1",
-        id = "e1",
-        title = "Оцените опыт 1.1",
-        text = "",
-        hasCode = false,
-        hasAnalogy = false,
-        subject = "этом опыте",
-        textLabel = "Описание",
-        hasTrace = false,
+    private val experiment = FeedbackSubject.experiment(
+        lesson = "lesson",
+        step = "e1",
+        title = "Оцените опыт урока 1.1",
+        experimentTitle = "",
+        description = "",
+        code = "",
     )
 
     @Test
-    fun cardSheetSurvivesRotationWithTypedComment() {
-        val restoration = StateRestorationTester(rule)
-        lateinit var feedback: ShellFeedback
-        restoration.setContent {
-            LabAppTheme {
-                feedback = rememberShellFeedback(theory, services)
-                feedback.Sheets()
-            }
-        }
-        rule.runOnIdle { feedback.openCard(card) }
-        rule.onNode(hasSetTextAction()).performTextInput("непонятно")
-
-        restoration.emulateSavedInstanceStateRestore()
-
-        rule.onNodeWithText("Оцените карточку 1.1.1").assertExists()
-        rule.onNodeWithText("непонятно").assertExists()
-    }
+    fun cardSheetSurvivesRotationWithTypedComment() =
+        sheetSurvivesRotation(theory.feedbackSubject(card), "Оцените карточку 1.1.1", "непонятно")
 
     @Test
-    fun subjectSheetSurvivesRotationWithTypedComment() {
+    fun lessonStepSheetSurvivesRotationWithTypedComment() =
+        sheetSurvivesRotation(experiment, "Оцените опыт урока 1.1", "долго")
+
+    private fun sheetSurvivesRotation(subject: FeedbackSubject, title: String, comment: String) {
         val restoration = StateRestorationTester(rule)
         restoration.setContent {
             LabAppTheme {
-                val feedback = rememberShellFeedback(theory, services)
-                feedback.SubjectButton(subject)
+                val feedback = rememberShellFeedback(services)
+                feedback.Star(subject)
                 feedback.Sheets()
             }
         }
         rule.onNodeWithContentDescription("Оценить").performClick()
-        rule.onNode(hasSetTextAction()).performTextInput("долго")
+        rule.onNode(hasSetTextAction()).performTextInput(comment)
 
         restoration.emulateSavedInstanceStateRestore()
 
-        rule.onNodeWithText("Оцените опыт 1.1").assertExists()
-        rule.onNodeWithText("долго").assertExists()
+        rule.onNodeWithText(title).assertExists()
+        rule.onNodeWithText(comment).assertExists()
     }
 }

@@ -92,10 +92,7 @@ internal fun TheoryScreen(
                 onOpenAllExperiments = links.end?.takeIf { experiments != ExperimentCatalog.None }?.let { end ->
                     { nav.showOverHome(end) }
                 },
-                onFeedback = feedback::openCard,
-                ratings = feedback.sentRatings(),
-                draftRatings = feedback.draftRatings(),
-                onLeaveCard = feedback::leaveCard,
+                feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },
                 onHome = { nav.backTo(Route.Home) },
                 nightPalette = night,
                 onNightPalette = services.themeSettings::setNight,
