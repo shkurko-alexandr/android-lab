@@ -27,10 +27,10 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "default-busy",
                 title = "Чтение и фильтры",
                 logThreads = true,
-                description = "На Dispatchers.Default — чтение фото, по одному на каждое ядро: его изображает " +
-                    "Thread.sleep(1000), блокирующий вызов. Следом туда же — два фильтра: blur(500) считает " +
-                    "0.5s. Дорожки на таймлайне — потоки. Через сколько будут готовы фильтры? Предскажи и " +
-                    "запусти.",
+                description = "Проверим, что станет с фильтрами, если блокирующие чтения займут `Default`. Чтения " +
+                    "фото read-N — по одному на ядро, каждое блокирует поток на 1s. Следом на `Default` — два " +
+                    "фильтра blur-N по 0.5s. Дорожки на таймлайне — потоки.\n" +
+                    "Предскажи: через сколько будут готовы фильтры?",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val cores = Runtime.getRuntime()
@@ -58,9 +58,10 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "reads-on-io",
                 title = "Чтение уходит на IO",
                 logThreads = true,
-                description = "Те же чтения и те же два фильтра, но чтение теперь на Dispatchers.IO, а фильтры " +
-                    "остались на Dispatchers.Default. Через сколько будут готовы фильтры на этот раз? Предскажи " +
-                    "и запусти.",
+                description = "Проверим, помогут ли фильтрам чтения на `IO`. Те же чтения read-N и те же фильтры " +
+                    "blur-N, но чтения теперь на `Dispatchers.IO`, а фильтры остались на `Default`. Дорожки на " +
+                    "таймлайне — потоки.\n" +
+                    "Предскажи: через сколько будут готовы фильтры на этот раз?",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.THREADS),
             ) {
                 val cores = Runtime.getRuntime()
@@ -87,9 +88,10 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "limited-parallelism",
                 title = "Восемь фото, окно 2",
                 logThreads = true,
-                description = "Вместо 30 фото возьмём восемь — через одно окно в 2 потока. Сравниваем две " +
-                    "отправки по 0.5s: блокирующую — Thread.sleep — и suspend — delay. Дорожки на таймлайне — " +
-                    "корутины. За сколько уйдут все восемь в каждом шаге? Предскажи и запусти оба.",
+                description = "Сравним, как окно в 2 потока держит блокирующую и suspend-отправку. Восемь фото " +
+                    "photo-N уходят через окно `limitedParallelism(2)`, отправка — 0.5s. «Блокирующая» ждёт через " +
+                    "`Thread.sleep`, «Suspend» — через `delay`. Дорожки — корутины.\n" +
+                    "Предскажи: за сколько уйдут все восемь в каждом варианте?",
                 timeline = Timeline(startWindow = 3.seconds),
                 steps = listOf(
                     ExperimentStep("Блокирующая") {
@@ -227,10 +229,10 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "pipeline",
                 title = "Фото с фильтром",
                 logThreads = true,
-                description = "Корутина \"editor\" запущена в scope экрана: читает фото в withContext(IO), " +
-                    "накладывает фильтр в withContext(Default) и показывает результат. Фоновые потоки IO и " +
-                    "Default в логе называются одинаково — worker-N. Какие из четырёх строк лога окажутся " +
-                    "на main, а какие — на фоновом? Предскажи и запусти.",
+                description = "Проверим, на каком потоке идёт корутина в `withContext` и после него. Корутина editor " +
+                    "из scope экрана читает фото в `withContext(IO)`, фильтрует в `withContext(Default)` и " +
+                    "показывает результат. Потоки `IO` и `Default` в логе — worker-N.\n" +
+                    "Предскажи: какие строки окажутся на main, а какие — на фоне?",
                 timeline = Timeline(startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("editor")) {

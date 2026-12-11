@@ -44,9 +44,10 @@ val parallelExperiments = ExperimentTopic(
             Experiment(
                 id = "semaphore-limit",
                 title = "Восемь фото, лимит 2",
-                description = "Те же восемь фото и та же suspend-отправка — delay на 0.5s, — но теперь внутри " +
-                    "sem.withPermit, разрешений 2. Дорожки — корутины: дорожка появляется, когда корутина " +
-                    "получила разрешение. За сколько уйдут все восемь? Предскажи и запусти.",
+                description = "Проверим, держит ли `Semaphore` suspend-отправку, которую окно потоков не удержало. " +
+                    "Те же восемь фото photo-N и та же отправка через `delay` на 0.5s, но внутри `sem.withPermit`, " +
+                    "разрешений 2. Дорожка появляется, когда корутина получила разрешение.\n" +
+                    "Предскажи: за сколько уйдут все восемь?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
                 val sem = Semaphore(2)

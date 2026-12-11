@@ -93,10 +93,10 @@ val suspendExperiments = ExperimentTopic(
                 id = "suspend-not-background",
                 title = "Фильтр в корутине",
                 logThreads = true,
-                description = "Корутина \"filter\" запущена в scope экрана и зовёт suspend-функцию applyFilter(). " +
-                    "Фильтр размытия изображает blur(2000): 2s вычислений, поток занят. Имя потока — в начале " +
-                    "строки лога; пульс main на таймлайне показывает, рисуются ли кадры. На каком потоке пойдёт " +
-                    "расчёт? Предскажи и запусти.",
+                description = "Проверим, уводит ли suspend-функция работу с главного потока. Корутина filter " +
+                    "запущена в scope экрана и зовёт suspend-функцию `applyFilter()`: внутри — 2s вычислений. Имя " +
+                    "потока — в начале строки лога, пульс main на таймлайне — рисуются ли кадры.\n" +
+                    "Предскажи: на каком потоке пойдёт расчёт?",
                 timeline = Timeline(mainPulse = true, startWindow = 3.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(CoroutineName("filter")) {
