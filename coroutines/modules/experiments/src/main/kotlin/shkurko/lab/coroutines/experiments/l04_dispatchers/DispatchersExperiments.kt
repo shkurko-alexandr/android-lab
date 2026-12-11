@@ -125,10 +125,10 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "main-immediate",
                 title = "Кнопка «Отправить»",
                 logThreads = true,
-                description = "Обработчик кнопки «Отправить» идёт на главном потоке и запускает корутину send на " +
-                    "Dispatchers.Main: она показывает спиннер и отправляет фото. Проверяем, когда корутина " +
-                    "начнётся: сразу на launch или после обработчика. В каком порядке выйдут строки? Предскажи и " +
-                    "запусти.",
+                description = "Проверим, когда начнётся корутина на `Dispatchers.Main`, если `launch` уже на " +
+                    "главном потоке: сразу или после обработчика. Обработчик кнопки «Отправить» запускает " +
+                    "корутину send: она показывает спиннер и отправляет фото.\n" +
+                    "Предскажи: в каком порядке выйдут строки?",
                 timeline = null,
             ) {
                 logPlain("нажали «Отправить»")
@@ -147,8 +147,9 @@ val dispatchersExperiments = ExperimentTopic(
                 id = "immediate-after-pause",
                 title = "Кнопка на immediate",
                 logThreads = true,
-                description = "Тот же обработчик, но корутина send — на Dispatchers.Main.immediate. В каком порядке " +
-                    "выйдут четыре строки на этот раз? Предскажи и запусти.",
+                description = "Проверим, что меняет `Dispatchers.Main.immediate` — до паузы и после неё. Тот же " +
+                    "обработчик кнопки «Отправить», но корутина send — на `Main.immediate`.\n" +
+                    "Предскажи: в каком порядке выйдут четыре строки на этот раз?",
                 timeline = null,
             ) {
                 logPlain("нажали «Отправить»")

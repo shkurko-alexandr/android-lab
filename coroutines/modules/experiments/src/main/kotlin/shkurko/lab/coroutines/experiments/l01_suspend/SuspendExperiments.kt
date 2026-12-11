@@ -142,10 +142,10 @@ val suspendExperiments = ExperimentTopic(
                 id = "two-albums",
                 title = "Два альбома",
                 logThreads = true,
-                description = "Две корутины на главном потоке отправляют по 3 фото: album-1 — по 200ms на фото, " +
-                    "album-2 — по 500ms. У каждой свой счёт sent. Пока album-2 отправляет первое фото, album-1 на " +
-                    "том же потоке успеет два. Какой счёт напишет album-2 в своей первой строке? Предскажи и " +
-                    "запусти.",
+                description = "Проверим, где корутина хранит свои переменные, пока ждёт. Две корутины на главном " +
+                    "потоке отправляют по 3 фото, у каждой свой счёт sent. Пока album-2 отправляет первое фото, " +
+                    "album-1 на том же потоке успеет два.\n" +
+                    "Предскажи: какой счёт напишет album-2 в своей первой строке?",
                 timeline = Timeline(startWindow = 2.seconds, lanes = TimelineLanes.BOTH),
             ) {
                 scope.launch(name("album-1")) {
@@ -171,10 +171,10 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "save-dialog",
                 title = "Сохранить черновик?",
-                description = "Человек закрывает редактор, а черновик не сохранён. Корутина экрана editor " +
-                    "спрашивает «Сохранить черновик?» и ждёт; вторая кнопка — ответ «Да». Держит ли ждущая " +
-                    "корутина главный поток? Пульс main на таймлайне — отметка каждого кадра. Что будет в логе и " +
-                    "пульсе? Предскажи и запусти.",
+                description = "Проверим, держит ли главный поток корутина, которая ждёт ответа человека. Корутина " +
+                    "экрана editor спрашивает «Сохранить черновик?» и ждёт; вторая кнопка — ответ «Да». Пульс " +
+                    "main на таймлайне — отметка каждого кадра.\n" +
+                    "Предскажи: что будет в логе и пульсе, пока editor ждёт?",
                 timeline = Timeline(TimelineMode.CHRONOLOGY, mainPulse = true),
                 steps = listOf(
                     ExperimentStep("Закрыть редактор") {
@@ -211,10 +211,10 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "cancel-suspend",
                 title = "Закрыли экран",
-                description = "Корутина экрана editor грузит фото через мост loadPhoto() на " +
-                    "suspendCancellableCoroutine; облако отдаёт фото за 3s. Корутина user — человек: через 1s он " +
-                    "закрывает экран. Проверяем, выйдет ли editor из моста сразу и остановится ли загрузка в SDK. " +
-                    "Что будет в логе? Предскажи и запусти.",
+                description = "Проверим, слышит ли отмену мост на `suspendCancellableCoroutine`. Корутина экрана " +
+                    "editor грузит фото через мост `loadPhoto()`; корутина user — человек, он закрывает экран " +
+                    "раньше, чем облако отдаст фото.\n" +
+                    "Предскажи: выйдет ли editor из моста сразу и остановится ли загрузка в SDK?",
                 timeline = Timeline(startWindow = 4.seconds, logEnds = true),
             ) {
                 val editor = scope.launch(name("editor")) {
@@ -233,10 +233,10 @@ val suspendExperiments = ExperimentTopic(
             Experiment(
                 id = "callback-error",
                 title = "Фото удалили",
-                description = "Человек открывает фото IMG_07.jpg, а его уже удалили из облака. Через секунду SDK " +
-                    "зовёт onError на своём потоке cloud-sdk, а мост превращает ошибку в исключение. Проверяем, " +
-                    "поймает ли его обычный catch в корутине экрана editor. Что напишет editor? Предскажи и " +
-                    "запусти.",
+                description = "Проверим, дойдёт ли ошибка из колбэка до обычного `catch` в корутине. Человек " +
+                    "открывает фото IMG_07.jpg, а его уже удалили из облака: SDK зовёт onError на своём потоке " +
+                    "cloud-sdk, а мост превращает ошибку в исключение.\n" +
+                    "Предскажи: что напишет корутина экрана editor?",
                 logThreads = true,
                 timeline = Timeline(startWindow = 2.seconds, logEnds = true),
             ) {
