@@ -33,9 +33,9 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-vs-state",
                 title = "Холодный и горячий",
-                description = "Два экрана показывают список чатов: `screen-1` подписывается сразу, " +
-                    "`screen-2` — через 0.8s, когда список уже пришёл. Каждый поход к серверу `server` — " +
-                    "строка «запрос» в логе.\n" +
+                description = "Сравним, сколько раз холодный flow и `StateFlow` из `stateIn` ходят к серверу. " +
+                    "`screen-1` подписывается сразу, `screen-2` — позже, когда список уже пришёл. Каждый " +
+                    "поход к серверу `server` — строка «запрос».\n" +
                     "Предскажи: сколько будет запросов в каждом шаге и что `screen-2` покажет сразу?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
@@ -73,9 +73,9 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "code-after-collect",
                 title = "Код после collect",
-                description = "Два экрана собирают список чатов и после `collect` пишут в лог «готово». " +
-                    "`cold` собирает холодный flow, `hot` — `StateFlow` из `stateIn`. Через 1.5s экран `hot` " +
-                    "закрывают.\n" +
+                description = "Проверим, заканчивается ли `collect` у холодного и у горячего flow. Два экрана " +
+                    "собирают список чатов и после `collect` пишут «готово»: `cold` — холодный flow, `hot` — " +
+                    "`StateFlow` из `stateIn`. Потом экран `hot` закрывают.\n" +
                     "Предскажи: у кого в логе появится «готово»?",
                 timeline = Timeline(startWindow = 2.seconds),
             ) {
@@ -100,9 +100,9 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "same-list",
                 title = "Тот же список",
-                description = "Сообщения чата лежат в `MutableStateFlow` `messagesState`, экран `chat` пишет " +
-                    "«вижу N» — сколько сообщений видно. Сервер `server` дважды присылает новое сообщение: " +
-                    "в одном шаге его добавляют в тот же список, в другом кладут новый.\n" +
+                description = "Проверим, заметит ли `StateFlow` сообщение, добавленное в тот же список. " +
+                    "Экран `chat` пишет «вижу N» — сколько их в `messagesState`. Сервер `server` " +
+                    "дважды присылает сообщение: в одном шаге его кладут в тот же список, в другом — в новый.\n" +
                     "Предскажи: сколько сообщений увидит экран в каждом шаге?",
                 timeline = Timeline(startWindow = 2.seconds),
                 steps = listOf(
@@ -150,9 +150,10 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "state-update",
                 title = "Потерянный фильтр",
-                description = "Экран чатов: в `MutableStateFlow` `state` лежат номер страницы и фильтр. Корутина " +
-                    "`load` подгружает следующую страницу, сервер отвечает 0.6s. Пока он отвечает, человек " +
-                    "`user` меняет фильтр «все» на «новые». В конце `load` пишет, какой фильтр остался.\n" +
+                description = "Сравним копию старого `value` и `update`, когда состояние меняют двое. " +
+                    "В `state` — страница и фильтр. Корутина `load` подгружает страницу; пока сервер " +
+                    "отвечает, человек `user` меняет фильтр «все» на «новые». В конце `load` пишет, какой " +
+                    "фильтр остался.\n" +
                     "Предскажи: какой фильтр будет в каждом шаге?",
                 timeline = Timeline(startWindow = 1.seconds),
                 steps = listOf(
@@ -195,9 +196,9 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "late-subscriber",
                 title = "Поздний подписчик",
-                description = "Эфир `source` раз в 0.5s шлёт реакции 1, 2, 3 в два `SharedFlow`: " +
-                    "`noReplay` без replay и `replay2` с `replay = 2`. Через 1.2s на каждый подписывается " +
-                    "свой экран, дорожки названы по replay.\n" +
+                description = "Сравним, что получает поздний подписчик `SharedFlow` без replay и с `replay = 2`. " +
+                    "Эфир `source` шлёт реакции ❤ 1, 2, 3 в два flow: `noReplay` и `replay2`. На каждый " +
+                    "подписывается свой экран, когда два ❤ уже пролетели; дорожки названы по replay.\n" +
                     "Предскажи: что каждый экран получит сразу при подписке?",
                 timeline = Timeline(startWindow = 3.seconds),
             ) {
@@ -227,9 +228,9 @@ val hotFlowsExperiments = ExperimentTopic(
             Experiment(
                 id = "cold-vs-hot",
                 title = "Сокет на двоих",
-                description = "Сокет `socket` присылает 8 реакций, каждая — строка «пришло N». Два экрана " +
-                    "собирают его через `shareIn` (`hot-1`, `hot-2`) и в 1.5s закрываются. Шаги: `Eagerly` " +
-                    "и `WhileSubscribed(1000)` — остановить через 1s после ухода всех.\n" +
+                description = "Сравним, когда `shareIn` останавливает сокет: с `Eagerly` и с " +
+                    "`WhileSubscribed(1000)` — через 1s после ухода всех. Сокет `socket` присылает 8 реакций " +
+                    "— строки «пришло N». Экраны `hot-1` и `hot-2` собирают его, потом закрываются.\n" +
                     "Предскажи: когда «пришло» кончится в каждом шаге?",
                 timeline = Timeline(startWindow = 4.seconds),
                 steps = listOf(

@@ -26,9 +26,10 @@ val bridgesExperiments = ExperimentTopic(
             Experiment(
                 id = "callback-flow",
                 title = "Когда unregister",
-                description = "Экран карты `map` собирает точки из `locations()` — это `callbackFlow` со " +
-                    "слушателем GPS. `gps` пишет в лог register, unregister и «остановлен», когда слушателей " +
-                    "не осталось. Сбор кончается так: экран берёт 4 точки или его закрывает `navigation`.\n" +
+                description = "Проверим, когда `callbackFlow` снимает слушателя GPS. Экран карты " +
+                    "`map` собирает точки из `locations()`. `gps` пишет в " +
+                    "лог register, unregister и «остановлен», когда слушателей не осталось. Экран берёт 4 " +
+                    "точки, или его закрывает `navigation`.\n" +
                     "Предскажи: в каком случае появится unregister?",
                 steps = listOf(
                     ExperimentStep("взял 4 точки") {
@@ -67,8 +68,8 @@ val bridgesExperiments = ExperimentTopic(
             Experiment(
                 id = "no-await-close",
                 title = "Без awaitClose",
-                description = "Тот же `gps`, но в `callbackFlow` забыли `awaitClose`. Экран `map` начинает " +
-                    "собирать flow.\n" +
+                description = "Проверим, что будет с `callbackFlow` без `awaitClose`. Тот же `gps`, экран `map` " +
+                    "начинает собирать flow.\n" +
                     "Предскажи: что будет сразу после register?",
                 timeline = null,
             ) {
