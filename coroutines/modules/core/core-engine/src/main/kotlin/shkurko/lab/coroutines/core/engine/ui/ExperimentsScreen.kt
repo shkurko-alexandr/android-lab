@@ -47,7 +47,10 @@ import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.uiScope
+import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.NextKind
+import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
@@ -172,16 +175,15 @@ fun ExperimentsScreen(
             }
             val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
             when (page) {
-                TopicPage.Intro -> IntroBottomBar(
-                    onBack,
+                TopicPage.Intro -> StartPageBar(
                     LessonLabels.TO_LIST,
                     topicProgress.startLabel,
-                    feed.introFeedback,
-                ) {
-                    state.start(topicProgress)
-                }
+                    onBack = onBack,
+                    onStart = { state.start(topicProgress) },
+                    feedback = feed.introFeedback,
+                )
 
-                is TopicPage.Card -> CardPageBar(state, { state.next(topicProgress) }, nextKind) {
+                is TopicPage.Card -> CardPageBar(state::previous, { state.next(topicProgress) }, nextKind) {
                     feed.cardFeedback(page.index)
                 }
 

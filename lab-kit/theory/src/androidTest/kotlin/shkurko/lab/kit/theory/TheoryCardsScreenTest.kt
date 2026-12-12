@@ -145,6 +145,20 @@ class TheoryCardsScreenTest {
         rule.onNodeWithText("2 / 5 ·", substring = true).assertExists()
     }
 
+    @Test
+    fun arrowsTurnPagesAndLastOneOpensNextTopic() {
+        show(initialCard = topicA.cards.lastIndex - 1)
+        rule.onNodeWithContentDescription("Далее").performClick()
+        rule.onNodeWithText("5 / 5 ·", substring = true).assertExists()
+        rule.onNodeWithContentDescription("Предыдущая страница").performClick()
+        rule.onNodeWithText("4 / 5 ·", substring = true).assertExists()
+        rule.onNodeWithContentDescription("Далее").performClick()
+        rule.onNodeWithContentDescription("Следующая тема").performClick()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.waitUntil(timeoutMillis = 3_000) { openedTopic != null }
+        assertEquals(topicB, openedTopic)
+    }
+
     private fun tapEdge(x: Float) {
         rule.onRoot().performTouchInput { click(Offset(width * x, height / 2f)) }
         rule.waitForIdle()

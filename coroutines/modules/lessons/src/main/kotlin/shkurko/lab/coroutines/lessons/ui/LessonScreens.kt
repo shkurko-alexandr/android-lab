@@ -21,7 +21,6 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
-import shkurko.lab.coroutines.core.engine.ui.SectionIntro
 import shkurko.lab.coroutines.core.engine.ui.TopicSection
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
@@ -33,6 +32,7 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
+import shkurko.lab.kit.designsystem.component.SectionIntro
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route

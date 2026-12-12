@@ -2,24 +2,16 @@ package shkurko.lab.kit.theory
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,12 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.CounterText
-import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
+import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.OverflowMenu
+import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
@@ -149,7 +142,7 @@ fun TheoryCardsScreen(
                 hasNextTopic = theory.nextTopic(topic) != null,
                 onOpenPart = onOpenPart,
                 onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
-                feedback = feedback?.let { button -> { button(pageCard(state.page)) } },
+                feedback = { feedback?.invoke(pageCard(state.page)) },
             )
         }
     }
@@ -218,11 +211,7 @@ private fun CardsProgressRow(state: TheoryCardsScreenState, topic: TheoryTopic, 
     }
 }
 
-/**
- * Три кнопки в ряд должны влезть в телефон шириной 393 dp рядом с длинной «Следующая тема»: поля ряда меньше
- * экранных (у текстовых кнопок свои отступы), у «Назад» нет стрелки. Отзыв ([feedback]) — между кнопками:
- * на виду, и карточке остаётся больше места.
- */
+/** Низ экрана — как в уроках: на стартовом экране — выход и «Начать», на карточке — стрелки; звезда посередине. */
 @Composable
 private fun CardsBottomBar(
     state: TheoryCardsScreenState,
@@ -230,38 +219,11 @@ private fun CardsBottomBar(
     hasNextTopic: Boolean,
     onOpenPart: () -> Unit,
     onPrimary: () -> Unit,
-    feedback: (@Composable () -> Unit)?,
+    feedback: @Composable () -> Unit,
 ) {
-    val intro = state.isIntro
-    val last = state.isLast
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // на стартовом экране — выйти из темы: так можно прервать чтение
-        TextButton(onClick = { if (intro) onOpenPart() else state.back() }) {
-            Text(if (intro) "К темам" else "Назад")
-        }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback?.invoke() }
-        Button(
-            onClick = onPrimary,
-            contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-        ) {
-            // на последней карточке — к следующей непройденной теме; всё прочитано — к списку тем
-            Text(
-                when {
-                    intro -> startLabel
-                    last && hasNextTopic -> "Следующая тема"
-                    last -> "К темам"
-                    else -> "Далее"
-                },
-            )
-            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-            Icon(
-                if (last && !hasNextTopic) LabIcons.CheckCircle else LabIcons.ChevronRight,
-                contentDescription = null,
-                modifier = Modifier.size(ButtonDefaults.IconSize),
-            )
-        }
+    if (state.isIntro) {
+        StartPageBar("К темам", startLabel, onBack = onOpenPart, onStart = onPrimary, feedback = feedback)
+    } else {
+        CardPageBar(state::back, onPrimary, NextKind.of(state.isLast, hasNextTopic), feedback = feedback)
     }
 }

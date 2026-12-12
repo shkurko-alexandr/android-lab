@@ -1,10 +1,8 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -12,10 +10,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,30 +20,12 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.NextKind
+import shkurko.lab.kit.designsystem.component.NextPageButton
+import shkurko.lab.kit.designsystem.component.PageBarRow
+import shkurko.lab.kit.designsystem.component.PreviousPageButton
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
-
-/**
- * Нижний ряд стартового экрана: «К урокам» ([backLabel]), звезда отзыва ([feedback])
- * и кнопка «Начать» / «Продолжить» / «Повторить».
- */
-@Composable
-internal fun IntroBottomBar(
-    onBack: () -> Unit,
-    backLabel: String,
-    startLabel: String,
-    feedback: @Composable () -> Unit,
-    onStart: () -> Unit,
-) {
-    BarRow {
-        TextButton(onClick = onBack) { Text(backLabel) }
-        // звезда — посередине между кнопками, как в «На практике»
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback() }
-        Button(onClick = onStart, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-            IconLabel(startLabel, LabIcons.ChevronRight, iconFirst = false)
-        }
-    }
-}
 
 /**
  * Нижний ряд опыта: ‹ звезда отзыва ([feedback]) кнопка опыта ›; в альбомной ориентации в том же ряду и вкладки
@@ -63,14 +41,14 @@ internal fun ExperimentBottomBar(
     onNext: () -> Unit,
     nextKind: NextKind,
 ) {
-    BarRow {
-        IconButton(onClick = onPrevious) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
+    PageBarRow {
+        PreviousPageButton(onPrevious)
         if (landscape) tabs(Modifier.weight(1f).padding(end = LabTheme.spacing.s))
         feedback()
         Box(if (landscape) Modifier else Modifier.weight(1f), contentAlignment = Alignment.Center) { step() }
         // место под иконку справа — противовес звезде: кнопка опыта остаётся по центру экрана
         if (!landscape) Spacer(Modifier.width(LabTheme.spacing.xl * 2))
-        NextButton(onNext, nextKind)
+        NextPageButton(onNext, nextKind)
     }
 }
 
@@ -105,60 +83,6 @@ internal fun ExperimentPageBar(
         onNext = onNext,
         nextKind = nextKind,
     )
-}
-
-/**
- * Низ карточки урока: ‹ звезда отзыва ([feedback]) ›; кнопки шага нет — карточку только читают, и звезда стоит
- * по центру, как в «На практике».
- */
-@Composable
-internal fun CardPageBar(
-    state: ExperimentsScreenState,
-    onNext: () -> Unit,
-    nextKind: NextKind,
-    feedback: @Composable () -> Unit,
-) {
-    BarRow {
-        IconButton(onClick = state::previous) { Icon(LabIcons.ChevronLeft, contentDescription = "Назад") }
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { feedback() }
-        NextButton(onNext, nextKind)
-    }
-}
-
-@Composable
-private fun NextButton(onNext: () -> Unit, nextKind: NextKind) {
-    IconButton(onClick = onNext) {
-        Icon(
-            if (nextKind == NextKind.NextExperiment) LabIcons.ChevronRight else LabIcons.DoubleChevronRight,
-            contentDescription = nextKind.description,
-        )
-    }
-}
-
-@Composable
-private fun BarRow(content: @Composable RowScope.() -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-/** Куда ведёт » на последнем опыте или › на остальных. */
-internal enum class NextKind(val description: String) {
-    NextExperiment("Далее"),
-    NextTopic("Следующая тема"),
-    TopicList("К темам"),
-    ;
-
-    companion object {
-        /** На последнем опыте » — дальше уже следующая тема или список тем. */
-        fun of(last: Boolean, hasNextTopic: Boolean) = when {
-            !last -> NextExperiment
-            hasNextTopic -> NextTopic
-            else -> TopicList
-        }
-    }
 }
 
 /** Что показывает кнопка опыта: подпись шага, вид, можно ли нажать — из [ExperimentControl]. */
@@ -207,9 +131,9 @@ internal fun ExperimentStepButton(state: StepButtonState, onPress: () -> Unit) {
     ) {
         val icon = if (state.style == StepStyle.Cancel) LabIcons.Close else LabIcons.Play
         if (state.enabled) {
-            IconLabel(state.label, icon, iconFirst = true)
+            IconLabel(state.label, icon)
         } else {
-            IconLabel("Идёт…", LabIcons.Schedule, iconFirst = true)
+            IconLabel("Идёт…", LabIcons.Schedule)
         }
     }
 }
@@ -228,14 +152,8 @@ private fun StepStyle.colors(): ButtonColors = when (this) {
 
 /** Иконка и текст в кнопке (размеры и отступ — по Material). */
 @Composable
-private fun RowScope.IconLabel(text: String, icon: Painter, iconFirst: Boolean) {
-    if (iconFirst) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-    }
+private fun RowScope.IconLabel(text: String, icon: Painter) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.size(ButtonDefaults.IconSpacing))
     Text(text)
-    if (!iconFirst) {
-        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-    }
 }
