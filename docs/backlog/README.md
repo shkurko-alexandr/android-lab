@@ -94,7 +94,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
 - [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
-- [«Устаревшее API»: что встретишь в старом коде и чем заменить](coroutines/coroutines-071-deprecated-api-topic.md) — **36** (3·4·3), средний · Уроки
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний · Опыты

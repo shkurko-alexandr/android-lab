@@ -12,6 +12,7 @@ package shkurko.lab.kit.theory
  *   там сравнение кода и так наглядно, а аналогия вклинивалась бы между «Плохо» и «Так лучше»;
  * - [code] — короткий пример на Kotlin (до 7 строк);
  * - [bad] / [good] — пара «Плохо» / «Так лучше» для карточек про ошибки (по 5 строк, только вместе);
+ * - [pair] — чем подписать эту пару: ошибка («Плохо» / «Так лучше») или замена старого API («Было» / «Стало»);
  * - [question] — только в «Каверзных вопросах»: вопрос, а [definition] и [analogy] — ответ, свёрнутый
  *   до нажатия; [title] тогда — краткая подсказка темы, [code] относится к вопросу;
  * - [experiments] — где понятие видно вживую и на что там смотреть;
@@ -29,9 +30,16 @@ data class TheoryCard(
     val code: String? = null,
     val bad: String? = null,
     val good: String? = null,
+    val pair: CodePair = CodePair.Mistake,
     val question: String? = null,
     val experiments: List<ExperimentTopicLink> = emptyList(),
 )
+
+/** Что показывает пара [TheoryCard.bad] / [TheoryCard.good]. Старое API — не ошибка: когда код писали, он был верным. */
+enum class CodePair(val badLabel: String, val goodLabel: String) {
+    Mistake("Плохо", "Так лучше"),
+    Replacement("Было", "Стало"),
+}
 
 /** Есть ли у карточки код — оценивать ли его в отзыве. */
 val TheoryCard.hasCode: Boolean get() = listOfNotNull(code, bad, good).isNotEmpty()
@@ -46,8 +54,8 @@ fun TheoryCard.asText(): String = listOfNotNull(
     definition,
     analogy.takeIf { it.isNotBlank() }?.let { "Аналогия: $it" },
     code,
-    bad?.let { "Плохо:\n$it" },
-    good?.let { "Так лучше:\n$it" },
+    bad?.let { "${pair.badLabel}:\n$it" },
+    good?.let { "${pair.goodLabel}:\n$it" },
 ).joinToString("\n\n")
 
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */

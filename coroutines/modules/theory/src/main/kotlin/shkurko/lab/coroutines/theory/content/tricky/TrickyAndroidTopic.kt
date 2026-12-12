@@ -14,19 +14,6 @@ val trickyAndroidTopic = TheoryTopic(
     about = "Тонкости корутин в Android: жизненный цикл, смерть процесса, Compose.",
     cards = listOf(
         TheoryCard(
-            id = "launch-when-started",
-            title = "launchWhenStarted",
-            subtitle = "почему устарел",
-            question = "Почему `lifecycleScope.launchWhenStarted { flow.collect { } }` объявили устаревшим?",
-            definition = "В фоне он не отменяет корутину, а только приостанавливает. Подписка остаётся: " +
-                "источник работает, данные копятся, GPS или сокет держатся открытыми.\n" +
-                "`repeatOnLifecycle(STARTED)` отменяет сбор при уходе в фон и запускает заново при возврате.",
-            analogy = "Поставить фильм на паузу вместо выключения: экран тёмный, а приставка греется.",
-            experiments = listOf(
-                lessonLink(41, "repeatOnLifecycle: сбор останавливается в фоне"),
-            ),
-        ),
-        TheoryCard(
             id = "whilesubscribed-5000",
             title = "Почему 5000",
             subtitle = "таймаут WhileSubscribed",

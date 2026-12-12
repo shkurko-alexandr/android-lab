@@ -1,6 +1,7 @@
 package shkurko.lab.coroutines.theory
 
 import shkurko.lab.coroutines.theory.content.migration.bridgesTopic
+import shkurko.lab.coroutines.theory.content.migration.deprecatedApiTopic
 import shkurko.lab.coroutines.theory.content.migration.layersTopic
 import shkurko.lab.coroutines.theory.content.migration.migrationMistakesTopic
 import shkurko.lab.coroutines.theory.content.migration.strategyTopic
@@ -52,8 +53,14 @@ val coroutinesTheory = Theory(
             id = "migration",
             title = "Миграция",
             subtitle = "внедрение в существующий проект",
-            about = "Как перевести существующий проект на корутины: стратегия, мосты к старому коду, слои.",
-            topics = listOf(strategyTopic, bridgesTopic, layersTopic, migrationMistakesTopic),
+            about = "Как перевести проект на корутины: стратегия, мосты к старому коду, слои, устаревшее API.",
+            topics = listOf(
+                strategyTopic,
+                bridgesTopic,
+                layersTopic,
+                migrationMistakesTopic,
+                deprecatedApiTopic,
+            ),
         ),
         TheoryPart(
             id = "tricky",

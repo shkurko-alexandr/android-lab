@@ -93,8 +93,8 @@ fun TheoryCardView(
             Paragraphs(card.definition)
             if (card.analogy.isNotBlank()) Analogy(card.analogy)
             if (card.question == null) card.code?.let { CodeBlock(it) }
-            card.bad?.let { CodeBlock(it, label = "Плохо", tone = CodeTone.Bad) }
-            card.good?.let { CodeBlock(it, label = "Так лучше", tone = CodeTone.Good) }
+            card.bad?.let { CodeBlock(it, label = card.pair.badLabel, tone = card.pair.badTone) }
+            card.good?.let { CodeBlock(it, label = card.pair.goodLabel, tone = CodeTone.Good) }
             if (card.experiments.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
                     Text(
@@ -117,6 +117,12 @@ fun TheoryCardView(
         }
     }
 }
+
+private val CodePair.badTone: CodeTone
+    get() = when (this) {
+        CodePair.Mistake -> CodeTone.Bad
+        CodePair.Replacement -> CodeTone.Neutral
+    }
 
 @Composable
 private fun Analogy(text: String) {
