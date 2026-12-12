@@ -91,7 +91,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [«Как не выстрелить себе в ногу»: собрать ловушки библиотеки в одном месте](coroutines/coroutines-063-footguns-topic.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
-- [Каверзные вопросы — в одном месте](coroutines/coroutines-046-tricky-questions-once.md) — **40** (2·4·5), средний · UI
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг

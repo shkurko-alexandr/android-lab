@@ -18,7 +18,6 @@ import shkurko.lab.coroutines.lessons.content.LessonCatalog
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.conceptIndex
 import shkurko.lab.coroutines.theory.content.about.aboutTopic
-import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.MenuCard
@@ -38,14 +37,12 @@ object ReferenceRoutes {
 }
 
 /**
- * Справочник: всё со ссылкой на урок — понятия и опыты (собраны из уроков), каверзные вопросы (раздел «На практике»)
- * «О приложении» и сокращения курса.
+ * Справочник: понятия и опыты со ссылкой на урок (собраны из уроков), «О приложении» и сокращения курса.
  */
 @Composable
 fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
     val concepts = conceptIndex(lessons).size
     val experiments = lessons.sumOf { it.topic.experimentIds.size }
-    val tricky = coroutinesTheory.parts.indexOfFirst { it.id == TRICKY_PART }
     val items = listOf(
         ReferenceItem(
             "Понятия",
@@ -57,11 +54,6 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
             "${plural(experiments, "опыт", "опыта", "опытов")} по урокам — открыть и запустить",
             LabIcons.Play,
         ) { nav.open(ReferenceRoutes.Experiments) },
-        ReferenceItem(
-            "Каверзные вопросы",
-            "тонкие детали и вопросы для собеседования — необязательно",
-            LabIcons.Lightbulb,
-        ) { nav.open(Route.TheoryPart(tricky)) },
         ReferenceItem(
             "О приложении",
             "как устроен курс, отзывы и прогресс, версии библиотек",
@@ -100,9 +92,6 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
 }
 
 private class ReferenceItem(val title: String, val subtitle: String, val icon: Painter, val onClick: () -> Unit)
-
-/** Код раздела «Каверзные вопросы» в теории курса. */
-private const val TRICKY_PART = "tricky"
 
 /**
  * «О приложении»: карточки листаются вбок, как в теории (карточка рассчитана на экран и прокручивается сама —
