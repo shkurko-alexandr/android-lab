@@ -12,6 +12,7 @@ import shkurko.lab.coroutines.theory.content.problems.coroutinesMistakesTopic
 import shkurko.lab.coroutines.theory.content.problems.debuggingTopic
 import shkurko.lab.coroutines.theory.content.problems.flowMistakesTopic
 import shkurko.lab.coroutines.theory.content.problems.syncTopic
+import shkurko.lab.coroutines.theory.content.problems.testMistakesTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyAndroidTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyCoroutinesTopic
 import shkurko.lab.coroutines.theory.content.tricky.trickyFlowTopic
@@ -42,6 +43,7 @@ val coroutinesTheory = Theory(
                 coroutinesMistakesTopic,
                 flowMistakesTopic,
                 androidMistakesTopic,
+                testMistakesTopic,
                 syncTopic,
                 debuggingTopic,
             ),

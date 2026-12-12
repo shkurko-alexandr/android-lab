@@ -57,7 +57,7 @@ val syncTopic = TheoryTopic(
             definition = "Все изменения общих данных выполняются строго по одному — тогда гонки нет без всяких " +
                 "замков.\n" +
                 "Для корутин это диспетчер `limitedParallelism(1)`: задачи идут по очереди, а потоки берутся из " +
-                "общего пула.",
+                "общего пула. Внутри — без `suspend`-вызовов: на них войдёт другая корутина.",
             analogy = "Одна касса: очередь, зато деньги никто не перепутает.",
             code = """
                 val serial = Dispatchers.Default
@@ -144,6 +144,29 @@ val syncTopic = TheoryTopic(
             """.trimIndent(),
             experiments = listOf(
                 lessonLink(25, "Mutex: замок для корутин"),
+            ),
+        ),
+        TheoryCard(
+            id = "limitedparallelism-is-not-lock",
+            title = "limitedParallelism(1) — не замок",
+            subtitle = "на suspend войдёт другая корутина",
+            definition = "`limitedParallelism(1)` выполняет по одной корутине, но на `suspend`-вызове место " +
+                "освобождается. Пока первая ждёт токен, вторая видит `null` и запрашивает ещё один.\n" +
+                "Если посреди изменения надо ждать, нужен `Mutex`: он держит остальных до конца блока.",
+            bad = """
+                withContext(single) {
+                    if (token == null)
+                        token = api.token() // войдёт другая
+                }
+            """.trimIndent(),
+            good = """
+                mutex.withLock {
+                    if (token == null)
+                        token = api.token() // другие ждут
+                }
+            """.trimIndent(),
+            experiments = listOf(
+                lessonLink(26, "Thread confinement: все изменения на одном потоке"),
             ),
         ),
         TheoryCard(

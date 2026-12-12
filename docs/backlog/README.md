@@ -87,7 +87,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
-- [«Как не выстрелить себе в ногу»: собрать ловушки библиотеки в одном месте](coroutines/coroutines-063-footguns-topic.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
@@ -113,6 +112,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Сравнение запусков с дорожками потоков](coroutines/coroutines-013-compare-thread-lanes.md) — **12** (2·2·3), низкий · Опыты
 - [Tracer — две роли](coroutines/coroutines-016-tracer-two-roles.md) — **12** (2·2·3), низкий · Техдолг
 - [Тренажёр: проверить знания по пройденному, 10 вопросов и статистика](coroutines/coroutines-061-retrieval-questions.md) — **12** (4·3·1), низкий · Уроки
+- [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — **9** (3·3·1), низкий · Уроки
 - [ExperimentCode — самописный разбор Kotlin](coroutines/coroutines-017-experiment-code-parser.md) — **6** (1·2·3), низкий · Техдолг
 - [detekt CognitiveComplexMethod](coroutines/coroutines-022-detekt-cognitive-complexity.md) — **6** (1·2·3), низкий · Техдолг
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
@@ -123,7 +123,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
-- [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — после `coroutines-063` · Уроки
 
 ## Compose Lab — `compose/`
 

@@ -203,5 +203,30 @@ val coroutinesMistakesTopic = TheoryTopic(
                 lessonLink(17, "Утечки: корутина переживает свой экран"),
             ),
         ),
+        TheoryCard(
+            id = "fan-out-loses-order",
+            title = "Загрузчики путают порядок",
+            subtitle = "фото в альбоме вперемешку",
+            definition = "Три загрузчика читают один канал, и лёгкое фото загрузится раньше тяжёлого. Порядок " +
+                "альбома собьётся.\n" +
+                "Фото отправляют в канал вместе с номером — его даёт `withIndex()`. По номеру результат " +
+                "кладут на своё место.",
+            bad = """
+                for (photo in photos) {
+                    // в порядке конца загрузки
+                    results.send(api.upload(photo))
+                }
+            """.trimIndent(),
+            good = """
+                val urls = arrayOfNulls<Url>(album.size)
+                // в каждом загрузчике
+                for ((i, photo) in photos) {
+                    urls[i] = api.upload(photo)
+                }
+            """.trimIndent(),
+            experiments = listOf(
+                lessonLink(39, "Три загрузчика читают один канал"),
+            ),
+        ),
     ),
 )
