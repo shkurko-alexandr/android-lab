@@ -97,7 +97,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
 - [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
-- [Вопросы на повторение из прошлых модулей](coroutines/coroutines-061-retrieval-questions.md) — **36** (4·3·3), средний · Уроки
 - [«Устаревшее API»: что встретишь в старом коде и чем заменить](coroutines/coroutines-071-deprecated-api-topic.md) — **36** (3·4·3), средний · Уроки
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
@@ -115,6 +114,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Значения Flow на таймлайне](coroutines/coroutines-009-flow-values-on-timeline.md) — **12** (4·3·1), низкий · Опыты
 - [Сравнение запусков с дорожками потоков](coroutines/coroutines-013-compare-thread-lanes.md) — **12** (2·2·3), низкий · Опыты
 - [Tracer — две роли](coroutines/coroutines-016-tracer-two-roles.md) — **12** (2·2·3), низкий · Техдолг
+- [Тренажёр: проверить знания по пройденному, 10 вопросов и статистика](coroutines/coroutines-061-retrieval-questions.md) — **12** (4·3·1), низкий · Уроки
 - [ExperimentCode — самописный разбор Kotlin](coroutines/coroutines-017-experiment-code-parser.md) — **6** (1·2·3), низкий · Техдолг
 - [detekt CognitiveComplexMethod](coroutines/coroutines-022-detekt-cognitive-complexity.md) — **6** (1·2·3), низкий · Техдолг
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
