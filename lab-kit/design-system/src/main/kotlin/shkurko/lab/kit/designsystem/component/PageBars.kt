@@ -1,6 +1,7 @@
 package shkurko.lab.kit.designsystem.component
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -93,10 +94,22 @@ fun NextPageButton(onClick: () -> Unit, kind: NextKind, modifier: Modifier = Mod
     }
 }
 
+/**
+ * Поля страницы листалки. Снизу меньше, чем сверху: у кнопок ряда под ней есть свой воздух — зона нажатия 48 dp
+ * вокруг значка 24 dp.
+ */
+val pagePadding = PaddingValues(
+    start = LabTheme.spacing.screen,
+    top = LabTheme.spacing.m,
+    end = LabTheme.spacing.screen,
+    bottom = LabTheme.spacing.s,
+)
+
+/** Ряд без полей по вертикали: высоту держит зона нажатия кнопок, остальное место — карточке. */
 @Composable
 fun PageBarRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s, vertical = LabTheme.spacing.s),
+        modifier.fillMaxWidth().padding(horizontal = LabTheme.spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
     )

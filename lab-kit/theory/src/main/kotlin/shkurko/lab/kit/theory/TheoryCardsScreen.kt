@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,6 +36,7 @@ import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
+import shkurko.lab.kit.designsystem.component.pagePadding
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -132,7 +132,7 @@ fun TheoryCardsScreen(
             }
             HorizontalPager(
                 state = pager,
-                contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen, vertical = LabTheme.spacing.m),
+                contentPadding = pagePadding,
                 pageSpacing = LabTheme.spacing.s,
                 modifier = Modifier.weight(1f).nestedScroll(edgeSwipe).pointerInput(topic) {
                     detectTapGestures { tap -> onTap(tap.x / size.width) }
