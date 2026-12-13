@@ -24,6 +24,23 @@ class LessonCardsContentTest : TheoryContentRules() {
         "state-or-shared-check",
         "channel-first-look",
         "state-or-channel-check",
+        "blocking-not-on-default",
+        "exception-handler-first-look",
+        "own-scope-first-look",
+        "suspend-cancellable-first-look",
+        "flow-first-look",
+        "flow-operators-first-look",
+        "sample-first-look",
+        "state-in-share-in-first-look",
+        "one-off-events-channel",
+        "produce-first-look",
+        "select-first-look",
+        "repeat-on-lifecycle-first-look",
+        "ten-second-test-situation",
+        "run-test-first-look",
+        "turbine-first-look",
+        "parallel-with-fallback-check",
+        "count-suspension-points-check",
     )
 
     override val theory: Theory = Theory(

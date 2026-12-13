@@ -230,10 +230,10 @@ abstract class TheoryContentRules {
     private fun estimatedHeightDp(card: TheoryCard): Int {
         val blocks = buildList {
             add(lines(card.title, 25) * 32 + (card.subtitle?.let { lines(it, 35) * 24 } ?: 0))
-            // у вопроса считаем раскрытую карточку: вопрос + черта с подписью «Ответ» + ответ
+            // у вопроса считаем раскрытую карточку: вопрос + разрез между блоками (поля 20 + 4 + 20) + ответ
             card.question?.let { question ->
                 add(paragraphsHeightDp(question))
-                add(29)
+                add(20) // ещё 24 дают отступы вокруг блока
             }
             add(paragraphsHeightDp(card.definition))
             if (card.analogy.isNotBlank()) add(lines(card.analogy, 36) * 20 + 24)
@@ -253,8 +253,11 @@ abstract class TheoryContentRules {
     }
 
     private companion object {
-        /** Место под содержимое карточки на телефоне 393 × 873 dp: без панелей, полосы шагов и полей карточки. */
-        const val MAX_CARD_HEIGHT_DP = 625
+        /**
+         * Место под содержимое карточки на телефоне владельца (393 × 873 dp): без панелей, полосы шагов и полей
+         * карточки. Строка состояния — 40 dp, навигация кнопками — 47 dp; с жестами места на 23 dp больше.
+         */
+        const val MAX_CARD_HEIGHT_DP = 585
 
         /** Столько моноширинных символов помещается на телефоне ~393 dp (Xiaomi из отзывов). */
         const val MAX_CODE_WIDTH = 40
