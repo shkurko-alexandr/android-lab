@@ -10,21 +10,19 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Пункт меню: карточка с ListItem внутри (M3: «list item» = иконка + заголовок + подпись + шеврон).
+ * Пункт меню: значок, заголовок с подписью, шеврон. Ряд свой, а не ListItem из M3: тот ставит значок и шеврон
+ * высокой плитки по верху, а в списках разделов и уроков они по центру.
  * [progress] — строка прогресса и полоска с процентом под подписью; всё пройдено — зелёным.
  * [resume] — плашка «Продолжить» внизу карточки со своим нажатием; null — продолжать нечего.
  */
@@ -42,19 +40,31 @@ fun MenuCard(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        ListItem(
-            headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
-            supportingContent = {
-                Column {
-                    Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (progress != null) MenuProgressLines(progress)
-                }
-            },
-            leadingContent = leading,
-            trailingContent = { Icon(LabIcons.ChevronRight, contentDescription = null) },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable(onClick = onClick),
-        )
+        Row(
+            Modifier
+                .clickable(onClick = onClick)
+                .padding(horizontal = LabTheme.spacing.l, vertical = LabTheme.spacing.m),
+            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.l),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading()
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (progress != null) MenuProgressLines(progress)
+            }
+            Icon(
+                LabIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (resume != null) ResumeRow(resume)
     }
 }
@@ -96,7 +106,8 @@ private fun MenuProgressLines(progress: MenuProgress) {
         val done = LabTheme.colors.running
         Text(
             progress.text,
-            color = if (progress.complete) done else Color.Unspecified,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (progress.complete) done else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
