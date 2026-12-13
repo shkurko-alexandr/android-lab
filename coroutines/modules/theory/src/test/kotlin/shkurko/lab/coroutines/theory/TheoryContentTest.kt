@@ -14,7 +14,6 @@ class TheoryContentTest : TheoryContentRules() {
         "coroutine-suspended",
         "default-and-io-pool",
         "continuationinterceptor",
-        "callbackflow-inside",
         "how-first-and-take-stop-source",
         "operator-is-wrapper",
         "whilesubscribed-5000",

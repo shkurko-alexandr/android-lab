@@ -92,12 +92,12 @@ val trickyFlowTopic = TheoryTopic(
             id = "callbackflow-inside",
             title = "Зачем awaitClose",
             subtitle = "callbackFlow изнутри",
-            question = "Почему `callbackFlow` без `awaitClose` падает с ошибкой?",
-            definition = "Внутри `callbackFlow` — канал: `trySend` кладёт в него, сбор читает. Блок — " +
-                "корутина-источник: зарегистрировала слушателя и закончилась бы сразу, закрыв канал.\n" +
-                "`awaitClose` держит её, пока идёт сбор, потом отписывается. Без него блок кончается " +
-                "при открытом канале — падает с IllegalStateException.",
-            analogy = "Повесить трубку сразу после \"алло\": разговора не будет.",
+            question = "Почему этот код падает с ошибкой?",
+            definition = "Внутри `callbackFlow` — канал: `trySend` кладёт в него значения, а сбор их читает. " +
+                "Блок только регистрирует слушателя и сразу доходит до конца.\n" +
+                "`awaitClose` не даёт блоку закончиться, пока идёт сбор, а потом снимает слушателя. Без " +
+                "`awaitClose` слушатель остался бы висеть, поэтому `callbackFlow` бросает " +
+                "`IllegalStateException`.",
             code = """
                 callbackFlow {
                     client.register { trySend(it) }
