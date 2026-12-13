@@ -85,7 +85,7 @@ private val suspendIsNotBackground = Lesson(
             TheoryCard(
                 id = "withcontext-first-look",
                 title = "withContext",
-                subtitle = "сходить в фон и вернуться",
+                subtitle = "сменить контекст на время блока",
                 definition = "`withContext` на время блока заменяет диспетчер в контексте корутины. В коде " +
                     "ниже блок идёт на потоках `Default`.\n" +
                     "Блок кончился — корутина возвращается на прежний диспетчер: `show(done)` идёт уже на " +
@@ -249,7 +249,7 @@ private val semaphoreCapsRequests = Claim(
 )
 
 /*
- * Ситуация «30 фото разом» → limitedParallelism → опыт: окно в 2 потока, блокирующая и suspend-отправка →
+ * Ситуация «Много фото разом» → limitedParallelism → опыт: окно в 2 потока, блокирующая и suspend-отправка →
  * Semaphore для suspend-кода → опыт: два разрешения → проверь себя: чем ограничить блокирующий вызов и чем — suspend. Что окно не держит suspend,
  * показывает второй шаг опыта с окном: владельцу и читателям это было неочевидно на словах.
  */
@@ -266,7 +266,7 @@ private val howManyAtOnce = Lesson(
         Card(
             TheoryCard(
                 id = "thirty-uploads-situation",
-                title = "30 фото разом",
+                title = "Много фото разом",
                 subtitle = "ситуация",
                 definition = "Редактор фото. Пользователь выбрал 30 фото, и старая блокирующая библиотека " +
                     "отправляет на сервер все разом. Слабый сервер отвечает ошибками, и даже первое фото " +
@@ -285,10 +285,10 @@ private val howManyAtOnce = Lesson(
                     "2 потока — 2 отправки сразу, остальные ждут.",
                 analogy = "В парикмахерской два кресла: стригут по двое, остальные ждут в очереди.",
                 code = """
-                    val two = Dispatchers.IO
+                    val twoThreads = Dispatchers.IO
                         .limitedParallelism(2)
                     photos.forEach { photo ->
-                        scope.launch(two) {
+                        scope.launch(twoThreads) {
                             sdk.upload(photo) // блокирует
                         }
                     }

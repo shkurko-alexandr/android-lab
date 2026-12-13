@@ -96,10 +96,12 @@ val dispatchersExperiments = ExperimentTopic(
                 steps = listOf(
                     ExperimentStep("Блокирующая") {
                         // Thread.sleep держит поток всё ожидание
-                        val two = Dispatchers.IO
+                        val twoThreads = Dispatchers.IO
                             .limitedParallelism(2)
                         repeat(8) { i ->
-                            scope.launch(two + name("photo", i)) {
+                            scope.launch(
+                                twoThreads + name("photo", i),
+                            ) {
                                 watch()
                                 blockThread(500, "sdk.upload")
                                 log("отправлено")
@@ -108,10 +110,12 @@ val dispatchersExperiments = ExperimentTopic(
                     },
                     ExperimentStep("Suspend") {
                         // delay на ожидании отпускает поток
-                        val two = Dispatchers.IO
+                        val twoThreads = Dispatchers.IO
                             .limitedParallelism(2)
                         repeat(8) { i ->
-                            scope.launch(two + name("photo", i)) {
+                            scope.launch(
+                                twoThreads + name("photo", i),
+                            ) {
                                 watch()
                                 pause(500, "api.upload")
                                 log("отправлено")
