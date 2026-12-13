@@ -14,8 +14,7 @@ app/                     :app — Application (LabApplication), MainActivity (La
 modules/lessons/         :lessons — Уроки и Справочник: model (урок, граф понятий, справочник), content (уроки по модулям),
                          ui (экраны уроков и справочника)
 modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
-modules/theory/          :theory-content — «На практике»: тексты карточек (content/) и список разделов (CoroutinesTheory.kt);
-                         unused/ — карточки убранных разделов, не вошедшие в уроки (на разбор, coroutines-024)
+modules/theory/          :theory-content — «На практике»: тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
                          model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
                          progress (ExperimentProgress, TopicProgress — что пройдено), run (ExperimentRunner,

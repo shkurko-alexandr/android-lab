@@ -95,7 +95,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Кириллица в строке кода: влезает ли строка в 46 знаков](coroutines/coroutines-065-code-width-cyrillic.md) — **30** (3·2·5), средний · Опыты
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — **27** (3·3·3), средний · Уроки
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
-- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний · Уроки
+- [Разобрать 27 опытов, которые не вошли в уроки](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний · Уроки
 - [Альбомная ориентация — без строки пути «Уроки › урок»](coroutines/coroutines-014-landscape-path-line.md) — **20** (1·4·5), средний · UI
 - [Пределы карточки урока: 7 строк кода, 7 шагов, 3 утверждения](coroutines/coroutines-074-card-limits.md) — **20** (2·2·5), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
