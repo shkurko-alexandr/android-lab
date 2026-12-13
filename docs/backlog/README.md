@@ -59,7 +59,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний · UI
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
 - [Тест высоты карточки пропускает карточки, которые на телефоне не влезают](labkit/labkit-047-card-height-for-phone.md) — **36** (3·4·3), средний · Техдолг
-- [Ответ на каверзный вопрос крупнее](labkit/labkit-006-bigger-tricky-answer.md) — **30** (2·3·5), средний · UI
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний · Техдолг
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний · Техдолг
 - [Сигнатура нового API на карточке — свёрнутым блоком](labkit/labkit-029-api-signature-on-card.md) — **27** (3·3·3), средний · Уроки
@@ -68,14 +67,12 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Плитки списков и главного — кружок и стрелка выровнены одинаково](labkit/labkit-038-tile-alignment.md) — **25** (1·5·5), средний · UI
 - [Подпись шага урока — по содержимому шага](labkit/labkit-032-step-header-by-content.md) — **20** (2·2·5), средний · UI
 - [Сброс прогресса: где он реально нужен](labkit/labkit-035-reset-places-review.md) — **15** (1·3·5), низкий · UI
-- [Qodana — инспекции Android Studio из командной строки](labkit/labkit-013-qodana.md) — **12** (2·2·3), низкий · Техдолг
 - [Мутационное тестирование (PIT) — проверить тесты на прочность автоматически](labkit/labkit-021-mutation-testing.md) — **12** (2·2·3), низкий · Техдолг
 - [Три чтения: режим со скриншотами — вёрстка глазами редактора](labkit/labkit-030-content-review-screens-mode.md) — **12** (2·2·3), низкий · Уроки
 - [Поиск на главном — по всему курсу](labkit/labkit-039-search-everywhere.md) — **12** (3·4·1), низкий · UI
 - [Общий «экран-листалка» для темы теории и темы опытов](labkit/labkit-012-pager-screen.md) — **9** (3·3·1), низкий · Техдолг
 - [Разные модели карточек теории](labkit/labkit-001-typed-theory-cards.md) — **6** (2·3·1), низкий · Техдолг
 - [Маршруты экранов курса — не в закрытом Route lab-kit](labkit/labkit-014-course-routes-in-lab-kit.md) — **6** (2·3·1), низкий · Техдолг
-- [Значок «i» у названия курса: версии и как пользоваться](labkit/labkit-015-course-info-icon.md) — **6** (1·2·3), низкий · UI
 
 Ждут условия:
 - [Граф понятий уроков — в lab-kit](labkit/labkit-008-concept-graph-to-lab-kit.md) — когда Compose Lab начнёт уроки · Техдолг
@@ -85,20 +82,16 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
-- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — **45** (3·5·3), высокий · Отзывы
-- [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
-- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — **36** (3·4·3), средний · Отзывы
+- [Отзывы на опыты и карточки уроков 0.32.1–0.44.1 — закрыть остаток](coroutines/coroutines-032-feedback-experiments.md) — **36** (3·4·3), средний · Отзывы
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
 - [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний · Опыты
 - [Кириллица в строке кода: влезает ли строка в 46 знаков](coroutines/coroutines-065-code-width-cyrillic.md) — **30** (3·2·5), средний · Опыты
-- [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний · Опыты
-- [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
 - [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — **27** (3·3·3), средний · Уроки
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
 - [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний · Уроки
@@ -108,16 +101,11 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
 - [Таймлайн: исход корутин в логе без таймлайна и порядок дорожек](coroutines/coroutines-073-lane-order-and-log-ends.md) — **18** (2·3·3), низкий · Опыты
-- [default-cpu: очередь диспетчера пунктиром](coroutines/coroutines-006-default-cpu-queue.md) — **12** (2·2·3), низкий · Опыты
 - [Значения Flow на таймлайне](coroutines/coroutines-009-flow-values-on-timeline.md) — **12** (4·3·1), низкий · Опыты
 - [Сравнение запусков с дорожками потоков](coroutines/coroutines-013-compare-thread-lanes.md) — **12** (2·2·3), низкий · Опыты
-- [Tracer — две роли](coroutines/coroutines-016-tracer-two-roles.md) — **12** (2·2·3), низкий · Техдолг
 - [Тренажёр: проверить знания по пройденному, 10 вопросов и статистика](coroutines/coroutines-061-retrieval-questions.md) — **12** (4·3·1), низкий · Уроки
 - [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — **9** (3·3·1), низкий · Уроки
-- [ExperimentCode — самописный разбор Kotlin](coroutines/coroutines-017-experiment-code-parser.md) — **6** (1·2·3), низкий · Техдолг
-- [detekt CognitiveComplexMethod](coroutines/coroutines-022-detekt-cognitive-complexity.md) — **6** (1·2·3), низкий · Техдолг
 - [Отдельный урок про withContext в модуле о контексте](coroutines/coroutines-075-withcontext-lesson.md) — **6** (3·2·1), низкий · Уроки
-- [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
 - [Утверждения в коде уроков 27–45: вносить или нет](coroutines/coroutines-076-claims-lessons-27-45.md) — **4** (2·2·1), низкий · Уроки
 
 Ждут условия:
