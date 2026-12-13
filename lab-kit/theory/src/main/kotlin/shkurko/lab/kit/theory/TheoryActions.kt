@@ -39,12 +39,11 @@ internal fun ResetProgressDialog(what: String, title: String, onReset: () -> Uni
 
 /**
  * Финал теории: жест «вперёд» на последней карточке последней темы. Дойти до конца — не значит прочитать всё,
- * поэтому заголовок честный: поздравление — только при 100 %. [onOpenExperiments] null — у курса нет опытов.
+ * поэтому заголовок честный: поздравление — только при 100 %.
  */
 @Composable
 internal fun TheoryEndDialog(
     percent: Int,
-    onOpenExperiments: (() -> Unit)?,
     onOpenTopics: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -53,22 +52,15 @@ internal fun TheoryEndDialog(
         title = { Text(if (percent == 100) "Вся теория пройдена" else "Это конец теории") },
         text = {
             Text(
-                when {
-                    percent < 100 -> "Прочитано $percent %. Непрочитанное отмечено в списке тем."
-                    onOpenExperiments != null -> "Поздравляю! Самое время закрепить на опытах."
-                    else -> "Поздравляю!"
+                if (percent < 100) {
+                    "Прочитано $percent %. Непрочитанное отмечено в списке тем."
+                } else {
+                    "Поздравляю!"
                 },
             )
         },
         confirmButton = {
-            if (onOpenExperiments != null) {
-                TextButton(onClick = onOpenExperiments) { Text("К опытам") }
-            } else {
-                TextButton(onClick = onOpenTopics) { Text("К темам") }
-            }
-        },
-        dismissButton = {
-            if (onOpenExperiments != null) TextButton(onClick = onOpenTopics) { Text("К темам") }
+            TextButton(onClick = onOpenTopics) { Text("К темам") }
         },
     )
 }

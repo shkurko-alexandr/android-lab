@@ -10,17 +10,6 @@ import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TheoryTopicsScreen
 
-/**
- * Куда ведут ссылки с карточек: [link] — «Опыты N» или «Урок N» по номеру, [end] — кнопка финала теории
- * («К опытам»; null — кнопки нет).
- */
-class TheoryLinks(val link: (number: Int) -> Route, val end: Route?) {
-    companion object {
-        /** Ссылки на темы опытов, финал — к их списку. */
-        val Experiments = TheoryLinks(link = { Route.ExperimentTopic(it) }, end = Route.ExperimentTopics)
-    }
-}
-
 /** Маршрут теории — его рисует каркас, остальные — курс. */
 internal val Route.isTheory: Boolean
     get() = this == Route.Theory || this is Route.TheoryPart || this is Route.TheoryTopic
@@ -38,7 +27,6 @@ internal fun TheoryScreen(
     nav: LabNavigator,
     services: LabServices,
     experiments: ExperimentCatalog,
-    links: TheoryLinks,
     feedback: ShellFeedback,
     night: NightPalette?,
 ) {
@@ -80,13 +68,10 @@ internal fun TheoryScreen(
                 progress = services.readProgress,
                 experiments = experiments,
                 onBack = nav::back,
-                onOpenExperiments = { number -> nav.open(links.link(number)) },
+                onOpenExperiments = { number -> nav.open(Route.Lesson(number)) },
                 onOpenTopic = { next -> nav.showTopic(theory.partRoute(next), theory.topicRoute(next)) },
                 onPreviousTopic = { previous ->
                     nav.showTopic(theory.partRoute(previous), theory.topicRoute(previous, previous.cards.lastIndex))
-                },
-                onOpenAllExperiments = links.end?.takeIf { experiments != ExperimentCatalog.None }?.let { end ->
-                    { nav.showOverHome(end) }
                 },
                 feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },
                 onHome = { nav.backTo(Route.Home) },
@@ -97,9 +82,7 @@ internal fun TheoryScreen(
             )
         }
 
-        Route.Home, Route.Search, Route.ExperimentTopics, is Route.ExperimentTopic, Route.Lessons,
-        is Route.LessonModule, is Route.Lesson, is Route.CourseScreen,
-        ->
+        Route.Home, Route.Search, Route.Lessons, is Route.LessonModule, is Route.Lesson, is Route.CourseScreen ->
             error("не маршрут теории: $route")
     }
 }

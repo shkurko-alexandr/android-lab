@@ -35,7 +35,7 @@
 | тема опытов | `ExperimentTopic`, `ExperimentTopicsScreen` (список тем), `ExperimentTopicReader` | опыты одной темы; номер = номер урока | `Lesson`, `LessonsScreen`, `PracticeReader` |
 | опыт | `Experiment`, `ExperimentsScreen` (опыты темы) | страница: код, таймлайн, лог | `Scenario`, `LessonScreen` |
 | шаг | `ExperimentStep`, `steps`, `Experiment.STEPS_MAX` | одно нажатие кнопки опыта | `ExperimentAction`, «действие» |
-| ссылка на урок (плашка со значком опыта) | `ExperimentTopicLink`, `experimentTopic(N, focus)` / `lessonLink(N, focus)`, поле карточки `experiments`, `TheoryLinks` | ссылка с карточки на тему опытов N или урок N | `experimentTopic(N, focus)` |
+| ссылка на урок (плашка со значком опыта) | `ExperimentTopicLink`, `lessonLink(N, focus)`, поле карточки `experiments` | ссылка с карточки на урок N | `experimentTopic(N, focus)` |
 | — | урок: папка `experiments/lNN_*` (модуль `:experiments`) | единица репозитория: README, логика, тесты, playground, опыты | — |
 | Уроки | модуль `:lessons` (`model`, `content`, `ui`): `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `LessonLabels` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
 | утверждение | `Claim`, `Lesson.claims`, `LessonStep.serves`, `StepRole` | проверяемая мысль урока и роль шага для неё: объяснение, показ, перенос ([METHOD.md](../content/METHOD.md)) | — |

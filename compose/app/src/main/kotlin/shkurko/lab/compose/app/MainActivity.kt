@@ -10,7 +10,7 @@ import shkurko.lab.kit.shell.Route
 
 /**
  * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
- * Своих экранов у курса пока нет: только главный. Уроки появятся позже — Route.ExperimentTopic.
+ * Своих экранов у курса пока нет: только главный. Уроки появятся позже — как в Coroutines Lab (Route.Lessons).
  */
 class MainActivity : LabActivity() {
     override val theory = composeTheory

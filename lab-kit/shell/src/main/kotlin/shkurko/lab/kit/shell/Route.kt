@@ -26,18 +26,7 @@ sealed interface Route : NavKey {
     @Serializable
     data class TheoryTopic(val index: Int, val card: Int? = null) : Route
 
-    /** Опыты курса — список тем; экраны опытов рисует курс. */
-    @Serializable
-    data object ExperimentTopics : Route
-
-    /**
-     * Тема опытов [number]: со стартового экрана или сразу на опыте [experiment] (с нуля) — переход по ссылке
-     * с карточки. Опыты темы — страницы одного экрана: у них общие корутины («ждём звонка» → «позвонить»).
-     */
-    @Serializable
-    data class ExperimentTopic(val number: Int, val experiment: Int? = null) : Route
-
-    /** Уроки курса (эксперимент) — список модулей; экраны уроков рисует курс. */
+    /** Уроки курса — список модулей; экраны уроков рисует курс. */
     @Serializable
     data object Lessons : Route
 

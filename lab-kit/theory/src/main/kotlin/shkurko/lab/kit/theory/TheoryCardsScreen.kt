@@ -52,7 +52,6 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
  * @param onOpenTopic переход к следующей теме с последней карточки.
  * @param onPreviousTopic жест «назад» со стартового экрана — в предыдущую тему (у первой темы — [onOpenPart]).
- * @param onOpenAllExperiments к списку опытов — кнопка финала теории; null — у курса нет опытов.
  * @param feedback кнопка отзыва о карточке на экране (её даёт каркас); null — кнопки нет.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
@@ -71,7 +70,6 @@ fun TheoryCardsScreen(
     onOpenPart: () -> Unit = onBack,
     onOpenTopic: (TheoryTopic) -> Unit = {},
     onPreviousTopic: (TheoryTopic) -> Unit = {},
-    onOpenAllExperiments: (() -> Unit)? = null,
     feedback: (@Composable (TheoryCard) -> Unit)? = null,
     onHome: (() -> Unit)? = null,
     nightPalette: NightPalette? = null,
@@ -171,7 +169,6 @@ fun TheoryCardsScreen(
     if (courseEnd) {
         TheoryEndDialog(
             percent = theory.percent(readIds),
-            onOpenExperiments = onOpenAllExperiments,
             onOpenTopics = onOpenPart,
             onDismiss = { courseEnd = false },
         )

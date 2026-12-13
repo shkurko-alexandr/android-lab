@@ -149,7 +149,6 @@ private fun ExperimentLinks(
         links.forEach { link ->
             ExperimentTopicLinkItem(
                 link,
-                experiments.linkLabel,
                 experiments.title(link.number),
                 available = experiments.isAvailable(link.number),
             ) {
@@ -185,13 +184,12 @@ private fun Analogy(text: String) {
 }
 
 /**
- * Ссылка на тему опытов или урок: значок опыта и «Опыты 4 — на что смотреть» ([label] — «Опыты» или «Урок»). Название темы —
- * в подсказке для доступности, чтобы не тратить на него строку. Неготовая тема показана, но не нажимается.
+ * Ссылка на урок: значок опыта и «Урок 4 — на что смотреть». Название урока — в подсказке для доступности, чтобы
+ * не тратить на него строку. Неготовый урок показан, но не нажимается.
  */
 @Composable
 private fun ExperimentTopicLinkItem(
     link: ExperimentTopicLink,
-    label: String,
     topicTitle: String?,
     available: Boolean,
     onClick: () -> Unit,
@@ -199,7 +197,7 @@ private fun ExperimentTopicLinkItem(
     val accent = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val text = buildAnnotatedString {
         withStyle(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)) {
-            append("$label ${link.number}")
+            append("Урок ${link.number}")
             if (!available) append(" · скоро")
         }
         append(" — ")
@@ -212,7 +210,7 @@ private fun ExperimentTopicLinkItem(
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "$label ${link.number}. ${topicTitle.orEmpty()}" },
+            .semantics { contentDescription = "Урок ${link.number}. ${topicTitle.orEmpty()}" },
     ) {
         Row(
             Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),

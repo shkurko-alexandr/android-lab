@@ -63,9 +63,6 @@ fun TheoryCard.asText(): String = listOfNotNull(
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
 data class ExperimentTopicLink(val number: Int, val focus: String)
 
-fun experimentTopic(number: Int, focus: String) = ExperimentTopicLink(number, focus)
-
-/** Ссылка на урок [number] — у курса, где опыты живут в уроках (подпись ссылки — [ExperimentCatalog.linkLabel]). */
 fun lessonLink(number: Int, focus: String) = ExperimentTopicLink(number, focus)
 
 /**

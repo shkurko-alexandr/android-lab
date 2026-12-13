@@ -52,12 +52,6 @@ class LabNavigator internal constructor(internal val backStack: MutableList<NavK
         if (part in this) backTo(part) else showPart(part)
         open(topic)
     }
-
-    /** Раздел курса поверх главного — из финала теории («К опытам»). */
-    fun showOverHome(route: Route) {
-        backTo(Route.Home)
-        open(route)
-    }
 }
 
 @Composable

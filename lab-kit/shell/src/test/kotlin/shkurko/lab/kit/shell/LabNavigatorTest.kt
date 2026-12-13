@@ -66,12 +66,4 @@ class LabNavigatorTest {
         nav.showTopic(Route.TheoryPart(0), Route.TheoryTopic(2, card = 4))
         assertEquals(listOf(Route.Home, Route.Theory, Route.TheoryPart(0), Route.TheoryTopic(2, card = 4)), stack)
     }
-
-    @Test
-    fun experimentsFromTheoryEndSitOnHome() {
-        nav.open(Route.TheoryPart(1))
-        nav.open(Route.TheoryTopic(5))
-        nav.showOverHome(Route.ExperimentTopics)
-        assertEquals(listOf(Route.Home, Route.ExperimentTopics), stack)
-    }
 }

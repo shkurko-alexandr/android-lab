@@ -40,15 +40,14 @@ class LabShellScope internal constructor(
 
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
- * Экраны теории и поиск по разделам [search] рисует сам; остальные ([Route.Home], [Route.ExperimentTopic]) — [routes] курса.
- * [experiments] — для ссылок на уроки с карточек: они открывают маршрут из [links].
+ * Экраны теории и поиск по разделам [search] рисует сам; остальные ([Route.Home], [Route.Lesson]) — [routes] курса.
+ * [experiments] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
  */
 @Composable
 fun LabShell(
     theory: Theory,
     services: LabServices,
     experiments: ExperimentCatalog = ExperimentCatalog.None,
-    links: TheoryLinks = TheoryLinks.Experiments,
     search: List<SearchSection> = listOf(theory.searchSection()),
     routes: @Composable LabShellScope.(route: Route) -> Unit,
 ) {
@@ -90,7 +89,7 @@ fun LabShell(
                         route == Route.Search -> SearchScreen(search, onBack = nav::back, onOpen = nav::open)
 
                         route.isTheory ->
-                            TheoryScreen(route, theory, nav, services, experiments, links, feedback, night)
+                            TheoryScreen(route, theory, nav, services, experiments, feedback, night)
 
                         else -> scope.routes(route)
                     }

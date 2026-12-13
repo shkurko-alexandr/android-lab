@@ -27,7 +27,7 @@ internal fun screenTransition(from: Scene<*>, to: Scene<*>): ContentTransform {
 
 /**
  * Куда сдвигать при переходе [from] → [to]: 1 — вперёд (новая тема въезжает справа), -1 — назад, null — это не переход
- * между темами одного вида (теория ↔ теория, опыты ↔ опыты).
+ * между темами одного вида (теория ↔ теория, урок ↔ урок).
  */
 internal fun topicSlide(from: Route?, to: Route?): Int? {
     val a = from?.topicOrder() ?: return null
@@ -43,11 +43,9 @@ internal fun topicSlide(from: Route?, to: Route?): Int? {
 private fun Route.topicOrder(): Pair<String, Int>? = when (this) {
     is Route.TheoryTopic -> "theory" to index
 
-    is Route.ExperimentTopic -> "experiments" to number
-
     is Route.Lesson -> "lessons" to number
 
-    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.ExperimentTopics, Route.Lessons,
+    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.Lessons,
     is Route.LessonModule, is Route.CourseScreen,
     -> null
 }

@@ -19,7 +19,6 @@ import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
-import shkurko.lab.kit.shell.TheoryLinks
 import shkurko.lab.kit.shell.searchSection
 
 /**
@@ -32,9 +31,6 @@ class MainActivity : LabActivity() {
     override val theory = coroutinesTheory
 
     override val experiments = LessonCatalog
-
-    // финал «На практике» без кнопки «К опытам»: опыты живут в уроках
-    override val theoryLinks = TheoryLinks(link = { Route.Lesson(it) }, end = null)
 
     override val search by lazy { listOf(lessons.searchSection(), theory.searchSection()) }
 
@@ -67,9 +63,6 @@ class MainActivity : LabActivity() {
             )
 
             is Route.CourseScreen -> ReferenceRoute(route)
-
-            // раздела «Опыты» больше нет: сохранённый стек старой версии попадёт в справочник
-            Route.ExperimentTopics, is Route.ExperimentTopic -> ReferenceExperimentsScreen()
 
             Route.Home -> HomeScreen(lessonProgress)
 

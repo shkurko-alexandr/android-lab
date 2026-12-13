@@ -249,7 +249,7 @@ abstract class TheoryContentRules {
             if (card.experiments.isNotEmpty()) {
                 add(
                     card.experiments.sumOf { link ->
-                        16 + lines("Опыты ${link.number} — ${link.focus}", 32) * 20
+                        16 + lines("Урок ${link.number} — ${link.focus}", 32) * 20
                     } + (card.experiments.size - 1) * 8,
                 )
             }
