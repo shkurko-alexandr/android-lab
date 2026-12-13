@@ -3,9 +3,12 @@ package shkurko.lab.coroutines.core.engine.progress
 /** Опыт [id] темы [topic] — ключ прогресса. */
 data class ExperimentKey(val topic: Int, val id: String)
 
+/** Вместо кода шага в [Progress.last]: остановился на стартовом экране. */
+const val INTRO_STEP: String = "intro"
+
 /**
  * Что сделано: [ran] — пройденные опыты (сделаны все шаги), [steps] — сделанные шаги каждого опыта.
- * [last] — шаг, который открывали последним: туда ведёт «Продолжить» на главном.
+ * [last] — шаг, который открывали последним, или стартовый экран ([INTRO_STEP]): отсюда ведёт «Продолжить» на главном.
  * Неизменяемый снимок: [ExperimentProgress] выдаёт новый на каждый шаг, экран читает его целиком.
  */
 data class Progress(
@@ -27,9 +30,9 @@ data class Progress(
         return copy(ran = if (allDone) ran + key else ran, steps = steps + (key to done))
     }
 
-    fun withoutTopic(topic: Int): Progress = Progress(
-        ran.filterTo(mutableSetOf()) { it.topic != topic },
-        steps.filterKeys { it.topic != topic },
-        last?.takeIf { it.topic != topic },
+    fun withoutTopics(topics: Set<Int>): Progress = Progress(
+        ran.filterTo(mutableSetOf()) { it.topic !in topics },
+        steps.filterKeys { it.topic !in topics },
+        last?.takeIf { it.topic !in topics },
     )
 }

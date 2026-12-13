@@ -21,7 +21,7 @@ class ReadProgress(private val store: ProgressStore) {
     val readIds: StateFlow<Set<String>>
         field = MutableStateFlow(store.getStringSet(KEY))
 
-    /** Код темы, карточку которой открывали последней, — для «Продолжить» на главном ([resumePlace]). */
+    /** Код темы, которую открывали последней (хотя бы её стартовый экран), — для «Продолжить» на главном ([resumePlace]). */
     val lastTopicId: StateFlow<String?>
         field = MutableStateFlow(store.getString(LAST_TOPIC))
 
@@ -36,18 +36,34 @@ class ReadProgress(private val store: ProgressStore) {
 
     fun setLastCard(topic: TheoryTopic, card: TheoryCard) {
         store.putString(LAST_CARD + topic.id, card.id)
+        setLastTopic(topic)
+    }
+
+    fun setLastTopic(topic: TheoryTopic) {
+        if (topic.id == lastTopicId.value) return
         store.putString(LAST_TOPIC, topic.id)
         lastTopicId.value = topic.id
     }
 
+    /** Сброс раздела со списка его тем: тема, где остановился, тоже забыта. */
     fun reset(part: TheoryPart) {
-        readIds.update { ids -> ids - part.topics.flatMap { it.cards }.map { it.id }.toSet() }
-        save()
-        part.topics.forEach { store.remove(LAST_CARD + it.id) }
+        forget(part.topics)
         if (part.topics.any { it.id == lastTopicId.value }) {
             store.remove(LAST_TOPIC)
             lastTopicId.value = null
         }
+    }
+
+    /** Сброс темы с её стартового экрана: человек на нём и остался — это и есть место для «Продолжить». */
+    fun restart(topic: TheoryTopic) {
+        forget(listOf(topic))
+        setLastTopic(topic)
+    }
+
+    private fun forget(topics: List<TheoryTopic>) {
+        readIds.update { ids -> ids - topics.flatMap { it.cards }.map { it.id }.toSet() }
+        save()
+        topics.forEach { store.remove(LAST_CARD + it.id) }
     }
 
     fun resetAll() {

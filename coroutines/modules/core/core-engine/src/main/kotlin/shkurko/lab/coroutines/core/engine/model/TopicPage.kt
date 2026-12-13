@@ -21,6 +21,10 @@ enum class StepKind(val label: String, val action: String) {
     Theory("Теория", "Изучи"),
     Experiment("Опыт", "Запусти"),
     Check("Проверь себя", "Ответь"),
+    ;
+
+    /** Пройден, как только открыли. Опыт надо запустить, в «проверь себя» — посмотреть ответ. */
+    val doneOnOpen: Boolean get() = this == Situation || this == Theory
 }
 
 /** Шаг в списке стартового экрана: вид и название. */

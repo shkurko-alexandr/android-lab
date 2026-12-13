@@ -55,7 +55,7 @@ internal fun IntroTopBarActions(
     OverflowMenu(
         nightPalette,
         onNightPalette,
-        resetLabel = "Сбросить прогресс темы",
+        resetLabel = LessonLabels.RESET,
         onReset = onReset,
         resetEnabled = resetEnabled,
     )

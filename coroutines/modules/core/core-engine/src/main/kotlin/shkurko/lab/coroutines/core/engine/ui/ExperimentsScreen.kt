@@ -37,10 +37,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
+import shkurko.lab.coroutines.core.engine.progress.INTRO_STEP
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.stepIds
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
@@ -113,7 +115,7 @@ fun ExperimentsScreen(
     LaunchedEffect(page) {
         state.onPageShown()
         pageShown(page)
-        if (page != TopicPage.Intro) progress.markShown(page, ExperimentKey(topic.number, stepIds[pages.stepOf(page)]))
+        progress.markShown(topic.number, stepIds.getOrNull(pages.stepOf(page)), stepKind(page, experiments, feed))
     }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -208,10 +210,10 @@ fun ExperimentsScreen(
 
     if (confirmReset) {
         ResetExperimentsDialog(
-            title = "Сбросить прогресс темы?",
+            title = LessonLabels.RESET_TITLE,
             text = LessonLabels.resetText(topic.title),
             onReset = {
-                progress.reset(topic.number)
+                progress.restart(topic.number)
                 onReset()
                 control.reset()
             },
@@ -221,10 +223,11 @@ fun ExperimentsScreen(
     if (state.courseEnd) courseEnd { state.courseEnd = false }
 }
 
-/** Открыли шаг [step]: место для «Продолжить»; карточка ещё и прочитана, как только её открыли, — как в теории. */
-private fun ExperimentProgress.markShown(page: TopicPage, step: ExperimentKey) {
+/** Открыли страницу — место для «Продолжить»; карточка без вопроса заодно пройдена. [stepId] null — стартовый экран. */
+private fun ExperimentProgress.markShown(topic: Int, stepId: String?, kind: StepKind?) {
+    val step = ExperimentKey(topic, stepId ?: INTRO_STEP)
     markOpened(step)
-    if (page is TopicPage.Card) markRan(step)
+    if (kind?.doneOnOpen == true) markRan(step)
 }
 
 /** Содержимое страницы pager: стартовый экран ([intro]), карточка урока (рисует [feed]) или опыт ([experiment]). */

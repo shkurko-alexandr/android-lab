@@ -93,6 +93,29 @@ class TheoryCardsScreenTest {
     }
 
     @Test
+    fun openedStartScreenIsRemembered() {
+        show()
+        rule.waitForIdle()
+        assertEquals(topicA.id, progress.lastTopicId.value)
+    }
+
+    @Test
+    fun topicIsResetOnlyFromStartScreen() {
+        topicA.cards.take(2).forEach(progress::markRead)
+        progress.markRead(topicB.cards[0])
+        show()
+        rule.onNodeWithContentDescription("Ещё").performClick()
+        rule.onNodeWithText("Сбросить прогресс темы").performClick()
+        rule.onNodeWithText("Сбросить").performClick()
+        rule.waitForIdle()
+        assertEquals(setOf("b1"), progress.readIds.value)
+        assertEquals(topicA.id, progress.lastTopicId.value)
+
+        tapEdge(0.6f)
+        rule.onNodeWithContentDescription("Ещё").assertDoesNotExist()
+    }
+
+    @Test
     fun tapOnStartScreenOfHalfReadTopicOpensFirstCardButButtonContinues() {
         // владелец 2026-11-01: тап со старта прыгал на место чтения — к карточке 1 приходилось листать назад
         topicA.cards.take(3).forEach(progress::markRead)

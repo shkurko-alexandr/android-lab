@@ -16,6 +16,7 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.StepLabel
+import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
@@ -43,6 +44,7 @@ import shkurko.lab.kit.theory.TheoryCardView
 /** Уроки модуля с прогрессом; путь наверху — «Модуль N», ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
+    val night by services.themeSettings.night.collectAsStateWithLifecycle()
     ExperimentTopicsScreen(
         topics = module.lessons.map { it.topic },
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
@@ -53,6 +55,9 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
         onBack = nav::back,
         onHome = { nav.backTo(Route.Home) },
         onOpen = { nav.open(Route.Lesson(it.number)) },
+        nightPalette = night,
+        onNightPalette = services.themeSettings::setNight,
+        onReset = { forgetFeedback(module.lessons.flatMap { it.feedbackKeys }.toSet()) },
     )
 }
 
@@ -81,7 +86,11 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         steps = lesson.pages,
         cardIds = cards.map { it.id },
         cardLabels = lesson.cardSteps.zip(cards) { cardStep, card -> StepLabel(cardStep.role.kind, card.title) },
-        card = { TheoryCardView(cards[it], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {}) },
+        card = { index ->
+            TheoryCardView(cards[index], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {
+                progress.markRan(ExperimentKey(lesson.number, lesson.stepId(lesson.cardSteps[index])))
+            })
+        },
         cardFeedback = { feedbackButton(cardSubject(lesson, lesson.cardSteps[it])) },
         introFeedback = { feedbackButton(introSubject(lesson)) },
     )

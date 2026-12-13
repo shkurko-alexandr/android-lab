@@ -36,6 +36,11 @@ class ResumePlaceTest {
     }
 
     @Test
+    fun openedStartScreenIsPlaceToo() {
+        assertEquals(ResumePlace(a2, null), place(a1.ids(1), lastTopic = a2))
+    }
+
+    @Test
     fun finishedTopicLeadsToStartOfNextUnread() {
         assertEquals(ResumePlace(b1, null), place(a1.allIds + a2.allIds, lastTopic = a1, lastCard = "a1-5"))
     }

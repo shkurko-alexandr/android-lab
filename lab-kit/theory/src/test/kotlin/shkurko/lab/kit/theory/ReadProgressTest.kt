@@ -74,6 +74,18 @@ class ReadProgressTest {
     }
 
     @Test
+    fun topicResetFromItsStartScreenStaysPlaceToContinue() {
+        listOf(a1.cards[0], a2.cards[0]).forEach(progress::markRead)
+        progress.setLastCard(a1, a1.cards[0])
+
+        progress.restart(a1)
+
+        assertEquals(setOf("a2-1"), ReadProgress(store).readIds.value)
+        assertNull(progress.lastCard(a1))
+        assertEquals("a1", ReadProgress(store).lastTopicId.value)
+    }
+
+    @Test
     fun resetAllIsEmptyAfterRestart() {
         progress.markRead(a1.cards[0])
         progress.setLastCard(a1, a1.cards[0])

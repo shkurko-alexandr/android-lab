@@ -23,7 +23,7 @@ class ExperimentProgressTest {
     @Test
     fun resetTopicForgetsOnlyItsExperimentsAndSteps() {
         val progress = progress("1/a", "1/b#0", "2/a")
-        progress.reset(1)
+        progress.reset(setOf(1))
 
         assertEquals(setOf(ExperimentKey(2, "a")), progress.progress.value.ran)
         assertEquals(setOf("2/a"), saved)
@@ -42,11 +42,21 @@ class ExperimentProgressTest {
     @Test
     fun resetForgetsLastOpenedStepOnlyOfItsTopic() {
         val progress = progress("last:3/x", "3/x")
-        progress.reset(1)
+        progress.reset(setOf(1, 2))
         assertEquals(x, progress.progress.value.last)
-        progress.reset(3)
+        progress.reset(setOf(3))
         assertEquals(null, progress.progress.value.last)
         assertEquals(emptySet<String>(), saved)
+    }
+
+    @Test
+    fun lessonResetFromItsStartScreenStaysPlaceToContinue() {
+        // баг владельца 2026-12-13: сбросил урок на его старте, вышел — «Продолжить» вёл в другой урок
+        val progress = progress("last:3/intro", "3/x", "1/a")
+        progress.restart(3)
+
+        assertEquals(setOf(ExperimentKey(1, "a")), progress.progress.value.ran)
+        assertEquals(setOf("1/a", "last:3/intro"), saved)
     }
 
     @Test

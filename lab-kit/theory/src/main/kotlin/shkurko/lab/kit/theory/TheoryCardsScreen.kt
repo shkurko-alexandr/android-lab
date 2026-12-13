@@ -73,6 +73,8 @@ fun TheoryCardsScreen(
     onHome: (() -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
+    ratedKeys: Set<String> = emptySet(),
+    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TheoryTopicReader, тут только экран
@@ -107,8 +109,12 @@ fun TheoryCardsScreen(
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
             if (onHome != null) HomeAction(onHome)
-            // сброса здесь нет: он — на списке тем раздела и в корне теории
-            OverflowMenu(nightPalette, onNightPalette)
+            // сброс — только на стартовом экране, как в уроке: на карточке он ни к чему
+            if (state.isIntro) {
+                TopicIntroMenu(topic, progress, ratedKeys, onForgetFeedback, nightPalette, onNightPalette)
+            } else {
+                OverflowMenu(nightPalette, onNightPalette)
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
@@ -157,6 +163,38 @@ fun TheoryCardsScreen(
     }
 }
 
+/** «⋮» стартового экрана: ночная тема и сброс темы — прочитанное и оценки её карточек. */
+@Composable
+private fun TopicIntroMenu(
+    topic: TheoryTopic,
+    progress: ReadProgress,
+    ratedKeys: Set<String>,
+    onForgetFeedback: (Set<String>) -> Unit,
+    nightPalette: NightPalette?,
+    onNightPalette: (NightPalette) -> Unit,
+) {
+    val readIds by progress.readIds.collectAsStateWithLifecycle()
+    var confirmReset by remember { mutableStateOf(false) }
+    OverflowMenu(
+        nightPalette,
+        onNightPalette,
+        resetLabel = "Сбросить прогресс темы",
+        onReset = { confirmReset = true },
+        resetEnabled = topic.readCount(readIds) > 0 || topic.feedbackKeys.any { it in ratedKeys },
+    )
+    if (confirmReset) {
+        ResetProgressDialog(
+            what = "темы",
+            title = topic.title,
+            onReset = {
+                progress.restart(topic)
+                onForgetFeedback(topic.feedbackKeys)
+            },
+            onDismiss = { confirmReset = false },
+        )
+    }
+}
+
 /**
  * Чтение темы: пролистанные карточки засчитываются, место запоминается. Корутина экрана: snapshotFlow превращает
  * состояние Compose во Flow. currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не
@@ -173,6 +211,7 @@ private fun MarkReadWhileReading(
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.collect { page ->
             reader.cardsToMark(previous, page).forEach(progress::markRead)
+            progress.setLastTopic(topic)
             if (page > 0) {
                 val place = reader.placeAfter(progress.lastCard(topic), page)
                 progress.setLastCard(topic, topic.cards.first { it.id == place })

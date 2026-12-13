@@ -17,6 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -31,14 +34,17 @@ import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
+import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.ProgressTitle
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Уроки модуля ([title], [hint]) с прогрессом «пройдено N из M», как разделы теории; путь наверху ([path] —
  * «Модуль 1») — к списку модулей.
- * [stepIds] — шаги урока для прогресса: карточки и опыты. Сброса здесь нет: он сбросил бы все модули — он на их списке.
+ * [stepIds] — шаги урока для прогресса: карточки и опыты. «⋮» — ночная тема и сброс модуля, как у раздела теории;
+ * [onReset] — после сброса (приложение забывает отзывы на его шаги).
  */
 @Composable
 fun ExperimentTopicsScreen(
@@ -52,15 +58,28 @@ fun ExperimentTopicsScreen(
     onHome: () -> Unit,
     onOpen: (ExperimentTopic) -> Unit,
     modifier: Modifier = Modifier,
+    nightPalette: NightPalette? = null,
+    onNightPalette: (NightPalette) -> Unit = {},
+    onReset: () -> Unit = {},
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
-    val percent = topics.map { TopicProgress(it.number, stepIds(it), all) }.percent()
+    val topicsProgress = topics.map { TopicProgress(it.number, stepIds(it), all) }
+    var confirmReset by remember { mutableStateOf(false) }
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle(title, percent) },
+        titleContent = { ProgressTitle(title, topicsProgress.percent()) },
         onBack = onBack,
         overline = { PathLine(listOf(Crumb(path, onBack))) },
-        actions = { HomeButton(onHome) },
+        actions = {
+            HomeButton(onHome)
+            OverflowMenu(
+                nightPalette,
+                onNightPalette,
+                resetLabel = LessonLabels.RESET_MODULE,
+                onReset = { confirmReset = true },
+                resetEnabled = topicsProgress.any { it.anyStarted },
+            )
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
@@ -83,6 +102,18 @@ fun ExperimentTopicsScreen(
                 ExperimentTopicCard(topic, TopicProgress(topic.number, stepIds(topic), all)) { onOpen(topic) }
             }
         }
+    }
+
+    if (confirmReset) {
+        ResetExperimentsDialog(
+            title = LessonLabels.RESET_MODULE_TITLE,
+            text = LessonLabels.resetModuleText(title),
+            onReset = {
+                progress.reset(topics.map { it.number }.toSet())
+                onReset()
+            },
+            onDismiss = { confirmReset = false },
+        )
     }
 }
 

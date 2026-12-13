@@ -20,7 +20,13 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     /** Открыли шаг [key] — пройден он или нет. */
     fun markOpened(key: ExperimentKey): Unit = change { it.copy(last = key) }
 
-    fun reset(topic: Int): Unit = change { it.withoutTopic(topic) }
+    /** Сброс со списка: урок, где остановился, тоже забыт. */
+    fun reset(topics: Set<Int>): Unit = change { it.withoutTopics(topics) }
+
+    /** Сброс со стартового экрана темы [topic]: человек на нём и остался — это и есть место для «Продолжить». */
+    fun restart(topic: Int): Unit = change {
+        it.withoutTopics(setOf(topic)).copy(last = ExperimentKey(topic, INTRO_STEP))
+    }
 
     fun resetAll(): Unit = change { Progress() }
 

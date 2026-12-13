@@ -99,6 +99,8 @@ internal fun TheoryScreen(
                 onHome = { nav.backTo(Route.Home) },
                 nightPalette = night,
                 onNightPalette = services.themeSettings::setNight,
+                ratedKeys = feedback.ratedKeys(),
+                onForgetFeedback = feedback::forget,
             )
         }
 
