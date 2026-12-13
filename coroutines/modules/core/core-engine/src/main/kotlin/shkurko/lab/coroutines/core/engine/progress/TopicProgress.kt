@@ -5,13 +5,12 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
 /**
  * Прогресс одной темы — снимок для экрана: полоса шагов, счётчик, кнопка стартового экрана, список тем, главный.
  * Все производные числа — отсюда, чтобы процент в шапке и галочки не разошлись. [ids] — шаги темы по порядку:
- * в «Опытах» это опыты, в уроке — опыты и карточки; [stepWord] — как шаг назвать на кнопке «Продолжить».
+ * опыты и карточки урока.
  */
 class TopicProgress(
     private val topic: Int,
     private val ids: List<String>,
     private val progress: Progress,
-    private val stepWord: String = "опыт",
 ) {
     val count: Int = ids.size
 
@@ -41,12 +40,12 @@ class TopicProgress(
 
     private val firstNotRun: Int? get() = ids.indices.firstOrNull { !isRan(it) }
 
-    /** Кнопка стартового экрана: «Начать», «Продолжить: опыт N» или «Повторить» (всё пройдено). */
+    /** Кнопка стартового экрана: «Начать», «Продолжить: шаг N» или «Повторить» (всё пройдено). */
     val startLabel: String
         get() = when (val next = firstNotRun) {
             null -> "Повторить"
             0 -> "Начать"
-            else -> "Продолжить: $stepWord ${next + 1}"
+            else -> "Продолжить: шаг ${next + 1}"
         }
 
     /** Куда ведёт эта кнопка: первый непройденный шаг, а если пройдены все — первый. */

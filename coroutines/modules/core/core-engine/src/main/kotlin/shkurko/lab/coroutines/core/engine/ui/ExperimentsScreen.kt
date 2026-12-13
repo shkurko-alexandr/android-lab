@@ -107,7 +107,7 @@ fun ExperimentsScreen(
     val pages = remember(feed) { feed.pages }
     val stepIds = remember(pages) { stepIds(pages.steps, experiments.map { it.id }, feed.cardIds) }
     val topicProgress = remember(allProgress, stepIds) {
-        TopicProgress(topic.number, stepIds, allProgress, LessonLabels.STEP)
+        TopicProgress(topic.number, stepIds, allProgress)
     }
     val exits = TopicExits(onBack, onNextTopic, onPreviousTopic)
     val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialStep), exits)

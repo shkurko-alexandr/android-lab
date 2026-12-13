@@ -22,7 +22,7 @@ class TopicProgressTest {
     fun startButtonIsStartThenContinueFromFirstNotRunThenRepeat() {
         assertEquals("Начать", progress().startLabel)
         assertEquals(0, progress().startStep)
-        assertEquals("Продолжить: опыт 2", progress(0, 2).startLabel)
+        assertEquals("Продолжить: шаг 2", progress(0, 2).startLabel)
         assertEquals(1, progress(0, 2).startStep)
         assertEquals("Повторить", progress(0, 1, 2).startLabel)
         assertEquals(0, progress(0, 1, 2).startStep)
@@ -34,7 +34,6 @@ class TopicProgressTest {
             topic = 1,
             ids = listOf("card:coroutine", "delay-not-blocking", "card:suspend-function"),
             progress = Progress(ran = setOf(ExperimentKey(1, "card:coroutine"))),
-            stepWord = "шаг",
         )
         assertEquals(1, lesson.ranCount)
         assertEquals("Продолжить: шаг 2", lesson.startLabel)
