@@ -55,6 +55,7 @@ import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.pagePadding
+import shkurko.lab.kit.designsystem.component.pageSpacing
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -372,8 +373,7 @@ private fun ExperimentsPager(
     HorizontalPager(
         state = pager,
         contentPadding = pagePadding,
-        // не меньше бокового отступа: иначе край соседнего опыта выглядывает справа
-        pageSpacing = LabTheme.spacing.screen,
+        pageSpacing = pageSpacing,
         modifier = modifier.nestedScroll(edgeSwipe).pointerInput(pager) {
             detectTapGestures { offset ->
                 haptic()

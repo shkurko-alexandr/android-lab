@@ -105,6 +105,9 @@ val pagePadding = PaddingValues(
     bottom = LabTheme.spacing.s,
 )
 
+/** Промежуток между страницами листалки: не меньше бокового поля, иначе сбоку выглядывает край соседней. */
+val pageSpacing = LabTheme.spacing.screen
+
 /** Ряд без полей по вертикали: высоту держит зона нажатия кнопок, остальное место — карточке. */
 @Composable
 fun PageBarRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {

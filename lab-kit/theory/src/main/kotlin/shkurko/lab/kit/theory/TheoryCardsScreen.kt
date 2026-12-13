@@ -37,6 +37,7 @@ import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.pagePadding
+import shkurko.lab.kit.designsystem.component.pageSpacing
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
@@ -133,7 +134,7 @@ fun TheoryCardsScreen(
             HorizontalPager(
                 state = pager,
                 contentPadding = pagePadding,
-                pageSpacing = LabTheme.spacing.s,
+                pageSpacing = pageSpacing,
                 modifier = Modifier.weight(1f).nestedScroll(edgeSwipe).pointerInput(topic) {
                     detectTapGestures { tap -> onTap(tap.x / size.width) }
                 },

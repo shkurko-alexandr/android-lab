@@ -21,6 +21,7 @@ import shkurko.lab.coroutines.theory.content.about.aboutTopic
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.MenuCard
+import shkurko.lab.kit.designsystem.component.pageSpacing
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabShellScope
@@ -108,7 +109,7 @@ fun LabShellScope.AboutScreen(modifier: Modifier = Modifier) {
         HorizontalPager(
             state = pager,
             contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen),
-            pageSpacing = LabTheme.spacing.s,
+            pageSpacing = pageSpacing,
             modifier = Modifier.padding(padding).padding(bottom = LabTheme.spacing.l).fillMaxSize(),
         ) { page ->
             TheoryCardView(

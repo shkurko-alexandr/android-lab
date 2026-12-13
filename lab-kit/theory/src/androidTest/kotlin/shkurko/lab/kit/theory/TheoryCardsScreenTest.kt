@@ -3,6 +3,7 @@ package shkurko.lab.kit.theory
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -81,6 +82,20 @@ class TheoryCardsScreenTest {
                 onHome = { wentHome = true },
             )
         }
+    }
+
+    @Test
+    fun neighbourCardsDoNotPeekFromTheSides() {
+        show(initialCard = 2)
+        assertEquals(listOf("a3"), topicA.cards.map { it.id }.filter(::isOnScreen))
+    }
+
+    /** По границам, а не по наличию: пейджер держит в дереве и страницу, которая стоит ровно за краем экрана. */
+    private fun isOnScreen(id: String): Boolean {
+        val title = rule.onAllNodesWithText("Карточка $id").fetchSemanticsNodes().firstOrNull() ?: return false
+        val card = checkNotNull(title.parent) // заголовок лежит прямо в карточке
+        val left = card.positionInRoot.x
+        return left < rule.onRoot().fetchSemanticsNode().size.width && left + card.size.width > 0
     }
 
     @Test
