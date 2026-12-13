@@ -85,10 +85,12 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
+- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — **45** (3·5·3), высокий · Отзывы
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
+- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — **36** (3·4·3), средний · Отзывы
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
 - [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
@@ -97,12 +99,15 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Кириллица в строке кода: влезает ли строка в 46 знаков](coroutines/coroutines-065-code-width-cyrillic.md) — **30** (3·2·5), средний · Опыты
 - [error-up: схема распространения ошибки](coroutines/coroutines-007-error-up-scheme.md) — **27** (3·3·3), средний · Опыты
 - [Служебное в коде опытов: 20 оговорок про CoroutineName](coroutines/coroutines-038-service-code-in-experiments.md) — **27** (3·3·3), средний · Опыты
+- [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — **27** (3·3·3), средний · Уроки
 - [playground — на плагине lab.kotlin.library](coroutines/coroutines-003-playground-plugin.md) — **25** (1·5·5), средний · Техдолг
+- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — **24** (2·4·3), средний · Уроки
 - [Альбомная ориентация — без строки пути «Уроки › урок»](coroutines/coroutines-014-landscape-path-line.md) — **20** (1·4·5), средний · UI
-- [Довести курс: уроки 14–45 и «На практике» по брифу автора (эпик)](coroutines/coroutines-047-course-finish-epic.md) — **20** (5·4·1), средний · Уроки
+- [Пределы карточки урока: 7 строк кода, 7 шагов, 3 утверждения](coroutines/coroutines-074-card-limits.md) — **20** (2·2·5), средний · Уроки
 - [core-engine: убрать уровень modules/core, testutil — в test-fixtures](coroutines/coroutines-002-core-engine-layout.md) — **18** (2·3·3), низкий · Техдолг
 - [Lane хранит Job](coroutines/coroutines-021-lane-holds-job.md) — **18** (2·3·3), низкий · Техдолг
 - [Говорящие имена вместо `delay(…) // отправка` в коде опытов](coroutines/coroutines-064-semantic-delay-names.md) — **18** (2·3·3), низкий · Опыты
+- [Таймлайн: исход корутин в логе без таймлайна и порядок дорожек](coroutines/coroutines-073-lane-order-and-log-ends.md) — **18** (2·3·3), низкий · Опыты
 - [default-cpu: очередь диспетчера пунктиром](coroutines/coroutines-006-default-cpu-queue.md) — **12** (2·2·3), низкий · Опыты
 - [Значения Flow на таймлайне](coroutines/coroutines-009-flow-values-on-timeline.md) — **12** (4·3·1), низкий · Опыты
 - [Сравнение запусков с дорожками потоков](coroutines/coroutines-013-compare-thread-lanes.md) — **12** (2·2·3), низкий · Опыты
@@ -111,18 +116,14 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Карточки «На практике»: пройти по брифу автора](coroutines/coroutines-059-practice-cards.md) — **9** (3·3·1), низкий · Уроки
 - [ExperimentCode — самописный разбор Kotlin](coroutines/coroutines-017-experiment-code-parser.md) — **6** (1·2·3), низкий · Техдолг
 - [detekt CognitiveComplexMethod](coroutines/coroutines-022-detekt-cognitive-complexity.md) — **6** (1·2·3), низкий · Техдолг
+- [Отдельный урок про withContext в модуле о контексте](coroutines/coroutines-075-withcontext-lesson.md) — **6** (3·2·1), низкий · Уроки
 - [Полезные ссылки по теме — в диалоге «Подробнее»](coroutines/coroutines-005-theory-links-dialog.md) — **5** (1·1·5), низкий · UI
+- [Утверждения в коде уроков 27–45: вносить или нет](coroutines/coroutines-076-claims-lessons-27-45.md) — **4** (2·2·1), низкий · Уроки
 
 Ждут условия:
-- [Разобрать то, что не вошло в уроки: 17 карточек теории и 27 опытов](coroutines/coroutines-024-unused-after-three-sections.md) — после проходов модулей по методике (`coroutines-047`) · Уроки
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Отзывы на карточки уроков 0.40.1–0.44.1 — разобрать и поправить](coroutines/coroutines-031-feedback-lesson-cards.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
-- [Отзывы на опыты 0.32.1–0.43.3 — разобрать и поправить](coroutines/coroutines-032-feedback-experiments.md) — после прохода модуля по методике (`coroutines-047`) — пересмотреть, что осталось · Отзывы
-- [Ревью контента 2026-11-05: 9 пунктов без решения](coroutines/coroutines-039-content-review-decisions.md) — после прохода модулей по методике (`coroutines-047`) · Уроки
 
 ## Compose Lab — `compose/`
 
+- [Уроки Compose Lab — от результата и графа, не нарезкой из карточек](compose/compose-002-lessons-from-outcomes.md) — **20** (5·4·1), средний · Уроки
 - [Тема «Производительность Compose»](compose/compose-001-compose-performance-topic.md) — **9** (3·1·3), низкий · Уроки
-
-Ждут условия:
-- [Уроки Compose Lab — от результата и графа, не нарезкой из карточек](compose/compose-002-lessons-from-outcomes.md) — после пилота методики в CRL (`coroutines-034`) · Уроки
