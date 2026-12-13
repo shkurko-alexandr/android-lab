@@ -143,7 +143,12 @@ fun TheoryCardsScreen(
                     TopicIntro(theory, topic, readIds)
                 } else {
                     Box(Modifier.fillMaxSize()) {
-                        TheoryCardView(topic.cards[page - 1], experiments, onOpenExperiments, progress::markRead)
+                        TheoryCardView(
+                            topic.cards[page - 1],
+                            onShowAnswer = progress::markRead,
+                            experiments = experiments,
+                            onOpenExperiments = onOpenExperiments,
+                        )
                         PageNumber(
                             "${theory.topicNumber(topic)}.$page",
                             Modifier.align(Alignment.BottomCenter),

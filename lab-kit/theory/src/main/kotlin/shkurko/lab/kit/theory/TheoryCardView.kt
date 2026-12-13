@@ -44,15 +44,16 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки.
- * Открыта курсу: урок показывает карточку в ленте с опытами так же, как теория.
+ * Открыта курсу: урок показывает карточку в ленте с опытами так же, как теория. [experiments] и [onOpenExperiments] —
+ * для карточек со ссылками на уроки; у карточек самого урока ссылок нет.
  */
 @Composable
 fun TheoryCardView(
     card: TheoryCard,
-    experiments: ExperimentCatalog,
-    onOpenExperiments: (Int) -> Unit,
     onShowAnswer: (TheoryCard) -> Unit,
     modifier: Modifier = Modifier,
+    experiments: ExperimentCatalog = ExperimentCatalog.None,
+    onOpenExperiments: (Int) -> Unit = {},
 ) {
     // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
     var answerShown by rememberSaveable(card.id) { mutableStateOf(false) }

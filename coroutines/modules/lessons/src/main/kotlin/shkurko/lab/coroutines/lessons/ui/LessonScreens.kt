@@ -39,7 +39,6 @@ import shkurko.lab.kit.designsystem.component.SectionIntro
 import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
-import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.TheoryCardView
 
 /** Уроки модуля с прогрессом; путь наверху — «Модуль N», ведёт к модулям, домик — на главный. */
@@ -88,7 +87,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         cardIds = cards.map { it.id },
         cardLabels = lesson.cardSteps.zip(cards) { cardStep, card -> StepLabel(cardStep.role.kind, card.title) },
         card = { index ->
-            TheoryCardView(cards[index], ExperimentCatalog.None, onOpenExperiments = {}, onShowAnswer = {
+            TheoryCardView(cards[index], onShowAnswer = {
                 progress.markRan(ExperimentKey(lesson.number, lesson.stepId(lesson.cardSteps[index])))
             })
         },

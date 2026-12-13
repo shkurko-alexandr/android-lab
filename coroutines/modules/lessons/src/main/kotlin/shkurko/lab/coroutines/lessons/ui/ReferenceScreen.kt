@@ -114,9 +114,9 @@ fun LabShellScope.AboutScreen(modifier: Modifier = Modifier) {
         ) { page ->
             TheoryCardView(
                 aboutTopic.cards[page],
-                LessonCatalog,
-                onOpenExperiments = { nav.open(Route.Lesson(it)) },
                 onShowAnswer = {},
+                experiments = LessonCatalog,
+                onOpenExperiments = { nav.open(Route.Lesson(it)) },
             )
         }
     }
