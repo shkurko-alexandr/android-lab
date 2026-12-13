@@ -4,13 +4,14 @@
   python3 deploy.py [--course coroutines|compose]   # собрать, проверить, загрузить (по умолчанию coroutines)
   python3 deploy.py --dry-run    # собрать и подготовить файлы в <курс>/build/deploy, без загрузки
   python3 deploy.py --allow-dirty  # разрешить деплой с незакоммиченными изменениями (без git-тега)
+  python3 deploy.py --with-debug   # вместе с release выложить и debug-сборку
   python3 deploy.py --debug-only   # только debug-сборка для телефона владельца: без CHANGELOG, версии и тега
   python3 deploy.py --config       # только config.json из config.* в local.properties, без сборки
 
-Выкладывает две сборки: release (<курс>-lab-latest.apk, для знакомых) в папку config.updates.release
-и debug (<курс>-lab-latest-debug.apk, для владельца — подпись другая, поверх release не встанет)
-в config.updates.debug. Рядом с каждой — .update с версией, временем
-сборки и sha256: по нему приложение находит обновление (lab-kit/updater).
+Выкладывает release (<курс>-lab-latest.apk, для знакомых) в папку config.updates.release. Debug
+(<курс>-lab-latest-debug.apk, для владельца — подпись другая, поверх release не встанет) — только по флагу,
+в config.updates.debug: загрузка APK занимает почти всё время деплоя. Рядом с каждой сборкой — .update с версией,
+временем сборки и sha256: по нему приложение находит обновление (lab-kit/updater).
 
 После выкладки ставит на текущий коммит git-тег <курс>/vX.Y.Z (аннотация — раздел CHANGELOG) и пушит его
 вместе с текущей веткой — иначе тег указывал бы на коммит, которого нет в origin:
@@ -26,6 +27,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "tools"))
@@ -69,13 +71,13 @@ def changelog_section(version):
     return match.group(1).strip() if match else None
 
 
-def build(build_time, build_number, debug_only):
-    """Собрать debug и (если не --debug-only) release с одним временем и номером сборки — они попадут в BuildConfig."""
+def build(build_time, build_number, release, debug):
+    """Собрать выбранные сборки с одним временем и номером сборки — они попадут в BuildConfig."""
     env = dict(os.environ, JAVA_HOME=str(JAVA_HOME))
-    tasks = [":app:assembleDebug"] + ([] if debug_only else [":app:assembleRelease"])
+    tasks = ([":app:assembleRelease"] if release else []) + ([":app:assembleDebug"] if debug else [])
     props = [f"-Plab.buildTime={build_time}", f"-Plab.buildNumber={build_number}"]
     result = subprocess.run(["./gradlew", *tasks, *props, "-q"], cwd=ROOT, env=env)
-    if result.returncode != 0 or not DEBUG_APK.exists() or (not debug_only and not APK.exists()):
+    if result.returncode != 0 or (release and not APK.exists()) or (debug and not DEBUG_APK.exists()):
         sys.exit("Сборка не удалась")
 
 
@@ -102,8 +104,10 @@ def upload(url, folder_id, files):
     )
     # Apps Script отвечает редиректом; urllib сам идёт по нему GET-запросом и получает JSON
     # APK ~12 МБ в base64 Apps Script принимает долго: 300 с бывало мало (debug-сборка 0.16.2 не дошла)
+    started = time.monotonic()
     with urllib.request.urlopen(request, timeout=600) as resp:
         body = resp.read().decode()
+    seconds = time.monotonic() - started
     try:
         result = json.loads(body)
     except json.JSONDecodeError:
@@ -115,6 +119,7 @@ def upload(url, folder_id, files):
         sys.exit("Скрипт не знает folderId — разверни новую версию кода из docs/setup/DEPLOY.md")
     for f in result["files"]:
         print(f"  {f['name']}: {f['url']}")
+    print(f"  загружено за {seconds:.0f} с, запрос {len(request.data) / 1_000_000:.1f} МБ")
 
 
 def folders(props):
@@ -172,9 +177,13 @@ def main():
     parser.add_argument("--course", choices=COURSES, default="coroutines")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--allow-dirty", action="store_true")
-    parser.add_argument("--debug-only", action="store_true")
+    debug_flags = parser.add_mutually_exclusive_group()
+    debug_flags.add_argument("--with-debug", action="store_true")
+    debug_flags.add_argument("--debug-only", action="store_true")
     parser.add_argument("--config", action="store_true")
     args = parser.parse_args()
+    with_release = not args.debug_only
+    with_debug = args.with_debug or args.debug_only
     use_course(args.course)
     props = local_properties()
     url = props.get("deploy.url")
@@ -191,7 +200,7 @@ def main():
     tagged = subprocess.run(["git", "rev-list", "-n", "1", tag], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     # что нового — раздел CHANGELOG текущей версии; для --debug-only его может ещё не быть
     notes = changelog_section(version)
-    if not args.debug_only:
+    if with_release:
         # релиз для знакомых — только с описанием изменений, закоммиченный и с новой версией
         if notes is None:
             sys.exit(f"В CHANGELOG.md нет раздела «## {version}» — сначала опиши изменения")
@@ -201,34 +210,38 @@ def main():
             sys.exit(f"Тег {tag} уже стоит на другом коммите — подними appVersion и допиши CHANGELOG")
 
     build_time = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
-    print(f"Сборка {'debug' if args.debug_only else 'debug и release'} {version}…")
+    print(f"Сборка {' и '.join(['release'] * with_release + ['debug'] * with_debug)} {version}…")
     # номер сборки — число коммитов: растёт с каждым изменением, его видно на главном экране
     build_number = int(git("rev-list", "--count", "HEAD"))
-    build(build_time, build_number, args.debug_only)
+    build(build_time, build_number, with_release, with_debug)
     head = git("rev-parse", "--short", "HEAD")
     commit = head + ("+dirty" if dirty else "")
 
-    debug_name = f"{NAME}-debug"
-    debug_bytes = DEBUG_APK.read_bytes()
-    debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk", notes)
-    groups = [(debug_folder, [
-        file_entry(f"{debug_name}.apk", APK_MIME, debug_bytes),
-        file_entry(f"{debug_name}.update", "text/plain", debug_update.encode()),
-    ])]
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{debug_name}.apk").write_bytes(debug_bytes)
-    (OUT / f"{debug_name}.update").write_text(debug_update)
-    if not args.debug_only:
+    for old in OUT.glob(f"{NAME}*"):  # чтобы рядом не лежала сборка от прошлого запуска
+        old.unlink()
+    groups = []
+    if with_release:
         release_bytes = APK.read_bytes()
         release_update = update_meta(version, build_time, build_number, commit, release_bytes, f"{NAME}.apk", notes)
         md = metadata(version, notes, head, dirty)
         (OUT / f"{NAME}.apk").write_bytes(release_bytes)
         (OUT / f"{NAME}.update").write_text(release_update)
         (OUT / f"{NAME}.md").write_text(md)
-        groups.insert(0, (release_folder, [
+        groups.append((release_folder, [
             file_entry(f"{NAME}.apk", APK_MIME, release_bytes),
             file_entry(f"{NAME}.update", "text/plain", release_update.encode()),
             file_entry(f"{NAME}.md", "text/markdown", md.encode()),
+        ]))
+    if with_debug:
+        debug_name = f"{NAME}-debug"
+        debug_bytes = DEBUG_APK.read_bytes()
+        debug_update = update_meta(version, build_time, build_number, commit, debug_bytes, f"{debug_name}.apk", notes)
+        (OUT / f"{debug_name}.apk").write_bytes(debug_bytes)
+        (OUT / f"{debug_name}.update").write_text(debug_update)
+        groups.append((debug_folder, [
+            file_entry(f"{debug_name}.apk", APK_MIME, debug_bytes),
+            file_entry(f"{debug_name}.update", "text/plain", debug_update.encode()),
         ]))
     print(f"Готово к загрузке: {OUT}")
     if args.dry_run:

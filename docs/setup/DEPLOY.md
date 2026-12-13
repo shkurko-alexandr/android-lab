@@ -11,7 +11,7 @@ courses/<курс>/   для знакомых — ссылка из README
   <курс>-lab-latest.md        версия, дата, коммит и изменения из <курс>/CHANGELOG.md
   <курс>-lab-latest.update    метаданные автообновления release-сборки
 data/<курс>/config/config.json   конфиг курса: откуда приложение берёт обновления
-data/<курс>/debug/            та же версия в debug-сборке, для телефона владельца (подпись debug-ключом
+data/<курс>/debug/            debug-сборка для телефона владельца, выкладывается по флагу (подпись debug-ключом
   <курс>-lab-latest-debug.apk этого Mac: release поверх debug не встанет, и наоборот)
   <курс>-lab-latest-debug.update
 data/<курс>/feedback/         таблица отзывов (docs/setup/FEEDBACK.md; перенос в папку адрес скрипта не меняет)
@@ -27,6 +27,9 @@ Id папок — в `<курс>/local.properties`: `config.folder` (зашит 
 
 ## Автообновление
 Как приложение находит и ставит обновление — [specs/updates.md](../product/specs/updates.md).
+
+По умолчанию `deploy.py` выкладывает только release; `--with-debug` — обе сборки. Без флага debug на Диске остаётся
+прежним и может отставать от release.
 
 `deploy.py --debug-only` выкладывает только debug-сборку и её `.update` — без CHANGELOG, новой версии и тега.
 Это для работы «без кабеля»: телефон владельца подхватит сборку при старте или по тапу на версию.
