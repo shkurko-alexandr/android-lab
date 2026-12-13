@@ -155,14 +155,12 @@ val syncTopic = TheoryTopic(
                 "Если посреди изменения надо ждать, нужен `Mutex`: он держит остальных до конца блока.",
             bad = """
                 withContext(single) {
-                    if (token == null)
-                        token = api.token() // войдёт другая
+                    if (token == null) token = api.token()
                 }
             """.trimIndent(),
             good = """
                 mutex.withLock {
-                    if (token == null)
-                        token = api.token() // другие ждут
+                    if (token == null) token = api.token()
                 }
             """.trimIndent(),
             experiments = listOf(

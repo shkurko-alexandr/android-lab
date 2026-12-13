@@ -19,7 +19,6 @@ class LessonCardsContentTest : TheoryContentRules() {
 
     // labkit-047: что с ними делать, решает владелец
     override val knownTallCards = setOf(
-        "supervisor-job-trap-check",
         "is-it-race-check",
         "state-or-shared-check",
         "channel-first-look",
@@ -27,7 +26,6 @@ class LessonCardsContentTest : TheoryContentRules() {
         "blocking-not-on-default",
         "exception-handler-first-look",
         "own-scope-first-look",
-        "suspend-cancellable-first-look",
         "flow-first-look",
         "flow-operators-first-look",
         "sample-first-look",
@@ -36,8 +34,6 @@ class LessonCardsContentTest : TheoryContentRules() {
         "produce-first-look",
         "select-first-look",
         "repeat-on-lifecycle-first-look",
-        "ten-second-test-situation",
-        "run-test-first-look",
         "turbine-first-look",
         "parallel-with-fallback-check",
         "count-suspension-points-check",

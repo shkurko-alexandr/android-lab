@@ -10,7 +10,6 @@ class TheoryContentTest : TheoryContentRules() {
     // labkit-047: что с ними делать, решает владелец
     override val knownTallCards = setOf(
         "unidirectional-data-flow",
-        "compose-vs-views",
         "column-row-box",
         "state-collections",
         "skipped-lambda",

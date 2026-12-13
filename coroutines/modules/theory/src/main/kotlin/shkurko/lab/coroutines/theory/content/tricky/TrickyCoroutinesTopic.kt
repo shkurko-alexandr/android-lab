@@ -30,7 +30,7 @@ val trickyCoroutinesTopic = TheoryTopic(
                 fun load(c: Continuation<User>): Any?
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(21, "Playground L01: машина состояний, написанная вручную"),
+                lessonLink(21, "что компилятор делает с suspend-функцией"),
             ),
         ),
         TheoryCard(
@@ -115,7 +115,6 @@ val trickyCoroutinesTopic = TheoryTopic(
                 "`Main` ставит корутину в очередь главного потока — она выполнится после текущего кода. " +
                 "`Main.immediate` видит, что мы уже на main, и выполняет сразу.\n" +
                 "На нём работают `viewModelScope` и `lifecycleScope`: UI обновляется в том же кадре.",
-            analogy = "Ты уже стоишь у кассы — платишь сразу, а не идёшь в конец очереди.",
             code = """
                 // Main = Dispatchers.Main
                 launch(Main) { log("A") }

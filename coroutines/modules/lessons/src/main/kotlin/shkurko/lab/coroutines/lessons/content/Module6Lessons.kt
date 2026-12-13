@@ -352,21 +352,19 @@ private val supervisorAndHandler = Lesson(
                 id = "supervisor-job-trap-check",
                 title = "Какие дойдут",
                 subtitle = "проверь себя",
-                question = "Фото хотели отправлять независимо и написали так. Сервер отклонит `second`. " +
-                    "`Stats.send()` запускает статистику в своём scope. Обработчики ошибок стоят везде — " +
-                    "приложение не упадёт. Какие из трёх отправок дойдут?",
+                question = "Какие из трёх отправок дойдут?",
                 code = """
-                    scope.launch(SupervisorJob()) {
-                        launch { api.upload(first) } // 2s
-                        launch { api.upload(second) }
-                        Stats.send()
+                    launch(SupervisorJob() + handler) {
+                        launch { upload(first) } // 2s
+                        launch { upload(second) } // ошибка 1s
+                        Stats.send() // свой scope внутри
                     }
                 """.trimIndent(),
                 definition = "Только статистика.\n" +
-                    "• `first` не дойдёт. `SupervisorJob()` в скобках `launch` стал родителем самой корутины, а " +
-                    "её дети — обычные: ошибка `second` пошла вверх, и корутина отменила `first`. Независимыми " +
-                    "фото делает `supervisorScope` внутри `launch`.\n" +
-                    "• Статистика дойдёт: её корутина запущена в другом scope.",
+                    "• `first` отменится. `SupervisorJob()` стал родителем внешней корутины, а её дети — обычные: " +
+                    "ошибка `second` отменила внешнюю, а с ней и `first`. Независимыми их делает " +
+                    "`supervisorScope` внутри `launch`.\n" +
+                    "• Статистика дойдёт: она в другом scope.",
             ),
             serves = listOf(supervisorKeepsSiblings, ownScope),
         ),

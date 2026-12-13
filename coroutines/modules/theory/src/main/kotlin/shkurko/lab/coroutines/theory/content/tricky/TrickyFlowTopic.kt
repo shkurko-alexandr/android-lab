@@ -36,7 +36,7 @@ val trickyFlowTopic = TheoryTopic(
             title = "Буфер SharedFlow",
             subtitle = "replay и переполнение",
             question = "Подписчиков ещё нет, а в SharedFlow отправили 1. Что увидит подписчик?",
-            definition = "Ничего: без подписчиков `emit` не ждёт, а хранится только replay — по умолчанию 0.\n" +
+            definition = "Ничего: без подписчиков `emit` не ждёт, а `replay` по умолчанию 0.\n" +
                 "• `replay` — сколько последних значений получит новый подписчик;\n" +
                 "• `extraBufferCapacity` и `onBufferOverflow` — запас и что делать при переполнении.",
             analogy = "Радиоэфир: что сказали до включения приёмника, уже не услышишь.",
@@ -46,18 +46,17 @@ val trickyFlowTopic = TheoryTopic(
                 events.collect { println(it) } // ?
             """.trimIndent(),
             experiments = listOf(
-                lessonLink(36, "replay, буфер и переполнение SharedFlow"),
+                lessonLink(36, "replay, буфер и переполнение"),
             ),
         ),
         TheoryCard(
             id = "how-first-and-take-stop-source",
             title = "first() и take()",
             subtitle = "как остановить источник",
-            question = "Напечатается ли строка между двумя `emit`?",
+            question = "Напечатается ли строка между `emit`?",
             definition = "Нет: остановить источник можно только исключением. `first()` получил 1 и бросил " +
                 "AbortFlowException — оно вылетает из `emit(1)`, а `first()` ловит его и возвращает 1.\n" +
                 "Поэтому не глотай все исключения вокруг `emit`.",
-            analogy = "Докладчику можно только выключить микрофон.",
             code = """
                 flow {
                     emit(1)
@@ -74,9 +73,9 @@ val trickyFlowTopic = TheoryTopic(
             title = "Что делает map внутри",
             subtitle = "оператор — обёртка",
             question = "Цепочку из `map` и `filter` создали, но не собрали. Что будет в логе?",
-            definition = "Ничего. `map` и `filter` только заворачивают исходный Flow в новый.\n" +
-                "Когда вызвали `collect`, внешний Flow собирает внутренний и для каждого значения вызывает " +
-                "`emit(transform(it))`. Цепочка — матрёшка: без терминального оператора ничего не выполняется.",
+            definition = "Ничего. `map` и `filter` только заворачивают Flow в новый — до `collect` они не работают.\n" +
+                "После `collect` внешний Flow собирает внутренний, а `map` на каждое значение вызывает " +
+                "`emit(transform(it))`.",
             analogy = "Матрёшка: пока не открыл внешнюю, до внутренних не добраться.",
             code = """
                 val f = flow {
