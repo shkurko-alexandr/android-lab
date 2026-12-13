@@ -242,10 +242,9 @@ abstract class TheoryContentRules {
             listOfNotNull(card.bad, card.good).forEach { add(codeHeightDp(it) + 16) }
             if (card.experiments.isNotEmpty()) {
                 add(
-                    20 +
-                        card.experiments.sumOf { link ->
-                            8 + 16 + lines("Опыты ${link.number} · скоро — ${link.focus}", 36) * 20
-                        },
+                    card.experiments.sumOf { link ->
+                        16 + lines("Опыты ${link.number} — ${link.focus}", 32) * 20
+                    } + (card.experiments.size - 1) * 8,
                 )
             }
         }

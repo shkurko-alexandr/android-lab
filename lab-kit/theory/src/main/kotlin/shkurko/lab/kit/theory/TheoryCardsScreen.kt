@@ -55,7 +55,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param feedback кнопка отзыва о карточке на экране (её даёт каркас); null — кнопки нет.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
- * @param experiments уроки курса — для ссылок «Где посмотреть вживую».
+ * @param experiments уроки курса — для ссылок с карточек.
  */
 @Composable
 fun TheoryCardsScreen(

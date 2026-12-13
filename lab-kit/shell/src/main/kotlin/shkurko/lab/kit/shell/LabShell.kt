@@ -41,7 +41,7 @@ class LabShellScope internal constructor(
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
  * Экраны теории рисует сам; остальные ([Route.Home], [Route.ExperimentTopic]) — [routes] курса.
- * [experiments] — для ссылок «Где посмотреть вживую» на карточках: они открывают маршрут из [links].
+ * [experiments] — для ссылок на уроки с карточек: они открывают маршрут из [links].
  */
 @Composable
 fun LabShell(

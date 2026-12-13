@@ -145,11 +145,6 @@ private fun ExperimentLinks(
     onOpenExperiments: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-        Text(
-            "Где посмотреть вживую",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         links.forEach { link ->
             ExperimentTopicLinkItem(
                 link,
@@ -189,7 +184,7 @@ private fun Analogy(text: String) {
 }
 
 /**
- * Ссылка на тему опытов или урок: «Опыты 4 — на что смотреть» ([label] — «Опыты» или «Урок»). Название темы —
+ * Ссылка на тему опытов или урок: значок опыта и «Опыты 4 — на что смотреть» ([label] — «Опыты» или «Урок»). Название темы —
  * в подсказке для доступности, чтобы не тратить на него строку. Неготовая тема показана, но не нажимается.
  */
 @Composable
@@ -222,11 +217,12 @@ private fun ExperimentTopicLinkItem(
             Modifier.padding(horizontal = LabTheme.spacing.m, vertical = LabTheme.spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Icon(LabIcons.StepExperiment, contentDescription = null, tint = accent, modifier = Modifier.size(24.dp))
             Text(
                 text,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).padding(start = LabTheme.spacing.s),
             )
             if (available) {
                 Icon(
