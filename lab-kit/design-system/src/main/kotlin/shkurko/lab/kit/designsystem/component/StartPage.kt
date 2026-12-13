@@ -82,7 +82,11 @@ private fun StartBlock(shape: Shape, modifier: Modifier = Modifier, content: @Co
         shape = shape,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Box(Modifier.padding(LabTheme.spacing.l + LabTheme.spacing.xs)) { content() }
+        // по бокам — как у карточек, чтобы текст стоял вровень с ними; сверху и снизу меньше: первая тема раздела
+        // с тремя блоками должна влезать в экран телефона
+        Box(
+            Modifier.padding(horizontal = LabTheme.spacing.l + LabTheme.spacing.xs, vertical = LabTheme.spacing.m),
+        ) { content() }
     }
 }
 
@@ -125,7 +129,7 @@ private fun StepsBlock(title: String, steps: List<StartPageStep>) {
 
 @Composable
 private fun StepRow(number: Int, step: StartPageStep) {
-    Row(Modifier.padding(vertical = LabTheme.spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(vertical = LabTheme.spacing.xs / 2), verticalAlignment = Alignment.CenterVertically) {
         // номер и галочка — в одной ячейке по центру: названия стоят ровно, «10» влезает
         Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
             if (step.done) {

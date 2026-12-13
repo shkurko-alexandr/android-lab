@@ -1,9 +1,16 @@
 package shkurko.lab.coroutines.lessons.content
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
+import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.LessonStep
+import shkurko.lab.kit.designsystem.component.SectionIntro
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theorytesting.StartPageText
 import shkurko.lab.kit.theorytesting.TheoryContentRules
 
 /**
@@ -45,6 +52,26 @@ class LessonCardsContentTest : TheoryContentRules() {
             part(questionsPartId) { it.question != null },
         ),
     )
+
+    override val startPages = lessons.map { lesson ->
+        val module = moduleOf(lesson)
+        val experiments = lesson.topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+            .associate { it.id to it.title }
+        StartPageText(
+            name = "Урок ${lesson.number} «${lesson.title}»",
+            section = SectionIntro(module.label, module.title, module.subtitle)
+                .takeIf { module.lessons.first() == lesson },
+            title = lesson.title,
+            about = listOf(lesson.question, "$GOAL_LABEL: ${lesson.goal}"),
+            steps = lesson.steps.map { step ->
+                when (step) {
+                    is LessonStep.Card -> step.card.title
+                    is LessonStep.Experiment -> experiments.getValue(step.id)
+                }
+            },
+            stepIcons = true,
+        )
+    }
 
     private fun part(id: String, take: (shkurko.lab.kit.theory.TheoryCard) -> Boolean) = TheoryPart(
         id = id,

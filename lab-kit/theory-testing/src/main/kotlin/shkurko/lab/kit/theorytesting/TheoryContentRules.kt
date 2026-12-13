@@ -37,6 +37,9 @@ abstract class TheoryContentRules {
     /** Известный долг: id карточек выше экрана. Новых не добавлять; карточка стала влезать — убрать отсюда. */
     open val knownTallCards: Set<String> = emptySet()
 
+    /** Стартовые экраны, которые видит ученик: у теории — её темы, у уроков — свои. */
+    open val startPages: List<StartPageText> get() = theory.startPages()
+
     private val cards get() = theory.topics.flatMap { it.cards }
 
     @Test
@@ -99,6 +102,12 @@ abstract class TheoryContentRules {
             new.isEmpty() && paid.isEmpty(),
             "Выше $MAX_CARD_HEIGHT_DP dp: $new; уже влезают или удалены — убрать из knownTallCards: $paid",
         )
+    }
+
+    @Test
+    fun startPageFitsScreen() {
+        val tooTall = startPages.associate { it.name to it.estimatedHeightDp() }.filterValues { it > PAGE_HEIGHT_DP }
+        assertTrue(tooTall.isEmpty(), "Стартовый экран выше $PAGE_HEIGHT_DP dp: $tooTall")
     }
 
     @Test
@@ -213,9 +222,6 @@ abstract class TheoryContentRules {
         assertTrue(problems.isEmpty(), problems.joinToString("\n", prefix = "\n"))
     }
 
-    /** Сколько строк займёт текст, если в строку влезает [charsPerLine] символов. */
-    private fun lines(text: String, charsPerLine: Int) = (text.length + charsPerLine - 1) / charsPerLine
-
     /** Абзацы и пункты списка: 24 dp на строку, 6 dp между абзацами; у пункта строка короче на колонку маркера. */
     private fun paragraphsHeightDp(text: String): Int {
         val paragraphs = text.replace("`", "").replace("**", "").lines()
@@ -253,10 +259,13 @@ abstract class TheoryContentRules {
 
     private companion object {
         /**
-         * Место под содержимое карточки на телефоне владельца (393 × 873 dp): без панелей, полосы шагов и полей
-         * карточки. Строка состояния — 40 dp, навигация кнопками — 47 dp; с жестами места на 23 dp больше.
+         * Место под страницу на телефоне владельца (393 × 873 dp): без панелей и полосы шагов. Строка состояния —
+         * 40 dp, навигация кнопками — 47 dp; с жестами места на 23 dp больше.
          */
-        const val MAX_CARD_HEIGHT_DP = 585
+        const val PAGE_HEIGHT_DP = 625
+
+        /** То же без полей карточки — место под её содержимое. */
+        const val MAX_CARD_HEIGHT_DP = PAGE_HEIGHT_DP - 40
 
         /** Столько моноширинных символов помещается на телефоне ~393 dp (Xiaomi из отзывов). */
         const val MAX_CODE_WIDTH = 40
