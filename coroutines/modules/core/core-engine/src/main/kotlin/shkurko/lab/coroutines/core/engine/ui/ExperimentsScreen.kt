@@ -52,6 +52,7 @@ import shkurko.lab.coroutines.core.engine.trace.uiScope
 import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
+import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
@@ -241,11 +242,10 @@ private fun TopicPageContent(
 ) = when (page) {
     TopicPage.Intro -> intro()
 
-    // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве
+    // номер карточки в углу — как у опыта: найти карточку и назвать её в отзыве; буква — отличить от «На практике»
     is TopicPage.Card -> Box(Modifier.fillMaxSize()) {
         feed.card(page.index)
-        val number = numberOf(page)
-        PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
+        PageNumber(numberOf(page), Modifier.align(Alignment.BottomCenter), LessonLabels.LETTER)
     }
 
     is TopicPage.Experiment -> experiment(page)

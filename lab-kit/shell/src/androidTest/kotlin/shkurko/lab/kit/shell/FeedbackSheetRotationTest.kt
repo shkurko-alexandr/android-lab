@@ -50,7 +50,7 @@ class FeedbackSheetRotationTest {
     private val experiment = FeedbackSubject.experiment(
         lesson = "lesson",
         step = "e1",
-        title = "Оцените опыт урока 1.1",
+        number = "Т.1.1",
         experimentTitle = "",
         description = "",
         code = "",
@@ -58,11 +58,11 @@ class FeedbackSheetRotationTest {
 
     @Test
     fun cardSheetSurvivesRotationWithTypedComment() =
-        sheetSurvivesRotation(theory.feedbackSubject(card), "Оцените карточку 1.1.1", "непонятно")
+        sheetSurvivesRotation(theory.feedbackSubject(card), "Оцените карточку Т.1.1", "непонятно")
 
     @Test
     fun lessonStepSheetSurvivesRotationWithTypedComment() =
-        sheetSurvivesRotation(experiment, "Оцените опыт урока 1.1", "долго")
+        sheetSurvivesRotation(experiment, "Оцените опыт Т.1.1", "долго")
 
     private fun sheetSurvivesRotation(subject: FeedbackSubject, title: String, comment: String) {
         val restoration = StateRestorationTester(rule)

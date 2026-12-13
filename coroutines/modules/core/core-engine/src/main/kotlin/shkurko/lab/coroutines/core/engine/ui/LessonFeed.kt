@@ -10,11 +10,13 @@ import shkurko.lab.coroutines.core.engine.model.TopicPages
 
 /**
  * Подписи экрана урока: [title] — раздел (первый шаг пути в шапке, заголовок списка), [topicWord] — «Урок 1»,
- * [toList] — кнопка стартового экрана, [step] — как называть шаг: «8 шагов»; [hint] — подсказка над списком.
+ * [toList] — кнопка стартового экрана, [step] — как называть шаг: «8 шагов»; [hint] — подсказка над списком,
+ * [LETTER] — буква перед номером карточки («Т.7.4»), у «На практике» — «П».
  */
 object LessonLabels {
     const val TITLE = "Уроки"
     const val TOPIC_WORD = "Урок"
+    const val LETTER = "Т"
     const val TO_LIST = "К урокам"
     const val STEP = "шаг"
     const val STEPS_2_TO_4 = "шага"

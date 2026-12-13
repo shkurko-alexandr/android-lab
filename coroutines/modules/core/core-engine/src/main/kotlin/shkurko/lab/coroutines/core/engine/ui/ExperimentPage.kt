@@ -26,17 +26,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import shkurko.lab.coroutines.core.engine.model.Experiment
@@ -44,12 +37,10 @@ import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
+import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.compactIndent
 import shkurko.lab.kit.designsystem.component.highlightKotlin
 import shkurko.lab.kit.designsystem.theme.LabTheme
-
-/** Номер темы у номера опыта — на 30 % мельче: опознать опыт, не споря с его номером. */
-private const val TOPIC_SCALE = 0.7f
 
 /**
  * Опыт: содержимое вкладки на всю высоту, в правом нижнем углу — крупный номер страницы [number]
@@ -94,34 +85,8 @@ internal fun ExperimentPage(
                 timeLabel = experiment.logTimeLabel,
             )
         }
-        PageNumber(number, "Номер $number", Modifier.align(Alignment.BottomEnd))
+        PageNumber(number, Modifier.align(Alignment.BottomCenter))
     }
-}
-
-/**
- * Крупный бледный номер страницы в правом нижнем углу — у опыта и у карточки урока: «3.7», «2.3.4». Последнее
- * число крупно, всё до него — мельче ([TOPIC_SCALE]): опознать страницу, не споря с её номером.
- */
-@Composable
-internal fun PageNumber(number: String, description: String, modifier: Modifier = Modifier) {
-    val style = MaterialTheme.typography.displayLarge
-    val prefix = number.substringBeforeLast('.', missingDelimiterValue = "")
-    Text(
-        buildAnnotatedString {
-            if (prefix.isNotEmpty()) {
-                withStyle(SpanStyle(fontSize = style.fontSize * TOPIC_SCALE)) {
-                    append("$prefix.")
-                }
-            }
-            append(number.substringAfterLast('.'))
-        },
-        style = style,
-        fontWeight = FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f),
-        modifier = modifier
-            .padding(end = LabTheme.spacing.m)
-            .semantics { contentDescription = description },
-    )
 }
 
 /**

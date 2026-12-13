@@ -33,7 +33,7 @@ class FeedbackPartsTest {
     }
 
     @Test
-    fun lessonExperimentKeepsKindAndTraceInRow() {
+    fun lessonExperimentKeepsKindTraceAndNumberInRow() {
         val experiment = feedback.copy(
             appVersion = "0.18.2",
             kind = FeedbackKind.Lessons,
@@ -41,6 +41,7 @@ class FeedbackPartsTest {
             topic = "why-freeze",
             cardId = "doorbell",
             parts = PartRatings(text = 5, code = 3, trace = 4),
+            number = "Т.1.3",
         )
 
         assertEquals("lessons:why-freeze/doorbell", experiment.key)
@@ -48,6 +49,7 @@ class FeedbackPartsTest {
         val row = Feedback.COLUMNS.zip(experiment.values()).toMap()
         assertEquals("lessons", row["kind"])
         assertEquals("4", row["traceRating"])
+        assertEquals("Т.1.3", row["number"])
         assertEquals(listOf(experiment), FeedbackCsv.parse(FeedbackCsv.document(listOf(experiment))))
     }
 }

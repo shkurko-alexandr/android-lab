@@ -104,7 +104,7 @@ fun TheoryPartsScreen(
                     number = index + 1,
                     title = part.title,
                     subtitle = if (part.optional) "${part.subtitle} · необязательно" else part.subtitle,
-                    contents = "${plural(part.topics.size, "тема", "темы", "тем")} · " +
+                    contents = "${theory.topicsLabel(part)} · " +
                         plural(part.cardCount, "карточка", "карточки", "карточек"),
                     done = part.readCount(readIds),
                     total = part.cardCount,

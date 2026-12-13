@@ -2,6 +2,7 @@ package shkurko.lab.kit.theory
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.OverflowMenu
+import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.component.isForwardTap
@@ -139,7 +141,14 @@ fun TheoryCardsScreen(
                 if (page == 0) {
                     TopicIntro(theory, topic, readIds)
                 } else {
-                    TheoryCardView(topic.cards[page - 1], experiments, onOpenExperiments, progress::markRead)
+                    Box(Modifier.fillMaxSize()) {
+                        TheoryCardView(topic.cards[page - 1], experiments, onOpenExperiments, progress::markRead)
+                        PageNumber(
+                            "${theory.topicNumber(topic)}.$page",
+                            Modifier.align(Alignment.BottomCenter),
+                            theory.letter,
+                        )
+                    }
                 }
             }
             CardsBottomBar(

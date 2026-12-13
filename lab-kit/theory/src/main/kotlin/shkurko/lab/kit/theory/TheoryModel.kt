@@ -1,5 +1,7 @@
 package shkurko.lab.kit.theory
 
+import shkurko.lab.kit.designsystem.text.plural
+
 /**
  * Карточка теории: одно понятие на один экран.
  *
@@ -129,8 +131,9 @@ class TheoryPart(
  * Вся теория курса: разделы по порядку. Курс создаёт один экземпляр из своего контента
  * и передаёт его в экраны теории (TheoryPartsScreen, TheoryCardsScreen, SearchScreen).
  * [title] — имя раздела на главном и в заголовках: у курса с уроками теория — уже не учебник, а «На практике».
+ * [letter] — буква перед номером карточки («П.4.3»): у уроков того же курса своя, и номера не совпадают.
  */
-class Theory(val parts: List<TheoryPart>, val title: String = "Теория") {
+class Theory(val parts: List<TheoryPart>, val title: String = "Теория", val letter: String = "Т") {
     /** Все темы подряд: индекс в этом списке — адрес темы в навигации («theory/topic/5»). */
     val topics: List<TheoryTopic> = parts.flatMap { it.topics }
 
@@ -153,15 +156,19 @@ class Theory(val parts: List<TheoryPart>, val title: String = "Теория") {
     /** Раздел, в котором лежит тема. */
     fun partOf(topic: TheoryTopic): TheoryPart = parts.first { topic in it.topics }
 
-    /**
-     * Номер для заголовка отзыва: «1.2.3» — раздел, тема в разделе, карточка в теме; стартовый экран темы — «1.2».
-     * Нет такого кода — null.
-     */
+    /** Номер темы с 1 — сквозной по разделам, как у уроков. */
+    fun topicNumber(topic: TheoryTopic): Int = topics.indexOf(topic) + 1
+
+    /** «6 тем: 4–9» — по номерам видно, в каком разделе искать тему. */
+    fun topicsLabel(part: TheoryPart): String {
+        val numbers = listOf(part.topics.first(), part.topics.last()).map(::topicNumber).distinct()
+        return "${plural(part.topics.size, "тема", "темы", "тем")}: ${numbers.joinToString("–")}"
+    }
+
+    /** Номер карточки: «4.3» — тема, карточка в теме; стартовый экран темы — «4». Нет такого кода — null. */
     fun cardNumber(cardId: String): String? {
         val (topic, card) = findCard(cardId) ?: return null
-        val part = partOf(topic)
-        val topicNumber = "${parts.indexOf(part) + 1}.${part.topics.indexOf(topic) + 1}"
         val index = topic.cards.indexOf(card)
-        return if (index < 0) topicNumber else "$topicNumber.${index + 1}"
+        return if (index < 0) "${topicNumber(topic)}" else "${topicNumber(topic)}.${index + 1}"
     }
 }

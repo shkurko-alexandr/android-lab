@@ -16,7 +16,7 @@ class CardFeedbackTest {
     private val card = TheoryCard(id = "job", title = "Job", subtitle = "Задача", definition = "суть", analogy = "как")
     private val topic = TheoryTopic(id = "cancellation", title = "Отмена", subtitle = "", cards = listOf(card))
     private val theory =
-        Theory(listOf(TheoryPart(id = "basics", title = "Основы", subtitle = "", topics = listOf(topic))))
+        Theory(listOf(TheoryPart(id = "basics", title = "Основы", subtitle = "", topics = listOf(topic))), letter = "П")
     private val author = FeedbackAuthor("Аня", "a1b2c3d4", "Xiaomi", "15")
 
     private fun feedback(card: TheoryCard, draft: FeedbackDraft = FeedbackDraft(PartRatings(text = 4), " ок ")) =
@@ -28,6 +28,7 @@ class CardFeedbackTest {
         assertEquals(FeedbackKind.Theory, row.kind)
         assertEquals(listOf("basics", "cancellation", "job"), listOf(row.part, row.topic, row.cardId))
         assertEquals("job", row.key)
+        assertEquals("П.1.1", row.number)
     }
 
     @Test
@@ -43,7 +44,7 @@ class CardFeedbackTest {
     @Test
     fun sheetTitleHasCardNumberAndAsksOnlyForPartsTheCardHas() {
         val subject = theory.feedbackSubject(card)
-        assertEquals("Оцените карточку 1.1.1", subject.title)
+        assertEquals("Оцените карточку П.1.1", subject.title)
         assertEquals(true to false, subject.hasAnalogy to subject.hasCode)
     }
 
@@ -52,6 +53,6 @@ class CardFeedbackTest {
         val intro = theory.introCard(topic)
         val subject = theory.feedbackSubject(intro)
         assertEquals("intro:cancellation", subject.id)
-        assertEquals("Оцените тему 1.1", subject.title)
+        assertEquals("Оцените тему П.1", subject.title)
     }
 }

@@ -28,7 +28,7 @@ scroll_to "$2"; "$D/tap.sh" "$2" >/dev/null; sleep 3
 has() { A shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; A shell cat /sdcard/ui.xml | grep -q "$1"; }
 if [ -n "$3" ]; then
   for i in $(seq 40); do
-    has "text=\"$3\"" && ! has 'text="Тема [0-9]* из ' && break
+    has "text=\"$3\"" && ! has 'text="Тема [0-9]*"' && break
     A shell input tap 1000 1100; sleep 1
   done
 fi

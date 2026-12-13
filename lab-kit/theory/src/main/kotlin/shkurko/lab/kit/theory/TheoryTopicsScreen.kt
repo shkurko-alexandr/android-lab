@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -109,8 +109,8 @@ fun TheoryTopicsScreen(
                     ProgressLine(read, part.cardCount, Modifier.padding(top = LabTheme.spacing.m), withPercent = true)
                 }
             }
-            itemsIndexed(part.topics, key = { _, topic -> topic.id }) { index, topic ->
-                TopicCard(index + 1, topic, topic.readCount(readIds)) { onOpenTopic(topic) }
+            items(part.topics, key = { it.id }) { topic ->
+                TopicCard(theory.topicNumber(topic), topic, topic.readCount(readIds)) { onOpenTopic(topic) }
             }
             // Кнопка «дальше»: первая непройденная тема раздела, а если раздел пройден — следующий раздел
             val nextTopic = part.firstUnreadTopic(readIds)

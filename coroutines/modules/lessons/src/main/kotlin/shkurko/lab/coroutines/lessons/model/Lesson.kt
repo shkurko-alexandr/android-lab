@@ -63,7 +63,7 @@ class Lesson(
             Feedback.key(FeedbackKind.Lessons, id, step)
         }.toSet()
 
-    /** Номер шага в заголовке отзыва — «7.4», как в углу страницы. */
+    /** Номер шага — «7.4», как в углу страницы; в отзыве перед ним буква раздела. */
     fun stepNumber(step: LessonStep): String = "$number.${steps.indexOf(step) + 1}"
 
     /**

@@ -18,7 +18,7 @@ internal fun TopicIntro(theory: Theory, topic: TheoryTopic, readIds: Set<String>
         null
     }
     StartPage(
-        label = "Тема ${part.topics.indexOf(topic) + 1} из ${part.topics.size}",
+        label = "Тема ${theory.topicNumber(topic)}",
         title = topic.title,
         stepsTitle = "${cardsCount(topic.cards.size)} · прочитано ${topic.readCount(readIds)}",
         steps = topic.cards.map { StartPageStep(it.title, done = it.id in readIds) },

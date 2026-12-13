@@ -162,7 +162,9 @@ def main():
     print("\nОт худших к лучшим (средняя по частям · отзывов · вид · раздел › тема › код):")
     for (kind, part, topic, card), items in sorted(cards.items(), key=lambda kv: (avg(kv[1]), -len(kv[1]))):
         score = f"{avg(items):.1f}" if avg(items) else "—"
-        print(f"\n{score} · {len(items)} · {kind or 'theory'} · {part} › {topic} › {card}")
+        # номер на экране — из последнего отзыва: он сдвигается, когда добавляют темы и карточки
+        number = max(items, key=lambda r: r["timestamp"]).get("number", "")
+        print(f"\n{score} · {len(items)} · {kind or 'theory'} · {part} › {topic} › {card}" + (f" · {number}" if number else ""))
         for r in items:
             who = r["user"] or "аноним " + r["installId"]
             text = " / ".join(line.strip() for line in r["comment"].splitlines() if line.strip())

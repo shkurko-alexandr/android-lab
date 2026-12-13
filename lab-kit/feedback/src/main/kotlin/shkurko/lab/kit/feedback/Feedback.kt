@@ -12,6 +12,7 @@ package shkurko.lab.kit.feedback
  * @param topic код темы (`cancellation`) или урока.
  * @param cardId код карточки (`launch-vs-async`), опыта урока (`doorbell`) или `intro` — стартовый экран урока.
  * @param parts оценки текста, аналогии и кода: 1 — «непонятно» … 5 — «отлично», каждая по желанию.
+ * @param number номер на экране в момент отзыва: «П.4.3», «Т.7.4» — найти глазами; ключ — [cardId], номер сдвигается.
  * @param cardText текст карточки в момент отзыва: карточки правятся, а отзыв должен остаться понятным.
  */
 data class Feedback(
@@ -28,10 +29,11 @@ data class Feedback(
     val comment: String,
     val cardText: String = "",
     val kind: FeedbackKind = FeedbackKind.Theory,
+    val number: String = "",
 ) {
     /** Значения в порядке [COLUMNS]. Нет оценки части — пустая ячейка. */
     fun values(): List<String> =
-        listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId) +
+        listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId, number) +
             listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
             listOf(comment, cardText)
 
@@ -45,7 +47,7 @@ data class Feedback(
         /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/setup/FEEDBACK.md). */
         val COLUMNS = listOf(
             "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
-            "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",
+            "number", "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",
         )
 
         /** Строка CSV по названиям колонок → отзыв: порядок столбцов в файле не важен. */
@@ -71,6 +73,7 @@ data class Feedback(
                 comment = get("comment"),
                 cardText = get("cardText"),
                 kind = FeedbackKind.entries.firstOrNull { it.id == get("kind") } ?: FeedbackKind.Theory,
+                number = get("number"),
             )
         }
     }

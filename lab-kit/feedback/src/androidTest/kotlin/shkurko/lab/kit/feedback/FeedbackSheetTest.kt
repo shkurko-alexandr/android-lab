@@ -34,7 +34,7 @@ class FeedbackSheetTest {
     private fun openSheet(initial: FeedbackDraft = FeedbackDraft()) {
         rule.setContent {
             LabAppTheme {
-                FeedbackSheet(title = "Оцените карточку 1.2.3", hasCode = false, initial = initial, onClose = {
+                FeedbackSheet(title = "Оцените карточку П.4.3", hasCode = false, initial = initial, onClose = {
                     closed = it
                 })
             }
@@ -45,7 +45,7 @@ class FeedbackSheetTest {
     fun swipeDownKeepsTypedComment() {
         openSheet()
         rule.onNode(hasSetTextAction()).performTextInput("непонятно")
-        rule.onNodeWithText("Оцените карточку 1.2.3").performTouchInput {
+        rule.onNodeWithText("Оцените карточку П.4.3").performTouchInput {
             swipe(center, Offset(center.x, center.y + 3000f), durationMillis = 150)
         }
         rule.waitUntil(5_000) { closed != null }

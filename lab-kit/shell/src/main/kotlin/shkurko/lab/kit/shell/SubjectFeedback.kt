@@ -18,8 +18,9 @@ import shkurko.lab.kit.theory.hasCode
  * и что записать в строку таблицы. Шторка, черновики и очередь — те же, что у карточек.
  *
  * @param topic код темы или урока; @param id код шага: карточки, опыта, `intro`.
- * @param title заголовок шторки в одну строку («Оцените опыт 1.1»); @param subject — о чём отзыв, в предложном
+ * @param title заголовок шторки в одну строку («Оцените опыт Т.7.3»); @param subject — о чём отзыв, в предложном
  * падеже («этом опыте»): для подсказки в комментарии.
+ * @param number номер на экране с буквой раздела: «Т.7.3».
  * @param text снимок того, что видел человек (заголовок и код): опыт могут переписать, а отзыв останется понятным.
  */
 data class FeedbackSubject(
@@ -27,6 +28,7 @@ data class FeedbackSubject(
     val part: String,
     val topic: String,
     val id: String,
+    val number: String,
     val title: String,
     val text: String,
     val hasCode: Boolean,
@@ -43,7 +45,7 @@ data class FeedbackSubject(
         fun experiment(
             lesson: String,
             step: String,
-            title: String,
+            number: String,
             experimentTitle: String,
             description: String,
             code: String,
@@ -52,7 +54,8 @@ data class FeedbackSubject(
             part = LESSONS_PART,
             topic = lesson,
             id = step,
-            title = title,
+            number = number,
+            title = "Оцените опыт $number",
             text = listOf(experimentTitle, description, code).joinToString("\n\n"),
             hasCode = true,
             hasAnalogy = false,
@@ -62,12 +65,13 @@ data class FeedbackSubject(
         )
 
         /** Отзыв о карточке урока [lesson], шаг [step]: что оценивать — по самой карточке. */
-        fun lessonCard(card: TheoryCard, lesson: String, step: String, title: String) = FeedbackSubject(
+        fun lessonCard(card: TheoryCard, lesson: String, step: String, number: String) = FeedbackSubject(
             kind = FeedbackKind.Lessons,
             part = LESSONS_PART,
             topic = lesson,
             id = step,
-            title = title,
+            number = number,
+            title = "Оцените карточку $number",
             text = card.asText(),
             hasCode = card.hasCode,
             hasAnalogy = card.hasAnalogy,
@@ -80,12 +84,13 @@ data class FeedbackSubject(
          * Отзыв о стартовом экране урока [lesson]. [text] — снимок: название, вопрос и цель — урок могут переписать,
          * а отзыв останется понятным.
          */
-        fun lessonIntro(lesson: String, title: String, text: String) = FeedbackSubject(
+        fun lessonIntro(lesson: String, number: String, text: String) = FeedbackSubject(
             kind = FeedbackKind.Lessons,
             part = LESSONS_PART,
             topic = lesson,
             id = LESSON_INTRO,
-            title = title,
+            number = number,
+            title = "Оцените урок $number",
             text = text,
             hasCode = false,
             hasAnalogy = false,
@@ -117,6 +122,7 @@ data class FeedbackSubject(
         comment = draft.comment.trim(),
         cardText = text,
         kind = kind,
+        number = number,
     )
 }
 

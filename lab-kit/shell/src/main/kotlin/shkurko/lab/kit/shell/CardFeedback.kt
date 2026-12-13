@@ -21,12 +21,13 @@ val FeedbackUser.author: FeedbackAuthor get() = FeedbackAuthor(name.value, insta
 fun Theory.feedbackSubject(card: TheoryCard): FeedbackSubject {
     val (topic, _) = checkNotNull(findCard(card.id)) { "нет карточки ${card.id}" }
     val intro = card.id == topic.introCardId
-    val number = cardNumber(card.id).orEmpty()
+    val number = "$letter.${checkNotNull(cardNumber(card.id))}"
     return FeedbackSubject(
         kind = FeedbackKind.Theory,
         part = partOf(topic).id,
         topic = topic.id,
         id = card.id,
+        number = number,
         title = if (intro) "Оцените тему $number" else "Оцените карточку $number",
         text = card.asText(),
         hasCode = card.hasCode,

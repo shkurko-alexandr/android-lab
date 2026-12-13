@@ -4,18 +4,23 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
-/** Номер в заголовке шторки отзыва: «Оцените карточку 1.2.3». */
+/** Номер карточки — в углу страницы и в отзыве: темы нумеруются сквозь разделы. */
 class CardNumberTest {
 
     @Test
-    fun cardIsPartTopicCard() {
-        assertEquals("1.2.3", testTheory.cardNumber("a2-3"))
-        assertEquals("2.1.1", testTheory.cardNumber("b1-1"))
+    fun cardIsTopicCardWithTopicsNumberedThroughParts() {
+        assertEquals("2.3", testTheory.cardNumber("a2-3"))
+        assertEquals("3.1", testTheory.cardNumber("b1-1"))
     }
 
     @Test
-    fun topicIntroIsPartTopic() {
-        assertEquals("1.2", testTheory.cardNumber("intro:a2"))
+    fun topicIntroIsTopicNumber() {
+        assertEquals("2", testTheory.cardNumber("intro:a2"))
+    }
+
+    @Test
+    fun partShowsRangeOfItsTopicNumbers() {
+        assertEquals(listOf("2 темы: 1–2", "1 тема: 3"), testTheory.parts.map(testTheory::topicsLabel))
     }
 
     @Test

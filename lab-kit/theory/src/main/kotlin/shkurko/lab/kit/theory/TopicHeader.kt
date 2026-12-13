@@ -40,12 +40,14 @@ internal fun TopicOverline(
         } else {
             // «Раздел › Тема» без «Теории»: к ней ведёт крошка раздела, а с раздела — его заголовок
             PathLine(listOf(Crumb(part.title, onOpenPart))) {
-                val number = part.topics.indexOf(topic)
+                val index = part.topics.indexOf(topic)
                 StepDots(
                     count = part.topics.size,
-                    current = number,
+                    current = index,
                     isDone = { part.topics[it].isDone(readIds) },
-                    description = "Тема " + (number + 1) + " из " + part.topics.size,
+                    description =
+                        "Тема " + theory.topicNumber(topic) + ", " + (index + 1) + "-я из " + part.topics.size +
+                            " в разделе",
                     modifier = Modifier.padding(start = LabTheme.spacing.s),
                 )
             }

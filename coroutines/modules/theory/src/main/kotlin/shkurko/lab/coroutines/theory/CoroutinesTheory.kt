@@ -27,6 +27,7 @@ import shkurko.lab.kit.theory.TheoryPart
  */
 val coroutinesTheory = Theory(
     title = "На практике",
+    letter = "П",
     parts = listOf(
         TheoryPart(
             id = "practices",

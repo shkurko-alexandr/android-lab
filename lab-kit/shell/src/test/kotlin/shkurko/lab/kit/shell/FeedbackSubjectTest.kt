@@ -14,7 +14,7 @@ class FeedbackSubjectTest {
         val subject = FeedbackSubject.experiment(
             lesson = "io-pool-lesson",
             step = "io-pool",
-            title = "Оцените опыт 4.2",
+            number = "Т.4.2",
             experimentTitle = "Пул IO",
             description = "64 потока",
             code = "withContext(IO) { }",
@@ -24,7 +24,8 @@ class FeedbackSubjectTest {
             part = "lessons",
             topic = "io-pool-lesson",
             id = "io-pool",
-            title = "Оцените опыт 4.2",
+            number = "Т.4.2",
+            title = "Оцените опыт Т.4.2",
             text = "Пул IO\n\n64 потока\n\nwithContext(IO) { }",
             hasCode = true,
             hasAnalogy = false,
@@ -42,14 +43,15 @@ class FeedbackSubjectTest {
             card,
             lesson = "why-freeze",
             step = "card:own-1",
-            title = "Оцените карточку урока 1.2",
+            number = "Т.1.2",
         )
         val before = FeedbackSubject(
             kind = FeedbackKind.Lessons,
             part = "lessons",
             topic = "why-freeze",
             id = "card:own-1",
-            title = "Оцените карточку урока 1.2",
+            number = "Т.1.2",
+            title = "Оцените карточку Т.1.2",
             text = card.asText(),
             hasCode = true,
             hasAnalogy = true,
@@ -67,7 +69,7 @@ class FeedbackSubjectTest {
             card,
             lesson = "why-freeze",
             step = "card:own-2",
-            title = "Оцените карточку урока 1.3",
+            number = "Т.1.3",
         )
         assertEquals(false to false, subject.hasCode to subject.hasAnalogy)
     }
