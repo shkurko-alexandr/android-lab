@@ -23,6 +23,8 @@ import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
 import shkurko.lab.coroutines.core.engine.ui.LessonLabels
+import shkurko.lab.coroutines.core.engine.ui.NightChoice
+import shkurko.lab.coroutines.core.engine.ui.TopicExits
 import shkurko.lab.coroutines.core.engine.ui.TopicSection
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
@@ -65,7 +67,7 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
 private fun sectionOf(lesson: Lesson): TopicSection {
     val module = moduleOf(lesson)
     val intro = SectionIntro(module.label, module.title, module.subtitle).takeIf { module.lessons.first() == lesson }
-    return TopicSection(module.label, intro)
+    return TopicSection(module.label, topicCount = lessons.maxOf { it.number }, intro)
 }
 
 /** Вид шага для значка и шапки — по роли шага в уроке. */
@@ -93,40 +95,44 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         },
         cardFeedback = { feedbackButton(cardSubject(lesson, lesson.cardSteps[it])) },
         introFeedback = { feedbackButton(introSubject(lesson)) },
+        experimentFeedback = { experiment, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
+        courseEnd = { onDismiss -> LessonsEnd(progress, onDismiss) },
     )
     val timer = rememberLessonTimer(lesson)
     val index = lessons.indexOf(lesson)
     ExperimentsScreen(
         topic = lesson.topic,
-        topicCount = lessons.maxOf { it.number },
-        progress = progress,
-        onBack = nav::back,
-        initialStep = step,
-        onNextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
-        onPreviousTopic = lessons.getOrNull(index - 1)?.let { previous ->
-            { showLesson(previous, previous.steps.lastIndex) }
-        },
-        onHome = { nav.backTo(Route.Home) },
-        onReset = { forgetFeedback(lesson.feedbackKeys) },
-        feedback = { experiment, _, code -> feedbackButton(experimentSubject(lesson, experiment, code)) },
-        nightPalette = night,
-        onNightPalette = services.themeSettings::setNight,
-        feed = feed,
-        onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
         section = sectionOf(lesson),
-        courseEnd = { onDismiss ->
-            val all by progress.progress.collectAsStateWithLifecycle()
-            LessonsEndDialog(
-                percent = lessons.map { it.progress(all) }.percent(),
-                // «назад» из «На практике» — на главный, а не в конец урока
-                onOpenPractice = {
-                    nav.backTo(Route.Home)
-                    nav.open(Route.Theory)
-                },
-                onOpenLessons = nav::back,
-                onDismiss = onDismiss,
-            )
+        feed = feed,
+        progress = progress,
+        exits = TopicExits(
+            back = nav::back,
+            home = { nav.backTo(Route.Home) },
+            nextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
+            previousTopic = lessons.getOrNull(index - 1)?.let { previous ->
+                { showLesson(previous, previous.steps.lastIndex) }
+            },
+        ),
+        night = NightChoice(night, services.themeSettings::setNight),
+        onReset = { forgetFeedback(lesson.feedbackKeys) },
+        onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
+        initialStep = step,
+    )
+}
+
+/** Финал уроков за последним из них: процент и куда дальше. */
+@Composable
+private fun LabShellScope.LessonsEnd(progress: ExperimentProgress, onDismiss: () -> Unit) {
+    val all by progress.progress.collectAsStateWithLifecycle()
+    LessonsEndDialog(
+        percent = lessons.map { it.progress(all) }.percent(),
+        // «назад» из «На практике» — на главный, а не в конец урока
+        onOpenPractice = {
+            nav.backTo(Route.Home)
+            nav.open(Route.Theory)
         },
+        onOpenLessons = nav::back,
+        onDismiss = onDismiss,
     )
 }
 

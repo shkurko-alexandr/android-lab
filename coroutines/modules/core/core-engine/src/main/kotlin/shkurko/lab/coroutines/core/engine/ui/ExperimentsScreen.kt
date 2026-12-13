@@ -59,7 +59,6 @@ import shkurko.lab.kit.designsystem.component.pageSpacing
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Урок: стартовый экран (о чём урок, какие шаги) и по странице на шаг ([TopicPage]) — карточку ленты ([feed]) или опыт.
@@ -69,34 +68,24 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  *
  * @param initialStep с какого шага открыть (с нуля: ссылка с карточки теории, «назад» из следующей темы); null —
  *   со стартового экрана.
- * @param onNextTopic к следующей теме — кнопка на последнем шаге; null — за темой финал ([courseEnd]).
- * @param onPreviousTopic жест «назад» со стартового экрана — к последнему шагу прошлой темы; null — [onBack].
- * @param feedback кнопка отзыва об опыте в нижней панели (опыт, его номер в теме и текст вкладки «Код»); рисует её приложение.
+ * @param exits куда уходят с экрана: соседние темы — кнопкой на последнем шаге и жестом через край.
  * @param onReset после сброса прогресса темы (приложение забывает отзывы на её опыты).
- * @param feed лента урока — карточки теории между опытами.
- * @param courseEnd финал курса за последней темой — и жестом, и кнопкой.
+ * @param feed лента урока — карточки теории между опытами — и всё, что рисует приложение.
  * @param onPageShow открылась страница — урок по нему замеряет время на шагах.
  * @param section модуль урока: крошка в шапке и блок модуля над стартовым экраном его первого урока.
  */
 @Composable
 fun ExperimentsScreen(
     topic: ExperimentTopic,
-    topicCount: Int,
-    progress: ExperimentProgress,
-    onBack: () -> Unit,
+    section: TopicSection,
     feed: LessonFeed,
-    courseEnd: @Composable (onDismiss: () -> Unit) -> Unit,
+    progress: ExperimentProgress,
+    exits: TopicExits,
+    night: NightChoice,
+    onReset: () -> Unit,
+    onPageShow: (TopicPage) -> Unit,
     modifier: Modifier = Modifier,
     initialStep: Int? = null,
-    onNextTopic: (() -> Unit)? = null,
-    onPreviousTopic: (() -> Unit)? = null,
-    onHome: (() -> Unit)? = null,
-    feedback: (@Composable (experiment: Experiment, number: Int, code: String) -> Unit)? = null,
-    nightPalette: NightPalette? = null,
-    onNightPalette: (NightPalette) -> Unit = {},
-    onReset: () -> Unit = {},
-    onPageShow: (TopicPage) -> Unit = {},
-    section: TopicSection = TopicSection(LessonLabels.TITLE),
 ) {
     val runner = rememberExperimentRunner(topic)
     val experiments = runner.experiments
@@ -109,7 +98,6 @@ fun ExperimentsScreen(
     val topicProgress = remember(allProgress, stepIds) {
         TopicProgress(topic.number, stepIds, allProgress)
     }
-    val exits = TopicExits(onBack, onNextTopic, onPreviousTopic)
     val state = rememberExperimentsScreenState(topic, experiments, pages, control, pages.link(initialStep), exits)
     LaunchedEffect(control) { state.resumeWatch() }
     val page = state.page
@@ -129,20 +117,20 @@ fun ExperimentsScreen(
         overline = if (landscape) {
             null
         } else {
-            { TopicPath(section.path, topic, page, onBack) { state.toPage(TopicPage.Intro) } }
+            { TopicPath(section.path, topic, page, exits.back) { state.toPage(TopicPage.Intro) } }
         },
         titleContent = {
             val step = stepKind(page, experiments, feed)
             StepTitle(pageTitle(page, topic, pages, step), step)
         },
-        onBack = onBack,
+        onBack = exits.back,
         actions = {
             when (page) {
-                TopicPage.Intro -> IntroTopBarActions(onHome, nightPalette, onNightPalette, topicProgress.anyStarted) {
+                TopicPage.Intro -> IntroTopBarActions(exits.home, night, topicProgress.anyStarted) {
                     confirmReset = true
                 }
 
-                is TopicPage.Experiment, is TopicPage.Card -> ExperimentTopBarActions(onHome) {
+                is TopicPage.Experiment, is TopicPage.Card -> ExperimentTopBarActions(exits.home) {
                     if (landscape) ProgressCounter(topicProgress)
                 }
             }
@@ -158,7 +146,7 @@ fun ExperimentsScreen(
                     ExperimentTopicIntro(
                         topic,
                         section.intro,
-                        topicCount,
+                        section.topicCount,
                         pages.steps.map { stepLabel(it, experiments, feed) },
                         topicProgress,
                     )
@@ -176,12 +164,12 @@ fun ExperimentsScreen(
                     )
                 }
             }
-            val nextKind = NextKind.of(state.isLast, hasNextTopic = onNextTopic != null)
+            val nextKind = NextKind.of(state.isLast, hasNextTopic = exits.nextTopic != null)
             when (page) {
                 TopicPage.Intro -> StartPageBar(
                     LessonLabels.TO_LIST,
                     topicProgress.startLabel,
-                    onBack = onBack,
+                    onBack = exits.back,
                     onStart = { state.start(topicProgress) },
                     feedback = feed.introFeedback,
                 )
@@ -204,7 +192,7 @@ fun ExperimentsScreen(
                         },
                         onNext = { state.next(topicProgress) },
                         nextKind = nextKind,
-                    ) { feedback?.invoke(experiment, page.index + 1, codes.feedbackCode(page)) }
+                    ) { feed.experimentFeedback(experiment, codes.feedbackCode(page)) }
                 }
             }
         }
@@ -222,7 +210,7 @@ fun ExperimentsScreen(
             onDismiss = { confirmReset = false },
         )
     }
-    if (state.courseEnd) courseEnd { state.courseEnd = false }
+    if (state.courseEnd) feed.courseEnd { state.courseEnd = false }
 }
 
 /** Открыли страницу — место для «Продолжить»; карточка без вопроса заодно пройдена. [stepId] null — стартовый экран. */

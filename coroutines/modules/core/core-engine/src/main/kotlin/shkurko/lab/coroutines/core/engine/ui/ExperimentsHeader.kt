@@ -42,19 +42,21 @@ internal fun TopicPath(
     PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 
+/** Ночная тема в меню «⋮»: [palette] — какая сейчас, [onSelect] — выбрать другую. */
+class NightChoice(val palette: NightPalette, val onSelect: (NightPalette) -> Unit)
+
 /** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
 @Composable
 internal fun IntroTopBarActions(
     onHome: (() -> Unit)?,
-    nightPalette: NightPalette?,
-    onNightPalette: (NightPalette) -> Unit,
+    night: NightChoice,
     resetEnabled: Boolean,
     onReset: () -> Unit,
 ) {
     HomeButton(onHome)
     OverflowMenu(
-        nightPalette,
-        onNightPalette,
+        night.palette,
+        night.onSelect,
         resetLabel = LessonLabels.RESET,
         onReset = onReset,
         resetEnabled = resetEnabled,

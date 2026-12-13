@@ -9,6 +9,7 @@ class TopicExitsTest {
 
     private fun exits(next: Boolean) = TopicExits(
         back = { log += "back" },
+        home = { log += "home" },
         nextTopic = if (next) ({ log += "next" }) else null,
         previousTopic = null,
     )

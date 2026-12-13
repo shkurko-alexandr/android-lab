@@ -147,17 +147,18 @@ internal class ExperimentsScreenState(
 }
 
 /**
- * Куда уходят из темы: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад.
+ * Куда уходят из темы: [nextTopic], [previousTopic] — соседние темы (null — их нет), [back] — назад, [home] — на главный.
  * За последней темой и жест, и кнопка «Далее» открывают финал: курс кончается, это не «к списку».
  */
-internal class TopicExits(
+class TopicExits(
     val back: () -> Unit,
+    val home: () -> Unit,
     val nextTopic: (() -> Unit)?,
     val previousTopic: (() -> Unit)?,
 ) {
     /** Назад со стартового экрана: в прошлую тему, у первой — назад из темы. */
-    fun toPrevious() = previousTopic?.invoke() ?: back()
+    internal fun toPrevious() = previousTopic?.invoke() ?: back()
 
     /** Дальше из темы: в следующую, за последней — финал ([courseEnd]). */
-    fun toNext(courseEnd: () -> Unit) = nextTopic?.invoke() ?: courseEnd()
+    internal fun toNext(courseEnd: () -> Unit) = nextTopic?.invoke() ?: courseEnd()
 }
