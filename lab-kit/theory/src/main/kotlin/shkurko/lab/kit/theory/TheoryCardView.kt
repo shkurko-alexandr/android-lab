@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import shkurko.lab.kit.designsystem.component.CodeBlock
 import shkurko.lab.kit.designsystem.component.CodeTone
 import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.bottomBlock
+import shkurko.lab.kit.designsystem.component.topBlock
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -58,7 +59,6 @@ fun TheoryCardView(
     // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
     var answerShown by rememberSaveable(card.id) { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.medium
-    val square = CornerSize(0.dp)
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
         Column(
@@ -86,8 +86,8 @@ fun TheoryCardView(
 
                 // вопрос и ответ — одна карточка с разрезом, как блоки стартового экрана (StartPage)
                 else -> {
-                    CardBlock(shape.copy(bottomStart = square, bottomEnd = square)) { Question(card, card.question) }
-                    CardBlock(shape.copy(topStart = square, topEnd = square), Modifier.weight(1f)) {
+                    CardBlock(shape.topBlock()) { Question(card, card.question) }
+                    CardBlock(shape.bottomBlock(), Modifier.weight(1f)) {
                         Explanation(card, experiments, onOpenExperiments)
                     }
                 }

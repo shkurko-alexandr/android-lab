@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -54,9 +53,7 @@ fun StartPage(
     about: @Composable () -> Unit,
 ) {
     val shape = MaterialTheme.shapes.medium
-    val square = CornerSize(0.dp)
-    val top = shape.copy(bottomStart = square, bottomEnd = square)
-    val bottom = shape.copy(topStart = square, topEnd = square)
+    val top = shape.topBlock()
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Прокручиваются все блоки вместе: в альбомной ориентации списку под блоками не осталось бы места.
         // Высота — не меньше экрана: короткий список дотягивается до кнопок.
@@ -66,7 +63,7 @@ fun StartPage(
         ) {
             if (section != null) StartBlock(top) { SectionBlock(section) }
             StartBlock(if (section == null) top else RectangleShape) { TopicBlock(label, title, about) }
-            StartBlock(bottom, Modifier.weight(1f)) { StepsBlock(stepsTitle, steps) }
+            StartBlock(shape.bottomBlock(), Modifier.weight(1f)) { StepsBlock(stepsTitle, steps) }
         }
     }
 }
