@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import shkurko.lab.kit.designsystem.theme.NightPalette
 import shkurko.lab.kit.theory.ExperimentCatalog
-import shkurko.lab.kit.theory.SearchScreen
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCardsScreen
 import shkurko.lab.kit.theory.TheoryPartsScreen
@@ -24,14 +23,14 @@ class TheoryLinks(val link: (number: Int) -> Route, val end: Route?) {
 
 /** Маршрут теории — его рисует каркас, остальные — курс. */
 internal val Route.isTheory: Boolean
-    get() = this == Route.Theory || this == Route.Search || this is Route.TheoryPart || this is Route.TheoryTopic
+    get() = this == Route.Theory || this is Route.TheoryPart || this is Route.TheoryTopic
 
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
 internal fun Theory.partRoute(topic: TheoryTopic) = Route.TheoryPart(parts.indexOf(partOf(topic)))
 
 internal fun Theory.topicRoute(topic: TheoryTopic, card: Int? = null) = Route.TheoryTopic(topics.indexOf(topic), card)
 
-/** Экраны теории: разделы, поиск, темы раздела, карточки темы. */
+/** Экраны теории: разделы, темы раздела, карточки темы. */
 @Composable
 internal fun TheoryScreen(
     route: Route,
@@ -55,12 +54,6 @@ internal fun TheoryScreen(
                 onForgetFeedback = feedback::forget,
             )
         }
-
-        Route.Search -> SearchScreen(
-            theory = theory,
-            onBack = nav::back,
-            onOpenCard = { topic, card -> nav.open(theory.topicRoute(topic, card)) },
-        )
 
         is Route.TheoryPart -> TheoryTopicsScreen(
             theory = theory,
@@ -104,8 +97,8 @@ internal fun TheoryScreen(
             )
         }
 
-        Route.Home, Route.ExperimentTopics, is Route.ExperimentTopic, Route.Lessons, is Route.LessonModule,
-        is Route.Lesson, is Route.CourseScreen,
+        Route.Home, Route.Search, Route.ExperimentTopics, is Route.ExperimentTopic, Route.Lessons,
+        is Route.LessonModule, is Route.Lesson, is Route.CourseScreen,
         ->
             error("не маршрут теории: $route")
     }

@@ -74,7 +74,7 @@ playground/              консольные примеры к темам оп�
 уроков сам (`../docs/product/specs/reference.md`).
 - Фокус курса: каждая карточка помогает писать, читать или чинить многопоточный код с корутинами и Flow.
 - Разделы (список — в `docs/THEORY_PLAN.md`) — `CoroutinesTheory.kt`, темы — `modules/theory/.../content/<папка раздела>/*Topic.kt`.
-- Тесты: `TheoryContentTest` (общие правила из lab-kit), `TheorySearchTest` — на контенте курса.
+- Тесты: `TheoryContentTest` (общие правила из lab-kit); поиск по урокам и теории — `CourseSearchTest` (`modules/lessons`).
 - Ссылки `lessonLink(N, focus)` с карточек ведут в урок N и обещают в нём конкретный опыт: меняя опыты урока N,
   сверить их (`grep "lessonLink(N," modules/theory/src/main/kotlin/shkurko/lab/coroutines/theory/content`).
 

@@ -5,6 +5,7 @@ import shkurko.lab.coroutines.app.home.HomeScreen
 import shkurko.lab.coroutines.lessons.content.LessonCatalog
 import shkurko.lab.coroutines.lessons.content.lessonModules
 import shkurko.lab.coroutines.lessons.content.lessons
+import shkurko.lab.coroutines.lessons.model.searchSection
 import shkurko.lab.coroutines.lessons.ui.AboutScreen
 import shkurko.lab.coroutines.lessons.ui.ConceptsScreen
 import shkurko.lab.coroutines.lessons.ui.LessonFeedScreen
@@ -19,6 +20,7 @@ import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 import shkurko.lab.kit.shell.TheoryLinks
+import shkurko.lab.kit.shell.searchSection
 
 /**
  * Каркас (тема, стек экранов, теория, отзывы) — LabActivity из ../lab-kit/shell.
@@ -33,6 +35,8 @@ class MainActivity : LabActivity() {
 
     // финал «На практике» без кнопки «К опытам»: опыты живут в уроках
     override val theoryLinks = TheoryLinks(link = { Route.Lesson(it) }, end = null)
+
+    override val search by lazy { listOf(lessons.searchSection(), theory.searchSection()) }
 
     private val lessonProgress get() = (application as CoroutineLabApp).lessonProgress
 
@@ -69,7 +73,7 @@ class MainActivity : LabActivity() {
 
             Route.Home -> HomeScreen(lessonProgress)
 
-            // теорию рисует каркас — сюда её маршруты не приходят
+            // теорию и поиск рисует каркас — сюда её маршруты не приходят
             Route.Theory, Route.Search, is Route.TheoryPart, is Route.TheoryTopic -> Unit
         }
     }

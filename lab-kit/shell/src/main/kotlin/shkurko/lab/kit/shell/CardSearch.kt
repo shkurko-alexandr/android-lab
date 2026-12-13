@@ -1,0 +1,82 @@
+package shkurko.lab.kit.shell
+
+import shkurko.lab.kit.theory.Theory
+import shkurko.lab.kit.theory.TheoryCard
+
+/** Карточка в поиске: где она лежит ([place] — «5.2 Как запустить корутину») и какой экран её открывает ([route]). */
+data class SearchEntry(val place: String, val card: TheoryCard, val route: Route)
+
+/** Раздел курса в поиске и в выдаче («Уроки», «На практике»); [entries] — в порядке курса. */
+data class SearchSection(val title: String, val entries: List<SearchEntry>)
+
+/** Карточки теории для поиска. */
+fun Theory.searchSection() = SearchSection(
+    title,
+    topics.flatMap { topic ->
+        val place = "${partOf(topic).title} · ${topic.title}"
+        topic.cards.mapIndexed { index, card -> SearchEntry(place, card, topicRoute(topic, index)) }
+    },
+)
+
+/** Короче — не ищем: на одну букву совпадает почти каждая карточка. */
+internal const val MIN_QUERY_LENGTH = 2
+
+/**
+ * Поиск по карточкам. Без учёта регистра, «ё» = «е». Разделы — в обычном порядке, без находок — пропущены;
+ * внутри раздела — по весу совпадений ([relevance]), при равном — в порядке курса: ранний урок понятие объясняет,
+ * поздний им только пользуется.
+ */
+fun List<SearchSection>.search(query: String): List<SearchSection> {
+    val q = query.normalized()
+    if (q.length < MIN_QUERY_LENGTH) return emptyList()
+    return map { section ->
+        val weighted = section.entries.map { it to it.card.relevance(q) }.filter { (_, weight) -> weight > 0 }
+        // sortedByDescending устойчивая: при равном весе порядок курса сохраняется
+        section.copy(entries = weighted.sortedByDescending { (_, weight) -> weight }.map { (entry, _) -> entry })
+    }.filter { it.entries.isNotEmpty() }
+}
+
+/**
+ * Вес карточки для запроса [q]; 0 — не нашлось. Чем чаще запрос в тексте, аналогии и коде, тем больше, но все они
+ * вместе (до 20) не перевешивают заголовок: он говорит, о чём карточка.
+ */
+private fun TheoryCard.relevance(q: String): Int = titleWeight(q) +
+    (if (count(q, subtitle) > 0) SUBTITLE_WEIGHT else 0) +
+    TEXT_WEIGHT * count(q, question, definition) +
+    count(q, analogy) +
+    count(q, code, bad, good)
+
+/**
+ * По «flow» карточка Flow нужнее, чем Cold Flow, а та — чем MutableStateFlow: запрос первым словом, отдельным словом,
+ * началом слова, серединой. У вопроса вес меньше: он проверяет понятие, а объясняют его другие карточки.
+ */
+private fun TheoryCard.titleWeight(q: String): Int {
+    val title = title.normalized()
+    val places = title.windowed(q.length).withIndex().filter { it.value == q }.map { it.index }
+    val weight = places.maxOfOrNull { start ->
+        val startsWord = title.getOrNull(start - 1)?.isLetterOrDigit() != true
+        val endsWord = title.getOrNull(start + q.length)?.isLetterOrDigit() != true
+        when {
+            start == 0 && endsWord -> TITLE_FIRST_WORD_WEIGHT
+            startsWord && endsWord -> TITLE_WORD_WEIGHT
+            startsWord -> TITLE_WORD_START_WEIGHT
+            else -> TITLE_PART_WEIGHT
+        }
+    } ?: return 0
+    return if (question == null) weight else weight - QUESTION_PENALTY
+}
+
+/** Сколько раз [q] встречается в [texts]; больше [MAX_COUNT] не считаем — длинная карточка не важнее точной. */
+private fun count(q: String, vararg texts: String?): Int =
+    texts.sumOf { text -> text.orEmpty().normalized().windowed(q.length).count { it == q } }.coerceAtMost(MAX_COUNT)
+
+private const val TITLE_FIRST_WORD_WEIGHT = 80
+private const val TITLE_WORD_WEIGHT = 60
+private const val TITLE_WORD_START_WEIGHT = 45
+private const val TITLE_PART_WEIGHT = 30
+private const val QUESTION_PENALTY = 20
+private const val SUBTITLE_WEIGHT = 10
+private const val TEXT_WEIGHT = 2
+private const val MAX_COUNT = 5
+
+internal fun String.normalized(): String = trim().lowercase().replace('ё', 'е')

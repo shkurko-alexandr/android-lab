@@ -49,6 +49,9 @@ abstract class LabActivity : ComponentActivity() {
     /** Куда ведут ссылки с карточек теории — по умолчанию в темы опытов. */
     open val theoryLinks: TheoryLinks = TheoryLinks.Experiments
 
+    /** Где ищет поиск с главного — по умолчанию в теории. Лениво: [theory] задаёт наследник. */
+    open val search: List<SearchSection> by lazy { listOf(theory.searchSection()) }
+
     @Composable
     abstract fun LabShellScope.Screen(route: Route)
 
@@ -57,7 +60,7 @@ abstract class LabActivity : ComponentActivity() {
         enableEdgeToEdge()
         val services = (application as LabApplication).services
         setContent {
-            LabShell(theory, services, experiments, theoryLinks) { Screen(it) }
+            LabShell(theory, services, experiments, theoryLinks, search) { Screen(it) }
         }
     }
 }

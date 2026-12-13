@@ -74,7 +74,7 @@ import shkurko.lab.kit.theory.resumePlace
 
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
- * ([Theory.title]), [more] — разделы под ней и внизу мелкими строками — очередь отзывов и имя для них.
+ * ([Theory.title]), [more] — разделы под ней. Внизу — поиск по курсу и мелкими строками очередь отзывов и имя для них.
  * Скрытый сброс всего прогресса — удержание названия 6 секунд ([holdToConfirm]): теория и оценки — здесь,
  * свой прогресс курса (уроки) — [onResetProgress].
  */
@@ -115,11 +115,15 @@ fun LabShellScope.LabHomeScreen(
                 onResetProgress()
             }
         },
-        // внизу мелкими строками: нужны редко и не должны путаться с разделами курса
+        // поиск — внизу: до него достаёт большой палец; с фоном — плитки при прокрутке уходят под него.
+        // Под ним мелкие строки: нужны редко и не должны путаться с разделами курса
         bottomBar = {
-            Column(Modifier.navigationBarsPadding()) {
-                FeedbackQueueLine()
-                UserNameLine(userName)
+            Surface(color = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.navigationBarsPadding()) {
+                    SearchLine(onClick = { nav.open(Route.Search) })
+                    FeedbackQueueLine()
+                    UserNameLine(userName)
+                }
             }
         },
     ) { padding ->
@@ -160,6 +164,30 @@ internal fun Theory.resumeLabel(place: ResumePlace): String = "${partOf(place.to
 private fun LabShellScope.openTheory(theory: Theory, place: ResumePlace) {
     nav.open(Route.Theory)
     nav.showTopic(theory.partRoute(place.topic), theory.topicRoute(place.topic, place.card))
+}
+
+/** Вход в поиск — вид поля, но по нажатию открывается экран поиска: ввод и выдача там. */
+@Composable
+private fun SearchLine(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = LabTheme.spacing.screen)
+            .padding(top = LabTheme.spacing.s),
+    ) {
+        Row(
+            Modifier.padding(LabTheme.spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(LabIcons.Search, contentDescription = null)
+            Text("Найти в курсе", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
 }
 
 /** Имя для отзывов — мелкой строкой у нижнего края, чтобы не путалось с разделами курса. */

@@ -57,7 +57,7 @@ fun TheoryPartsScreen(
         onBack = onBack,
         actions = {
             IconButton(onClick = onSearch) {
-                Icon(LabIcons.Search, contentDescription = "Поиск по карточкам")
+                Icon(LabIcons.Search, contentDescription = "Поиск по курсу")
             }
             IconButton(onClick = { confirmReset = true }, enabled = read > 0 || rated) {
                 Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
