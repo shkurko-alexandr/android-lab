@@ -208,7 +208,7 @@ flowchart LR
 | 5 | Как запустить корутину | launch, scope, runBlocking | главный поток (1), кадр (1), блокирующий вызов (2), поток (2), корутина (4), suspend-функция (4), delay (4) |
 | 6 | Чем корутины лучше |  | блокирующий вызов (2), поток (2), колбэк (3), корутина (4), delay (4), scope (5), launch (5) |
 | 7 | launch и Job | Job, join, cancel, дочерняя корутина | корутина (4), suspend-функция (4), delay (4), launch (5), scope (5) |
-| 8 | async и await | async, Deferred, await, coroutineScope | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
+| 8 | async и await | async, Deferred, await, coroutineScope | suspend-функция (4), корутина (4), delay (4), launch (5), scope (5), Job (7), дочерняя корутина (7), cancel (7) |
 | 9 | Где живут корутины | viewModelScope, lifecycleScope | колбэк (3), корутина (4), delay (4), suspend-функция (4), scope (5), launch (5), cancel (7), coroutineScope (8) |
 | 10 | Контекст корутины | CoroutineContext, CoroutineName, наследование контекста | фоновый поток (3), корутина (4), launch (5), scope (5), Job (7), дочерняя корутина (7) |
 | 11 | suspend — не фон | диспетчер, Dispatchers.Main, Dispatchers.Default, Dispatchers.IO, withContext, main-safe | главный поток (1), кадр (1), пул потоков (2), CPU-bound (2), I/O-bound (2), блокирующий вызов (2), поток (2), фоновый поток (3), корутина (4), suspend-функция (4), scope (5), launch (5), CoroutineContext (10), CoroutineName (10) |

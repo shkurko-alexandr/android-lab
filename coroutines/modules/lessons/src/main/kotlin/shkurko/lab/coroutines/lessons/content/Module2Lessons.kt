@@ -133,6 +133,9 @@ private val asyncRunsTogether = Claim(
 private val coroutineScopeWaitsAll = Claim(
     "`coroutineScope` — рамка в suspend-функции: вернётся, когда закончатся все корутины внутри",
 )
+private val coroutineScopeCancelsOwn = Claim(
+    "корутины внутри `coroutineScope` — дети вызвавшей: её отмена остановит их, а остальной scope не тронет",
+)
 
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Ошибка в async — в модуле 6, где ошибки объясняются
@@ -146,7 +149,7 @@ private val asyncAndAwait = Lesson(
     question = "Как выполнить два независимых запроса одновременно и получить оба результата?",
     goal = "запустить независимые запросы через async и собрать результаты через await — и в suspend-функции тоже.",
     introduces = listOf(Concepts.async, Concepts.deferred, Concepts.await, Concepts.coroutineScope),
-    claims = listOf(asyncRunsTogether, coroutineScopeWaitsAll),
+    claims = listOf(asyncRunsTogether, coroutineScopeWaitsAll, coroutineScopeCancelsOwn),
     steps = listOf(
         Card(
             TheoryCard(
@@ -207,6 +210,31 @@ private val asyncAndAwait = Lesson(
                 """.trimIndent(),
             ),
             serves = listOf(coroutineScopeWaitsAll),
+        ),
+        Card(
+            TheoryCard(
+                id = "why-coroutinescope",
+                title = "Зачем coroutineScope",
+                subtitle = "отменить только эти запросы",
+                definition = "Корутина загрузки вызвала `home(id)`. Человек нажал \"Обновить\" — эту загрузку " +
+                    "отменяют: `job.cancel()`. Остальная работа экрана идёт дальше.\n" +
+                    "Запросы из `scope.async` — дети scope экрана, поэтому отмена загрузки их не остановит. " +
+                    "Запросы внутри `coroutineScope` — дети загрузки: остановятся они, и только они.",
+                bad = """
+                    // в home(id), scope — scope экрана
+                    val a = scope.async { api.avatar(id) }
+                    val o = scope.async { api.orders(id) }
+                    Home(a.await(), o.await())
+                """.trimIndent(),
+                good = """
+                    coroutineScope {
+                        val a = async { api.avatar(id) }
+                        val o = async { api.orders(id) }
+                        Home(a.await(), o.await())
+                    }
+                """.trimIndent(),
+            ),
+            serves = listOf(coroutineScopeCancelsOwn),
         ),
         Experiment(
             2,
