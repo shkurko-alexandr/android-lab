@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
- * Где ты в ряду (темы раздела, разделы теории): точка на каждый шаг. Пройденные — залиты, текущий — кольцом,
+ * Где ты в ряду (темы раздела, разделы теории): точка на каждый шаг. Пройденные — зелёные, текущий — кольцом,
  * остальные — серые. Видно, сколько осталось. [description] — для TalkBack: «Тема 3 из 5».
  */
 @Composable
@@ -43,7 +43,7 @@ internal fun StepDots(
                     .then(
                         when {
                             i == current -> Modifier.border(2.dp, primary, CircleShape)
-                            isDone(i) -> Modifier.background(primary)
+                            isDone(i) -> Modifier.background(LabTheme.colors.done)
                             else -> Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         },
                     ),

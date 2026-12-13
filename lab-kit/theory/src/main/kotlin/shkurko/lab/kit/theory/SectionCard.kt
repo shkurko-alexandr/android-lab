@@ -18,7 +18,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 /**
  * Карточка раздела в списке разделов — теории или модулей уроков: номер, название, о чём, состав
  * («5 тем · 63 карточки»), прогресс в процентах; пройдено всё — галочка с подписью [doneDescription].
- * Акцент — tertiary: не путать со списком тем или уроков внутри раздела (primary).
+ * Кружок номера — secondary: не путать со списком тем или уроков внутри раздела (primary). Не tertiary: ночью
+ * он зеленоватый и читается как «пройдено».
  */
 @Composable
 fun SectionCard(
@@ -41,8 +42,8 @@ fun SectionCard(
         Row(Modifier.padding(LabTheme.spacing.l), verticalAlignment = Alignment.CenterVertically) {
             NumberBadge(
                 number,
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
+                container = MaterialTheme.colorScheme.secondaryContainer,
+                content = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
@@ -62,13 +63,12 @@ fun SectionCard(
                     total,
                     Modifier.padding(top = LabTheme.spacing.s),
                     percent = true,
-                    color = MaterialTheme.colorScheme.tertiary,
                 )
             }
             Icon(
                 if (complete) LabIcons.CheckCircle else LabIcons.ChevronRight,
                 contentDescription = if (complete) doneDescription else null,
-                tint = if (complete) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (complete) LabTheme.colors.done else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

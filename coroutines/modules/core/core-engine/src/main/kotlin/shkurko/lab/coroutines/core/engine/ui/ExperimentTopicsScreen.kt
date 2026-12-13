@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
@@ -31,6 +29,7 @@ import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
+import shkurko.lab.kit.designsystem.component.DoneBar
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
@@ -134,13 +133,7 @@ private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(Modifier.padding(top = LabTheme.spacing.s), verticalAlignment = Alignment.CenterVertically) {
-                    LinearProgressIndicator(
-                        progress = { progress.fraction },
-                        trackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                        strokeCap = StrokeCap.Round,
-                        drawStopIndicator = {},
-                        modifier = Modifier.weight(1f),
-                    )
+                    DoneBar(progress.fraction, complete = done, Modifier.weight(1f))
                     CounterText(
                         progress.label,
                         widest = progress.widestLabel,
@@ -153,7 +146,7 @@ private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress,
             Icon(
                 if (done) LabIcons.CheckCircle else LabIcons.ChevronRight,
                 contentDescription = if (done) "Всё пройдено" else null,
-                tint = if (done) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (done) LabTheme.colors.done else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

@@ -40,7 +40,7 @@ fun StepsBar(
     modifier: Modifier = Modifier,
     isStarted: (Int) -> Boolean = { false },
 ) {
-    val doneColor = LabTheme.colors.running
+    val doneColor = LabTheme.colors.done
     val currentColor by animateColorAsState(
         if (done) doneColor else MaterialTheme.colorScheme.primary,
         animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),

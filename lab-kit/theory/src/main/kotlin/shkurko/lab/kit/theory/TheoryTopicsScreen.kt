@@ -17,7 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
+import shkurko.lab.kit.designsystem.component.DoneBar
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
@@ -170,7 +168,7 @@ private fun TopicCard(number: Int, topic: TheoryTopic, read: Int, onClick: () ->
             Icon(
                 if (done) LabIcons.CheckCircle else LabIcons.ChevronRight,
                 contentDescription = if (done) "Прочитано" else null,
-                tint = if (done) LabTheme.colors.running else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (done) LabTheme.colors.done else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -184,15 +182,11 @@ fun ProgressLine(
     modifier: Modifier = Modifier,
     percent: Boolean = false,
     withPercent: Boolean = false,
-    color: Color = MaterialTheme.colorScheme.primary,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        LinearProgressIndicator(
-            progress = { if (total == 0) 0f else read.toFloat() / total },
-            color = color,
-            trackColor = color.copy(alpha = 0.16f),
-            strokeCap = StrokeCap.Round,
-            drawStopIndicator = {},
+        DoneBar(
+            fraction = if (total == 0) 0f else read.toFloat() / total,
+            complete = total > 0 && read == total,
             modifier = Modifier.weight(1f),
         )
         fun label(n: Int): String {

@@ -49,11 +49,13 @@ internal val LightColors = lightColorScheme(
 
 /**
  * Цвета, которых нет в стандартной схеме M3, но которые нужны приложению:
- * статусы корутин на таймлайне, подсветка примеров «плохо / хорошо», палитра потоков.
+ * «пройдено», статусы корутин на таймлайне, подсветка примеров «плохо / хорошо», палитра потоков.
  * Доступны через `LabTheme.colors`.
  */
 @Immutable
 data class LabColors(
+    /** Пройдено: галочки, шаги, полоска целиком пройденного. Другого зелёного для прогресса нет. */
+    val done: Color,
     /** Корутина выполняется и занимает поток. */
     val running: Color,
     /** Корутина приостановлена — поток свободен. */
@@ -96,6 +98,7 @@ data class CodeColors(
 )
 
 internal val LightLabColors = LabColors(
+    done = Color(0xFF2E7D32),
     running = Color(0xFF2E7D32),
     suspended = Color(0xFF90A4AE),
     blocked = Color(0xFFEF6C00),
@@ -126,6 +129,7 @@ internal val LightLabColors = LabColors(
 )
 
 internal val DarkLabColors = LabColors(
+    done = Color(0xFF81C784),
     running = Color(0xFF81C784),
     suspended = Color(0xFF78909C),
     blocked = Color(0xFFFFB74D),

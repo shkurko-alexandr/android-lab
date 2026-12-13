@@ -20,7 +20,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
@@ -30,7 +29,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Корень теории: список разделов (Основы, Корутины, …) с объёмом и прогрессом.
- * Акцент экрана разделов — tertiary, чтобы не путать его с экраном тем (там primary).
+ * Кружки разделов — secondary, чтобы не путать с экраном тем (там primary).
  */
 @Composable
 fun TheoryPartsScreen(
@@ -51,7 +50,6 @@ fun TheoryPartsScreen(
     // освоено = прочитаны все карточки
     val partsDone = theory.parts.count { it.readCount(readIds) == it.cardCount }
     val topicsDone = theory.topics.count { it.readCount(readIds) == it.cards.size }
-    val partColor = MaterialTheme.colorScheme.tertiary
 
     LabScaffold(
         modifier = modifier,
@@ -87,14 +85,13 @@ fun TheoryPartsScreen(
                         Modifier.padding(top = LabTheme.spacing.l),
                         horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.l),
                     ) {
-                        Stat("Разделы", partsDone, theory.parts.size, partColor, Modifier.weight(1f))
-                        Stat("Темы", topicsDone, theory.topics.size, partColor, Modifier.weight(1f))
+                        Stat("Разделы", partsDone, theory.parts.size, Modifier.weight(1f))
+                        Stat("Темы", topicsDone, theory.topics.size, Modifier.weight(1f))
                     }
                     Stat(
                         "Карточки",
                         read,
                         theory.parts.sumOf { it.cardCount },
-                        partColor,
                         Modifier.padding(top = LabTheme.spacing.m),
                     )
                 }
@@ -136,9 +133,9 @@ fun TheoryPartsScreen(
 
 /** Счётчик над списком: подпись «Разделы» и полоска «1 / 5». Освоенным считается всё, что прочитано целиком. */
 @Composable
-private fun Stat(label: String, done: Int, total: Int, color: Color, modifier: Modifier = Modifier) {
+private fun Stat(label: String, done: Int, total: Int, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text(label, style = MaterialTheme.typography.labelLarge, color = color)
-        ProgressLine(done, total, Modifier.padding(top = LabTheme.spacing.xs), color = color)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ProgressLine(done, total, Modifier.padding(top = LabTheme.spacing.xs))
     }
 }

@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextOverflow
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -103,24 +101,15 @@ private fun ResumeRow(resume: MenuResume) {
 @Composable
 private fun MenuProgressLines(progress: MenuProgress) {
     Column {
-        val done = LabTheme.colors.running
         Text(
             progress.text,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (progress.complete) done else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (progress.complete) LabTheme.colors.done else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Row(Modifier.padding(top = LabTheme.spacing.s), verticalAlignment = Alignment.CenterVertically) {
-            val color = if (progress.complete) done else MaterialTheme.colorScheme.primary
-            LinearProgressIndicator(
-                progress = { progress.percent / 100f },
-                color = color,
-                trackColor = color.copy(alpha = 0.16f),
-                strokeCap = StrokeCap.Round,
-                drawStopIndicator = {},
-                modifier = Modifier.weight(1f),
-            )
+            DoneBar(progress.percent / 100f, progress.complete, Modifier.weight(1f))
             CounterText(
                 "${progress.percent} %",
                 widest = "100 %",

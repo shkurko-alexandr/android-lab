@@ -136,7 +136,7 @@ private fun StepRow(number: Int, step: StartPageStep) {
                 Icon(
                     LabIcons.CheckCircle,
                     contentDescription = "Пройдено",
-                    tint = LabTheme.colors.running,
+                    tint = LabTheme.colors.done,
                     modifier = Modifier.size(18.dp),
                 )
             } else {
