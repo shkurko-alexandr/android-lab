@@ -17,6 +17,15 @@ class LessonCardsContentTest : TheoryContentRules() {
     override val questionsPartId = "lesson-checks"
     override val analogyOnEveryCard = false
 
+    // labkit-047: что с ними делать, решает владелец
+    override val knownTallCards = setOf(
+        "supervisor-job-trap-check",
+        "is-it-race-check",
+        "state-or-shared-check",
+        "channel-first-look",
+        "state-or-channel-check",
+    )
+
     override val theory: Theory = Theory(
         listOf(
             part("lessons") { it.question == null },

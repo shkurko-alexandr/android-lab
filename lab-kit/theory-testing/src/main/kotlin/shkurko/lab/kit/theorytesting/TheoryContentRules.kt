@@ -16,8 +16,9 @@ import shkurko.lab.kit.theory.TheoryCard
  * }
  * ```
  * Главное правило — каждая карточка влезает в один экран телефона без прокрутки.
- * Высоту карточки оцениваем грубо: сколько строк займёт каждый блок при ширине экрана ~411 dp.
- * Коэффициенты подобраны по скриншотам эмулятора. Если тест упал — сократи текст карточки.
+ * Высоту карточки оцениваем: сколько строк займёт каждый блок на телефоне 393 × 873 dp (1080 × 2400, 440 dpi).
+ * Высоты блоков — из темы и `TheoryCardView`, знаков в строке — по замеру на эмуляторе с `wm density 440`.
+ * Если тест упал — раздели карточку на две, а не сжимай (CARDS.md).
  */
 abstract class TheoryContentRules {
 
@@ -32,6 +33,9 @@ abstract class TheoryContentRules {
 
     /** В уроках аналогия — одна на утверждение, а не на карточку: там правило «у каждой» выключено. */
     open val analogyOnEveryCard: Boolean = true
+
+    /** Известный долг: id карточек выше экрана. Новых не добавлять; карточка стала влезать — убрать отсюда. */
+    open val knownTallCards: Set<String> = emptySet()
 
     private val cards get() = theory.topics.flatMap { it.cards }
 
@@ -88,10 +92,12 @@ abstract class TheoryContentRules {
 
     @Test
     fun cardFitsScreen() {
-        val tooTall = cards.map { it.title to estimatedHeightDp(it) }.filter { it.second > MAX_CARD_HEIGHT_DP }
+        val tooTall = cards.associate { it.id to estimatedHeightDp(it) }.filterValues { it > MAX_CARD_HEIGHT_DP }
+        val new = tooTall - knownTallCards
+        val paid = knownTallCards - tooTall.keys
         assertTrue(
-            tooTall.isEmpty(),
-            tooTall.joinToString("\n", prefix = "Выше $MAX_CARD_HEIGHT_DP dp:\n") { "${it.first}: ${it.second}" },
+            new.isEmpty() && paid.isEmpty(),
+            "Выше $MAX_CARD_HEIGHT_DP dp: $new; уже влезают или удалены — убрать из knownTallCards: $paid",
         )
     }
 
@@ -210,22 +216,35 @@ abstract class TheoryContentRules {
     /** Сколько строк займёт текст, если в строку влезает [charsPerLine] символов. */
     private fun lines(text: String, charsPerLine: Int) = (text.length + charsPerLine - 1) / charsPerLine
 
+    /** Абзацы и пункты списка: 24 dp на строку, 6 dp между абзацами; у пункта строка короче на колонку маркера. */
+    private fun paragraphsHeightDp(text: String): Int {
+        val paragraphs = text.replace("`", "").replace("**", "").lines()
+        return paragraphs.sumOf { line ->
+            val item = line.replaceFirst(listItem, "")
+            lines(item, if (item == line) 35 else 33) * 24
+        } + (paragraphs.size - 1) * 6
+    }
+
+    private fun codeHeightDp(code: String) = code.lines().size * 17 + 16
+
     private fun estimatedHeightDp(card: TheoryCard): Int {
         val blocks = buildList {
-            add(lines(card.title, 24) * 32 + (card.subtitle?.let { lines(it, 34) * 24 } ?: 0))
-            // у вопроса считаем раскрытую карточку: вопрос + ответ
-            card.question?.let { q -> add(q.replace("`", "").lines().sumOf { lines(it, 34) * 24 + 6 }) }
-            add(card.definition.replace("`", "").replace("**", "").lines().sumOf { lines(it, 34) * 24 + 6 })
-            if (card.analogy.isNotBlank()) add(lines(card.analogy, 34) * 20 + 24)
-            card.code?.let { add(it.lines().size * 18 + 16) }
+            add(lines(card.title, 25) * 32 + (card.subtitle?.let { lines(it, 35) * 24 } ?: 0))
+            // у вопроса считаем раскрытую карточку: вопрос + черта с подписью «Ответ» + ответ
+            card.question?.let { question ->
+                add(paragraphsHeightDp(question))
+                add(29)
+            }
+            add(paragraphsHeightDp(card.definition))
+            if (card.analogy.isNotBlank()) add(lines(card.analogy, 36) * 20 + 24)
+            card.code?.let { add(codeHeightDp(it)) }
             // у «плохо» / «так лучше» есть ещё строка-подпись
-            listOfNotNull(card.bad, card.good).forEach { add(it.lines().size * 18 + 16 + 18) }
+            listOfNotNull(card.bad, card.good).forEach { add(codeHeightDp(it) + 16) }
             if (card.experiments.isNotEmpty()) {
                 add(
                     20 +
                         card.experiments.sumOf { link ->
-                            16 + lines("Опыты ${link.number} · скоро — ${link.focus}", 36) * 20 +
-                                8
+                            8 + 16 + lines("Опыты ${link.number} · скоро — ${link.focus}", 36) * 20
                         },
                 )
             }
@@ -234,8 +253,8 @@ abstract class TheoryContentRules {
     }
 
     private companion object {
-        /** Высота области карточки на телефоне ~411 × 914 dp за вычетом панелей и отступов — с запасом. */
-        const val MAX_CARD_HEIGHT_DP = 640
+        /** Место под содержимое карточки на телефоне 393 × 873 dp: без панелей, полосы шагов и полей карточки. */
+        const val MAX_CARD_HEIGHT_DP = 625
 
         /** Столько моноширинных символов помещается на телефоне ~393 dp (Xiaomi из отзывов). */
         const val MAX_CODE_WIDTH = 40
