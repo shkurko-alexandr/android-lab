@@ -26,6 +26,11 @@ class TheoryLinks(val link: (number: Int) -> Route, val end: Route?) {
 internal val Route.isTheory: Boolean
     get() = this == Route.Theory || this == Route.Search || this is Route.TheoryPart || this is Route.TheoryTopic
 
+/** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
+internal fun Theory.partRoute(topic: TheoryTopic) = Route.TheoryPart(parts.indexOf(partOf(topic)))
+
+internal fun Theory.topicRoute(topic: TheoryTopic, card: Int? = null) = Route.TheoryTopic(topics.indexOf(topic), card)
+
 /** Экраны теории: разделы, поиск, темы раздела, карточки темы. */
 @Composable
 internal fun TheoryScreen(
@@ -38,8 +43,6 @@ internal fun TheoryScreen(
     feedback: ShellFeedback,
     night: NightPalette?,
 ) {
-    fun partRoute(topic: TheoryTopic) = Route.TheoryPart(theory.parts.indexOf(theory.partOf(topic)))
-    fun topicRoute(topic: TheoryTopic) = Route.TheoryTopic(theory.topics.indexOf(topic))
     when (route) {
         Route.Theory -> {
             TheoryPartsScreen(
@@ -56,7 +59,7 @@ internal fun TheoryScreen(
         Route.Search -> SearchScreen(
             theory = theory,
             onBack = nav::back,
-            onOpenCard = { topic, card -> nav.open(topicRoute(topic).copy(card = card)) },
+            onOpenCard = { topic, card -> nav.open(theory.topicRoute(topic, card)) },
         )
 
         is Route.TheoryPart -> TheoryTopicsScreen(
@@ -64,7 +67,7 @@ internal fun TheoryScreen(
             part = theory.parts[route.index],
             progress = services.readProgress,
             onBack = nav::back,
-            onOpenTopic = { topic -> nav.open(topicRoute(topic)) },
+            onOpenTopic = { topic -> nav.open(theory.topicRoute(topic)) },
             onOpenPart = { part -> nav.showPart(Route.TheoryPart(theory.parts.indexOf(part))) },
             onHome = { nav.backTo(Route.Home) },
             nightPalette = night,
@@ -75,7 +78,7 @@ internal fun TheoryScreen(
 
         is Route.TheoryTopic -> {
             val topic = theory.topics[route.index]
-            val topicPart = partRoute(topic)
+            val topicPart = theory.partRoute(topic)
             TheoryCardsScreen(
                 theory = theory,
                 topic = topic,
@@ -85,9 +88,9 @@ internal fun TheoryScreen(
                 experiments = experiments,
                 onBack = nav::back,
                 onOpenExperiments = { number -> nav.open(links.link(number)) },
-                onOpenTopic = { next -> nav.showTopic(partRoute(next), topicRoute(next)) },
+                onOpenTopic = { next -> nav.showTopic(theory.partRoute(next), theory.topicRoute(next)) },
                 onPreviousTopic = { previous ->
-                    nav.showTopic(partRoute(previous), topicRoute(previous).copy(card = previous.cards.lastIndex))
+                    nav.showTopic(theory.partRoute(previous), theory.topicRoute(previous, previous.cards.lastIndex))
                 },
                 onOpenAllExperiments = links.end?.takeIf { experiments != ExperimentCatalog.None }?.let { end ->
                     { nav.showOverHome(end) }

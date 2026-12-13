@@ -26,6 +26,7 @@ import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonPlace
 import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.LessonTimeLog
 import shkurko.lab.coroutines.lessons.model.LessonTimer
@@ -152,6 +153,12 @@ private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
     nav.backTo(Route.Lessons)
     nav.open(Route.LessonModule(moduleOf(lesson).number))
     nav.open(Route.Lesson(lesson.number, step))
+}
+
+/** «Продолжить» с главного: сразу на шаг, под уроком — список уроков модуля и модули, «назад» ведёт туда. */
+fun LabShellScope.resumeLesson(place: LessonPlace) {
+    nav.open(Route.Lessons)
+    showLesson(place.lesson, place.step)
 }
 
 /** Отзывы урока — о шагах урока: урок и код шага; в заголовке — номер шага, как в углу страницы. */

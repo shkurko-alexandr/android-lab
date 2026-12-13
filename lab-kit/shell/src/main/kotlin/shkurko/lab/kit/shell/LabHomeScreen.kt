@@ -60,13 +60,16 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.MenuCard
 import shkurko.lab.kit.designsystem.component.MenuProgress
+import shkurko.lab.kit.designsystem.component.MenuResume
 import shkurko.lab.kit.designsystem.component.NightThemeButton
 import shkurko.lab.kit.designsystem.component.ProgressWords
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
+import shkurko.lab.kit.theory.ResumePlace
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.percent
 import shkurko.lab.kit.theory.readCount
+import shkurko.lab.kit.theory.resumePlace
 
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
@@ -92,6 +95,10 @@ fun LabShellScope.LabHomeScreen(
 ) {
     val readIds by services.readProgress.readIds.collectAsStateWithLifecycle()
     val userName by services.feedbackUser.name.collectAsStateWithLifecycle()
+    val lastTopicId by services.readProgress.lastTopicId.collectAsStateWithLifecycle()
+    val resumePlace = remember(theory, readIds, lastTopicId) {
+        theory.resumePlace(readIds, lastTopicId, services.readProgress::lastCard)
+    }
     val readCount = theory.topics.sumOf { it.readCount(readIds) }
 
     // Шапка сворачивается прокруткой, как большая панель Material: сначала сжимается она, потом едет список.
@@ -134,11 +141,22 @@ fun LabShellScope.LabHomeScreen(
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     onClick = { nav.open(Route.Theory) },
+                    resume = resumePlace?.let { place -> MenuResume(place.label) { openTheory(theory, place) } },
                 )
             }
             more()
         }
     }
+}
+
+/** Где остановился — «Android · viewModelScope»; тема не начата — только её название. */
+private val ResumePlace.label: String
+    get() = listOfNotNull(topic.title, card?.let { topic.cards[it].title }).joinToString(" · ")
+
+/** Сразу на место чтения; под ним — раздел и список разделов, как если бы дошёл сам: «назад» ведёт туда. */
+private fun LabShellScope.openTheory(theory: Theory, place: ResumePlace) {
+    nav.open(Route.Theory)
+    nav.showTopic(theory.partRoute(place.topic), theory.topicRoute(place.topic, place.card))
 }
 
 /** Имя для отзывов — мелкой строкой у нижнего края, чтобы не путалось с разделами курса. */

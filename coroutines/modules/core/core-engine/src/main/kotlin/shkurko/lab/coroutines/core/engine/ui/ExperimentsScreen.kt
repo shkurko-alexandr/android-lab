@@ -113,12 +113,7 @@ fun ExperimentsScreen(
     LaunchedEffect(page) {
         state.onPageShown()
         pageShown(page)
-        if (page != TopicPage.Intro) {
-            val step = ExperimentKey(topic.number, stepIds[pages.stepOf(page)])
-            progress.markOpened(step)
-            // карточка прочитана, как только её открыли — как в теории
-            if (page is TopicPage.Card) progress.markRan(step)
-        }
+        if (page != TopicPage.Intro) progress.markShown(page, ExperimentKey(topic.number, stepIds[pages.stepOf(page)]))
     }
     var confirmReset by remember { mutableStateOf(false) }
 
@@ -224,6 +219,12 @@ fun ExperimentsScreen(
         )
     }
     if (state.courseEnd) courseEnd { state.courseEnd = false }
+}
+
+/** Открыли шаг [step]: место для «Продолжить»; карточка ещё и прочитана, как только её открыли, — как в теории. */
+private fun ExperimentProgress.markShown(page: TopicPage, step: ExperimentKey) {
+    markOpened(step)
+    if (page is TopicPage.Card) markRan(step)
 }
 
 /** Содержимое страницы pager: стартовый экран ([intro]), карточка урока (рисует [feed]) или опыт ([experiment]). */
