@@ -83,7 +83,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [Точечные отзывы владельца на уроки 1–13 (0.44.2)](coroutines/coroutines-062-feedback-modules-0-4.md) — **50** (2·5·5), высокий · Отзывы
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Документы: ROADMAP и README тем 1 и 6](coroutines/coroutines-015-roadmap-readme-update.md) — **40** (2·4·5), средний · Техдолг
