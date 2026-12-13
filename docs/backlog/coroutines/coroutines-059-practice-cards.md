@@ -41,6 +41,8 @@
   `subscriptionCount` (уже есть ссылка «replay, буфер и переполнение» в `TrickyFlowTopic` — свести).
 Сверить с официальной документацией Android и kotlinx.coroutines.
 
+**Отдельные задачи эпика:** `coroutines-077` — «Возврат suspend-функции» и стык suspend с Java.
+
 ## Порядок работы
 Из эпика `coroutines-047`, по которому пройдены уроки. Пишет сама сессия, агента-автора не запускать: он стартует
 с нуля и читает всё заново. Прочитать `docs/product/content/AUTHOR.md`, `CARDS.md`, эту задачу и `coroutines/CLAUDE.md`.

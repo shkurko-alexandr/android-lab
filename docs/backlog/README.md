@@ -56,6 +56,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## lab-kit и общее для курсов — `labkit/`
 
+- [Стартовый экран с блоком модуля не влезает — ужать отступы](labkit/labkit-049-start-page-height.md) — **50** (2·5·5), высокий · UI
 - [Обучалка по приложению](labkit/labkit-002-app-tutorial.md) — **36** (3·4·3), средний · UI
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
 - [Тест высоты карточки пропускает карточки, которые на телефоне не влезают](labkit/labkit-047-card-height-for-phone.md) — **36** (3·4·3), средний · Техдолг
@@ -79,6 +80,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
+- [П.15.1 «Возврат suspend-функции»: переписать, стык с Java — отдельно](coroutines/coroutines-077-suspend-return-card.md) — **75** (3·5·5), высокий · Уроки
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
