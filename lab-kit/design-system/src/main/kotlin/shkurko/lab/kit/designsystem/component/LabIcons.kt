@@ -21,7 +21,10 @@ object LabIcons {
     /** Дальше — уже в следующий раздел (последняя страница темы). */
     val DoubleChevronRight: Painter @Composable get() = painterResource(R.drawable.ic_double_chevron_right)
 
+    /** Книга с закладкой. */
     val Book: Painter @Composable get() = painterResource(R.drawable.ic_book)
+    val Wrench: Painter @Composable get() = painterResource(R.drawable.ic_wrench)
+    val List: Painter @Composable get() = painterResource(R.drawable.ic_list)
 
     /** Виды шага урока — одного вида, в кружке: теория (строки текста), опыт (запуск), «проверь себя» (вопрос). */
     val StepSituation: Painter @Composable get() = painterResource(R.drawable.ic_step_situation)

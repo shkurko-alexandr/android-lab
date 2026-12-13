@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -89,6 +90,7 @@ fun LabShellScope.LabHomeScreen(
     modifier: Modifier = Modifier,
     titleColor: Color = Color.Unspecified,
     titleContentColor: Color = Color.Unspecified,
+    theoryIcon: Painter = LabIcons.Book,
     onResetProgress: () -> Unit = {},
     before: LazyListScope.() -> Unit = {},
     more: LazyListScope.() -> Unit = {},
@@ -138,7 +140,7 @@ fun LabShellScope.LabHomeScreen(
                     subtitle = theoryHint,
                     progress = MenuProgress.of(readCount, theory.cardCount, theory.percent(readIds), cardWords),
                     leading = {
-                        Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(theoryIcon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     onClick = { nav.open(Route.Theory) },
                     resume = resumePlace?.let { place ->

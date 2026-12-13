@@ -48,7 +48,7 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
         ReferenceItem(
             "Понятия",
             "${plural(concepts, "понятие", "понятия", "понятий")} — и урок, где каждое объяснено",
-            LabIcons.Search,
+            LabIcons.List,
         ) { nav.open(ReferenceRoutes.Concepts) },
         ReferenceItem(
             "Опыты",

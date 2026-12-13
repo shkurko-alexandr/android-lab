@@ -39,6 +39,7 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
         modifier = modifier,
         title = "Coroutines Lab",
         theory = coroutinesTheory,
+        theoryIcon = LabIcons.Wrench,
         theoryHint = "Практики, ошибки, миграция",
         // название плашкой цвета курса — отличить Coroutines Lab от Compose Lab с первого взгляда
         titleColor = LabTheme.colors.coroutinesBadge,
@@ -71,7 +72,7 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
                 title = "Справочник",
                 subtitle = "Понятия, опыты, вопросы\nВсё — со ссылкой на урок",
                 leading = {
-                    Icon(LabIcons.Search, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 },
                 onClick = { nav.open(ReferenceRoutes.Root) },
             )
