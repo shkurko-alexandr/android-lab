@@ -33,7 +33,7 @@ class TheoryTopicReader(val topic: TheoryTopic) {
 
     /**
      * Куда ведёт «Продолжить»: тема пройдена — на первую карточку; иначе — где остановился [lastCardId],
-     * а если это не запомнено (тему начали на старой версии) — на первую непрочитанную.
+     * а если такой карточки в теме нет (после обновления курса) — на первую непрочитанную.
      */
     fun startPage(read: Set<String>, lastCardId: String?): Int {
         val last = topic.cards.indexOfFirst { it.id == lastCardId }

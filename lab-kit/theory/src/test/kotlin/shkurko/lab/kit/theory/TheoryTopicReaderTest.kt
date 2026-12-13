@@ -33,7 +33,7 @@ class TheoryTopicReaderTest {
 
     @Test
     fun continueWithoutLastCardGoesToFirstUnreadNotFirst() {
-        // баг 2026-10-22: тема, начатая на старой версии, открывалась с первой карточки
+        // баг 2026-10-22: без запомненной карточки начатая тема открывалась с первой
         assertEquals(3, reader.startPage(topic.ids(1, 2), lastCardId = null))
     }
 
