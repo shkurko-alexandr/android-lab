@@ -105,10 +105,9 @@ private val sharedMutableState = Lesson(
         Card(
             TheoryCard(
                 id = "is-it-race-check",
-                title = "Гонка или нет",
+                title = "Где возникнет гонка?",
                 subtitle = "проверь себя",
-                question = "Где гонка?\n" +
-                    "1. Две корутины на `Main`: `count++`.\n" +
+                question = "1. Две корутины на `Main`: `count++`.\n" +
                     "2. Две корутины на `Main`: прочитать `count`, `delay(10)`, записать `+1`.\n" +
                     "3. Сто корутин на Default читают `config`. Его никто не меняет.\n" +
                     "4. Две корутины на Default: если `loading` ещё `false` — поставить `true` и грузить.",

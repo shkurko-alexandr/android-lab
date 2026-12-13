@@ -1,18 +1,23 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -48,71 +54,110 @@ fun TheoryCardView(
     onShowAnswer: (TheoryCard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = modifier.fillMaxSize(),
-    ) {
+    // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
+    var answerShown by rememberSaveable(card.id) { mutableStateOf(false) }
+    val shape = MaterialTheme.shapes.medium
+    val square = CornerSize(0.dp)
+    BoxWithConstraints(modifier.fillMaxSize()) {
         // Прокрутка — только страховка для маленьких экранов: карточки рассчитаны на один экран.
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(LabTheme.spacing.l + LabTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+            Modifier.verticalScroll(rememberScrollState()).heightIn(min = maxHeight).height(IntrinsicSize.Min),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs),
         ) {
-            Column {
-                Text(card.title, style = MaterialTheme.typography.headlineSmall)
-                card.subtitle?.let {
-                    Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            when {
+                card.question == null -> CardBlock(shape, Modifier.weight(1f)) {
+                    CardTitle(card)
+                    Explanation(card, experiments, onOpenExperiments)
                 }
-            }
-            // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
-            var answerShown by rememberSaveable(card.id) { mutableStateOf(card.question == null) }
-            card.question?.let { Paragraphs(it) }
-            if (card.question != null) card.code?.let { CodeBlock(it) }
-            if (!answerShown) {
-                FilledTonalButton(
-                    onClick = {
-                        answerShown = true
-                        onShowAnswer(card)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Показать ответ")
-                }
-                return@Column
-            }
-            // ответ отделён от вопроса чертой с подписью
-            if (card.question != null) {
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.xs)) {
-                    HorizontalDivider()
-                    Text(
-                        "Ответ",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-            Paragraphs(card.definition)
-            if (card.analogy.isNotBlank()) Analogy(card.analogy)
-            if (card.question == null) card.code?.let { CodeBlock(it) }
-            card.bad?.let { CodeBlock(it, label = card.pair.badLabel, tone = card.pair.badTone) }
-            card.good?.let { CodeBlock(it, label = card.pair.goodLabel, tone = CodeTone.Good) }
-            if (card.experiments.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
-                    Text(
-                        "Где посмотреть вживую",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    card.experiments.forEach { link ->
-                        ExperimentTopicLinkItem(
-                            link,
-                            experiments.linkLabel,
-                            experiments.title(link.number),
-                            available = experiments.isAvailable(link.number),
-                        ) {
-                            onOpenExperiments(link.number)
-                        }
+
+                !answerShown -> CardBlock(shape, Modifier.weight(1f)) {
+                    Question(card, card.question)
+                    FilledTonalButton(
+                        onClick = {
+                            answerShown = true
+                            onShowAnswer(card)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("Показать ответ")
                     }
                 }
+
+                // вопрос и ответ — одна карточка с разрезом, как блоки стартового экрана (StartPage)
+                else -> {
+                    CardBlock(shape.copy(bottomStart = square, bottomEnd = square)) { Question(card, card.question) }
+                    CardBlock(shape.copy(topStart = square, topEnd = square), Modifier.weight(1f)) {
+                        Explanation(card, experiments, onOpenExperiments)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CardBlock(shape: Shape, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        shape = shape,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(
+            Modifier.padding(LabTheme.spacing.l + LabTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun CardTitle(card: TheoryCard) {
+    Column {
+        Text(card.title, style = MaterialTheme.typography.headlineSmall)
+        card.subtitle?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun Question(card: TheoryCard, question: String) {
+    CardTitle(card)
+    Paragraphs(question)
+    card.code?.let { CodeBlock(it) }
+}
+
+/** Суть → аналогия → код → уроки; у вопроса это ответ, а код стоит при вопросе. */
+@Composable
+private fun Explanation(card: TheoryCard, experiments: ExperimentCatalog, onOpenExperiments: (Int) -> Unit) {
+    Paragraphs(card.definition)
+    if (card.analogy.isNotBlank()) Analogy(card.analogy)
+    if (card.question == null) card.code?.let { CodeBlock(it) }
+    card.bad?.let { CodeBlock(it, label = card.pair.badLabel, tone = card.pair.badTone) }
+    card.good?.let { CodeBlock(it, label = card.pair.goodLabel, tone = CodeTone.Good) }
+    if (card.experiments.isNotEmpty()) ExperimentLinks(card.experiments, experiments, onOpenExperiments)
+}
+
+@Composable
+private fun ExperimentLinks(
+    links: List<ExperimentTopicLink>,
+    experiments: ExperimentCatalog,
+    onOpenExperiments: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
+        Text(
+            "Где посмотреть вживую",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        links.forEach { link ->
+            ExperimentTopicLinkItem(
+                link,
+                experiments.linkLabel,
+                experiments.title(link.number),
+                available = experiments.isAvailable(link.number),
+            ) {
+                onOpenExperiments(link.number)
             }
         }
     }
