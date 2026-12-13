@@ -17,6 +17,9 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     /** Сделан шаг [step] из [steps] опыта [key]. */
     fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1): Unit = change { it.withStep(key, step, steps) }
 
+    /** Открыли шаг [key] — пройден он или нет. */
+    fun markOpened(key: ExperimentKey): Unit = change { it.copy(last = key) }
+
     fun reset(topic: Int): Unit = change { it.withoutTopic(topic) }
 
     fun resetAll(): Unit = change { Progress() }
@@ -30,6 +33,7 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     companion object {
         private const val PREFS = "experiments_progress"
         private const val KEY = "ran"
+        private const val LAST = "last:"
 
         /** [name] — файл на телефоне: у уроков свой, чтобы не смешивать их прогресс с «Опытами». */
         fun of(context: Context, name: String = PREFS): ExperimentProgress {
@@ -40,25 +44,27 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
             )
         }
 
-        // На телефоне — строки «тема/id» (пройден) и «тема/id#шаг» (сделан шаг): так хранили всегда
+        // На телефоне — строки «тема/id» (пройден), «тема/id#шаг» (сделан шаг) и «last:тема/id» (открыт последним)
         private fun encode(progress: Progress): Set<String> =
             progress.ran.mapTo(mutableSetOf()) { it.text() } +
-                progress.steps.flatMap { (key, steps) -> steps.map { "${key.text()}#$it" } }
+                progress.steps.flatMap { (key, steps) -> steps.map { "${key.text()}#$it" } } +
+                listOfNotNull(progress.last).map { LAST + it.text() }
 
         private fun ExperimentKey.text() = "$topic/$id"
+
+        private fun key(text: String): ExperimentKey? =
+            text.substringBefore('/').toIntOrNull()?.let { topic -> ExperimentKey(topic, text.substringAfter('/')) }
 
         private fun decode(lines: Set<String>): Progress {
             val ran = mutableSetOf<ExperimentKey>()
             val steps = mutableMapOf<ExperimentKey, Set<Int>>()
-            for (line in lines) {
-                val key = line.substringBefore('#').let { text ->
-                    val topic = text.substringBefore('/').toIntOrNull() ?: continue
-                    ExperimentKey(topic, text.substringAfter('/'))
-                }
+            val (last, done) = lines.partition { it.startsWith(LAST) }
+            for (line in done) {
+                val key = key(line.substringBefore('#')) ?: continue
                 val step = line.substringAfter('#', missingDelimiterValue = "").toIntOrNull()
                 if (step == null) ran += key else steps[key] = steps[key].orEmpty() + step
             }
-            return Progress(ran, steps)
+            return Progress(ran, steps, last.firstOrNull()?.let { key(it.removePrefix(LAST)) })
         }
     }
 }

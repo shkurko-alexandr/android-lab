@@ -50,6 +50,7 @@ class ReadProgressTest {
     fun lastCardIsPerTopic() {
         progress.setLastCard(a1, a1.cards[2])
         progress.setLastCard(a2, a2.cards[0])
+        assertEquals("a2", ReadProgress(store).lastTopicId.value, "последняя открытая тема переживает перезапуск")
         assertEquals("a1-3", progress.lastCard(a1))
         assertEquals("a2-1", progress.lastCard(a2))
     }
@@ -65,6 +66,11 @@ class ReadProgressTest {
         assertEquals(setOf("b1-1"), progress.readIds.value)
         assertNull(progress.lastCard(a1))
         assertEquals("b1-1", progress.lastCard(b1))
+        assertEquals("b1", progress.lastTopicId.value)
+
+        progress.reset(testTheory.parts[1])
+        assertNull(progress.lastTopicId.value, "тему сброшенного раздела продолжать нечего")
+        assertNull(ReadProgress(store).lastTopicId.value)
     }
 
     @Test
@@ -74,7 +80,9 @@ class ReadProgressTest {
 
         progress.resetAll()
 
+        assertNull(progress.lastTopicId.value)
         val reopened = ReadProgress(store)
+        assertNull(reopened.lastTopicId.value)
         assertEquals(emptySet<String>(), reopened.readIds.value)
         assertNull(reopened.lastCard(a1))
     }

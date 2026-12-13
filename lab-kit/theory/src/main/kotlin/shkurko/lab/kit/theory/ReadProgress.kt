@@ -21,6 +21,10 @@ class ReadProgress(private val store: ProgressStore) {
     val readIds: StateFlow<Set<String>>
         field = MutableStateFlow(store.getStringSet(KEY))
 
+    /** Код темы, карточку которой открывали последней, — для «Продолжить» на главном ([resumePlace]). */
+    val lastTopicId: StateFlow<String?>
+        field = MutableStateFlow(store.getString(LAST_TOPIC))
+
     fun markRead(card: TheoryCard) {
         if (card.id in readIds.value) return
         readIds.update { it + card.id }
@@ -30,16 +34,25 @@ class ReadProgress(private val store: ProgressStore) {
     /** Последняя открытая карточка темы: «Продолжить» ведёт на неё. Не путать с «прочитано» — это прогресс. */
     fun lastCard(topic: TheoryTopic): String? = store.getString(LAST_CARD + topic.id)
 
-    fun setLastCard(topic: TheoryTopic, card: TheoryCard): Unit = store.putString(LAST_CARD + topic.id, card.id)
+    fun setLastCard(topic: TheoryTopic, card: TheoryCard) {
+        store.putString(LAST_CARD + topic.id, card.id)
+        store.putString(LAST_TOPIC, topic.id)
+        lastTopicId.value = topic.id
+    }
 
     fun reset(part: TheoryPart) {
         readIds.update { ids -> ids - part.topics.flatMap { it.cards }.map { it.id }.toSet() }
         save()
         part.topics.forEach { store.remove(LAST_CARD + it.id) }
+        if (part.topics.any { it.id == lastTopicId.value }) {
+            store.remove(LAST_TOPIC)
+            lastTopicId.value = null
+        }
     }
 
     fun resetAll() {
         readIds.value = emptySet()
+        lastTopicId.value = null
         store.clear()
     }
 
@@ -48,6 +61,7 @@ class ReadProgress(private val store: ProgressStore) {
     private companion object {
         const val KEY = "read_card_ids"
         const val LAST_CARD = "last_card_"
+        const val LAST_TOPIC = "last_topic"
     }
 }
 

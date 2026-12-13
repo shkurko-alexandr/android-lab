@@ -30,6 +30,26 @@ class ExperimentProgressTest {
     }
 
     @Test
+    fun lastOpenedStepSurvivesRestartAndNewSteps() {
+        val progress = progress()
+        progress.markOpened(x)
+        progress.markRan(ExperimentKey(1, "a"))
+
+        assertEquals(x, progress.progress.value.last)
+        assertEquals(progress.progress.value, progress(*saved.toTypedArray()).progress.value)
+    }
+
+    @Test
+    fun resetForgetsLastOpenedStepOnlyOfItsTopic() {
+        val progress = progress("last:3/x", "3/x")
+        progress.reset(1)
+        assertEquals(x, progress.progress.value.last)
+        progress.reset(3)
+        assertEquals(null, progress.progress.value.last)
+        assertEquals(emptySet<String>(), saved)
+    }
+
+    @Test
     fun resetAllForgetsEveryTopicAndSaves() {
         val progress = progress("1/a", "2/a")
         progress.resetAll()

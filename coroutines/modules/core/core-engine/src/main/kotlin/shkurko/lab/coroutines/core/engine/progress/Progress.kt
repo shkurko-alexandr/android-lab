@@ -5,9 +5,14 @@ data class ExperimentKey(val topic: Int, val id: String)
 
 /**
  * Что сделано: [ran] — пройденные опыты (сделаны все шаги), [steps] — сделанные шаги каждого опыта.
+ * [last] — шаг, который открывали последним: туда ведёт «Продолжить» на главном.
  * Неизменяемый снимок: [ExperimentProgress] выдаёт новый на каждый шаг, экран читает его целиком.
  */
-data class Progress(val ran: Set<ExperimentKey> = emptySet(), val steps: Map<ExperimentKey, Set<Int>> = emptyMap()) {
+data class Progress(
+    val ran: Set<ExperimentKey> = emptySet(),
+    val steps: Map<ExperimentKey, Set<Int>> = emptyMap(),
+    val last: ExperimentKey? = null,
+) {
     val isEmpty: Boolean get() = ran.isEmpty() && steps.isEmpty()
 
     fun isRan(key: ExperimentKey): Boolean = key in ran
@@ -19,9 +24,12 @@ data class Progress(val ran: Set<ExperimentKey> = emptySet(), val steps: Map<Exp
     fun withStep(key: ExperimentKey, step: Int, total: Int): Progress {
         val done = steps[key].orEmpty() + step
         val allDone = (0 until total).all { it in done }
-        return Progress(if (allDone) ran + key else ran, steps + (key to done))
+        return copy(ran = if (allDone) ran + key else ran, steps = steps + (key to done))
     }
 
-    fun withoutTopic(topic: Int): Progress =
-        Progress(ran.filterTo(mutableSetOf()) { it.topic != topic }, steps.filterKeys { it.topic != topic })
+    fun withoutTopic(topic: Int): Progress = Progress(
+        ran.filterTo(mutableSetOf()) { it.topic != topic },
+        steps.filterKeys { it.topic != topic },
+        last?.takeIf { it.topic != topic },
+    )
 }

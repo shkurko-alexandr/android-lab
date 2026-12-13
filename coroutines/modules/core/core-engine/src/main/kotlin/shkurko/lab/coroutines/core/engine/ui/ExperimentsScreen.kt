@@ -113,8 +113,12 @@ fun ExperimentsScreen(
     LaunchedEffect(page) {
         state.onPageShown()
         pageShown(page)
-        // карточка прочитана, как только её открыли — как в теории
-        if (page is TopicPage.Card) progress.markRan(ExperimentKey(topic.number, stepIds[pages.stepOf(page)]))
+        if (page != TopicPage.Intro) {
+            val step = ExperimentKey(topic.number, stepIds[pages.stepOf(page)])
+            progress.markOpened(step)
+            // карточка прочитана, как только её открыли — как в теории
+            if (page is TopicPage.Card) progress.markRan(step)
+        }
     }
     var confirmReset by remember { mutableStateOf(false) }
 
