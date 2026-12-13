@@ -141,7 +141,9 @@ fun LabShellScope.LabHomeScreen(
                         Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     },
                     onClick = { nav.open(Route.Theory) },
-                    resume = resumePlace?.let { place -> MenuResume(place.label) { openTheory(theory, place) } },
+                    resume = resumePlace?.let { place ->
+                        MenuResume(theory.resumeLabel(place)) { openTheory(theory, place) }
+                    },
                 )
             }
             more()
@@ -149,9 +151,8 @@ fun LabShellScope.LabHomeScreen(
     }
 }
 
-/** Где остановился — «Android · viewModelScope»; тема не начата — только её название. */
-private val ResumePlace.label: String
-    get() = listOfNotNull(topic.title, card?.let { topic.cards[it].title }).joinToString(" · ")
+/** Где остановился — «Каверзные вопросы · Корутины»: с разделом, потому что имена тем в разделах повторяются. */
+internal fun Theory.resumeLabel(place: ResumePlace): String = "${partOf(place.topic).title} · ${place.topic.title}"
 
 /** Сразу на место чтения; под ним — раздел и список разделов, как если бы дошёл сам: «назад» ведёт туда. */
 private fun LabShellScope.openTheory(theory: Theory, place: ResumePlace) {
