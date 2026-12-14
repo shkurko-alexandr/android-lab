@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.PartRatings
+import shkurko.lab.kit.feedback.RatedPart
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryPart
@@ -19,7 +20,9 @@ class CardFeedbackTest {
         Theory(listOf(TheoryPart(id = "basics", title = "Основы", subtitle = "", topics = listOf(topic))), letter = "П")
     private val author = FeedbackAuthor("Аня", "a1b2c3d4", "Xiaomi", "15")
 
-    private fun feedback(card: TheoryCard, draft: FeedbackDraft = FeedbackDraft(PartRatings(text = 4), " ок ")) =
+    private val draft = FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 4)), " ок ")
+
+    private fun feedback(card: TheoryCard) =
         theory.feedbackSubject(card).feedback(draft, author, appVersion = "0.16.7", timestamp = "2026-10-24T10:00:00Z")
 
     @Test
@@ -36,7 +39,7 @@ class CardFeedbackTest {
         val row = feedback(card)
         assertEquals("Аня", row.user)
         assertEquals("0.16.7", row.appVersion)
-        assertEquals(4, row.parts.text)
+        assertEquals(4, row.parts[RatedPart.Text])
         assertEquals("ок", row.comment)
         assertTrue(row.cardText.startsWith("Job — Задача"), row.cardText)
     }

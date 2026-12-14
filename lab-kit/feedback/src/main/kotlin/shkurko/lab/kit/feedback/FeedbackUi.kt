@@ -28,10 +28,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +50,14 @@ private const val RATING_MAX = 5
 
 /** Эмодзи оценки; 0 — часть не оценена. */
 private fun ratingEmoji(value: Int): String = ratingEmojis.getOrNull(value - 1) ?: "—"
+
+/** Оценки переживают поворот: по числу на часть, 0 — не оценена. */
+private val ratingsSaver = listSaver<PartRatings, Int>(
+    save = { ratings -> RatedPart.entries.map { ratings[it] ?: 0 } },
+    restore = { steps ->
+        RatedPart.entries.zip(steps).fold(PartRatings()) { ratings, (part, step) -> ratings.withStep(part, step) }
+    },
+)
 
 /**
  * Нижняя панель отзыва: оценки текста, аналогии и кода и комментарий — всё по желанию.
@@ -73,21 +81,15 @@ fun FeedbackSheet(
     textLabel: String = "Текст",
     hasTrace: Boolean = false,
 ) {
-    // 0 — часть не оценена
-    var textRating by rememberSaveable { mutableIntStateOf(initial.parts.text ?: 0) }
-    var analogyRating by rememberSaveable { mutableIntStateOf(initial.parts.analogy ?: 0) }
-    var codeRating by rememberSaveable { mutableIntStateOf(initial.parts.code ?: 0) }
-    var traceRating by rememberSaveable { mutableIntStateOf(initial.parts.trace ?: 0) }
+    val parts = buildSet {
+        add(RatedPart.Text)
+        if (hasAnalogy) add(RatedPart.Analogy)
+        if (hasCode) add(RatedPart.Code)
+        if (hasTrace) add(RatedPart.Trace)
+    }
+    var ratings by rememberSaveable(stateSaver = ratingsSaver) { mutableStateOf(initial.parts) }
     var comment by rememberSaveable { mutableStateOf(initial.comment) }
-    val draft = FeedbackDraft(
-        PartRatings(
-            text = textRating.takeIf { it > 0 },
-            analogy = analogyRating.takeIf { it > 0 && hasAnalogy },
-            code = codeRating.takeIf { it > 0 && hasCode },
-            trace = traceRating.takeIf { it > 0 && hasTrace },
-        ),
-        comment,
-    )
+    val draft = FeedbackDraft(ratings.only(parts), comment)
     // ModalBottomSheet запоминает обработчик смахивания один раз (remember(sheetState) в Material 3):
     // без rememberUpdatedState он отдал бы черновик, с которым шторку открыли
     val currentDraft by rememberUpdatedState(draft)
@@ -109,10 +111,11 @@ fun FeedbackSheet(
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-            RatingSlider(textLabel, textRating) { textRating = it }
-            if (hasAnalogy) RatingSlider("Аналогия", analogyRating) { analogyRating = it }
-            if (hasCode) RatingSlider("Код", codeRating) { codeRating = it }
-            if (hasTrace) RatingSlider("Таймлайн и лог", traceRating) { traceRating = it }
+            RatedPart.entries.filter { it in parts }.forEach { part ->
+                RatingSlider(if (part == RatedPart.Text) textLabel else part.label, ratings[part] ?: 0) { step ->
+                    ratings = ratings.withStep(part, step)
+                }
+            }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },

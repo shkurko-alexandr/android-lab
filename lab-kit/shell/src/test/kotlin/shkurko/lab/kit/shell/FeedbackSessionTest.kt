@@ -13,6 +13,7 @@ import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackOutbox
 import shkurko.lab.kit.feedback.FeedbackStore
 import shkurko.lab.kit.feedback.PartRatings
+import shkurko.lab.kit.feedback.RatedPart
 
 /** Когда черновик уходит и что забывает сброс — docs/product/specs/feedback.md, правила 5 и 14. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -22,7 +23,7 @@ class FeedbackSessionTest {
     lateinit var dir: File
 
     private val author = FeedbackAuthor("Аня", "a1b2c3d4", "Xiaomi", "15")
-    private val draft = FeedbackDraft(PartRatings(text = 4), "ок")
+    private val draft = FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 4)), "ок")
     private val first = subject("first")
     private val second = subject("second")
 

@@ -15,9 +15,7 @@ class FeedbackOutboxTest {
 
     private fun feedback(comment: String) = Feedback(
         "2026-10-19T12:00:00Z", "0.11.0", "Аня", "abc", "Pixel", "15", "Основы", "Корутины", "Job",
-        PartRatings(
-            text = 5,
-        ),
+        PartRatings(mapOf(RatedPart.Text to 5)),
         comment,
     )
 

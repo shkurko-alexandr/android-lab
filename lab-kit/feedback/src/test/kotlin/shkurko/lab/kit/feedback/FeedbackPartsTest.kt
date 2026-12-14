@@ -17,7 +17,7 @@ class FeedbackPartsTest {
         topic = "cancellation",
         cardId = "cancellation",
         comment = "",
-        parts = PartRatings(text = 5, analogy = null, code = 3),
+        parts = PartRatings(mapOf(RatedPart.Text to 5, RatedPart.Code to 3)),
     )
 
     @Test
@@ -40,7 +40,7 @@ class FeedbackPartsTest {
             part = "lessons",
             topic = "why-freeze",
             cardId = "doorbell",
-            parts = PartRatings(text = 5, code = 3, trace = 4),
+            parts = PartRatings(mapOf(RatedPart.Text to 5, RatedPart.Code to 3, RatedPart.Trace to 4)),
             number = "Т.1.3",
         )
 

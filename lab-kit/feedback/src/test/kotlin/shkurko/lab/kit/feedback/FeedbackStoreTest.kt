@@ -10,7 +10,7 @@ class FeedbackStoreTest {
     @TempDir
     lateinit var dir: File
 
-    private fun feedback(comment: String = "", text: Int? = 4) = Feedback(
+    private fun feedback(comment: String = "") = Feedback(
         timestamp = "2026-10-19T12:00:00Z",
         appVersion = "0.11.0",
         user = "Аня",
@@ -20,7 +20,7 @@ class FeedbackStoreTest {
         part = "Основы",
         topic = "Корутины",
         cardId = "Job",
-        parts = PartRatings(text = text, analogy = 5),
+        parts = PartRatings(mapOf(RatedPart.Text to 4, RatedPart.Analogy to 5)),
         comment = comment,
         cardText = "Job — задача\n\nРучка корутины, \"важно\", с запятой",
     )
@@ -32,8 +32,13 @@ class FeedbackStoreTest {
     }
 
     @Test
-    fun csvHeaderIsColumnNames() {
-        assertEquals(Feedback.COLUMNS.joinToString(","), FeedbackCsv.header())
+    fun csvHeaderIsColumnNamesOfTheSheet() {
+        // буквально: по этим именам таблица и read_feedback.py находят колонки
+        assertEquals(
+            "timestamp,appVersion,user,installId,device,android,kind,part,topic,cardId,number," +
+                "textRating,analogyRating,codeRating,traceRating,comment,cardText",
+            FeedbackCsv.header(),
+        )
     }
 
     @Test

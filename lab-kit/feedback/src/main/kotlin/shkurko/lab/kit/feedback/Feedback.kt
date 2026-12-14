@@ -11,7 +11,7 @@ package shkurko.lab.kit.feedback
  * @param part код раздела теории (`basics`); у урока — `lessons`.
  * @param topic код темы (`cancellation`) или урока.
  * @param cardId код карточки (`launch-vs-async`), опыта урока (`doorbell`) или `intro` — стартовый экран урока.
- * @param parts оценки текста, аналогии и кода: 1 — «непонятно» … 5 — «отлично», каждая по желанию.
+ * @param parts оценки частей ([RatedPart]): 1 — «непонятно» … 5 — «отлично», каждая по желанию.
  * @param number номер на экране в момент отзыва: «П.4.3», «Т.7.4» — найти глазами; ключ — [cardId], номер сдвигается.
  * @param cardText текст карточки в момент отзыва: карточки правятся, а отзыв должен остаться понятным.
  */
@@ -32,10 +32,7 @@ data class Feedback(
     val number: String = "",
 ) {
     /** Значения в порядке [COLUMNS]. Нет оценки части — пустая ячейка. */
-    internal fun values(): List<String> =
-        listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId, number) +
-            listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
-            listOf(comment, cardText)
+    internal fun values(): List<String> = CELLS.map { (_, cell) -> cell(this) }
 
     /** Чей это отзыв на экране: у карточки теории — её код, у шага урока — «урок/шаг» (шаги разных уроков могут совпасть). */
     val key: String get() = key(kind, topic, cardId)
@@ -44,16 +41,30 @@ data class Feedback(
         fun key(kind: FeedbackKind, topic: String, id: String): String =
             if (kind == FeedbackKind.Theory) id else "${kind.id}:$topic/$id"
 
-        /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/setup/FEEDBACK.md). */
-        internal val COLUMNS = listOf(
-            "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
-            "number", "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",
-        )
+        /** Колонка и что в неё писать — в порядке таблицы. */
+        private val CELLS: List<Pair<String, (Feedback) -> String>> = buildList {
+            add("timestamp" to Feedback::timestamp)
+            add("appVersion" to Feedback::appVersion)
+            add("user" to Feedback::user)
+            add("installId" to Feedback::installId)
+            add("device" to Feedback::device)
+            add("android" to Feedback::android)
+            add("kind" to { it.kind.id })
+            add("part" to Feedback::part)
+            add("topic" to Feedback::topic)
+            add("cardId" to Feedback::cardId)
+            add("number" to Feedback::number)
+            RatedPart.entries.forEach { part -> add(part.column to { it.parts[part]?.toString().orEmpty() }) }
+            add("comment" to Feedback::comment)
+            add("cardText" to Feedback::cardText)
+        }
+
+        /** Названия колонок: Apps Script пишет по ним, новые колонки он добавляет сам (docs/setup/FEEDBACK.md). */
+        internal val COLUMNS = CELLS.map { (column, _) -> column }
 
         /** Строка CSV по названиям колонок → отзыв: порядок столбцов в файле не важен. */
         internal fun fromColumns(row: Map<String, String>): Feedback {
             fun get(name: String) = row[name].orEmpty()
-            fun rating(name: String) = row[name]?.toIntOrNull()
             return Feedback(
                 timestamp = get("timestamp"),
                 appVersion = get("appVersion"),
@@ -65,10 +76,9 @@ data class Feedback(
                 topic = get("topic"),
                 cardId = get("cardId"),
                 parts = PartRatings(
-                    rating("textRating"),
-                    rating("analogyRating"),
-                    rating("codeRating"),
-                    rating("traceRating"),
+                    buildMap {
+                        RatedPart.entries.forEach { part -> get(part.column).toIntOrNull()?.let { put(part, it) } }
+                    },
                 ),
                 comment = get("comment"),
                 cardText = get("cardText"),
@@ -77,14 +87,6 @@ data class Feedback(
             )
         }
     }
-}
-
-/**
- * Оценки частей карточки 1–5; `null` — эту часть не оценили (или её нет: у карточки без кода нет [code]).
- * [trace] — таймлайн и лог, есть только у опыта CRL.
- */
-data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code: Int? = null, val trace: Int? = null) {
-    val isEmpty: Boolean get() = listOfNotNull(text, analogy, code, trace).isEmpty()
 }
 
 /** О чём отзыв: [id] — значение колонки `kind`. */

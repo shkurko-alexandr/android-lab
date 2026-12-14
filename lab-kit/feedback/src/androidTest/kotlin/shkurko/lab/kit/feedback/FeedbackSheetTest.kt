@@ -59,7 +59,7 @@ class FeedbackSheetTest {
         rule.onNodeWithText("💩").assertExists()
         rule.onNodeWithText("Сохранить").performClick()
         rule.waitUntil(5_000) { closed != null }
-        assertEquals(1, closed?.parts?.text)
+        assertEquals(1, closed?.parts?.get(RatedPart.Text))
     }
 
     @Test
@@ -69,17 +69,17 @@ class FeedbackSheetTest {
         rule.onNodeWithText("🤩").assertExists()
         rule.onNodeWithText("Сохранить").performClick()
         rule.waitUntil(5_000) { closed != null }
-        assertEquals(5, closed?.parts?.text)
+        assertEquals(5, closed?.parts?.get(RatedPart.Text))
     }
 
     @Test
     fun emojiTapClearsRating() {
-        openSheet(FeedbackDraft(PartRatings(text = 4)))
+        openSheet(FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 4))))
         rule.onNodeWithText("👍").performClick()
         rule.onNodeWithContentDescription("Текст: не оценено").assertExists()
         rule.onNodeWithText("Сохранить").performClick()
         rule.waitUntil(5_000) { closed != null }
-        assertNull(closed?.parts?.text)
+        assertNull(closed?.parts?.get(RatedPart.Text))
     }
 
     @Test

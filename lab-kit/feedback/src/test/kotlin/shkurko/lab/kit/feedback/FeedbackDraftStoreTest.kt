@@ -8,7 +8,7 @@ class FeedbackDraftStoreTest {
 
     private val drafts = FeedbackDraftStore()
 
-    private fun sent(cardId: String, text: Int?, comment: String) = Feedback(
+    private fun sent(cardId: String, text: Int, comment: String) = Feedback(
         timestamp = "2026-10-22T10:00:00Z",
         appVersion = "0.2.0",
         user = "Аня",
@@ -18,7 +18,7 @@ class FeedbackDraftStoreTest {
         part = "basics",
         topic = "about",
         cardId = cardId,
-        parts = PartRatings(text = text),
+        parts = PartRatings(mapOf(RatedPart.Text to text)),
         comment = comment,
         cardText = "",
     )
@@ -31,13 +31,13 @@ class FeedbackDraftStoreTest {
     @Test
     fun afterSendingSheetHasLastRatingsWithoutComment() {
         val history = listOf(sent("c1", text = 2, comment = "старый"), sent("c1", text = 4, comment = "новый"))
-        assertEquals(FeedbackDraft(PartRatings(text = 4)), drafts.initialFor("c1", history))
+        assertEquals(FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 4))), drafts.initialFor("c1", history))
     }
 
     @Test
     fun closingWithChangesSavesDraftAndReopensIt() {
         val initial = drafts.initialFor("c1", emptyList())
-        val typed = FeedbackDraft(PartRatings(text = 3), "непонятно")
+        val typed = FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 3)), "непонятно")
         drafts.close("c1", initial, typed)
         assertEquals(typed, drafts.initialFor("c1", emptyList()))
         assertEquals(setOf("c1"), drafts.drafts.value.keys)
@@ -77,7 +77,7 @@ class FeedbackDraftStoreTest {
 
     @Test
     fun forgettingKeysDropsOnlyTheirDrafts() {
-        val draft = FeedbackDraft(PartRatings(text = 3), "черновик")
+        val draft = FeedbackDraft(PartRatings(mapOf(RatedPart.Text to 3)), "черновик")
         val five = Feedback.key(FeedbackKind.Lessons, "five", "race")
         val fifteen = Feedback.key(FeedbackKind.Lessons, "fifteen", "race")
         listOf("c1", "c2", five, fifteen).forEach { drafts.close(it, FeedbackDraft(), draft) }
