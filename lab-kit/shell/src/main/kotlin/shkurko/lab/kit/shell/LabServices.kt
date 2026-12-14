@@ -35,7 +35,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     )
 
     /** Статус прочтения карточек теории. */
-    internal val readProgress: ReadProgress by lazy { ReadProgress(app) }
+    internal val readProgress: ReadProgress by lazy { ReadProgress.of(app) }
 
     /**
      * Scope приложения: работа, которая должна пережить экран (отправка отзывов).

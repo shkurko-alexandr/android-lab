@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.update
  * Хранилище — [ProgressStore]: в приложении SharedPreferences, в тестах — память (ReadProgressTest).
  */
 class ReadProgress(private val store: ProgressStore) {
-    constructor(context: Context) : this(SharedPreferencesStore(context.getSharedPreferences("theory_progress", 0)))
-
     val readIds: StateFlow<Set<String>>
         field = MutableStateFlow(store.getStringSet(KEY))
 
@@ -74,10 +72,14 @@ class ReadProgress(private val store: ProgressStore) {
 
     private fun save() = store.putStringSet(KEY, readIds.value)
 
-    private companion object {
-        const val KEY = "read_card_ids"
-        const val LAST_CARD = "last_card_"
-        const val LAST_TOPIC = "last_topic"
+    companion object {
+        private const val KEY = "read_card_ids"
+        private const val LAST_CARD = "last_card_"
+        private const val LAST_TOPIC = "last_topic"
+
+        /** Прогресс, сохранённый на телефоне. */
+        fun of(context: Context): ReadProgress =
+            ReadProgress(SharedPreferencesStore(context.getSharedPreferences("theory_progress", Context.MODE_PRIVATE)))
     }
 }
 

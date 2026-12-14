@@ -33,17 +33,17 @@ internal fun topicSlide(from: Route?, to: Route?): Int? {
     val a = from?.topicOrder() ?: return null
     val b = to?.topicOrder() ?: return null
     return when {
-        a.first != b.first || a.second == b.second -> null
-        b.second > a.second -> 1
+        from::class != to::class || a == b -> null
+        b > a -> 1
         else -> -1
     }
 }
 
-/** Вид темы и её место по порядку; не тема — null. */
-private fun Route.topicOrder(): Pair<String, Int>? = when (this) {
-    is Route.TheoryTopic -> "theory" to index
+/** Место темы по порядку среди тем своего вида; не тема — null. */
+private fun Route.topicOrder(): Int? = when (this) {
+    is Route.TheoryTopic -> index
 
-    is Route.Lesson -> "lessons" to number
+    is Route.Lesson -> number
 
     Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.Lessons,
     is Route.LessonModule, is Route.CourseScreen,

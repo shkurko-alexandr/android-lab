@@ -45,12 +45,11 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     }
 
     companion object {
-        private const val PREFS = "experiments_progress"
         private const val KEY = "ran"
         private const val LAST = "last:"
 
-        /** [name] — файл на телефоне: у уроков свой, чтобы не смешивать их прогресс с «Опытами». */
-        fun of(context: Context, name: String = PREFS): ExperimentProgress {
+        /** Прогресс, сохранённый на телефоне в файле настроек [name]. */
+        fun of(context: Context, name: String): ExperimentProgress {
             val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
             return ExperimentProgress(
                 load = { prefs.getStringSet(KEY, null).orEmpty() },

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
@@ -309,8 +310,11 @@ private fun rememberExperimentCodes(topic: LessonTopic, experiments: List<Experi
         @Suppress("InjectDispatcher") // чтение файлов из Composable: подменять диспетчер здесь некому
         value = withContext(Dispatchers.IO) {
             experiments.map { experiment ->
-                runCatching { assets.open(topic.codeAsset(experiment)).reader().use { it.readText() } }
-                    .getOrNull()
+                try {
+                    assets.open(topic.codeAsset(experiment)).reader().use { it.readText() }
+                } catch (ignored: IOException) {
+                    null // файла нет — вкладка покажет «Код опыта не найден»
+                }
             }
         }
     }
