@@ -49,7 +49,7 @@ internal fun TheoryScreen(
             progress = services.readProgress,
             onBack = nav::back,
             onOpenTopic = { topic -> nav.open(theory.topicRoute(topic)) },
-            onOpenPart = { part -> nav.showPart(Route.TheoryPart(theory.parts.indexOf(part))) },
+            onOpenPart = { part -> nav.replace(Route.TheoryPart(theory.parts.indexOf(part))) },
             onHome = { nav.backTo(Route.Home) },
             nightPalette = night,
             onNightPalette = services.themeSettings::setNight,
@@ -59,19 +59,18 @@ internal fun TheoryScreen(
 
         is Route.TheoryTopic -> {
             val topic = theory.topics[route.index]
-            val topicPart = theory.partRoute(topic)
             TheoryCardsScreen(
                 theory = theory,
                 topic = topic,
                 initialCard = route.card,
-                onOpenPart = { if (topicPart in nav) nav.backTo(topicPart) else nav.open(topicPart) },
+                onOpenPart = { nav.showList(theory.partRoute(topic)) },
                 progress = services.readProgress,
                 experiments = experiments,
                 onBack = nav::back,
                 onOpenExperiments = { number -> nav.open(Route.Lesson(number)) },
-                onOpenTopic = { next -> nav.showTopic(theory.partRoute(next), theory.topicRoute(next)) },
+                onOpenTopic = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
                 onPreviousTopic = { previous ->
-                    nav.showTopic(theory.partRoute(previous), theory.topicRoute(previous, previous.cards.lastIndex))
+                    nav.showNeighbour(theory.topicRoute(previous, previous.cards.lastIndex), theory.partRoute(previous))
                 },
                 feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },
                 onHome = { nav.backTo(Route.Home) },

@@ -117,7 +117,7 @@ fun ExperimentsScreen(
         overline = if (landscape) {
             null
         } else {
-            { TopicPath(section.path, topic, page, exits.back) { state.toPage(TopicPage.Intro) } }
+            { TopicPath(section.path, topic, page, exits.list) { state.toPage(TopicPage.Intro) } }
         },
         titleContent = {
             val step = stepKind(page, experiments, feed)
@@ -169,7 +169,7 @@ fun ExperimentsScreen(
                 TopicPage.Intro -> StartPageBar(
                     LessonLabels.TO_LIST,
                     topicProgress.startLabel,
-                    onBack = exits.back,
+                    onBack = exits.list,
                     onStart = { state.start(topicProgress) },
                     feedback = feed.introFeedback,
                 )

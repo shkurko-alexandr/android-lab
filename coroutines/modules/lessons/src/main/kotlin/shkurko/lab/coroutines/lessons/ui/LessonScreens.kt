@@ -39,6 +39,7 @@ import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
 import shkurko.lab.kit.designsystem.component.SectionIntro
 import shkurko.lab.kit.shell.FeedbackSubject
+import shkurko.lab.kit.shell.LabNavigator
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
 import shkurko.lab.kit.theory.TheoryCardView
@@ -107,6 +108,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         progress = progress,
         exits = TopicExits(
             back = nav::back,
+            list = { nav.showList(moduleRoute(lesson)) },
             home = { nav.backTo(Route.Home) },
             nextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
             previousTopic = lessons.getOrNull(index - 1)?.let { previous ->
@@ -131,7 +133,7 @@ private fun LabShellScope.LessonsEnd(progress: ExperimentProgress, onDismiss: ()
             nav.backTo(Route.Home)
             nav.open(Route.Theory)
         },
-        onOpenLessons = nav::back,
+        onOpenLessons = { nav.showList(moduleRoute(lessons.last())) },
         onDismiss = onDismiss,
     )
 }
@@ -160,20 +162,17 @@ private fun LabShellScope.rememberLessonTimer(lesson: Lesson): LessonTimer {
 @Suppress("InjectDispatcher")
 private val timeLogWriter = Dispatchers.IO.limitedParallelism(1)
 
-/**
- * Соседний урок — вместо текущего, а под ним — список уроков его модуля: «назад» ведёт к модулю урока, даже если
- * листание перешло в другой модуль, а стек не растёт от урока к уроку.
- */
-private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) {
-    nav.backTo(Route.Lessons)
-    nav.open(Route.LessonModule(moduleOf(lesson).number))
-    nav.open(Route.Lesson(lesson.number, step))
-}
+private fun moduleRoute(lesson: Lesson) = Route.LessonModule(moduleOf(lesson).number)
+
+/** Соседний урок — вместо текущего, хотя бы и в другом модуле ([LabNavigator.showNeighbour]). */
+private fun LabShellScope.showLesson(lesson: Lesson, step: Int? = null) =
+    nav.showNeighbour(Route.Lesson(lesson.number, step), moduleRoute(lesson))
 
 /** «Продолжить» с главного: сразу на шаг, под уроком — список уроков модуля и модули, «назад» ведёт туда. */
 fun LabShellScope.resumeLesson(place: LessonPlace) {
     nav.open(Route.Lessons)
-    showLesson(place.lesson, place.step)
+    nav.open(moduleRoute(place.lesson))
+    nav.open(Route.Lesson(place.lesson.number, place.step))
 }
 
 /** Номер в отзыве — с буквой раздела, как в углах карточки: «Т.7.4». */

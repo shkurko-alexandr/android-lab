@@ -38,19 +38,26 @@ class LabNavigator internal constructor(internal val backStack: MutableList<NavK
         while (backStack.last() != route) back()
     }
 
-    /** Открыть раздел так, чтобы под ним был список разделов «theory», без лишних экранов в стеке. */
-    fun showPart(part: Route.TheoryPart) {
-        backTo(Route.Theory)
-        open(part)
+    /** Назад к списку [list]; его нет в стеке (сюда пришли из поиска) — открываем поверх. */
+    fun showList(list: Route) {
+        if (list in this) backTo(list) else open(list)
+    }
+
+    /** [screen] вместо текущего: «назад» ведёт туда же, куда вёл из прежнего, и стек не растёт. */
+    fun replace(screen: Route) {
+        back()
+        open(screen)
     }
 
     /**
-     * Переход в соседнюю тему («Следующая тема», жест через край темы): под темой всегда лежит список тем её
-     * раздела, поэтому «назад» из неё ведёт к её разделу, а стек не растёт от темы к теме.
+     * Соседний урок или тема («Далее», жест через край) вместо текущей; [list] — список, в котором лежит [screen].
+     * Пришли из такого списка — он меняется на [list]: «назад» ведёт к списку соседа, даже через границу раздела.
+     * Пришли из поиска, справочника, по ссылке — под соседом остаётся тот экран.
      */
-    fun showTopic(part: Route.TheoryPart, topic: Route.TheoryTopic) {
-        if (part in this) backTo(part) else showPart(part)
-        open(topic)
+    fun showNeighbour(screen: Route, list: Route) {
+        back()
+        if (route::class == list::class) replace(list)
+        open(screen)
     }
 }
 

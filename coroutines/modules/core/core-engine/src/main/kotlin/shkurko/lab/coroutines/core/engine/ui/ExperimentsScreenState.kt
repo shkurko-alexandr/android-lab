@@ -152,6 +152,8 @@ internal class ExperimentsScreenState(
  */
 class TopicExits(
     val back: () -> Unit,
+    /** К списку тем раздела — не всегда «назад»: тему могли открыть из поиска. */
+    val list: () -> Unit,
     val home: () -> Unit,
     val nextTopic: (() -> Unit)?,
     val previousTopic: (() -> Unit)?,

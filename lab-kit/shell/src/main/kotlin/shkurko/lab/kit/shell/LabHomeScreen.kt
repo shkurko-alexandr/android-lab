@@ -131,7 +131,8 @@ internal fun Theory.resumeLabel(place: ResumePlace): String = "${partOf(place.to
 /** Сразу на место чтения; под ним — раздел и список разделов, как если бы дошёл сам: «назад» ведёт туда. */
 private fun LabShellScope.openTheory(theory: Theory, place: ResumePlace) {
     nav.open(Route.Theory)
-    nav.showTopic(theory.partRoute(place.topic), theory.topicRoute(place.topic, place.card))
+    nav.open(theory.partRoute(place.topic))
+    nav.open(theory.topicRoute(place.topic, place.card))
 }
 
 /** Вход в поиск — вид поля, но по нажатию открывается экран поиска: ввод и выдача там. */
