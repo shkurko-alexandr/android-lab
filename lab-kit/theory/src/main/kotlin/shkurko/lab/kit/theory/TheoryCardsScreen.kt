@@ -58,7 +58,7 @@ fun TheoryCardsScreen(
     topic: TheoryTopic,
     progress: ReadProgress,
     experiments: ExperimentCatalog,
-    navigation: TopicNavigation,
+    exits: TheoryTopicExits,
     menu: ScreenMenu,
     rated: RatedFeedback,
     feedback: @Composable (TheoryCard) -> Unit,
@@ -73,13 +73,13 @@ fun TheoryCardsScreen(
     var courseEnd by remember { mutableStateOf(false) }
     val toNext by rememberUpdatedState { byGesture: Boolean ->
         when (val after = theory.afterTopic(topic, byGesture)) {
-            is AfterTopic.OpenNext -> navigation.onOpenNext(after.topic)
+            is AfterTopic.OpenNext -> exits.nextTopic(after.topic)
             AfterTopic.Finale -> courseEnd = true
-            AfterTopic.TopicList -> navigation.onBack()
+            AfterTopic.TopicList -> exits.back()
         }
     }
     val toPrevious by rememberUpdatedState {
-        theory.previousTopic(topic)?.let(navigation.onOpenPrevious) ?: navigation.onOpenPart()
+        theory.previousTopic(topic)?.let(exits.previousTopic) ?: exits.list()
     }
     val state = remember(topic, pager) {
         TheoryCardsScreenState(pager, reader, scope, toPreviousTopic = { toPrevious() }, toNextTopic = { toNext(it) })
@@ -93,10 +93,10 @@ fun TheoryCardsScreen(
     LabScaffold(
         modifier = modifier,
         overline = {
-            TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, navigation.onOpenPart)
+            TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, exits.list)
         },
         titleContent = { TopicName(state.isIntro, theory.partOf(topic), topic) },
-        onBack = navigation.onBack,
+        onBack = exits.back,
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
             HomeAction(menu.onHome)
@@ -135,7 +135,7 @@ fun TheoryCardsScreen(
                             topic.cards[page - 1],
                             onShowAnswer = progress::markRead,
                             experiments = experiments,
-                            onOpenExperiments = navigation.onOpenLesson,
+                            onOpenExperiments = exits.lesson,
                         )
                         PageNumber(
                             "${theory.topicNumber(topic)}.$page",
@@ -149,7 +149,7 @@ fun TheoryCardsScreen(
                 state = state,
                 startLabel = reader.startAction(readIds).label,
                 hasNextTopic = theory.nextTopic(topic) != null,
-                onOpenPart = navigation.onOpenPart,
+                onOpenPart = exits.list,
                 onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
                 feedback = { feedback(pageCard(state.page)) },
             )
@@ -159,7 +159,7 @@ fun TheoryCardsScreen(
     if (courseEnd) {
         TheoryEndDialog(
             percent = theory.percent(readIds),
-            onOpenTopics = navigation.onOpenPart,
+            onOpenTopics = exits.list,
             onDismiss = { courseEnd = false },
         )
     }

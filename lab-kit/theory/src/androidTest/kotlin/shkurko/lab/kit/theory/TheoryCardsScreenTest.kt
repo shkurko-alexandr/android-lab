@@ -79,12 +79,12 @@ class TheoryCardsScreenTest {
                     topic = topic,
                     progress = progress,
                     experiments = ExperimentCatalog.None,
-                    navigation = TopicNavigation(
-                        onBack = {},
-                        onOpenPart = {},
-                        onOpenNext = { openedTopic = it },
-                        onOpenPrevious = { previousTopic = it },
-                        onOpenLesson = {},
+                    exits = TheoryTopicExits(
+                        back = {},
+                        list = {},
+                        nextTopic = { openedTopic = it },
+                        previousTopic = { previousTopic = it },
+                        lesson = {},
                     ),
                     menu = ScreenMenu(
                         onHome = { wentHome = true },

@@ -10,8 +10,8 @@ import shkurko.lab.kit.theory.TheoryCardsScreen
 import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
+import shkurko.lab.kit.theory.TheoryTopicExits
 import shkurko.lab.kit.theory.TheoryTopicsScreen
-import shkurko.lab.kit.theory.TopicNavigation
 
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
 internal fun Theory.partRoute(topic: TheoryTopic) = partRoute(partOf(topic))
@@ -66,15 +66,15 @@ internal fun TheoryScreen(
                 topic = topic,
                 progress = services.readProgress,
                 experiments = experiments,
-                navigation = TopicNavigation(
-                    onBack = nav::back,
-                    onOpenPart = { nav.showList(theory.partRoute(topic)) },
-                    onOpenNext = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
-                    onOpenPrevious = { previous ->
+                exits = TheoryTopicExits(
+                    back = nav::back,
+                    list = { nav.showList(theory.partRoute(topic)) },
+                    nextTopic = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
+                    previousTopic = { previous ->
                         val lastCard = theory.topicRoute(previous, previous.cards.lastIndex)
                         nav.showNeighbour(lastCard, theory.partRoute(previous))
                     },
-                    onOpenLesson = { number -> nav.open(Route.Lesson(number)) },
+                    lesson = { number -> nav.open(Route.Lesson(number)) },
                 ),
                 menu = menu,
                 rated = feedback.rated(),
