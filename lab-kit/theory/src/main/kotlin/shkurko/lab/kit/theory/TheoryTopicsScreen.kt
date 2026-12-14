@@ -107,24 +107,15 @@ fun TheoryTopicsScreen(
             items(part.topics, key = { it.id }) { topic ->
                 TopicCard(theory.topicNumber(topic), topic, topic.readCount(readIds)) { onOpenTopic(topic) }
             }
-            // Кнопка «дальше»: первая непройденная тема раздела, а если раздел пройден — следующий раздел
-            val nextTopic = part.firstUnreadTopic(readIds)
-            val nextPart = if (nextTopic == null) theory.nextUnreadPart(part, readIds) else null
-            if (nextTopic != null || nextPart != null) {
+            val next = theory.continueFrom(part, readIds)
+            if (next != null) {
                 item {
-                    Button(
-                        onClick = { if (nextTopic != null) onOpenTopic(nextTopic) else nextPart?.let(onOpenPart) },
-                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-                        modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
-                    ) {
-                        Text(
-                            nextTopic?.let { "Продолжить: ${it.title}" }
-                                ?: "Следующий раздел: ${nextPart?.title.orEmpty()}",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
-                        Icon(LabIcons.ChevronRight, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+                    when (next) {
+                        is NextStep.OpenTopic ->
+                            ContinueButton("Продолжить: ${next.topic.title}") { onOpenTopic(next.topic) }
+
+                        is NextStep.OpenPart ->
+                            ContinueButton("Следующий раздел: ${next.part.title}") { onOpenPart(next.part) }
                     }
                 }
             }
@@ -141,6 +132,19 @@ fun TheoryTopicsScreen(
             },
             onDismiss = { confirmReset = false },
         )
+    }
+}
+
+@Composable
+private fun ContinueButton(label: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+        modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
+    ) {
+        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+        Icon(LabIcons.ChevronRight, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
     }
 }
 

@@ -83,13 +83,11 @@ fun TheoryCardsScreen(
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var courseEnd by remember { mutableStateOf(false) }
-    // за последней темой жест открывает финал курса, а кнопка «К темам» — список тем
     val toNext by rememberUpdatedState { byGesture: Boolean ->
-        val next = theory.nextTopic(topic)
-        when {
-            next != null -> onOpenTopic(next)
-            byGesture -> courseEnd = true
-            else -> onBack()
+        when (val after = theory.afterTopic(topic, byGesture)) {
+            is AfterTopic.OpenNext -> onOpenTopic(after.topic)
+            AfterTopic.Finale -> courseEnd = true
+            AfterTopic.TopicList -> onBack()
         }
     }
     val toPrevious by rememberUpdatedState { theory.previousTopic(topic)?.let(onPreviousTopic) ?: onOpenPart() }
@@ -100,7 +98,7 @@ fun TheoryCardsScreen(
     // что на странице: 0 — стартовый экран (на него тоже можно оставить отзыв), дальше — карточки
     val introCard = remember(topic) { theory.introCard(topic) }
     val pageCard: (Int) -> TheoryCard = { page -> reader.card(page) ?: introCard }
-    MarkReadWhileReading(pager, topic, reader, progress)
+    MarkReadWhileReading(pager, reader, progress)
 
     LabScaffold(
         modifier = modifier,
@@ -207,28 +205,15 @@ private fun TopicIntroMenu(
 }
 
 /**
- * Чтение темы: пролистанные карточки засчитываются, место запоминается. Корутина экрана: snapshotFlow превращает
+ * Чтение темы — в [ReadingTracker]. Корутина экрана: snapshotFlow превращает
  * состояние Compose во Flow. currentPage, а не settledPage: при быстрых нажатиях «Далее» пейджер не
  * останавливается на промежуточных карточках, и settledPage их бы пропустил.
  */
 @Composable
-private fun MarkReadWhileReading(
-    pager: PagerState,
-    topic: TheoryTopic,
-    reader: TheoryTopicReader,
-    progress: ReadProgress,
-) {
-    LaunchedEffect(pager, topic) {
-        var previous = pager.currentPage
-        snapshotFlow { pager.currentPage }.collect { page ->
-            reader.cardsToMark(previous, page).forEach(progress::markRead)
-            progress.setLastTopic(topic)
-            if (page > 0) {
-                val place = reader.placeAfter(progress.lastCard(topic), page)
-                progress.setLastCard(topic, topic.cards.first { it.id == place })
-            }
-            previous = page
-        }
+private fun MarkReadWhileReading(pager: PagerState, reader: TheoryTopicReader, progress: ReadProgress) {
+    LaunchedEffect(pager, reader) {
+        val tracker = ReadingTracker(reader, progress, startPage = pager.currentPage)
+        snapshotFlow { pager.currentPage }.collect(tracker::opened)
     }
 }
 
