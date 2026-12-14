@@ -70,6 +70,23 @@ class FeedbackStoreTest {
     }
 
     @Test
+    fun writingReplacesFileInsteadOfTruncatingIt() {
+        val store = FeedbackStore(dir).apply { add(feedback(comment = "a")) }
+        val outbox = File(dir, "feedback_outbox.csv")
+        val before = outbox.readText()
+
+        // файл открыт до записи: подмена не трогает старое содержимое, а запись поверх его бы стёрла —
+        // то же потерял бы телефон, если процесс убьют посреди записи
+        val seenByOpenReader = outbox.reader().use { reader ->
+            store.add(feedback(comment = "b"))
+            reader.readText()
+        }
+
+        assertEquals(before, seenByOpenReader, "старый файл цел, пока новый не записан целиком")
+        assertEquals(listOf("a", "b"), FeedbackStore(dir).apply { load() }.outbox.value.map { it.comment })
+    }
+
+    @Test
     fun forgettingKeysDropsTheirHistoryButKeepsQueue() {
         val card = feedback(comment = "карточка").copy(cardId = "c1")
         val other = feedback(comment = "другая карточка").copy(cardId = "c2")

@@ -1,6 +1,8 @@
 package shkurko.lab.kit.feedback
 
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -64,5 +66,10 @@ class FeedbackStore(dir: File) {
     private fun read(file: File): List<Feedback> =
         if (file.exists()) FeedbackCsv.parse(file.readText()) else emptyList()
 
-    private fun write(file: File, items: List<Feedback>) = file.writeText(FeedbackCsv.document(items))
+    /** Пишем рядом и подменяем: убьют процесс посреди записи — прежний файл цел, неотправленное не пропадёт. */
+    private fun write(file: File, items: List<Feedback>) {
+        val next = File(file.path + ".tmp")
+        next.writeText(FeedbackCsv.document(items))
+        Files.move(next.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    }
 }
