@@ -50,10 +50,14 @@ class Updater(
     }
 
     /** См. [UpdateController.download]; дальше — [install]. */
-    suspend fun download(available: UpdateState.Available) = controller.download(available)
+    suspend fun download(available: UpdateState.Available) {
+        controller.download(available)
+    }
 
     /** Закрыть диалог: вернуться в покой. */
-    fun dismiss() = controller.dismiss()
+    fun dismiss() {
+        controller.dismiss()
+    }
 
     /** Разрешено ли приложению ставить APK; нет — [openInstallPermission]. */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
