@@ -44,9 +44,9 @@ fun StepsBar(
         animationSpec = tween(FINISH_FLASH_MS.toInt() / 2),
         label = "steps",
     )
-    if (total > 20) {
+    if (total > MAX_SEGMENTS) {
         LinearProgressIndicator(
-            progress = { if (done) 1f else (0 until total).count(isDone).toFloat() / total },
+            progress = { doneShare(total, done, isDone) },
             color = doneColor,
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {},
@@ -56,20 +56,21 @@ fun StepsBar(
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(total) { i ->
+            val state = stepState(i, current, done, isDone, isStarted)
             Box(
                 Modifier
                     .weight(1f)
                     .height(4.dp)
                     .clip(CircleShape)
                     .background(
-                        when {
-                            done || i == current -> currentColor
-                            isDone(i) -> doneColor
-                            else -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        when (state) {
+                            StepState.Current -> currentColor
+                            StepState.Done -> doneColor
+                            StepState.Started, StepState.Ahead -> MaterialTheme.colorScheme.surfaceContainerHighest
                         },
                     ),
             ) {
-                if (!done && i != current && isStarted(i)) {
+                if (state == StepState.Started) {
                     Box(Modifier.fillMaxWidth(0.5f).fillMaxHeight().background(doneColor))
                 }
             }
