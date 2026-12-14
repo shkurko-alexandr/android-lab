@@ -69,7 +69,7 @@ class TheoryTopicReader(val topic: TheoryTopic) {
     fun move(forward: Boolean, page: Int): PageMove = pageMove(forward, page, lastPage)
 
     /** Сколько темы прочитано, % — одно число для заголовка, галочек и списка тем. */
-    fun percent(read: Set<String>): Int = topic.readCount(read) * 100 / topic.cards.size
+    fun percent(read: Set<String>): Int = percentOf(topic.readCount(read), topic.cards.size)
 }
 
 /** «1 карточка», «3 карточки», «5 карточек» — по правилам русского языка. */

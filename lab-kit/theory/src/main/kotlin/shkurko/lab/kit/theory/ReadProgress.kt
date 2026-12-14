@@ -81,15 +81,6 @@ class ReadProgress(private val store: ProgressStore) {
     }
 }
 
-fun TheoryTopic.readCount(readIds: Set<String>): Int = cards.count { it.id in readIds }
-
-fun TheoryPart.readCount(readIds: Set<String>): Int = topics.sumOf { it.readCount(readIds) }
-
-/** Сколько всей теории прочитано, % — одно число для заголовка списка разделов и финала курса. */
-fun Theory.percent(readIds: Set<String>): Int = parts.sumOf { it.readCount(readIds) } * 100 / cardCount.coerceAtLeast(1)
-
-fun TheoryTopic.isDone(readIds: Set<String>): Boolean = readCount(readIds) == cards.size
-
 /** Первая непройденная тема раздела. */
 fun TheoryPart.firstUnreadTopic(readIds: Set<String>): TheoryTopic? = topics.firstOrNull { !it.isDone(readIds) }
 

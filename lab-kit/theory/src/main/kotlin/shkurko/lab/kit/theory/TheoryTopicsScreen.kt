@@ -149,7 +149,7 @@ fun TheoryTopicsScreen(
 
 @Composable
 private fun TopicCard(number: Int, topic: TheoryTopic, read: Int, onClick: () -> Unit) {
-    val done = read == topic.cards.size
+    val done = isComplete(read, topic.cards.size)
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -186,11 +186,11 @@ fun ProgressLine(
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         DoneBar(
             fraction = if (total == 0) 0f else read.toFloat() / total,
-            complete = total > 0 && read == total,
+            complete = isComplete(read, total),
             modifier = Modifier.weight(1f),
         )
         fun label(n: Int): String {
-            val p = if (total == 0) 0 else n * 100 / total
+            val p = percentOf(n, total)
             return when {
                 percent -> "$p %"
                 withPercent -> "$n / $total · $p %"

@@ -33,7 +33,7 @@ fun SectionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val complete = done == total
+    val complete = isComplete(done, total)
     Card(
         onClick = onClick,
         modifier = modifier,

@@ -46,10 +46,9 @@ fun TheoryPartsScreen(
     var confirmReset by remember { mutableStateOf(false) }
     val rated = theory.feedbackKeys.any { it in ratedKeys }
 
-    val read = theory.parts.sumOf { it.readCount(readIds) }
-    // освоено = прочитаны все карточки
-    val partsDone = theory.parts.count { it.readCount(readIds) == it.cardCount }
-    val topicsDone = theory.topics.count { it.readCount(readIds) == it.cards.size }
+    val read = theory.readCount(readIds)
+    val partsDone = theory.parts.count { it.isDone(readIds) }
+    val topicsDone = theory.topics.count { it.isDone(readIds) }
 
     LabScaffold(
         modifier = modifier,
@@ -91,7 +90,7 @@ fun TheoryPartsScreen(
                     Stat(
                         "Карточки",
                         read,
-                        theory.parts.sumOf { it.cardCount },
+                        theory.cardCount,
                         Modifier.padding(top = LabTheme.spacing.m),
                     )
                 }

@@ -59,7 +59,7 @@ internal fun PartDots(theory: Theory, part: TheoryPart, readIds: Set<String>, mo
     StepDots(
         count = theory.parts.size,
         current = number,
-        isDone = { theory.parts[it].let { p -> p.readCount(readIds) == p.cardCount } },
+        isDone = { theory.parts[it].isDone(readIds) },
         description = "Раздел " + (number + 1) + " из " + theory.parts.size,
         modifier = modifier,
     )
