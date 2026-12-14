@@ -23,6 +23,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +52,10 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.component.NightThemeButton
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
+/** Название курса на главном — плашкой: по её цвету курсы различают с первого взгляда. */
+@Immutable
+data class HomeTitle(val text: String, val color: Color, val contentColor: Color)
+
 /**
  * Шапка главного. Развёрнута: слева название и под ним плашка версии, справа плитка ночной темы на их высоту.
  * Свёрнута: строка высотой с панель Material — название и значок луны. Между ними — плавно по
@@ -60,18 +65,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LabShellScope.HomeTopBar(
-    state: TopAppBarState,
-    title: String,
-    titleColor: Color,
-    titleContentColor: Color,
-    onResetAll: () -> Unit,
-) {
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    val holdToast = remember { SingleToast() }
-    val buildToast = remember { SingleToast() }
-    val resetAll by rememberUpdatedState(onResetAll)
+internal fun LabShellScope.HomeTopBar(state: TopAppBarState, title: HomeTitle, onResetAll: () -> Unit) {
     val night by services.themeSettings.night.collectAsStateWithLifecycle()
     val fraction = state.collapsedFraction
     val colors = MaterialTheme.colorScheme
@@ -90,77 +84,16 @@ internal fun LabShellScope.HomeTopBar(
         ) {
             Column(Modifier.weight(1f)) {
                 // строка названия — всегда высотой со свёрнутую панель; меняется только шрифт
-                // без ряби и подписи: сброс скрытый, о нём знает владелец; результат видно по плиткам
                 Box(
-                    Modifier.height(COLLAPSED_HEIGHT).pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                val hold = scope.launch {
-                                    holdToConfirm(
-                                        RESET_HOLD_SECONDS,
-                                        onTick = { holdToast.show(context, "Удерживайте для сброса прогресса: $it") },
-                                    ) {
-                                        holdToast.show(context, "Прогресс сброшен")
-                                        resetAll()
-                                    }
-                                }
-                                tryAwaitRelease()
-                                if (hold.isActive) {
-                                    hold.cancel()
-                                    holdToast.cancel()
-                                }
-                            },
-                        )
-                    },
+                    Modifier.height(COLLAPSED_HEIGHT).holdToReset(onResetAll),
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     TitleBadge(
                         title,
-                        titleColor,
-                        titleContentColor,
                         lerp(MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge, fraction),
                     )
                 }
-                // Версия: её высота — то, на сколько шапка сворачивается. Складывается и бледнеет быстрее,
-                // чем едет: к середине прокрутки её уже не видно.
-                Box(
-                    Modifier
-                        .clipToBounds()
-                        .layout { measurable, constraints ->
-                            // полная высота, без предела от ряда: ряд уже учёл свёрнутую часть, и с пределом
-                            // граница сворачивания уменьшалась бы вслед за шапкой — прокрутка не доходила до списка
-                            val placeable = measurable.measure(
-                                constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity),
-                            )
-                            state.heightOffsetLimit = -placeable.height.toFloat()
-                            val height = (placeable.height + state.heightOffset).roundToInt().coerceAtLeast(0)
-                            layout(placeable.width, height) { placeable.place(0, 0) }
-                        }
-                        .graphicsLayer { alpha = (1 - 2 * fraction).coerceIn(0f, 1f) }
-                        .padding(bottom = LabTheme.spacing.l),
-                ) {
-                    // без невидимого запаса до 48 dp: иначе блок выше видимой плашки
-                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
-                        ) {
-                            Plaque(
-                                services.buildInfo.versionName,
-                                enabled = services.updater.enabled,
-                                onClick = { scope.launch { services.updater.check(manual = true) } },
-                            )
-                            buildLabel(services.buildInfo)?.let { build ->
-                                val built = buildTimeLabel(services.buildInfo.buildTime)
-                                Plaque(
-                                    build,
-                                    enabled = built != null,
-                                    onClick = { buildToast.show(context, built.orEmpty()) },
-                                )
-                            }
-                        }
-                    }
-                }
+                Box(Modifier.collapseWith(state).padding(bottom = LabTheme.spacing.l)) { BuildPlaques() }
             }
             // днём выбирать нечего: палитры только у тёмной темы
             if (isSystemInDarkTheme()) {
@@ -178,14 +111,84 @@ internal fun LabShellScope.HomeTopBar(
     }
 }
 
-/** Название курса — плашкой цвета курса (если задан) или обычным текстом. */
+/**
+ * Скрытый сброс прогресса — по удержанию, с отсчётом в тосте. Без ряби и подписи: о нём знает владелец, результат видно
+ * по плиткам.
+ */
 @Composable
-private fun TitleBadge(title: String, titleColor: Color, titleContentColor: Color, style: TextStyle) {
-    if (titleColor == Color.Unspecified) {
-        Text(title, style = style)
-    } else {
-        Surface(shape = MaterialTheme.shapes.small, color = titleColor, contentColor = titleContentColor) {
-            Text(title, style = style, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+private fun Modifier.holdToReset(onReset: () -> Unit): Modifier {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val toast = remember { SingleToast() }
+    val reset by rememberUpdatedState(onReset)
+    return pointerInput(Unit) {
+        detectTapGestures(
+            onPress = {
+                val hold = scope.launch {
+                    holdToConfirm(
+                        RESET_HOLD_SECONDS,
+                        onTick = { toast.show(context, "Удерживайте для сброса прогресса: $it") },
+                    ) {
+                        toast.show(context, "Прогресс сброшен")
+                        reset()
+                    }
+                }
+                tryAwaitRelease()
+                if (hold.isActive) {
+                    hold.cancel()
+                    toast.cancel()
+                }
+            },
+        )
+    }
+}
+
+/** Название курса — плашкой цвета курса. */
+@Composable
+private fun TitleBadge(title: HomeTitle, style: TextStyle) {
+    Surface(shape = MaterialTheme.shapes.small, color = title.color, contentColor = title.contentColor) {
+        Text(title.text, style = style, modifier = Modifier.padding(horizontal = LabTheme.spacing.s))
+    }
+}
+
+/**
+ * Часть шапки, которая складывается при прокрутке: её высота — то, на сколько шапка сворачивается. Бледнеет быстрее,
+ * чем едет: к середине прокрутки её уже не видно.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.collapseWith(state: TopAppBarState): Modifier = this
+    .clipToBounds()
+    .layout { measurable, constraints ->
+        // полная высота, без предела от ряда: ряд уже учёл свёрнутую часть, и с пределом
+        // граница сворачивания уменьшалась бы вслед за шапкой — прокрутка не доходила до списка
+        val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+        state.heightOffsetLimit = -placeable.height.toFloat()
+        val height = (placeable.height + state.heightOffset).roundToInt().coerceAtLeast(0)
+        layout(placeable.width, height) { placeable.place(0, 0) }
+    }
+    .graphicsLayer { alpha = (1 - 2 * state.collapsedFraction).coerceIn(0f, 1f) }
+
+/** Версия (тап — проверить обновления) и в debug — сборка (тап — когда собрана). */
+@Composable
+private fun LabShellScope.BuildPlaques() {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val toast = remember { SingleToast() }
+    // без невидимого запаса до 48 dp: иначе блок выше видимой плашки
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
+        ) {
+            Plaque(
+                services.buildInfo.versionName,
+                enabled = services.updater.enabled,
+                onClick = { scope.launch { services.updater.check(manual = true) } },
+            )
+            buildLabel(services.buildInfo)?.let { build ->
+                val built = buildTimeLabel(services.buildInfo.buildTime)
+                Plaque(build, enabled = built != null, onClick = { toast.show(context, built.orEmpty()) })
+            }
         }
     }
 }

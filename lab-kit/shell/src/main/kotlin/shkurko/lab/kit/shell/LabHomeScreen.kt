@@ -23,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,15 +48,12 @@ import shkurko.lab.kit.theory.resumePlace
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabShellScope.LabHomeScreen(
-    title: String,
+    title: HomeTitle,
     theory: Theory,
     /** Что в теории — одной короткой строкой («Карточки по Jetpack Compose»), до ~26 символов: на 393 dp длиннее
      *  переносится. */
     theoryHint: String,
-    /** Название плашкой, как версия: фон и цвет текста из темы курса; не задан — обычный текст. */
     modifier: Modifier = Modifier,
-    titleColor: Color = Color.Unspecified,
-    titleContentColor: Color = Color.Unspecified,
     theoryIcon: Painter = LabIcons.Book,
     onResetProgress: () -> Unit = {},
     before: LazyListScope.() -> Unit = {},
@@ -77,7 +73,7 @@ fun LabShellScope.LabHomeScreen(
     Scaffold(
         modifier = modifier.nestedScroll(collapse.nestedScrollConnection),
         topBar = {
-            HomeTopBar(collapse.state, title, titleColor, titleContentColor) {
+            HomeTopBar(collapse.state, title) {
                 services.readProgress.resetAll()
                 forgetAllFeedback()
                 onResetProgress()
