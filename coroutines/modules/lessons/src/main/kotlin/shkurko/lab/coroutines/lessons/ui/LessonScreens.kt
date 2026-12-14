@@ -20,8 +20,6 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
-import shkurko.lab.coroutines.core.engine.ui.NightChoice
-import shkurko.lab.coroutines.core.engine.ui.TopicExits
 import shkurko.lab.coroutines.core.engine.ui.TopicSection
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
@@ -33,7 +31,9 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
+import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.SectionIntro
+import shkurko.lab.kit.designsystem.component.TopicExits
 import shkurko.lab.kit.shell.LabNavigator
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -104,13 +104,16 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
         exits = TopicExits(
             back = nav::back,
             list = { nav.showList(moduleRoute(lesson)) },
-            home = { nav.backTo(Route.Home) },
             nextTopic = lessons.getOrNull(index + 1)?.let { next -> { showLesson(next) } },
             previousTopic = lessons.getOrNull(index - 1)?.let { previous ->
                 { showLesson(previous, previous.steps.lastIndex) }
             },
         ),
-        night = NightChoice(night, services.themeSettings::setNight),
+        menu = ScreenMenu(
+            onHome = { nav.backTo(Route.Home) },
+            nightPalette = night,
+            onNightPalette = services.themeSettings::setNight,
+        ),
         onReset = { forgetFeedback(lesson.feedbackKeys) },
         onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
         initialStep = step,

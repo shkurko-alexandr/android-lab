@@ -52,7 +52,9 @@ import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.PageNumber
+import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.StartPageBar
+import shkurko.lab.kit.designsystem.component.TopicExits
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.pagePadding
 import shkurko.lab.kit.designsystem.component.pageSpacing
@@ -81,7 +83,7 @@ fun ExperimentsScreen(
     feed: LessonFeed,
     progress: ExperimentProgress,
     exits: TopicExits,
-    night: NightChoice,
+    menu: ScreenMenu,
     onReset: () -> Unit,
     onPageShow: (TopicPage) -> Unit,
     modifier: Modifier = Modifier,
@@ -126,11 +128,11 @@ fun ExperimentsScreen(
         onBack = exits.back,
         actions = {
             when (page) {
-                TopicPage.Intro -> IntroTopBarActions(exits.home, night, topicProgress.anyStarted) {
+                TopicPage.Intro -> IntroTopBarActions(menu, topicProgress.anyStarted) {
                     confirmReset = true
                 }
 
-                is TopicPage.Experiment, is TopicPage.Card -> ExperimentTopBarActions(exits.home) {
+                is TopicPage.Experiment, is TopicPage.Card -> ExperimentTopBarActions(menu.onHome) {
                     if (landscape) ProgressCounter(topicProgress)
                 }
             }

@@ -37,6 +37,7 @@ import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
+import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

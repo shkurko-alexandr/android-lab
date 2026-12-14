@@ -17,6 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import shkurko.lab.kit.designsystem.component.ScreenMenu
+import shkurko.lab.kit.designsystem.component.TopicExits
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
@@ -79,13 +81,13 @@ class TheoryCardsScreenTest {
                     topic = topic,
                     progress = progress,
                     experiments = ExperimentCatalog.None,
-                    exits = TheoryTopicExits(
+                    exits = TopicExits(
                         back = {},
                         list = {},
-                        nextTopic = { openedTopic = it },
-                        previousTopic = { previousTopic = it },
-                        lesson = {},
+                        nextTopic = theory.nextTopic(topic)?.let { { openedTopic = it } },
+                        previousTopic = theory.previousTopic(topic)?.let { { previousTopic = it } },
                     ),
+                    onOpenLesson = {},
                     menu = ScreenMenu(
                         onHome = { wentHome = true },
                         nightPalette = NightPalette.Default,

@@ -33,8 +33,10 @@ import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PageNumber
+import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
+import shkurko.lab.kit.designsystem.component.TopicExits
 import shkurko.lab.kit.designsystem.component.isForwardTap
 import shkurko.lab.kit.designsystem.component.pagePadding
 import shkurko.lab.kit.designsystem.component.pageSpacing
@@ -58,7 +60,8 @@ fun TheoryCardsScreen(
     topic: TheoryTopic,
     progress: ReadProgress,
     experiments: ExperimentCatalog,
-    exits: TheoryTopicExits,
+    exits: TopicExits,
+    onOpenLesson: (number: Int) -> Unit,
     menu: ScreenMenu,
     rated: RatedFeedback,
     feedback: @Composable (TheoryCard) -> Unit,
@@ -71,16 +74,8 @@ fun TheoryCardsScreen(
     val pager = rememberPagerState(initialPage = reader.initialPage(initialCard), pageCount = { reader.lastPage + 1 })
     val scope = rememberCoroutineScope()
     var courseEnd by remember { mutableStateOf(false) }
-    val toNext by rememberUpdatedState { byGesture: Boolean ->
-        when (val after = theory.afterTopic(topic, byGesture)) {
-            is AfterTopic.OpenNext -> exits.nextTopic(after.topic)
-            AfterTopic.Finale -> courseEnd = true
-            AfterTopic.TopicList -> exits.back()
-        }
-    }
-    val toPrevious by rememberUpdatedState {
-        theory.previousTopic(topic)?.let(exits.previousTopic) ?: exits.list()
-    }
+    val toNext by rememberUpdatedState { byGesture: Boolean -> exits.afterLastCard(byGesture) { courseEnd = true } }
+    val toPrevious by rememberUpdatedState { exits.toPrevious(atStart = exits.list) }
     val state = remember(topic, pager) {
         TheoryCardsScreenState(pager, reader, scope, toPreviousTopic = { toPrevious() }, toNextTopic = { toNext(it) })
     }
@@ -135,7 +130,7 @@ fun TheoryCardsScreen(
                             topic.cards[page - 1],
                             onShowAnswer = progress::markRead,
                             experiments = experiments,
-                            onOpenExperiments = exits.lesson,
+                            onOpenExperiments = onOpenLesson,
                         )
                         PageNumber(
                             "${theory.topicNumber(topic)}.$page",
@@ -148,7 +143,7 @@ fun TheoryCardsScreen(
             CardsBottomBar(
                 state = state,
                 startLabel = reader.startAction(readIds).label,
-                hasNextTopic = theory.nextTopic(topic) != null,
+                hasNextTopic = exits.nextTopic != null,
                 onOpenPart = exits.list,
                 onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
                 feedback = { feedback(pageCard(state.page)) },

@@ -2,15 +2,15 @@ package shkurko.lab.kit.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import shkurko.lab.kit.designsystem.component.ScreenMenu
+import shkurko.lab.kit.designsystem.component.TopicExits
 import shkurko.lab.kit.designsystem.theme.NightPalette
 import shkurko.lab.kit.theory.ExperimentCatalog
-import shkurko.lab.kit.theory.ScreenMenu
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCardsScreen
 import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.TheoryTopicExits
 import shkurko.lab.kit.theory.TheoryTopicsScreen
 
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
@@ -66,16 +66,18 @@ internal fun TheoryScreen(
                 topic = topic,
                 progress = services.readProgress,
                 experiments = experiments,
-                exits = TheoryTopicExits(
+                exits = TopicExits(
                     back = nav::back,
                     list = { nav.showList(theory.partRoute(topic)) },
-                    nextTopic = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
-                    previousTopic = { previous ->
-                        val lastCard = theory.topicRoute(previous, previous.cards.lastIndex)
-                        nav.showNeighbour(lastCard, theory.partRoute(previous))
+                    nextTopic = theory.nextTopic(topic)?.let { next ->
+                        { nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) }
                     },
-                    lesson = { number -> nav.open(Route.Lesson(number)) },
+                    previousTopic = theory.previousTopic(topic)?.let { previous ->
+                        val lastCard = theory.topicRoute(previous, previous.cards.lastIndex)
+                        ({ nav.showNeighbour(lastCard, theory.partRoute(previous)) })
+                    },
                 ),
+                onOpenLesson = { number -> nav.open(Route.Lesson(number)) },
                 menu = menu,
                 rated = feedback.rated(),
                 feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },

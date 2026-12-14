@@ -3,6 +3,7 @@ package shkurko.lab.kit.theory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
+import shkurko.lab.kit.designsystem.component.TopicExits
 
 /** Куда ведут кнопка под списком тем раздела и «дальше» с последней карточки темы. */
 class NextStepTest {
@@ -29,15 +30,27 @@ class NextStepTest {
         assertNull(testTheory.continueFrom(partA, a1.allIds + a2.allIds + b1.allIds))
     }
 
-    @Test
-    fun lastCardLeadsToNextTopicByGestureAndByButton() {
-        assertEquals(AfterTopic.OpenNext(a2), testTheory.afterTopic(a1, byGesture = true))
-        assertEquals(AfterTopic.OpenNext(a2), testTheory.afterTopic(a1, byGesture = false))
+    private fun leaveLastCard(hasNext: Boolean, byGesture: Boolean): List<String> {
+        val log = mutableListOf<String>()
+        val exits = TopicExits(
+            back = { log += "back" },
+            list = { log += "list" },
+            nextTopic = if (hasNext) ({ log += "next" }) else null,
+            previousTopic = null,
+        )
+        exits.afterLastCard(byGesture) { log += "finale" }
+        return log
     }
 
     @Test
-    fun lastTopicEndsWithFinaleByGestureAndTopicListByButton() {
-        assertEquals(AfterTopic.Finale, testTheory.afterTopic(b1, byGesture = true))
-        assertEquals(AfterTopic.TopicList, testTheory.afterTopic(b1, byGesture = false))
+    fun lastCardLeadsToNextTopicByGestureAndByButton() {
+        assertEquals(listOf("next"), leaveLastCard(hasNext = true, byGesture = true))
+        assertEquals(listOf("next"), leaveLastCard(hasNext = true, byGesture = false))
+    }
+
+    @Test
+    fun lastTopicEndsWithFinaleByGestureAndLeavesTopicByButton() {
+        assertEquals(listOf("finale"), leaveLastCard(hasNext = false, byGesture = true))
+        assertEquals(listOf("back"), leaveLastCard(hasNext = false, byGesture = false))
     }
 }

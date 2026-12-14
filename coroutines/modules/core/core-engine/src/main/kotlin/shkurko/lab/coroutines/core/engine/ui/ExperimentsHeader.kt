@@ -22,9 +22,9 @@ import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
+import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.StepsBar
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Путь в шапке: [section] — модуль, ведёт к списку его уроков; на стартовом экране тема — в названии,
@@ -42,21 +42,17 @@ internal fun TopicPath(
     PathLine(if (page == TopicPage.Intro) crumbs else crumbs + Crumb(topic.title, toTopic))
 }
 
-/** Ночная тема в меню «⋮»: [palette] — какая сейчас, [onSelect] — выбрать другую. */
-class NightChoice(val palette: NightPalette, val onSelect: (NightPalette) -> Unit)
-
 /** Шапка стартового экрана: на главный и редкие действия — как в теме теории. */
 @Composable
 internal fun IntroTopBarActions(
-    onHome: (() -> Unit)?,
-    night: NightChoice,
+    menu: ScreenMenu,
     resetEnabled: Boolean,
     onReset: () -> Unit,
 ) {
-    HomeButton(onHome)
+    HomeButton(menu.onHome)
     OverflowMenu(
-        night.palette,
-        night.onSelect,
+        menu.nightPalette,
+        menu.onNightPalette,
         resetLabel = LessonLabels.RESET,
         onReset = onReset,
         resetEnabled = resetEnabled,
