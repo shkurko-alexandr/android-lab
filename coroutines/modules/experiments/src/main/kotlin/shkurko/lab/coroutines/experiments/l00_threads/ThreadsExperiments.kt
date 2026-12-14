@@ -8,7 +8,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 
-// Урок 0: опыты на обычных потоках — для уроков до корутин, в «Опытах» их нет. Что изучаем — в Threads.kt.
+// Урок 0: опыты на обычных потоках — для уроков до корутин. Что изучаем — в Threads.kt.
 
 val threadsExperiments = ExperimentTopic(
     number = 0,

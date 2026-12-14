@@ -66,7 +66,7 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
         item {
             MenuCard(
                 title = "Справочник",
-                subtitle = "Понятия, опыты, вопросы\nВсё — со ссылкой на урок",
+                subtitle = "Понятия, опыты, сокращения\nВсё — со ссылкой на урок",
                 leading = {
                     Icon(LabIcons.Book, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 },

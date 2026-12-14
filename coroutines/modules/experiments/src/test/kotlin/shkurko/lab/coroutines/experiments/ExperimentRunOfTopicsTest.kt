@@ -42,6 +42,7 @@ import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
 import shkurko.lab.coroutines.core.engine.ui.shownLogLines
+import shkurko.lab.coroutines.experiments.l00_threads.threadsExperiments
 
 /**
  * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки.
@@ -403,7 +404,7 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun startWindowFitsExperimentSoScaleDoesNotGrowAndHasNoBigEmptyTail() {
-        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+        val wrong = virtualTimeTopics.flatMap { topic ->
             topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { experiment ->
                 val timeline = experiment.timeline
                 // хронологию задаёт пользователь — её длину опыт не знает
@@ -439,7 +440,7 @@ class ExperimentRunOfTopicsTest {
         // засечка 3 dp — геометрия в dp, как рисует TrackRow.
         val metrics = TrackMetrics(minBarPx = 3f, markPx = 14f, gapPx = 2f)
         val widthPx = 393f - 124f - 32f
-        val wrong = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+        val wrong = virtualTimeTopics.flatMap { topic ->
             topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
                 .flatMap { experiment ->
                     val timeline = experiment.timeline!!
@@ -557,6 +558,9 @@ class ExperimentRunOfTopicsTest {
     }
 
     private companion object {
+        /** Темы, чьи опыты идут на виртуальном времени: без телефона и без опытов на обычных потоках. */
+        private val virtualTimeTopics = experimentTopics.filterNot { it.needsDevice || it == threadsExperiments }
+
         /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
         fun screenEnv(scope: CoroutineScope, tracer: Tracer): ExperimentEnv {
             val owner = object : LifecycleOwner {
@@ -642,7 +646,7 @@ class ExperimentRunOfTopicsTest {
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
-            val runs = experimentTopics.filterNot { it.needsDevice }.flatMap { topic ->
+            val runs = virtualTimeTopics.flatMap { topic ->
                 topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).flatMap { experiment ->
                     val orders = if (experiment.timeline?.mode == TimelineMode.CHRONOLOGY) {
                         listOf(experiment.steps.indices.toList())

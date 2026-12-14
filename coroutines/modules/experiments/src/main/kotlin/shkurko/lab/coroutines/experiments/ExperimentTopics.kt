@@ -23,8 +23,9 @@ import shkurko.lab.coroutines.experiments.l19_work.workExperiments
 import shkurko.lab.coroutines.experiments.l20_testing.testingExperiments
 import shkurko.lab.coroutines.experiments.l21_no_threads.noThreadsExperiments
 
-/** Готовые темы опытов — в порядке изучения. */
+/** Все темы опытов; в каком порядке их проходят, задают уроки. */
 val experimentTopics: List<ExperimentTopic> = listOf(
+    threadsExperiments,
     suspendExperiments,
     buildersExperiments,
     contextExperiments,
@@ -47,17 +48,5 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     noThreadsExperiments,
 )
 
-/**
- * Темы опытов только для уроков (раздел «Уроки», эксперимент) — в «Опытах» их нет: опыты на обычных потоках для
- * уроков до корутин.
- */
-val lessonOnlyTopics: List<ExperimentTopic> = listOf(threadsExperiments)
-
-/**
- * Тема опытов по номеру — из «Опытов» или только для уроков: так её ищет лента урока. Списку «Опытов» и ссылкам
- * с карточек — только [experimentTopics].
- */
-fun experimentTopic(number: Int): ExperimentTopic = (experimentTopics + lessonOnlyTopics).first { it.number == number }
-
-/** Название темы опытов по номеру. */
-fun topicTitle(number: Int): String? = experimentTopics.firstOrNull { it.number == number }?.title
+/** Тема опытов по номеру: так её ищет лента урока. */
+fun experimentTopic(number: Int): ExperimentTopic = experimentTopics.first { it.number == number }

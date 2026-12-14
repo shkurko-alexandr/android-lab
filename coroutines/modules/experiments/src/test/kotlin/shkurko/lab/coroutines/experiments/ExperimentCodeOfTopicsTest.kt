@@ -46,7 +46,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun everyExperimentHasCodeForEveryStep() {
-        (experimentTopics + lessonOnlyTopics).forEach { topic ->
+        experimentTopics.forEach { topic ->
             val extracted = ExperimentCode.extract(sources(topic).experiments).associateBy { it.id }
             val experiments = experiments(topic)
             assertEquals(
@@ -70,7 +70,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun appReadsCodeWhereBuildPutsIt() {
-        (experimentTopics + lessonOnlyTopics).forEach { topic ->
+        experimentTopics.forEach { topic ->
             experiments(topic).forEach { assertEquals(assetPath(topic.number, it.id), topic.codeAsset(it)) }
         }
     }
@@ -86,7 +86,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun codeLinesFitScreenWidth() {
-        val tooLong = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val tooLong = experimentTopics.flatMap { topic ->
             codes(topic).filterNot { (id, _) -> "${topic.number}.$id" in widthDebt }.flatMap { (id, code) ->
                 compactIndent(code).lines().filter { it.length > ExperimentCode.WIDTH }
                     .map { "тема ${topic.number}, $id: ${it.length} › $it" }
@@ -97,7 +97,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun coroutineNamesFitLogColumn() {
-        val long = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val long = experimentTopics.flatMap { topic ->
             codes(topic).flatMap { (id, code) ->
                 // `${i + 1}` в имени — одна цифра
                 nameCall.findAll(code).map { it.groupValues[1].replace(nameTemplate, "1") }
@@ -110,7 +110,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun descriptionsAreShortEnoughToKeepCodeOnScreen() {
-        val long = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val long = experimentTopics.flatMap { topic ->
             experiments(topic).filter { it.description.length > Experiment.DESCRIPTION_MAX }
                 .map { "тема ${topic.number}, ${it.id}: ${it.description.length}" }
         }
@@ -119,7 +119,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun experimentHasAtMostTwoSteps() {
-        val many = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val many = experimentTopics.flatMap { topic ->
             experiments(topic).filter { it.steps.size > Experiment.STEPS_MAX }
                 .map { "тема ${topic.number}, ${it.id}: ${it.steps.joinToString { a -> a.label }}" }
         }
@@ -128,7 +128,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun stepLabelsFitButtonInOneLine() {
-        val long = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val long = experimentTopics.flatMap { topic ->
             experiments(topic).flatMap { it.steps }.filter { it.label.length > ExperimentStep.LABEL_MAX }
                 .map { "тема ${topic.number}: «${it.label}»" }
         }
@@ -137,7 +137,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun titlesFitHeaderAndIdsAreUnique() {
-        (experimentTopics + lessonOnlyTopics).forEach { topic ->
+        experimentTopics.forEach { topic ->
             val experiments = experiments(topic)
             experiments.forEach {
                 assertTrue(
@@ -157,7 +157,7 @@ class ExperimentCodeOfTopicsTest {
 
     @Test
     fun studiedFunctionsKeepBodyWrappedAfterEquals() {
-        val cut = (experimentTopics + lessonOnlyTopics).flatMap { topic ->
+        val cut = experimentTopics.flatMap { topic ->
             val source = sources(topic)
             ExperimentCode.extract(source.experiments).flatMap { experiment ->
                 ExperimentCode.studied(experiment.bodies.joinToString("\n"), listOf(source.studied, source.experiments))

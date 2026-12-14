@@ -17,7 +17,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":lessons")) // Уроки · Beta; через него — :experiments
+    implementation(project(":lessons")) // Уроки; через него — :experiments
     implementation(project(":theory-content")) // тексты карточек; механика — shkurko.lab:theory через api
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

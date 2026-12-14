@@ -12,6 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import shkurko.lab.coroutines.lessons.content.LessonCatalog
@@ -42,7 +43,7 @@ object ReferenceRoutes {
  */
 @Composable
 fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
-    val concepts = conceptIndex(lessons).size
+    val concepts = remember { conceptIndex(lessons).size }
     val experiments = lessons.sumOf { it.topic.experimentIds.size }
     val items = listOf(
         ReferenceItem(
