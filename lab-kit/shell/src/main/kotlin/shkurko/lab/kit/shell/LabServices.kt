@@ -23,9 +23,9 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
     /** Конфиг курса с Диска: откуда брать обновления (docs/product/specs/updates.md). */
-    val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
+    internal val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
 
-    val updater = Updater(
+    internal val updater = Updater(
         context = app,
         enabled = buildInfo.configFolder.isNotBlank(),
         folder = {
@@ -38,7 +38,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     )
 
     /** Статус прочтения карточек теории. */
-    val readProgress: ReadProgress by lazy { ReadProgress(app) }
+    internal val readProgress: ReadProgress by lazy { ReadProgress(app) }
 
     /**
      * Scope приложения: работа, которая должна пережить экран (отправка отзывов).
@@ -47,10 +47,10 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     @Suppress("InjectDispatcher") // корень сборки сервисов: диспетчер выбирают здесь
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("app"))
 
-    val feedbackUser: FeedbackUser by lazy { FeedbackUser(app) }
+    internal val feedbackUser: FeedbackUser by lazy { FeedbackUser(app) }
 
     /** Отзывы: очередь в файлах приложения и отправка в Google-таблицу (docs/setup/FEEDBACK.md). */
-    val feedback: FeedbackOutbox by lazy {
+    internal val feedback: FeedbackOutbox by lazy {
         FeedbackOutbox(
             store = FeedbackStore(app.filesDir),
             sender = buildInfo.feedbackUrl.takeIf { it.isNotBlank() }?.let(::SheetsFeedbackSender),
@@ -61,7 +61,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
      * Прочитать отзывы с диска и отправить не ушедшие в прошлый раз (не было сети). Вызывает LabApplication.onCreate.
      * На старте сеть может быть ещё не готова — поэтому очередь досылается и каждый раз, когда появился интернет.
      */
-    fun start() {
+    internal fun start() {
         appScope.launch(CoroutineName("feedback-flush")) {
             feedback.load()
             feedback.flush()
@@ -70,7 +70,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     }
 
     /** Отправить очередь отзывов в scope приложения: «Отправить сейчас» на главном и появление сети. */
-    fun sendFeedbackNow() {
+    internal fun sendFeedbackNow() {
         appScope.launch(CoroutineName("feedback-flush")) { feedback.flush() }
     }
 }

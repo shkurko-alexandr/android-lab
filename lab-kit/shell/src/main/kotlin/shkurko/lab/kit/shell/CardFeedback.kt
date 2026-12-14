@@ -10,15 +10,15 @@ import shkurko.lab.kit.theory.hasCode
 import shkurko.lab.kit.theory.introCardId
 
 /** Кто оставил отзыв — то, что из [FeedbackUser] уходит в строку таблицы. */
-data class FeedbackAuthor(val name: String, val installId: String, val device: String, val android: String)
+internal data class FeedbackAuthor(val name: String, val installId: String, val device: String, val android: String)
 
-val FeedbackUser.author: FeedbackAuthor get() = FeedbackAuthor(name.value, installId, device, android)
+internal val FeedbackUser.author: FeedbackAuthor get() = FeedbackAuthor(name.value, installId, device, android)
 
 /**
  * Отзыв о карточке теории [card] или стартовом экране её темы (`intro:<тема>`). Раздел и тема — кодами, а не
  * названиями: переименование не рвёт историю; текст карточки — снимком на момент отзыва.
  */
-fun Theory.feedbackSubject(card: TheoryCard): FeedbackSubject {
+internal fun Theory.feedbackSubject(card: TheoryCard): FeedbackSubject {
     val (topic, _) = checkNotNull(findCard(card.id)) { "нет карточки ${card.id}" }
     val intro = card.id == topic.introCardId
     val number = "$letter.${checkNotNull(cardNumber(card.id))}"

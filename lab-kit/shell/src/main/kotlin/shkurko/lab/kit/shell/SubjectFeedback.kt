@@ -108,7 +108,12 @@ data class FeedbackSubject(
     /** Ключ черновика и оценки — как [Feedback.key] у отправленного отзыва. */
     val key: String get() = Feedback.key(kind, topic, id)
 
-    fun feedback(draft: FeedbackDraft, author: FeedbackAuthor, appVersion: String, timestamp: String) = Feedback(
+    internal fun feedback(
+        draft: FeedbackDraft,
+        author: FeedbackAuthor,
+        appVersion: String,
+        timestamp: String,
+    ) = Feedback(
         timestamp = timestamp,
         appVersion = appVersion,
         user = author.name,

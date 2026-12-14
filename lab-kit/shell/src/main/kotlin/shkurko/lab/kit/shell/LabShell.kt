@@ -32,7 +32,7 @@ import shkurko.lab.kit.updater.UpdateDialog
 class LabShellScope internal constructor(
     val nav: LabNavigator,
     val services: LabServices,
-    val editUserName: () -> Unit,
+    internal val editUserName: () -> Unit,
     val feedbackButton: @Composable (FeedbackSubject) -> Unit,
     val forgetFeedback: (keys: Set<String>) -> Unit,
     internal val forgetAllFeedback: () -> Unit,
@@ -44,11 +44,11 @@ class LabShellScope internal constructor(
  * [experiments] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
  */
 @Composable
-fun LabShell(
+internal fun LabShell(
     theory: Theory,
     services: LabServices,
-    experiments: ExperimentCatalog = ExperimentCatalog.None,
-    search: List<SearchSection> = listOf(theory.searchSection()),
+    experiments: ExperimentCatalog,
+    search: List<SearchSection>,
     routes: @Composable LabShellScope.(route: Route.OfCourse) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).

@@ -16,7 +16,7 @@ android {
 dependencies {
     api(project(":theory"))
     api(project(":feedback"))
-    api(project(":updater"))
+    implementation(project(":updater"))
     implementation(project(":config"))
     api(libs.androidx.navigation3.runtime) // Route — NavKey: курс рисует свои экраны по маршрутам
     implementation(libs.androidx.navigation3.ui)

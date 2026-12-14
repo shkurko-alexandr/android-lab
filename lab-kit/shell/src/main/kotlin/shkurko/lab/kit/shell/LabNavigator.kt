@@ -18,10 +18,10 @@ import kotlinx.serialization.serializer
  * начнётся с первой непрочитанной карточки, а не со старой. Теория: Theory → Part → Topic; поиск — Search → Topic.
  */
 class LabNavigator internal constructor(internal val backStack: MutableList<Route>) {
-    val route: Route get() = backStack.last()
-    val canGoBack: Boolean get() = backStack.size > 1
+    private val route: Route get() = backStack.last()
+    private val canGoBack: Boolean get() = backStack.size > 1
 
-    operator fun contains(route: Route): Boolean = route in backStack
+    private operator fun contains(route: Route): Boolean = route in backStack
 
     fun open(route: Route) {
         backStack += route
@@ -43,7 +43,7 @@ class LabNavigator internal constructor(internal val backStack: MutableList<Rout
     }
 
     /** [screen] вместо текущего: «назад» ведёт туда же, куда вёл из прежнего, и стек не растёт. */
-    fun replace(screen: Route) {
+    internal fun replace(screen: Route) {
         back()
         open(screen)
     }
@@ -61,8 +61,8 @@ class LabNavigator internal constructor(internal val backStack: MutableList<Rout
 }
 
 @Composable
-fun rememberLabNavigator(start: Route = Route.Home): LabNavigator {
-    val backStack = rememberSaveable(saver = backStackSaver(start)) { mutableStateListOf(start) }
+internal fun rememberLabNavigator(): LabNavigator {
+    val backStack = rememberSaveable(saver = backStackSaver) { mutableStateListOf(Route.Home) }
     return remember(backStack) { LabNavigator(backStack) }
 }
 
@@ -70,11 +70,11 @@ fun rememberLabNavigator(start: Route = Route.Home): LabNavigator {
  * Стек сохраняется ключами Navigation 3 (`@Serializable`). Не `rememberNavBackStack`: экран, которого новая версия
  * не знает (стек сохранила старая), он не прочитал бы и уронил приложение — здесь такой ключ пропускается.
  */
-private fun backStackSaver(start: Route) = listSaver<SnapshotStateList<Route>, SavedState>(
+private val backStackSaver = listSaver<SnapshotStateList<Route>, SavedState>(
     save = { stack -> stack.map { encodeToSavedState(serializer<Route>(), it) } },
     restore = { saved ->
         saved.mapNotNull { runCatching { decodeFromSavedState(serializer<Route>(), it) }.getOrNull() }
-            .ifEmpty { listOf(start) }
+            .ifEmpty { listOf(Route.Home) }
             .toMutableStateList()
     },
 )
