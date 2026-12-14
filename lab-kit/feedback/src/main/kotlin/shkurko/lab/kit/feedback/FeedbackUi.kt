@@ -109,10 +109,10 @@ fun FeedbackSheet(
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-            PartRating(textLabel, textRating) { textRating = it }
-            if (hasAnalogy) PartRating("Аналогия", analogyRating) { analogyRating = it }
-            if (hasCode) PartRating("Код", codeRating) { codeRating = it }
-            if (hasTrace) PartRating("Таймлайн и лог", traceRating) { traceRating = it }
+            RatingSlider(textLabel, textRating) { textRating = it }
+            if (hasAnalogy) RatingSlider("Аналогия", analogyRating) { analogyRating = it }
+            if (hasCode) RatingSlider("Код", codeRating) { codeRating = it }
+            if (hasTrace) RatingSlider("Таймлайн и лог", traceRating) { traceRating = it }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },
@@ -139,7 +139,7 @@ fun FeedbackSheet(
  */
 @OptIn(ExperimentalMaterial3Api::class) // слоты thumb и track у Slider — чтобы сделать его меньше
 @Composable
-private fun PartRating(label: String, value: Int, onChange: (Int) -> Unit) {
+private fun RatingSlider(label: String, value: Int, onChange: (Int) -> Unit) {
     val rated = value > 0
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

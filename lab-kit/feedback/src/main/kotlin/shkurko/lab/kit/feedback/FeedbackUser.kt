@@ -29,9 +29,10 @@ class FeedbackUser(context: Context) {
     val android: String = "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})"
 
     fun saveName(name: String) {
-        this.name.value = name.trim()
+        val trimmed = name.trim()
+        this.name.value = trimmed
         prefs.edit {
-            putString(KEY_NAME, name.trim())
+            putString(KEY_NAME, trimmed)
             putBoolean(KEY_ASKED, true)
         }
     }

@@ -32,7 +32,7 @@ data class Feedback(
     val number: String = "",
 ) {
     /** Значения в порядке [COLUMNS]. Нет оценки части — пустая ячейка. */
-    fun values(): List<String> =
+    internal fun values(): List<String> =
         listOf(timestamp, appVersion, user, installId, device, android, kind.id, part, topic, cardId, number) +
             listOf(parts.text, parts.analogy, parts.code, parts.trace).map { it?.toString().orEmpty() } +
             listOf(comment, cardText)
@@ -45,13 +45,13 @@ data class Feedback(
             if (kind == FeedbackKind.Theory) id else "${kind.id}:$topic/$id"
 
         /** Названия колонок: Apps Script пишет по ним, новых колонок он добавляет сам (docs/setup/FEEDBACK.md). */
-        val COLUMNS = listOf(
+        internal val COLUMNS = listOf(
             "timestamp", "appVersion", "user", "installId", "device", "android", "kind", "part", "topic", "cardId",
             "number", "textRating", "analogyRating", "codeRating", "traceRating", "comment", "cardText",
         )
 
         /** Строка CSV по названиям колонок → отзыв: порядок столбцов в файле не важен. */
-        fun fromColumns(row: Map<String, String>): Feedback {
+        internal fun fromColumns(row: Map<String, String>): Feedback {
             fun get(name: String) = row[name].orEmpty()
             fun rating(name: String) = row[name]?.toIntOrNull()
             return Feedback(
@@ -84,12 +84,7 @@ data class Feedback(
  * [trace] — таймлайн и лог, есть только у опыта CRL.
  */
 data class PartRatings(val text: Int? = null, val analogy: Int? = null, val code: Int? = null, val trace: Int? = null) {
-    private val given get() = listOfNotNull(text, analogy, code, trace)
-
-    val isEmpty: Boolean get() = given.isEmpty()
-
-    /** Средняя по оценённым частям — для кнопки «Ваша оценка» под карточкой; ничего не оценено — `null`. */
-    fun average(): Double? = given.takeIf { it.isNotEmpty() }?.average()
+    val isEmpty: Boolean get() = listOfNotNull(text, analogy, code, trace).isEmpty()
 }
 
 /** О чём отзыв: [id] — значение колонки `kind`. */

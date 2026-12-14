@@ -29,14 +29,14 @@ class FeedbackStore(dir: File) {
     private var loaded = false
 
     /** Прочитать файлы — один раз; повторный вызов ничего не делает. */
-    fun load() {
+    internal fun load() {
         if (loaded) return
         history.value = read(historyFile)
         outbox.value = read(outboxFile)
         loaded = true
     }
 
-    fun add(feedback: Feedback) {
+    internal fun add(feedback: Feedback) {
         load()
         history.update { it + feedback }
         outbox.update { it + feedback }
@@ -45,7 +45,7 @@ class FeedbackStore(dir: File) {
     }
 
     /** Убрать из очереди то, что дошло до таблицы. */
-    fun markSent(sent: Feedback) {
+    internal fun markSent(sent: Feedback) {
         load()
         outbox.update { it - sent }
         write(outboxFile, outbox.value)
@@ -55,7 +55,7 @@ class FeedbackStore(dir: File) {
      * Забыть отзывы с ключами [keys] ([Feedback.key]) — при сбросе прогресса: оценки к прошлому прохождению
      * больше не подставляются. Очередь не трогаем — неотправленное всё равно уйдёт в таблицу.
      */
-    fun forget(keys: Set<String>) {
+    internal fun forget(keys: Set<String>) {
         load()
         history.update { all -> all.filterNot { it.key in keys } }
         write(historyFile, history.value)

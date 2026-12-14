@@ -4,7 +4,7 @@ package shkurko.lab.kit.feedback
  * CSV по RFC 4180: поле в кавычках, если в нём есть запятая, кавычка или перенос строки;
  * кавычка внутри удваивается. Тот же формат читают Google Sheets и Excel.
  */
-object FeedbackCsv {
+internal object FeedbackCsv {
     /** Символы, из-за которых поле берут в кавычки (RFC 4180). */
     private const val SPECIAL = ",\"\n\r"
 
