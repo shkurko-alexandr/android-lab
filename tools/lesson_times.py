@@ -4,7 +4,7 @@
 Приложение пишет посещения шагов в files/lesson_times.csv (LessonTimeLog). Скрипт читает файл через run-as
 (только чтение, нужна debug-сборка) и печатает по урокам: время урока за заход (медиана, максимум) и по шагам.
 
-  tools/lesson_times.py --serial 3964b9eb            # с телефона
+  tools/lesson_times.py --serial <serial>            # с телефона
   tools/lesson_times.py --serial emulator-5554 --save /tmp/times.csv
   tools/lesson_times.py --csv /tmp/times.csv --version 0.40.1
 

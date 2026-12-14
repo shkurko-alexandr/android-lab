@@ -13,7 +13,7 @@ argument-hint: "[phone|emulator|<serial>] [coroutines|compose|all]"
 .claude/skills/to-device/install.sh $ARGUMENTS
 ```
 
-Устройство: без аргумента — телефон владельца (Xiaomi `3964b9eb`), `emulator` — первый запущенный эмулятор, иначе — serial
+Устройство: без аргумента — подключённый телефон владельца (телефонов несколько — скрипт попросит serial), `emulator` — первый запущенный эмулятор, иначе — serial
 из `adb devices`. Курс: `coroutines` (по умолчанию), `compose` или `all` — все курсы по очереди (сбой одного не останавливает
 остальные). Аргументы в любом порядке: `/to-device emulator compose`, `/to-device all`.
 На эмуляторе скрипт до установки включает авиарежим и проверяет, что сети нет; телефон не трогает.

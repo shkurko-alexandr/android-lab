@@ -16,7 +16,12 @@ for arg in "$@"; do
 done
 
 case "$DEVICE" in
-  phone) SERIAL=$PHONE_SERIAL ;;
+  phone) # единственное подключённое устройство, кроме эмуляторов; их несколько — нужен serial
+    SERIAL=$("$ADB" devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ {print $1}')
+    if [ "$(echo "$SERIAL" | wc -l)" -gt 1 ]; then
+      echo "Подключено несколько телефонов — укажи serial:"; echo "$SERIAL"
+      exit 1
+    fi ;;
   emulator) SERIAL=$("$ADB" devices | awk '/^emulator-/{print $1; exit}') ;;
   *) SERIAL=$DEVICE ;;
 esac
