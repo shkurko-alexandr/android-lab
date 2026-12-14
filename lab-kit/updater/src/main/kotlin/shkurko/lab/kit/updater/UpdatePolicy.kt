@@ -3,7 +3,7 @@ package shkurko.lab.kit.updater
 /**
  * Когда проверять и считать ли сборку новой — без Android, проверяется unit-тестами (UpdatePolicyTest).
  */
-object UpdatePolicy {
+internal object UpdatePolicy {
     /** На старте приложения проверяем не чаще раза в час — чтобы не дёргать Диск при каждом открытии. */
     const val CHECK_INTERVAL_MS = 60 * 60 * 1000L
 

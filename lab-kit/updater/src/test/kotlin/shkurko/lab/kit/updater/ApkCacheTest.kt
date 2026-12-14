@@ -44,4 +44,10 @@ class ApkCacheTest {
         assertNull(cache.find(sha256(apk)))
         assertEquals(newer.toList(), cache.find(sha256(newer))?.readBytes()?.toList())
     }
+
+    @Test
+    fun sha256MatchesShasum() {
+        // echo -n abc | shasum -a 256
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", sha256("abc".toByteArray()))
+    }
 }

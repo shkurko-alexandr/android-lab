@@ -1,6 +1,8 @@
 package shkurko.lab.kit.updater
 
-import java.security.MessageDigest
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * Метаданные выложенной сборки — файл `<курс>-lab-latest[-debug].update` рядом с APK в папке Диска.
@@ -29,6 +31,13 @@ data class UpdateMeta(
     val buildNumber: Int = 0,
     val notes: String = "",
 ) {
+    /** «Сборка 126 от 22.10, 15:40» — время в часовом поясе телефона; номера нет (старый файл) — «Сборка от …». */
+    internal fun buildLabel(zone: ZoneId = ZoneId.systemDefault()): String {
+        val number = if (buildNumber > 0) "$buildNumber " else ""
+        val built = DateTimeFormatter.ofPattern("dd.MM, HH:mm").withZone(zone).format(Instant.ofEpochSecond(buildTime))
+        return "Сборка ${number}от $built"
+    }
+
     companion object {
         /** Разобрать текст файла; чего-то не хватает или время не число — null (проверка просто не найдёт обновление). */
         fun parse(text: String): UpdateMeta? {
@@ -50,36 +59,3 @@ data class UpdateMeta(
         }
     }
 }
-
-/**
- * Что нового — для экрана: заголовки CHANGELOG по-русски, пункты с «•», перенос внутри пункта склеен в строку.
- * ```
- * ### Features            Новое
- * - Автообновление:   →   • Автообновление: при запуске
- *   при запуске
- * ```
- */
-fun notesText(notes: String): String {
-    val titles = mapOf("Features" to "Новое", "Changes" to "Изменения", "Fixes" to "Исправления")
-    val out = mutableListOf<String>()
-    notes.lines().forEach { line ->
-        when {
-            line.startsWith("### ") -> {
-                if (out.isNotEmpty() && out.last().isNotEmpty()) out += ""
-                val title = line.removePrefix("### ").trim()
-                out += titles[title] ?: title
-            }
-
-            line.startsWith("- ") -> out += "• " + line.removePrefix("- ").trim()
-
-            line.startsWith(" ") && line.isNotBlank() && out.isNotEmpty() -> out[out.lastIndex] += " " + line.trim()
-
-            line.isNotBlank() -> out += line.trim()
-        }
-    }
-    return out.joinToString("\n")
-}
-
-/** Контрольная сумма файла — сверяем скачанный APK с [UpdateMeta.sha256]. */
-fun sha256(bytes: ByteArray): String =
-    MessageDigest.getInstance("SHA-256").digest(bytes).toHexString()

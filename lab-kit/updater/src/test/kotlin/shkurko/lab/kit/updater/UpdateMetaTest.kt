@@ -1,5 +1,6 @@
 package shkurko.lab.kit.updater
 
+import java.time.ZoneId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -53,16 +54,6 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun screenNotesHaveNoMarkupBulletsAndJoinedLines() {
-        assertEquals(
-            "Новое\n• Автообновление: при запуске и по тапу на версию.\n\nИзменения\n• Без тоста.",
-            notesText(
-                "### Features\n- Автообновление: при запуске\n  и по тапу на версию.\n\n### Changes\n- Без тоста.",
-            ),
-        )
-    }
-
-    @Test
     fun nonNumericTimeIsNull() {
         assertNull(UpdateMeta.parse(text.replace("1761134400", "вчера")))
     }
@@ -73,8 +64,10 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun sha256MatchesShasum() {
-        // echo -n abc | shasum -a 256
-        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", sha256("abc".toByteArray()))
+    fun buildLabelHasNumberAndTimeInPhoneZone() {
+        val meta = UpdateMeta.parse(text)!!
+        val zone = ZoneId.of("Asia/Yekaterinburg")
+        assertEquals("Сборка 126 от 22.10, 17:00", meta.buildLabel(zone))
+        assertEquals("Сборка от 22.10, 17:00", meta.copy(buildNumber = 0).buildLabel(zone))
     }
 }

@@ -14,9 +14,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -57,14 +54,12 @@ fun UpdateDialog(
             title = { Text("Доступна версия " + state.meta.version) },
             text = {
                 val meta = state.meta
-                val build = (if (meta.buildNumber > 0) "Сборка " + meta.buildNumber + " от " else "Сборка от ") +
-                    buildDate(meta.buildTime)
                 // что нового — раздел CHANGELOG версии; длинный список прокручивается
                 Column(
                     Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m),
                 ) {
-                    Text("$build. Скачать и установить?")
+                    Text("${meta.buildLabel()}. Скачать и установить?")
                     if (meta.notes.isNotBlank()) {
                         Text(
                             notesText(meta.notes),
@@ -113,8 +108,3 @@ fun UpdateDialog(
         )
     }
 }
-
-/** «22.10, 15:40» — время сборки в часовом поясе телефона. */
-fun buildDate(epochSeconds: Long): String = DateTimeFormatter.ofPattern(
-    "dd.MM, HH:mm",
-).withZone(ZoneId.systemDefault()).format(Instant.ofEpochSecond(epochSeconds))
