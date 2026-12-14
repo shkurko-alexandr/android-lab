@@ -22,7 +22,8 @@
    **2026-12-14:** `shell` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-shell.md)),
    `theory` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-theory.md)),
    `core-engine` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-core-engine.md)),
-   `design-system` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-design-system.md)). Остались: feedback,
+   `design-system` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-design-system.md)),
+   `feedback` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-feedback.md)). Остались:
    updater, config, CRL `lessons` и `app`.
 3. **Идиомы для приложения такого размера** — Kotlin, Compose, coroutines: сверить с `docs/code/KOTLIN.md` и официальными
    рекомендациями Android. Отступаем нарочно (без DI-библиотеки, навигация своя) — записать почему.
