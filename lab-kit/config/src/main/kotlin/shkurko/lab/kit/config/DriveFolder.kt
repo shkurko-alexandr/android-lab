@@ -6,7 +6,7 @@ package shkurko.lab.kit.config
  * - файл — по [downloadUrl]. Для APK Диск сначала показывает «Virus scan warning»,
  *   `confirm=t` её пропускает — проверено curl, см. docs/setup/DEPLOY.md.
  * Формат страницы списка не документирован: если Google его поменяет, [parseListing] вернёт пустой список
- * и проверка скажет «не удалось проверить», а не упадёт. Тест — на сохранённом образце (DriveFolderTest).
+ * и проверка обновлений скажет «не удалось проверить», а не упадёт. Тест — на сохранённом образце (DriveFolderTest).
  */
 object DriveFolder {
     fun listingUrl(folderId: String) = "https://drive.google.com/embeddedfolderview?id=$folderId"

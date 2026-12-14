@@ -25,17 +25,17 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @Composable
 fun UpdateDialog(
-    state: Updater.State,
-    onDownload: (Updater.State.Available) -> Unit,
-    onInstall: (Updater.State.Ready) -> Unit,
+    state: UpdateState,
+    onDownload: (UpdateState.Available) -> Unit,
+    onInstall: (UpdateState.Ready) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ok = @Composable { TextButton(onClick = onDismiss) { Text("ОК") } }
     when (state) {
-        Updater.State.Idle -> Unit
+        UpdateState.Idle -> Unit
 
-        Updater.State.Checking -> AlertDialog(
+        UpdateState.Checking -> AlertDialog(
             modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Проверяю обновления") },
@@ -43,7 +43,7 @@ fun UpdateDialog(
             confirmButton = {},
         )
 
-        Updater.State.UpToDate -> AlertDialog(
+        UpdateState.UpToDate -> AlertDialog(
             modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Последняя версия") },
@@ -51,7 +51,7 @@ fun UpdateDialog(
             confirmButton = ok,
         )
 
-        is Updater.State.Available -> AlertDialog(
+        is UpdateState.Available -> AlertDialog(
             modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Доступна версия " + state.meta.version) },
@@ -77,7 +77,7 @@ fun UpdateDialog(
             dismissButton = { TextButton(onClick = onDismiss) { Text("Позже") } },
         )
 
-        is Updater.State.Downloading -> AlertDialog(
+        is UpdateState.Downloading -> AlertDialog(
             modifier = modifier,
             onDismissRequest = {},
             title = { Text("Скачиваю…") },
@@ -90,7 +90,7 @@ fun UpdateDialog(
             confirmButton = {},
         )
 
-        is Updater.State.Ready -> AlertDialog(
+        is UpdateState.Ready -> AlertDialog(
             modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Скачано") },
@@ -104,7 +104,7 @@ fun UpdateDialog(
             dismissButton = { TextButton(onClick = onDismiss) { Text("Позже") } },
         )
 
-        is Updater.State.Failed -> AlertDialog(
+        is UpdateState.Failed -> AlertDialog(
             modifier = modifier,
             onDismissRequest = onDismiss,
             title = { Text("Обновление") },

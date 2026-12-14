@@ -15,8 +15,8 @@ object UpdatePolicy {
      * Считать ли проверку состоявшейся (откладывает следующую на час): только если сервер ответил —
      * обновление есть или его нет. Нет сети, нет папки, битое описание — на следующем старте проверим снова.
      */
-    fun countsAsCheck(result: Updater.State): Boolean =
-        result is Updater.State.UpToDate || result is Updater.State.Available
+    fun countsAsCheck(result: UpdateState): Boolean =
+        result is UpdateState.UpToDate || result is UpdateState.Available
 
     /**
      * Новее ли выложенная сборка, чем установленная: по времени сборки, строго больше.

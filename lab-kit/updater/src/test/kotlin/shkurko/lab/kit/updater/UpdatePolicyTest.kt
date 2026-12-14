@@ -28,13 +28,13 @@ class UpdatePolicyTest {
 
     @Test
     fun failedCheckDoesNotPostponeNextOne() {
-        assertFalse(UpdatePolicy.countsAsCheck(Updater.State.Failed("нет сети")))
+        assertFalse(UpdatePolicy.countsAsCheck(UpdateState.Failed("нет сети")))
     }
 
     @Test
     fun answerFromServerCountsAsCheck() {
-        assertTrue(UpdatePolicy.countsAsCheck(Updater.State.UpToDate))
-        assertTrue(UpdatePolicy.countsAsCheck(Updater.State.Available(meta(200), apkId = "id")))
+        assertTrue(UpdatePolicy.countsAsCheck(UpdateState.UpToDate))
+        assertTrue(UpdatePolicy.countsAsCheck(UpdateState.Available(meta(200), apkId = "id")))
     }
 
     private fun meta(buildTime: Long) = UpdateMeta("0.3.0", buildTime, "abc", "00", "x.apk")

@@ -7,13 +7,10 @@ import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.withContext
-import shkurko.lab.kit.config.DriveFolder
 import shkurko.lab.kit.config.httpGet
 
 /** Свой класс FileProvider — только чтобы не конфликтовать в манифесте с FileProvider других библиотек. */
@@ -21,7 +18,7 @@ class UpdateFileProvider : FileProvider()
 
 /**
  * Автообновление из папки курса на Google Диске (docs/setup/DEPLOY.md).
- * Правила — в [UpdatePolicy], [UpdateMeta], [DriveFolder]; здесь сеть, файлы и системный установщик.
+ * Что лежит в папке и скачивание — [UpdateSource], правила — [UpdatePolicy]; здесь состояние и системный установщик.
  *
  * @param enabled есть ли откуда обновляться (у сборки есть конфиг курса); нет — плашка версии не нажимается.
  * @param folder id папки Диска со сборками этого типа — из конфига курса (LabServices); спрашиваем при каждой
@@ -34,35 +31,22 @@ class Updater(
     private val context: Context,
     val enabled: Boolean,
     private val folder: suspend () -> String?,
-    private val course: String,
-    private val debug: Boolean,
-    private val buildTime: Long,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    course: String,
+    debug: Boolean,
+    buildTime: Long,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    sealed interface State {
-        data object Idle : State
-
-        data object Checking : State
-
-        data object UpToDate : State
-
-        data class Available(val meta: UpdateMeta, val apkId: String) : State
-
-        data class Downloading(val percent: Int) : State
-
-        data class Ready(val file: File) : State
-
-        data class Failed(val message: String) : State
-    }
-
     private val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
-    private val cache = ApkCache(File(context.cacheDir, "updates"))
-    val state: StateFlow<State>
-        field = MutableStateFlow<State>(State.Idle)
+    private val source =
+        UpdateSource(course, debug, buildTime, ApkCache(File(context.cacheDir, "updates")), io) { url, onProgress ->
+            httpGet(url, io, onProgress)
+        }
+    val state: StateFlow<UpdateState>
+        field = MutableStateFlow<UpdateState>(UpdateState.Idle)
 
     /** Закрыть диалог: вернуться в покой. */
     fun dismiss() {
-        state.value = State.Idle
+        state.value = UpdateState.Idle
     }
 
     /**
@@ -74,54 +58,17 @@ class Updater(
         if (!enabled) return
         val now = System.currentTimeMillis()
         if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
-        if (manual) state.value = State.Checking
-        // ловим только сеть: отмена (ушли с экрана) должна пройти дальше, а не стать «нет сети»
-        val result = try {
-            folder()?.let { latest(it) } ?: State.Failed("Не задана папка обновлений")
-        } catch (ignored: IOException) {
-            State.Failed("Не удалось проверить обновления: нет сети или сервер недоступен")
-        }
+        if (manual) state.value = UpdateState.Checking
+        val result = folder()?.let { source.latest(it) } ?: UpdateState.Failed("Не задана папка обновлений")
         if (UpdatePolicy.countsAsCheck(result)) prefs.edit { putLong(LAST_CHECK, now) }
         // на старте молчим, если нечего показать
-        state.value = if (!manual && result !is State.Available) State.Idle else result
+        state.value = if (!manual && result !is UpdateState.Available) UpdateState.Idle else result
     }
 
     /** Скачать APK и проверить контрольную сумму; уже скачан — взять из кэша. Дальше — [install]. */
-    suspend fun download(available: State.Available) {
-        withContext(io) { cache.find(available.meta.sha256) }?.let { cached ->
-            state.value = State.Ready(cached)
-            return
-        }
-        state.value = State.Downloading(0)
-        state.value = try {
-            fetch(available)
-        } catch (ignored: IOException) {
-            State.Failed("Не удалось скачать: нет сети или сервер недоступен")
-        }
-    }
-
-    /** Что лежит в папке обновлений: новее ли сборка, чем эта. */
-    private suspend fun latest(folder: String): State {
-        val files = DriveFolder.parseListing(String(httpGet(DriveFolder.listingUrl(folder), io)))
-        val metaId = files[UpdatePolicy.metaName(course, debug)] ?: return State.UpToDate
-        val meta = UpdateMeta.parse(String(httpGet(DriveFolder.downloadUrl(metaId), io)))
-            ?: return State.Failed("Не удалось прочитать описание сборки на сервере обновлений")
-        val apkId = files[meta.apk] ?: return State.Failed("На сервере обновлений нет файла сборки")
-        return if (UpdatePolicy.isNewer(meta, buildTime)) State.Available(meta, apkId) else State.UpToDate
-    }
-
-    /** Скачать APK и сверить: это архив и сумма та же, что в описании сборки. */
-    private suspend fun fetch(available: State.Available): State {
-        val bytes = httpGet(DriveFolder.downloadUrl(available.apkId), io) { state.value = State.Downloading(it) }
-        return when {
-            // Диск отдал страницу (предупреждение, вход) вместо файла
-            !(bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) ->
-                State.Failed("Сервер вернул не сборку — попробуй позже")
-
-            sha256(bytes) != available.meta.sha256 -> State.Failed("Файл скачался с ошибкой (не совпала сумма)")
-
-            else -> State.Ready(withContext(io) { cache.save(bytes) })
-        }
+    suspend fun download(available: UpdateState.Available) {
+        state.value = UpdateState.Downloading(0)
+        state.value = source.download(available) { state.value = UpdateState.Downloading(it) }
     }
 
     /** Разрешено ли приложению ставить APK; нет — [openInstallPermission]. */
