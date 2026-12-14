@@ -105,7 +105,7 @@ private val ICON_BUTTON_SIZE = 48.dp
  */
 @Suppress("ModifierMissing") // пункты чужого меню: своего корня, куда отдать modifier, нет
 @Composable
-fun NightPaletteItems(current: NightPalette, onSelect: (NightPalette) -> Unit) {
+internal fun NightPaletteItems(current: NightPalette, onSelect: (NightPalette) -> Unit) {
     NightPalette.entries.forEach { palette ->
         DropdownMenuItem(
             text = { Text(palette.title) },

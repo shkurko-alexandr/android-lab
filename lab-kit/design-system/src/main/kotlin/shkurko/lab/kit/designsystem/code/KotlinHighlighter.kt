@@ -12,9 +12,9 @@ import shkurko.lab.kit.designsystem.theme.CodeColors
  * Ошибается на экзотике (вложенные шаблоны строк и т.п.), но для учебных сниппетов этого хватает.
  */
 
-enum class TokenKind { Keyword, String, Comment, Number, Annotation, Function }
+internal enum class TokenKind { Keyword, String, Comment, Number, Annotation, Function }
 
-data class Token(val start: Int, val end: Int, val kind: TokenKind)
+internal data class Token(val start: Int, val end: Int, val kind: TokenKind)
 
 private val keywords = setOf(
     "fun", "val", "var", "class", "data", "object", "interface", "enum", "sealed", "open", "abstract",
@@ -33,7 +33,7 @@ private val tokenRegex = Regex(
 )
 
 /** Разбивает код на подсвечиваемые фрагменты. Всё, что не попало в список, рисуется обычным цветом. */
-fun tokenizeKotlin(code: String): List<Token> = tokenRegex.findAll(code).mapNotNull { match ->
+internal fun tokenizeKotlin(code: String): List<Token> = tokenRegex.findAll(code).mapNotNull { match ->
     val groups = match.groups
     val range = match.range
     val kind = when {

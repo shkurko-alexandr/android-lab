@@ -7,15 +7,11 @@ package shkurko.lab.kit.designsystem.menu
 class MenuProgress(val text: String, val percent: Int, val complete: Boolean) {
     companion object {
         fun of(done: Int, total: Int, percent: Int, words: ProgressWords): MenuProgress {
-            val complete = total > 0 && done == total
-            val text = if (complete) {
-                "${words.complete} ${words.all(
-                    total,
-                )}"
-            } else {
-                "${words.partial} $done из ${words.of(total)}"
+            val allDone = total > 0 && done == total
+            val text = with(words) {
+                if (allDone) "$complete ${all(total)}" else "$partial $done из ${of(total)}"
             }
-            return MenuProgress(text, percent, complete)
+            return MenuProgress(text, percent, complete = allDone)
         }
     }
 }
