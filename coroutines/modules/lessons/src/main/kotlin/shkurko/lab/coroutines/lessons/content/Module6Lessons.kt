@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.exceptions.exceptionsExperiments
+import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -76,7 +78,7 @@ private val errorGoesUp = Lesson(
             ),
             serves = listOf(childErrorGoesUp),
         ),
-        Experiment(5, "error-up", serves = listOf(childErrorGoesUp)),
+        Experiment(structuredExperiments, "error-up", serves = listOf(childErrorGoesUp)),
         Card(
             TheoryCard(
                 id = "try-inside-launch",
@@ -100,7 +102,7 @@ private val errorGoesUp = Lesson(
             ),
             serves = listOf(catchInsideCoroutine),
         ),
-        Experiment(7, "try-around-launch", serves = listOf(catchInsideCoroutine)),
+        Experiment(exceptionsExperiments, "try-around-launch", serves = listOf(catchInsideCoroutine)),
         Card(
             TheoryCard(
                 id = "where-to-catch-check",
@@ -180,7 +182,7 @@ private val asyncErrors = Lesson(
             ),
             serves = listOf(asyncErrorGoesUpAtOnce),
         ),
-        Experiment(7, "async-fails-parent", serves = listOf(asyncErrorGoesUpAtOnce)),
+        Experiment(exceptionsExperiments, "async-fails-parent", serves = listOf(asyncErrorGoesUpAtOnce)),
         Card(
             TheoryCard(
                 id = "coroutine-scope-rethrows",
@@ -204,7 +206,7 @@ private val asyncErrors = Lesson(
             ),
             serves = listOf(coroutineScopeRethrows),
         ),
-        Experiment(7, "coroutine-scope-rethrows", serves = listOf(coroutineScopeRethrows)),
+        Experiment(exceptionsExperiments, "coroutine-scope-rethrows", serves = listOf(coroutineScopeRethrows)),
         Card(
             TheoryCard(
                 id = "parallel-with-fallback-check",
@@ -300,7 +302,7 @@ private val supervisorAndHandler = Lesson(
             ),
             serves = listOf(supervisorKeepsSiblings),
         ),
-        Experiment(7, "supervisor-scope", serves = listOf(supervisorKeepsSiblings)),
+        Experiment(exceptionsExperiments, "supervisor-scope", serves = listOf(supervisorKeepsSiblings)),
         Card(
             TheoryCard(
                 id = "exception-handler-first-look",
@@ -323,7 +325,7 @@ private val supervisorAndHandler = Lesson(
             ),
             serves = listOf(handlerAtRoot),
         ),
-        Experiment(7, "handler-where", serves = listOf(handlerAtRoot)),
+        Experiment(exceptionsExperiments, "handler-where", serves = listOf(handlerAtRoot)),
         Card(
             TheoryCard(
                 id = "own-scope-first-look",

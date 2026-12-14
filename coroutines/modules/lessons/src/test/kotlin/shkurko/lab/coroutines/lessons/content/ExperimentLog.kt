@@ -12,7 +12,7 @@ import kotlinx.coroutines.MainCoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.trace.LogLine
@@ -27,8 +27,8 @@ import shkurko.lab.coroutines.experiments.threads.uiThread
 @Suppress("ForbiddenMethodCall") // опыт на настоящих потоках: ждём его конца по настоящим часам
 object ExperimentLog {
 
-    /** Лог опыта [experimentId] темы [topic] строками «время [поток] корутина: текст». */
-    fun of(topic: ExperimentTopic, experimentId: String): List<String> = onPhoneMain { main ->
+    /** Лог опыта [experimentId] урока [topic] строками «время [поток] корутина: текст». */
+    fun of(topic: LessonTopic, experimentId: String): List<String> = onPhoneMain { main ->
         val runner = ExperimentRunner(topic)
         val experiment = runner.experiments.first { it.id == experimentId }
         main.submit { runner.screen.attach(runner.scope, resumedLifecycle()) }.get()

@@ -23,7 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
@@ -49,14 +49,14 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * [onReset] — после сброса (приложение забывает отзывы на его шаги).
  */
 @Composable
-fun ExperimentTopicsScreen(
-    topics: List<ExperimentTopic>,
-    stepIds: (ExperimentTopic) -> List<String>,
+fun LessonTopicsScreen(
+    topics: List<LessonTopic>,
+    stepIds: (LessonTopic) -> List<String>,
     section: SectionIntro,
     progress: ExperimentProgress,
     onBack: () -> Unit,
     menu: ScreenMenu,
-    onOpen: (ExperimentTopic) -> Unit,
+    onOpen: (LessonTopic) -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -97,7 +97,7 @@ fun ExperimentTopicsScreen(
                 )
             }
             items(topics.zip(topicsProgress), key = { (topic) -> topic.number }) { (topic, topicProgress) ->
-                ExperimentTopicCard(topic, topicProgress) { onOpen(topic) }
+                LessonTopicCard(topic, topicProgress) { onOpen(topic) }
             }
         }
     }
@@ -116,7 +116,7 @@ fun ExperimentTopicsScreen(
 }
 
 @Composable
-private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress, onClick: () -> Unit) {
+private fun LessonTopicCard(topic: LessonTopic, progress: TopicProgress, onClick: () -> Unit) {
     val done = progress.allRan
     Card(
         onClick = onClick,
@@ -127,7 +127,7 @@ private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress,
             Column(Modifier.weight(1f).padding(horizontal = LabTheme.spacing.l)) {
                 Text(topic.title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    topic.fullSummary,
+                    topic.summary,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

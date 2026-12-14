@@ -12,12 +12,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineMode
 
 // Опыты для экрана. Что изучаем — в NoThreads.kt.
 
-val noThreadsExperiments = ExperimentTopic(
-    number = 21,
-    title = "Корутины без многопоточности",
-    summary = "Приостановка нужна не только для потоков: ленивые генераторы, рекурсия без переполнения стека, " +
-        "диалог и конечный автомат, которые читаются сверху вниз.",
-) {
+val noThreadsExperiments = ExperimentTopic("nothreads") {
     with(tracer) {
         val dialog = ConfirmDialog()
 

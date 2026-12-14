@@ -17,12 +17,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Parallel.kt.
 
-val parallelExperiments = ExperimentTopic(
-    number = 8,
-    title = "Параллельные задачи и лимиты",
-    summary = "Много запросов сразу: fan-out / fan-in через async и awaitAll, лимит через Semaphore, " +
-        "первый ответ через select, частичные ошибки без отмены всех.",
-) {
+val parallelExperiments = ExperimentTopic("parallel") {
     with(tracer) {
         listOf(
             Experiment(

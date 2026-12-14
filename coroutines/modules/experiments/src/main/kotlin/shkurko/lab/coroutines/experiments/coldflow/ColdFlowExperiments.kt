@@ -16,12 +16,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в ColdFlow.kt.
 
-val coldFlowExperiments = ExperimentTopic(
-    number = 11,
-    title = "Flow: холодный",
-    summary = "Flow — описание значений во времени: пока нет collect, ничего не происходит. emit и collect " +
-        "идут в одной корутине, шаг за шагом. Контекст источника меняет только flowOn.",
-) {
+val coldFlowExperiments = ExperimentTopic("coldflow") {
     with(tracer) {
         listOf(
             Experiment(

@@ -15,12 +15,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Dispatchers.kt.
 
-val dispatchersExperiments = ExperimentTopic(
-    number = 4,
-    title = "Dispatchers и потоки",
-    summary = "Диспетчер решает, на каком потоке выполняется корутина. Default — для вычислений, IO — для " +
-        "блокирующих операций, Main — для UI. Цвет полосы на таймлайне — поток.",
-) {
+val dispatchersExperiments = ExperimentTopic("dispatchers") {
     with(tracer) {
         listOf(
             Experiment(

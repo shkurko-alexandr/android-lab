@@ -2,14 +2,15 @@ package shkurko.lab.coroutines.core.engine.ui
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 
 class PageTitleTest {
 
-    private val lesson = ExperimentTopic(number = 10, title = "Контекст корутины", summary = "") { emptyList() }
+    private val lesson =
+        LessonTopic(number = 10, title = "Контекст корутины", question = "", goal = "", experiments = emptyList())
     private val pages = TopicPages(listOf(TopicPage.Card(0), TopicPage.Experiment(0), TopicPage.Card(1)))
 
     @Test

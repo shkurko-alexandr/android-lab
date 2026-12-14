@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.coroutines.experiments.experimentTopic
+import shkurko.lab.coroutines.experiments.testing.testingExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
 
@@ -22,7 +22,7 @@ class LessonTopicTest {
         val wrong = lessons.flatMap { lesson ->
             lesson.topic.experiments(env).mapNotNull { shown ->
                 val step = lesson.steps.filterIsInstance<LessonStep.Experiment>().first { it.id == shown.id }
-                val source = experimentTopic(step.topic).experiments(env).first { it.id == shown.id }
+                val source = step.topic.experiments(env).first { it.id == shown.id }
                 "урок ${lesson.number}, ${shown.id}".takeIf { shown.flags() != source.flags() }
             }
         }
@@ -39,10 +39,10 @@ class LessonTopicTest {
             question = "",
             goal = "",
             introduces = emptyList(),
-            steps = listOf(LessonStep.Experiment(20, "virtual-time", description = "своё описание")),
+            steps = listOf(LessonStep.Experiment(testingExperiments, "virtual-time", description = "своё описание")),
         )
         val shown = lesson.topic.experiments(env).single()
-        val source = experimentTopic(20).experiments(env).first { it.id == "virtual-time" }
+        val source = testingExperiments.experiments(env).first { it.id == "virtual-time" }
         assertEquals("своё описание", shown.description)
         assertEquals(source.flags(), shown.flags())
     }

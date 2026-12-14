@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
@@ -30,7 +30,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 @Composable
 internal fun TopicPath(
     section: String,
-    topic: ExperimentTopic,
+    topic: LessonTopic,
     page: TopicPage,
     onBack: () -> Unit,
     toTopic: () -> Unit,

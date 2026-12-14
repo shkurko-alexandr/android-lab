@@ -23,12 +23,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 private const val REAL_TIME_LABEL = "слева — реальное время, мс"
 
 @OptIn(ExperimentalCoroutinesApi::class)
-val testingExperiments = ExperimentTopic(
-    number = 20,
-    title = "Тестирование корутин и Flow",
-    summary = "runTest и виртуальное время: delay мгновенный, время двигаешь сам. Standard и Unconfined, " +
-        "backgroundScope для бесконечных потоков, Turbine для проверки Flow.",
-) {
+val testingExperiments = ExperimentTopic("testing") {
     with(tracer) {
         listOf(
             Experiment(

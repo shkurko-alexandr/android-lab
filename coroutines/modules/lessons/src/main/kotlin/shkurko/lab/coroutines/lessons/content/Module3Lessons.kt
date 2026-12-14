@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.context.contextExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -79,7 +80,7 @@ private val contextAndInheritance = Lesson(
             ),
             serves = listOf(contextIsKeyedSet),
         ),
-        Experiment(3, "context-elements", serves = listOf(contextIsKeyedSet)),
+        Experiment(contextExperiments, "context-elements", serves = listOf(contextIsKeyedSet)),
         Card(
             TheoryCard(
                 id = "context-plus-first-look",
@@ -120,7 +121,7 @@ private val contextAndInheritance = Lesson(
             ),
             serves = listOf(childInheritsContext),
         ),
-        Experiment(3, "inheritance", serves = listOf(childInheritsContext)),
+        Experiment(contextExperiments, "inheritance", serves = listOf(childInheritsContext)),
         Card(
             TheoryCard(
                 id = "child-context-check",

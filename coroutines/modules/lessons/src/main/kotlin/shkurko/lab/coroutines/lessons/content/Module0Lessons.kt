@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -9,7 +10,7 @@ import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.coroutines.lessons.model.byName
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Модуль 0 — до корутин: опыты на обычных потоках (тема 0, только для уроков). */
+/** Модуль 0 — до корутин: опыты на обычных потоках (тема threads). */
 internal val asyncWhyModule: LessonModule by lazy {
     LessonModule(
         number = 0,
@@ -73,7 +74,7 @@ private val whyScreenFreezes = Lesson(
             serves = listOf(mainThreadIsOne),
         ),
         Experiment(
-            0,
+            threadsExperiments,
             "main-freeze",
             serves = listOf(mainThreadIsOne),
         ),
@@ -93,7 +94,7 @@ private val whyScreenFreezes = Lesson(
             serves = listOf(longWorkJankAnr),
         ),
         Experiment(
-            0,
+            threadsExperiments,
             "anr",
             serves = listOf(longWorkJankAnr),
         ),
@@ -176,7 +177,7 @@ private val waitOrCompute = Lesson(
             serves = listOf(blockingHoldsThread),
         ),
         Experiment(
-            0,
+            threadsExperiments,
             "one-thread-queue",
             serves = listOf(blockingHoldsThread),
         ),
@@ -217,7 +218,7 @@ private val waitOrCompute = Lesson(
             serves = listOf(poolSpeedsComputing),
         ),
         Experiment(
-            0,
+            threadsExperiments,
             "cpu-pool",
             serves = listOf(poolSpeedsComputing),
         ),
@@ -281,7 +282,7 @@ private val beforeCoroutines = Lesson(
             serves = listOf(backgroundAndBack),
         ),
         Experiment(
-            0,
+            threadsExperiments,
             "back-to-main",
             serves = listOf(backgroundAndBack),
         ),

@@ -9,8 +9,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.paging.SectionIntro
@@ -21,8 +21,8 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Стартовый экран темы — тот же, что у теории ([StartPage]): вопрос, цель и шаги ([steps]) со значками вида. */
 @Composable
-internal fun ExperimentTopicIntro(
-    topic: ExperimentTopic,
+internal fun LessonTopicIntro(
+    topic: LessonTopic,
     section: SectionIntro?,
     topicCount: Int,
     steps: List<StepLabel>,
@@ -39,19 +39,17 @@ internal fun ExperimentTopicIntro(
         section = section,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.m)) {
-            Text(topic.summary, style = MaterialTheme.typography.bodyLarge)
-            topic.goal?.let { goal ->
-                Text(
-                    buildAnnotatedString {
-                        // цвет — как у «Уроков N из M»: цель урока видна сразу
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)) {
-                            append("$GOAL_LABEL: ")
-                        }
-                        append(goal)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            Text(topic.question, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                buildAnnotatedString {
+                    // цвет — как у «Уроков N из M»: цель урока видна сразу
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)) {
+                        append("$GOAL_LABEL: ")
+                    }
+                    append(topic.goal)
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
     }
 }

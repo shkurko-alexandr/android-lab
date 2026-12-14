@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.lifecycle.lifecycleExperiments
+import shkurko.lab.coroutines.experiments.work.workExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
@@ -72,8 +74,8 @@ private val lifecycleLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(17, "repeat-on-lifecycle"),
-        Experiment(17, "state-in-rotation"),
+        Experiment(lifecycleExperiments, "repeat-on-lifecycle"),
+        Experiment(lifecycleExperiments, "state-in-rotation"),
         Card(
             TheoryCard(
                 id = "collect-in-on-start-check",
@@ -168,7 +170,7 @@ private val workManagerLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(19, "work-progress"),
+        Experiment(workExperiments, "work-progress"),
         Card(
             TheoryCard(
                 id = "cancel-work-by-id",
@@ -186,7 +188,7 @@ private val workManagerLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(19, "cancel-work"),
+        Experiment(workExperiments, "cancel-work"),
         Card(
             TheoryCard(
                 id = "where-to-run-check",

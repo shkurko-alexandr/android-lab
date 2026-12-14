@@ -1,9 +1,10 @@
 package shkurko.lab.coroutines.lessons.model
 
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonExperiment
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.stepIds
-import shkurko.lab.coroutines.experiments.experimentTopic
 import shkurko.lab.kit.feedback.Feedback
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.shell.FeedbackSubject
@@ -65,25 +66,17 @@ class Lesson(
     /** Номер шага — «7.4», как в углу страницы; в отзыве перед ним буква раздела. */
     fun stepNumber(step: LessonStep): String = "$number.${steps.indexOf(step) + 1}"
 
-    /**
-     * Тема для экрана: опыты урока в порядке ленты — из своих тем опытов, с описанием урока, где оно своё.
-     * Код опыта для вкладки «Код» ищется по номеру его темы ([ExperimentTopic.codeTopic]).
-     */
-    val topic: ExperimentTopic = ExperimentTopic(
-        number,
-        title,
-        summary = question,
-        goal = goal,
-        needsDevice = experimentSteps.any { experimentTopic(it.topic).needsDevice },
-        codeTopic = { id -> experimentSteps.first { it.id == id }.topic },
-    ) {
-        val byTopic = experimentSteps.map { it.topic }.distinct()
-            .associateWith { number -> experimentTopic(number).experiments(this).associateBy { it.id } }
-        experimentSteps.map { step ->
-            val experiment = byTopic.getValue(step.topic).getValue(step.id)
-            step.description?.let { experiment.copy(description = it) } ?: experiment
-        }
-    }
+    /** Урок для экранов движка: опыты — из своих тем, с описанием урока, где оно своё. */
+    val topic: LessonTopic =
+        LessonTopic(
+            number,
+            title,
+            question,
+            goal,
+            experimentSteps.map {
+                LessonExperiment(it.topic, it.id, it.description)
+            },
+        )
 }
 
 /** Шаг урока: карточка или опыт; [serves] — утверждения, которым шаг служит ([role]). */
@@ -100,7 +93,7 @@ sealed interface LessonStep {
      * а термины, попавшие в код мимоходом (имя дорожки, свой поток), надо назвать.
      */
     data class Experiment(
-        val topic: Int,
+        val topic: ExperimentTopic,
         val id: String,
         val description: String? = null,
         override val serves: List<Claim> = emptyList(),

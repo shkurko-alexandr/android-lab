@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.INTRO_STEP
 import shkurko.lab.coroutines.core.engine.progress.Progress
+import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 import shkurko.lab.kit.theory.TheoryCard
 
 /** «Продолжить» на главном: куда ведёт плашка уроков и когда её нет. */
@@ -23,7 +24,7 @@ class LessonPlaceTest {
         introduces = emptyList(),
         steps = listOf(
             card("c0"),
-            LessonStep.Experiment(topic = 0, id = "main-freeze"),
+            LessonStep.Experiment(topic = threadsExperiments, id = "main-freeze"),
             card("c2"),
             card("c3", question = "Что будет?"),
         ),

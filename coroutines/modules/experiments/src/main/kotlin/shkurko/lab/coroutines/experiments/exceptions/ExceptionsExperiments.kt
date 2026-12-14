@@ -17,12 +17,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Exceptions.kt.
 
-val exceptionsExperiments = ExperimentTopic(
-    number = 7,
-    title = "Исключения и supervisor",
-    summary = "Где ловить ошибки корутин: try вокруг launch не работает, async хранит ошибку до await, " +
-        "supervisorScope держит соседей, CoroutineExceptionHandler — только у корня.",
-) {
+val exceptionsExperiments = ExperimentTopic("exceptions") {
     with(tracer) {
         listOf(
             Experiment(

@@ -14,49 +14,34 @@ import kotlinx.coroutines.launch
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.name
 
-/** Подпись перед [ExperimentTopic.goal]. */
-const val GOAL_LABEL = "После урока сможешь"
-
 /**
- * Тема опытов = набор опытов, по опыту на страницу; номер — номер урока (папки `lNN_*`), чьи это опыты.
- * Опыты создаёт [create] в окружении темы ([ExperimentEnv]: scope, tracer, экран) — один раз при открытии экрана,
- * поэтому её локальные переменные живут, пока открыт экран (удобно хранить, например, Job между нажатиями).
+ * Тема опытов — папка `experiments/[id]`: код, который изучаем, опыты, тесты и README. Из опытов разных тем собирается
+ * урок ([LessonTopic]). Опыты создаёт [create] в окружении ([ExperimentEnv]: scope, tracer, экран) — один раз при
+ * открытии экрана, поэтому её локальные переменные живут, пока открыт экран (удобно хранить, например, Job между
+ * нажатиями).
  *
- * @param summary одна-две фразы: о чём тема (у урока — его вопрос).
- * @param goal у урока — что ученик сможет после него: на стартовом экране отдельным абзацем, а не хвостом [summary].
+ * @param id имя папки: по нему `:code-extractor` кладёт код опытов в assets.
  * @param needsDevice опытам нужен телефон (WorkManager): JVM-тесты прогона опытов их пропускают.
- * @param codeTopic номер темы, из чьих исходников вырезан код опыта (по `id`): у темы опытов — она сама,
- *   у урока, собранного из опытов разных тем, — тема, откуда опыт.
  */
 class ExperimentTopic(
-    val number: Int,
-    val title: String,
-    val summary: String,
-    val goal: String? = null,
+    val id: String,
     val needsDevice: Boolean = false,
-    val codeTopic: (experimentId: String) -> Int = { number },
     private val create: ExperimentEnv.() -> List<Experiment>,
 ) {
     fun experiments(env: ExperimentEnv): List<Experiment> = env.create()
 
-    /** О чём тема одним текстом — для карточки в списке тем. */
-    val fullSummary: String get() = goal?.let { "$summary\n$GOAL_LABEL: $it" } ?: summary
-
-    /** id опытов темы — для списка тем и прогресса; сами опыты с их корутинами создаёт только экран темы. */
-    val experimentIds: List<String> by lazy { heads.map { it.first } }
-
-    /** Заголовки опытов в том же порядке — для справочника. */
-    val experimentTitles: List<String> by lazy { heads.map { it.second } }
-
-    // опыты создаются на пустом scope и сразу забываются: нужны только id и заголовки
-    private val heads: List<Pair<String, String>> by lazy {
+    /**
+     * Заголовки опытов по их id, в порядке темы. Опыты для этого создаются на пустом scope и сразу забываются: с их
+     * корутинами они нужны только экрану.
+     */
+    val experimentTitles: Map<String, String> by lazy {
         val scope = CoroutineScope(Job())
-        experiments(ExperimentEnv(scope, Tracer())).map { it.id to it.title }.also { scope.cancel() }
+        experiments(ExperimentEnv(scope, Tracer())).associate { it.id to it.title }.also { scope.cancel() }
     }
-}
 
-/** Где в assets код опыта [experiment] для вкладки «Код» — его кладёт туда `:code-extractor` при сборке. */
-fun ExperimentTopic.codeAsset(experiment: Experiment): String = "code/${codeTopic(experiment.id)}/${experiment.id}.kt"
+    /** Где в assets код опыта для вкладки «Код» — его кладёт туда `:code-extractor` при сборке. */
+    fun codeAsset(experimentId: String): String = "code/$id/$experimentId.kt"
+}
 
 /**
  * Что получают опыты темы: [scope] живёт, пока открыта тема (переживает поворот), [tracer],

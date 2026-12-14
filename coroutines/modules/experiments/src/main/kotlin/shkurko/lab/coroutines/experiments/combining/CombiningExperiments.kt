@@ -23,12 +23,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 // Опыты для экрана. Что изучаем — в Combining.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-val combiningExperiments = ExperimentTopic(
-    number = 13,
-    title = "Flow: комбинирование",
-    summary = "Flow из flow: flatMapConcat по очереди, flatMapMerge сразу, flatMapLatest — только " +
-        "последний. Два flow в один: combine — на каждое изменение, zip — строго парами.",
-) {
+val combiningExperiments = ExperimentTopic("combining") {
     with(tracer) {
         listOf(
             Experiment(

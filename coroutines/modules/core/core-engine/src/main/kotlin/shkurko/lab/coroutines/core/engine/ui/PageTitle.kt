@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.model.TopicPage
@@ -11,7 +11,7 @@ import shkurko.lab.coroutines.core.engine.model.TopicPages
  * Название в шапке: на стартовом экране — «Урок 10»; на шаге — номер и что сделать ([step]): «10.3 · Запусти».
  * Вид шага показывает значок рядом, название опыта стоит на его странице.
  */
-internal fun pageTitle(page: TopicPage, topic: ExperimentTopic, pages: TopicPages, step: StepKind?): String =
+internal fun pageTitle(page: TopicPage, topic: LessonTopic, pages: TopicPages, step: StepKind?): String =
     when (page) {
         TopicPage.Intro -> "${LessonLabels.TOPIC_WORD} ${topic.number}"
 

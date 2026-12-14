@@ -16,12 +16,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в SharedState.kt.
 
-val sharedStateExperiments = ExperimentTopic(
-    number = 9,
-    title = "Общее состояние: Mutex, atomic",
-    summary = "Корутины на разных потоках, которые меняют одно поле, теряют обновления. Три починки: " +
-        "Mutex, atomic и один поток (thread confinement). И чем Mutex лучше synchronized.",
-) {
+val sharedStateExperiments = ExperimentTopic("shared") {
     with(tracer) {
         with(LockTrace(tracer)) {
             listOf(

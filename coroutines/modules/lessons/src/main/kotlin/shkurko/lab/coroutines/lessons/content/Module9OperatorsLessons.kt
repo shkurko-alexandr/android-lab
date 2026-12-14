@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
+import shkurko.lab.coroutines.experiments.combining.combiningExperiments
+import shkurko.lab.coroutines.experiments.flowerrors.flowErrorsExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -55,7 +58,7 @@ internal val debounceAndSample = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(12, "debounce"),
+        Experiment(backpressureExperiments, "debounce"),
         Card(
             TheoryCard(
                 id = "sample-first-look",
@@ -77,7 +80,7 @@ internal val debounceAndSample = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(12, "sample"),
+        Experiment(backpressureExperiments, "sample"),
         Card(
             TheoryCard(
                 id = "debounce-or-sample-check",
@@ -138,7 +141,7 @@ internal val combiningFlows = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(13, "combine"),
+        Experiment(combiningExperiments, "combine"),
         Card(
             TheoryCard(
                 id = "flat-map-latest-first-look",
@@ -158,7 +161,7 @@ internal val combiningFlows = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(13, "flat-map-latest"),
+        Experiment(combiningExperiments, "flat-map-latest"),
         Card(
             TheoryCard(
                 id = "combine-or-zip-check",
@@ -221,7 +224,7 @@ internal val flowErrors = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(14, "catch-upstream"),
+        Experiment(flowErrorsExperiments, "catch-upstream"),
         Card(
             TheoryCard(
                 id = "retry-first-look",
@@ -243,7 +246,7 @@ internal val flowErrors = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(14, "retry"),
+        Experiment(flowErrorsExperiments, "retry"),
         Card(
             TheoryCard(
                 id = "flow-catch-where-check",

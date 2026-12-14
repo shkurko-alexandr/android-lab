@@ -59,7 +59,7 @@ class LessonTextTest {
 
                 is LessonStep.Experiment -> {
                     val experiment = experiments.getValue(step.id)
-                    appendLine("## $number · опыт «${experiment.title}» (${step.topic}/${step.id})")
+                    appendLine("## $number · опыт «${experiment.title}» (${step.topic.id}/${step.id})")
                     appendLine(experiment.description)
                     appendLine("Кнопки: ${experiment.steps.joinToString(" → ") { it.label }}")
                     appendLine(fenced(experimentCode(step.topic, step.id)))

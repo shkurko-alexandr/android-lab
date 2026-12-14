@@ -21,12 +21,7 @@ import shkurko.lab.coroutines.experiments.dispatchers.blur
 
 // Опыты для экрана. Что изучаем — в Suspend.kt.
 
-val suspendExperiments = ExperimentTopic(
-    number = 1,
-    title = "suspend и Continuation",
-    summary = "Приостановка ≠ блокировка. Continuation — \"закладка\", с которой корутина продолжит работу. " +
-        "Как превратить колбэк в suspend-функцию.",
-) {
+val suspendExperiments = ExperimentTopic("suspension") {
     with(tracer) {
         val doorbell = Doorbell()
         val dialog = SaveDialog()

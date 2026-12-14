@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import shkurko.lab.coroutines.core.codeextractor.ExperimentCode
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.Concept
 import shkurko.lab.coroutines.lessons.model.Form
@@ -17,7 +18,7 @@ class Piece(val where: String, val text: String)
 
 /** Что урок показывает: стартовый экран, карточки, а у опытов — заголовок, описание и код вкладки «Код». */
 fun pieces(lesson: Lesson): List<Piece> = buildList {
-    add(Piece("стартовый экран", "${lesson.title}\n${lesson.topic.fullSummary}"))
+    add(Piece("стартовый экран", "${lesson.title}\n${lesson.topic.summary}"))
     val env = ExperimentEnv(CoroutineScope(Job()), Tracer())
     val experiments = lesson.topic.experiments(env).associateBy { it.id }
     lesson.steps.forEach { step ->
@@ -27,7 +28,7 @@ fun pieces(lesson: Lesson): List<Piece> = buildList {
             is LessonStep.Experiment -> {
                 val experiment = experiments.getValue(step.id)
                 val text = "${experiment.title}\n${experiment.description}\n${experimentCode(step.topic, step.id)}"
-                add(Piece("опыт ${step.topic}/${step.id}", text))
+                add(Piece("опыт ${step.topic.id}/${step.id}", text))
             }
         }
     }
@@ -41,18 +42,18 @@ fun found(text: String): List<Concept> =
 val allConcepts: List<Concept> = Concepts.all
 
 /** Код опытов по темам — как на вкладке «Код»: из исходников `*Experiments.kt` и изучаемого `Xxx.kt` рядом. */
-private val codes: Map<Int, Map<String, String>> by lazy {
+private val codes: Map<String, Map<String, String>> by lazy {
     File("../experiments/src/main/kotlin").walk().filter { it.name.endsWith("Experiments.kt") }
         .associate { file ->
             val text = file.readText()
-            val number = Regex("""\bnumber = (\d+)""").find(text)!!.groupValues[1].toInt()
             val studied = File(file.parentFile, file.name.removeSuffix("Experiments.kt") + ".kt")
-            number to ExperimentCode.forTopic(text, studied.takeIf { it.exists() }?.readText().orEmpty())
+            file.parentFile!!.name to
+                ExperimentCode.forTopic(text, studied.takeIf { it.exists() }?.readText().orEmpty())
         }
 }
 
 /** Код опыта, как на вкладке «Код». */
-fun experimentCode(topic: Int, id: String): String = codes.getValue(topic).getValue(id)
+fun experimentCode(topic: ExperimentTopic, id: String): String = codes.getValue(topic.id).getValue(id)
 
 /** Где в тексте встречается понятие: участки, на которых сработали его метки. */
 fun occurrences(concept: Concept, text: String): List<IntRange> =

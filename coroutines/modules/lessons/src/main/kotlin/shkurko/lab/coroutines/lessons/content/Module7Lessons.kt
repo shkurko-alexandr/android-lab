@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.dispatchers.dispatchersExperiments
+import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -102,7 +104,7 @@ private val suspensionPoint = Lesson(
             ),
             serves = listOf(compilerCutsPieces),
         ),
-        Experiment(1, "two-albums", serves = listOf(continuationKeepsPlace)),
+        Experiment(suspendExperiments, "two-albums", serves = listOf(continuationKeepsPlace)),
         Card(
             TheoryCard(
                 id = "continuation-by-hand",
@@ -126,7 +128,7 @@ private val suspensionPoint = Lesson(
             ),
             serves = listOf(suspendHandsContinuation),
         ),
-        Experiment(1, "save-dialog", serves = listOf(suspendHandsContinuation)),
+        Experiment(suspendExperiments, "save-dialog", serves = listOf(suspendHandsContinuation)),
         Card(
             TheoryCard(
                 id = "count-suspension-points-check",
@@ -222,7 +224,7 @@ private val callbackBridge = Lesson(
             ),
             serves = listOf(bridgePassesError),
         ),
-        Experiment(1, "callback-error", serves = listOf(bridgePassesError)),
+        Experiment(suspendExperiments, "callback-error", serves = listOf(bridgePassesError)),
         Card(
             TheoryCard(
                 id = "suspend-cancellable-first-look",
@@ -246,7 +248,7 @@ private val callbackBridge = Lesson(
             ),
             serves = listOf(bridgeHearsCancel, bridgeStopsRequest),
         ),
-        Experiment(1, "cancel-suspend", serves = listOf(bridgeHearsCancel, bridgeStopsRequest)),
+        Experiment(suspendExperiments, "cancel-suspend", serves = listOf(bridgeHearsCancel, bridgeStopsRequest)),
         Card(
             TheoryCard(
                 id = "bridge-bugs-check",
@@ -338,7 +340,7 @@ private val backToThread = Lesson(
             ),
             serves = listOf(dispatcherQueuesPiece),
         ),
-        Experiment(4, "main-immediate", serves = listOf(dispatcherQueuesPiece)),
+        Experiment(dispatchersExperiments, "main-immediate", serves = listOf(dispatcherQueuesPiece)),
         Card(
             TheoryCard(
                 id = "immediate-and-undispatched",
@@ -355,7 +357,7 @@ private val backToThread = Lesson(
             ),
             serves = listOf(mainImmediateSkipsQueue, androidScopesUseImmediate),
         ),
-        Experiment(4, "immediate-after-pause", serves = listOf(mainImmediateSkipsQueue)),
+        Experiment(dispatchersExperiments, "immediate-after-pause", serves = listOf(mainImmediateSkipsQueue)),
         Card(
             TheoryCard(
                 id = "lines-order-check",

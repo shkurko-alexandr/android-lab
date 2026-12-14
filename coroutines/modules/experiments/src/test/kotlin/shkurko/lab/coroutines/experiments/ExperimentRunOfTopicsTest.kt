@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
+import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
@@ -42,6 +43,19 @@ import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
 import shkurko.lab.coroutines.core.engine.ui.shownLogLines
+import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
+import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
+import shkurko.lab.coroutines.experiments.builders.buildersExperiments
+import shkurko.lab.coroutines.experiments.cancellation.cancellationExperiments
+import shkurko.lab.coroutines.experiments.channels.channelsExperiments
+import shkurko.lab.coroutines.experiments.coldflow.coldFlowExperiments
+import shkurko.lab.coroutines.experiments.combining.combiningExperiments
+import shkurko.lab.coroutines.experiments.exceptions.exceptionsExperiments
+import shkurko.lab.coroutines.experiments.flowerrors.flowErrorsExperiments
+import shkurko.lab.coroutines.experiments.hotflows.hotFlowsExperiments
+import shkurko.lab.coroutines.experiments.parallel.parallelExperiments
+import shkurko.lab.coroutines.experiments.structured.structuredExperiments
+import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 
 /**
@@ -53,21 +67,21 @@ class ExperimentRunOfTopicsTest {
 
     /** [step] — номер шага опыта; null — все по очереди, как кнопкой. */
     private fun run(
-        topicNumber: Int,
+        topic: ExperimentTopic,
         experimentId: String,
         step: Int? = null,
         betweenMs: Long = 0,
     ): Map<String, LaneStatus> =
-        snapshot(topicNumber, experimentId, step, betweenMs).lanes.associate { it.name to it.status }
+        snapshot(topic, experimentId, step, betweenMs).lanes.associate { it.name to it.status }
 
-    private fun lanes(topicNumber: Int, experimentId: String, step: Int? = null): List<Lane> =
-        snapshot(topicNumber, experimentId, step).lanes
+    private fun lanes(topic: ExperimentTopic, experimentId: String, step: Int? = null): List<Lane> =
+        snapshot(topic, experimentId, step).lanes
 
-    private fun log(topicNumber: Int, experimentId: String, step: Int? = null): List<String> =
-        snapshot(topicNumber, experimentId, step).log.map { it.text }
+    private fun log(topic: ExperimentTopic, experimentId: String, step: Int? = null): List<String> =
+        snapshot(topic, experimentId, step).log.map { it.text }
 
     private fun snapshot(
-        topicNumber: Int,
+        topic: ExperimentTopic,
         experimentId: String,
         step: Int? = null,
         betweenMs: Long = 0,
@@ -75,7 +89,6 @@ class ExperimentRunOfTopicsTest {
         val test = TestScope(StandardTestDispatcher())
         val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
         val tracer = Tracer()
-        val topic = experimentTopics.first { it.number == topicNumber }
         val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps
         (if (step == null) steps else listOf(steps[step])).forEach {
             it.run()
@@ -146,7 +159,7 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
         // «По очереди и async»: второй шаг — параллельный
-        val root = lanes(2, "sequential").last { it.name == "root" }
+        val root = lanes(buildersExperiments, "sequential").last { it.name == "root" }
 
         // Время у Tracer настоящее, а тест — в виртуальном: проверяем вид отрезка, а не длительность
         assertTrue(
@@ -158,12 +171,12 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun cancelSuspendCancellableBridgeEndsAtCancel() {
         // колбэк облака пришёл бы с настоящего потока через 3s, а мост отменён на 1s виртуального времени
-        assertEquals(LaneStatus.CANCELLED, run(1, "cancel-suspend")["editor"])
+        assertEquals(LaneStatus.CANCELLED, run(suspendExperiments, "cancel-suspend")["editor"])
     }
 
     @Test
     fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
-        val lanes = run(5, "error-up")
+        val lanes = run(structuredExperiments, "error-up")
 
         assertEquals(LaneStatus.FAILED, lanes["upload"])
         assertEquals(LaneStatus.CANCELLED, lanes["draft"])
@@ -180,7 +193,7 @@ class ExperimentRunOfTopicsTest {
                 "Completing: " + all.format(true, false, false),
                 "Completed: " + all.format(false, true, false),
             ),
-            log(5, "job-states", step = 0),
+            log(structuredExperiments, "job-states", step = 0),
         )
         assertEquals(
             listOf(
@@ -188,18 +201,18 @@ class ExperimentRunOfTopicsTest {
                 "Cancelling: " + all.format(false, false, true),
                 "Cancelled: " + all.format(false, true, true),
             ),
-            log(5, "job-states", step = 1),
+            log(structuredExperiments, "job-states", step = 1),
         )
     }
 
     @Test
     fun orphanOfBrokenTreeOutlivesCancelledParentAndGlobalOutlivesCancelAll() {
-        val tree = run(5, "broken-tree")
+        val tree = run(structuredExperiments, "broken-tree")
         assertEquals(LaneStatus.CANCELLED, tree["editor"])
         assertEquals(LaneStatus.CANCELLED, tree["upload"])
         // GlobalScope идёт на настоящем Default: к концу прогона stats ещё жива или не успела появиться — но не отменена
         assertNotEquals(LaneStatus.CANCELLED, tree["stats"], "отмена экрана не трогает GlobalScope")
-        val global = run(5, "global-scope", betweenMs = 1_500)
+        val global = run(structuredExperiments, "global-scope", betweenMs = 1_500)
         assertEquals(LaneStatus.CANCELLED, global["local"])
         // GlobalScope идёт на настоящем Default: к концу прогона он ещё жив или даже не успел появиться — но не отменён
         assertNotEquals(LaneStatus.CANCELLED, global["global"], "«Отменить всё» не трогает GlobalScope")
@@ -207,12 +220,12 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun cancelOfChildStaysBelowAndCancelOfParentReachesAllChildren() {
-        val child = virtualLanes(5, "cancel-down", step = 0).associate { it.name to it.endMs }
+        val child = virtualLanes(structuredExperiments, "cancel-down", step = 0).associate { it.name to it.endMs }
         // upload отменён в 1s, а брат filter и родитель editor доработали до 3s
         assertEquals(1_000L, child["upload"])
         assertEquals(3_000L, child["filter"])
-        assertEquals(LaneStatus.COMPLETED, run(5, "cancel-down", step = 0)["editor"])
-        val parent = run(5, "cancel-down", step = 1)
+        assertEquals(LaneStatus.COMPLETED, run(structuredExperiments, "cancel-down", step = 0)["editor"])
+        val parent = run(structuredExperiments, "cancel-down", step = 1)
         // экран закрыли в 1s: отмена editor дошла до обоих детей
         assertEquals(LaneStatus.CANCELLED, parent["editor"])
         assertEquals(LaneStatus.CANCELLED, parent["upload"])
@@ -221,21 +234,21 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun closingScreenScopeCancelsAllItsLoadsAndJobHandleJoinsOneAndCancelsOther() {
-        val screen = run(5, "close-screen")
+        val screen = run(structuredExperiments, "close-screen")
         assertEquals(List(3) { LaneStatus.CANCELLED }, (1..3).map { screen["load-$it"] })
         assertEquals(LaneStatus.COMPLETED, screen["user"])
-        val jobs = run(2, "launch-job")
+        val jobs = run(buildersExperiments, "launch-job")
         assertEquals(LaneStatus.COMPLETED, jobs["orders"])
         assertEquals(LaneStatus.CANCELLED, jobs["avatar"])
         assertEquals(
             listOf("orders active: true", "orders done: true", "avatar active: false"),
-            log(2, "launch-job"),
+            log(buildersExperiments, "launch-job"),
         )
     }
 
     @Test
     fun supervisorJobChildReallyFailsAndNeighboursFinish() {
-        val lanes = run(5, "supervisor-job")
+        val lanes = run(structuredExperiments, "supervisor-job")
 
         assertEquals(LaneStatus.FAILED, lanes["child B"])
         assertEquals(LaneStatus.COMPLETED, lanes["child A"])
@@ -245,23 +258,29 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun cancellationExperimentsEndAsDescribed() {
         // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
-        assertEquals(LaneStatus.CANCELLED, run(6, "with-timeout", step = 0)["catalog"])
-        assertEquals(LaneStatus.COMPLETED, run(6, "with-timeout", step = 1)["catalog"])
-        assertTrue("показываю фильтры: встроенные" in log(6, "with-timeout", step = 1), "null — запасной вариант")
-        assertTrue("показываю ошибку" in log(6, "catch-swallows-cancel", step = 0), "catch (e: Exception) ловит отмену")
+        assertEquals(LaneStatus.CANCELLED, run(cancellationExperiments, "with-timeout", step = 0)["catalog"])
+        assertEquals(LaneStatus.COMPLETED, run(cancellationExperiments, "with-timeout", step = 1)["catalog"])
         assertTrue(
-            "показываю ошибку" !in log(6, "catch-swallows-cancel", step = 1),
+            "показываю фильтры: встроенные" in log(cancellationExperiments, "with-timeout", step = 1),
+            "null — запасной вариант",
+        )
+        assertTrue(
+            "показываю ошибку" in log(cancellationExperiments, "catch-swallows-cancel", step = 0),
+            "catch (e: Exception) ловит отмену",
+        )
+        assertTrue(
+            "показываю ошибку" !in log(cancellationExperiments, "catch-swallows-cancel", step = 1),
             "rethrow пропускает отмену дальше",
         )
         assertTrue(
-            "черновик сохранён" !in log(6, "finally-non-cancellable", step = 0),
+            "черновик сохранён" !in log(cancellationExperiments, "finally-non-cancellable", step = 0),
             "delay в finally отменённой корутины бросает",
         )
         assertTrue(
-            "черновик сохранён" in log(6, "finally-non-cancellable", step = 1),
+            "черновик сохранён" in log(cancellationExperiments, "finally-non-cancellable", step = 1),
             "NonCancellable доделывает уборку",
         )
-        val children = run(6, "cancel-children")
+        val children = run(cancellationExperiments, "cancel-children")
         assertEquals(LaneStatus.CANCELLED, children["child A"])
         assertEquals(LaneStatus.COMPLETED, children["new child"])
         assertEquals(LaneStatus.COMPLETED, children["parent"])
@@ -269,44 +288,44 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun exceptionExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.FAILED, run(7, "try-around-launch", step = 0)["upload"])
-        assertEquals(LaneStatus.COMPLETED, run(7, "try-around-launch", step = 1)["upload"])
-        val parent = run(7, "async-fails-parent")
+        assertEquals(LaneStatus.FAILED, run(exceptionsExperiments, "try-around-launch", step = 0)["upload"])
+        assertEquals(LaneStatus.COMPLETED, run(exceptionsExperiments, "try-around-launch", step = 1)["upload"])
+        val parent = run(exceptionsExperiments, "async-fails-parent")
         assertEquals(LaneStatus.FAILED, parent["filters"])
         assertEquals(LaneStatus.FAILED, parent["editor"], "try вокруг await опоздал")
-        val frame = run(7, "coroutine-scope-rethrows")
+        val frame = run(exceptionsExperiments, "coroutine-scope-rethrows")
         assertEquals(LaneStatus.CANCELLED, frame["photo"])
         assertEquals(LaneStatus.COMPLETED, frame["editor"], "try вокруг coroutineScope поймал ошибку")
-        assertTrue("показываю: не удалось открыть" in log(7, "coroutine-scope-rethrows"))
-        assertEquals(LaneStatus.COMPLETED, run(7, "root-async-await")["caller"])
-        val supervised = run(7, "supervisor-scope")
+        assertTrue("показываю: не удалось открыть" in log(exceptionsExperiments, "coroutine-scope-rethrows"))
+        assertEquals(LaneStatus.COMPLETED, run(exceptionsExperiments, "root-async-await")["caller"])
+        val supervised = run(exceptionsExperiments, "supervisor-scope")
         assertEquals(LaneStatus.FAILED, supervised["upload-2"])
         assertEquals(LaneStatus.COMPLETED, supervised["upload-1"])
         assertEquals(LaneStatus.COMPLETED, supervised["upload-3"])
         assertEquals(LaneStatus.COMPLETED, supervised["editor"])
-        val trap = run(7, "supervisor-job-trap")
+        val trap = run(exceptionsExperiments, "supervisor-job-trap")
         assertEquals(LaneStatus.CANCELLED, trap["B"])
         assertEquals(LaneStatus.FAILED, trap["parent"])
     }
 
     @Test
     fun childHandlerIsIgnoredAndErrorIsCaughtByRootHandler() {
-        val handled = log(7, "handler-where")
+        val handled = log(exceptionsExperiments, "handler-where")
         assertTrue("обработчик editor: сеть пропала" in handled, "ошибку ребёнка ловит корень: $handled")
         assertTrue(handled.none { it.startsWith("обработчик upload") }, "обработчик ребёнка не спрашивают: $handled")
     }
 
     @Test
     fun parallelExperimentsEndAsDescribed() {
-        val first = run(8, "first-wins")
+        val first = run(parallelExperiments, "first-wins")
         assertEquals(LaneStatus.COMPLETED, first["mirror B"])
         assertEquals(LaneStatus.CANCELLED, first["mirror A"])
         assertEquals(LaneStatus.COMPLETED, first["loader"])
-        val all = run(8, "one-error-cancels-all", step = 0)
+        val all = run(parallelExperiments, "one-error-cancels-all", step = 0)
         assertEquals(LaneStatus.FAILED, all["file 3"])
         assertEquals(LaneStatus.CANCELLED, all["file 1"])
         assertEquals(LaneStatus.FAILED, all["loader"])
-        val partial = run(8, "one-error-cancels-all", step = 1)
+        val partial = run(parallelExperiments, "one-error-cancels-all", step = 1)
         assertEquals(LaneStatus.FAILED, partial["file 3"])
         assertEquals(LaneStatus.COMPLETED, partial["file 1"])
         assertEquals(LaneStatus.COMPLETED, partial["loader"])
@@ -315,80 +334,125 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun channelExperimentsFinish() {
         listOf("conflated", "unlimited").forEach { id ->
-            val lanes = run(10, id)
+            val lanes = run(channelsExperiments, id)
             assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
             assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
         }
-        assertTrue("потеряно" in log(10, "no-screen", step = 0), "без буфера trySend не нашёл получателя")
-        assertEquals(LaneStatus.CANCELLED, run(10, "no-screen", step = 0)["screen"], "экран так и не дождался")
-        assertTrue("Snackbar: удалено" in log(10, "no-screen", step = 1), "с буфером событие дождалось")
+        assertTrue(
+            "потеряно" in log(channelsExperiments, "no-screen", step = 0),
+            "без буфера trySend не нашёл получателя",
+        )
+        assertEquals(
+            LaneStatus.CANCELLED,
+            run(channelsExperiments, "no-screen", step = 0)["screen"],
+            "экран так и не дождался",
+        )
+        assertTrue(
+            "Snackbar: удалено" in log(channelsExperiments, "no-screen", step = 1),
+            "с буфером событие дождалось",
+        )
         listOf(0, 1).forEach { step ->
-            assertEquals(LaneStatus.COMPLETED, run(10, "pipeline", step = step)[if (step == 0) "album" else "upload"])
+            assertEquals(
+                LaneStatus.COMPLETED,
+                run(channelsExperiments, "pipeline", step = step)[
+                    if (step ==
+                        0
+                    ) {
+                        "album"
+                    } else {
+                        "upload"
+                    },
+                ],
+            )
         }
-        assertEquals(LaneStatus.CANCELLED, run(10, "after-rotation", step = 1)["screen-2"])
-        assertEquals(LaneStatus.COMPLETED, run(10, "fan-out")["upload-3"])
-        val select = run(10, "select")
+        assertEquals(LaneStatus.CANCELLED, run(channelsExperiments, "after-rotation", step = 1)["screen-2"])
+        assertEquals(LaneStatus.COMPLETED, run(channelsExperiments, "fan-out")["upload-3"])
+        val select = run(channelsExperiments, "select")
         assertEquals(LaneStatus.COMPLETED, select["screen"])
         assertEquals(LaneStatus.CANCELLED, select["mirror-1"], "медленное зеркало отменено вручную")
     }
 
     @Test
     fun coldFlowExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.COMPLETED, run(11, "cold-start")["collector"])
-        assertEquals(LaneStatus.COMPLETED, run(11, "terminal")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(coldFlowExperiments, "cold-start")["collector"])
+        assertEquals(LaneStatus.COMPLETED, run(coldFlowExperiments, "terminal")["collector"])
         // emit-wrong-context и flow-on уходят на настоящий IO — их проверяет ColdFlowTest
     }
 
     @Test
     fun backpressureExperimentsFinish() {
-        assertEquals(mapOf("ui" to LaneStatus.COMPLETED), run(12, "slow-collector"), "без буфера — одна корутина")
+        assertEquals(
+            mapOf("ui" to LaneStatus.COMPLETED),
+            run(backpressureExperiments, "slow-collector"),
+            "без буфера — одна корутина",
+        )
         listOf(0, 1).forEach { step ->
-            val fresh = run(12, "only-fresh", step)
+            val fresh = run(backpressureExperiments, "only-fresh", step)
             assertEquals(LaneStatus.COMPLETED, fresh["ui"], "шаг $step")
             assertEquals(LaneStatus.COMPLETED, fresh["sensor"], "датчик — своя дорожка, шаг $step")
         }
-        val shown = { step: Int -> log(12, "only-fresh", step).filter { it.startsWith("нарисовал") } }
+        val shown = { step: Int ->
+            log(backpressureExperiments, "only-fresh", step).filter { it.startsWith("нарисовал") }
+        }
         assertEquals(listOf("нарисовал 1", "нарисовал 3", "нарисовал 5", "нарисовал 6"), shown(0), "conflate")
         assertEquals(listOf("нарисовал 6"), shown(1), "collectLatest не дорисует, пока датчик работает")
-        assertEquals(LaneStatus.COMPLETED, run(12, "debounce")["search"])
-        assertEquals(LaneStatus.COMPLETED, run(12, "sample")["progress"])
-        assertEquals(listOf("показываю 50 %"), log(12, "sample"), "100 % — после конца flow, до отметки sample")
+        assertEquals(LaneStatus.COMPLETED, run(backpressureExperiments, "debounce")["search"])
+        assertEquals(LaneStatus.COMPLETED, run(backpressureExperiments, "sample")["progress"])
+        assertEquals(
+            listOf("показываю 50 %"),
+            log(backpressureExperiments, "sample"),
+            "100 % — после конца flow, до отметки sample",
+        )
     }
 
     @Test
     fun combiningExperimentsEndAsDescribed() {
-        assertEquals(null, run(13, "flat-map-concat", step = 0)["user 1"], "concat — в корутине коллектора")
-        assertEquals(LaneStatus.COMPLETED, run(13, "flat-map-concat", step = 1)["user 3"])
-        val latest = run(13, "flat-map-latest")
+        assertEquals(
+            null,
+            run(combiningExperiments, "flat-map-concat", step = 0)["user 1"],
+            "concat — в корутине коллектора",
+        )
+        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "flat-map-concat", step = 1)["user 3"])
+        val latest = run(combiningExperiments, "flat-map-latest")
         assertEquals(LaneStatus.CANCELLED, latest["ko"])
         assertEquals(LaneStatus.COMPLETED, latest["kotlin"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 0)["chat"])
-        assertEquals(LaneStatus.COMPLETED, run(13, "combine", step = 1)["chat"])
+        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "combine", step = 0)["chat"])
+        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "combine", step = 1)["chat"])
     }
 
     @Test
     fun flowErrorExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.COMPLETED, run(14, "catch-upstream", step = 0)["screen"])
-        assertEquals(LaneStatus.FAILED, run(14, "catch-upstream", step = 1)["screen"])
-        assertEquals("показываю: нет сети", log(14, "catch-upstream", step = 0).last(), "ошибка до catch")
-        assertEquals(LaneStatus.FAILED, run(14, "transparency")["collector"])
-        val completion = run(14, "on-completion")
+        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "catch-upstream", step = 0)["screen"])
+        assertEquals(LaneStatus.FAILED, run(flowErrorsExperiments, "catch-upstream", step = 1)["screen"])
+        assertEquals(
+            "показываю: нет сети",
+            log(flowErrorsExperiments, "catch-upstream", step = 0).last(),
+            "ошибка до catch",
+        )
+        assertEquals(LaneStatus.FAILED, run(flowErrorsExperiments, "transparency")["collector"])
+        val completion = run(flowErrorsExperiments, "on-completion")
         assertEquals(LaneStatus.COMPLETED, completion["normal"])
         assertEquals(LaneStatus.COMPLETED, completion["error"])
         assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
-        assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 0)["screen"])
-        assertEquals(LaneStatus.COMPLETED, run(14, "retry", step = 1)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "retry", step = 0)["screen"])
+        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "retry", step = 1)["screen"])
         listOf(0, 1).forEach { step ->
-            assertEquals(2, log(14, "retry", step).count { it.startsWith("ошибка") }, "ошибки в логе, шаг $step")
+            assertEquals(
+                2,
+                log(flowErrorsExperiments, "retry", step).count {
+                    it.startsWith("ошибка")
+                },
+                "ошибки в логе, шаг $step",
+            )
         }
     }
 
     @Test
     fun hotFlowExperimentsEndAsDescribed() {
-        val afterCollect = run(15, "code-after-collect")
+        val afterCollect = run(hotFlowsExperiments, "code-after-collect")
         assertEquals(LaneStatus.COMPLETED, afterCollect["cold"], "холодный collect кончился сам")
         assertEquals(LaneStatus.CANCELLED, afterCollect["hot"], "горячий collect отменили")
-        val hot = run(15, "cold-vs-hot")
+        val hot = run(hotFlowsExperiments, "cold-vs-hot")
         assertEquals(LaneStatus.CANCELLED, hot["hot-2"])
         assertEquals(LaneStatus.CANCELLED, hot["socket"], "сокет замолчал после ухода экранов")
     }
@@ -396,10 +460,14 @@ class ExperimentRunOfTopicsTest {
     @Test
     fun bridgeExperimentsEndAsDescribed() {
         // callback-flow и unsubscribe идут от настоящего потока «gps» — их проверяет BridgesTest
-        assertEquals(LaneStatus.FAILED, run(16, "no-await-close")["map"])
-        assertEquals(LaneStatus.COMPLETED, run(16, "channel-flow", step = 0)["refresh"], "сервер успел")
-        assertTrue("показываю 5 чатов с сервера" in log(16, "channel-flow", step = 0))
-        assertEquals(LaneStatus.CANCELLED, run(16, "channel-flow", step = 1)["refresh"], "ушёл экран — ушёл refresh")
+        assertEquals(LaneStatus.FAILED, run(bridgesExperiments, "no-await-close")["map"])
+        assertEquals(LaneStatus.COMPLETED, run(bridgesExperiments, "channel-flow", step = 0)["refresh"], "сервер успел")
+        assertTrue("показываю 5 чатов с сервера" in log(bridgesExperiments, "channel-flow", step = 0))
+        assertEquals(
+            LaneStatus.CANCELLED,
+            run(bridgesExperiments, "channel-flow", step = 1)["refresh"],
+            "ушёл экран — ушёл refresh",
+        )
     }
 
     @Test
@@ -409,11 +477,11 @@ class ExperimentRunOfTopicsTest {
                 val timeline = experiment.timeline
                 // хронологию задаёт пользователь — её длину опыт не знает
                 timeline != null && timeline.mode != TimelineMode.CHRONOLOGY &&
-                    "${topic.number}.${experiment.id}" !in REAL_THREADS
+                    "${topic.id}.${experiment.id}" !in REAL_THREADS
             }.mapNotNull { experiment ->
                 // одно окно на все шаги опыта: по самому длинному
-                val runs = experiment.steps.indices.map { virtualLanes(topic.number, experiment.id, it) }
-                val name = "${topic.number}.${experiment.id}"
+                val runs = experiment.steps.indices.map { virtualLanes(topic, experiment.id, it) }
+                val name = "${topic.id}.${experiment.id}"
                 if (runs.any { lanes ->
                         lanes.any { it.endMs == null }
                     }
@@ -446,7 +514,7 @@ class ExperimentRunOfTopicsTest {
                     val timeline = experiment.timeline!!
                     experiment.steps.indices.flatMap { step ->
                         val model = TimelineModel.of(
-                            virtualSnapshot(topic.number, experiment.id, step),
+                            virtualSnapshot(topic, experiment.id, step),
                             timeline.lanes,
                             timeline.mode,
                         )
@@ -466,14 +534,14 @@ class ExperimentRunOfTopicsTest {
                                 if (same) {
                                     null
                                 } else {
-                                    "${topic.number}.${experiment.id} [$step] ${track.label.title}: блок " +
+                                    "${topic.id}.${experiment.id} [$step] ${track.label.title}: блок " +
                                         "${span.startPx}..${span.endPx} ≠ корутина ${twin.startPx}..${twin.endPx}"
                                 }
                             }
                         }
                         misaligned + tracks.mapNotNull { track ->
                             val g = geometries.getValue(track)
-                            val name = "${topic.number}.${experiment.id} [$step] ${track.label.title}"
+                            val name = "${topic.id}.${experiment.id} [$step] ${track.label.title}"
                             // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
                             val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }
                             if (overlap != null) return@mapNotNull "$name: отрезок поверх предыдущего"
@@ -507,16 +575,15 @@ class ExperimentRunOfTopicsTest {
         )
 
     /** Опыт в виртуальном времени с часами Tracer по нему же: длительность — как на телефоне. */
-    private fun virtualLanes(topicNumber: Int, experimentId: String, step: Int): List<Lane> =
-        virtualSnapshot(topicNumber, experimentId, step).lanes
+    private fun virtualLanes(topic: ExperimentTopic, experimentId: String, step: Int): List<Lane> =
+        virtualSnapshot(topic, experimentId, step).lanes
 
-    private fun virtualSnapshot(topicNumber: Int, experimentId: String, step: Int): TraceSnapshot {
+    private fun virtualSnapshot(topic: ExperimentTopic, experimentId: String, step: Int): TraceSnapshot {
         val test = TestScope(StandardTestDispatcher())
         Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
         try {
             val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
             val tracer = Tracer { test.testScheduler.currentTime }
-            val topic = experimentTopics.first { it.number == topicNumber }
             topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps[step].run()
             test.advanceTimeBy(60_000)
             test.runCurrent()
@@ -544,10 +611,10 @@ class ExperimentRunOfTopicsTest {
     fun onlyTestingExperimentsLabelTheRealTimeColumnOfTheLog() {
         fun ids(filter: (Experiment) -> Boolean) = experimentTopics.flatMap { topic ->
             topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter(filter).map {
-                "${topic.number}/${it.id}"
+                "${topic.id}/${it.id}"
             }
         }
-        val testing = ids { true }.filter { it.startsWith("20/") }
+        val testing = ids { true }.filter { it.startsWith("testing/") }
         assertEquals(
             testing,
             ids {
@@ -578,15 +645,20 @@ class ExperimentRunOfTopicsTest {
          * и тем чаще, чем занятее процессор. Ключ — «тема.опыт»: id в разных темах повторяются.
          */
         val REAL_THREADS = setOf(
-            "1.sleep-freezes-main", "1.suspend-not-background", "1.callback-to-suspend", "1.cancel-suspend",
-            "1.callback-error", "1.delay-not-blocking", "1.thread-sleep-blocks",
-            "2.run-blocking",
-            "3.with-context-temporary", "4.default-busy", "4.reads-on-io", "4.unconfined", "4.immediate-compare",
-            "4.limited-parallelism", "4.pipeline", "5.broken-tree",
-            "6.cpu-loop-ignores-cancel", "6.loop-checks-cancel", "6.yield-shares-thread",
-            "6.blocking-cancel", "6.timeout-deaf-loop",
-            "9.race", "9.token-race", "9.atomic", "9.one-thread", "9.mutex", "9.immutable-snapshot", "11.flow-on",
-            "16.callback-flow",
+            "suspension.sleep-freezes-main", "suspension.suspend-not-background", "suspension.callback-to-suspend",
+            "suspension.cancel-suspend", "suspension.callback-error", "suspension.delay-not-blocking",
+            "suspension.thread-sleep-blocks",
+            "builders.run-blocking",
+            "context.with-context-temporary",
+            "dispatchers.default-busy", "dispatchers.reads-on-io", "dispatchers.unconfined",
+            "dispatchers.immediate-compare", "dispatchers.limited-parallelism", "dispatchers.pipeline",
+            "structured.broken-tree",
+            "cancellation.cpu-loop-ignores-cancel", "cancellation.loop-checks-cancel",
+            "cancellation.yield-shares-thread", "cancellation.blocking-cancel", "cancellation.timeout-deaf-loop",
+            "shared.race", "shared.token-race", "shared.atomic", "shared.one-thread", "shared.mutex",
+            "shared.immutable-snapshot",
+            "coldflow.flow-on",
+            "bridges.callback-flow",
         )
 
         /**
@@ -615,13 +687,20 @@ class ExperimentRunOfTopicsTest {
         val allRuns: List<RunResult> by lazy { runAll() }
 
         /**
-         * Опыты, где строка лога ещё шире экрана (тест появился 2026-11-25). Темы 1–4 — модули 0–4, их не трогаем без
+         * Опыты, где строка лога ещё шире экрана (тест появился 2026-11-25). Темы от suspension до dispatchers — модули 0–4, их не трогаем без
          * владельца; остальные — поправить при проходе модуля и вычеркнуть.
          */
         val LOG_WIDTH_DEBT = listOf(
-            "тема 1, sleep-freezes-main,", "тема 1, callback-to-suspend,", "тема 1, callback-error,",
-            "тема 3, thread-local,", "тема 3, thread-local-element,", "тема 4, unconfined,", "тема 4, pipeline,",
-            "тема 5, job-states,", "тема 14, on-completion,", "тема 16, callback-flow,",
+            "тема suspension, sleep-freezes-main,",
+            "тема suspension, callback-to-suspend,",
+            "тема suspension, callback-error,",
+            "тема context, thread-local,",
+            "тема context, thread-local-element,",
+            "тема dispatchers, unconfined,",
+            "тема dispatchers, pipeline,",
+            "тема structured, job-states,",
+            "тема flowerrors, on-completion,",
+            "тема bridges, callback-flow,",
         )
 
         /** Поток теста под именем, как на телефоне: главный поток JUnit — «main». */
@@ -659,7 +738,7 @@ class ExperimentRunOfTopicsTest {
                         // как на экране: ошибку ловит обработчик scope и пишет в лог
                         val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
                         val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
-                        val name = "тема ${topic.number}, ${experiment.id}, шаги $order"
+                        val name = "тема ${topic.id}, ${experiment.id}, шаги $order"
                         Run(
                             name,
                             scopeJob,

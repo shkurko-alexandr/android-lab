@@ -289,7 +289,7 @@
 2. count++ — три шага; гонке нужны общие, изменяемые и одновременно
 3. Опыт: гонка на count++
 4. «Проверить и сделать» — тоже гонка: ленивый кэш токена
-5. Опыт: токен грузят 4 раза (`9/token-race`, сделан для урока)
+5. Опыт: токен грузят 4 раза (`shared/token-race`, сделан для урока)
 6. Проверь себя: где гонка из трёх
 
 ### У26. Mutex и atomic
@@ -299,7 +299,7 @@
 2. Mutex и withLock: ждущие приостановлены; не реентерабельный
 3. Опыт: Mutex против ReentrantLock
 4. atomic — одно значение за один шаг; два связанных поля — Mutex
-5. Опыт: AtomicInteger (`9/atomic` — без шага «Один поток», он теперь отдельный опыт)
+5. Опыт: AtomicInteger (`shared/atomic` — без шага «Один поток», он теперь отдельный опыт)
 6. Проверь себя: просмотры, токен, кошелёк
 
 ### У27. Один поток и неизменяемые данные
@@ -307,9 +307,9 @@
 Сможешь: менять состояние в одном месте и отдавать наружу неизменяемые снимки.
 1. Ситуация: «9000 $» — валюта сменилась, сумма ждёт курс
 2. Thread confinement: Main для экрана, limitedParallelism(1) для фона
-3. Опыт: счётчик на своём потоке (`9/one-thread`)
+3. Опыт: счётчик на своём потоке (`shared/one-thread`)
 4. Неизменяемые данные: копия вместо изменения, читатель держит снимок
-5. Опыт: смена валюты — изменяемая цена показывает «9000 $», неизменяемая целая (`9/immutable-snapshot`)
+5. Опыт: смена валюты — изменяемая цена показывает «9000 $», неизменяемая целая (`shared/immutable-snapshot`)
 6. Проверь себя: корзина без замков (count и total)
 
 ## Модули 9–10. Flow и горячие потоки
@@ -319,16 +319,16 @@
 
 | Урок | Вводит | Ситуация | Опыты | Проверь себя |
 |---|---|---|---|---|
-| У28 Холодный Flow | Flow, emit, collect | курс доллара каждую секунду | `11/cold-start`, `11/two-collects` | порядок «создан, старт, 1, старт, 1» |
-| У29 Операторы | map, filter, onEach; терминальные | всё в collect | `11/operator-chain`, `11/terminal` | без терминального — ничего; first() останавливает |
-| У30 flowOn | flowOn, правило контекста emit | файл подвесил экран | `11/flow-on`, `11/emit-wrong-context` | где выполняются a, b, c |
-| У31 Медленный коллектор | buffer, conflate, collectLatest | график отстаёт | `12/slow-collector`, `12/buffer`, `12/collect-latest` | аналитика, карта, подсказки |
-| У32 debounce и sample | debounce, sample | запрос на каждую букву | `12/debounce`, `12/sample` | черновик, скорость, адреса |
-| У33 Комбинирование | combine, zip, flatMapLatest | два потока — один экран | `13/combine`, `13/flat-map-latest` | zip застынет |
-| У34 Ошибки и retry | catch, retry, retryWhen | сеть упала — поток тоже | `14/catch-upstream`, `14/retry` | catch ловит только выше |
-| У35 StateFlow | StateFlow, update | пусто после поворота | `15/state-flow`, `15/state-update` (новый) | тот же список — StateFlow не заметит |
-| У36 SharedFlow, stateIn, shareIn | SharedFlow, stateIn, shareIn | тост дважды, три GPS | `15/late-subscriber`, `15/cold-vs-hot`, `15/while-subscribed` | состояние, событие, сокет |
-| У37 callbackFlow | callbackFlow, awaitClose | колбэк зовётся много раз | `16/callback-flow`, `16/no-await-close` | пустой awaitClose — утечка |
+| У28 Холодный Flow | Flow, emit, collect | курс доллара каждую секунду | `coldflow/cold-start`, `coldflow/two-collects` | порядок «создан, старт, 1, старт, 1» |
+| У29 Операторы | map, filter, onEach; терминальные | всё в collect | `coldflow/operator-chain`, `coldflow/terminal` | без терминального — ничего; first() останавливает |
+| У30 flowOn | flowOn, правило контекста emit | файл подвесил экран | `coldflow/flow-on`, `coldflow/emit-wrong-context` | где выполняются a, b, c |
+| У31 Медленный коллектор | buffer, conflate, collectLatest | график отстаёт | `backpressure/slow-collector`, `12/buffer`, `12/collect-latest` | аналитика, карта, подсказки |
+| У32 debounce и sample | debounce, sample | запрос на каждую букву | `backpressure/debounce`, `backpressure/sample` | черновик, скорость, адреса |
+| У33 Комбинирование | combine, zip, flatMapLatest | два потока — один экран | `combining/combine`, `combining/flat-map-latest` | zip застынет |
+| У34 Ошибки и retry | catch, retry, retryWhen | сеть упала — поток тоже | `flowerrors/catch-upstream`, `flowerrors/retry` | catch ловит только выше |
+| У35 StateFlow | StateFlow, update | пусто после поворота | `15/state-flow`, `hotflows/state-update` (новый) | тот же список — StateFlow не заметит |
+| У36 SharedFlow, stateIn, shareIn | SharedFlow, stateIn, shareIn | тост дважды, три GPS | `hotflows/late-subscriber`, `hotflows/cold-vs-hot`, `15/while-subscribed` | состояние, событие, сокет |
+| У37 callbackFlow | callbackFlow, awaitClose | колбэк зовётся много раз | `bridges/callback-flow`, `bridges/no-await-close` | пустой awaitClose — утечка |
 
 ## Модули 11–13. Каналы, Android, тестирование
 Решение владельца (2026-12-09): урок «Мини-фича: поиск» убран — нового понятия в нём не было, он повторял уроки
@@ -341,13 +341,13 @@ Compose» слиты в один модуль 12 «Android»: жизненный
 | Урок | Вводит | Ситуация | Опыты | Проверь себя |
 |---|---|---|---|---|
 | У38 Channel и события | Channel, буфер, одноразовые события | Snackbar дважды после поворота | `10/rendezvous`, `17/one-shot-event` | состояние или событие |
-| У39 produce и fan-out | produce, fan-out | фото по шагам | `10/pipeline`, `10/fan-out` | канал против SharedFlow |
-| У40 select и channelFlow | select, channelFlow | кэш и сеть | `10/select`, `16/channel-flow` | сеть быстрее кэша |
-| У41 Жизненный цикл | repeatOnLifecycle | свернул, а сбор идёт | `17/repeat-on-lifecycle`, `17/state-in-rotation` | сбор в onCreate, launchWhenStarted |
-| У42 WorkManager | WorkManager, CoroutineWorker | выгрузка оборвалась | `19/work-progress`, `19/cancel-work` | где запускать |
-| У43 runTest | runTest, виртуальное время | тест на 10 секунд | `20/virtual-time`, `20/advance-time` | сколько на часах |
-| У44 Диспетчеры в тестах | тестовые диспетчеры, setMain | IO в тесте | `20/standard-unconfined`, `20/inject-dispatcher` (новый) | почему тест долгий |
-| У45 Turbine | Turbine, backgroundScope | что выдал поток | `20/turbine`, `20/background-scope` | почему упал |
+| У39 produce и fan-out | produce, fan-out | фото по шагам | `channels/pipeline`, `channels/fan-out` | канал против SharedFlow |
+| У40 select и channelFlow | select, channelFlow | кэш и сеть | `channels/select`, `bridges/channel-flow` | сеть быстрее кэша |
+| У41 Жизненный цикл | repeatOnLifecycle | свернул, а сбор идёт | `lifecycle/repeat-on-lifecycle`, `lifecycle/state-in-rotation` | сбор в onCreate, launchWhenStarted |
+| У42 WorkManager | WorkManager, CoroutineWorker | выгрузка оборвалась | `work/work-progress`, `work/cancel-work` | где запускать |
+| У43 runTest | runTest, виртуальное время | тест на 10 секунд | `testing/virtual-time`, `testing/advance-time` | сколько на часах |
+| У44 Диспетчеры в тестах | тестовые диспетчеры, setMain | IO в тесте | `testing/standard-unconfined`, `testing/inject-dispatcher` (новый) | почему тест долгий |
+| У45 Turbine | Turbine, backgroundScope | что выдал поток | `testing/turbine`, `testing/background-scope` | почему упал |
 
 Тема 22 «Корутины в Compose» — модель эффектов на обычных корутинах: движок опытов не рисует Composable.
 Настоящие эффекты — в Compose Lab, раздел «Побочные эффекты».
@@ -433,8 +433,8 @@ Compose» слиты в один модуль 12 «Android»: жизненный
 
 ### Что осталось следующим модулям
 - **Модуль 6**: «Ошибка в async» убрана из У8 — карточка `async-error-first-look` и её место в уроке есть в git
-  (коммит до правки модуля 2); опыт `2/async-error` остался в теме опытов, в уроки не входит. Сделано в модуле 6
-  (2026-11-12): ошибка `async` — 19.2, «всё или ничего» рамки — 19.4 и опыт `7/coroutine-scope-rethrows`.
+  (коммит до правки модуля 2); опыт `builders/async-error` остался в теме опытов, в уроки не входит. Сделано в модуле 6
+  (2026-11-12): ошибка `async` — 19.2, «всё или ничего» рамки — 19.4 и опыт `exceptions/coroutine-scope-rethrows`.
 - **Модуль 8**: гонка теперь вводится в У25 спутником «общего изменяемого состояния». Вопрос «две корутины на
   одном потоке с `delay` между чтением и записью» из У6 убран (текст — в git) — решить, нужен ли он в У25.
 - **`coroutines-038`**: `CoroutineName` и `suspended(…)` в видимом коде опытов уроков 4–9 остались с оговоркой
@@ -456,7 +456,7 @@ Compose» слиты в один модуль 12 «Android»: жизненный
 |---|---|---|
 | запустить в нужном scope; запросы вместе | У4, У5, У7, У8, У9 | **свой scope** для работы, которая переживает экран: У17 говорит «нужен свой scope» и не показывает как — карточка в У20 (решено) |
 | не подвесить экран: диспетчер, main-safe | У1, У2, У11, У12; для Flow — У30 | — |
-| остановить: отмена, таймаут, чистка, глухой код | У9, У14, У15, У16, У17 | что делать с блокирующим вызовом, который отмену не слышит, — нет нигде, кроме опыта `6/blocking-cancel` |
+| остановить: отмена, таймаут, чистка, глухой код | У9, У14, У15, У16, У17 | что делать с блокирующим вызовом, который отмену не слышит, — нет нигде, кроме опыта `cancellation/blocking-cancel` |
 | не уронить и не проглотить ошибку | У15, У18, У19, У20; для Flow — У34 | — |
 | защитить общие данные | У25, У26, У27, У35 (`update`) | — |
 | собрать поток данных; выбрать между Flow, StateFlow, SharedFlow, Channel | У28–У34, У35, У36, У38 | выбор из четырёх разнесён по трём «проверь себя» (У36, У38, У39) — собрать в одном месте при проходе модулей 10–11 |
@@ -538,7 +538,7 @@ scope), один лишний урок (У24) и одно умение без с
 
 **У24. ThreadLocal в корутинах — уходит из уроков** в «На практике» (решение владельца): результату курса не нужен,
 дальше на него никто не опирается. Карточки урока переезжают в «На практике» (одна мысль — один образ «бейдж»), опыты
-`3/thread-local` и `3/thread-local-element` остаются в коде. Номера уроков модуля 8 и дальше станут на один меньше;
+`context/thread-local` и `context/thread-local-element` остаются в коде. Номера уроков модуля 8 и дальше станут на один меньше;
 ниже — прежние.
 
 ### Модуль 8. Общие данные
@@ -583,10 +583,10 @@ scope), один лишний урок (У24) и одно умение без с
   2, 1, 2, 1, 1, 2, 2. Определение диспетчера встаёт до первого `withContext`.
 - Порядок шагов: карточка до опыта со своим API — уроки 14 и 23. «Проверь себя» с новым случаем — уроки 12, 14, 17,
   18, 22, 23.
-- Опыты: уходят из уроков `6/blocking-cancel`, `7/root-async-await`, `4/immediate-compare` (в коде остаются);
-  возвращается `2/async-error`; новые — «Цикл с проверкой» (У14) и `Main.immediate` (У23), оба из половин готовых.
-  Упрощаются под урок: `3/context-elements`, `1/suspend-not-background`, `8/semaphore-limit`,
-  `6/catch-swallows-cancel`, `6/timeout-deaf-loop`, `5/cancel-down`, `7/handler-where`, опыты темы 9.
+- Опыты: уходят из уроков `cancellation/blocking-cancel`, `exceptions/root-async-await`, `dispatchers/immediate-compare` (в коде остаются);
+  возвращается `builders/async-error`; новые — «Цикл с проверкой» (У14) и `Main.immediate` (У23), оба из половин готовых.
+  Упрощаются под урок: `context/context-elements`, `suspension/suspend-not-background`, `parallel/semaphore-limit`,
+  `cancellation/catch-swallows-cancel`, `cancellation/timeout-deaf-loop`, `structured/cancel-down`, `exceptions/handler-where`, опыты темы 9.
 - Все описания опытов уроков 10–27 кончаются вопросом-прогнозом вместо «смотри: …».
 - Найденная неточность: `runCatching` внутри `async` (У19) против урока 15 — исправлено: в уроке 19 его нет.
 - По карте курса: в У20 — карточка «Свой scope»; У24 уходит в «На практике», уроков в модулях 3–8 — 17.
@@ -606,35 +606,35 @@ scope), один лишний урок (У24) и одно умение без с
 
 | Урок | Опыты (тема/id) | Карточки: готовые / новые |
 |---|---|---|
-| У1 ✓ | `0/main-freeze`, `0/anr` (ANR вживую: 12 с сна, касание заголовка) | свои: ситуация, главный поток, jank и ANR, проверь себя |
-| У2 ✓ | `0/one-thread-queue`, `0/cpu-pool` | свои: ситуация, поток, I/O- и CPU-bound, проверь себя |
-| У3 ✓ | `0/back-to-main` (цена 1000 потоков — в У6, рядом с корутинами) | свои: фоновый поток, колбэк, что неудобно, проверь себя |
-| У4 ✓ | `1/delay-not-blocking` (описание урока) | свои: ситуация, корутина, suspend-функция, проверь себя |
-| У5 ✓ | `2/run-blocking` (описание урока) | свои: ситуация, launch и runBlocking, где runBlocking уместен, проверь себя |
-| У6 ✓ | `1/threads-1000` (описание урока) | свои: почему дёшево, что ещё выигрываешь, проверь себя |
-| У7 ✓ | `2/launch-job`, `5/parent-waits` (описания урока) | свои: ситуация, Job, дочерняя корутина, проверь себя |
-| У8 ✓ | `2/sequential`, `2/async-error` (описания урока; `8/one-error-cancels-all` — громоздкий для урока) | свои: ситуация, async и await, ошибка в async, проверь себя |
-| У9 ✓ | `17/rotation`, `2/coroutine-scope-waits` (описания урока) | свои: ситуация, scope ViewModel и экрана, coroutineScope, проверь себя |
-| У10 ✓ | `3/context-elements`, `3/inheritance` (описания урока) | свои: ситуация, CoroutineContext, наследование, проверь себя |
-| У11 ✓ | `1/suspend-not-background`, `4/pipeline` (бывший У5) | свои: ситуация, withContext, main-safe, проверь себя |
+| У1 ✓ | `threads/main-freeze`, `threads/anr` (ANR вживую: 12 с сна, касание заголовка) | свои: ситуация, главный поток, jank и ANR, проверь себя |
+| У2 ✓ | `threads/one-thread-queue`, `threads/cpu-pool` | свои: ситуация, поток, I/O- и CPU-bound, проверь себя |
+| У3 ✓ | `threads/back-to-main` (цена 1000 потоков — в У6, рядом с корутинами) | свои: фоновый поток, колбэк, что неудобно, проверь себя |
+| У4 ✓ | `suspension/delay-not-blocking` (описание урока) | свои: ситуация, корутина, suspend-функция, проверь себя |
+| У5 ✓ | `builders/run-blocking` (описание урока) | свои: ситуация, launch и runBlocking, где runBlocking уместен, проверь себя |
+| У6 ✓ | `suspension/threads-1000` (описание урока) | свои: почему дёшево, что ещё выигрываешь, проверь себя |
+| У7 ✓ | `builders/launch-job`, `structured/parent-waits` (описания урока) | свои: ситуация, Job, дочерняя корутина, проверь себя |
+| У8 ✓ | `builders/sequential`, `builders/async-error` (описания урока; `parallel/one-error-cancels-all` — громоздкий для урока) | свои: ситуация, async и await, ошибка в async, проверь себя |
+| У9 ✓ | `lifecycle/rotation`, `builders/coroutine-scope-waits` (описания урока) | свои: ситуация, scope ViewModel и экрана, coroutineScope, проверь себя |
+| У10 ✓ | `context/context-elements`, `context/inheritance` (описания урока) | свои: ситуация, CoroutineContext, наследование, проверь себя |
+| У11 ✓ | `suspension/suspend-not-background`, `dispatchers/pipeline` (бывший У5) | свои: ситуация, withContext, main-safe, проверь себя |
 | У12 ✓ | `4/default-cpu`, `4/default-blocking` (описания урока) | свои: ситуация, сколько потоков у диспетчера, блокировка — в IO, проверь себя |
-| У13 ✓ | `4/limited-parallelism`, `8/semaphore-limit` (описания урока) | свои: ситуация, limitedParallelism, Semaphore, проверь себя |
-| У14 ✓ | `6/cpu-loop-ignores-cancel`, `6/blocking-cancel` (описания урока) | свои: ситуация, кооперативная отмена, ensureActive, проверь себя |
-| У15 ✓ | `6/catch-swallows-cancel`, `6/finally-non-cancellable` (описания урока) | свои: ситуация, CancellationException, finally и NonCancellable, проверь себя |
-| У16 ✓ | `6/with-timeout` (описание урока), `6/timeout-deaf-loop` (новый) | свои: ситуация, withTimeout, таймаут — та же отмена, проверь себя |
-| У17 ✓ | `5/cancel-down`, `5/broken-tree` (описания урока: без SupervisorJob — он в У20) | свои: ситуация, structured concurrency, как рвут дерево, проверь себя |
-| У18 ✓ | `5/error-up`, `7/try-around-launch` (описания урока) | свои: ситуация, ошибка идёт вверх, try внутри launch, проверь себя |
-| У19 ✓ | `7/async-fails-parent`, `7/root-async-await` (описания урока) | свои: ситуация, async падает сразу, где ловить, проверь себя |
-| У20 ✓ | `7/supervisor-scope`, `7/handler-where` (описания урока; `7/supervisor-job-trap` — в «проверь себя» кодом) | свои: ситуация, SupervisorJob, CoroutineExceptionHandler, проверь себя |
-| У21 ✓ | `1/two-albums`, `1/save-dialog` (новые; `21/traffic-light`, `1/doorbell` остались в темах) | свои: ситуация, Continuation, Continuation руками, проверь себя |
-| У22 ✓ | `1/callback-error`, `1/cancel-suspend` (переписаны под облако) | свои: ситуация, suspendCancellableCoroutine, ошибка через мост, проверь себя |
-| У23 ✓ | `4/main-immediate`, `4/immediate-after-pause` (`4/immediate-compare` — в теме) | свои: ситуация, ContinuationInterceptor, immediate и UNDISPATCHED, проверь себя |
-| У24 ✓ | `3/thread-local`, `3/thread-local-element` (описания урока) | свои: ситуация, ThreadLocal, asContextElement, проверь себя |
-| У25 ✓ | `9/race` (описание урока), `9/token-race` (новый) | свои: ситуация, общее изменяемое состояние, проверить и сделать, проверь себя |
-| У26 ✓ | `9/mutex`, `9/atomic` (описания урока) | свои: ситуация, Mutex, atomic, проверь себя |
-| У27 ✓ | `9/one-thread`, `9/immutable-snapshot` (новый) | свои: ситуация, thread confinement, неизменяемые данные, проверь себя |
-| У28–У37 ✓ | см. таблицу модуля 9; новый — `15/state-update` | свои: ситуация, понятие, вторая карточка, проверь себя |
-| У38–У45 ✓ | см. таблицу модулей 11–13; новый — `20/inject-dispatcher` | свои: ситуация, понятие, вторая карточка, проверь себя |
+| У13 ✓ | `dispatchers/limited-parallelism`, `parallel/semaphore-limit` (описания урока) | свои: ситуация, limitedParallelism, Semaphore, проверь себя |
+| У14 ✓ | `cancellation/cpu-loop-ignores-cancel`, `cancellation/blocking-cancel` (описания урока) | свои: ситуация, кооперативная отмена, ensureActive, проверь себя |
+| У15 ✓ | `cancellation/catch-swallows-cancel`, `cancellation/finally-non-cancellable` (описания урока) | свои: ситуация, CancellationException, finally и NonCancellable, проверь себя |
+| У16 ✓ | `cancellation/with-timeout` (описание урока), `cancellation/timeout-deaf-loop` (новый) | свои: ситуация, withTimeout, таймаут — та же отмена, проверь себя |
+| У17 ✓ | `structured/cancel-down`, `structured/broken-tree` (описания урока: без SupervisorJob — он в У20) | свои: ситуация, structured concurrency, как рвут дерево, проверь себя |
+| У18 ✓ | `structured/error-up`, `exceptions/try-around-launch` (описания урока) | свои: ситуация, ошибка идёт вверх, try внутри launch, проверь себя |
+| У19 ✓ | `exceptions/async-fails-parent`, `exceptions/root-async-await` (описания урока) | свои: ситуация, async падает сразу, где ловить, проверь себя |
+| У20 ✓ | `exceptions/supervisor-scope`, `exceptions/handler-where` (описания урока; `exceptions/supervisor-job-trap` — в «проверь себя» кодом) | свои: ситуация, SupervisorJob, CoroutineExceptionHandler, проверь себя |
+| У21 ✓ | `suspension/two-albums`, `suspension/save-dialog` (новые; `nothreads/traffic-light`, `suspension/doorbell` остались в темах) | свои: ситуация, Continuation, Continuation руками, проверь себя |
+| У22 ✓ | `suspension/callback-error`, `suspension/cancel-suspend` (переписаны под облако) | свои: ситуация, suspendCancellableCoroutine, ошибка через мост, проверь себя |
+| У23 ✓ | `dispatchers/main-immediate`, `dispatchers/immediate-after-pause` (`dispatchers/immediate-compare` — в теме) | свои: ситуация, ContinuationInterceptor, immediate и UNDISPATCHED, проверь себя |
+| У24 ✓ | `context/thread-local`, `context/thread-local-element` (описания урока) | свои: ситуация, ThreadLocal, asContextElement, проверь себя |
+| У25 ✓ | `shared/race` (описание урока), `shared/token-race` (новый) | свои: ситуация, общее изменяемое состояние, проверить и сделать, проверь себя |
+| У26 ✓ | `shared/mutex`, `shared/atomic` (описания урока) | свои: ситуация, Mutex, atomic, проверь себя |
+| У27 ✓ | `shared/one-thread`, `shared/immutable-snapshot` (новый) | свои: ситуация, thread confinement, неизменяемые данные, проверь себя |
+| У28–У37 ✓ | см. таблицу модуля 9; новый — `hotflows/state-update` | свои: ситуация, понятие, вторая карточка, проверь себя |
+| У38–У45 ✓ | см. таблицу модулей 11–13; новый — `testing/inject-dispatcher` | свои: ситуация, понятие, вторая карточка, проверь себя |
 
 ## Открытые вопросы
 - `CoroutineName` и свои диспетчеры (`worker`) в коде готовых опытов: пока поясняем в описании урока

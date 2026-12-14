@@ -11,7 +11,7 @@
 
 ## Детали
 `ExperimentRunOfTopicsTest.runAll()` запускает ~150 опытов разом (по очереди — минуты настоящего времени) и ждёт их
-одним пределом. Без нагрузки все кончаются за ~7 с (дольше всех `5.global-scope` — GlobalScope на настоящем delay).
+одним пределом. Без нагрузки все кончаются за ~7 с (дольше всех `structured/global-scope` — GlobalScope на настоящем delay).
 В рамках coroutines-018 предел поднят 15 → 60 с (`ENDLESS_AFTER_MS`), в `ThreadsExperimentsTest` `MAX_MS` тоже 60 с.
 Владелец: 60 с — перебор, ловить надо конкретный опыт.
 

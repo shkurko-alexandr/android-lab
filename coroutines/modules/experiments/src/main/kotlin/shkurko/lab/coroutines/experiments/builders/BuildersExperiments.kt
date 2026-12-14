@@ -20,11 +20,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Builders.kt.
 
-val buildersExperiments = ExperimentTopic(
-    number = 2,
-    title = "Coroutine builders",
-    summary = "launch, async/await, coroutineScope, withContext, runBlocking и режимы старта (CoroutineStart).",
-) {
+val buildersExperiments = ExperimentTopic("builders") {
     with(tracer) {
         val api = FakeShopApi(tracer)
         val id = 7

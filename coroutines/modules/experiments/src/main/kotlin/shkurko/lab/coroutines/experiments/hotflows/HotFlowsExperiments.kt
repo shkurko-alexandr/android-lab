@@ -22,12 +22,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в HotFlows.kt.
 
-val hotFlowsExperiments = ExperimentTopic(
-    number = 15,
-    title = "StateFlow и SharedFlow",
-    summary = "Горячий flow работает сам по себе: collect не заканчивается, поздний подписчик видит только " +
-        "текущее. StateFlow хранит состояние, SharedFlow раздаёт события, shareIn делит один источник.",
-) {
+val hotFlowsExperiments = ExperimentTopic("hotflows") {
     with(tracer) {
         listOf(
             Experiment(

@@ -35,9 +35,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
-import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
@@ -77,7 +76,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  */
 @Composable
 fun ExperimentsScreen(
-    topic: ExperimentTopic,
+    topic: LessonTopic,
     section: TopicSection,
     feed: LessonFeed,
     progress: ExperimentProgress,
@@ -144,7 +143,7 @@ fun ExperimentsScreen(
                 state.gesture(forward, topicProgress)
             }, Modifier.weight(1f)) { pagerIndex ->
                 TopicPageContent(pages.at(pagerIndex), feed, { pages.numberOf(topic.number, it) }, intro = {
-                    ExperimentTopicIntro(
+                    LessonTopicIntro(
                         topic,
                         section.intro,
                         section.topicCount,
@@ -286,7 +285,7 @@ private fun ExperimentWithTabs(
  */
 @Composable
 private fun rememberExperimentRunner(
-    topic: ExperimentTopic,
+    topic: LessonTopic,
     runners: ExperimentsViewModel = viewModel(),
 ): ExperimentRunner {
     val context = LocalContext.current
@@ -312,7 +311,7 @@ private fun rememberExperimentRunner(
  * `:code-extractor` при сборке. Читаем не на main: тема открывается сразу, код появляется следом.
  */
 @Composable
-private fun rememberExperimentCodes(topic: ExperimentTopic, experiments: List<Experiment>): ExperimentCodes {
+private fun rememberExperimentCodes(topic: LessonTopic, experiments: List<Experiment>): ExperimentCodes {
     val assets = LocalContext.current.assets
     val codes by produceState<List<String?>?>(null, topic) {
         @Suppress("InjectDispatcher") // чтение файлов из Composable: подменять диспетчер здесь некому

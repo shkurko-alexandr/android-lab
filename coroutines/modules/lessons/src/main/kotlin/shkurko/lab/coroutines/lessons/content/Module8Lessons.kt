@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.shared.sharedStateExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -76,7 +77,7 @@ private val sharedMutableState = Lesson(
             ),
             serves = listOf(raceLosesUpdates),
         ),
-        Experiment(9, "race", serves = listOf(raceLosesUpdates)),
+        Experiment(sharedStateExperiments, "race", serves = listOf(raceLosesUpdates)),
         Card(
             TheoryCard(
                 id = "check-then-act",
@@ -101,7 +102,7 @@ private val sharedMutableState = Lesson(
             ),
             serves = listOf(readPauseWrite),
         ),
-        Experiment(9, "token-race", serves = listOf(readPauseWrite)),
+        Experiment(sharedStateExperiments, "token-race", serves = listOf(readPauseWrite)),
         Card(
             TheoryCard(
                 id = "is-it-race-check",
@@ -175,7 +176,7 @@ private val mutexAndAtomic = Lesson(
             ),
             serves = listOf(atomicOneStep),
         ),
-        Experiment(9, "atomic", serves = listOf(atomicOneStep)),
+        Experiment(sharedStateExperiments, "atomic", serves = listOf(atomicOneStep)),
         Card(
             TheoryCard(
                 id = "mutex-first-look",
@@ -199,7 +200,7 @@ private val mutexAndAtomic = Lesson(
             ),
             serves = listOf(mutexLetsOneIn),
         ),
-        Experiment(9, "mutex", serves = listOf(mutexLetsOneIn)),
+        Experiment(sharedStateExperiments, "mutex", serves = listOf(mutexLetsOneIn)),
         Card(
             TheoryCard(
                 id = "mutex-or-atomic-check",
@@ -274,7 +275,7 @@ private val confinement = Lesson(
             ),
             serves = listOf(oneThreadNoRace),
         ),
-        Experiment(9, "one-thread", serves = listOf(oneThreadNoRace)),
+        Experiment(sharedStateExperiments, "one-thread", serves = listOf(oneThreadNoRace)),
         Card(
             TheoryCard(
                 id = "immutable-data-first-look",
@@ -297,7 +298,7 @@ private val confinement = Lesson(
             ),
             serves = listOf(immutableSnapshot),
         ),
-        Experiment(9, "immutable-snapshot", serves = listOf(immutableSnapshot)),
+        Experiment(sharedStateExperiments, "immutable-snapshot", serves = listOf(immutableSnapshot)),
         Card(
             TheoryCard(
                 id = "cart-without-locks-check",

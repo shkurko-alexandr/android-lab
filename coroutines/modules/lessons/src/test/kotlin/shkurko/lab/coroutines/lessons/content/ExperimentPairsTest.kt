@@ -6,7 +6,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.coroutines.experiments.experimentTopics
+import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
+import shkurko.lab.coroutines.experiments.shared.sharedStateExperiments
 
 /**
  * Опыт-починка повторяет опыт-проблему: та же сцена, те же корутины, те же вызовы и строки лога — меняется только
@@ -16,10 +17,10 @@ class ExperimentPairsTest {
 
     /** Тема опытов, опыт-проблема, опыт-починка. */
     private val pairs = listOf(
-        Triple(9, "token-race", "mutex"),
-        Triple(9, "race", "atomic"),
-        Triple(9, "race", "one-thread"),
-        Triple(12, "slow-collector", "only-fresh"),
+        Triple(sharedStateExperiments, "token-race", "mutex"),
+        Triple(sharedStateExperiments, "race", "atomic"),
+        Triple(sharedStateExperiments, "race", "one-thread"),
+        Triple(backpressureExperiments, "slow-collector", "only-fresh"),
     )
 
     @Test
@@ -40,7 +41,7 @@ class ExperimentPairsTest {
     fun fixDescriptionNamesProblem() {
         val env = ExperimentEnv(CoroutineScope(Job()), Tracer())
         val wrong = pairs.mapNotNull { (topic, problem, fix) ->
-            val experiments = experimentTopics.first { it.number == topic }.experiments(env).associateBy { it.id }
+            val experiments = topic.experiments(env).associateBy { it.id }
             val title = experiments.getValue(problem).title
             "$fix: в описании не сказано, что это опыт «$title» с защитой"
                 .takeUnless { "«$title»" in experiments.getValue(fix).description }

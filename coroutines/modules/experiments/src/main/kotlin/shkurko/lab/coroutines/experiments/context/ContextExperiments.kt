@@ -13,12 +13,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 
 // Опыты для экрана. Что изучаем — в Context.kt.
 
-val contextExperiments = ExperimentTopic(
-    number = 3,
-    title = "CoroutineContext",
-    summary = "Контекст — \"паспорт\" корутины: Job, Dispatcher, имя, обработчик ошибок и ваши элементы. " +
-        "Как он складывается (+), наследуется и временно меняется.",
-) {
+val contextExperiments = ExperimentTopic("context") {
     with(tracer) {
         listOf(
             Experiment(

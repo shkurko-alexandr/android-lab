@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.builders.buildersExperiments
+import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
@@ -102,7 +104,7 @@ private val whatIsCoroutine = Lesson(
             serves = listOf(suspendOnlyInCoroutine),
         ),
         Experiment(
-            1,
+            suspendExperiments,
             "delay-not-blocking",
             serves = listOf(coroutineFreesThread),
         ),
@@ -204,7 +206,7 @@ private val howToStartCoroutine = Lesson(
             serves = listOf(runBlockingHoldsThread),
         ),
         Experiment(
-            2,
+            buildersExperiments,
             "run-blocking",
             serves = listOf(launchReturnsAtOnce, runBlockingHoldsThread),
         ),
@@ -286,7 +288,7 @@ private val whyCoroutinesWin = Lesson(
             serves = listOf(coroutineCheaperThanThread),
         ),
         Experiment(
-            1,
+            suspendExperiments,
             "threads-1000",
             serves = listOf(coroutineCheaperThanThread),
         ),

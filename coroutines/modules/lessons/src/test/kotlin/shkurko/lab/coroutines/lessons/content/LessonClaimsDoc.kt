@@ -68,7 +68,7 @@ object LessonClaimsDoc {
     private fun label(lesson: Lesson, index: Int, step: LessonStep): String {
         val what = when (step) {
             is LessonStep.Card -> "«${step.card.title}»"
-            is LessonStep.Experiment -> "`${step.topic}/${step.id}`"
+            is LessonStep.Experiment -> "`${step.topic.id}/${step.id}`"
         }
         return "${lesson.number}.${index + 1} $what"
     }

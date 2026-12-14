@@ -23,12 +23,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 // Опыты для экрана. Что изучаем — в Channels.kt.
 
 @OptIn(ExperimentalCoroutinesApi::class)
-val channelsExperiments = ExperimentTopic(
-    number = 10,
-    title = "Channels и select",
-    summary = "Канал — очередь между корутинами: один отправляет, другой забирает. Буфер решает, " +
-        "кто кого ждёт. События экрана, конвейер, fan-out и select.",
-) {
+val channelsExperiments = ExperimentTopic("channels") {
     with(tracer) {
         listOf(
             Experiment(

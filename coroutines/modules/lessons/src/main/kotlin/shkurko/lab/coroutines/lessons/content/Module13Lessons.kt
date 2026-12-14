@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.testing.testingExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
@@ -69,7 +70,7 @@ private val runTestLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(20, "virtual-time"),
+        Experiment(testingExperiments, "virtual-time"),
         Card(
             TheoryCard(
                 id = "advance-time",
@@ -85,7 +86,7 @@ private val runTestLesson = Lesson(
                 analogy = "Перемотка фильма: можно на кадр, на минуту или до титров.",
             ),
         ),
-        Experiment(20, "advance-time"),
+        Experiment(testingExperiments, "advance-time"),
         Card(
             TheoryCard(
                 id = "virtual-time-check",
@@ -156,7 +157,7 @@ private val testDispatchersLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(20, "standard-unconfined"),
+        Experiment(testingExperiments, "standard-unconfined"),
         Card(
             TheoryCard(
                 id = "dispatcher-as-parameter",
@@ -180,7 +181,7 @@ private val testDispatchersLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(20, "inject-dispatcher"),
+        Experiment(testingExperiments, "inject-dispatcher"),
         Card(
             TheoryCard(
                 id = "test-dispatcher-check",
@@ -250,7 +251,7 @@ private val turbineLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(20, "turbine"),
+        Experiment(testingExperiments, "turbine"),
         Card(
             TheoryCard(
                 id = "background-scope",
@@ -265,7 +266,7 @@ private val turbineLesson = Lesson(
                     "не нужно.",
             ),
         ),
-        Experiment(20, "background-scope"),
+        Experiment(testingExperiments, "background-scope"),
         Card(
             TheoryCard(
                 id = "turbine-check",

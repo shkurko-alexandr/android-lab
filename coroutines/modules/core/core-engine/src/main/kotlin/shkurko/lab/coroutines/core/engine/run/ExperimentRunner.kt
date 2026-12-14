@@ -6,7 +6,7 @@ import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.job
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
-import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
+import shkurko.lab.coroutines.core.engine.model.LessonTopic
 import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -22,7 +22,7 @@ import shkurko.lab.coroutines.core.engine.trace.uiScope
  * - [close] вызывается при уходе с темы → все её корутины отменяются.
  * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (тема lifecycle).
  */
-class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : ExperimentHost {
+class ExperimentRunner(topic: LessonTopic, appContext: Context? = null) : ExperimentHost {
 
     val tracer = Tracer()
 

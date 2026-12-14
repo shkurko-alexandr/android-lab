@@ -32,16 +32,15 @@
 | тема теории | `TheoryTopic`, `TheoryTopicsScreen` (темы раздела), `TheoryTopicReader` | карточки одной темы | `TopicsScreen`, `TopicReader` |
 | карточка | `Card`, `TheoryCardsScreen` (карточки темы) | экран теории | `CardsScreen` |
 | Опыты | `core.engine` (движок), модуль `:experiments` (опыты курса), префикс `Experiment…` | закрепление: код и его работа на таймлайне | Practice |
-| тема опытов | `ExperimentTopic`, `ExperimentTopicsScreen` (список тем), `ExperimentTopicReader` | опыты одной темы; номер = номер урока | `Lesson`, `LessonsScreen`, `PracticeReader` |
+| — | тема опытов: папка `experiments/<тема>` (модуль `:experiments`), `ExperimentTopic` | единица репозитория: README, логика, тесты, playground, опыты; `id` — имя папки, номера нет | «урок» `lNN_*` |
 | опыт | `Experiment`, `ExperimentsScreen` (опыты темы) | страница: код, таймлайн, лог | `Scenario`, `LessonScreen` |
 | шаг | `ExperimentStep`, `steps`, `Experiment.STEPS_MAX` | одно нажатие кнопки опыта | `ExperimentAction`, «действие» |
 | ссылка на урок (плашка со значком опыта) | `ExperimentTopicLink`, `lessonLink(N, focus)`, поле карточки `experiments` | ссылка с карточки на урок N | `experimentTopic(N, focus)` |
-| — | урок: папка `experiments/lNN_*` (модуль `:experiments`) | единица репозитория: README, логика, тесты, playground, опыты | — |
-| Уроки | модуль `:lessons` (`model`, `content`, `ui`): `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `LessonLabels` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
+| Уроки | модуль `:lessons` (`model`, `content`, `ui`): `Lesson`, `LessonStep`, `LessonFeedScreen`; `LessonFeed`, `LessonLabels`; для движка — `LessonTopic`, список модуля — `LessonTopicsScreen` | лента урока N: свои карточки, карточки теории и опыты любых тем ([lessons.md](lessons.md)) | — |
 | утверждение | `Claim`, `Lesson.claims`, `LessonStep.serves`, `StepRole` | проверяемая мысль урока и роль шага для неё: объяснение, показ, перенос ([METHOD.md](../content/METHOD.md)) | — |
 | конфиг курса | `CourseConfig`, `RemoteConfig` (`lab-kit/config`), `config.json` | параметры на Диске, которые читают и раздаваемые версии ([updates.md](updates.md)) | — |
 | модуль (уроков) | `LessonModule`, `lessonModules`, `LessonModulesScreen`, `LessonModuleScreen`, `Route.LessonModule` | уроки на одну большую тему, как раздел теории; номер с 0 | — |
 
-«Урок» в UI — урок раздела «Уроки» (и ссылки «Урок N» на него с карточек «На практике»). В остальном коде
-«урок» — про папку `lNN_*`, её опыты — тема опытов N. Прежние имена `Lesson…` у темы опытов не возвращаем. «Практикой» опыты не называем:
+«Урок» — только урок раздела «Уроки» (и ссылки «Урок N» на него с карточек «На практике»). Папка опытов — тема,
+уроком её не называем и номера ей не даём (решение владельца, 2026-12-14). «Практикой» опыты не называем:
 слово обещает писать код руками. «На практике» — другое: раздел о применении в проекте (решение владельца, 2026-11-05). Колонки таблицы отзывов (`part`, `topic`) — данные, их имена не меняются.

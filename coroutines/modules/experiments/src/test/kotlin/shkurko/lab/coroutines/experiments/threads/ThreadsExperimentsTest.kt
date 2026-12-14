@@ -25,7 +25,7 @@ class ThreadsExperimentsTest {
     @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
         uiThread = Executor { it.run() } // в JVM нет главного Looper
-        val ids = threadsExperiments.experimentIds
+        val ids = threadsExperiments.experimentTitles.keys
         ids.forEachIndexed { index, id ->
             val tracer = Tracer()
             val experiment = threadsExperiments.experiments(ExperimentEnv(CoroutineScope(Job()), tracer))[index]

@@ -13,5 +13,5 @@
 ## Детали
 В уроках нет Deadlock и Starvation (поиск по текстам уроков); их карточки удалены 2026-12-14, взять текст:
 `git show d9ab9392oroutines/modules/theory/src/main/kotlin/shkurko/lab/coroutines/theory/unused/basics/ThreadProblemsTopic.kt`.
-Естественное место — модуль 8 рядом с Mutex (урок 25): повторный вход в Mutex (опыт `9/nested-lock`, без урока) —
+Естественное место — модуль 8 рядом с Mutex (урок 25): повторный вход в Mutex (опыт `shared/nested-lock`, без урока) —
 тот же deadlock. Начинать с понятий в графе (`docs/product/content/LESSONS.md`).

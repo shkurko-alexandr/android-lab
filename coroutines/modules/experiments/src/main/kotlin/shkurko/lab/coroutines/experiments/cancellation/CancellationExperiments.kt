@@ -22,12 +22,7 @@ import shkurko.lab.coroutines.experiments.dispatchers.blur
 
 // Опыты для экрана. Что изучаем — в Cancellation.kt.
 
-val cancellationExperiments = ExperimentTopic(
-    number = 6,
-    title = "Отмена: все нюансы",
-    summary = "cancel() не останавливает корутину, а просит её остановиться. Корутина замечает просьбу " +
-        "только в точках приостановки или при проверке isActive. Как не сломать это catch'ем и finally.",
-) {
+val cancellationExperiments = ExperimentTopic("cancellation") {
     with(tracer) {
         listOf(
             Experiment(

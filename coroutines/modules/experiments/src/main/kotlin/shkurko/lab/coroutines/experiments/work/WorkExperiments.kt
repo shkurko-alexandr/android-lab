@@ -19,13 +19,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Work.kt.
 
-val workExperiments = ExperimentTopic(
-    number = 19,
-    title = "WorkManager: CoroutineWorker",
-    summary = "Работа, которая переживёт экран и процесс: CoroutineWorker, прогресс через Flow, отмена. И что " +
-        "выбрать — viewModelScope, scope приложения или WorkManager.",
-    needsDevice = true,
-) {
+val workExperiments = ExperimentTopic("work", needsDevice = true) {
     with(tracer) {
         // WorkManager — только на телефоне: опыты создают и без Context, для списка тем
         val workManager by lazy { WorkManager.getInstance(checkNotNull(appContext)) }

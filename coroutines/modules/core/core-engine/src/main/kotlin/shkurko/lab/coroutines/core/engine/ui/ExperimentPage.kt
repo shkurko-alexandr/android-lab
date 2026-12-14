@@ -47,7 +47,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Опыт: содержимое вкладки на всю высоту, внизу — буква «Т» и крупный номер страницы [number]
- * ([TopicPages.numberOf]), как у карточки: «3.7» — опыт 7 темы 3, в уроке — шаг 7 урока 3.
+ * ([TopicPages.numberOf]), как у карточки: «3.7» — шаг 7 урока 3.
  */
 @Composable
 internal fun ExperimentPage(

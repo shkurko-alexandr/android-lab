@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.builders.buildersExperiments
+import shkurko.lab.coroutines.experiments.lifecycle.lifecycleExperiments
+import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -73,7 +76,7 @@ private val launchAndJob = Lesson(
             serves = listOf(jobJoinsAndCancels),
         ),
         Experiment(
-            2,
+            buildersExperiments,
             "launch-job",
             serves = listOf(jobJoinsAndCancels),
         ),
@@ -96,7 +99,7 @@ private val launchAndJob = Lesson(
             serves = listOf(childBelongsToParent),
         ),
         Experiment(
-            5,
+            structuredExperiments,
             "parent-waits",
             serves = listOf(childBelongsToParent),
         ),
@@ -186,7 +189,7 @@ private val asyncAndAwait = Lesson(
             serves = listOf(asyncRunsTogether),
         ),
         Experiment(
-            2,
+            buildersExperiments,
             "sequential",
             serves = listOf(asyncRunsTogether),
         ),
@@ -237,7 +240,7 @@ private val asyncAndAwait = Lesson(
             serves = listOf(coroutineScopeCancelsOwn),
         ),
         Experiment(
-            2,
+            buildersExperiments,
             "coroutine-scope-waits",
             serves = listOf(coroutineScopeWaitsAll),
         ),
@@ -292,7 +295,7 @@ private val whereCoroutinesLive = Lesson(
                     "Какой scope взять, чтобы поворот её не трогал?",
             ),
         ),
-        Experiment(5, "close-screen", serves = listOf(scopeEndCancels)),
+        Experiment(structuredExperiments, "close-screen", serves = listOf(scopeEndCancels)),
         Card(
             TheoryCard(
                 id = "android-scopes-first-look",
@@ -315,7 +318,7 @@ private val whereCoroutinesLive = Lesson(
             serves = listOf(androidScopesLifetime),
         ),
         Experiment(
-            17,
+            lifecycleExperiments,
             "rotation",
             serves = listOf(androidScopesLifetime),
         ),

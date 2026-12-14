@@ -22,12 +22,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 // viewModelScope — scope опыта: живёт, пока открыта тема, и переживает поворот;
 // screen.onScreen — работа экрана: внутри lifecycleScope, он умирает с экраном.
 
-val lifecycleExperiments = ExperimentTopic(
-    number = 17,
-    title = "ViewModel и жизненный цикл",
-    summary = "Что переживает поворот экрана, а что нет: viewModelScope против lifecycleScope, repeatOnLifecycle " +
-        "в фоне и stateIn(WhileSubscribed). Опыты — с поворотом телефона и сворачиванием.",
-) {
+val lifecycleExperiments = ExperimentTopic("lifecycle") {
     with(tracer) {
 
         listOf(

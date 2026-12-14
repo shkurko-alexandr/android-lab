@@ -17,9 +17,9 @@ import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
-import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
+import shkurko.lab.coroutines.core.engine.ui.LessonTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.TopicSection
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.content.moduleOf
@@ -42,7 +42,7 @@ import shkurko.lab.kit.theory.TheoryCardView
 /** Уроки модуля с прогрессом; путь наверху — «Модуль N», ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
-    ExperimentTopicsScreen(
+    LessonTopicsScreen(
         topics = module.lessons.map { it.topic },
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
         section = module.intro,

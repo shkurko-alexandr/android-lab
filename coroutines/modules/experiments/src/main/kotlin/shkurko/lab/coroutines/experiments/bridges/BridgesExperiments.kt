@@ -15,12 +15,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в Bridges.kt.
 
-val bridgesExperiments = ExperimentTopic(
-    number = 16,
-    title = "callbackFlow и channelFlow",
-    summary = "Мосты к старому коду: callbackFlow превращает слушателя в Flow и снимает его в awaitClose. " +
-        "channelFlow — flow, в который шлют несколько корутин.",
-) {
+val bridgesExperiments = ExperimentTopic("bridges") {
     with(tracer) {
         listOf(
             Experiment(

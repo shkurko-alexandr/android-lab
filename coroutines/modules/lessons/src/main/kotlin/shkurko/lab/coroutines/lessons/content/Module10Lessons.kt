@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
+import shkurko.lab.coroutines.experiments.hotflows.hotFlowsExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
@@ -91,8 +93,8 @@ private val stateFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(15, "cold-vs-state"),
-        Experiment(15, "code-after-collect"),
+        Experiment(hotFlowsExperiments, "cold-vs-state"),
+        Experiment(hotFlowsExperiments, "code-after-collect"),
         Card(
             TheoryCard(
                 id = "second-collect-check",
@@ -160,7 +162,7 @@ private val mutableStateFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(15, "same-list"),
+        Experiment(hotFlowsExperiments, "same-list"),
         Card(
             TheoryCard(
                 id = "state-flow-update",
@@ -182,7 +184,7 @@ private val mutableStateFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(15, "state-update"),
+        Experiment(hotFlowsExperiments, "state-update"),
         Card(
             TheoryCard(
                 id = "analytics-in-update-check",
@@ -249,7 +251,7 @@ private val sharedFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(15, "late-subscriber"),
+        Experiment(hotFlowsExperiments, "late-subscriber"),
         Card(
             TheoryCard(
                 id = "state-in-share-in-first-look",
@@ -273,7 +275,7 @@ private val sharedFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(15, "cold-vs-hot"),
+        Experiment(hotFlowsExperiments, "cold-vs-hot"),
         Card(
             TheoryCard(
                 id = "state-or-shared-check",
@@ -350,7 +352,7 @@ private val callbackFlowLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(16, "callback-flow"),
+        Experiment(bridgesExperiments, "callback-flow"),
         Card(
             TheoryCard(
                 id = "await-close-required",
@@ -364,7 +366,7 @@ private val callbackFlowLesson = Lesson(
                 analogy = "Подписка без способа отписаться — спам до конца жизни.",
             ),
         ),
-        Experiment(16, "no-await-close"),
+        Experiment(bridgesExperiments, "no-await-close"),
         Card(
             TheoryCard(
                 id = "forgot-unregister-check",

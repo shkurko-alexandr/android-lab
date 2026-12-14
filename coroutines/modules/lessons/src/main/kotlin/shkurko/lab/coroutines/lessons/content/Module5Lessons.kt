@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.cancellation.cancellationExperiments
+import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -73,7 +75,7 @@ private val cancelIsRequest = Lesson(
             ),
             serves = listOf(cancelStopsAtSuspend),
         ),
-        Experiment(6, "cpu-loop-ignores-cancel", serves = listOf(cancelStopsAtSuspend)),
+        Experiment(cancellationExperiments, "cpu-loop-ignores-cancel", serves = listOf(cancelStopsAtSuspend)),
         Card(
             TheoryCard(
                 id = "ensure-active-first-look",
@@ -94,7 +96,7 @@ private val cancelIsRequest = Lesson(
             ),
             serves = listOf(loopChecksItself),
         ),
-        Experiment(6, "loop-checks-cancel", serves = listOf(loopChecksItself)),
+        Experiment(cancellationExperiments, "loop-checks-cancel", serves = listOf(loopChecksItself)),
         Card(
             TheoryCard(
                 id = "which-loop-stops-check",
@@ -206,7 +208,11 @@ private val cancellationCleanup = Lesson(
             ),
             serves = listOf(catchSwallowsCancel),
         ),
-        Experiment(6, "catch-swallows-cancel", serves = listOf(cancelIsException, catchSwallowsCancel)),
+        Experiment(
+            cancellationExperiments,
+            "catch-swallows-cancel",
+            serves = listOf(cancelIsException, catchSwallowsCancel),
+        ),
         Card(
             TheoryCard(
                 id = "finally-non-cancellable-first-look",
@@ -230,7 +236,7 @@ private val cancellationCleanup = Lesson(
             ),
             serves = listOf(finallyNeedsNonCancellable),
         ),
-        Experiment(6, "finally-non-cancellable", serves = listOf(finallyNeedsNonCancellable)),
+        Experiment(cancellationExperiments, "finally-non-cancellable", serves = listOf(finallyNeedsNonCancellable)),
         Card(
             TheoryCard(
                 id = "what-runs-after-cancel-check",
@@ -331,7 +337,11 @@ private val timeouts = Lesson(
             ),
             serves = listOf(timeoutOrNullFallback),
         ),
-        Experiment(6, "with-timeout", serves = listOf(timeoutCancelsBlock, timeoutOrNullFallback)),
+        Experiment(
+            cancellationExperiments,
+            "with-timeout",
+            serves = listOf(timeoutCancelsBlock, timeoutOrNullFallback),
+        ),
         Card(
             TheoryCard(
                 id = "timeout-is-request",
@@ -346,7 +356,7 @@ private val timeouts = Lesson(
             ),
             serves = listOf(timeoutOnlyMarks),
         ),
-        Experiment(6, "timeout-deaf-loop", serves = listOf(timeoutOnlyMarks)),
+        Experiment(cancellationExperiments, "timeout-deaf-loop", serves = listOf(timeoutOnlyMarks)),
         Card(
             TheoryCard(
                 id = "what-user-sees-check",
@@ -427,7 +437,7 @@ private val coroutineTree = Lesson(
             ),
             serves = listOf(cancelGoesDownOnly),
         ),
-        Experiment(5, "cancel-down", serves = listOf(cancelGoesDownOnly)),
+        Experiment(structuredExperiments, "cancel-down", serves = listOf(cancelGoesDownOnly)),
         Card(
             TheoryCard(
                 id = "broken-tree-first-look",
@@ -443,7 +453,7 @@ private val coroutineTree = Lesson(
             ),
             serves = listOf(treeBreaks),
         ),
-        Experiment(5, "broken-tree", serves = listOf(treeBreaks)),
+        Experiment(structuredExperiments, "broken-tree", serves = listOf(treeBreaks)),
         Card(
             TheoryCard(
                 id = "what-cancels-check",

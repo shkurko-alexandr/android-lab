@@ -28,12 +28,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
  * «тестами-исследованиями» в StructuredConcurrencyTest.kt — открой их после экрана.
  */
 @OptIn(DelicateCoroutinesApi::class)
-val structuredExperiments = ExperimentTopic(
-    number = 5,
-    title = "Structured concurrency и Job",
-    summary = "Корутины образуют дерево. Родитель ждёт детей, отмена идёт вниз, ошибка — вверх. " +
-        "Благодаря этому корутины не \"теряются\" и не утекают.",
-) {
+val structuredExperiments = ExperimentTopic("structured") {
     with(tracer) {
         listOf(
             Experiment(

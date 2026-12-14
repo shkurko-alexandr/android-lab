@@ -23,7 +23,7 @@ import shkurko.lab.coroutines.experiments.testing.testingExperiments
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 import shkurko.lab.coroutines.experiments.work.workExperiments
 
-/** Все темы опытов; в каком порядке их проходят, задают уроки. */
+/** Все темы опытов — для общих проверок; полноту сверяет `ExperimentCodeOfTopicsTest`. */
 val experimentTopics: List<ExperimentTopic> = listOf(
     threadsExperiments,
     suspendExperiments,
@@ -47,6 +47,3 @@ val experimentTopics: List<ExperimentTopic> = listOf(
     testingExperiments,
     noThreadsExperiments,
 )
-
-/** Тема опытов по номеру: так её ищет лента урока. */
-fun experimentTopic(number: Int): ExperimentTopic = experimentTopics.first { it.number == number }

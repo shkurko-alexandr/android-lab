@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
+import shkurko.lab.coroutines.experiments.coldflow.coldFlowExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
@@ -80,7 +82,7 @@ private val coldFlow = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(11, "cold-start"),
+        Experiment(coldFlowExperiments, "cold-start"),
         Card(
             TheoryCard(
                 id = "each-collect-again",
@@ -96,7 +98,7 @@ private val coldFlow = Lesson(
                 analogy = "Рецепт, а не блюдо: готовят по заказу, и два заказа — это два блюда, а не одно на двоих.",
             ),
         ),
-        Experiment(11, "two-collects"),
+        Experiment(coldFlowExperiments, "two-collects"),
         Card(
             TheoryCard(
                 id = "cold-flow-order-check",
@@ -173,7 +175,7 @@ private val flowOperators = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(11, "operator-chain"),
+        Experiment(coldFlowExperiments, "operator-chain"),
         Card(
             TheoryCard(
                 id = "terminal-operators",
@@ -188,7 +190,7 @@ private val flowOperators = Lesson(
                 analogy = "Без посетителей горка стоит. Пришёл один, скатился — и горку закрыли.",
             ),
         ),
-        Experiment(11, "terminal"),
+        Experiment(coldFlowExperiments, "terminal"),
         Card(
             TheoryCard(
                 id = "operators-print-check",
@@ -262,7 +264,7 @@ private val flowOnLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(11, "flow-on"),
+        Experiment(coldFlowExperiments, "flow-on"),
         Card(
             TheoryCard(
                 id = "emit-in-collector-context",
@@ -284,7 +286,7 @@ private val flowOnLesson = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(11, "emit-wrong-context"),
+        Experiment(coldFlowExperiments, "emit-wrong-context"),
         Card(
             TheoryCard(
                 id = "flow-on-where-check",
@@ -340,7 +342,7 @@ private val slowCollector = Lesson(
                     "датчик не опрашивают.",
             ),
         ),
-        Experiment(12, "slow-collector"),
+        Experiment(backpressureExperiments, "slow-collector"),
         Card(
             TheoryCard(
                 id = "buffer-conflate-latest",
@@ -355,7 +357,7 @@ private val slowCollector = Lesson(
                     "недочитанное ради нового.",
             ),
         ),
-        Experiment(12, "only-fresh"),
+        Experiment(backpressureExperiments, "only-fresh"),
         Card(
             TheoryCard(
                 id = "which-backpressure-check",

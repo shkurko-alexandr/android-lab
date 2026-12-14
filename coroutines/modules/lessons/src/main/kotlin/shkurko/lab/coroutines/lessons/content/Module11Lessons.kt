@@ -1,5 +1,7 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
+import shkurko.lab.coroutines.experiments.channels.channelsExperiments
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
@@ -78,7 +80,7 @@ private val channelAndEvents = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(10, "no-screen"),
+        Experiment(channelsExperiments, "no-screen"),
         Card(
             TheoryCard(
                 id = "one-off-events-channel",
@@ -103,7 +105,7 @@ private val channelAndEvents = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(10, "after-rotation"),
+        Experiment(channelsExperiments, "after-rotation"),
         Card(
             TheoryCard(
                 id = "state-or-channel-check",
@@ -169,7 +171,7 @@ private val produceAndFanOut = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(10, "pipeline"),
+        Experiment(channelsExperiments, "pipeline"),
         Card(
             TheoryCard(
                 id = "fan-out-first-look",
@@ -192,7 +194,7 @@ private val produceAndFanOut = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(10, "fan-out"),
+        Experiment(channelsExperiments, "fan-out"),
         Card(
             TheoryCard(
                 id = "semaphore-or-fan-out",
@@ -269,7 +271,7 @@ private val selectAndChannelFlow = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(16, "channel-flow"),
+        Experiment(bridgesExperiments, "channel-flow"),
         Card(
             TheoryCard(
                 id = "select-first-look",
@@ -292,7 +294,7 @@ private val selectAndChannelFlow = Lesson(
                 """.trimIndent(),
             ),
         ),
-        Experiment(10, "select"),
+        Experiment(channelsExperiments, "select"),
         Card(
             TheoryCard(
                 id = "two-screens-check",

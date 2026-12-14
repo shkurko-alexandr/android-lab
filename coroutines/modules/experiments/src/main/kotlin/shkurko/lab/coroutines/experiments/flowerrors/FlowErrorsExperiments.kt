@@ -20,12 +20,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 
 // Опыты для экрана. Что изучаем — в FlowErrors.kt.
 
-val flowErrorsExperiments = ExperimentTopic(
-    number = 14,
-    title = "Flow: ошибки и retry",
-    summary = "catch ловит только то, что выше него. Ловить ошибки коллектора вокруг emit нельзя. " +
-        "onCompletion видит любой конец flow. retry и retryWhen перезапускают источник.",
-) {
+val flowErrorsExperiments = ExperimentTopic("flowerrors") {
     with(tracer) {
         listOf(
             Experiment(

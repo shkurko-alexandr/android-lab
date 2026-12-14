@@ -1,5 +1,8 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.experiments.dispatchers.dispatchersExperiments
+import shkurko.lab.coroutines.experiments.parallel.parallelExperiments
+import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
@@ -80,7 +83,7 @@ private val suspendIsNotBackground = Lesson(
             ),
             serves = listOf(dispatcherPicksThread),
         ),
-        Experiment(1, "suspend-not-background", serves = listOf(dispatcherPicksThread)),
+        Experiment(suspendExperiments, "suspend-not-background", serves = listOf(dispatcherPicksThread)),
         Card(
             TheoryCard(
                 id = "withcontext-first-look",
@@ -103,7 +106,7 @@ private val suspendIsNotBackground = Lesson(
             ),
             serves = listOf(withContextSwitches),
         ),
-        Experiment(4, "pipeline", serves = listOf(withContextSwitches)),
+        Experiment(dispatchersExperiments, "pipeline", serves = listOf(withContextSwitches)),
         Card(
             TheoryCard(
                 id = "main-safe-first-look",
@@ -193,7 +196,7 @@ private val chooseDispatcher = Lesson(
             ),
             serves = listOf(dispatcherThreadCount),
         ),
-        Experiment(4, "default-busy", serves = listOf(dispatcherThreadCount)),
+        Experiment(dispatchersExperiments, "default-busy", serves = listOf(dispatcherThreadCount)),
         Card(
             TheoryCard(
                 id = "blocking-not-on-default",
@@ -218,7 +221,7 @@ private val chooseDispatcher = Lesson(
             ),
             serves = listOf(blockingGoesToIo),
         ),
-        Experiment(4, "reads-on-io", serves = listOf(blockingGoesToIo)),
+        Experiment(dispatchersExperiments, "reads-on-io", serves = listOf(blockingGoesToIo)),
         Card(
             TheoryCard(
                 id = "busy-default-check",
@@ -296,7 +299,7 @@ private val howManyAtOnce = Lesson(
             ),
             serves = listOf(limitedParallelismCapsThreads),
         ),
-        Experiment(4, "limited-parallelism", serves = listOf(limitedParallelismCapsThreads)),
+        Experiment(dispatchersExperiments, "limited-parallelism", serves = listOf(limitedParallelismCapsThreads)),
         Card(
             TheoryCard(
                 id = "semaphore-first-look",
@@ -316,7 +319,7 @@ private val howManyAtOnce = Lesson(
             ),
             serves = listOf(semaphoreCapsRequests),
         ),
-        Experiment(8, "semaphore-limit", serves = listOf(semaphoreCapsRequests)),
+        Experiment(parallelExperiments, "semaphore-limit", serves = listOf(semaphoreCapsRequests)),
         Card(
             TheoryCard(
                 id = "window-for-suspend-check",

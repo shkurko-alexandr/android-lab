@@ -10,11 +10,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 
 // Опыты на обычных потоках — для уроков до корутин. Что изучаем — в Threads.kt.
 
-val threadsExperiments = ExperimentTopic(
-    number = 0,
-    title = "Потоки без корутин",
-    summary = "Главный поток, блокирующие вызовы, пул потоков и колбэки — как делали асинхронность до корутин.",
-) {
+val threadsExperiments = ExperimentTopic("threads") {
     with(tracer) {
         listOf(
             Experiment(

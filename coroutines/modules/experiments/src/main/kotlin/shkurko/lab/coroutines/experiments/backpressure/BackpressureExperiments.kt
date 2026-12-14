@@ -20,12 +20,7 @@ import shkurko.lab.coroutines.core.engine.trace.name
 // Опыты для экрана. Что изучаем — в Backpressure.kt.
 
 @OptIn(FlowPreview::class)
-val backpressureExperiments = ExperimentTopic(
-    number = 12,
-    title = "Flow: backpressure",
-    summary = "Быстрый источник и медленный коллектор: без буфера источник ждёт. buffer, conflate, " +
-        "collectLatest, debounce и sample — пять способов развести их по-разному.",
-) {
+val backpressureExperiments = ExperimentTopic("backpressure") {
     with(tracer) {
         listOf(
             Experiment(
