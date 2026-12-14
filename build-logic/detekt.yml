@@ -49,8 +49,6 @@ exceptions:
 naming:
   FunctionNaming:
     ignoreAnnotated: ['Composable']
-  PackageNaming:
-    packagePattern: '[a-z]+(\.[a-z][a-z0-9_]*)*' # уроки — lNN_тема: номер для порядка в дереве
   MatchingDeclarationName:
     active: false # файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу
 style:

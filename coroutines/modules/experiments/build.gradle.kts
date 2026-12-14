@@ -54,9 +54,9 @@ dependencies {
     api(project(":core-engine"))
     "codeExtractor"(project(":code-extractor"))
     testImplementation(project(":code-extractor"))
-    // урок 19: CoroutineWorker
+    // тема work: CoroutineWorker
     implementation(libs.androidx.work.runtime.ktx)
-    // урок 20: опыты запускают runTest и Turbine прямо в приложении — тесты здесь те же
+    // тема testing: опыты запускают runTest и Turbine прямо в приложении — тесты здесь те же
     implementation(libs.kotlinx.coroutines.test)
     implementation(libs.turbine)
 }

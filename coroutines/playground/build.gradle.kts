@@ -18,9 +18,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 }
 
-// Запуск из терминала: ./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt
+// Запуск из терминала: ./gradlew :playground:run -Pmain=playground.builders.BuildersKt
 // Из Android Studio удобнее: зелёная стрелка рядом с fun main().
 application {
-    mainClass.set(providers.gradleProperty("main").orElse("playground.l01.L01_ContinuationKt"))
+    mainClass.set(providers.gradleProperty("main").orElse("playground.suspension.ContinuationKt"))
     applicationDefaultJvmArgs = listOf("-Dkotlinx.coroutines.debug") // имена корутин в именах потоков
 }

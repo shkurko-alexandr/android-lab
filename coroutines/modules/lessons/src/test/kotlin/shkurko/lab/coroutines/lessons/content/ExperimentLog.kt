@@ -17,7 +17,7 @@ import shkurko.lab.coroutines.core.engine.model.TimelineMode
 import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.trace.LogLine
 import shkurko.lab.coroutines.core.engine.ui.logPauses
-import shkurko.lab.coroutines.experiments.l00_threads.uiThread
+import shkurko.lab.coroutines.experiments.threads.uiThread
 
 /**
  * Лог опытов, как на вкладке «Лог»: опыт идёт через [ExperimentRunner] в настоящем времени, Main — свой поток «main».

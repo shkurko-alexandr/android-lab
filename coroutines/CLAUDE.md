@@ -80,7 +80,7 @@ playground/              консольные примеры к темам оп�
 ## Сборка и проверка
 Команды — из этой папки (см. `../CLAUDE.md`), плюс:
 ```bash
-./gradlew :playground:run -Pmain=playground.l01.L01_ContinuationKt
+./gradlew :playground:run -Pmain=playground.suspension.ContinuationKt
 ```
 - Проверка UI на эмуляторе: `../tools/emulator/goto.sh "<раздел>" "<тема>" "<заголовок карточки>" shot.png` —
   открыть карточку и снять скриншот; `tap.sh "<текст>"` — нажать; `wait-idle.sh` — разбудить экран и дождаться,

@@ -1,7 +1,7 @@
 package shkurko.lab.coroutines.experiments.testutil
 
 import kotlinx.coroutines.CoroutineDispatcher
-import shkurko.lab.coroutines.experiments.l04_dispatchers.DispatcherProvider
+import shkurko.lab.coroutines.experiments.dispatchers.DispatcherProvider
 
 /** В тестах все «диспетчеры» — один TestDispatcher, чтобы работало виртуальное время. */
 class TestDispatchers(dispatcher: CoroutineDispatcher) : DispatcherProvider {

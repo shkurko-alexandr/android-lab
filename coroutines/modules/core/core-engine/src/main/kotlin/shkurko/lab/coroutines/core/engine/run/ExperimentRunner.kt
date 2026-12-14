@@ -20,7 +20,7 @@ import shkurko.lab.coroutines.core.engine.trace.uiScope
  * Это пример «самодельного» scope с жизненным циклом:
  * - создаётся при открытии темы и хранится в [ExperimentsViewModel] (ViewModel) — переживает поворот экрана;
  * - [close] вызывается при уходе с темы → все её корутины отменяются.
- * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (урок 17).
+ * На Android обычно вместо этого используют готовые viewModelScope / lifecycleScope (тема lifecycle).
  */
 class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : ExperimentHost {
 

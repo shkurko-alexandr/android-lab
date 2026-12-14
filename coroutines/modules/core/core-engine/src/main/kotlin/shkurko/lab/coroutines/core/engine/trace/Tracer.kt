@@ -31,7 +31,7 @@ import kotlinx.coroutines.yield
  * }
  * ```
  * Изучать внутренности этого файла НЕ обязательно. Но если интересно — тут используются
- * StateFlow (урок 15), invokeOnCompletion (урок 5) и Job.parent.
+ * StateFlow (тема hotflows), invokeOnCompletion (тема structured) и Job.parent.
  */
 class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 

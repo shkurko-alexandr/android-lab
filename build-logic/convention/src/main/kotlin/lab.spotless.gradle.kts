@@ -7,13 +7,12 @@ plugins {
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 val ktlintVersion = libs.findVersion("ktlint").get().requiredVersion
 val editorConfig = rootProject.file("../.editorconfig")
-// Номера уроков в пакетах и файлах (l01_suspend, L01_Continuation.kt) — соглашение проекта.
+// Файл называем по зоне или понятию (CLAUDE.md), а не по единственному классу — как в detekt.
 // Неиспользуемые импорты стиль android_studio сам не ловит — включаем.
 // Сигнатуры функций и классов не склеиваем в одну строку: код опытов показывается на экране телефона,
-// и там строка должна влезать в 48 символов (ExperimentCodeOfLessonsTest), а не в 120.
+// и там строка должна влезать в 48 символов (ExperimentCodeOfTopicsTest), а не в 120.
 // Правила задаём здесь: «ktlint_standard_* = …» из .editorconfig Spotless не применяет.
 val disabledRules = mapOf(
-    "ktlint_standard_package-name" to "disabled",
     "ktlint_standard_filename" to "disabled",
     "ktlint_standard_no-unused-imports" to "enabled",
     "ktlint_standard_function-signature" to "disabled",

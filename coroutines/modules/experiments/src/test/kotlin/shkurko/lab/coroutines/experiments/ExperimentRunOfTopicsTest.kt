@@ -42,7 +42,7 @@ import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
 import shkurko.lab.coroutines.core.engine.ui.shownLogLines
-import shkurko.lab.coroutines.experiments.l00_threads.threadsExperiments
+import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 
 /**
  * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки.

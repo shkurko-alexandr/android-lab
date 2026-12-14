@@ -18,7 +18,7 @@ dependencies {
     api("shkurko.lab:design-system")
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.coroutines.android)
-    // api: опыты урока 17 берут Lifecycle и repeatOnLifecycle
+    // api: опыты темы lifecycle берут Lifecycle и repeatOnLifecycle
     api(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)

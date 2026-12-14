@@ -16,21 +16,21 @@ export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Ho
 ./gradlew :app:installDebug                 # собрать и установить приложение
 ./gradlew :experiments:testDebugUnitTest    # тесты к урокам (опыты lNN_*)
 ./gradlew testDebugUnitTest                 # все тесты проекта
-./gradlew :playground:run -Pmain=playground.l02.L02_BuildersKt   # консольный пример урока 2
+./gradlew :playground:run -Pmain=playground.builders.BuildersKt   # консольный пример урока 2
 ```
 
 ## Как устроен урок
 
 ```
-modules/experiments/src/main/kotlin/shkurko/lab/coroutines/experiments/l02_builders/
+modules/experiments/src/main/kotlin/shkurko/lab/coroutines/experiments/builders/
     Builders.kt              ← что изучаем: логика, её проверяют тесты
     BuildersExperiments.kt   ← опыты для экрана
     BuildersSupport.kt       ← подставки (фейковый API) — смотреть не обязательно
     README.md           ← теория, порядок изучения, задания, вопросы для самопроверки
-modules/experiments/src/test/kotlin/shkurko/lab/coroutines/experiments/l02_builders/
-    BuildersLessonTest.kt
-playground/src/main/kotlin/playground/l02/
-    L02_Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
+modules/experiments/src/test/kotlin/shkurko/lab/coroutines/experiments/builders/
+    BuildersTest.kt
+playground/src/main/kotlin/playground/builders/
+    Builders.kt     ← то же самое в консоли, без эмулятора (fun main)
 ```
 
 Рекомендуемый цикл на каждый урок:
