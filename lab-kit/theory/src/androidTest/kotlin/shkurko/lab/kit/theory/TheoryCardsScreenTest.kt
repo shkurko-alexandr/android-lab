@@ -76,6 +76,7 @@ class TheoryCardsScreenTest {
                 experiments = ExperimentCatalog.None,
                 onBack = {},
                 onOpenExperiments = {},
+                rated = RatedFeedback(emptySet(), forget = {}),
                 initialCard = initialCard,
                 onOpenTopic = { openedTopic = it },
                 onPreviousTopic = { previousTopic = it },

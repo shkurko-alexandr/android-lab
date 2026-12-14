@@ -55,6 +55,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * @param feedback кнопка отзыва о карточке на экране (её даёт каркас); null — кнопки нет.
  * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
  * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
+ * @param rated оценки карточек — сброс темы их забывает.
  * @param experiments уроки курса — для ссылок с карточек.
  */
 @Composable
@@ -65,6 +66,7 @@ fun TheoryCardsScreen(
     experiments: ExperimentCatalog,
     onBack: () -> Unit,
     onOpenExperiments: (Int) -> Unit,
+    rated: RatedFeedback,
     modifier: Modifier = Modifier,
     initialCard: Int? = null,
     onOpenPart: () -> Unit = onBack,
@@ -74,8 +76,6 @@ fun TheoryCardsScreen(
     onHome: (() -> Unit)? = null,
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
-    ratedKeys: Set<String> = emptySet(),
-    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TheoryTopicReader, тут только экран
@@ -112,7 +112,7 @@ fun TheoryCardsScreen(
             if (onHome != null) HomeAction(onHome)
             // сброс — только на стартовом экране, как в уроке: на карточке он ни к чему
             if (state.isIntro) {
-                TopicIntroMenu(topic, progress, ratedKeys, onForgetFeedback, nightPalette, onNightPalette)
+                TopicIntroMenu(topic, progress, rated, nightPalette, onNightPalette)
             } else {
                 OverflowMenu(nightPalette, onNightPalette)
             }
@@ -180,8 +180,7 @@ fun TheoryCardsScreen(
 private fun TopicIntroMenu(
     topic: TheoryTopic,
     progress: ReadProgress,
-    ratedKeys: Set<String>,
-    onForgetFeedback: (Set<String>) -> Unit,
+    rated: RatedFeedback,
     nightPalette: NightPalette?,
     onNightPalette: (NightPalette) -> Unit,
 ) {
@@ -192,15 +191,15 @@ private fun TopicIntroMenu(
         onNightPalette,
         resetLabel = "Сбросить прогресс темы",
         onReset = { confirmReset = true },
-        resetEnabled = topic.readCount(readIds) > 0 || topic.feedbackKeys.any { it in ratedKeys },
+        resetEnabled = rated.canReset(topic.readCount(readIds), topic.feedbackKeys),
     )
     if (confirmReset) {
         ResetProgressDialog(
-            what = "темы",
-            title = topic.title,
+            title = "Сбросить прогресс темы?",
+            cards = "Карточки темы \"${topic.title}\"",
             onReset = {
                 progress.restart(topic)
-                onForgetFeedback(topic.feedbackKeys)
+                rated.forget(topic.feedbackKeys)
             },
             onDismiss = { confirmReset = false },
         )

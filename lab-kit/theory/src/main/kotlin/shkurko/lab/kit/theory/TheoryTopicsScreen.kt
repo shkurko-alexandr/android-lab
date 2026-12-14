@@ -41,8 +41,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
- * Темы одного раздела с прогрессом чтения. «⋮» → сброс раздела: прочитанное и оценки его карточек ([ratedKeys] —
- * ключи оценённых и черновиков, [onForgetFeedback] — забыть их).
+ * Темы одного раздела с прогрессом чтения. «⋮» → сброс раздела: прочитанное и оценки его карточек ([rated]).
  */
 @Composable
 fun TheoryTopicsScreen(
@@ -52,19 +51,17 @@ fun TheoryTopicsScreen(
     onBack: () -> Unit,
     onOpenTopic: (topic: TheoryTopic) -> Unit,
     onOpenPart: (part: TheoryPart) -> Unit,
+    rated: RatedFeedback,
     /** Сразу на главный экран — домик в верхней панели; null — домика нет. */
     modifier: Modifier = Modifier,
     onHome: (() -> Unit)? = null,
     /** Текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет. */
     nightPalette: NightPalette? = null,
     onNightPalette: (NightPalette) -> Unit = {},
-    ratedKeys: Set<String> = emptySet(),
-    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     val read = part.readCount(readIds)
-    val rated = part.feedbackKeys.any { it in ratedKeys }
 
     LabScaffold(
         modifier = modifier,
@@ -84,7 +81,7 @@ fun TheoryTopicsScreen(
                 onNightPalette,
                 resetLabel = "Сбросить прогресс раздела",
                 onReset = { confirmReset = true },
-                resetEnabled = read > 0 || rated,
+                resetEnabled = rated.canReset(read, part.feedbackKeys),
             )
         },
     ) { padding ->
@@ -136,11 +133,11 @@ fun TheoryTopicsScreen(
 
     if (confirmReset) {
         ResetProgressDialog(
-            what = "раздела",
-            title = part.title,
+            title = "Сбросить прогресс раздела?",
+            cards = "Карточки раздела \"${part.title}\"",
             onReset = {
                 progress.reset(part)
-                onForgetFeedback(part.feedbackKeys)
+                rated.forget(part.feedbackKeys)
             },
             onDismiss = { confirmReset = false },
         )

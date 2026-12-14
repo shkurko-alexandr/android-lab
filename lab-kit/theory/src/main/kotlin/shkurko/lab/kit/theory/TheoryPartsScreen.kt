@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,14 +36,11 @@ fun TheoryPartsScreen(
     onBack: () -> Unit,
     onOpenPart: (index: Int) -> Unit,
     onSearch: () -> Unit,
+    rated: RatedFeedback,
     modifier: Modifier = Modifier,
-    ratedKeys: Set<String> = emptySet(),
-    onForgetFeedback: (Set<String>) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
-    val rated = theory.feedbackKeys.any { it in ratedKeys }
-
     val read = theory.readCount(readIds)
     val partsDone = theory.parts.count { it.isDone(readIds) }
     val topicsDone = theory.topics.count { it.isDone(readIds) }
@@ -58,7 +53,7 @@ fun TheoryPartsScreen(
             IconButton(onClick = onSearch) {
                 Icon(LabIcons.Search, contentDescription = "Поиск по курсу")
             }
-            IconButton(onClick = { confirmReset = true }, enabled = read > 0 || rated) {
+            IconButton(onClick = { confirmReset = true }, enabled = rated.canReset(read, theory.feedbackKeys)) {
                 Icon(LabIcons.Restart, contentDescription = "Сбросить прогресс")
             }
         },
@@ -112,20 +107,14 @@ fun TheoryPartsScreen(
     }
 
     if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            title = { Text("Сбросить прогресс?") },
-            text = { Text("Все карточки снова станут непрочитанными, а прошлые оценки — забытыми.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    progress.resetAll()
-                    onForgetFeedback(theory.feedbackKeys)
-                    confirmReset = false
-                }) { Text("Сбросить") }
+        ResetProgressDialog(
+            title = "Сбросить прогресс?",
+            cards = "Все карточки",
+            onReset = {
+                progress.resetAll()
+                rated.forget(theory.feedbackKeys)
             },
-            dismissButton = {
-                TextButton(onClick = { confirmReset = false }) { Text("Отмена") }
-            },
+            onDismiss = { confirmReset = false },
         )
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
 import shkurko.lab.kit.feedback.FeedbackSheet
+import shkurko.lab.kit.theory.RatedFeedback
 
 /** Открытая шторка переживает поворот: сохраняется только ключ, набранное хранит сама шторка. */
 @Composable
@@ -49,9 +50,9 @@ internal class ShellFeedback(private val session: FeedbackSession) {
         return drafts.keys
     }
 
-    /** Что есть забыть при сбросе: ключи отправленных оценок и черновиков. */
+    /** Что есть забыть при сбросе теории: отправленные оценки и черновики. */
     @Composable
-    fun ratedKeys(): Set<String> = sentKeys() + draftKeys()
+    fun rated() = RatedFeedback(sentKeys() + draftKeys(), forget = ::forget)
 
     /** Кнопка отзыва. Ушли с карточки или экрана (опыт сменился) — черновик отправляется. */
     @Composable
