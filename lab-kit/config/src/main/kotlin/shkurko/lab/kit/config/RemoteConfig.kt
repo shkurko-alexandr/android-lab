@@ -2,6 +2,9 @@ package shkurko.lab.kit.config
 
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -32,8 +35,19 @@ class RemoteConfig(
         }
         val parsed = CourseConfig.parse(text) ?: return
         current = parsed
+        try {
+            saveCache(text)
+        } catch (ignored: IOException) {
+            // нет места: свежий конфиг уже в памяти, без кэша обойдёмся до следующей проверки
+        }
+    }
+
+    /** Пишем рядом и подменяем: убьют процесс посреди записи — прежний файл цел. */
+    private fun saveCache(text: String) {
         cacheFile.parentFile?.mkdirs()
-        cacheFile.writeText(text)
+        val next = File(cacheFile.path + ".tmp")
+        next.writeText(text)
+        Files.move(next.toPath(), cacheFile.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     }
 
     private companion object {

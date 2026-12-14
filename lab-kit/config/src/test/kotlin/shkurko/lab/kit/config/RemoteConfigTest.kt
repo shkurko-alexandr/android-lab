@@ -2,6 +2,7 @@ package shkurko.lab.kit.config
 
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -29,6 +30,7 @@ class RemoteConfigTest {
     }
 
     private val releaseA = """{"updates": {"release": "A"}}"""
+    private val releaseB = """{"updates": {"release": "B"}}"""
 
     @Test
     fun freshConfigIsUsedAndSurvivesRestart() = runTest {
@@ -67,5 +69,24 @@ class RemoteConfigTest {
         val config = RemoteConfig(cache, folderId = "", fetch = drive(releaseA))
         config.refresh()
         assertNull(config.current)
+    }
+
+    @Test
+    fun interruptedWriteKeepsPreviousCache() = runTest {
+        RemoteConfig(cache, "folder", drive(releaseA)).refresh()
+        // вторая ссылка на тот же файл: видит запись поверх него, но не подмену новым
+        val before = Files.createLink(File(dir, "before").toPath(), cache.toPath()).toFile()
+        RemoteConfig(cache, "folder", drive(releaseB)).refresh()
+
+        assertEquals(releaseA, before.readText(), "прежний файл переписан на месте: обрыв записи оставил бы обрезанный")
+        assertEquals(releaseB, cache.readText())
+    }
+
+    @Test
+    fun cacheThatCannotBeWrittenDoesNotStopUsingFreshConfig() = runTest {
+        val notADirectory = File(dir, "file").apply { writeText("") }
+        val config = RemoteConfig(File(notADirectory, "config.json"), "folder", drive(releaseA))
+        config.refresh()
+        assertEquals("A", config.current?.updates?.release)
     }
 }
