@@ -10,7 +10,7 @@
 
 ## Структура
 ```
-app/                     :app — Application (LabApplication), MainActivity (LabActivity: маршруты курса), главный экран
+app/                     :app — Application (LabApplication), MainActivity (setLabContent: маршруты курса), главный экран
 modules/lessons/         :lessons — Уроки и Справочник: model (урок, граф понятий, справочник), content (уроки по модулям),
                          ui (экраны уроков и справочника)
 modules/experiments/     :experiments — опыты по темам, папка на тему (главное, что изучается)

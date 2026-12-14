@@ -1,7 +1,6 @@
 package shkurko.lab.kit.shell
 
 import android.app.Application
-import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -39,25 +38,17 @@ abstract class LabApplication : Application() {
 }
 
 /**
- * Activity курса: экран от края до края и [LabShell] с сервисами из [LabApplication].
- * Курс задаёт теорию, уроки и свои маршруты (главный экран, уроки).
+ * Содержимое Activity курса: экран от края до края и [LabShell] с сервисами из [LabApplication].
+ * Курс даёт теорию, уроки для ссылок с карточек ([experiments]), где искать с главного ([search]) и свои экраны
+ * ([screens]: главный, уроки).
  */
-abstract class LabActivity : ComponentActivity() {
-    abstract val theory: Theory
-    open val experiments: ExperimentCatalog = ExperimentCatalog.None
-
-    /** Где ищет поиск с главного — по умолчанию в теории. Лениво: [theory] задаёт наследник. */
-    open val search: List<SearchSection> by lazy { listOf(theory.searchSection()) }
-
-    @Composable
-    abstract fun LabShellScope.Screen(route: Route.OfCourse)
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        val services = (application as LabApplication).services
-        setContent {
-            LabShell(theory, services, experiments, search) { Screen(it) }
-        }
-    }
+fun ComponentActivity.setLabContent(
+    theory: Theory,
+    experiments: ExperimentCatalog = ExperimentCatalog.None,
+    search: List<SearchSection> = listOf(theory.searchSection()),
+    screens: @Composable LabShellScope.(route: Route.OfCourse) -> Unit,
+) {
+    enableEdgeToEdge()
+    val services = (application as LabApplication).services
+    setContent { LabShell(theory, services, experiments, search, screens) }
 }

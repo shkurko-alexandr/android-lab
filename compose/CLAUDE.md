@@ -13,7 +13,7 @@
 
 ## Структура
 ```
-app/               :app — Application (LabApplication), MainActivity (LabActivity + главный экран)
+app/               :app — Application (LabApplication), MainActivity (setLabContent + главный экран)
 modules/theory/    :theory-content — тексты карточек (content/<раздел>/*Topic.kt) и разделы (ComposeTheory.kt)
 docs/              THEORY_PLAN.md — план теории
 ```
