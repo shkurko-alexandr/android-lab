@@ -62,8 +62,6 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     fun reset(keepLog: Boolean = false) {
         origin.set(NO_AXIS)
         endLog.clear()
-        endedFirst.clear()
-        uncaughtIn.clear()
         retired += snapshot.value.lanes.filter { it.status == LaneStatus.ACTIVE }.map { it.job }
         snapshot.update { TraceSnapshot(log = if (keepLog) it.log else emptyList()) }
     }
@@ -278,6 +276,12 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         return (findLane(context.job) ?: byName)?.job ?: context.job
     }
 
+    /** Дорожка самой корутины [job]; null — за ней не следят. */
+    private fun laneOf(job: Job): Lane? = snapshot.value.lanes.firstOrNull { it.job === job }
+
+    /** Отрезок, который у корутины [job] сейчас идёт. */
+    private fun openSegment(job: Job): Segment? = laneOf(job)?.segments?.lastOrNull()?.takeIf { it.endMs == null }
+
     /** Ищем ближайшую «наблюдаемую» корутину, поднимаясь по родителям. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun findLane(job: Job?): Lane? {
@@ -295,29 +299,22 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     /** Корутина снова что-то делает: сменила поток или вышла из `coroutineScope`, где ждала детей. */
     private fun markThreadSwitch(job: Job) {
-        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
-        val last = lane.segments.lastOrNull() ?: return
+        val last = openSegment(job) ?: return
         when {
-            last.endMs != null -> Unit
             last.waitsIn?.isCompleted == true -> mark(job, SegmentKind.RUNNING)
             last.thread != currentThreadName() -> mark(job, last.kind, last.note, last.waitsIn)
         }
     }
+
+    private fun isWaiting(job: Job): Boolean = openSegment(job)?.kind == SegmentKind.SUSPENDED
 
     /**
      * Строка лога изнутри `suspended { }` — корутина в этот момент работает: короткая отметка «работает» и снова
      * «ждёт». Иначе `collect` в `suspended("collect")` — один отрезок, будто все значения показаны разом.
      * «Ждёт детей» (`waitsIn`) не трогаем: там пишут дети, а не сама корутина.
      */
-    private fun isWaiting(job: Job): Boolean {
-        val last = snapshot.value.lanes.firstOrNull { it.job === job }?.segments?.lastOrNull() ?: return false
-        return last.endMs == null && last.kind == SegmentKind.SUSPENDED
-    }
-
     private fun markWorkInsideWait(job: Job) {
-        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
-        val last = lane.segments.lastOrNull() ?: return
-        if (last.endMs != null || last.kind != SegmentKind.SUSPENDED || last.waitsIn != null) return
+        val last = openSegment(job)?.takeIf { it.kind == SegmentKind.SUSPENDED && it.waitsIn == null } ?: return
         mark(job, SegmentKind.RUNNING)
         mark(job, SegmentKind.SUSPENDED, last.note)
     }
@@ -325,40 +322,18 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     private fun cancelling(job: Job, cause: Throwable) {
         val time = now()
         updateLane(job) { lane -> if (lane.cancelMs == null) lane.copy(cancelMs = time) else lane }
-        if (logEnds && cause !is CancellationException) failedFirst(job)
+        if (logEnds && cause !is CancellationException) endLog.failing(job, snapshot.value.lanes)
     }
-
-    /**
-     * Корутина упала, и живых детей-дорожек у неё нет: её тело уже кончилось — строку «💥» пишем сразу. Библиотека
-     * сообщает родителю об ошибке раньше, чем зовёт наш обработчик конца, и без этого «✕» братьев, отменённых из-за
-     * неё, стояли бы в логе раньше её «💥».
-     */
-    private fun failedFirst(job: Job) {
-        val lanes = snapshot.value.lanes
-        val lane = lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE } ?: return
-        val byId = lanes.associateBy { it.id }
-        fun Lane.isBelowFailed() = generateSequence(parentId) { byId[it]?.parentId }.any { it == lane.id }
-        if (lanes.any { it.status == LaneStatus.ACTIVE && it.isBelowFailed() }) return
-        endedFirst += job
-        endLog.add(listOf(EndLogQueue.End(lane.id, lane.name, FAILED)), lanes, ::addEnd)
-    }
-
-    /** Чья строка «💥» уже в логе — [failedFirst]. */
-    private val endedFirst: MutableSet<Job> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
-
-    /** Кого обработчик экрана поймал непойманным ([uncaught]): строка об этом встанет за строкой конца дорожки. */
-    private val uncaughtIn: MutableMap<Job, Throwable> = Collections.synchronizedMap(WeakHashMap())
 
     /**
      * Ошибку корутины [job] никто не поймал — её получил обработчик scope экрана. Обработчик зовут раньше, чем
      * корутина кончится, поэтому у корутины с дорожкой строка ждёт строки её конца; без дорожки — сразу.
      */
     fun uncaught(job: Job?, name: String, error: Throwable) {
-        val lane = snapshot.value.lanes.firstOrNull { it.job === job && it.status == LaneStatus.ACTIVE }
-        if (job != null && lane != null && logEnds) {
-            uncaughtIn[job] = error
+        if (logEnds && job != null && laneOf(job)?.status == LaneStatus.ACTIVE) {
+            endLog.uncaught(job, error)
         } else {
-            addLog("$CRASH в \"$name\" (${fatal(error)})", null, isError = true)
+            addLog(crashText(error, where = " в \"$name\""), null, isError = true)
         }
     }
 
@@ -368,13 +343,8 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         val thread = currentThreadName()
         val segment = Segment(kind, thread, time, note = note, waitsIn = waitsIn, seq = seq)
         updateLane(job) { lane ->
-            if (lane.status !=
-                LaneStatus.ACTIVE
-            ) {
-                lane
-            } else {
-                lane.copy(segments = lane.segments.closeLast(time, seq) + segment)
-            }
+            val active = lane.status == LaneStatus.ACTIVE
+            if (active) lane.copy(segments = lane.segments.closeLast(time, seq) + segment) else lane
         }
     }
 
@@ -382,38 +352,26 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
         val time = now()
         val seq = events.incrementAndGet()
         val error = cause?.takeUnless { it is CancellationException }?.let(::errorMessage)
-        val (status, text) = when {
-            cause == null -> LaneStatus.COMPLETED to "✓ завершена"
-            error == null -> LaneStatus.CANCELLED to "✕ отменена"
-            else -> LaneStatus.FAILED to FAILED
+        val status = when {
+            cause == null -> LaneStatus.COMPLETED
+            error == null -> LaneStatus.CANCELLED
+            else -> LaneStatus.FAILED
         }
-        val lane = snapshot.value.lanes.firstOrNull { it.job === job } ?: return
+        val lane = laneOf(job) ?: return
         updateLane(job) {
             it.copy(segments = it.segments.completed(time, seq), status = status, endMs = time, cause = error)
         }
-        if (logEnds) {
-            val ends = listOfNotNull(
-                EndLogQueue.End(lane.id, lane.name, text).takeUnless { endedFirst.remove(job) },
-                uncaughtIn.remove(job)?.let {
-                    EndLogQueue.End(lane.id, lane.name, "$CRASH (${fatal(it)})", isCrash = true)
-                },
-            )
-            endLog.add(ends, snapshot.value.lanes, ::addEnd)
-        }
+        if (logEnds) endLog.finished(lane, status, snapshot.value.lanes)
     }
 
-    private val endLog = EndLogQueue()
-
-    private fun addEnd(end: EndLogQueue.End): Unit =
+    private val endLog = EndLog { end ->
         addLine(LogLine(now(), currentThreadName(), end.name, end.text, isError = end.isCrash, isEvent = !end.isCrash))
+    }
 
     private fun addLog(text: String, lane: String?, isError: Boolean, isRun: Boolean = false): Unit =
         addLine(LogLine(now(), currentThreadName(), lane, text, isError, isRun))
 
     private fun addLine(line: LogLine): Unit = snapshot.update { it.copy(log = (it.log + line).takeLast(MAX_LOG)) }
-
-    /** Ошибка, как её пишет Logcat при падении приложения. */
-    private fun fatal(error: Throwable) = "FATAL EXCEPTION: ${shortError(error)}"
 
     private inline fun updateLane(job: Job, crossinline transform: (Lane) -> Lane) {
         snapshot.update { current ->
@@ -441,8 +399,6 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
 
     private companion object {
         const val MAX_LOG = 500
-        const val FAILED = "💥 упала"
-        const val CRASH = "КРАШ приложения"
         const val NO_AXIS = Long.MIN_VALUE
     }
 }
