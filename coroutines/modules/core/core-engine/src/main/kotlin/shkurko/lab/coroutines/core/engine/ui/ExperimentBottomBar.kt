@@ -67,14 +67,15 @@ internal fun ExperimentPageBar(
     nextKind: NextKind,
     feedback: @Composable () -> Unit,
 ) {
+    val controls = state.controls(page)
     val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
-        ExperimentTabs(state.tabs(page), state.tabOn(page), logSize, { state.selected = it }, tabsModifier)
+        ExperimentTabs(controls.tabs, controls.tab, logSize, { state.selected = it }, tabsModifier)
     }
     ExperimentBottomBar(
         landscape = landscape,
         tabs = tabs,
         step = {
-            ExperimentStepButton(state.stepButton(page)) { state.press(page, onMarkStep) }
+            ExperimentStepButton(controls.step) { state.press(page, onMarkStep) }
         },
         feedback = feedback,
         onPrevious = state::previous,

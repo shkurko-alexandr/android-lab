@@ -68,22 +68,22 @@ internal class ExperimentsScreenState(
     /** Дошли до конца последней темы — открыт финал курса. */
     var courseEnd by mutableStateOf(false)
 
-    /** Вкладка, которую выбрали; на опыте без неё показывается [tabOn]. */
+    /** Вкладка, которую выбрали; на опыте без неё показывается другая ([controls]). */
     var selected: Tab by selectedTab
 
     val page: TopicPage get() = pages.at(pager.currentPage)
 
     val isLast: Boolean get() = pager.currentPage == pages.lastIndex
 
-    /** Вкладки страницы опыта: без таймлайна — только код и лог. */
-    fun tabs(page: TopicPage.Experiment): List<Tab> = experiments[page.index].tabs
-
-    /** Что показывает кнопка опыта на его странице. */
-    fun stepButton(page: TopicPage.Experiment): StepButtonState =
-        StepButtonState.of(control, page.index, experiments[page.index])
-
-    /** Вкладка на странице опыта: выбранная, а если её у опыта нет (таймлайн) — лог. */
-    fun tabOn(page: TopicPage.Experiment): Tab = experiments[page.index].shown(selected)
+    /** Вкладки и кнопка на странице опыта [page]. */
+    fun controls(page: TopicPage.Experiment): ExperimentControls {
+        val experiment = experiments[page.index]
+        return ExperimentControls(
+            tabs = experiment.tabs,
+            tab = experiment.shown(selected),
+            step = StepButtonState.of(control, page.index, experiment),
+        )
+    }
 
     /** Открылась страница: новый опыт — на коде (сначала прочитать, потом запустить); чужой опыт останавливается. */
     fun onPageShown() {
@@ -151,3 +151,9 @@ internal class ExperimentsScreenState(
         if (pagerIndex in 0..pages.lastIndex) scope.launch { pager.animateScrollToPage(pagerIndex) }
     }
 }
+
+/**
+ * Чем управляют опытом на его странице: вкладки [tabs] (без таймлайна — только код и лог), открытая [tab] — выбранная,
+ * а если её у опыта нет, то лог, — и кнопка шага [step].
+ */
+internal class ExperimentControls(val tabs: List<Tab>, val tab: Tab, val step: StepButtonState)

@@ -248,6 +248,7 @@ private fun ExperimentWithTabs(
     now: () -> Long,
     landscape: Boolean,
 ) {
+    val controls = state.controls(page)
     Column {
         // название — над всем блоком опыта: в шапке только номер шага, одинаковый у карточек и опытов
         Text(
@@ -261,15 +262,15 @@ private fun ExperimentWithTabs(
             experiment,
             number = number,
             code = code,
-            tab = state.tabOn(page),
+            tab = controls.tab,
             trace = trace,
             now = now,
             modifier = Modifier.weight(1f),
         )
         if (!landscape) {
             ExperimentTabs(
-                experiment.tabs,
-                state.tabOn(page),
+                controls.tabs,
+                controls.tab,
                 logSize = trace?.log?.size ?: 0,
                 onTab = { state.selected = it },
                 modifier = Modifier.fillMaxWidth().padding(top = LabTheme.spacing.m),
