@@ -18,39 +18,6 @@ import androidx.compose.ui.unit.dp
 class Crumb(val label: String, val onClick: (() -> Unit)? = null)
 
 /**
- * Лёгкие «хлебные крошки»: Теория › Корутины.
- * Предыдущие звенья приглушены и кликабельны, текущее — обычным цветом.
- * Рассчитаны на слот заголовка в верхней панели (LabScaffold с titleContent).
- */
-@Composable
-fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        crumbs.forEachIndexed { index, crumb ->
-            val current = index == crumbs.lastIndex
-            if (index > 0) {
-                Icon(
-                    LabIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Text(
-                text = crumb.label,
-                color = with(MaterialTheme.colorScheme) { if (current) onSurface else onSurfaceVariant },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f, fill = current)
-                    .clip(MaterialTheme.shapes.small)
-                    .then(if (crumb.onClick != null) Modifier.clickable(onClick = crumb.onClick) else Modifier)
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-            )
-        }
-    }
-}
-
-/**
  * Путь для глубоких экранов — надстрочка над названием (LabScaffold с overline): «Теория › Основы»,
  * звенья кликабельны. Три уровня крошек в одну строку с названием на телефоне не помещаются.
  * [extra] — что показать после крошек (например, прогресс по темам раздела точками).
@@ -81,21 +48,5 @@ fun PathLine(path: List<Crumb>, modifier: Modifier = Modifier, extra: @Composabl
             )
         }
         extra()
-    }
-}
-
-/** Название экрана и рядом тем же шрифтом, но приглушённо — сколько пройдено: «Компоновка  40 %». */
-@Composable
-fun ProgressTitle(title: String, percent: Int?, modifier: Modifier = Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        if (percent != null) {
-            Text(
-                "$percent %",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 8.dp),
-            )
-        }
     }
 }

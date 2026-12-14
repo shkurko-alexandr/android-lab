@@ -1,48 +1,32 @@
 package shkurko.lab.kit.designsystem.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 /**
  * Тема приложения. Оборачивает весь UI один раз — в MainActivity.
+ * Цвета из обоев (Material You) не берём: приложение выглядит одинаково на всех устройствах.
  *
  * @param darkTheme по умолчанию следует системной настройке.
- * @param dynamicColor true — цвета из обоев (Android 12+, Material You).
- *   Выключено, чтобы приложение выглядело одинаково на всех устройствах и совпадало со скриншотами.
  * @param nightPalette палитра тёмной темы — выбирают на главном экране; светлая тема одна.
  */
 @Composable
 fun LabAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
     nightPalette: NightPalette = NightPalette.Default,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> nightPalette.scheme
-
-        else -> LightColors
-    }
     CompositionLocalProvider(
         LocalLabColors provides if (darkTheme) DarkLabColors else LightLabColors,
         LocalCodeTypography provides LabCodeTypography,
     ) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = if (darkTheme) nightPalette.scheme else LightColors,
             typography = LabTypography,
             content = content,
         )

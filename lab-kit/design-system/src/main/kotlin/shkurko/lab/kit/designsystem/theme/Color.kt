@@ -58,10 +58,6 @@ data class LabColors(
     val done: Color,
     /** Корутина выполняется и занимает поток. */
     val running: Color,
-    /** Корутина приостановлена — поток свободен. */
-    val suspended: Color,
-    /** Поток заблокирован (Thread.sleep и т.п.). */
-    val blocked: Color,
     /** Корутина упала с ошибкой. */
     val failed: Color,
     /** Фон и текст блоков кода «плохо» / «хорошо» — приглушённые, чтобы код читался. */
@@ -100,8 +96,6 @@ data class CodeColors(
 internal val LightLabColors = LabColors(
     done = Color(0xFF2E7D32),
     running = Color(0xFF2E7D32),
-    suspended = Color(0xFF90A4AE),
-    blocked = Color(0xFFEF6C00),
     failed = Color(0xFFC62828),
     badContainer = Color(0xFFFFE4E0),
     onBadContainer = Color(0xFF410002),
@@ -131,8 +125,6 @@ internal val LightLabColors = LabColors(
 internal val DarkLabColors = LabColors(
     done = Color(0xFF81C784),
     running = Color(0xFF81C784),
-    suspended = Color(0xFF78909C),
-    blocked = Color(0xFFFFB74D),
     failed = Color(0xFFFF8A80),
     badContainer = Color(0xFF3A2224),
     onBadContainer = Color(0xFFFFDAD6),
