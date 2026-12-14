@@ -40,7 +40,9 @@ import shkurko.lab.kit.designsystem.component.PageNumber
 import shkurko.lab.kit.designsystem.component.bottomBlock
 import shkurko.lab.kit.designsystem.component.compactIndent
 import shkurko.lab.kit.designsystem.component.highlightKotlin
+import shkurko.lab.kit.designsystem.component.inlineCodeStyle
 import shkurko.lab.kit.designsystem.component.topBlock
+import shkurko.lab.kit.designsystem.component.withInlineCode
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -110,7 +112,7 @@ private fun CodeView(description: String, code: String?, bottomSpace: Dp) {
                 // переносы слов, но не по ширине: длинные имена API оставляли бы дыры между словами
                 // ✕, 💥 в описании — те же значки, что на таймлайне
                 Text(
-                    withLaneMarks(description),
+                    withInlineCode(description, inlineCodeStyle(), ::withLaneMarks),
                     inlineContent = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest),
                     style = MaterialTheme.typography.bodySmall.copy(
                         hyphens = Hyphens.Auto,
