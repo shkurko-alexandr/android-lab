@@ -4,7 +4,22 @@ import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
 /** Карточка в поиске: где она лежит ([place] — «5.2 Как запустить корутину») и какой экран её открывает ([route]). */
-data class SearchEntry(val place: String, val card: TheoryCard, val route: Route)
+data class SearchEntry(val place: String, val card: TheoryCard, val route: Route) {
+    /** Готовится один раз, при первом поиске: на каждую букву заново — на медленном телефоне экран зависал. */
+    internal val text by lazy { SearchText(card) }
+}
+
+/** Тексты карточки, готовые к поиску ([normalized]); части одного веса — вместе. */
+internal class SearchText(card: TheoryCard) {
+    val title = card.title.normalized()
+    val subtitle = normalized(card.subtitle)
+    val body = normalized(card.question, card.definition)
+    val analogy = normalized(card.analogy)
+    val code = normalized(card.code, card.bad, card.good)
+    val isQuestion = card.question != null
+
+    private fun normalized(vararg texts: String?) = texts.filterNotNull().map { it.normalized() }
+}
 
 /** Раздел курса в поиске и в выдаче («Уроки», «На практике»); [entries] — в порядке курса. */
 data class SearchSection(val title: String, val entries: List<SearchEntry>)
@@ -30,7 +45,7 @@ fun List<SearchSection>.search(query: String): List<SearchSection> {
     val q = query.normalized()
     if (q.length < MIN_QUERY_LENGTH) return emptyList()
     return map { section ->
-        val weighted = section.entries.map { it to it.card.relevance(q) }.filter { (_, weight) -> weight > 0 }
+        val weighted = section.entries.map { it to it.text.relevance(q) }.filter { (_, weight) -> weight > 0 }
         // sortedByDescending устойчивая: при равном весе порядок курса сохраняется
         section.copy(entries = weighted.sortedByDescending { (_, weight) -> weight }.map { (entry, _) -> entry })
     }.filter { it.entries.isNotEmpty() }
@@ -40,20 +55,18 @@ fun List<SearchSection>.search(query: String): List<SearchSection> {
  * Вес карточки для запроса [q]; 0 — не нашлось. Чем чаще запрос в тексте, аналогии и коде, тем больше, но все они
  * вместе (до 20) не перевешивают заголовок: он говорит, о чём карточка.
  */
-private fun TheoryCard.relevance(q: String): Int = titleWeight(q) +
-    (if (count(q, subtitle) > 0) SUBTITLE_WEIGHT else 0) +
-    TEXT_WEIGHT * count(q, question, definition) +
-    count(q, analogy) +
-    count(q, code, bad, good)
+private fun SearchText.relevance(q: String): Int = titleWeight(q) +
+    (if (subtitle.count(q) > 0) SUBTITLE_WEIGHT else 0) +
+    TEXT_WEIGHT * body.count(q) +
+    analogy.count(q) +
+    code.count(q)
 
 /**
  * По «flow» карточка Flow нужнее, чем Cold Flow, а та — чем MutableStateFlow: запрос первым словом, отдельным словом,
  * началом слова, серединой. У вопроса вес меньше: он проверяет понятие, а объясняют его другие карточки.
  */
-private fun TheoryCard.titleWeight(q: String): Int {
-    val title = title.normalized()
-    val places = title.windowed(q.length).withIndex().filter { it.value == q }.map { it.index }
-    val weight = places.maxOfOrNull { start ->
+private fun SearchText.titleWeight(q: String): Int {
+    val weight = title.placesOf(q).maxOfOrNull { start ->
         val startsWord = title.getOrNull(start - 1)?.isLetterOrDigit() != true
         val endsWord = title.getOrNull(start + q.length)?.isLetterOrDigit() != true
         when {
@@ -63,12 +76,15 @@ private fun TheoryCard.titleWeight(q: String): Int {
             else -> TITLE_PART_WEIGHT
         }
     } ?: return 0
-    return if (question == null) weight else weight - QUESTION_PENALTY
+    return if (isQuestion) weight - QUESTION_PENALTY else weight
 }
 
-/** Сколько раз [q] встречается в [texts]; больше [MAX_COUNT] не считаем — длинная карточка не важнее точной. */
-private fun count(q: String, vararg texts: String?): Int =
-    texts.sumOf { text -> text.orEmpty().normalized().windowed(q.length).count { it == q } }.coerceAtMost(MAX_COUNT)
+/** Сколько раз [q] встречается в текстах; больше [MAX_COUNT] не считаем — длинная карточка не важнее точной. */
+private fun List<String>.count(q: String): Int = asSequence().flatMap { it.placesOf(q) }.take(MAX_COUNT).count()
+
+/** Где в строке встречается [q], по порядку. */
+private fun String.placesOf(q: String): Sequence<Int> =
+    generateSequence(indexOf(q)) { indexOf(q, it + 1) }.takeWhile { it >= 0 }
 
 private const val TITLE_FIRST_WORD_WEIGHT = 80
 private const val TITLE_WORD_WEIGHT = 60
