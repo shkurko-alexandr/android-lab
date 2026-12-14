@@ -29,10 +29,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.CounterText
+import shkurko.lab.kit.designsystem.component.HomeButton
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PageNumber
+import shkurko.lab.kit.designsystem.component.ResetProgressDialog
 import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.StepsBar
@@ -94,7 +96,7 @@ fun TheoryCardsScreen(
         onBack = exits.back,
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
-            HomeAction(menu.onHome)
+            HomeButton(menu.onHome)
             // сброс — только на стартовом экране, как в уроке: на карточке он ни к чему
             if (state.isIntro) {
                 TopicIntroMenu(topic, progress, rated, menu)
@@ -180,7 +182,7 @@ private fun TopicIntroMenu(
     if (confirmReset) {
         ResetProgressDialog(
             title = "Сбросить прогресс темы?",
-            cards = "Карточки темы \"${topic.title}\"",
+            text = resetText("Карточки темы \"${topic.title}\""),
             onReset = {
                 progress.restart(topic)
                 rated.forget(topic.feedbackKeys)

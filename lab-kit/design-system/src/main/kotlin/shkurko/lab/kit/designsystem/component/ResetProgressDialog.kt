@@ -1,13 +1,13 @@
-package shkurko.lab.coroutines.core.engine.ui
+package shkurko.lab.kit.designsystem.component
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 
-/** Подтверждение сброса: [title] — вопрос, [text] — что станет незапущенным. Сброс закрывает диалог. */
+/** Подтверждение сброса прогресса: [title] — вопрос, [text] — что станет непройденным. Сброс закрывает диалог. */
 @Composable
-fun ResetExperimentsDialog(title: String, text: String, onReset: () -> Unit, onDismiss: () -> Unit) {
+fun ResetProgressDialog(title: String, text: String, onReset: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

@@ -59,9 +59,7 @@ internal fun ExperimentBottomBar(
 @Composable
 internal fun ExperimentPageBar(
     page: TopicPage.Experiment,
-    experiment: Experiment,
     state: ExperimentsScreenState,
-    control: ExperimentControl,
     logSize: Int,
     landscape: Boolean,
     onMarkStep: (step: Int) -> Unit,
@@ -70,13 +68,13 @@ internal fun ExperimentPageBar(
     feedback: @Composable () -> Unit,
 ) {
     val tabs: @Composable (Modifier) -> Unit = { tabsModifier ->
-        ExperimentTabs(experiment.tabs, state.tabOn(page), logSize, { state.selected = it }, tabsModifier)
+        ExperimentTabs(state.tabs(page), state.tabOn(page), logSize, { state.selected = it }, tabsModifier)
     }
     ExperimentBottomBar(
         landscape = landscape,
         tabs = tabs,
         step = {
-            ExperimentStepButton(StepButtonState.of(control, page.index, experiment)) { state.press(page, onMarkStep) }
+            ExperimentStepButton(state.stepButton(page)) { state.press(page, onMarkStep) }
         },
         feedback = feedback,
         onPrevious = state::previous,

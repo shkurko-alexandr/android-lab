@@ -4,8 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,13 +11,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.contentDescription
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
-import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.HomeButton
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.ScreenMenu
@@ -61,17 +58,9 @@ internal fun IntroTopBarActions(
 
 /** Шапка опыта: [counter] (в альбомной ориентации полосы шагов нет) и на главный. Звезда отзыва — в нижней панели. */
 @Composable
-internal fun ExperimentTopBarActions(onHome: (() -> Unit)?, counter: @Composable () -> Unit) {
+internal fun ExperimentTopBarActions(onHome: () -> Unit, counter: @Composable () -> Unit) {
     counter()
     HomeButton(onHome)
-}
-
-@Composable
-internal fun HomeButton(onHome: (() -> Unit)?) {
-    if (onHome == null) return
-    IconButton(onClick = onHome) {
-        Icon(LabIcons.Home, contentDescription = "На главный", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 /**

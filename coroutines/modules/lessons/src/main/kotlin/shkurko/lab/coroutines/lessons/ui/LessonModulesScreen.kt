@@ -20,13 +20,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.coroutines.core.engine.progress.ExperimentProgress
 import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.LessonLabels
-import shkurko.lab.coroutines.core.engine.ui.ResetExperimentsDialog
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.ProgressTitle
+import shkurko.lab.kit.designsystem.component.ResetProgressDialog
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.SectionCard
@@ -92,7 +92,7 @@ fun LessonModulesScreen(
     }
 
     if (confirmReset) {
-        ResetExperimentsDialog(
+        ResetProgressDialog(
             title = LessonLabels.RESET_ALL_TITLE,
             text = LessonLabels.RESET_ALL_TEXT,
             onReset = {

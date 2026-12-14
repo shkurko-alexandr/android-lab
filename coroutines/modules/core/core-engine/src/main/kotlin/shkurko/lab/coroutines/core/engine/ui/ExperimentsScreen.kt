@@ -50,6 +50,7 @@ import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NextKind
 import shkurko.lab.kit.designsystem.component.PageNumber
+import shkurko.lab.kit.designsystem.component.ResetProgressDialog
 import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.component.StartPageBar
 import shkurko.lab.kit.designsystem.component.TopicExits
@@ -182,9 +183,7 @@ fun ExperimentsScreen(
                     val experiment = experiments[page.index]
                     ExperimentPageBar(
                         page = page,
-                        experiment = experiment,
                         state = state,
-                        control = control,
                         logSize = if (control.showsTrace(page)) snapshot.log.size else 0,
                         landscape = landscape,
                         onMarkStep = { step ->
@@ -199,7 +198,7 @@ fun ExperimentsScreen(
     }
 
     if (confirmReset) {
-        ResetExperimentsDialog(
+        ResetProgressDialog(
             title = LessonLabels.RESET_TITLE,
             text = LessonLabels.resetText(topic.title),
             onReset = {

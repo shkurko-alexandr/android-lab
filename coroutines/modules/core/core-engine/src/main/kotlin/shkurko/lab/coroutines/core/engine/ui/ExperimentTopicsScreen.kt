@@ -30,18 +30,21 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.DoneBar
+import shkurko.lab.kit.designsystem.component.HomeButton
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.component.ProgressTitle
+import shkurko.lab.kit.designsystem.component.ResetProgressDialog
+import shkurko.lab.kit.designsystem.component.ScreenMenu
+import shkurko.lab.kit.designsystem.component.SectionIntro
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
- * Уроки модуля ([title], [hint]) с прогрессом «пройдено N из M», как разделы теории; путь наверху ([path] —
- * «Модуль 1») — к списку модулей.
+ * Уроки модуля [section] с прогрессом «пройдено N из M», как разделы теории; путь наверху («Модуль 1») — к списку
+ * модулей.
  * [stepIds] — шаги урока для прогресса: карточки и опыты. «⋮» — ночная тема и сброс модуля, как у раздела теории;
  * [onReset] — после сброса (приложение забывает отзывы на его шаги).
  */
@@ -49,31 +52,27 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
 fun ExperimentTopicsScreen(
     topics: List<ExperimentTopic>,
     stepIds: (ExperimentTopic) -> List<String>,
-    path: String,
-    title: String,
-    hint: String,
+    section: SectionIntro,
     progress: ExperimentProgress,
     onBack: () -> Unit,
-    onHome: () -> Unit,
+    menu: ScreenMenu,
     onOpen: (ExperimentTopic) -> Unit,
+    onReset: () -> Unit,
     modifier: Modifier = Modifier,
-    nightPalette: NightPalette? = null,
-    onNightPalette: (NightPalette) -> Unit = {},
-    onReset: () -> Unit = {},
 ) {
     val all by progress.progress.collectAsStateWithLifecycle()
     val topicsProgress = topics.map { TopicProgress(it.number, stepIds(it), all) }
     var confirmReset by remember { mutableStateOf(false) }
     LabScaffold(
         modifier = modifier,
-        titleContent = { ProgressTitle(title, topicsProgress.percent()) },
+        titleContent = { ProgressTitle(section.title, topicsProgress.percent()) },
         onBack = onBack,
-        overline = { PathLine(listOf(Crumb(path, onBack))) },
+        overline = { PathLine(listOf(Crumb(section.label, onBack))) },
         actions = {
-            HomeButton(onHome)
+            HomeButton(menu.onHome)
             OverflowMenu(
-                nightPalette,
-                onNightPalette,
+                menu.nightPalette,
+                menu.onNightPalette,
                 resetLabel = LessonLabels.RESET_MODULE,
                 onReset = { confirmReset = true },
                 resetEnabled = topicsProgress.any { it.anyStarted },
@@ -91,22 +90,22 @@ fun ExperimentTopicsScreen(
         ) {
             item {
                 Text(
-                    hint,
+                    section.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = LabTheme.spacing.s),
                 )
             }
-            items(topics, key = { it.number }) { topic ->
-                ExperimentTopicCard(topic, TopicProgress(topic.number, stepIds(topic), all)) { onOpen(topic) }
+            items(topics.zip(topicsProgress), key = { (topic) -> topic.number }) { (topic, topicProgress) ->
+                ExperimentTopicCard(topic, topicProgress) { onOpen(topic) }
             }
         }
     }
 
     if (confirmReset) {
-        ResetExperimentsDialog(
+        ResetProgressDialog(
             title = LessonLabels.RESET_MODULE_TITLE,
-            text = LessonLabels.resetModuleText(title),
+            text = LessonLabels.resetModuleText(section.title),
             onReset = {
                 progress.reset(topics.map { it.number }.toSet())
                 onReset()

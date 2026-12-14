@@ -42,19 +42,14 @@ import shkurko.lab.kit.theory.TheoryCardView
 /** Уроки модуля с прогрессом; путь наверху — «Модуль N», ведёт к модулям, домик — на главный. */
 @Composable
 fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentProgress) {
-    val night by services.themeSettings.night.collectAsStateWithLifecycle()
     ExperimentTopicsScreen(
         topics = module.lessons.map { it.topic },
         stepIds = { topic -> lessons.first { it.topic == topic }.stepIds },
-        path = module.label,
-        title = module.title,
-        hint = module.subtitle,
+        section = module.intro,
         progress = progress,
         onBack = nav::back,
-        onHome = { nav.backTo(Route.Home) },
+        menu = screenMenu(),
         onOpen = { nav.open(Route.Lesson(it.number)) },
-        nightPalette = night,
-        onNightPalette = services.themeSettings::setNight,
         onReset = { forgetFeedback(module.lessons.flatMap { it.feedbackKeys }.toSet()) },
     )
 }
@@ -62,8 +57,24 @@ fun LabShellScope.LessonModuleScreen(module: LessonModule, progress: ExperimentP
 /** Модуль урока в шапке; у первого урока модуля — ещё блок модуля над стартовым экраном. */
 private fun sectionOf(lesson: Lesson): TopicSection {
     val module = moduleOf(lesson)
-    val intro = SectionIntro(module.label, module.title, module.subtitle).takeIf { module.lessons.first() == lesson }
-    return TopicSection(module.label, topicCount = lessons.maxOf { it.number }, intro)
+    return TopicSection(
+        module.label,
+        topicCount = lessons.maxOf { it.number },
+        intro = module.intro.takeIf { module.lessons.first() == lesson },
+    )
+}
+
+private val LessonModule.intro: SectionIntro get() = SectionIntro(label, title, subtitle)
+
+/** Домик и ночная тема в шапке — одни на список уроков и сам урок. */
+@Composable
+private fun LabShellScope.screenMenu(): ScreenMenu {
+    val night by services.themeSettings.night.collectAsStateWithLifecycle()
+    return ScreenMenu(
+        onHome = { nav.backTo(Route.Home) },
+        nightPalette = night,
+        onNightPalette = services.themeSettings::setNight,
+    )
 }
 
 /** Вид шага для значка и шапки — по роли шага в уроке. */
@@ -78,7 +89,6 @@ private val StepRole.kind: StepKind
 /** Урок — лента на экране опытов: карточки рисует теория ([TheoryCardView]), отзыв — о шаге урока. */
 @Composable
 fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: ExperimentProgress) {
-    val night by services.themeSettings.night.collectAsStateWithLifecycle()
     val cards = remember(lesson) { lesson.cardSteps.map { it.card } }
     val feed = LessonFeed(
         steps = lesson.pages,
@@ -109,11 +119,7 @@ fun LabShellScope.LessonFeedScreen(lesson: Lesson, step: Int?, progress: Experim
                 { showLesson(previous, previous.steps.lastIndex) }
             },
         ),
-        menu = ScreenMenu(
-            onHome = { nav.backTo(Route.Home) },
-            nightPalette = night,
-            onNightPalette = services.themeSettings::setNight,
-        ),
+        menu = screenMenu(),
         onReset = { forgetFeedback(lesson.feedbackKeys) },
         onPageShow = { page -> timer.onPage(lesson.pages.indexOf(page).takeIf { it >= 0 }) },
         initialStep = step,

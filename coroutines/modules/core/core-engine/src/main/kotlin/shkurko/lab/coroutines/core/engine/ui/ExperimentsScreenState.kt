@@ -56,7 +56,7 @@ internal fun rememberExperimentsScreenState(
 internal class ExperimentsScreenState(
     val pager: PagerState,
     private val experiments: List<Experiment>,
-    val pages: TopicPages,
+    private val pages: TopicPages,
     private val control: ExperimentControl,
     private val scope: CoroutineScope,
     selectedTab: MutableState<Tab>,
@@ -73,9 +73,14 @@ internal class ExperimentsScreenState(
 
     val page: TopicPage get() = pages.at(pager.currentPage)
 
-    val experiment: Experiment? get() = (page as? TopicPage.Experiment)?.let { experiments[it.index] }
-
     val isLast: Boolean get() = pager.currentPage == pages.lastIndex
+
+    /** Вкладки страницы опыта: без таймлайна — только код и лог. */
+    fun tabs(page: TopicPage.Experiment): List<Tab> = experiments[page.index].tabs
+
+    /** Что показывает кнопка опыта на его странице. */
+    fun stepButton(page: TopicPage.Experiment): StepButtonState =
+        StepButtonState.of(control, page.index, experiments[page.index])
 
     /** Вкладка на странице опыта: выбранная, а если её у опыта нет (таймлайн) — лог. */
     fun tabOn(page: TopicPage.Experiment): Tab = experiments[page.index].shown(selected)

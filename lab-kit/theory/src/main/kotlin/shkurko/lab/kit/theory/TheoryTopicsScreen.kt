@@ -32,11 +32,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.DoneBar
+import shkurko.lab.kit.designsystem.component.HomeButton
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
+import shkurko.lab.kit.designsystem.component.ResetProgressDialog
 import shkurko.lab.kit.designsystem.component.ScreenMenu
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -71,7 +73,7 @@ fun TheoryTopicsScreen(
         onBack = onBack,
         // как на экране темы: домик на виду, редкое — в «⋮»
         actions = {
-            HomeAction(menu.onHome)
+            HomeButton(menu.onHome)
             OverflowMenu(
                 menu.nightPalette,
                 menu.onNightPalette,
@@ -121,7 +123,7 @@ fun TheoryTopicsScreen(
     if (confirmReset) {
         ResetProgressDialog(
             title = "Сбросить прогресс раздела?",
-            cards = "Карточки раздела \"${part.title}\"",
+            text = resetText("Карточки раздела \"${part.title}\""),
             onReset = {
                 progress.reset(part)
                 rated.forget(part.feedbackKeys)
