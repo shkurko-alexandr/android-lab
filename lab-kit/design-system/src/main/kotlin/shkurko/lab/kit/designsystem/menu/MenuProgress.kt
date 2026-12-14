@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.menu
 
 /**
  * Прогресс раздела на плитке главного: строка, полоска и [percent] у неё. Всё пройдено — строка своя и короче

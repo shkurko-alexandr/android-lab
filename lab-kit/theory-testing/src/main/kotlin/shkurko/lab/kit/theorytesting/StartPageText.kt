@@ -1,6 +1,6 @@
 package shkurko.lab.kit.theorytesting
 
-import shkurko.lab.kit.designsystem.component.SectionIntro
+import shkurko.lab.kit.designsystem.paging.SectionIntro
 import shkurko.lab.kit.theory.Theory
 
 /**

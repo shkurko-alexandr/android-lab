@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.code
 
 /**
  * Код на экране — с отступом 2 пробела на уровень вместо 4: телефон узкий, и на 2–3 уровнях вложенности строка

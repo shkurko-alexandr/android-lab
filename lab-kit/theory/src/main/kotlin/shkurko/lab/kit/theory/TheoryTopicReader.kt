@@ -1,7 +1,7 @@
 package shkurko.lab.kit.theory
 
-import shkurko.lab.kit.designsystem.component.PageMove
-import shkurko.lab.kit.designsystem.component.pageMove
+import shkurko.lab.kit.designsystem.paging.PageMove
+import shkurko.lab.kit.designsystem.paging.pageMove
 import shkurko.lab.kit.designsystem.text.plural
 
 /**

@@ -20,11 +20,11 @@ import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
 import shkurko.lab.kit.designsystem.component.LabIcons
-import shkurko.lab.kit.designsystem.component.NextKind
-import shkurko.lab.kit.designsystem.component.NextPageButton
-import shkurko.lab.kit.designsystem.component.PageBarRow
-import shkurko.lab.kit.designsystem.component.PreviousPageButton
-import shkurko.lab.kit.designsystem.component.rememberTapHaptic
+import shkurko.lab.kit.designsystem.paging.NextKind
+import shkurko.lab.kit.designsystem.paging.NextPageButton
+import shkurko.lab.kit.designsystem.paging.PageBarRow
+import shkurko.lab.kit.designsystem.paging.PreviousPageButton
+import shkurko.lab.kit.designsystem.paging.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

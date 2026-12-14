@@ -1,6 +1,6 @@
 package shkurko.lab.kit.theory
 
-import shkurko.lab.kit.designsystem.component.TopicExits
+import shkurko.lab.kit.designsystem.paging.TopicExits
 
 /** Куда ведёт кнопка под списком тем раздела. */
 internal sealed interface NextStep {

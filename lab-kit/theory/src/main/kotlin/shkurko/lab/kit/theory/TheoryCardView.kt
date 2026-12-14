@@ -36,8 +36,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import shkurko.lab.kit.designsystem.component.CodeBlock
-import shkurko.lab.kit.designsystem.component.CodeTone
+import shkurko.lab.kit.designsystem.code.CodeBlock
+import shkurko.lab.kit.designsystem.code.CodeTone
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.bottomBlock
 import shkurko.lab.kit.designsystem.component.topBlock

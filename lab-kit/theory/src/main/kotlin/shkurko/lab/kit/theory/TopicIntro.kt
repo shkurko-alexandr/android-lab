@@ -1,9 +1,9 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.runtime.Composable
-import shkurko.lab.kit.designsystem.component.SectionIntro
-import shkurko.lab.kit.designsystem.component.StartPage
-import shkurko.lab.kit.designsystem.component.StartPageStep
+import shkurko.lab.kit.designsystem.paging.SectionIntro
+import shkurko.lab.kit.designsystem.paging.StartPage
+import shkurko.lab.kit.designsystem.paging.StartPageStep
 
 /**
  * Стартовый экран темы — тот же, что у урока ([StartPage]): зачем тема и какие в ней карточки. Блок раздела — только

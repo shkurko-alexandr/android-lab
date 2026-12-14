@@ -13,9 +13,9 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
-import shkurko.lab.kit.designsystem.component.SectionIntro
-import shkurko.lab.kit.designsystem.component.StartPage
-import shkurko.lab.kit.designsystem.component.StartPageStep
+import shkurko.lab.kit.designsystem.paging.SectionIntro
+import shkurko.lab.kit.designsystem.paging.StartPage
+import shkurko.lab.kit.designsystem.paging.StartPageStep
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 

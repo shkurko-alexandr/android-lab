@@ -32,14 +32,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
 import shkurko.lab.kit.designsystem.component.DoneBar
-import shkurko.lab.kit.designsystem.component.HomeButton
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.NumberBadge
-import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
-import shkurko.lab.kit.designsystem.component.ResetProgressDialog
-import shkurko.lab.kit.designsystem.component.ScreenMenu
+import shkurko.lab.kit.designsystem.menu.HomeButton
+import shkurko.lab.kit.designsystem.menu.OverflowMenu
+import shkurko.lab.kit.designsystem.menu.ResetProgressDialog
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

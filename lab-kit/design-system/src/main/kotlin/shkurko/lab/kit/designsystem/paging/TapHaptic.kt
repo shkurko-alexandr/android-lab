@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.paging
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

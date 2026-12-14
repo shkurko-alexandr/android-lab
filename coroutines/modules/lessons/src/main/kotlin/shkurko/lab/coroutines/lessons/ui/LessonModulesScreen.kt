@@ -26,7 +26,7 @@ import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.ProgressTitle
-import shkurko.lab.kit.designsystem.component.ResetProgressDialog
+import shkurko.lab.kit.designsystem.menu.ResetProgressDialog
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.SectionCard

@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.menu
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

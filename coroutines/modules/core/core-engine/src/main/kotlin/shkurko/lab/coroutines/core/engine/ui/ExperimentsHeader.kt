@@ -16,11 +16,11 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.kit.designsystem.component.CounterText
 import shkurko.lab.kit.designsystem.component.Crumb
-import shkurko.lab.kit.designsystem.component.HomeButton
-import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
-import shkurko.lab.kit.designsystem.component.ScreenMenu
-import shkurko.lab.kit.designsystem.component.StepsBar
+import shkurko.lab.kit.designsystem.menu.HomeButton
+import shkurko.lab.kit.designsystem.menu.OverflowMenu
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
+import shkurko.lab.kit.designsystem.paging.StepsBar
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

@@ -22,7 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.ProgressTitle
-import shkurko.lab.kit.designsystem.component.ResetProgressDialog
+import shkurko.lab.kit.designsystem.menu.ResetProgressDialog
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

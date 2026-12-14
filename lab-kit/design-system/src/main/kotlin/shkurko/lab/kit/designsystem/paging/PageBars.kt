@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.paging
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,25 +17,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 // Нижний ряд листалки — один для темы теории и для урока: стрелки по краям, звезда отзыва посередине.
-
-/** Куда ведёт стрелка «вперёд»: › — на соседнюю страницу, » — уже из темы. */
-enum class NextKind(val description: String) {
-    NextPage("Далее"),
-    NextTopic("Следующая тема"),
-    TopicList("К темам"),
-    ;
-
-    companion object {
-        fun of(last: Boolean, hasNextTopic: Boolean) = when {
-            !last -> NextPage
-            hasNextTopic -> NextTopic
-            else -> TopicList
-        }
-    }
-}
 
 /**
  * Низ стартового экрана темы: выход к списку ([backLabel]), звезда отзыва ([feedback])

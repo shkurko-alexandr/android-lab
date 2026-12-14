@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.menu
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text

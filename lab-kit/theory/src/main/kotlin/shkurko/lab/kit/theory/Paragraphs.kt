@@ -17,8 +17,8 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import shkurko.lab.kit.designsystem.component.inlineCodeStyle
-import shkurko.lab.kit.designsystem.component.withInlineCode
+import shkurko.lab.kit.designsystem.code.inlineCodeStyle
+import shkurko.lab.kit.designsystem.code.withInlineCode
 
 /**
  * Текст карточки: каждая строка — отдельный абзац.

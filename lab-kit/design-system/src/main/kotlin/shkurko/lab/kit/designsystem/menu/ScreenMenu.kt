@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.menu
 
 import androidx.compose.runtime.Immutable
 import shkurko.lab.kit.designsystem.theme.NightPalette

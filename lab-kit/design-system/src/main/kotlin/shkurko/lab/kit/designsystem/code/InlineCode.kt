@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.code
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable

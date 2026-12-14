@@ -6,7 +6,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.lessons.model.LessonStep
-import shkurko.lab.kit.designsystem.component.SectionIntro
+import shkurko.lab.kit.designsystem.paging.SectionIntro
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic

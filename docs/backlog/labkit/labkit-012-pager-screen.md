@@ -11,7 +11,7 @@
 
 ## Детали
 Пейджер, тап-зоны, вспышка конца темы, нижние кнопки «Назад / Далее». Полоса шагов и тап-зоны уже общие
-(`design-system/component/PageSteps.kt`), а каркас `TheoryCardsScreen` и `ExperimentsScreen` (~240 строк в одной
+(`design-system/paging/StepsBar.kt`), а каркас `TheoryCardsScreen` и `ExperimentsScreen` (~240 строк в одной
 функции) всё ещё повторяют друг друга.
 
 **2026-12-12.** Нижний ряд (`PageBars.kt`) и стартовый экран (`StartPage.kt`) вынесены в design-system (`labkit-036`).

@@ -31,9 +31,9 @@ import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
-import shkurko.lab.kit.designsystem.component.ScreenMenu
-import shkurko.lab.kit.designsystem.component.SectionIntro
-import shkurko.lab.kit.designsystem.component.TopicExits
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
+import shkurko.lab.kit.designsystem.paging.SectionIntro
+import shkurko.lab.kit.designsystem.paging.TopicExits
 import shkurko.lab.kit.shell.LabNavigator
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route

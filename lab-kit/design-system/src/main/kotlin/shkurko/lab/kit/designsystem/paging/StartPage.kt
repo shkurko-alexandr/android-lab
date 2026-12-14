@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.paging
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import shkurko.lab.kit.designsystem.component.LabIcons
+import shkurko.lab.kit.designsystem.component.bottomBlock
+import shkurko.lab.kit.designsystem.component.topBlock
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Блок раздела над стартовым экраном: [label] — «Модуль 1», [title] — название, [subtitle] — о чём он. */

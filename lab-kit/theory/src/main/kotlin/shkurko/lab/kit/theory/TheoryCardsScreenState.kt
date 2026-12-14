@@ -8,8 +8,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
-import shkurko.lab.kit.designsystem.component.PageMove
+import shkurko.lab.kit.designsystem.paging.FINISH_FLASH_MS
+import shkurko.lab.kit.designsystem.paging.PageMove
 
 /**
  * Листание темы теории. Жесты (тап, свайп) листают на соседнюю страницу, с краёв — в соседнюю тему ([gesture]);

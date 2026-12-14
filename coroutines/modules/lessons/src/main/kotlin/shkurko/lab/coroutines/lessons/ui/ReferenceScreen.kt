@@ -20,8 +20,8 @@ import shkurko.lab.coroutines.lessons.model.conceptIndex
 import shkurko.lab.coroutines.theory.content.about.aboutTopic
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.MenuCard
-import shkurko.lab.kit.designsystem.component.pageSpacing
+import shkurko.lab.kit.designsystem.menu.MenuCard
+import shkurko.lab.kit.designsystem.paging.pageSpacing
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabShellScope

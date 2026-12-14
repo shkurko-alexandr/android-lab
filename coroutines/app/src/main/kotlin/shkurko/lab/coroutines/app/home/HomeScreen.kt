@@ -16,10 +16,10 @@ import shkurko.lab.coroutines.lessons.ui.ReferenceRoutes
 import shkurko.lab.coroutines.lessons.ui.resumeLesson
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.designsystem.component.LabIcons
-import shkurko.lab.kit.designsystem.component.MenuCard
-import shkurko.lab.kit.designsystem.component.MenuProgress
-import shkurko.lab.kit.designsystem.component.MenuResume
-import shkurko.lab.kit.designsystem.component.ProgressWords
+import shkurko.lab.kit.designsystem.menu.MenuCard
+import shkurko.lab.kit.designsystem.menu.MenuProgress
+import shkurko.lab.kit.designsystem.menu.MenuResume
+import shkurko.lab.kit.designsystem.menu.ProgressWords
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope

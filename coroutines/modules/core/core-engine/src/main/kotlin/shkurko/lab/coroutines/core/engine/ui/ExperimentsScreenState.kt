@@ -22,10 +22,10 @@ import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.progress.TopicProgress
 import shkurko.lab.coroutines.core.engine.run.ExperimentControl
-import shkurko.lab.kit.designsystem.component.FINISH_FLASH_MS
-import shkurko.lab.kit.designsystem.component.PageMove
-import shkurko.lab.kit.designsystem.component.TopicExits
-import shkurko.lab.kit.designsystem.component.pageMove
+import shkurko.lab.kit.designsystem.paging.FINISH_FLASH_MS
+import shkurko.lab.kit.designsystem.paging.PageMove
+import shkurko.lab.kit.designsystem.paging.TopicExits
+import shkurko.lab.kit.designsystem.paging.pageMove
 
 /** Состояние экрана темы — страница, вкладка, переход дальше; экран создаёт его через [rememberExperimentsScreenState]. */
 @Composable

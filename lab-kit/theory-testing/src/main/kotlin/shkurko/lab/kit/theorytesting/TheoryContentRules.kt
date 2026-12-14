@@ -3,7 +3,7 @@ package shkurko.lab.kit.theorytesting
 import kotlin.math.roundToInt
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import shkurko.lab.kit.designsystem.component.compactIndent
+import shkurko.lab.kit.designsystem.code.compactIndent
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 

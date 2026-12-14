@@ -1,6 +1,6 @@
 package shkurko.lab.coroutines.core.engine.ui
 
-import shkurko.lab.kit.designsystem.component.SectionIntro
+import shkurko.lab.kit.designsystem.paging.SectionIntro
 
 /**
  * Раздел, в котором стоит тема, — модуль урока. [path] — крошка в шапке («Модуль 1»): ведёт к списку тем раздела.

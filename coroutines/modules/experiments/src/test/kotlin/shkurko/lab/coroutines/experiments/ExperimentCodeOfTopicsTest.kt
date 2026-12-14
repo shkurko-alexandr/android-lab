@@ -15,7 +15,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.codeAsset
 import shkurko.lab.coroutines.core.engine.trace.NAME_MAX
 import shkurko.lab.coroutines.core.engine.trace.Tracer
-import shkurko.lab.kit.designsystem.component.compactIndent
+import shkurko.lab.kit.designsystem.code.compactIndent
 
 /** Опыты всех тем: код из исходника совпадает с экраном, заголовки влезают в шапку, id не повторяются. */
 class ExperimentCodeOfTopicsTest {

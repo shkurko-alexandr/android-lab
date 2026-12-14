@@ -36,13 +36,13 @@ import shkurko.lab.coroutines.core.engine.model.Timeline
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.model.TopicPages
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
-import shkurko.lab.kit.designsystem.component.PageNumber
+import shkurko.lab.kit.designsystem.code.compactIndent
+import shkurko.lab.kit.designsystem.code.highlightKotlin
+import shkurko.lab.kit.designsystem.code.inlineCodeStyle
+import shkurko.lab.kit.designsystem.code.withInlineCode
 import shkurko.lab.kit.designsystem.component.bottomBlock
-import shkurko.lab.kit.designsystem.component.compactIndent
-import shkurko.lab.kit.designsystem.component.highlightKotlin
-import shkurko.lab.kit.designsystem.component.inlineCodeStyle
 import shkurko.lab.kit.designsystem.component.topBlock
-import shkurko.lab.kit.designsystem.component.withInlineCode
+import shkurko.lab.kit.designsystem.paging.PageNumber
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

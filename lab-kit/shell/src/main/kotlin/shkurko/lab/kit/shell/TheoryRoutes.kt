@@ -2,8 +2,8 @@ package shkurko.lab.kit.shell
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import shkurko.lab.kit.designsystem.component.ScreenMenu
-import shkurko.lab.kit.designsystem.component.TopicExits
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
+import shkurko.lab.kit.designsystem.paging.TopicExits
 import shkurko.lab.kit.designsystem.theme.NightPalette
 import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.Theory

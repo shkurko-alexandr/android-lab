@@ -17,8 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import shkurko.lab.kit.designsystem.component.ScreenMenu
-import shkurko.lab.kit.designsystem.component.TopicExits
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
+import shkurko.lab.kit.designsystem.paging.TopicExits
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.designsystem.theme.NightPalette
 

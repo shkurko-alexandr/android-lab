@@ -1,4 +1,4 @@
-package shkurko.lab.kit.designsystem.component
+package shkurko.lab.kit.designsystem.menu
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import shkurko.lab.kit.designsystem.component.CounterText
+import shkurko.lab.kit.designsystem.component.DoneBar
+import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

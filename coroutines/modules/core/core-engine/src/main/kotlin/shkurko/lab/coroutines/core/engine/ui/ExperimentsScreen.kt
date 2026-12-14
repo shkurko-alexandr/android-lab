@@ -46,19 +46,19 @@ import shkurko.lab.coroutines.core.engine.run.ExperimentRunner
 import shkurko.lab.coroutines.core.engine.run.ExperimentsViewModel
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.uiScope
-import shkurko.lab.kit.designsystem.component.CardPageBar
 import shkurko.lab.kit.designsystem.component.LabScaffold
-import shkurko.lab.kit.designsystem.component.NextKind
-import shkurko.lab.kit.designsystem.component.PageNumber
-import shkurko.lab.kit.designsystem.component.ResetProgressDialog
-import shkurko.lab.kit.designsystem.component.ScreenMenu
-import shkurko.lab.kit.designsystem.component.StartPageBar
-import shkurko.lab.kit.designsystem.component.TopicExits
-import shkurko.lab.kit.designsystem.component.isForwardTap
-import shkurko.lab.kit.designsystem.component.pagePadding
-import shkurko.lab.kit.designsystem.component.pageSpacing
-import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
-import shkurko.lab.kit.designsystem.component.rememberTapHaptic
+import shkurko.lab.kit.designsystem.menu.ResetProgressDialog
+import shkurko.lab.kit.designsystem.menu.ScreenMenu
+import shkurko.lab.kit.designsystem.paging.CardPageBar
+import shkurko.lab.kit.designsystem.paging.NextKind
+import shkurko.lab.kit.designsystem.paging.PageNumber
+import shkurko.lab.kit.designsystem.paging.StartPageBar
+import shkurko.lab.kit.designsystem.paging.TopicExits
+import shkurko.lab.kit.designsystem.paging.isForwardTap
+import shkurko.lab.kit.designsystem.paging.pagePadding
+import shkurko.lab.kit.designsystem.paging.pageSpacing
+import shkurko.lab.kit.designsystem.paging.rememberEdgeSwipe
+import shkurko.lab.kit.designsystem.paging.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**

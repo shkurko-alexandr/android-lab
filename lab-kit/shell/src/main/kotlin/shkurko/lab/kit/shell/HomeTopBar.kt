@@ -49,7 +49,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
-import shkurko.lab.kit.designsystem.component.NightThemeButton
+import shkurko.lab.kit.designsystem.menu.NightThemeButton
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Название курса на главном — плашкой: по её цвету курсы различают с первого взгляда. */

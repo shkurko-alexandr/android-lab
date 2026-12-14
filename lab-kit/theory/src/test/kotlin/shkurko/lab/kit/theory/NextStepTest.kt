@@ -3,7 +3,7 @@ package shkurko.lab.kit.theory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import shkurko.lab.kit.designsystem.component.TopicExits
+import shkurko.lab.kit.designsystem.paging.TopicExits
 
 /** Куда ведут кнопка под списком тем раздела и «дальше» с последней карточки темы. */
 class NextStepTest {

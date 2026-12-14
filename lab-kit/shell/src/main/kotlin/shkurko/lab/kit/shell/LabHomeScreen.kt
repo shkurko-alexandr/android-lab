@@ -27,10 +27,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
-import shkurko.lab.kit.designsystem.component.MenuCard
-import shkurko.lab.kit.designsystem.component.MenuProgress
-import shkurko.lab.kit.designsystem.component.MenuResume
-import shkurko.lab.kit.designsystem.component.ProgressWords
+import shkurko.lab.kit.designsystem.menu.MenuCard
+import shkurko.lab.kit.designsystem.menu.MenuProgress
+import shkurko.lab.kit.designsystem.menu.MenuResume
+import shkurko.lab.kit.designsystem.menu.ProgressWords
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.theory.ResumePlace

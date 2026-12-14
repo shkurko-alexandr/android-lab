@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import shkurko.lab.coroutines.lessons.content.shortcuts
 import shkurko.lab.coroutines.lessons.model.Shortcut
-import shkurko.lab.kit.designsystem.component.CodeBlock
+import shkurko.lab.kit.designsystem.code.CodeBlock
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.SectionHeader
 import shkurko.lab.kit.designsystem.theme.LabTheme

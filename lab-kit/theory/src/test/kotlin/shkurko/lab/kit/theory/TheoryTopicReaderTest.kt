@@ -3,7 +3,7 @@ package shkurko.lab.kit.theory
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import shkurko.lab.kit.designsystem.component.PageMove
+import shkurko.lab.kit.designsystem.paging.PageMove
 
 /** Правила чтения темы: страница 0 — стартовый экран, карточка `i` — страница `i + 1`. */
 class TheoryTopicReaderTest {
