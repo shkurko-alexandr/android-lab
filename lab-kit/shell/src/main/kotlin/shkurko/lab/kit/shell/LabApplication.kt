@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import shkurko.lab.kit.theory.ExperimentCatalog
+import shkurko.lab.kit.theory.Guide
 import shkurko.lab.kit.theory.Theory
 
 /**
@@ -39,16 +40,17 @@ abstract class LabApplication : Application() {
 
 /**
  * Содержимое Activity курса: экран от края до края и [LabShell] с сервисами из [LabApplication].
- * Курс даёт теорию, уроки для ссылок с карточек ([experiments]), где искать с главного ([search]) и свои экраны
+ * Курс даёт теорию, обучалку ([guide]), уроки для ссылок с карточек ([experiments]), где искать с главного ([search]) и свои экраны
  * ([screens]: главный, уроки).
  */
 fun ComponentActivity.setLabContent(
     theory: Theory,
+    guide: Guide,
     experiments: ExperimentCatalog = ExperimentCatalog.None,
     search: List<SearchSection> = listOf(theory.searchSection()),
     screens: @Composable LabShellScope.(route: Route.OfCourse) -> Unit,
 ) {
     enableEdgeToEdge()
     val services = (application as LabApplication).services
-    setContent { LabShell(theory, services, experiments, search, screens) }
+    setContent { LabShell(theory, guide, services, experiments, search, screens) }
 }

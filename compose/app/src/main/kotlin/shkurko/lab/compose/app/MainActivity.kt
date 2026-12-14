@@ -2,6 +2,7 @@ package shkurko.lab.compose.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import shkurko.lab.compose.theory.composeGuide
 import shkurko.lab.compose.theory.composeTheory
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.setLabContent
@@ -13,7 +14,7 @@ import shkurko.lab.kit.shell.setLabContent
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setLabContent(composeTheory) {
+        setLabContent(composeTheory, composeGuide) {
             LabHomeScreen(
                 title = courseTitle(),
                 theory = composeTheory,

@@ -22,6 +22,7 @@ import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.FeedbackUser
 import shkurko.lab.kit.feedback.UserNameDialog
 import shkurko.lab.kit.theory.ExperimentCatalog
+import shkurko.lab.kit.theory.Guide
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.updater.UpdateDialog
 
@@ -41,12 +42,13 @@ class LabShellScope internal constructor(
 
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
- * Экраны теории и поиск по разделам [search] рисует сам; остальные ([Route.OfCourse]) — [routes] курса.
+ * Экраны теории, обучалку [guide] и поиск по разделам [search] рисует сам; остальные ([Route.OfCourse]) — [routes] курса.
  * [experiments] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
  */
 @Composable
 internal fun LabShell(
     theory: Theory,
+    guide: Guide,
     services: LabServices,
     experiments: ExperimentCatalog,
     search: List<SearchSection>,
@@ -91,6 +93,11 @@ internal fun LabShell(
                 NavEntry(key, metadata = mapOf(ROUTE_METADATA to key)) { route ->
                     when (route) {
                         Route.Search -> SearchScreen(search, onBack = nav::back, onOpen = nav::open)
+
+                        Route.Guide ->
+                            GuideScreen(guide, experiments, onOpenLesson = {
+                                nav.open(Route.Lesson(it))
+                            }, onClose = nav::back)
 
                         is Route.OfTheory ->
                             TheoryScreen(route, theory, nav, services, experiments, feedback, night)

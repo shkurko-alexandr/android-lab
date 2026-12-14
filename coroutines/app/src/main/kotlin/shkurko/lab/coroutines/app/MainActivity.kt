@@ -18,6 +18,7 @@ import shkurko.lab.coroutines.lessons.ui.ReferenceExperimentsScreen
 import shkurko.lab.coroutines.lessons.ui.ReferenceRoutes
 import shkurko.lab.coroutines.lessons.ui.ReferenceScreen
 import shkurko.lab.coroutines.lessons.ui.ShortcutsScreen
+import shkurko.lab.coroutines.theory.coroutinesGuide
 import shkurko.lab.coroutines.theory.coroutinesTheory
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
         val lessonProgress = (application as CoroutineLabApp).lessonProgress
         setLabContent(
             theory = coroutinesTheory,
+            guide = coroutinesGuide,
             experiments = LessonCatalog,
             search = listOf(lessons.searchSection(), coroutinesTheory.searchSection()),
         ) { route -> CourseScreens(route, lessonProgress) }

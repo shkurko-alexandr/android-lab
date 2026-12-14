@@ -15,6 +15,7 @@
 | [feedback.md](feedback.md) | Отзывы о карточках: шторка, черновики, отправка, очередь |
 | [updates.md](updates.md) | Автообновление с сервера обновлений |
 | [home.md](home.md) | Главный экран и навигация |
+| [guide.md](guide.md) | Обучалка: карточки о самом приложении |
 | [experiments.md](experiments.md) | Опыты CRL: темы, страницы опытов, вкладки, пульс main |
 | [lessons.md](lessons.md) | Уроки CRL: лента из карточек и опытов — главный раздел курса |
 | [reference.md](reference.md) | Справочник CRL: понятия и опыты из уроков, «О приложении» |
@@ -28,6 +29,7 @@
 | Теория | `kit.theory`, префикс `Theory…`; имя раздела — `Theory.title` | каркас: идеи и устройство | — |
 | На практике | `coroutinesTheory` (`Theory(title = "На практике")`) | теория CRL: практики, ошибки, отладка, миграция, каверзные вопросы | «Теория» CRL |
 | Справочник | `ReferenceScreen`, `ReferenceRoutes`, `conceptIndex`, `experimentEntries` (`:lessons`) | понятия и опыты уроков со ссылкой на урок ([reference.md](reference.md)) | — |
+| Обучалка (на экране — «О приложении») | `Guide`, `GuideScreen`, `Route.Guide` | карточки о самом приложении ([guide.md](guide.md)) | — |
 | раздел теории | `TheoryPart`, `TheoryPartsScreen` | группа тем («Корутины», «Flow») | `PartsScreen` |
 | тема теории | `TheoryTopic`, `TheoryTopicsScreen` (темы раздела), `TheoryTopicReader` | карточки одной темы | `TopicsScreen`, `TopicReader` |
 | карточка | `Card`, `TheoryCardsScreen` (карточки темы) | экран теории | `CardsScreen` |

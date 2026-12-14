@@ -6,12 +6,16 @@ import kotlinx.serialization.Serializable
 /**
  * Экран приложения — ключ Navigation 3: стек экранов — список таких ключей, при повороте и выгрузке
  * процесса он сохраняется (поэтому `@Serializable`, `rememberLabNavigator`). Кто рисует экран, видно по типу:
- * [Search] и [OfTheory] — каркас, [OfCourse] — курс.
+ * [Search], [Guide] и [OfTheory] — каркас, [OfCourse] — курс.
  */
 @Serializable
 sealed interface Route : NavKey {
     @Serializable
     data object Search : Route
+
+    /** Обучалка — карточки о самом приложении. */
+    @Serializable
+    data object Guide : Route
 
     /** Экраны теории. Индексы разделов и тем — места в [shkurko.lab.kit.theory.Theory.parts] и [shkurko.lab.kit.theory.Theory.topics]. */
     @Serializable
@@ -49,7 +53,7 @@ sealed interface Route : NavKey {
     @Serializable
     data class Lesson(val number: Int, val step: Int? = null) : OfCourse
 
-    /** Свой экран курса [id] (справочник, «О приложении») — каркасу его знать не нужно. */
+    /** Свой экран курса [id] (справочник) — каркасу его знать не нужно. */
     @Serializable
     data class CourseScreen(val id: String) : OfCourse
 }

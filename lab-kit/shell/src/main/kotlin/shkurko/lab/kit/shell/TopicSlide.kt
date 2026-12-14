@@ -45,7 +45,7 @@ private fun Route.topicOrder(): Int? = when (this) {
 
     is Route.Lesson -> number
 
-    Route.Home, Route.Theory, Route.Search, is Route.TheoryPart, Route.Lessons,
+    Route.Home, Route.Theory, Route.Search, Route.Guide, is Route.TheoryPart, Route.Lessons,
     is Route.LessonModule, is Route.CourseScreen,
     -> null
 }
