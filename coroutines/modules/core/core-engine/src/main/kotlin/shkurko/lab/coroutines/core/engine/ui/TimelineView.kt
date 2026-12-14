@@ -104,7 +104,7 @@ internal fun TimelineView(
     val windowMs by remember(model, startWindow) {
         derivedStateOf { model.windowMs(nowMs, startWindow.inWholeMilliseconds) }
     }
-    val threadPalette = LabTheme.colors.threadPalette
+    val threadPalette = engineColors().threadPalette
     val threadColor = remember(model.threadColors, threadPalette) {
         { thread: String -> threadPalette[model.threadColors.indexOf(thread).coerceAtLeast(0) % threadPalette.size] }
     }
@@ -175,7 +175,7 @@ private fun TimelineColumn(
 private fun Tone.color(): Color = when (this) {
     Tone.NORMAL -> MaterialTheme.colorScheme.onSurface
     Tone.MUTED -> MaterialTheme.colorScheme.onSurfaceVariant
-    Tone.FAILED -> LabTheme.colors.failed
+    Tone.FAILED -> engineColors().failed
 }
 
 /**

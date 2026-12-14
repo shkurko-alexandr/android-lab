@@ -2,8 +2,6 @@ package shkurko.lab.compose.app
 
 import androidx.compose.runtime.Composable
 import shkurko.lab.compose.theory.composeTheory
-import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.shell.HomeTitle
 import shkurko.lab.kit.shell.LabActivity
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
@@ -19,7 +17,7 @@ class MainActivity : LabActivity() {
     @Composable
     override fun LabShellScope.Screen(route: Route.OfCourse) {
         LabHomeScreen(
-            title = HomeTitle("Compose Lab", LabTheme.colors.composeBadge, LabTheme.colors.onComposeBadge),
+            title = courseTitle(),
             theory = composeTheory,
             theoryHint = "Карточки по Jetpack Compose",
         )

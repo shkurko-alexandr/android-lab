@@ -78,7 +78,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 Ждут условия:
 - [Граф понятий уроков — в lab-kit](labkit/labkit-008-concept-graph-to-lab-kit.md) — когда Compose Lab начнёт уроки · Техдолг
-- [Цвет плашки курса — из курса](labkit/labkit-010-course-badge-color.md) — с третьим курсом · UI
 
 ## Coroutines Lab — `coroutines/`
 

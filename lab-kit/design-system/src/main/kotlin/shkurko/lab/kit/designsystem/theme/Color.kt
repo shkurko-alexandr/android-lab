@@ -49,35 +49,18 @@ internal val LightColors = lightColorScheme(
 
 /**
  * Цвета, которых нет в стандартной схеме M3, но которые нужны приложению:
- * «пройдено», статусы корутин на таймлайне, подсветка примеров «плохо / хорошо», палитра потоков.
- * Доступны через `LabTheme.colors`.
+ * «пройдено», подсветка примеров «плохо / хорошо» и синтаксиса. Доступны через `LabTheme.colors`.
+ * Цвета одного курса (плашка названия, таймлайн опытов) — в самом курсе.
  */
 @Immutable
 data class LabColors(
     /** Пройдено: галочки, шаги, полоска целиком пройденного. Другого зелёного для прогресса нет. */
     val done: Color,
-    /** Корутина выполняется и занимает поток. */
-    val running: Color,
-    /** Корутина упала с ошибкой. */
-    val failed: Color,
     /** Фон и текст блоков кода «плохо» / «хорошо» — приглушённые, чтобы код читался. */
     val badContainer: Color,
     val onBadContainer: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
-    /** Кнопка второго шага опыта: рядом с синей кнопкой первого шага и красной отменой — свой, зелёный. */
-    val secondAction: Color,
-    val onSecondAction: Color,
-    /**
-     * Плашка с названием курса на главном экране — у каждого курса свой цвет, чтобы приложения
-     * не путались: Compose Lab — красный, Coroutines Lab — фиолетовый Kotlin.
-     */
-    val composeBadge: Color,
-    val onComposeBadge: Color,
-    val coroutinesBadge: Color,
-    val onCoroutinesBadge: Color,
-    /** Различимые цвета для режима «цвет по потокам». */
-    val threadPalette: List<Color>,
     /** Подсветка синтаксиса в блоках кода. */
     val code: CodeColors,
 )
@@ -95,23 +78,10 @@ data class CodeColors(
 
 internal val LightLabColors = LabColors(
     done = Color(0xFF2E7D32),
-    running = Color(0xFF2E7D32),
-    failed = Color(0xFFC62828),
     badContainer = Color(0xFFFFE4E0),
     onBadContainer = Color(0xFF410002),
     successContainer = Color(0xFFDCF3DC),
     onSuccessContainer = Color(0xFF002106),
-    secondAction = Color(0xFF00796B),
-    onSecondAction = Color(0xFFFFFFFF),
-    composeBadge = Color(0xFFB3261E),
-    onComposeBadge = Color(0xFFFFFFFF),
-    coroutinesBadge = Color(0xFF7F52FF),
-    onCoroutinesBadge = Color(0xFFFFFFFF),
-    threadPalette = listOf(
-        Color(0xFF1E88E5), Color(0xFF8E24AA), Color(0xFF00897B), Color(0xFFF4511E),
-        Color(0xFF6D4C41), Color(0xFFAFB42B), Color(0xFFD81B60), Color(0xFF3949AB),
-        Color(0xFF00ACC1), Color(0xFF7CB342),
-    ),
     code = CodeColors(
         keyword = Color(0xFF0033B3),
         string = Color(0xFF067D17),
@@ -124,23 +94,10 @@ internal val LightLabColors = LabColors(
 
 internal val DarkLabColors = LabColors(
     done = Color(0xFF81C784),
-    running = Color(0xFF81C784),
-    failed = Color(0xFFFF8A80),
     badContainer = Color(0xFF3A2224),
     onBadContainer = Color(0xFFFFDAD6),
     successContainer = Color(0xFF1F3323),
     onSuccessContainer = Color(0xFFC8F0C9),
-    secondAction = Color(0xFF4DB6AC),
-    onSecondAction = Color(0xFF00201C),
-    composeBadge = Color(0xFF93000A),
-    onComposeBadge = Color(0xFFFFDAD6),
-    coroutinesBadge = Color(0xFF5B3BC4),
-    onCoroutinesBadge = Color(0xFFEADDFF),
-    threadPalette = listOf(
-        Color(0xFF64B5F6), Color(0xFFCE93D8), Color(0xFF4DB6AC), Color(0xFFFF8A65),
-        Color(0xFFBCAAA4), Color(0xFFDCE775), Color(0xFFF48FB1), Color(0xFF9FA8DA),
-        Color(0xFF4DD0E1), Color(0xFFAED581),
-    ),
     code = CodeColors(
         keyword = Color(0xFFCF8E6D),
         string = Color(0xFF6AAB73),

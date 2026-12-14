@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import shkurko.lab.coroutines.core.engine.timeline.LaneMark
-import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /** Значок состояния ([LaneMark]) — кружок этого размера в подписи, на полосе и в легенде. */
 internal val MarkSize: Dp = 14.dp
@@ -37,9 +36,9 @@ internal data class MarkColors(val done: Color, val neutral: Color, val failed: 
 @Composable
 @ReadOnlyComposable
 internal fun markColors(ground: Color = MaterialTheme.colorScheme.surfaceContainerHighest) = MarkColors(
-    done = LabTheme.colors.running,
+    done = engineColors().running,
     neutral = MaterialTheme.colorScheme.onSurfaceVariant,
-    failed = LabTheme.colors.failed,
+    failed = engineColors().failed,
     ground = ground,
 )
 

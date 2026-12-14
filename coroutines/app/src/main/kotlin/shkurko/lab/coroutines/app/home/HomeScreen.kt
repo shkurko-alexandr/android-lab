@@ -21,8 +21,6 @@ import shkurko.lab.kit.designsystem.component.MenuProgress
 import shkurko.lab.kit.designsystem.component.MenuResume
 import shkurko.lab.kit.designsystem.component.ProgressWords
 import shkurko.lab.kit.designsystem.text.plural
-import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.shell.HomeTitle
 import shkurko.lab.kit.shell.LabHomeScreen
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -38,7 +36,7 @@ fun LabShellScope.HomeScreen(lessonProgress: ExperimentProgress, modifier: Modif
     val resumePlace = remember(allProgress) { lessons.resumePlace(allProgress) }
     LabHomeScreen(
         modifier = modifier,
-        title = HomeTitle("Coroutines Lab", LabTheme.colors.coroutinesBadge, LabTheme.colors.onCoroutinesBadge),
+        title = courseTitle(),
         theory = coroutinesTheory,
         theoryIcon = LabIcons.Wrench,
         theoryHint = "Практики, ошибки, миграция",

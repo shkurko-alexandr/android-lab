@@ -141,7 +141,7 @@ internal fun ExperimentStepButton(state: StepButtonState, onPress: () -> Unit) {
 private fun StepStyle.colors(): ButtonColors = when (this) {
     StepStyle.Primary -> ButtonDefaults.buttonColors()
 
-    StepStyle.Alternative -> ButtonDefaults.buttonColors(LabTheme.colors.secondAction, LabTheme.colors.onSecondAction)
+    StepStyle.Alternative -> ButtonDefaults.buttonColors(engineColors().secondAction, engineColors().onSecondAction)
 
     StepStyle.Cancel -> ButtonDefaults.buttonColors(
         MaterialTheme.colorScheme.error,

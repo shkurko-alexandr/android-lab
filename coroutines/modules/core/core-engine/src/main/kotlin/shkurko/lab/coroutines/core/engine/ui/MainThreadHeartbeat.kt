@@ -39,7 +39,7 @@ internal fun MainThreadHeartbeat(modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Reverse),
         label = "dot",
     )
-    val color = LabTheme.colors.running
+    val color = engineColors().running
     Row(
         modifier.semantics { contentDescription = "Пульс главного потока" },
         verticalAlignment = Alignment.CenterVertically,

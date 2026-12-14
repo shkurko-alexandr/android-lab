@@ -11,16 +11,16 @@ import androidx.compose.ui.unit.dp
 /**
  * Тема приложения. Оборачивает весь UI один раз — в MainActivity.
  * Цвета из обоев (Material You) не берём: приложение выглядит одинаково на всех устройствах.
+ * Тёмная тема — по системной настройке; от неё же выбирают свои цвета курсы.
  *
- * @param darkTheme по умолчанию следует системной настройке.
  * @param nightPalette палитра тёмной темы — выбирают на главном экране; светлая тема одна.
  */
 @Composable
 fun LabAppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     nightPalette: NightPalette = NightPalette.Default,
     content: @Composable () -> Unit,
 ) {
+    val darkTheme = isSystemInDarkTheme()
     CompositionLocalProvider(
         LocalLabColors provides if (darkTheme) DarkLabColors else LightLabColors,
         LocalCodeTypography provides LabCodeTypography,
@@ -37,7 +37,7 @@ fun LabAppTheme(
  * Дополнения к MaterialTheme. Стандартное берём из MaterialTheme, своё — отсюда:
  * ```
  * MaterialTheme.colorScheme.primary   // стандартный цвет M3
- * LabTheme.colors.running             // цвет статуса корутины
+ * LabTheme.colors.done                // «пройдено»
  * LabTheme.codeTypography.log         // моноширинный шрифт лога
  * LabTheme.spacing.screen             // отступ от края экрана
  * ```

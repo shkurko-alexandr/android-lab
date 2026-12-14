@@ -70,7 +70,7 @@ internal fun LogConsole(
             itemsIndexed(log) { i, line ->
                 // Префикс — своей колонкой: длинный текст переносится под текст, а не под время
                 val color = when {
-                    line.isError -> LabTheme.colors.failed
+                    line.isError -> engineColors().failed
 
                     // отметка движка, а не запись приложения: значок цветной, текст заметно бледнее лога
                     line.isEvent -> MaterialTheme.colorScheme.outline
