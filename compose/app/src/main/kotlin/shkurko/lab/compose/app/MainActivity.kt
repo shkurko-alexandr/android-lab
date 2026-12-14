@@ -16,7 +16,7 @@ class MainActivity : LabActivity() {
     override val theory = composeTheory
 
     @Composable
-    override fun LabShellScope.Screen(route: Route) {
+    override fun LabShellScope.Screen(route: Route.OfCourse) {
         LabHomeScreen(
             title = "Compose Lab",
             theory = composeTheory,

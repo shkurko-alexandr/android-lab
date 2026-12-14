@@ -1,12 +1,11 @@
 package shkurko.lab.kit.shell
 
-import androidx.navigation3.runtime.NavKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class LabNavigatorTest {
 
-    private val stack = mutableListOf<NavKey>(Route.Home, Route.Theory)
+    private val stack = mutableListOf<Route>(Route.Home, Route.Theory)
     private val nav = LabNavigator(stack)
 
     @Test
@@ -69,7 +68,7 @@ class LabNavigatorTest {
 
     @Test
     fun lessonsOpenedFromSearchDoNotGrowStack() {
-        val fromSearch = mutableListOf<NavKey>(Route.Home, Route.Search, Route.Lesson(5))
+        val fromSearch = mutableListOf<Route>(Route.Home, Route.Search, Route.Lesson(5))
         val nav = LabNavigator(fromSearch)
         nav.showNeighbour(Route.Lesson(6), Route.LessonModule(2))
         nav.showNeighbour(Route.Lesson(7), Route.LessonModule(3))

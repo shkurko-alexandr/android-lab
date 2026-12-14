@@ -10,10 +10,6 @@ import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TheoryTopicsScreen
 
-/** Маршрут теории — его рисует каркас, остальные — курс. */
-internal val Route.isTheory: Boolean
-    get() = this == Route.Theory || this is Route.TheoryPart || this is Route.TheoryTopic
-
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
 internal fun Theory.partRoute(topic: TheoryTopic) = Route.TheoryPart(parts.indexOf(partOf(topic)))
 
@@ -22,7 +18,7 @@ internal fun Theory.topicRoute(topic: TheoryTopic, card: Int? = null) = Route.Th
 /** Экраны теории: разделы, темы раздела, карточки темы. */
 @Composable
 internal fun TheoryScreen(
-    route: Route,
+    route: Route.OfTheory,
     theory: Theory,
     nav: LabNavigator,
     services: LabServices,
@@ -80,8 +76,5 @@ internal fun TheoryScreen(
                 onForgetFeedback = feedback::forget,
             )
         }
-
-        Route.Home, Route.Search, Route.Lessons, is Route.LessonModule, is Route.Lesson, is Route.CourseScreen ->
-            error("не маршрут теории: $route")
     }
 }

@@ -40,7 +40,7 @@ class LabShellScope internal constructor(
 
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
- * Экраны теории и поиск по разделам [search] рисует сам; остальные ([Route.Home], [Route.Lesson]) — [routes] курса.
+ * Экраны теории и поиск по разделам [search] рисует сам; остальные ([Route.OfCourse]) — [routes] курса.
  * [experiments] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
  */
 @Composable
@@ -49,7 +49,7 @@ fun LabShell(
     services: LabServices,
     experiments: ExperimentCatalog = ExperimentCatalog.None,
     search: List<SearchSection> = listOf(theory.searchSection()),
-    routes: @Composable LabShellScope.(route: Route) -> Unit,
+    routes: @Composable LabShellScope.(route: Route.OfCourse) -> Unit,
 ) {
     // Каждый экран сам рисует свой Scaffold (верхнюю панель и отступы от системных баров).
     // Палитру тёмной темы выбирают на главном экране — тема меняется сразу.
@@ -83,15 +83,14 @@ fun LabShell(
             popTransitionSpec = { screenTransition(initialState, targetState) },
             predictivePopTransitionSpec = { noAnimation },
             entryProvider = { key ->
-                NavEntry(key, metadata = mapOf(ROUTE_METADATA to key)) { entry ->
-                    val route = entry as Route
-                    when {
-                        route == Route.Search -> SearchScreen(search, onBack = nav::back, onOpen = nav::open)
+                NavEntry(key, metadata = mapOf(ROUTE_METADATA to key)) { route ->
+                    when (route) {
+                        Route.Search -> SearchScreen(search, onBack = nav::back, onOpen = nav::open)
 
-                        route.isTheory ->
+                        is Route.OfTheory ->
                             TheoryScreen(route, theory, nav, services, experiments, feedback, night)
 
-                        else -> scope.routes(route)
+                        is Route.OfCourse -> scope.routes(route)
                     }
                 }
             },

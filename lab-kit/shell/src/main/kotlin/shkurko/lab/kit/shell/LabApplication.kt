@@ -50,7 +50,7 @@ abstract class LabActivity : ComponentActivity() {
     open val search: List<SearchSection> by lazy { listOf(theory.searchSection()) }
 
     @Composable
-    abstract fun LabShellScope.Screen(route: Route)
+    abstract fun LabShellScope.Screen(route: Route.OfCourse)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

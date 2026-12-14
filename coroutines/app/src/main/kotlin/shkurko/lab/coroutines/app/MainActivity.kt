@@ -37,7 +37,7 @@ class MainActivity : LabActivity() {
     private val lessonProgress get() = (application as CoroutineLabApp).lessonProgress
 
     @Composable
-    override fun LabShellScope.Screen(route: Route) {
+    override fun LabShellScope.Screen(route: Route.OfCourse) {
         when (route) {
             Route.Lessons -> LessonModulesScreen(
                 modules = lessonModules,
@@ -65,9 +65,6 @@ class MainActivity : LabActivity() {
             is Route.CourseScreen -> ReferenceRoute(route)
 
             Route.Home -> HomeScreen(lessonProgress)
-
-            // теорию и поиск рисует каркас — сюда её маршруты не приходят
-            Route.Theory, Route.Search, is Route.TheoryPart, is Route.TheoryTopic -> Unit
         }
     }
 
