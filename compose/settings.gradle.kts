@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 rootProject.name = "ComposeLab"
 
 // Общие библиотеки (дизайн-система, механика теории, отзывы, каркас приложения) — ../lab-kit
+apply(from = "../build-logic/lab-kit-sdk.settings.gradle.kts") // SDK для lab-kit
 includeBuild("../lab-kit")
 include(":app") // Android-приложение: главный экран и маршруты курса
 

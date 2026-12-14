@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 rootProject.name = "CoroutineLab"
 
 // Общие библиотеки (дизайн-система, механика теории, отзывы) — ../lab-kit, координаты shkurko.lab:<модуль>
+apply(from = "../build-logic/lab-kit-sdk.settings.gradle.kts") // SDK для lab-kit
 includeBuild("../lab-kit")
 include(":app") // Android-приложение: главный экран и навигация
 include(":playground") // консольные примеры: запускаются без эмулятора
