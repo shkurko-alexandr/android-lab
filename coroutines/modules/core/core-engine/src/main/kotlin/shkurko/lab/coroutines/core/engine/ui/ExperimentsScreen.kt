@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.core.engine.ui
 
 import android.content.res.Configuration
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -284,16 +283,9 @@ private fun ExperimentWithTabs(
  * умирает с экраном, в том числе при повороте.
  */
 @Composable
-private fun rememberExperimentRunner(
-    topic: LessonTopic,
-    runners: ExperimentsViewModel = viewModel(),
-): ExperimentRunner {
-    val context = LocalContext.current
-    val runner = remember(topic) { runners.runner(topic, context) }
-    val activity = LocalActivity.current
-    DisposableEffect(runner) {
-        onDispose { if (activity?.isChangingConfigurations != true) runners.release(topic) }
-    }
+private fun rememberExperimentRunner(topic: LessonTopic): ExperimentRunner {
+    val appContext = LocalContext.current.applicationContext
+    val runner = viewModel { ExperimentsViewModel(topic, appContext) }.runner
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runner, lifecycle) {
         val screenScope = runner.tracer.uiScope()

@@ -20,6 +20,7 @@ dependencies {
     implementation(project(":config"))
     api(libs.androidx.navigation3.runtime) // Route — NavKey: курс рисует свои экраны по маршрутам
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3) // своя ViewModel у каждого экрана в стеке
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.core)

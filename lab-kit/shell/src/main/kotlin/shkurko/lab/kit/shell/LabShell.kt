@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -77,8 +78,12 @@ internal fun LabShell(
         NavDisplay(
             backStack = nav.backStack,
             onBack = nav::back,
-            // состояние экранов в стеке (открытая карточка темы) живёт, пока экран в стеке, и забывается при уходе
-            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
+            // состояние экранов в стеке (открытая карточка темы) и их ViewModel живут, пока экран в стеке,
+            // и забываются при уходе
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
             transitionSpec = { screenTransition(initialState, targetState) },
             popTransitionSpec = { screenTransition(initialState, targetState) },
             predictivePopTransitionSpec = { noAnimation },
