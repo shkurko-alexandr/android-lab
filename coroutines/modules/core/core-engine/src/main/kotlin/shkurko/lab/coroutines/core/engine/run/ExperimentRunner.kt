@@ -38,7 +38,7 @@ class ExperimentRunner(topic: ExperimentTopic, appContext: Context? = null) : Ex
     val experiments: List<Experiment> = topic.experiments(ExperimentEnv(scope, tracer, screen, appContext))
 
     /** Кнопка опыта: шаг, «идёт», последний запуск — переживает поворот вместе с темой. */
-    val control = ExperimentControl(this)
+    internal val control = ExperimentControl(this)
 
     /**
      * Перед шагом [step] опыта [experiment] — таймлайн по его [TimelineMode]. Вызывается сразу по нажатию, до [run]:

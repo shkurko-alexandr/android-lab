@@ -27,7 +27,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * к колонке времени ([Experiment.logTimeLabel]).
  */
 @Composable
-fun LogConsole(
+internal fun LogConsole(
     log: List<LogLine>,
     modifier: Modifier = Modifier,
     showThreads: Boolean = true,

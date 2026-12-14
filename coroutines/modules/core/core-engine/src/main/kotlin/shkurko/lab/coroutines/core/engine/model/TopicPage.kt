@@ -34,7 +34,7 @@ data class StepLabel(val kind: StepKind, val title: String)
  * Страницы урока по порядку: стартовый экран, потом шаги — опыты вперемешку с карточками.
  * Шаг — всё, кроме стартового экрана: полоса шагов, прогресс и «Продолжить» считают шаги, pager — страницы.
  */
-class TopicPages(val steps: List<TopicPage>) {
+internal class TopicPages(val steps: List<TopicPage>) {
     private val all: List<TopicPage> = listOf(TopicPage.Intro) + steps
 
     val size: Int get() = all.size

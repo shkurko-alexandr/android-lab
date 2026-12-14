@@ -11,7 +11,9 @@ import kotlinx.coroutines.SupervisorJob
  * Scope, в котором идут опыты, — как lifecycleScope: SupervisorJob (падение одного опыта не отменяет остальные),
  * Main.immediate и обработчик, который пишет необработанную ошибку в лог.
  */
-fun Tracer.uiScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + crashHandler())
+internal fun Tracer.uiScope(): CoroutineScope = CoroutineScope(
+    SupervisorJob() + Dispatchers.Main.immediate + crashHandler(),
+)
 
 /**
  * Идёт ли опыт. Есть дорожки — по ним: они ловят и корутины вне scope (GlobalScope, `Job()`), а служебные Job
@@ -36,8 +38,8 @@ fun Tracer.isThreadWorkBusy(sinceRunMs: Long): Boolean {
     return now() - lastEnd < THREAD_GAP_MS
 }
 
-const val THREAD_START_MS = 300L
-const val THREAD_GAP_MS = 100L
+internal const val THREAD_START_MS = 300L
+internal const val THREAD_GAP_MS = 100L
 
 /**
  * Обработчик «необработанных» исключений scope экрана: пишет в лог «КРАШ приложения» ([Tracer.uncaught]).

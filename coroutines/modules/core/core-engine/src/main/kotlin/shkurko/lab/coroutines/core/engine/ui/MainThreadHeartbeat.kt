@@ -31,7 +31,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * так фриз видно глазами, без замеров.
  */
 @Composable
-fun MainThreadHeartbeat(modifier: Modifier = Modifier) {
+internal fun MainThreadHeartbeat(modifier: Modifier = Modifier) {
     // читается только при раскладке (offset { }) — кадр пульса не перекомпоновывает экран
     val x by rememberInfiniteTransition(label = "pulse").animateFloat(
         initialValue = 0f,

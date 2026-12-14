@@ -1,13 +1,13 @@
 package shkurko.lab.coroutines.core.engine.trace
 
 /** Ошибка одной строкой для лога: «IOException: сеть упала» — без пакета и многострочного хвоста. */
-fun shortError(error: Throwable): String {
+internal fun shortError(error: Throwable): String {
     val name = error::class.simpleName ?: "Throwable"
     return clip(firstLine(error)?.let { "$name: $it" } ?: name)
 }
 
 /** Суть ошибки для подписи дорожки: сообщение, а без него — имя класса. */
-fun errorMessage(error: Throwable): String = clip(firstLine(error) ?: error::class.simpleName ?: "ошибка")
+internal fun errorMessage(error: Throwable): String = clip(firstLine(error) ?: error::class.simpleName ?: "ошибка")
 
 private fun firstLine(error: Throwable): String? = error.message?.lineSequence()?.first()?.trim()?.ifEmpty { null }
 

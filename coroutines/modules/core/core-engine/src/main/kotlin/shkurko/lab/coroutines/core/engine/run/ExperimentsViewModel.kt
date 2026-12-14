@@ -8,7 +8,7 @@ import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
  * Окружения открытых тем — во ViewModel Activity: поворот пересоздаёт экран, а опыты, их корутины и таймлайн живут
  * дальше. Тему закрывают ([release]) — её корутины отменяются.
  */
-class ExperimentsViewModel : ViewModel() {
+internal class ExperimentsViewModel : ViewModel() {
     // по самой теме, а не по номеру: у урока N свой набор опытов, а номер — как у темы опытов N
     private val runners = mutableMapOf<ExperimentTopic, ExperimentRunner>()
 

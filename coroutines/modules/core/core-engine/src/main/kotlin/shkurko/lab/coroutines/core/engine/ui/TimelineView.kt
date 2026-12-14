@@ -84,7 +84,7 @@ private val MinRowHeight = 18.dp
  * пунктир — приостановлена: лежит в памяти, поток свободен. Что и где рисовать — [TimelineModel]; здесь — только рисунок.
  */
 @Composable
-fun TimelineView(
+internal fun TimelineView(
     snapshot: TraceSnapshot,
     started: Boolean,
     now: () -> Long,

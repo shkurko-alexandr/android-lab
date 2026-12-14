@@ -27,7 +27,7 @@ interface ExperimentHost {
  * запускали последним. Живёт в [ExperimentRunner] и переживает поворот; экран только читает состояние и сообщает
  * о нажатии, смене страницы и сбросе. Опыт — по индексу в теме. Состояние — Compose state: экран перерисовывается сам.
  */
-class ExperimentControl(private val host: ExperimentHost) {
+internal class ExperimentControl(private val host: ExperimentHost) {
     private val nextSteps = mutableStateMapOf<Int, Int>()
 
     /** Опыт, который запускали последним: его таймлайн и лог показываются только на его странице. */
