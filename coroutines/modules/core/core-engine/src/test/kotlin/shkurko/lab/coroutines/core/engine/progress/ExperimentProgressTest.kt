@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import shkurko.lab.coroutines.core.engine.model.StepKind
 
 class ExperimentProgressTest {
 
@@ -32,11 +33,35 @@ class ExperimentProgressTest {
     @Test
     fun lastOpenedStepSurvivesRestartAndNewSteps() {
         val progress = progress()
-        progress.markOpened(x)
+        progress.markOpened(3, "x", StepKind.Experiment)
         progress.markRan(ExperimentKey(1, "a"))
 
         assertEquals(x, progress.progress.value.last)
         assertEquals(progress.progress.value, progress(*saved.toTypedArray()).progress.value)
+    }
+
+    @Test
+    fun openingMarksOnlyStepsDoneByReading() {
+        for (kind in StepKind.entries) {
+            val progress = progress()
+            progress.markOpened(3, "x", kind)
+
+            assertEquals(x, progress.progress.value.last, "$kind: место для «Продолжить»")
+            assertEquals(
+                kind == StepKind.Situation || kind == StepKind.Theory,
+                progress.progress.value.isRan(x),
+                "$kind: пройден ли, как только открыли",
+            )
+        }
+    }
+
+    @Test
+    fun openingStartScreenIsPlaceToContinueButNotProgress() {
+        val progress = progress()
+        progress.markOpened(3, stepId = null, kind = null)
+
+        assertEquals(setOf("last:3/intro"), saved)
+        assertTrue(progress.progress.value.isEmpty)
     }
 
     @Test

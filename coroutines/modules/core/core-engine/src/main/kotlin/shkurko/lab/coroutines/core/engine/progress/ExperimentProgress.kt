@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import shkurko.lab.coroutines.core.engine.model.StepKind
 
 /**
  * Какие опыты прошли — [Progress] всех тем, сохраняется на телефоне. Один экземпляр на приложение, вызовы — с главного
@@ -17,8 +18,15 @@ class ExperimentProgress(load: () -> Set<String>, private val save: (Set<String>
     /** Сделан шаг [step] из [steps] опыта [key]. */
     fun markRan(key: ExperimentKey, step: Int = 0, steps: Int = 1): Unit = change { it.withStep(key, step, steps) }
 
-    /** Открыли шаг [key] — пройден он или нет. */
-    fun markOpened(key: ExperimentKey): Unit = change { it.copy(last = key) }
+    /**
+     * Открыли шаг [stepId] темы [topic] — место для «Продолжить»; null — её стартовый экран. Шаг вида [kind], который
+     * проходят чтением ([StepKind.doneOnOpen]), заодно пройден.
+     */
+    fun markOpened(topic: Int, stepId: String?, kind: StepKind?) {
+        val key = ExperimentKey(topic, stepId ?: INTRO_STEP)
+        change { it.copy(last = key) }
+        if (kind?.doneOnOpen == true) markRan(key)
+    }
 
     /** Сброс со списка: урок, где остановился, тоже забыт. */
     fun reset(topics: Set<Int>): Unit = change { it.withoutTopics(topics) }
