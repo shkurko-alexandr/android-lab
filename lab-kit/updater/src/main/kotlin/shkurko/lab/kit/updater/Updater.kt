@@ -9,7 +9,6 @@ import androidx.core.net.toUri
 import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import shkurko.lab.kit.config.httpGet
 
@@ -17,59 +16,44 @@ import shkurko.lab.kit.config.httpGet
 class UpdateFileProvider : FileProvider()
 
 /**
- * Автообновление из папки курса на Google Диске (docs/setup/DEPLOY.md).
- * Что лежит в папке и скачивание — [UpdateSource], правила — [UpdatePolicy]; здесь состояние и системный установщик.
+ * Автообновление из папки курса на Google Диске (docs/product/specs/updates.md): здесь только Android —
+ * настройки, кэш и системный установщик. Порядок действий — [UpdateController], папка — [UpdateSource].
  *
  * @param enabled есть ли откуда обновляться (у сборки есть конфиг курса); нет — плашка версии не нажимается.
  * @param folder id папки Диска со сборками этого типа — из конфига курса (LabServices); спрашиваем при каждой
  *   проверке: конфиг мог поменяться. null — проверять негде.
- * @param course код курса: по нему имена файлов в папке (`compose-lab-latest-debug.update`).
- * @param debug debug-сборка следит за debug-сборками в папке, release — за release: подписи разные.
- * @param buildTime время сборки установленного приложения (BuildConfig), секунды.
+ * @param course код курса, [debug] — тип сборки, [buildTime] — когда собрано приложение, секунды ([UpdateSource]).
  */
 class Updater(
     private val context: Context,
     val enabled: Boolean,
-    private val folder: suspend () -> String?,
+    folder: suspend () -> String?,
     course: String,
     debug: Boolean,
     buildTime: Long,
     io: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    private val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
     private val source =
         UpdateSource(course, debug, buildTime, ApkCache(File(context.cacheDir, "updates")), io) { url, onProgress ->
             httpGet(url, io, onProgress)
         }
-    val state: StateFlow<UpdateState>
-        field = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    private val controller = UpdateController(
+        latest = { folder()?.let { source.latest(it) } ?: UpdateState.Failed("Не задана папка обновлений") },
+        fetch = source::download,
+        lastCheck = PrefsLastCheck(context),
+    )
+    val state: StateFlow<UpdateState> get() = controller.state
+
+    /** См. [UpdateController.check]. */
+    suspend fun check(manual: Boolean) {
+        if (enabled) controller.check(manual)
+    }
+
+    /** См. [UpdateController.download]; дальше — [install]. */
+    suspend fun download(available: UpdateState.Available) = controller.download(available)
 
     /** Закрыть диалог: вернуться в покой. */
-    fun dismiss() {
-        state.value = UpdateState.Idle
-    }
-
-    /**
-     * Проверить папку. На старте ([manual] = false) — не чаще раза в час после удачной проверки
-     * ([UpdatePolicy.countsAsCheck]) и молча, если обновлений нет; вручную (тап по версии) — всегда
-     * и с ответом «Последняя версия» или ошибкой.
-     */
-    suspend fun check(manual: Boolean) {
-        if (!enabled) return
-        val now = System.currentTimeMillis()
-        if (!UpdatePolicy.shouldCheck(now, prefs.getLong(LAST_CHECK, 0), manual)) return
-        if (manual) state.value = UpdateState.Checking
-        val result = folder()?.let { source.latest(it) } ?: UpdateState.Failed("Не задана папка обновлений")
-        if (UpdatePolicy.countsAsCheck(result)) prefs.edit { putLong(LAST_CHECK, now) }
-        // на старте молчим, если нечего показать
-        state.value = if (!manual && result !is UpdateState.Available) UpdateState.Idle else result
-    }
-
-    /** Скачать APK и проверить контрольную сумму; уже скачан — взять из кэша. Дальше — [install]. */
-    suspend fun download(available: UpdateState.Available) {
-        state.value = UpdateState.Downloading(0)
-        state.value = source.download(available) { state.value = UpdateState.Downloading(it) }
-    }
+    fun dismiss() = controller.dismiss()
 
     /** Разрешено ли приложению ставить APK; нет — [openInstallPermission]. */
     fun canInstall(): Boolean = context.packageManager.canRequestPackageInstalls()
@@ -91,8 +75,16 @@ class Updater(
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
     }
+}
+
+private class PrefsLastCheck(context: Context) : LastCheck {
+    private val prefs = context.getSharedPreferences("updater", Context.MODE_PRIVATE)
+
+    override var ms: Long
+        get() = prefs.getLong(KEY, 0)
+        set(value) = prefs.edit { putLong(KEY, value) }
 
     private companion object {
-        const val LAST_CHECK = "last_check_ms"
+        const val KEY = "last_check_ms"
     }
 }

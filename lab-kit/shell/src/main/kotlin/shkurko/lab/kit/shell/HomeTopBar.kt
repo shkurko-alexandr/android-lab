@@ -171,7 +171,6 @@ private fun Modifier.collapseWith(state: TopAppBarState): Modifier = this
 /** Версия (тап — проверить обновления) и в debug — сборка (тап — когда собрана). */
 @Composable
 private fun LabShellScope.BuildPlaques() {
-    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val toast = remember { SingleToast() }
     // без невидимого запаса до 48 dp: иначе блок выше видимой плашки
@@ -183,7 +182,8 @@ private fun LabShellScope.BuildPlaques() {
             Plaque(
                 services.buildInfo.versionName,
                 enabled = services.updater.enabled,
-                onClick = { scope.launch { services.updater.check(manual = true) } },
+                // в scope приложения: проверка переживёт поворот экрана
+                onClick = { services.appScope.launch { services.updater.check(manual = true) } },
             )
             buildLabel(services.buildInfo)?.let { build ->
                 val built = buildTimeLabel(services.buildInfo.buildTime)
