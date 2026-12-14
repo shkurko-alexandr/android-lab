@@ -23,15 +23,12 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
     /** Конфиг курса с Диска: откуда брать обновления (docs/product/specs/updates.md). */
-    internal val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
+    private val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
 
     internal val updater = Updater(
         context = app,
         enabled = buildInfo.configFolder.isNotBlank(),
-        folder = {
-            config.refresh()
-            config.current?.updateFolder(buildInfo.debug)
-        },
+        folder = { config.load()?.updateFolder(buildInfo.debug) },
         course = buildInfo.course,
         debug = buildInfo.debug,
         buildTime = buildInfo.buildTime,
