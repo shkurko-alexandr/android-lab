@@ -21,8 +21,9 @@
    потом core-engine: его смотрели 2026-10-31, с тех пор много менялся.
    **2026-12-14:** `shell` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-shell.md)),
    `theory` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-theory.md)),
-   `core-engine` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-core-engine.md)). Остались: design-system,
-   feedback, updater, config, CRL `lessons` и `app`.
+   `core-engine` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-core-engine.md)),
+   `design-system` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-design-system.md)). Остались: feedback,
+   updater, config, CRL `lessons` и `app`.
 3. **Идиомы для приложения такого размера** — Kotlin, Compose, coroutines: сверить с `docs/code/KOTLIN.md` и официальными
    рекомендациями Android. Отступаем нарочно (без DI-библиотеки, навигация своя) — записать почему.
 4. **Взгляд со стороны** — README, структура папок, история коммитов, нет ли личного и секретов: понятно ли за пять минут,
