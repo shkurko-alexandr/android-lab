@@ -41,7 +41,6 @@ import shkurko.lab.kit.designsystem.component.pageSpacing
 import shkurko.lab.kit.designsystem.component.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.component.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Карточки одной темы: по одной на экран, листаются тапом (левая треть — назад), свайпом или кнопками. Жест — на
@@ -49,12 +48,7 @@ import shkurko.lab.kit.designsystem.theme.NightPalette
  * Страница 0 — стартовый экран темы (о чём она и какие карточки), карточка `i` — страница `i + 1`.
  *
  * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
- * @param onOpenPart переход по крошке раздела; обычно это «назад», но из поиска — к темам раздела.
- * @param onOpenTopic переход к следующей теме с последней карточки.
- * @param onPreviousTopic жест «назад» со стартового экрана — в предыдущую тему (у первой темы — [onOpenPart]).
- * @param feedback кнопка отзыва о карточке на экране (её даёт каркас); null — кнопки нет.
- * @param onHome сразу на главный экран — домик в верхней панели; null — домика нет.
- * @param nightPalette текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет.
+ * @param feedback кнопка отзыва о карточке на экране (её даёт каркас).
  * @param rated оценки карточек — сброс темы их забывает.
  * @param experiments уроки курса — для ссылок с карточек.
  */
@@ -64,18 +58,12 @@ fun TheoryCardsScreen(
     topic: TheoryTopic,
     progress: ReadProgress,
     experiments: ExperimentCatalog,
-    onBack: () -> Unit,
-    onOpenExperiments: (Int) -> Unit,
+    navigation: TopicNavigation,
+    menu: ScreenMenu,
     rated: RatedFeedback,
+    feedback: @Composable (TheoryCard) -> Unit,
     modifier: Modifier = Modifier,
     initialCard: Int? = null,
-    onOpenPart: () -> Unit = onBack,
-    onOpenTopic: (TheoryTopic) -> Unit = {},
-    onPreviousTopic: (TheoryTopic) -> Unit = {},
-    feedback: (@Composable (TheoryCard) -> Unit)? = null,
-    onHome: (() -> Unit)? = null,
-    nightPalette: NightPalette? = null,
-    onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     // Правила чтения темы (что открыть, что засчитать, куда ведут тапы) — в TheoryTopicReader, тут только экран
@@ -85,12 +73,14 @@ fun TheoryCardsScreen(
     var courseEnd by remember { mutableStateOf(false) }
     val toNext by rememberUpdatedState { byGesture: Boolean ->
         when (val after = theory.afterTopic(topic, byGesture)) {
-            is AfterTopic.OpenNext -> onOpenTopic(after.topic)
+            is AfterTopic.OpenNext -> navigation.onOpenNext(after.topic)
             AfterTopic.Finale -> courseEnd = true
-            AfterTopic.TopicList -> onBack()
+            AfterTopic.TopicList -> navigation.onBack()
         }
     }
-    val toPrevious by rememberUpdatedState { theory.previousTopic(topic)?.let(onPreviousTopic) ?: onOpenPart() }
+    val toPrevious by rememberUpdatedState {
+        theory.previousTopic(topic)?.let(navigation.onOpenPrevious) ?: navigation.onOpenPart()
+    }
     val state = remember(topic, pager) {
         TheoryCardsScreenState(pager, reader, scope, toPreviousTopic = { toPrevious() }, toNextTopic = { toNext(it) })
     }
@@ -102,17 +92,19 @@ fun TheoryCardsScreen(
 
     LabScaffold(
         modifier = modifier,
-        overline = { TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, onOpenPart) },
+        overline = {
+            TopicOverline(state.isIntro, theory, theory.partOf(topic), topic, readIds, navigation.onOpenPart)
+        },
         titleContent = { TopicName(state.isIntro, theory.partOf(topic), topic) },
-        onBack = onBack,
+        onBack = navigation.onBack,
         // Вспомогательные действия — только тут, не на карточке: домик нужен часто и на виду, остальное — в «⋮»
         actions = {
-            if (onHome != null) HomeAction(onHome)
+            HomeAction(menu.onHome)
             // сброс — только на стартовом экране, как в уроке: на карточке он ни к чему
             if (state.isIntro) {
-                TopicIntroMenu(topic, progress, rated, nightPalette, onNightPalette)
+                TopicIntroMenu(topic, progress, rated, menu)
             } else {
-                OverflowMenu(nightPalette, onNightPalette)
+                OverflowMenu(menu.nightPalette, menu.onNightPalette)
             }
         },
     ) { padding ->
@@ -143,7 +135,7 @@ fun TheoryCardsScreen(
                             topic.cards[page - 1],
                             onShowAnswer = progress::markRead,
                             experiments = experiments,
-                            onOpenExperiments = onOpenExperiments,
+                            onOpenExperiments = navigation.onOpenLesson,
                         )
                         PageNumber(
                             "${theory.topicNumber(topic)}.$page",
@@ -157,9 +149,9 @@ fun TheoryCardsScreen(
                 state = state,
                 startLabel = reader.startAction(readIds).label,
                 hasNextTopic = theory.nextTopic(topic) != null,
-                onOpenPart = onOpenPart,
+                onOpenPart = navigation.onOpenPart,
                 onPrimary = { state.primary(readIds, progress.lastCard(topic)) },
-                feedback = { feedback?.invoke(pageCard(state.page)) },
+                feedback = { feedback(pageCard(state.page)) },
             )
         }
     }
@@ -167,7 +159,7 @@ fun TheoryCardsScreen(
     if (courseEnd) {
         TheoryEndDialog(
             percent = theory.percent(readIds),
-            onOpenTopics = onOpenPart,
+            onOpenTopics = navigation.onOpenPart,
             onDismiss = { courseEnd = false },
         )
     }
@@ -179,14 +171,13 @@ private fun TopicIntroMenu(
     topic: TheoryTopic,
     progress: ReadProgress,
     rated: RatedFeedback,
-    nightPalette: NightPalette?,
-    onNightPalette: (NightPalette) -> Unit,
+    menu: ScreenMenu,
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
     OverflowMenu(
-        nightPalette,
-        onNightPalette,
+        menu.nightPalette,
+        menu.onNightPalette,
         resetLabel = "Сбросить прогресс темы",
         onReset = { confirmReset = true },
         resetEnabled = rated.canReset(topic.readCount(readIds), topic.feedbackKeys),

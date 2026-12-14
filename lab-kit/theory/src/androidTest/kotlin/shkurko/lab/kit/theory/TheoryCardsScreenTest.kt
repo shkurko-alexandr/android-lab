@@ -1,6 +1,8 @@
 package shkurko.lab.kit.theory
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.DarkMode
+import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
+import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Экран темы на эмуляторе: только то, что не видят unit-тесты TheoryTopicReader, — жесты и связка экрана с логикой.
@@ -68,20 +71,31 @@ class TheoryCardsScreenTest {
     private var wentHome = false
 
     private fun show(topic: TheoryTopic = topicA, initialCard: Int? = null) = rule.setContent {
-        LabAppTheme {
-            TheoryCardsScreen(
-                theory = theory,
-                topic = topic,
-                progress = progress,
-                experiments = ExperimentCatalog.None,
-                onBack = {},
-                onOpenExperiments = {},
-                rated = RatedFeedback(emptySet(), forget = {}),
-                initialCard = initialCard,
-                onOpenTopic = { openedTopic = it },
-                onPreviousTopic = { previousTopic = it },
-                onHome = { wentHome = true },
-            )
+        // светлая тема: в тёмной на карточке есть «⋮» с ночной палитрой — тест зависел бы от настройки эмулятора
+        DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(false)) {
+            LabAppTheme {
+                TheoryCardsScreen(
+                    theory = theory,
+                    topic = topic,
+                    progress = progress,
+                    experiments = ExperimentCatalog.None,
+                    navigation = TopicNavigation(
+                        onBack = {},
+                        onOpenPart = {},
+                        onOpenNext = { openedTopic = it },
+                        onOpenPrevious = { previousTopic = it },
+                        onOpenLesson = {},
+                    ),
+                    menu = ScreenMenu(
+                        onHome = { wentHome = true },
+                        nightPalette = NightPalette.Default,
+                        onNightPalette = {},
+                    ),
+                    rated = RatedFeedback(emptySet(), forget = {}),
+                    feedback = {},
+                    initialCard = initialCard,
+                )
+            }
         }
     }
 

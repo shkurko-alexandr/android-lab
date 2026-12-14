@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import shkurko.lab.kit.designsystem.theme.NightPalette
 import shkurko.lab.kit.theory.ExperimentCatalog
+import shkurko.lab.kit.theory.ScreenMenu
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCardsScreen
 import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TheoryTopicsScreen
+import shkurko.lab.kit.theory.TopicNavigation
 
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
 internal fun Theory.partRoute(topic: TheoryTopic) = Route.TheoryPart(parts.indexOf(partOf(topic)))
@@ -24,8 +26,13 @@ internal fun TheoryScreen(
     services: LabServices,
     experiments: ExperimentCatalog,
     feedback: ShellFeedback,
-    night: NightPalette?,
+    night: NightPalette,
 ) {
+    val menu = ScreenMenu(
+        onHome = { nav.backTo(Route.Home) },
+        nightPalette = night,
+        onNightPalette = services.themeSettings::setNight,
+    )
     when (route) {
         Route.Theory -> {
             TheoryPartsScreen(
@@ -45,9 +52,7 @@ internal fun TheoryScreen(
             onBack = nav::back,
             onOpenTopic = { topic -> nav.open(theory.topicRoute(topic)) },
             onOpenPart = { part -> nav.replace(Route.TheoryPart(theory.parts.indexOf(part))) },
-            onHome = { nav.backTo(Route.Home) },
-            nightPalette = night,
-            onNightPalette = services.themeSettings::setNight,
+            menu = menu,
             rated = feedback.rated(),
         )
 
@@ -56,21 +61,22 @@ internal fun TheoryScreen(
             TheoryCardsScreen(
                 theory = theory,
                 topic = topic,
-                initialCard = route.card,
-                onOpenPart = { nav.showList(theory.partRoute(topic)) },
                 progress = services.readProgress,
                 experiments = experiments,
-                onBack = nav::back,
-                onOpenExperiments = { number -> nav.open(Route.Lesson(number)) },
-                onOpenTopic = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
-                onPreviousTopic = { previous ->
-                    nav.showNeighbour(theory.topicRoute(previous, previous.cards.lastIndex), theory.partRoute(previous))
-                },
-                feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },
-                onHome = { nav.backTo(Route.Home) },
-                nightPalette = night,
-                onNightPalette = services.themeSettings::setNight,
+                navigation = TopicNavigation(
+                    onBack = nav::back,
+                    onOpenPart = { nav.showList(theory.partRoute(topic)) },
+                    onOpenNext = { next -> nav.showNeighbour(theory.topicRoute(next), theory.partRoute(next)) },
+                    onOpenPrevious = { previous ->
+                        val lastCard = theory.topicRoute(previous, previous.cards.lastIndex)
+                        nav.showNeighbour(lastCard, theory.partRoute(previous))
+                    },
+                    onOpenLesson = { number -> nav.open(Route.Lesson(number)) },
+                ),
+                menu = menu,
                 rated = feedback.rated(),
+                feedback = { card -> feedback.Star(theory.feedbackSubject(card)) },
+                initialCard = route.card,
             )
         }
     }

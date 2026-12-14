@@ -38,7 +38,6 @@ import shkurko.lab.kit.designsystem.component.NumberBadge
 import shkurko.lab.kit.designsystem.component.OverflowMenu
 import shkurko.lab.kit.designsystem.component.PathLine
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.designsystem.theme.NightPalette
 
 /**
  * Темы одного раздела с прогрессом чтения. «⋮» → сброс раздела: прочитанное и оценки его карточек ([rated]).
@@ -52,12 +51,8 @@ fun TheoryTopicsScreen(
     onOpenTopic: (topic: TheoryTopic) -> Unit,
     onOpenPart: (part: TheoryPart) -> Unit,
     rated: RatedFeedback,
-    /** Сразу на главный экран — домик в верхней панели; null — домика нет. */
+    menu: ScreenMenu,
     modifier: Modifier = Modifier,
-    onHome: (() -> Unit)? = null,
-    /** Текущая ночная тема — пункт меню «⋮» (только в тёмной теме); null — пункта нет. */
-    nightPalette: NightPalette? = null,
-    onNightPalette: (NightPalette) -> Unit = {},
 ) {
     val readIds by progress.readIds.collectAsStateWithLifecycle()
     var confirmReset by remember { mutableStateOf(false) }
@@ -75,10 +70,10 @@ fun TheoryTopicsScreen(
         onBack = onBack,
         // как на экране темы: домик на виду, редкое — в «⋮»
         actions = {
-            if (onHome != null) HomeAction(onHome)
+            HomeAction(menu.onHome)
             OverflowMenu(
-                nightPalette,
-                onNightPalette,
+                menu.nightPalette,
+                menu.onNightPalette,
                 resetLabel = "Сбросить прогресс раздела",
                 onReset = { confirmReset = true },
                 resetEnabled = rated.canReset(read, part.feedbackKeys),
