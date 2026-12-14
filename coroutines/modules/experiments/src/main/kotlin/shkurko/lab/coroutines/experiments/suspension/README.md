@@ -13,7 +13,8 @@
 
 ## Как изучать
 
-1. **Теория** в приложении: раздел «Основы» — темы «Введение» и «Потоки» (Thread, Main Thread, Sync / Async и Blocking, Concurrency / Parallelism); раздел «Корутины» — тема «Основы» (Coroutine, suspend function) и «Под капотом» (Suspension Point, Continuation / State Machine, «Почему корутина дешёвая»).
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Suspend.kt` — что изучаем: `Doorbell`, `SaveDialog`, мост `loadPhoto(cloud, id)` к SDK облака `Cloud`. Опыты экрана —
    в `SuspendExperiments.kt`, подставки (SDK облака на потоке `cloud-sdk`, замеры памяти) — в `SuspendSupport.kt`, их
    смотреть не обязательно.

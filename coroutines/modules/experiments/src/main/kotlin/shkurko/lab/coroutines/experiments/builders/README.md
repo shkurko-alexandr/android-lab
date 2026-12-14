@@ -19,7 +19,8 @@
 
 ## Как изучать
 
-1. Теория, «Корутины › Основы»: launch vs async, Job, CoroutineScope, withContext.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. `Builders.kt`: функции `loadDashboardSequential` / `loadDashboardParallel` — главный пример темы.
 3. Приложение:
    - «По очереди и async»: «По очереди», потом «Вместе» — сравни длину полос и вложенность дорожек.

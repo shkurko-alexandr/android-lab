@@ -22,7 +22,8 @@
 
 ## Как изучать
 
-1. Теория, «Устранение проблем» → синхронизация: Race condition, Mutex, atomic, thread confinement.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `SharedState.kt` — что изучаем: `UnsafeCounter`, `MutexCounter`, `AtomicCounter`, `ConfinedCounter`,
    `UnsafeTokenCache`, `MutablePrice` и `Price`.
    Опыты экрана — в `SharedStateExperiments.kt`, подставки (`api`, `screen`) — в `SharedStateSupport.kt`; `launchMany` и `logOnComplete` — общие, из движка (справочник, «Сокращения курса»).

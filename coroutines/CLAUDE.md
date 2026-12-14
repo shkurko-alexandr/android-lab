@@ -13,10 +13,10 @@
 app/                     :app — Application (LabApplication), MainActivity (LabActivity: маршруты курса), главный экран
 modules/lessons/         :lessons — Уроки и Справочник: model (урок, граф понятий, справочник), content (уроки по модулям),
                          ui (экраны уроков и справочника)
-modules/experiments/     :experiments — опыты по темам, папки lNN_* (главное, что изучается)
+modules/experiments/     :experiments — опыты по темам, папка на тему (главное, что изучается)
 modules/theory/          :theory-content — «На практике»: тексты карточек (content/) и список разделов (CoroutinesTheory.kt)
 modules/core/core-engine/  :core-engine — корень shkurko.lab.coroutines.core.engine, пакеты по понятиям:
-                         model (ExperimentTopic, Experiment, ExperimentStep, Timeline — из чего опыты), trace (Tracer — запись),
+                         model (LessonTopic — урок для экрана; ExperimentTopic, Experiment, ExperimentStep, Timeline), trace (Tracer — запись),
                          progress (ExperimentProgress, TopicProgress — что пройдено), run (ExperimentRunner,
                          ExperimentControl — запуск и кнопка), timeline (модель вида таймлайна, без Compose),
                          ui (Composable и состояние экрана ExperimentsScreenState)
@@ -45,26 +45,27 @@ playground/              консольные примеры к темам оп�
   у шага — `serves`); понятия — `Concepts.kt`. Опыты урока лежат в `modules/experiments` (ниже).
 - `docs/LEARNER.md` — что ученик знает на входе; `docs/LESSONS_PLAN.md` — план, каркас модулей и решения владельца
   (большой: читать раздел своего модуля); `docs/reviews/` — история проходов модулей 3–7, для работы не нужна.
-- `docs/LESSON_CLAIMS.md` и `docs/LESSON_GRAPH.md` собираются из кода, руками не править:
+- `docs/LESSON_CLAIMS.md`, `docs/LESSON_GRAPH.md` и `docs/EXPERIMENT_TOPICS.md` собираются из кода, руками не править:
   `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*DocTest*' --rerun`.
 - Проверки: `LessonPlanTest`, `LessonConceptsTest`, `LessonMethodTest`, `LessonClaimsTest`; урок, не приведённый
   к методике, записан долгом в тесте (`MethodDebt`, `ClaimsDebt`) — исправил урок, вычеркни его номер.
 - Текст урока, как его видит ученик, и два чтения — skill `content-review`.
 
 ## Тема опытов = 4 части
-Папка `lNN_*` — тема опытов N (прежнее имя — «урок»); с номером урока раздела «Уроки» её номер не связан.
-Опыты в коде — **тема опытов** (`ExperimentTopic`; в приложении отдельного раздела нет — опыты открываются из уроков
-и справочника), каждый — **опыт** (`Experiment`): страница с вкладками
+Папка `experiments/<тема>` (`cancellation`) — **тема опытов** (`ExperimentTopic`, `id` — имя папки). Это не урок, и номера у неё
+нет: порядок задают уроки, где какая тема — `docs/EXPERIMENT_TOPICS.md` (собирается из кода). Отдельного раздела
+в приложении нет, опыты открываются из уроков и справочника; каждый — **опыт** (`Experiment`): страница с вкладками
 «Код · Таймлайн · Лог». Код опыта на экране — тело `Experiment { … }` из исходника, вырезанное при сборке (`:code-extractor`), поэтому в теле
 опыта — только то, что стоит показать; служебное — в `XxxSupport.kt`.
 
-1. `modules/experiments/.../experiments/lNN_*/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
+1. `modules/experiments/.../experiments/<тема>/`: `Xxx.kt` — что изучаем (логика без трассировки, её проверяют тесты),
    `XxxExperiments.kt` — опыты для экрана, `XxxSupport.kt` — подставки (фейковые API, замеры).
 2. `README.md` рядом: цель, как изучать, под капотом, идиомы, частые ошибки, задания, вопросы для самопроверки в `<details>`.
 3. Тесты в `modules/experiments/src/test/...` — JUnit 5 + `runTest`; `MainDispatcherExtension` в `testutil`.
-4. Консольный пример `playground/.../lNN/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
+4. Консольный пример `playground/.../<тема>/` — свой пакет, `fun main(): Unit = runBlocking { … }`.
 
-Новую тему — добавить в `experimentTopics`; опыт виден в приложении, только если он стоит в уроке
+Новую тему — добавить в `experimentTopics` (список в тестах `:experiments`, полноту сверяет тест). Шаг урока —
+`Experiment(cancellationExperiments, "<id>")`; опыт виден в приложении, только если он стоит в уроке
 (`modules/lessons`). Рецепты и ошибки — карточками «На практике» со ссылкой на урок.
 
 ## «На практике» (теория курса)

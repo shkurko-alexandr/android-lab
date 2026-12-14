@@ -19,7 +19,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Корутины» → «Отмена и ошибки»: Exception Propagation, SupervisorJob, CoroutineExceptionHandler.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Exceptions.kt` — что изучаем: `loadEach` (независимые загрузки через `supervisorScope`),
    `loadAllOrFail` (всё или ничего через `coroutineScope`), `errorReporter`. Опыты экрана — в `ExceptionsExperiments.kt`.
 3. В приложении по каждому опыту: прочитай описание → **предскажи**, у кого будет 💥, а у кого ✕ → запусти → сравни.

@@ -1,4 +1,4 @@
-// Опыты: в каждой папке lNN_* — что изучаем (Xxx.kt), опыты (XxxExperiments.kt), подставки (XxxSupport.kt) и README;
+// Опыты: в каждой папке-теме — что изучаем (Xxx.kt), опыты (XxxExperiments.kt), подставки (XxxSupport.kt) и README;
 // тесты — в src/test.
 plugins {
     id("lab.android.library") // SDK, Compose, JUnit 5 — ../build-logic
@@ -12,7 +12,7 @@ android {
 }
 
 // Вкладка «Код»: код каждого опыта вырезается из *Experiments.kt при сборке (:code-extractor) и кладётся
-// в assets готовым — в приложении нет ни исходников уроков, ни разбора Kotlin.
+// в assets готовым — в приложении нет ни исходников опытов, ни разбора Kotlin.
 val codeExtractorDeps = configurations.dependencyScope("codeExtractor")
 val codeExtractorClasspath = configurations.resolvable("codeExtractorClasspath") {
     extendsFrom(codeExtractorDeps.get())

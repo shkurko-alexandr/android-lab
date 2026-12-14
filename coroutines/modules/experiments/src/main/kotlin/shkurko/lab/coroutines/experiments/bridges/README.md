@@ -16,7 +16,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Flow»: мосты к колбэкам, callbackFlow, channelFlow.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Bridges.kt` — что изучаем: `LocationSource.locations()` (callbackFlow) и `cacheThenNetwork` (channelFlow).
    «GPS» с потоком — в `BridgesSupport.kt`, опыты — в `BridgesExperiments.kt`.
 3. В приложении:

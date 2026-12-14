@@ -19,7 +19,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Flow»: backpressure, buffer, conflate, collectLatest, debounce, sample.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Backpressure.kt` — что изучаем: `searchQueries` (debounce) и
    `progressUpdates` (sample). Опыты экрана — в `BackpressureExperiments.kt`.
 3. В приложении — фитнес-часы: датчик `pulse` (6 замеров раз в 0.2s) и медленная перерисовка цифры `draw` (0.5s):

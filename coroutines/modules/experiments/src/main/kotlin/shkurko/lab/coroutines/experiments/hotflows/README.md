@@ -19,7 +19,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Flow»: горячие потоки, StateFlow, SharedFlow, stateIn / shareIn, SharingStarted.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `HotFlows.kt` — что изучаем: `CounterModel` (MutableStateFlow внутри, StateFlow наружу). Опыты экрана —
    в `HotFlowsExperiments.kt`.
 3. В приложении:

@@ -85,7 +85,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 - [П.15.1 «Возврат suspend-функции»: переписать, стык с Java — отдельно](coroutines/coroutines-077-suspend-return-card.md) — **75** (3·5·5), высокий · Уроки
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
-- [Папки lNN_* в :experiments называются «уроками»](coroutines/coroutines-004-lnn-folders-naming.md) — **45** (3·5·3), высокий · Техдолг
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
 - [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг

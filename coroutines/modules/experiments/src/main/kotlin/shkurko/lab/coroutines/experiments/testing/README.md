@@ -22,7 +22,8 @@
 
 ## Как изучать
 
-1. Теория: раздел «Тестирование».
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Testing.kt` — код, который тестируем: `slowSum`, `reminders`, `ticker`, `Counter`,
    `ProfileRepository`. Опыты — в
    `TestingExperiments.kt`: те же тесты, но с логом вместо `assert`.

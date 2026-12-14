@@ -18,7 +18,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Корутины» — «Под капотом» (Continuation, машина состояний).
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `NoThreads.kt` — что изучаем: `squares`, `depth` и `deepDepth`, `ConfirmDialog`, `trafficLight`.
    Опыты — в `NoThreadsExperiments.kt`.
 3. В приложении:

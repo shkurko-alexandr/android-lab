@@ -19,7 +19,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Корутины» → «Отмена и ошибки»: Cancellation, CancellationException, NonCancellable, withTimeout.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Cancellation.kt` — что изучаем: `crunch`, `crunchCancellable`, `sleepInterruptible`, `catching`.
    Опыты экрана — в `CancellationExperiments.kt` (фильтр `blur` — подставка темы `dispatchers`); пул из одного потока — в
    `CancellationSupport.kt`.

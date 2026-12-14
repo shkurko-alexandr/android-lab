@@ -18,7 +18,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Flow»: комбинирование потоков, flatMap*, combine и zip.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Combining.kt` — что изучаем: `results` (flatMapLatest), `chatState` (combine).
    Опыты экрана — в `CombiningExperiments.kt`.
 3. В приложении:

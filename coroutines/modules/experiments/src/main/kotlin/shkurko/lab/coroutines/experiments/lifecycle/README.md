@@ -18,7 +18,8 @@
 
 ## Как изучать
 
-1. Теория: «Лучшие практики» — Android (ViewModel, жизненный цикл, UiState), «Устранение проблем» — ошибки на Android.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `Lifecycle.kt` — что изучаем: `pulse`, `Events`. Опыты — в `LifecycleExperiments.kt`: `viewModelScope` —
    scope опыта, переживает поворот; `screen.onScreen` — работа экрана, внутри `lifecycleScope`, он умирает с экраном.
 3. В приложении (включи автоповорот):

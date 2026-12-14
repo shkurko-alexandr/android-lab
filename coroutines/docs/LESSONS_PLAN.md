@@ -322,12 +322,12 @@
 | У28 Холодный Flow | Flow, emit, collect | курс доллара каждую секунду | `coldflow/cold-start`, `coldflow/two-collects` | порядок «создан, старт, 1, старт, 1» |
 | У29 Операторы | map, filter, onEach; терминальные | всё в collect | `coldflow/operator-chain`, `coldflow/terminal` | без терминального — ничего; first() останавливает |
 | У30 flowOn | flowOn, правило контекста emit | файл подвесил экран | `coldflow/flow-on`, `coldflow/emit-wrong-context` | где выполняются a, b, c |
-| У31 Медленный коллектор | buffer, conflate, collectLatest | график отстаёт | `backpressure/slow-collector`, `12/buffer`, `12/collect-latest` | аналитика, карта, подсказки |
+| У31 Медленный коллектор | buffer, conflate, collectLatest | график отстаёт | `backpressure/slow-collector`, `backpressure/buffer`, `backpressure/collect-latest` | аналитика, карта, подсказки |
 | У32 debounce и sample | debounce, sample | запрос на каждую букву | `backpressure/debounce`, `backpressure/sample` | черновик, скорость, адреса |
 | У33 Комбинирование | combine, zip, flatMapLatest | два потока — один экран | `combining/combine`, `combining/flat-map-latest` | zip застынет |
 | У34 Ошибки и retry | catch, retry, retryWhen | сеть упала — поток тоже | `flowerrors/catch-upstream`, `flowerrors/retry` | catch ловит только выше |
-| У35 StateFlow | StateFlow, update | пусто после поворота | `15/state-flow`, `hotflows/state-update` (новый) | тот же список — StateFlow не заметит |
-| У36 SharedFlow, stateIn, shareIn | SharedFlow, stateIn, shareIn | тост дважды, три GPS | `hotflows/late-subscriber`, `hotflows/cold-vs-hot`, `15/while-subscribed` | состояние, событие, сокет |
+| У35 StateFlow | StateFlow, update | пусто после поворота | `hotflows/state-flow`, `hotflows/state-update` (новый) | тот же список — StateFlow не заметит |
+| У36 SharedFlow, stateIn, shareIn | SharedFlow, stateIn, shareIn | тост дважды, три GPS | `hotflows/late-subscriber`, `hotflows/cold-vs-hot`, `hotflows/while-subscribed` | состояние, событие, сокет |
 | У37 callbackFlow | callbackFlow, awaitClose | колбэк зовётся много раз | `bridges/callback-flow`, `bridges/no-await-close` | пустой awaitClose — утечка |
 
 ## Модули 11–13. Каналы, Android, тестирование
@@ -340,7 +340,7 @@ Compose» слиты в один модуль 12 «Android»: жизненный
 
 | Урок | Вводит | Ситуация | Опыты | Проверь себя |
 |---|---|---|---|---|
-| У38 Channel и события | Channel, буфер, одноразовые события | Snackbar дважды после поворота | `10/rendezvous`, `17/one-shot-event` | состояние или событие |
+| У38 Channel и события | Channel, буфер, одноразовые события | Snackbar дважды после поворота | `channels/rendezvous`, `lifecycle/one-shot-event` | состояние или событие |
 | У39 produce и fan-out | produce, fan-out | фото по шагам | `channels/pipeline`, `channels/fan-out` | канал против SharedFlow |
 | У40 select и channelFlow | select, channelFlow | кэш и сеть | `channels/select`, `bridges/channel-flow` | сеть быстрее кэша |
 | У41 Жизненный цикл | repeatOnLifecycle | свернул, а сбор идёт | `lifecycle/repeat-on-lifecycle`, `lifecycle/state-in-rotation` | сбор в onCreate, launchWhenStarted |
@@ -617,7 +617,7 @@ scope), один лишний урок (У24) и одно умение без с
 | У9 ✓ | `lifecycle/rotation`, `builders/coroutine-scope-waits` (описания урока) | свои: ситуация, scope ViewModel и экрана, coroutineScope, проверь себя |
 | У10 ✓ | `context/context-elements`, `context/inheritance` (описания урока) | свои: ситуация, CoroutineContext, наследование, проверь себя |
 | У11 ✓ | `suspension/suspend-not-background`, `dispatchers/pipeline` (бывший У5) | свои: ситуация, withContext, main-safe, проверь себя |
-| У12 ✓ | `4/default-cpu`, `4/default-blocking` (описания урока) | свои: ситуация, сколько потоков у диспетчера, блокировка — в IO, проверь себя |
+| У12 ✓ | `dispatchers/default-cpu`, `dispatchers/default-blocking` (описания урока) | свои: ситуация, сколько потоков у диспетчера, блокировка — в IO, проверь себя |
 | У13 ✓ | `dispatchers/limited-parallelism`, `parallel/semaphore-limit` (описания урока) | свои: ситуация, limitedParallelism, Semaphore, проверь себя |
 | У14 ✓ | `cancellation/cpu-loop-ignores-cancel`, `cancellation/blocking-cancel` (описания урока) | свои: ситуация, кооперативная отмена, ensureActive, проверь себя |
 | У15 ✓ | `cancellation/catch-swallows-cancel`, `cancellation/finally-non-cancellable` (описания урока) | свои: ситуация, CancellationException, finally и NonCancellable, проверь себя |

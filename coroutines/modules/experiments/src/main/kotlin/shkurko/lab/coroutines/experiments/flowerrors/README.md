@@ -16,7 +16,8 @@
 
 ## Как изучать
 
-1. Теория, раздел «Flow»: обработка ошибок, catch, onCompletion, retry, exception transparency.
+1. Пройди уроки, где стоят эти опыты, — список в `coroutines/docs/EXPERIMENT_TOPICS.md`. Часть опытов в уроки не вошла:
+   их смотри в коде и тестах.
 2. Открой `FlowErrors.kt` — что изучаем: `retryWithBackoff` (retryWhen с растущей паузой). catch с заглушкой — прямо в опыте «Где стоит catch».
    Опыты экрана — в `FlowErrorsExperiments.kt`.
 3. В приложении:

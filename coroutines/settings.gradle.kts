@@ -37,7 +37,7 @@ include(":playground") // консольные примеры: запускаю�
 includeModule(":core-engine", "modules/core/core-engine") // движок визуализации: Tracer, таймлайн, экран урока
 includeModule(":code-extractor", "modules/core/code-extractor") // код опытов для вкладки «Код» — при сборке
 includeModule(":lessons", "modules/lessons") // Уроки: лента из карточек теории и опытов
-includeModule(":experiments", "modules/experiments") // опыты по темам: папки lNN_* — главное, что здесь изучать
+includeModule(":experiments", "modules/experiments") // опыты по темам — главное, что здесь изучать
 includeModule(":theory-content", "modules/theory") // теория курса: тексты карточек и список разделов
 
 fun includeModule(path: String, dir: String) {
