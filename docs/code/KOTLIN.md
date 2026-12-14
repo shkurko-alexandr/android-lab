@@ -5,7 +5,7 @@
 Опора: [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html),
 [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide),
 [Compose API guidelines](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/compose/docs/compose-api-guidelines.md),
-«Effective Kotlin» (Moskała). Что проверяет инструмент — detekt и правила Compose
+книга Марчина Москалы «Effective Kotlin». Что проверяет инструмент — detekt и правила Compose
 ([compose-rules](https://mrmans0n.github.io/compose-rules/)) из `build-logic/detekt.yml`, перед каждым пушем.
 
 ## 1. Данные и композиция вместо наследования
@@ -136,4 +136,4 @@ val state: StateFlow<State>
 
 ## Учебный код и detekt
 Нарочно плохой код в `lessons/` — исключение по пути в `build-logic/detekt.yml` с причиной, а не `@Suppress`:
-aннотация попала бы на вкладку «Код». Правило для каркаса при этом не отключается.
+аннотация попала бы на вкладку «Код». Правило для каркаса при этом не отключается.

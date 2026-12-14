@@ -6,7 +6,7 @@
 
 ## Быстрый старт
 
-1. Открой папку проекта в Android Studio и дождись Gradle Sync.
+1. Открой эту папку (`coroutines/`) в Android Studio и дождись Gradle Sync.
 2. Запусти конфигурацию `app` на эмуляторе или телефоне (minSdk 26).
 3. Начни с раздела **Уроки** — урок 1 «Почему экран зависает». Потом — **На практике** (как применять, чинить и
    переводить проект) и **Справочник** (понятия и опыты со ссылкой на урок).
@@ -87,4 +87,4 @@ docs/THEORY_PLAN.md        план раздела «На практике»
 Kotlin 2.4, kotlinx-coroutines 1.11, Jetpack Compose + Material 3 (используется минимально, только для UI-обвязки),
 Lifecycle 2.11, WorkManager 2.11, тесты: JUnit 5 + kotlinx-coroutines-test + [Turbine](https://github.com/cashapp/turbine) 1.2.
 Содержимое курса сверено с этими версиями — в приложении это карточка «Версии» в теме «О приложении»; меняешь
-версию в `gradle/libs.versions.toml` — поправь обе.
+версию в `gradle/libs.versions.toml` — поправь и карточку, и этот список.

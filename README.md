@@ -11,7 +11,7 @@
 |---|---|
 | <img src="docs/images/home.png" width="280" alt="Главный экран Coroutines Lab"> | <img src="docs/images/experiment.png" width="280" alt="Опыт с таймлайном корутин"> |
 
-Coroutines Lab 0.50.1; в новых версиях экраны могут немного отличаться.
+Скриншоты — из Coroutines Lab 0.50.1; в новых версиях экраны могут немного отличаться.
 
 | Папка | Курс | Состояние | Версии |
 |---|---|---|---|
@@ -34,8 +34,7 @@ cd coroutines
 
 ## Как устроено
 ```
-coroutines/ , compose/    курсы: приложение, уроки, теория
-        │ includeBuild — без публикации библиотек
+coroutines/, compose/     курсы: приложение, уроки, теория
 lab-kit/                  общий каркас:
   shell                     навигация, главный экран, поиск
   theory, theory-testing    карточки теории и проверки их содержимого
@@ -46,6 +45,9 @@ build-logic/              convention-плагины Gradle
 gradle/libs.versions.toml один каталог версий на все сборки
 docs/                     спеки, соглашения, задачи, разборы ошибок
 ```
+Курсы подключают `lab-kit/` прямо исходниками (Gradle composite build): публиковать библиотеки не нужно, правка
+в каркасе сразу видна в обоих курсах.
+
 Kotlin, Jetpack Compose, Material 3, Navigation 3, kotlinx-coroutines, JUnit 5, Turbine. Без DI-библиотеки —
 почему так и где ещё отступаем от рекомендаций Android: [KOTLIN.md](docs/code/KOTLIN.md), раздел 13.
 
