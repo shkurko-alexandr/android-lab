@@ -172,7 +172,7 @@ private fun TopicCard(number: Int, topic: TheoryTopic, read: Int, onClick: () ->
 
 /** Полоска прогресса + «12 / 24», «50 %» (если [percent]) или «12 / 24 · 50 %» (если [withPercent]). */
 @Composable
-fun ProgressLine(
+internal fun ProgressLine(
     read: Int,
     total: Int,
     modifier: Modifier = Modifier,

@@ -7,13 +7,16 @@ import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.ScreenMenu
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCardsScreen
+import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryPartsScreen
 import shkurko.lab.kit.theory.TheoryTopic
 import shkurko.lab.kit.theory.TheoryTopicsScreen
 import shkurko.lab.kit.theory.TopicNavigation
 
 /** Маршрут раздела, в котором тема [topic]: он лежит в стеке под темой. */
-internal fun Theory.partRoute(topic: TheoryTopic) = Route.TheoryPart(parts.indexOf(partOf(topic)))
+internal fun Theory.partRoute(topic: TheoryTopic) = partRoute(partOf(topic))
+
+private fun Theory.partRoute(part: TheoryPart) = Route.TheoryPart(parts.indexOf(part))
 
 internal fun Theory.topicRoute(topic: TheoryTopic, card: Int? = null) = Route.TheoryTopic(topics.indexOf(topic), card)
 
@@ -39,7 +42,7 @@ internal fun TheoryScreen(
                 theory = theory,
                 progress = services.readProgress,
                 onBack = nav::back,
-                onOpenPart = { part -> nav.open(Route.TheoryPart(part)) },
+                onOpenPart = { part -> nav.open(theory.partRoute(part)) },
                 onSearch = { nav.open(Route.Search) },
                 rated = feedback.rated(),
             )
@@ -51,7 +54,7 @@ internal fun TheoryScreen(
             progress = services.readProgress,
             onBack = nav::back,
             onOpenTopic = { topic -> nav.open(theory.topicRoute(topic)) },
-            onOpenPart = { part -> nav.replace(Route.TheoryPart(theory.parts.indexOf(part))) },
+            onOpenPart = { part -> nav.replace(theory.partRoute(part)) },
             menu = menu,
             rated = feedback.rated(),
         )

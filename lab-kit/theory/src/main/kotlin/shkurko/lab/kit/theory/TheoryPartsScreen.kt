@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.component.ProgressTitle
-import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
@@ -34,7 +33,7 @@ fun TheoryPartsScreen(
     theory: Theory,
     progress: ReadProgress,
     onBack: () -> Unit,
-    onOpenPart: (index: Int) -> Unit,
+    onOpenPart: (part: TheoryPart) -> Unit,
     onSearch: () -> Unit,
     rated: RatedFeedback,
     modifier: Modifier = Modifier,
@@ -95,12 +94,11 @@ fun TheoryPartsScreen(
                     number = index + 1,
                     title = part.title,
                     subtitle = if (part.optional) "${part.subtitle} · необязательно" else part.subtitle,
-                    contents = "${theory.topicsLabel(part)} · " +
-                        plural(part.cardCount, "карточка", "карточки", "карточек"),
+                    contents = "${theory.topicsLabel(part)} · " + cardsCount(part.cardCount),
                     done = part.readCount(readIds),
                     total = part.cardCount,
                     doneDescription = "Прочитано",
-                    onClick = { onOpenPart(index) },
+                    onClick = { onOpenPart(part) },
                 )
             }
         }

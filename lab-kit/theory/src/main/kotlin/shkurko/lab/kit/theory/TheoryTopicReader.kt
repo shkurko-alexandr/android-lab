@@ -13,7 +13,7 @@ import shkurko.lab.kit.designsystem.text.plural
  * Прочитана — карточка, которую открыли; вопрос из «Каверзных» — только по «Показать ответ».
  * Где остановился (последняя открытая карточка), хранится отдельно — туда ведёт «Продолжить».
  */
-class TheoryTopicReader(val topic: TheoryTopic) {
+internal class TheoryTopicReader(val topic: TheoryTopic) {
 
     /** Последняя страница — последняя карточка. */
     val lastPage: Int get() = topic.cards.size
@@ -73,9 +73,9 @@ class TheoryTopicReader(val topic: TheoryTopic) {
 }
 
 /** «1 карточка», «3 карточки», «5 карточек» — по правилам русского языка. */
-fun cardsCount(n: Int): String = plural(n, "карточка", "карточки", "карточек")
+internal fun cardsCount(n: Int): String = plural(n, "карточка", "карточки", "карточек")
 
-enum class StartAction(val label: String) {
+internal enum class StartAction(val label: String) {
     Start("Начать"),
     Continue("Продолжить"),
     Repeat("Повторить"),

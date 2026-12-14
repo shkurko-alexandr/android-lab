@@ -82,7 +82,7 @@ class TheoryTopic(
  * Стартовый экран темы как «карточка» — чтобы на него тоже можно было оставить отзыв.
  * Код `intro:<тема>`: в таблице видно, что отзыв про тему целиком, а не про её карточку. Аналогии нет.
  */
-fun Theory.introCard(topic: TheoryTopic): TheoryCard {
+internal fun Theory.introCard(topic: TheoryTopic): TheoryCard {
     val part = partOf(topic)
     return TheoryCard(
         id = topic.introCardId,

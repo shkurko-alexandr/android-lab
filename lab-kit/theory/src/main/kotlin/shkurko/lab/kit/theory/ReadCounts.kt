@@ -4,7 +4,7 @@ fun TheoryTopic.readCount(readIds: Set<String>): Int = cards.count { it.id in re
 
 fun TheoryPart.readCount(readIds: Set<String>): Int = topics.sumOf { it.readCount(readIds) }
 
-fun Theory.readCount(readIds: Set<String>): Int = parts.sumOf { it.readCount(readIds) }
+internal fun Theory.readCount(readIds: Set<String>): Int = parts.sumOf { it.readCount(readIds) }
 
 fun TheoryTopic.isDone(readIds: Set<String>): Boolean = isComplete(readCount(readIds), cards.size)
 

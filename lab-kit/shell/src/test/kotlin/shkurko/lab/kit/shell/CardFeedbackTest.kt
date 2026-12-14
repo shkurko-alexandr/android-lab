@@ -10,7 +10,7 @@ import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryPart
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.introCard
+import shkurko.lab.kit.theory.introCardId
 
 class CardFeedbackTest {
     private val card = TheoryCard(id = "job", title = "Job", subtitle = "Задача", definition = "суть", analogy = "как")
@@ -50,7 +50,7 @@ class CardFeedbackTest {
 
     @Test
     fun feedbackOnTopicIntroHasIntroIdAndTopicTitle() {
-        val intro = theory.introCard(topic)
+        val (_, intro) = checkNotNull(theory.findCard(topic.introCardId))
         val subject = theory.feedbackSubject(intro)
         assertEquals("intro:cancellation", subject.id)
         assertEquals("Оцените тему П.1", subject.title)

@@ -82,14 +82,16 @@ class ReadProgress(private val store: ProgressStore) {
 }
 
 /** Первая непройденная тема раздела. */
-fun TheoryPart.firstUnreadTopic(readIds: Set<String>): TheoryTopic? = topics.firstOrNull { !it.isDone(readIds) }
+internal fun TheoryPart.firstUnreadTopic(
+    readIds: Set<String>,
+): TheoryTopic? = topics.firstOrNull { !it.isDone(readIds) }
 
 /** Следующая непройденная тема после [current] — по порядку всей теории и по кругу, без самой [current]. */
-fun Theory.nextUnreadTopic(current: TheoryTopic, readIds: Set<String>): TheoryTopic? =
+internal fun Theory.nextUnreadTopic(current: TheoryTopic, readIds: Set<String>): TheoryTopic? =
     topics.after(current).firstOrNull { !it.isDone(readIds) }
 
 /** Следующий раздел, где есть непрочитанное, — после [current] и по кругу. */
-fun Theory.nextUnreadPart(current: TheoryPart, readIds: Set<String>): TheoryPart? =
+internal fun Theory.nextUnreadPart(current: TheoryPart, readIds: Set<String>): TheoryPart? =
     parts.after(current).firstOrNull { it.firstUnreadTopic(readIds) != null }
 
 /** Элементы после [item], затем с начала списка — без самого [item]. */
