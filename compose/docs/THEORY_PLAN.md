@@ -12,12 +12,12 @@
   Карточка-понятие + главные параметры одной строкой, а не карточка на каждый параметр.
 - **от ситуации к термину** (по отзывам 0.2.3): сначала случай из приложения (поиск, лента, форма), потом термин.
 
-Объём — 145 карточек.
+Объём — 143 карточки.
 
 ## Структура: 11 разделов
 | # | Раздел (`id`) | Темы (`id`) |
 |---|---|---|
-| 1 | **Основы** (`basics`) | Введение (`about`) · Декларативный UI (`declarative`) · Composable (`composable`) |
+| 1 | **Основы** (`basics`) | Декларативный UI (`declarative`) · Composable (`composable`) |
 | 2 | **Компоновка** (`layout`) | Modifier (`modifier`) · Layouts (`layouts`) · Списки (`lists`) · Под капотом (`layout-inside`) |
 | 3 | **Состояние** (`state`) | Основы State (`state-basics`) · Hoisting (`hoisting`) · Под капотом (`state-inside`) |
 | 4 | **Побочные эффекты** (`effects`) | Effect API (`effect-api`) · Корутины и Flow (`effect-coroutines`) · Жизненный цикл (`composable-lifecycle`) |
@@ -41,7 +41,6 @@ ViewModel, ресурсы, accessibility. Своя тема — в раздел�
 
 ## Карточки (код — заголовок)
 **1. Основы**
-- Введение: `compose-lab` Compose Lab · `how-to-read-cards` Как читать карточки.
 - Декларативный UI: `imperative-vs-declarative` Imperative vs Declarative · `ui-as-function-of-state` UI = f(state) ·
   `unidirectional-data-flow` Unidirectional Data Flow · `compose-vs-views` Чем Compose удобнее View.
 - Composable: `composable-function` @Composable · `composable-naming` Правила имён · `composition-tree` Дерево UI ·

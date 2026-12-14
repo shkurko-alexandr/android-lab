@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,31 +13,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import shkurko.lab.coroutines.lessons.content.LessonCatalog
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.conceptIndex
-import shkurko.lab.coroutines.theory.content.about.aboutTopic
 import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.component.LabScaffold
 import shkurko.lab.kit.designsystem.menu.MenuCard
-import shkurko.lab.kit.designsystem.paging.pageSpacing
 import shkurko.lab.kit.designsystem.text.plural
 import shkurko.lab.kit.designsystem.theme.LabTheme
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
-import shkurko.lab.kit.theory.TheoryCardView
 
 /** Экраны справочника — свои экраны курса ([Route.CourseScreen]); спека — docs/product/specs/reference.md. */
 object ReferenceRoutes {
     val Root = Route.CourseScreen("reference")
     val Concepts = Route.CourseScreen("reference/concepts")
     val Experiments = Route.CourseScreen("reference/experiments")
-    val About = Route.CourseScreen("about")
     val Shortcuts = Route.CourseScreen("reference/shortcuts")
 }
 
 /**
- * Справочник: понятия и опыты со ссылкой на урок (собраны из уроков), «О приложении» и сокращения курса.
+ * Справочник: понятия и опыты со ссылкой на урок (собраны из уроков) и сокращения курса.
  */
 @Composable
 fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
@@ -56,11 +49,6 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
             "${plural(experiments, "опыт", "опыта", "опытов")} по урокам — открыть и запустить",
             LabIcons.Play,
         ) { nav.open(ReferenceRoutes.Experiments) },
-        ReferenceItem(
-            "О приложении",
-            "как устроен курс, отзывы и прогресс, версии библиотек",
-            LabIcons.Book,
-        ) { nav.open(ReferenceRoutes.About) },
         ReferenceItem(
             "Сокращения курса",
             "name, log и другие функции примеров — чем их заменить в настоящем коде",
@@ -94,34 +82,6 @@ fun LabShellScope.ReferenceScreen(modifier: Modifier = Modifier) {
 }
 
 private class ReferenceItem(val title: String, val subtitle: String, val icon: Painter, val onClick: () -> Unit)
-
-/**
- * «О приложении»: карточки листаются вбок, как в теории (карточка рассчитана на экран и прокручивается сама —
- * в общий вертикальный список её не положить); ссылки с них — в уроки.
- */
-@Composable
-fun LabShellScope.AboutScreen(modifier: Modifier = Modifier) {
-    val pager = rememberPagerState { aboutTopic.cards.size }
-    LabScaffold(
-        title = "${aboutTopic.title} · ${pager.currentPage + 1} из ${pager.pageCount}",
-        modifier = modifier,
-        onBack = nav::back,
-    ) { padding ->
-        HorizontalPager(
-            state = pager,
-            contentPadding = PaddingValues(horizontal = LabTheme.spacing.screen),
-            pageSpacing = pageSpacing,
-            modifier = Modifier.padding(padding).padding(bottom = LabTheme.spacing.l).fillMaxSize(),
-        ) { page ->
-            TheoryCardView(
-                aboutTopic.cards[page],
-                onShowAnswer = {},
-                experiments = LessonCatalog,
-                onOpenExperiments = { nav.open(Route.Lesson(it)) },
-            )
-        }
-    }
-}
 
 /** Отступы списка экрана справочника — как у списков уроков. */
 internal fun listPadding() = PaddingValues(

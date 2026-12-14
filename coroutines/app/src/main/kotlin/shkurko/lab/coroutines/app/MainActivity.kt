@@ -9,7 +9,6 @@ import shkurko.lab.coroutines.lessons.content.LessonCatalog
 import shkurko.lab.coroutines.lessons.content.lessonModules
 import shkurko.lab.coroutines.lessons.content.lessons
 import shkurko.lab.coroutines.lessons.model.searchSection
-import shkurko.lab.coroutines.lessons.ui.AboutScreen
 import shkurko.lab.coroutines.lessons.ui.ConceptsScreen
 import shkurko.lab.coroutines.lessons.ui.LessonFeedScreen
 import shkurko.lab.coroutines.lessons.ui.LessonModuleScreen
@@ -72,8 +71,6 @@ private fun LabShellScope.ReferenceScreens(route: Route.CourseScreen) {
         ReferenceRoutes.Concepts -> ConceptsScreen()
 
         ReferenceRoutes.Experiments -> ReferenceExperimentsScreen()
-
-        ReferenceRoutes.About -> AboutScreen()
 
         ReferenceRoutes.Shortcuts -> ShortcutsScreen()
 

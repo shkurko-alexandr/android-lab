@@ -1,6 +1,5 @@
 package shkurko.lab.compose.theory
 
-import shkurko.lab.compose.theory.content.basics.aboutTopic
 import shkurko.lab.compose.theory.content.basics.composableTopic
 import shkurko.lab.compose.theory.content.basics.declarativeTopic
 import shkurko.lab.compose.theory.content.effects.composableLifecycleTopic
@@ -46,7 +45,7 @@ val composeTheory = Theory(
             title = "Основы",
             subtitle = "декларативный UI и @Composable",
             about = "С чего начинается Compose: экран как функция от данных и composable-функции.",
-            topics = listOf(aboutTopic, declarativeTopic, composableTopic),
+            topics = listOf(declarativeTopic, composableTopic),
         ),
         TheoryPart(
             id = "layout",
