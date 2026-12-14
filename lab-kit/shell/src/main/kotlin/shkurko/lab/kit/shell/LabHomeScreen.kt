@@ -41,7 +41,7 @@ import shkurko.lab.kit.theory.resumePlace
 
 /**
  * Главный экран курса: название с версией, [before] — разделы курса над теорией (например, «Уроки»), теория
- * ([Theory.title]), [more] — разделы под ней. Внизу — поиск по курсу и мелкими строками очередь отзывов и имя для них.
+ * ([Theory.title]), [more] — разделы под ней. Новичку над всем — вход в обучалку ([GuideHintCard]). Внизу — поиск по курсу и мелкими строками очередь отзывов и имя для них.
  * Скрытый сброс всего прогресса — удержание названия 6 секунд ([holdToConfirm]): теория и оценки — здесь,
  * свой прогресс курса (уроки) — [onResetProgress].
  */
@@ -65,6 +65,7 @@ fun LabShellScope.LabHomeScreen(
     val resumePlace = remember(theory, readIds, lastTopicId) {
         theory.resumePlace(readIds, lastTopicId, services.readProgress::lastCard)
     }
+    val hintVisible by services.guideHint.visible.collectAsStateWithLifecycle()
     val readCount = theory.topics.sumOf { it.readCount(readIds) }
 
     // Шапка сворачивается прокруткой, как большая панель Material: сначала сжимается она, потом едет список.
@@ -101,6 +102,9 @@ fun LabShellScope.LabHomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
+            if (hintVisible) {
+                item { GuideHintCard(onOpen = ::openGuide, onDismiss = services.guideHint::hide) }
+            }
             before()
             item {
                 MenuCard(

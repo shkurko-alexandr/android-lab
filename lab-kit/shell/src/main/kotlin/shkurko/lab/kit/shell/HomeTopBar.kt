@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -49,6 +51,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.designsystem.menu.NightThemeButton
 import shkurko.lab.kit.designsystem.theme.LabTheme
 
@@ -57,7 +60,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 data class HomeTitle(val text: String, val color: Color, val contentColor: Color)
 
 /**
- * Шапка главного. Развёрнута: слева название и под ним плашка версии, справа плитка ночной темы на их высоту.
+ * Шапка главного. Развёрнута: слева название со значком обучалки и под ним плашка версии, справа плитка ночной темы на их высоту.
  * Свёрнута: строка высотой с панель Material — название и значок луны. Между ними — плавно по
  * [TopAppBarState.collapsedFraction]: версия бледнеет и складывается, название уменьшается,
  * плитка теряет фон и подпись. Версия — плашкой: сразу видно, обновилось ли приложение,
@@ -84,14 +87,19 @@ internal fun LabShellScope.HomeTopBar(state: TopAppBarState, title: HomeTitle, o
         ) {
             Column(Modifier.weight(1f)) {
                 // строка названия — всегда высотой со свёрнутую панель; меняется только шрифт
-                Box(
-                    Modifier.height(COLLAPSED_HEIGHT).holdToReset(onResetAll),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    TitleBadge(
-                        title,
-                        lerp(MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge, fraction),
-                    )
+                Row(Modifier.height(COLLAPSED_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.weight(1f, fill = false).fillMaxHeight().holdToReset(onResetAll),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        TitleBadge(
+                            title,
+                            lerp(MaterialTheme.typography.headlineSmall, MaterialTheme.typography.titleLarge, fraction),
+                        )
+                    }
+                    IconButton(onClick = ::openGuide) {
+                        Icon(LabIcons.Info, contentDescription = "О приложении", tint = colors.onSurfaceVariant)
+                    }
                 }
                 Box(Modifier.collapseWith(state).padding(bottom = LabTheme.spacing.l)) { BuildPlaques() }
             }

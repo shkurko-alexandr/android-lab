@@ -22,6 +22,8 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
     /** Палитра тёмной темы, выбранная на главном экране. */
     val themeSettings: ThemeSettings by lazy { ThemeSettings(app) }
 
+    internal val guideHint: GuideHint by lazy { GuideHint.of(app) }
+
     /** Конфиг курса с Диска: откуда брать обновления (docs/product/specs/updates.md). */
     private val config = RemoteConfig(File(app.filesDir, "config.json"), buildInfo.configFolder)
 
