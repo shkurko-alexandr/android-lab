@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.cancellation.cancellationExperiments
 import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -32,8 +31,7 @@ private val loopChecksItself =
  * Ситуация «отменил, а он считает» → кооперативная отмена → опыт: отправка и фильтр под одной отменой → ensureActive
  * и isActive → опыт: фильтр с проверкой → проверь себя: suspend, блокирующий вызов и isActive в цикле.
  */
-private val cancelIsRequest = Lesson(
-    number = 14,
+private val cancelIsRequest = lesson(
     id = "cancel-is-request",
     title = "Отмена — просьба",
     question = "Почему после cancel() корутина иногда работает дальше?",
@@ -135,8 +133,7 @@ private val finallyNeedsNonCancellable = Claim(
  * Exception без rethrow и с ним → finally и NonCancellable → опыт: черновик в finally без обёртки и с ней →
  * проверь себя: обычный и suspend-вызов в finally.
  */
-private val cancellationCleanup = Lesson(
-    number = 15,
+private val cancellationCleanup = lesson(
     id = "cancellation-cleanup",
     title = "CancellationException и чистка",
     question = "Как отмена проходит через try, catch и finally?",
@@ -276,8 +273,7 @@ private val timeoutOnlyMarks = Claim(
  * Ситуация «сервер молчит» → withTimeout → withTimeoutOrNull → опыт: спиннер остался, потом встроенные фильтры →
  * таймаут — тоже просьба → опыт: превью под таймаутом без suspend-вызовов → проверь себя: блокирующий SDK под таймаутом.
  */
-private val timeouts = Lesson(
-    number = 16,
+private val timeouts = lesson(
     id = "timeouts",
     title = "Таймауты",
     question = "Как не ждать ответ дольше заданного времени?",
@@ -390,8 +386,7 @@ private val treeBreaks = Claim(
  * родителя → корутина вне дерева (GlobalScope; launch(Job()) — одной фразой) → опыт: статистика в GlobalScope →
  * проверь себя: отмена корутины из середины дерева. Что родитель ждёт детей и отменяет их — урок 7; здесь — всё дерево и направление отмены.
  */
-private val coroutineTree = Lesson(
-    number = 17,
+private val coroutineTree = lesson(
     id = "coroutine-tree",
     title = "Дерево корутин",
     question = "Какую работу останавливает отмена scope экрана?",

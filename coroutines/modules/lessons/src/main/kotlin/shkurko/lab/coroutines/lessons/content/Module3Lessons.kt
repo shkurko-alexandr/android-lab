@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.context.contextExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -32,8 +31,7 @@ private val childInheritsContext =
  * Ситуация «где записано имя корутины» → CoroutineContext как настройки → опыт: Job до launch и в корутине → `+` →
  * наследование → опыт: что досталось детям → проверь себя.
  */
-private val contextAndInheritance = Lesson(
-    number = 10,
+private val contextAndInheritance = lesson(
     id = "coroutine-context",
     title = "Контекст корутины",
     question = "Где корутина хранит свои настройки?",

@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.lifecycle.lifecycleExperiments
 import shkurko.lab.coroutines.experiments.work.workExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -22,8 +21,7 @@ internal val androidModule: LessonModule by lazy {
  * Ситуация «свернул, а сбор идёт» → repeatOnLifecycle → опыт: свернуть приложение → опыт: поворот и
  * WhileSubscribed(5000) → проверь себя. Механика WhileSubscribed — урок 36, здесь только опыт на настоящем повороте.
  */
-private val lifecycleLesson = Lesson(
-    number = 41,
+private val lifecycleLesson = lesson(
     id = "lifecycle-collect",
     title = "Жизненный цикл",
     question = "Как собирать flow на экране, чтобы он не работал в фоне и не перезапускался при повороте?",
@@ -105,8 +103,7 @@ private val lifecycleLesson = Lesson(
  * Ситуация «выгрузка оборвалась, когда закрыли приложение» → WorkManager и CoroutineWorker → опыт: прогресс → отмена
  * работы → опыт: cancelWorkById → проверь себя: где запускать.
  */
-private val workManagerLesson = Lesson(
-    number = 42,
+private val workManagerLesson = lesson(
     id = "work-manager",
     title = "WorkManager",
     question = "Как сделать работу, которая доживёт до конца, даже если приложение закрыли?",

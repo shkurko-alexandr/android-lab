@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
 import shkurko.lab.coroutines.experiments.combining.combiningExperiments
 import shkurko.lab.coroutines.experiments.flowerrors.flowErrorsExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
 import shkurko.lab.kit.theory.TheoryCard
@@ -14,8 +13,7 @@ import shkurko.lab.kit.theory.TheoryCard
  * Урок 31. Ситуация «запрос на каждую букву» → debounce → опыт: набор текста → sample → опыт: прогресс → проверь
  * себя.
  */
-internal val debounceAndSample = Lesson(
-    number = 31,
+internal val debounceAndSample = lesson(
     id = "debounce-sample",
     title = "debounce и sample",
     question = "Как не отвечать на каждое значение, когда их слишком много?",
@@ -102,8 +100,7 @@ internal val debounceAndSample = Lesson(
  * Урок 32. Ситуация «экран чата из двух flow, старый ответ поиска перетёр новый» → combine и zip → опыт: экран
  * чата → flatMapLatest → опыт: старый поиск отменён → проверь себя.
  */
-internal val combiningFlows = Lesson(
-    number = 32,
+internal val combiningFlows = lesson(
     id = "combining-flows",
     title = "Комбинирование",
     question = "Как собрать один flow из нескольких и переключаться на новый flow по значению?",
@@ -183,8 +180,7 @@ internal val combiningFlows = Lesson(
  * Урок 33. Ситуация «сеть пропала — экран упал» → catch → опыт: где стоит catch → retry → опыт: повтор с паузой →
  * проверь себя.
  */
-internal val flowErrors = Lesson(
-    number = 33,
+internal val flowErrors = lesson(
     id = "flow-errors",
     title = "Ошибки и retry",
     question = "Как поймать ошибку во flow и повторить запрос?",

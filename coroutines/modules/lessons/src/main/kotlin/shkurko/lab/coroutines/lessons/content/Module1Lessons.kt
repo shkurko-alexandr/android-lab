@@ -4,7 +4,6 @@ import shkurko.lab.coroutines.experiments.builders.buildersExperiments
 import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -33,8 +32,7 @@ private val suspendOnlyInCoroutine = Claim(
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». `launch` здесь — «магия»: запускает корутину, а как и
  * откуда — урок 5. Образ корутины — «закладка».
  */
-private val whatIsCoroutine = Lesson(
-    number = 4,
+private val whatIsCoroutine = lesson(
     id = "what-is-coroutine",
     title = "Что такое корутина",
     question = "Как загрузить данные с сервера и не подвесить экран?",
@@ -140,8 +138,7 @@ internal val scopeEndCancels = Claim("scope — область, где живё�
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Scope объясняется один раз — здесь; закрытие scope
  * показывает опыт урока 9. Образ scope — «рубильник».
  */
-private val howToStartCoroutine = Lesson(
-    number = 5,
+private val howToStartCoroutine = lesson(
     id = "how-to-start-coroutine",
     title = "Как запустить корутину",
     question = "Как вызвать suspend-функцию из обычного кода и не подвесить поток?",
@@ -265,8 +262,7 @@ private val codeTopToBottom = Claim("запросы подряд в корути
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Новых понятий нет: урок сводит модули 0–1. «Не держит
  * поток» и «отмена со scope» уже показаны — здесь ссылками; новое — цена и код сверху вниз.
  */
-private val whyCoroutinesWin = Lesson(
-    number = 6,
+private val whyCoroutinesWin = lesson(
     id = "why-coroutines-win",
     title = "Чем корутины лучше",
     question = "Что выигрываешь, переводя код с потоков и колбэков на корутины?",

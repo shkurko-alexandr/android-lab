@@ -4,7 +4,6 @@ import shkurko.lab.coroutines.experiments.dispatchers.dispatchersExperiments
 import shkurko.lab.coroutines.experiments.parallel.parallelExperiments
 import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -34,8 +33,7 @@ private val mainSafeFunction = Claim(
  * Ситуация «suspend не помог» → диспетчер и три его вида → опыт: расчёт на main → withContext → опыт: IO и Default
  * в одной корутине → main-safe → проверь себя.
  */
-private val suspendIsNotBackground = Lesson(
-    number = 11,
+private val suspendIsNotBackground = lesson(
     id = "suspend-not-background",
     title = "suspend — не фон",
     question = "Как увести долгую работу с главного потока?",
@@ -161,8 +159,7 @@ private val blockingGoesToIo = Claim(
  * блокирующее — в IO → опыт: чтение на IO, фильтры не ждут → проверь себя: диспетчер для четырёх работ. Про suspend-вызов нового не
  * говорим: «не держит поток» объяснил урок 4, здесь — перенос.
  */
-private val chooseDispatcher = Lesson(
-    number = 12,
+private val chooseDispatcher = lesson(
     id = "choose-dispatcher",
     title = "Main, IO, Default",
     question = "Чем Default отличается от IO, если оба — фоновые?",
@@ -256,8 +253,7 @@ private val semaphoreCapsRequests = Claim(
  * Semaphore для suspend-кода → опыт: два разрешения → проверь себя: чем ограничить блокирующий вызов и чем — suspend. Что окно не держит suspend,
  * показывает второй шаг опыта с окном: владельцу и читателям это было неочевидно на словах.
  */
-private val howManyAtOnce = Lesson(
-    number = 13,
+private val howManyAtOnce = lesson(
     id = "how-many-at-once",
     title = "Сколько одновременно",
     question = "Как ограничить, сколько задач идёт одновременно?",

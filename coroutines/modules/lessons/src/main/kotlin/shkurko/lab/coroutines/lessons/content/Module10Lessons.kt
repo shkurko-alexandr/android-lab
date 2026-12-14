@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
 import shkurko.lab.coroutines.experiments.hotflows.hotFlowsExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -22,8 +21,7 @@ internal val hotFlowsModule: LessonModule by lazy {
  * Урок 34. Ситуация «пусто после поворота» → холодный и горячий flow → StateFlow и stateIn → опыты: холодный и
  * горячий, код после collect → проверь себя: второй collect.
  */
-private val stateFlowLesson = Lesson(
-    number = 34,
+private val stateFlowLesson = lesson(
     id = "state-flow",
     title = "Горячий flow и StateFlow",
     question = "Чем горячий flow отличается от холодного и как держать в ViewModel состояние экрана?",
@@ -120,8 +118,7 @@ private val stateFlowLesson = Lesson(
  * Урок 35. Ситуация «фильтр чатов» → MutableStateFlow → опыт: тот же список → update → опыт: потерянный фильтр →
  * проверь себя: аналитика в update.
  */
-private val mutableStateFlowLesson = Lesson(
-    number = 35,
+private val mutableStateFlowLesson = lesson(
     id = "mutable-state-flow",
     title = "MutableStateFlow и update",
     question = "Как ViewModel хранит и меняет своё состояние, чтобы экран видел каждое изменение?",
@@ -210,8 +207,7 @@ private val mutableStateFlowLesson = Lesson(
  * Урок 36. Ситуация «реакции в эфире» → SharedFlow → опыт: поздний подписчик → shareIn и SharingStarted → опыт: сокет
  * на двоих → проверь себя: stateIn, shareIn или база.
  */
-private val sharedFlowLesson = Lesson(
-    number = 36,
+private val sharedFlowLesson = lesson(
     id = "shared-flow",
     title = "SharedFlow и shareIn",
     question = "Какой горячий flow взять, когда важно каждое значение, а текущего значения нет?",
@@ -301,8 +297,7 @@ private val sharedFlowLesson = Lesson(
  * Урок 37. Ситуация «колбэк зовётся много раз» → callbackFlow и awaitClose → опыт: когда снимается слушатель →
  * без awaitClose → опыт: падает → проверь себя.
  */
-private val callbackFlowLesson = Lesson(
-    number = 37,
+private val callbackFlowLesson = lesson(
     id = "callback-flow",
     title = "callbackFlow",
     question = "Как сделать flow из слушателя, который зовётся много раз?",

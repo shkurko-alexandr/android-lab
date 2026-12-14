@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
 import shkurko.lab.coroutines.lessons.model.Form
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -28,8 +27,7 @@ private val longWorkJankAnr = Claim("долгая работа на главно
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Образ главного потока — «кассир»: его продолжает урок 3.
  */
-private val whyScreenFreezes = Lesson(
-    number = 1,
+private val whyScreenFreezes = lesson(
     id = "why-screen-freezes",
     title = "Почему экран зависает",
     question = "Отчего приложение замирает после нажатия кнопки?",
@@ -130,8 +128,7 @@ private val poolSpeedsComputing = Claim("вычисления ускоряет �
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». «Поток» ученик знает (docs/LEARNER.md): `thread { }` —
  * спутник блокирующего вызова, а не отдельное понятие.
  */
-private val waitOrCompute = Lesson(
-    number = 2,
+private val waitOrCompute = lesson(
     id = "wait-or-compute",
     title = "Ждать или считать",
     question = "Чем долгое ожидание отличается от долгих вычислений и что нужно каждому?",
@@ -251,8 +248,7 @@ private val workOutlivesScreen = Claim("поток и колбэк пережи�
 /*
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Цена потока — утверждение урока 6, здесь её нет.
  */
-private val beforeCoroutines = Lesson(
-    number = 3,
+private val beforeCoroutines = lesson(
     id = "before-coroutines",
     title = "Как жили без корутин",
     question = "Как долгую работу уводили с главного потока до корутин и где такой код течёт?",

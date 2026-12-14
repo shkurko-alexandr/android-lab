@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.shared.sharedStateExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -30,8 +29,7 @@ private val readPauseWrite = Claim(
  * Ситуация «готово 37 из 40» → гонка → опыт: гонка на счётчике → схема гонки и «проверить и сделать» → опыт: токен
  * четыре раза, на одном потоке → проверь себя: гонка или нет.
  */
-private val sharedMutableState = Lesson(
-    number = 24,
+private val sharedMutableState = lesson(
     id = "shared-mutable-state",
     title = "Общее изменяемое состояние",
     question = "Когда корутины теряют обновления общих данных?",
@@ -135,8 +133,7 @@ private val atomicOneStep = Claim(
  * «проверить и загрузить») → опыт: токен под Mutex, тот же, что «Токен четыре раза» → проверь себя: что выбрать.
  * Порядок как в уроке 24: сначала счётчик, потом токен.
  */
-private val mutexAndAtomic = Lesson(
-    number = 25,
+private val mutexAndAtomic = lesson(
     id = "mutex-and-atomic",
     title = "Atomic и Mutex",
     question = "Как защитить общие данные, не блокируя поток?",
@@ -232,8 +229,7 @@ private val immutableSnapshot = Claim(
  * Ситуация «забыли один замок» → один поток → опыт: счётчик через диспетчер с одним местом → неизменяемые данные →
  * опыт: смена валюты, изменяемая цена против неизменяемой → проверь себя: корзина без замков.
  */
-private val confinement = Lesson(
-    number = 26,
+private val confinement = lesson(
     id = "confinement",
     title = "Один поток и неизменяемые данные",
     question = "Как устроить данные, чтобы защищать их было не нужно?",

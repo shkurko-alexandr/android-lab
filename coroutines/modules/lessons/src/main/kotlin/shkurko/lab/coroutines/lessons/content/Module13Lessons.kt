@@ -1,7 +1,6 @@
 package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.testing.testingExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -20,8 +19,7 @@ internal val testingModule: LessonModule by lazy {
 /*
  * Ситуация «тест идёт 5 секунд» → runTest и виртуальное время → опыт → шаги времени → опыт → проверь себя.
  */
-private val runTestLesson = Lesson(
-    number = 43,
+private val runTestLesson = lesson(
     id = "run-test",
     title = "runTest и виртуальное время",
     question = "Как тестировать код с delay и таймаутами, не дожидаясь их по-настоящему?",
@@ -113,8 +111,7 @@ private val runTestLesson = Lesson(
  * Ситуация «delay на IO ждёт по-настоящему, Main нет в тесте» → тестовые диспетчеры → опыт: Standard и Unconfined →
  * диспетчер — параметр, Main — правилом → опыт: IO против тестового → проверь себя: двое часов.
  */
-private val testDispatchersLesson = Lesson(
-    number = 44,
+private val testDispatchersLesson = lesson(
     id = "test-dispatchers",
     title = "Диспетчеры в тестах",
     question = "Как заставить код с Dispatchers.IO и Dispatchers.Main жить в виртуальном времени теста?",
@@ -209,8 +206,7 @@ private val testDispatchersLesson = Lesson(
  * Ситуация «проверить, что ViewModel выдала спиннер, потом данные» → Turbine → опыт → backgroundScope для бесконечных
  * потоков → опыт → проверь себя.
  */
-private val turbineLesson = Lesson(
-    number = 45,
+private val turbineLesson = lesson(
     id = "turbine",
     title = "Turbine",
     question = "Как проверить, какие значения и в каком порядке выдал flow?",

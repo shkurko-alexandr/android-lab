@@ -1,7 +1,11 @@
 package shkurko.lab.coroutines.lessons.content
 
+import shkurko.lab.coroutines.lessons.model.Claim
+import shkurko.lab.coroutines.lessons.model.Concept
+import shkurko.lab.coroutines.lessons.model.Form
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
+import shkurko.lab.coroutines.lessons.model.LessonStep
 
 /** Модули уроков — в порядке изучения, как разделы теории; план курса — docs/LESSONS_PLAN.md. */
 val lessonModules: List<LessonModule> by lazy {
@@ -31,7 +35,7 @@ fun moduleOf(lesson: Lesson): LessonModule = lessonModules.first { lesson in it.
 
 /**
  * Коды уроков в порядке изучения. Текст урока ссылается назад по коду — `"урок ${lessonNumber("launch-and-job")}"`:
- * переставили уроки — номер в тексте поменяется сам. Отдельно от [lessons]: тексты собираются раньше списка.
+ * переставили уроки — номера в тексте и у самих уроков поменяются сами. Отдельно от [lessons]: тексты собираются раньше списка.
  */
 private val lessonOrder: List<String> = listOf(
     "why-screen-freezes",
@@ -80,6 +84,18 @@ private val lessonOrder: List<String> = listOf(
     "test-dispatchers",
     "turbine",
 )
+
+/** Урок курса: номер — место его кода [id] в [lessonOrder], чтобы вставка урока не двигала номера руками. */
+internal fun lesson(
+    id: String,
+    title: String,
+    question: String,
+    goal: String,
+    introduces: List<Concept>,
+    steps: List<LessonStep>,
+    magic: List<Form> = emptyList(),
+    claims: List<Claim> = emptyList(),
+): Lesson = Lesson(lessonNumber(id), id, title, question, goal, introduces, steps, magic, claims)
 
 /** Номер урока по его коду. */
 internal fun lessonNumber(id: String): Int =

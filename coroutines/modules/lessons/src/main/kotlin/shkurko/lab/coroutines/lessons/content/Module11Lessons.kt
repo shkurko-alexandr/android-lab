@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
 import shkurko.lab.coroutines.experiments.channels.channelsExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -22,8 +21,7 @@ internal val channelsModule: LessonModule by lazy {
  * Урок 38. Ситуация «Snackbar после поворота» → Channel → trySend → опыт: пока экрана нет → receiveAsFlow → опыт: после
  * поворота → проверь себя: StateFlow или Channel.
  */
-private val channelAndEvents = Lesson(
-    number = 38,
+private val channelAndEvents = lesson(
     id = "channel-and-events",
     title = "Channel и события",
     question = "Как показать экрану событие, чтобы поворот его не повторил и не потерял?",
@@ -128,8 +126,7 @@ private val channelAndEvents = Lesson(
  * Урок 39. Ситуация «альбом в чат» → produce и конвейер → опыт: по очереди и конвейером → fan-out → опыт: три
  * загрузки → Semaphore или fan-out → проверь себя: узкое место.
  */
-private val produceAndFanOut = Lesson(
-    number = 39,
+private val produceAndFanOut = lesson(
     id = "produce-and-fan-out",
     title = "produce и fan-out",
     question = "Как сжимать и грузить альбом одновременно и не забить сеть?",
@@ -230,8 +227,7 @@ private val produceAndFanOut = Lesson(
  * Урок 40. Ситуация «список чатов: база и обновление» → channelFlow → опыт: пока список открыт → select → опыт: два
  * зеркала → проверь себя: два экрана.
  */
-private val selectAndChannelFlow = Lesson(
-    number = 40,
+private val selectAndChannelFlow = lesson(
     id = "select-and-channel-flow",
     title = "channelFlow и select",
     question = "Как обновлять список, только пока его видят, и не ждать медленный ответ?",

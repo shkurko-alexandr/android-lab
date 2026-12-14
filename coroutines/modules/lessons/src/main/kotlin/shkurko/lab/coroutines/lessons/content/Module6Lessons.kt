@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.exceptions.exceptionsExperiments
 import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -36,8 +35,7 @@ private val catchInsideCoroutine = Claim(
  * черновик отменён → try внутри корутины → опыт: try снаружи и внутри → проверь себя: try вокруг вложенного launch.
  * Отмена вверх не идёт — урок 17; здесь ошибка — идёт.
  */
-private val errorGoesUp = Lesson(
-    number = 18,
+private val errorGoesUp = lesson(
     id = "error-goes-up",
     title = "Ошибка идёт вверх",
     question = "Где ловить ошибку корутины?",
@@ -139,8 +137,7 @@ private val coroutineScopeRethrows = Claim(
  * бросает ошибку из вызова → опыт: try вокруг рамки → проверь себя: где поставить try, чтобы фото открылось без
  * списка фильтров (try внутри async, правило урока 18) — код open() целиком на карточке.
  */
-private val asyncErrors = Lesson(
-    number = 19,
+private val asyncErrors = lesson(
     id = "async-errors",
     title = "async и ошибки",
     question = "Где ловить ошибку async?",
@@ -251,8 +248,7 @@ private val ownScope = Claim(
  * CoroutineExceptionHandler у корня → опыт: какой из двух обработчиков сработает → свой scope (решение владельца по
  * каркасу: продолжение 17.4) → проверь себя: launch(SupervisorJob()) и статистика в своём scope.
  */
-private val supervisorAndHandler = Lesson(
-    number = 20,
+private val supervisorAndHandler = lesson(
     id = "supervisor-and-handler",
     title = "SupervisorJob и обработчик",
     question = "Как запустить независимые задачи, чтобы ошибка одной не ломала остальное?",

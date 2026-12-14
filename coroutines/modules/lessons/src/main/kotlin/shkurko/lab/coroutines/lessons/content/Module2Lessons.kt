@@ -4,7 +4,6 @@ import shkurko.lab.coroutines.experiments.builders.buildersExperiments
 import shkurko.lab.coroutines.experiments.lifecycle.lifecycleExperiments
 import shkurko.lab.coroutines.experiments.structured.structuredExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -30,8 +29,7 @@ private val childBelongsToParent = Claim(
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Сквозной пример модуля — главный экран магазина: аватар
  * и заказы по userId. Образ Job — «номер заказа».
  */
-private val launchAndJob = Lesson(
-    number = 7,
+private val launchAndJob = lesson(
     id = "launch-and-job",
     title = "launch и Job",
     question = "Как дождаться запущенной корутины или остановить её?",
@@ -145,8 +143,7 @@ private val coroutineScopeCancelsOwn = Claim(
  * целиком; здесь вместо неё coroutineScope: без него async в suspend-функции не написать. Образ async —
  * «квитанции химчистки».
  */
-private val asyncAndAwait = Lesson(
-    number = 8,
+private val asyncAndAwait = lesson(
     id = "async-and-await",
     title = "async и await",
     question = "Как выполнить два независимых запроса одновременно и получить оба результата?",
@@ -273,8 +270,7 @@ private val androidScopesLifetime = Claim(
  * Каркас — docs/LESSONS_PLAN.md, «Каркас по методике». Scope объяснён в уроке 5 — здесь его показывает опыт
  * «Закрыть экран», новое — два scope Android.
  */
-private val whereCoroutinesLive = Lesson(
-    number = 9,
+private val whereCoroutinesLive = lesson(
     id = "where-coroutines-live",
     title = "Где живут корутины",
     question = "В каком scope запускать корутину, чтобы она не пережила экран и не оборвалась при повороте?",

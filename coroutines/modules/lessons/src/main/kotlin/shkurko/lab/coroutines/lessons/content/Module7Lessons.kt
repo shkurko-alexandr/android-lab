@@ -3,7 +3,6 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.experiments.dispatchers.dispatchersExperiments
 import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.lessons.model.Claim
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -40,8 +39,7 @@ private val suspendHandsContinuation = Claim(
  * два альбома на одном потоке, у каждой корутины свой счёт → suspendCoroutine и resume → опыт: диалог «Сохранить
  * черновик?» → проверь себя: сколько точек в send().
  */
-private val suspensionPoint = Lesson(
-    number = 21,
+private val suspensionPoint = lesson(
     id = "suspension-point",
     title = "Точка приостановки",
     question = "Где корутина хранит своё место и переменные, пока ждёт?",
@@ -172,8 +170,7 @@ private val bridgeStopsRequest = Claim(
  * resumeWithException → опыт: фото удалили из облака → suspendCancellableCoroutine и invokeOnCancellation → опыт:
  * закрыли экран посреди загрузки → проверь себя: диалог урока 21 при закрытии экрана.
  */
-private val callbackBridge = Lesson(
-    number = 22,
+private val callbackBridge = lesson(
     id = "callback-bridge",
     title = "Колбэк → suspend изнутри",
     question = "Как написать мост из колбэка в suspend-функцию, чтобы он не зависал ни на ошибке, ни на отмене?",
@@ -290,8 +287,7 @@ private val androidScopesUseImmediate = Claim(
  * Main.immediate, на нём viewModelScope → опыт: тот же обработчик на immediate → проверь себя: порядок строк A–D
  * при lifecycleScope.launch и launch(Main).
  */
-private val backToThread = Lesson(
-    number = 23,
+private val backToThread = lesson(
     id = "back-to-thread",
     title = "Возврат в поток",
     question = "Когда выполнится корутина, запущенная с главного потока?",

@@ -2,7 +2,6 @@ package shkurko.lab.coroutines.lessons.content
 
 import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
 import shkurko.lab.coroutines.experiments.coldflow.coldFlowExperiments
-import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonStep.Card
 import shkurko.lab.coroutines.lessons.model.LessonStep.Experiment
@@ -30,8 +29,7 @@ internal val flowModule: LessonModule by lazy {
  * Ситуация «курс доллара каждую секунду» → Flow, emit и collect → опыт: секунда до collect → холодный: каждый collect
  * заново → опыт: два экрана → проверь себя: порядок строк.
  */
-private val coldFlow = Lesson(
-    number = 27,
+private val coldFlow = lesson(
     id = "cold-flow",
     title = "Холодный Flow",
     question = "Как вернуть из функции не одно значение, а значения одно за другим во времени?",
@@ -125,8 +123,7 @@ private val coldFlow = Lesson(
  * Ситуация «всё в collect» → операторы → опыт: значения идут по одному → терминальные операторы → опыт: first()
  * останавливает источник → проверь себя.
  */
-private val flowOperators = Lesson(
-    number = 28,
+private val flowOperators = lesson(
     id = "flow-operators",
     title = "Операторы",
     question = "Как преобразовать значения flow, не складывая всё в collect?",
@@ -216,8 +213,7 @@ private val flowOperators = Lesson(
  * Ситуация «история чата подвесила экран» → flowOn → опыт: чтение в фоне → emit — в контексте коллектора → опыт:
  * emit из withContext падает → проверь себя.
  */
-private val flowOnLesson = Lesson(
-    number = 29,
+private val flowOnLesson = lesson(
     id = "flow-on",
     title = "flowOn",
     question = "Как увести источник flow в фон, если collect идёт на главном?",
@@ -311,8 +307,7 @@ private val flowOnLesson = Lesson(
  * Ситуация «редкие замеры пульса на часах» → emit ждёт коллектора → опыт: медленный экран → buffer, conflate,
  * collectLatest → опыт: только свежее (conflate и collectLatest) → проверь себя.
  */
-private val slowCollector = Lesson(
-    number = 30,
+private val slowCollector = lesson(
     id = "slow-collector",
     title = "Медленный коллектор",
     question = "Что делать, когда значения приходят быстрее, чем коллектор их обрабатывает?",
