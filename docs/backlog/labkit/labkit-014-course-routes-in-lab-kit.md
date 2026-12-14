@@ -10,8 +10,7 @@
 - Группа: Техдолг
 
 ## Детали
-`Route` в lab-kit — закрытый sealed-интерфейс: маршруты уроков CRL (`Lessons`, `LessonModule`,
-`Lesson`) объявлены в библиотеке, и новый экран курса — три правки в lab-kit (`Route.kt`,
-`TheoryRoutes.kt`, `TopicSlide.kt`) плюс ветка `when` в каждом курсе. Пока экраны уроков и опытов похожи
-у обоих курсов, это терпимо. Вариант: маршруты курса — свой `@Serializable` подтип с регистрацией в
-`SerializersModule` Navigation 3.
+Маршруты уроков CRL (`Lessons`, `LessonModule`, `Lesson`) объявлены в lab-kit, в закрытом `Route`. С 2026-12-14 они
+отделены типом `Route.OfCourse`: каркас их не перечисляет, кроме `TopicSlide.kt`, но новый экран курса с параметрами —
+всё ещё правка `Route.kt`. Экраны без параметров идут через `Route.CourseScreen`. Вариант: маршруты курса — свой
+`@Serializable` подтип с регистрацией в `SerializersModule` Navigation 3.
