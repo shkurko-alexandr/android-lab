@@ -118,7 +118,7 @@ fun ExperimentTopicsScreen(
 
 @Composable
 private fun ExperimentTopicCard(topic: ExperimentTopic, progress: TopicProgress, onClick: () -> Unit) {
-    val done = progress.ranCount > 0 && progress.allRan
+    val done = progress.allRan
     Card(
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),

@@ -23,7 +23,8 @@ class TopicProgress(
     /** Сколько шагов темы пройдено — одно число для шапки темы, списка тем и главного экрана. */
     val ranCount: Int = ids.indices.count(::isRan)
 
-    val allRan: Boolean get() = ranCount == count
+    /** Пройдено всё. Тема без шагов пройденной не бывает: иначе пустая была бы с галочкой. */
+    val allRan: Boolean get() = count > 0 && ranCount == count
 
     /** В теме есть пройденный или начатый шаг — сбрасывать есть что. */
     val anyStarted: Boolean get() = ids.indices.any { isRan(it) || isStarted(it) }
@@ -36,7 +37,7 @@ class TopicProgress(
     /** Самое длинное значение [label] — счётчик держит под него место (`CounterText`). */
     val widestLabel: String get() = label(count)
 
-    private fun label(n: Int) = "$n / $count · ${if (count == 0) 0 else n * 100 / count} %"
+    private fun label(n: Int) = "$n / $count · ${percentOf(n, count)} %"
 
     private val firstNotRun: Int? get() = ids.indices.firstOrNull { !isRan(it) }
 
@@ -53,10 +54,10 @@ class TopicProgress(
 }
 
 /** Сколько опытов всех тем пройдено, % — для финала опытов. */
-fun List<TopicProgress>.percent(): Int {
-    val total = sumOf { it.count }
-    return if (total == 0) 0 else sumOf { it.ranCount } * 100 / total
-}
+fun List<TopicProgress>.percent(): Int = percentOf(sumOf { it.ranCount }, sumOf { it.count })
+
+/** Доля пройденного, % — с округлением вниз: 100 только тогда, когда пройдено всё. */
+private fun percentOf(ran: Int, total: Int): Int = if (total == 0) 0 else ran * 100 / total
 
 /**
  * Ключи прогресса шагов по порядку: у опыта — его `id` ([experimentIds]), у карточки — `card:<id>` ([cardIds]),

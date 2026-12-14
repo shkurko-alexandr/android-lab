@@ -62,6 +62,14 @@ class TopicProgressTest {
     }
 
     @Test
+    fun topicWithoutStepsIsNeverDone() {
+        val empty = TopicProgress(2, ids = emptyList(), Progress())
+        assertFalse(empty.allRan, "пустая тема с галочкой")
+        assertEquals("0 / 0 · 0 %", empty.label)
+        assertEquals(0, listOf(empty).percent())
+    }
+
+    @Test
     fun experimentWithSomeStepsDoneIsStartedButNotRan() {
         val started = progress(steps = mapOf(0 to setOf(0)))
         assertTrue(started.isStarted(0))

@@ -26,7 +26,7 @@ data class TimelineModel(
     private val work: List<ThreadWork> = emptyList(),
 ) {
     val isEmpty: Boolean get() = lanes.isEmpty() && work.isEmpty()
-    val anyActive: Boolean get() = lanes.any { it.status == LaneStatus.ACTIVE } || work.any { it.endMs == null }
+    val anyActive: Boolean get() = anyActive(lanes, work)
 
     fun windowMs(now: Long, startMs: Long): Long = timelineWindowMs(lanes, now, startMs, work)
 
@@ -188,12 +188,16 @@ private fun threadTrack(row: ThreadRow, labelCoroutines: Boolean): TimelineRow.T
     )
 }
 
+/** Опыт на таймлайне ещё идёт: жива корутина или занят обычный поток — полосы растут до «сейчас». */
+private fun anyActive(lanes: List<Lane>, work: List<ThreadWork>): Boolean =
+    lanes.any { it.status == LaneStatus.ACTIVE } || work.any { it.endMs == null }
+
 /**
  * Ширина окна таймлайна, мс: до «сейчас», пока есть активные корутины, иначе до конца последней.
  * Начинается с [startMs] — окна, которое опыт задал с первого кадра ([Timeline.startWindow]), вверх до секунды.
  */
 fun timelineWindowMs(lanes: List<Lane>, now: Long, startMs: Long = 2_000L, work: List<ThreadWork> = emptyList()): Long {
-    val visibleEnd = if (lanes.any { it.status == LaneStatus.ACTIVE } || work.any { it.endMs == null }) {
+    val visibleEnd = if (anyActive(lanes, work)) {
         now
     } else {
         maxOf(lanes.maxOfOrNull { it.endMs ?: 0L } ?: 0L, work.maxOfOrNull { it.endMs ?: 0L } ?: 0L)
