@@ -25,7 +25,8 @@
    `design-system` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-design-system.md)),
    `feedback` сделан ([отчёт](../../history/reports/tech-review/2026-12-14-arch-feedback.md)),
    `updater` и `config` сделаны вместе ([отчёт](../../history/reports/tech-review/2026-12-14-arch-updater-config.md)).
-   Остались: CRL `lessons` и `app`.
+   CRL `lessons` и `app` сделаны вместе с именами папок опытов ([отчёт](../../history/reports/tech-review/2026-12-14-arch-lessons-app.md)).
+   Шаг 2 закрыт, дальше — шаг 3.
 3. **Идиомы для приложения такого размера** — Kotlin, Compose, coroutines: сверить с `docs/code/KOTLIN.md` и официальными
    рекомендациями Android. Отступаем нарочно (без DI-библиотеки, навигация своя) — записать почему.
 4. **Взгляд со стороны** — README, структура папок, история коммитов, нет ли личного и секретов: понятно ли за пять минут,
