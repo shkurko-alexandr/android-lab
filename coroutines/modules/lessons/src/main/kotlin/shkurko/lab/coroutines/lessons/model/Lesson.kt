@@ -1,6 +1,5 @@
 package shkurko.lab.coroutines.lessons.model
 
-import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
 import shkurko.lab.coroutines.core.engine.model.TopicPage
 import shkurko.lab.coroutines.core.engine.progress.stepIds
@@ -80,7 +79,10 @@ class Lesson(
     ) {
         val byTopic = experimentSteps.map { it.topic }.distinct()
             .associateWith { number -> experimentTopic(number).experiments(this).associateBy { it.id } }
-        experimentSteps.map { step -> byTopic.getValue(step.topic).getValue(step.id).withDescription(step.description) }
+        experimentSteps.map { step ->
+            val experiment = byTopic.getValue(step.topic).getValue(step.id)
+            step.description?.let { experiment.copy(description = it) } ?: experiment
+        }
     }
 }
 
@@ -104,6 +106,3 @@ sealed interface LessonStep {
         override val serves: List<Claim> = emptyList(),
     ) : LessonStep
 }
-
-private fun Experiment.withDescription(text: String?): Experiment =
-    if (text == null) this else Experiment(id, title, text, steps, timeline, logThreads, plainThreads, logGap)

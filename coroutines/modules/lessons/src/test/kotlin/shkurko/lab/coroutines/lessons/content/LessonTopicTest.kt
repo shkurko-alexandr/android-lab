@@ -2,12 +2,14 @@ package shkurko.lab.coroutines.lessons.content
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.experiments.experimentTopic
+import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonStep
 
 class LessonTopicTest {
@@ -27,6 +29,24 @@ class LessonTopicTest {
         assertTrue(wrong.isEmpty(), "опыт урока потерял настройки опыта:\n" + wrong.joinToString("\n"))
     }
 
+    @Test
+    fun ownDescriptionKeepsLabelOfLogTime() {
+        val env = ExperimentEnv(CoroutineScope(Job()), Tracer())
+        val lesson = Lesson(
+            number = 1,
+            id = "own-description",
+            title = "",
+            question = "",
+            goal = "",
+            introduces = emptyList(),
+            steps = listOf(LessonStep.Experiment(20, "virtual-time", description = "своё описание")),
+        )
+        val shown = lesson.topic.experiments(env).single()
+        val source = experimentTopic(20).experiments(env).first { it.id == "virtual-time" }
+        assertEquals("своё описание", shown.description)
+        assertEquals(source.flags(), shown.flags())
+    }
+
     private fun Experiment.flags() = listOf(
         id,
         title,
@@ -37,5 +57,6 @@ class LessonTopicTest {
         logThreads,
         plainThreads,
         logGap,
+        logTimeLabel,
     )
 }
