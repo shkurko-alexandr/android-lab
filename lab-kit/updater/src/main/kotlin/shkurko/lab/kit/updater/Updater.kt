@@ -34,8 +34,12 @@ class Updater(
     io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val source =
-        UpdateSource(course, debug, buildTime, ApkCache(File(context.cacheDir, "updates")), io) { url, onProgress ->
-            httpGet(url, io, onProgress)
+        UpdateSource(course, debug, buildTime, ApkCache(File(context.cacheDir, "updates")), io) {
+                url,
+                out,
+                onProgress,
+            ->
+            httpGet(url, out, io, onProgress)
         }
     private val controller = UpdateController(
         latest = { folder()?.let { source.latest(it) } ?: UpdateState.Failed("Не задана папка обновлений") },

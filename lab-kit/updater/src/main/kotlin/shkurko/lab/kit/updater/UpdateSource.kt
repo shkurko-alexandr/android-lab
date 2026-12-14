@@ -1,6 +1,8 @@
 package shkurko.lab.kit.updater
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import shkurko.lab.kit.config.DriveFolder
@@ -11,7 +13,7 @@ import shkurko.lab.kit.config.DriveFolder
  * @param course код курса: по нему имена файлов в папке (`compose-lab-latest-debug.update`).
  * @param debug debug-сборка следит за debug-сборками в папке, release — за release: подписи разные.
  * @param buildTime время сборки установленного приложения (BuildConfig), секунды.
- * @param fetch GET по адресу, проценты — в колбэк; не 200 и нет сети — [IOException].
+ * @param fetch GET по адресу: ответ — в поток, проценты — в колбэк; не 200 и нет сети — [IOException].
  */
 internal class UpdateSource(
     private val course: String,
@@ -19,7 +21,7 @@ internal class UpdateSource(
     private val buildTime: Long,
     private val cache: ApkCache,
     private val io: CoroutineDispatcher,
-    private val fetch: suspend (url: String, onProgress: (Int) -> Unit) -> ByteArray,
+    private val fetch: suspend (url: String, out: OutputStream, onProgress: (Int) -> Unit) -> Unit,
 ) {
     /** Новее ли сборка в папке [folder], чем установленная. */
     suspend fun latest(folder: String): UpdateState = try {
@@ -45,28 +47,32 @@ internal class UpdateSource(
 
     /** Скачать APK и сверить: это архив и сумма та же, что в описании сборки. Уже скачан — взять из кэша. */
     suspend fun download(available: UpdateState.Available, onProgress: (Int) -> Unit): UpdateState = try {
-        val sha256 = available.meta.sha256
-        val cached = withContext(io) { cache.find(sha256) }
-        if (cached != null) {
-            UpdateState.Ready(cached)
-        } else {
-            val bytes = fetch(DriveFolder.downloadUrl(available.apkId), onProgress)
-            when {
-                // Диск отдал страницу (предупреждение, вход) вместо файла
-                !isZip(bytes) -> UpdateState.Failed("Сервер вернул не сборку — попробуй позже")
-
-                sha256(bytes) != sha256 -> UpdateState.Failed("Файл скачался с ошибкой (не совпала сумма)")
-
-                else -> UpdateState.Ready(withContext(io) { cache.save(bytes) })
-            }
+        withContext(io) {
+            val cached = cache.find(available.meta.sha256)
+            if (cached != null) UpdateState.Ready(cached) else downloadToCache(available, onProgress)
         }
     } catch (ignored: IOException) {
         UpdateState.Failed("Не удалось скачать: нет сети или сервер недоступен")
     }
 
-    private suspend fun text(url: String) = String(fetch(url) {})
-}
+    private suspend fun downloadToCache(available: UpdateState.Available, onProgress: (Int) -> Unit): UpdateState {
+        cache.prepare()
+        val part = cache.part
+        try {
+            part.outputStream().use { fetch(DriveFolder.downloadUrl(available.apkId), it, onProgress) }
+            return when {
+                // Диск отдал страницу (предупреждение, вход) вместо файла
+                !part.isZip() -> UpdateState.Failed("Сервер вернул не сборку — попробуй позже")
 
-/** APK — это zip, он начинается с «PK». */
-private fun isZip(bytes: ByteArray): Boolean =
-    bytes.size > 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+                part.sha256() != available.meta.sha256 ->
+                    UpdateState.Failed("Файл скачался с ошибкой (не совпала сумма)")
+
+                else -> UpdateState.Ready(cache.keep())
+            }
+        } finally {
+            part.delete() // не подошёл или загрузку прервали; проверенный уже переехал в кэш
+        }
+    }
+
+    private suspend fun text(url: String) = String(ByteArrayOutputStream().also { fetch(url, it) {} }.toByteArray())
+}

@@ -104,7 +104,7 @@ val state: StateFlow<State>
 | Навигация shell | Navigation 3 | стандарт Android, уходят строковые пути, saver, ручной back |
 | Код опытов для вкладки «Код» | вырезать при сборке | парсер Kotlin не нужен в APK |
 | Русские склонения | одна `plural(n, one, few, many)` | ресурсы `plurals` потянули бы Context в чистые тесты |
-| Загрузка APK | stdlib `DigestOutputStream` | без буфера в памяти, без OkHttp |
+| Загрузка APK | `HttpURLConnection` прямо в файл, сумма — по файлу | APK не лежит в памяти, OkHttp не нужен |
 | Подсветка кода, CSV отзывов, разбор Drive, настройки | свой код | 25–80 строк под тестами; библиотеки (Highlight, kotlin-csv, Jsoup, DataStore) убрали бы меньше, чем добавили |
 
 ## 12. Читаемость строки

@@ -13,6 +13,12 @@ class ApkCacheTest {
 
     private val apk = "PK apk".toByteArray()
 
+    private fun ApkCache.save(bytes: ByteArray): File {
+        prepare()
+        part.writeBytes(bytes)
+        return keep()
+    }
+
     @Test
     fun savedApkIsFoundByItsChecksum() {
         val cache = ApkCache(File(dir, "updates"))
@@ -48,6 +54,7 @@ class ApkCacheTest {
     @Test
     fun sha256MatchesShasum() {
         // echo -n abc | shasum -a 256
-        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", sha256("abc".toByteArray()))
+        val file = File(dir, "abc").apply { writeText("abc") }
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", file.sha256())
     }
 }

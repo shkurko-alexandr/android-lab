@@ -2,10 +2,13 @@ package shkurko.lab.kit.config
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -47,7 +50,7 @@ class HttpGetTest {
     fun progressGrowsToHundredPercent() = runTest {
         on("/file") { it.send(file) }
         val progress = mutableListOf<Int>()
-        httpGet("$root/file", Dispatchers.IO) { progress += it }
+        httpGet("$root/file", ByteArrayOutputStream(), Dispatchers.IO) { progress += it }
 
         assertEquals(progress.sorted(), progress)
         assertEquals(100, progress.last())
@@ -58,9 +61,10 @@ class HttpGetTest {
     fun withoutSizeFromServerFileIsReadWithoutProgress() = runTest {
         on("/file") { it.send(file, length = 0) } // 0 — размер не объявлен (chunked)
         val progress = mutableListOf<Int>()
-        val bytes = httpGet("$root/file", Dispatchers.IO) { progress += it }
+        val out = ByteArrayOutputStream()
+        httpGet("$root/file", out, Dispatchers.IO) { progress += it }
 
-        assertEquals(file.size, bytes.size)
+        assertEquals(file.size, out.size())
         assertEquals(emptyList<Int>(), progress)
     }
 
@@ -73,6 +77,15 @@ class HttpGetTest {
         }
         httpGet("$root/file", Dispatchers.IO)
         assertEquals("identity", encoding)
+    }
+
+    @Test
+    fun cancelledDownloadStopsReading() = runTest {
+        on("/file") { it.send(file) }
+        val out = ByteArrayOutputStream()
+        launch { httpGet("$root/file", out, Dispatchers.IO) { cancel() } }.join()
+
+        assertTrue(out.size() < file.size, "загрузку отменили на первом куске, а файл скачан целиком")
     }
 
     @Test

@@ -45,9 +45,9 @@ class UpdateSourceTest {
         buildTime = buildTime,
         cache = ApkCache(File(dir, "updates")),
         io = StandardTestDispatcher(testScheduler),
-    ) { url, onProgress ->
+    ) { url, out, onProgress ->
         requests += url
-        when (url) {
+        val answer = when (url) {
             DriveFolder.listingUrl("folder") -> listed.entries.joinToString("\n") { (name, id) ->
                 """<div id="entry-$id"><div class="flip-entry-title">$name</div></div>"""
             }.toByteArray()
@@ -58,6 +58,7 @@ class UpdateSourceTest {
 
             else -> throw IOException("нет $url")
         }
+        out.write(answer)
     }
 
     @Test
@@ -132,6 +133,16 @@ class UpdateSourceTest {
             UpdateState.Failed("Файл скачался с ошибкой (не совпала сумма)"),
             source(apk = "PK other".toByteArray()).download(available) {},
         )
+    }
+
+    @Test
+    fun onlyCheckedApkStaysOnDisk() = runTest {
+        source().download(available) {}
+        val newer = available.copy(meta = meta.copy(sha256 = sha256("PK newer".toByteArray())))
+        source(apk = "PK newe".toByteArray()).download(newer) {} // обрыв: последнего байта нет
+
+        val files = File(dir, "updates").listFiles().orEmpty()
+        assertEquals(listOf(apk.toList()), files.map { it.readBytes().toList() }, "на диске: ${files.toList()}")
     }
 
     @Test
