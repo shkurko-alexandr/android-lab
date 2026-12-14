@@ -12,8 +12,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import shkurko.lab.coroutines.core.engine.model.Experiment
-import shkurko.lab.coroutines.core.engine.model.GOAL_LABEL
 import shkurko.lab.coroutines.core.engine.model.StepKind
 import shkurko.lab.coroutines.core.engine.model.StepLabel
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
@@ -22,7 +20,6 @@ import shkurko.lab.coroutines.core.engine.progress.percent
 import shkurko.lab.coroutines.core.engine.ui.ExperimentTopicsScreen
 import shkurko.lab.coroutines.core.engine.ui.ExperimentsScreen
 import shkurko.lab.coroutines.core.engine.ui.LessonFeed
-import shkurko.lab.coroutines.core.engine.ui.LessonLabels
 import shkurko.lab.coroutines.core.engine.ui.NightChoice
 import shkurko.lab.coroutines.core.engine.ui.TopicExits
 import shkurko.lab.coroutines.core.engine.ui.TopicSection
@@ -31,14 +28,12 @@ import shkurko.lab.coroutines.lessons.content.moduleOf
 import shkurko.lab.coroutines.lessons.model.Lesson
 import shkurko.lab.coroutines.lessons.model.LessonModule
 import shkurko.lab.coroutines.lessons.model.LessonPlace
-import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.LessonTimeLog
 import shkurko.lab.coroutines.lessons.model.LessonTimer
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.progress
 import shkurko.lab.coroutines.lessons.model.role
 import shkurko.lab.kit.designsystem.component.SectionIntro
-import shkurko.lab.kit.shell.FeedbackSubject
 import shkurko.lab.kit.shell.LabNavigator
 import shkurko.lab.kit.shell.LabShellScope
 import shkurko.lab.kit.shell.Route
@@ -173,33 +168,4 @@ fun LabShellScope.resumeLesson(place: LessonPlace) {
     nav.open(Route.Lessons)
     nav.open(moduleRoute(place.lesson))
     nav.open(Route.Lesson(place.lesson.number, place.step))
-}
-
-/** Номер в отзыве — с буквой раздела, как в углах карточки: «Т.7.4». */
-private fun withLetter(number: String) = "${LessonLabels.LETTER}.$number"
-
-/** Отзывы урока — о шагах урока: урок и код шага; в заголовке — номер шага. */
-internal fun cardSubject(lesson: Lesson, step: LessonStep.Card) = FeedbackSubject.lessonCard(
-    step.card,
-    lesson.id,
-    step = lesson.stepId(step),
-    number = withLetter(lesson.stepNumber(step)),
-)
-
-internal fun introSubject(lesson: Lesson) = FeedbackSubject.lessonIntro(
-    lesson.id,
-    number = withLetter("${lesson.number}"),
-    text = listOf(lesson.title, lesson.question, "$GOAL_LABEL: ${lesson.goal}").joinToString("\n\n"),
-)
-
-private fun experimentSubject(lesson: Lesson, experiment: Experiment, code: String): FeedbackSubject {
-    val step = lesson.steps.first { it is LessonStep.Experiment && it.id == experiment.id }
-    return FeedbackSubject.experiment(
-        lesson.id,
-        step = lesson.stepId(step),
-        number = withLetter(lesson.stepNumber(step)),
-        experimentTitle = experiment.title,
-        description = experiment.description,
-        code = code,
-    )
 }
