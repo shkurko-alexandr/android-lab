@@ -2,6 +2,8 @@ package shkurko.lab.kit.shell
 
 import shkurko.lab.kit.feedback.FeedbackKind
 import shkurko.lab.kit.feedback.FeedbackUser
+import shkurko.lab.kit.feedback.RatedPart
+import shkurko.lab.kit.feedback.RatingForm
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.asText
@@ -28,12 +30,19 @@ internal fun Theory.feedbackSubject(card: TheoryCard): FeedbackSubject {
         topic = topic.id,
         id = card.id,
         number = number,
-        title = if (intro) "Оцените тему $number" else "Оцените карточку $number",
         text = card.asText(),
-        hasCode = card.hasCode,
-        hasAnalogy = card.hasAnalogy,
-        subject = if (intro) "этой теме" else "этой карточке",
-        textLabel = "Текст",
-        hasTrace = false,
+        form = RatingForm(
+            title = if (intro) "Оцените тему $number" else "Оцените карточку $number",
+            about = if (intro) "этой теме" else "этой карточке",
+            parts = card.ratedParts,
+        ),
     )
 }
+
+/** Что оценивать у карточки — по ней самой: и у карточки теории, и у карточки урока. */
+internal val TheoryCard.ratedParts: Set<RatedPart>
+    get() = buildSet {
+        add(RatedPart.Text)
+        if (hasAnalogy) add(RatedPart.Analogy)
+        if (hasCode) add(RatedPart.Code)
+    }

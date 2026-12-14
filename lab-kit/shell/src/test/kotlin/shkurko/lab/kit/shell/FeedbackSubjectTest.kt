@@ -3,6 +3,8 @@ package shkurko.lab.kit.shell
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import shkurko.lab.kit.feedback.FeedbackKind
+import shkurko.lab.kit.feedback.RatedPart
+import shkurko.lab.kit.feedback.RatingForm
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.asText
 
@@ -25,13 +27,13 @@ class FeedbackSubjectTest {
             topic = "io-pool-lesson",
             id = "io-pool",
             number = "Т.4.2",
-            title = "Оцените опыт Т.4.2",
             text = "Пул IO\n\n64 потока\n\nwithContext(IO) { }",
-            hasCode = true,
-            hasAnalogy = false,
-            subject = "этом опыте",
-            textLabel = "Описание",
-            hasTrace = true,
+            form = RatingForm(
+                title = "Оцените опыт Т.4.2",
+                about = "этом опыте",
+                parts = setOf(RatedPart.Text, RatedPart.Code, RatedPart.Trace),
+                textLabel = "Описание",
+            ),
         )
         assertEquals(before, subject)
     }
@@ -51,13 +53,13 @@ class FeedbackSubjectTest {
             topic = "why-freeze",
             id = "card:own-1",
             number = "Т.1.2",
-            title = "Оцените карточку Т.1.2",
             text = card.asText(),
-            hasCode = true,
-            hasAnalogy = true,
-            subject = "этой карточке",
-            textLabel = "Текст",
-            hasTrace = false,
+            form = RatingForm(
+                title = "Оцените карточку Т.1.2",
+                about = "этой карточке",
+                parts = setOf(RatedPart.Text, RatedPart.Analogy, RatedPart.Code),
+                textLabel = "Текст",
+            ),
         )
         assertEquals(before, subject)
     }
@@ -71,6 +73,6 @@ class FeedbackSubjectTest {
             step = "card:own-2",
             number = "Т.1.3",
         )
-        assertEquals(false to false, subject.hasCode to subject.hasAnalogy)
+        assertEquals(setOf(RatedPart.Text), subject.form.parts)
     }
 }

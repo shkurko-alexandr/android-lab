@@ -60,36 +60,16 @@ private val ratingsSaver = listSaver<PartRatings, Int>(
 )
 
 /**
- * Нижняя панель отзыва: оценки текста, аналогии и кода и комментарий — всё по желанию.
- * [title] — одна строка «Оцените карточку П.4.3»: название и так видно в шапке экрана.
- * [subject] — о чём отзыв в предложном падеже («этой карточке», «этом опыте») — для подсказки в комментарии.
- * [hasCode] и [hasAnalogy] — есть ли у карточки код и аналогия: нет — нет и строки для их оценки;
- * [hasTrace] — оценка таймлайна и лога (у опыта CRL).
- * [textLabel] — как назвать оценку текста (у опыта текст — его описание).
+ * Нижняя панель отзыва: оценки частей из [form] и комментарий — всё по желанию.
  * [initial] — с чем открыть: черновик или прошлые оценки (комментарий прошлого отзыва не повторяем).
  * «Сохранить», смахивание и «назад» одинаково отдают набранное в [onClose] — ничего не теряется.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeedbackSheet(
-    title: String,
-    hasCode: Boolean,
-    initial: FeedbackDraft,
-    onClose: (FeedbackDraft) -> Unit,
-    subject: String = "этой карточке",
-    hasAnalogy: Boolean = true,
-    textLabel: String = "Текст",
-    hasTrace: Boolean = false,
-) {
-    val parts = buildSet {
-        add(RatedPart.Text)
-        if (hasAnalogy) add(RatedPart.Analogy)
-        if (hasCode) add(RatedPart.Code)
-        if (hasTrace) add(RatedPart.Trace)
-    }
+fun FeedbackSheet(form: RatingForm, initial: FeedbackDraft, onClose: (FeedbackDraft) -> Unit) {
     var ratings by rememberSaveable(stateSaver = ratingsSaver) { mutableStateOf(initial.parts) }
     var comment by rememberSaveable { mutableStateOf(initial.comment) }
-    val draft = FeedbackDraft(ratings.only(parts), comment)
+    val draft = FeedbackDraft(ratings.only(form.parts), comment)
     // ModalBottomSheet запоминает обработчик смахивания один раз (remember(sheetState) в Material 3):
     // без rememberUpdatedState он отдал бы черновик, с которым шторку открыли
     val currentDraft by rememberUpdatedState(draft)
@@ -110,18 +90,16 @@ fun FeedbackSheet(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-            RatedPart.entries.filter { it in parts }.forEach { part ->
-                RatingSlider(if (part == RatedPart.Text) textLabel else part.label, ratings[part] ?: 0) { step ->
-                    ratings = ratings.withStep(part, step)
-                }
+            Text(form.title, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            RatedPart.entries.filter { it in form.parts }.forEach { part ->
+                RatingSlider(form.label(part), ratings[part] ?: 0) { step -> ratings = ratings.withStep(part, step) }
             }
             OutlinedTextField(
                 value = comment,
                 onValueChange = { comment = it },
                 placeholder = {
                     Text(
-                        "Что понравилось, а что можно улучшить?\nВ $subject или в приложении в целом.",
+                        "Что понравилось, а что можно улучшить?\nВ ${form.about} или в приложении в целом.",
                         style = MaterialTheme.typography.bodyMedium,
                         // бледнее стандартной подсказки: иначе читается как уже написанный текст
                         color = MaterialTheme.colorScheme.outline,

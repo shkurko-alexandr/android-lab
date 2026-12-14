@@ -29,14 +29,14 @@ class FeedbackSheetTest {
     @get:Rule
     val rule = createComposeRule()
 
+    private val form =
+        RatingForm("Оцените карточку П.4.3", about = "этой карточке", parts = setOf(RatedPart.Text, RatedPart.Analogy))
     private var closed: FeedbackDraft? = null
 
     private fun openSheet(initial: FeedbackDraft = FeedbackDraft()) {
         rule.setContent {
             LabAppTheme {
-                FeedbackSheet(title = "Оцените карточку П.4.3", hasCode = false, initial = initial, onClose = {
-                    closed = it
-                })
+                FeedbackSheet(form, initial, onClose = { closed = it })
             }
         }
     }

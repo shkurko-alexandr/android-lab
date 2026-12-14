@@ -76,12 +76,7 @@ internal class ShellFeedback(private val session: FeedbackSession) {
         openKey?.let { subjects[it] }?.let { subject ->
             val initial = session.initialFor(subject.key, history)
             FeedbackSheet(
-                title = subject.title,
-                subject = subject.subject,
-                hasCode = subject.hasCode,
-                hasAnalogy = subject.hasAnalogy,
-                textLabel = subject.textLabel,
-                hasTrace = subject.hasTrace,
+                form = subject.form,
                 initial = initial,
                 onClose = { draft ->
                     session.close(subject.key, initial, draft)

@@ -1,6 +1,7 @@
 # Отзывы о карточках и опытах
 
-Модуль `lab-kit/feedback` (черновики, очередь, отправка). О чём отзыв и что уходит в строку — `FeedbackSubject`
+Модуль `lab-kit/feedback` (черновики, очередь, отправка). Что оценивают — `RatedPart`, что спросить в шторке — `RatingForm`.
+О чём отзыв и что уходит в строку — `FeedbackSubject`
 (`shell/SubjectFeedback.kt`; карточка теории — `shell/CardFeedback.kt`); звезда и шторка — `shell/ShellFeedback.kt`,
 когда черновик уходит и что забывает сброс — `shell/FeedbackSession.kt`.
 Таблица и Apps Script — `docs/setup/FEEDBACK.md`.

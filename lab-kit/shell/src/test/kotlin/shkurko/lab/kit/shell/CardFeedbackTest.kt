@@ -47,8 +47,8 @@ class CardFeedbackTest {
     @Test
     fun sheetTitleHasCardNumberAndAsksOnlyForPartsTheCardHas() {
         val subject = theory.feedbackSubject(card)
-        assertEquals("Оцените карточку П.1.1", subject.title)
-        assertEquals(true to false, subject.hasAnalogy to subject.hasCode)
+        assertEquals("Оцените карточку П.1.1", subject.form.title)
+        assertEquals(setOf(RatedPart.Text, RatedPart.Analogy), subject.form.parts)
     }
 
     @Test
@@ -56,6 +56,6 @@ class CardFeedbackTest {
         val (_, intro) = checkNotNull(theory.findCard(topic.introCardId))
         val subject = theory.feedbackSubject(intro)
         assertEquals("intro:cancellation", subject.id)
-        assertEquals("Оцените тему П.1", subject.title)
+        assertEquals("Оцените тему П.1", subject.form.title)
     }
 }

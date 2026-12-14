@@ -8,18 +8,17 @@ import shkurko.lab.kit.designsystem.component.LabIcons
 import shkurko.lab.kit.feedback.Feedback
 import shkurko.lab.kit.feedback.FeedbackDraft
 import shkurko.lab.kit.feedback.FeedbackKind
+import shkurko.lab.kit.feedback.RatedPart
+import shkurko.lab.kit.feedback.RatingForm
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.asText
-import shkurko.lab.kit.theory.hasAnalogy
-import shkurko.lab.kit.theory.hasCode
 
 /**
  * Отзыв не о карточке теории, а о другом экране курса — например, о шаге урока: что показать в шторке
  * и что записать в строку таблицы. Шторка, черновики и очередь — те же, что у карточек.
  *
  * @param topic код темы или урока; @param id код шага: карточки, опыта, `intro`.
- * @param title заголовок шторки в одну строку («Оцените опыт Т.7.3»); @param subject — о чём отзыв, в предложном
- * падеже («этом опыте»): для подсказки в комментарии.
+ * @param form что спросить в шторке: заголовок, какие части оценить.
  * @param number номер на экране с буквой раздела: «Т.7.3».
  * @param text снимок того, что видел человек (заголовок и код): опыт могут переписать, а отзыв останется понятным.
  */
@@ -29,13 +28,8 @@ data class FeedbackSubject(
     val topic: String,
     val id: String,
     val number: String,
-    val title: String,
     val text: String,
-    val hasCode: Boolean,
-    val hasAnalogy: Boolean,
-    val subject: String,
-    val textLabel: String,
-    val hasTrace: Boolean,
+    val form: RatingForm,
 ) {
     companion object {
         /**
@@ -55,13 +49,13 @@ data class FeedbackSubject(
             topic = lesson,
             id = step,
             number = number,
-            title = "Оцените опыт $number",
             text = listOf(experimentTitle, description, code).joinToString("\n\n"),
-            hasCode = true,
-            hasAnalogy = false,
-            subject = "этом опыте",
-            textLabel = "Описание",
-            hasTrace = true,
+            form = RatingForm(
+                title = "Оцените опыт $number",
+                about = "этом опыте",
+                parts = setOf(RatedPart.Text, RatedPart.Code, RatedPart.Trace),
+                textLabel = "Описание",
+            ),
         )
 
         /** Отзыв о карточке урока [lesson], шаг [step]: что оценивать — по самой карточке. */
@@ -71,13 +65,8 @@ data class FeedbackSubject(
             topic = lesson,
             id = step,
             number = number,
-            title = "Оцените карточку $number",
             text = card.asText(),
-            hasCode = card.hasCode,
-            hasAnalogy = card.hasAnalogy,
-            subject = "этой карточке",
-            textLabel = "Текст",
-            hasTrace = false,
+            form = RatingForm("Оцените карточку $number", about = "этой карточке", parts = card.ratedParts),
         )
 
         /**
@@ -90,13 +79,8 @@ data class FeedbackSubject(
             topic = lesson,
             id = LESSON_INTRO,
             number = number,
-            title = "Оцените урок $number",
             text = text,
-            hasCode = false,
-            hasAnalogy = false,
-            subject = "этом уроке",
-            textLabel = "Текст",
-            hasTrace = false,
+            form = RatingForm("Оцените урок $number", about = "этом уроке", parts = setOf(RatedPart.Text)),
         )
 
         /** Код отзыва о стартовом экране урока — среди кодов его шагов. */

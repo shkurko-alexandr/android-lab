@@ -38,10 +38,10 @@ class LessonFeedbackTest {
         val lesson = lessons.first { it.number == 7 }
         val card = cardSubject(lesson, lesson.cardSteps[2])
         assertEquals(FeedbackKind.Lessons to lesson.id, card.kind to card.topic)
-        assertEquals("Оцените карточку Т.7.4", card.title)
+        assertEquals("Оцените карточку Т.7.4", card.form.title)
 
         val intro = introSubject(lesson)
         assertEquals(listOf(lesson.id, FeedbackSubject.LESSON_INTRO), listOf(intro.topic, intro.id))
-        assertEquals("Оцените урок Т.7", intro.title)
+        assertEquals("Оцените урок Т.7", intro.form.title)
     }
 }
