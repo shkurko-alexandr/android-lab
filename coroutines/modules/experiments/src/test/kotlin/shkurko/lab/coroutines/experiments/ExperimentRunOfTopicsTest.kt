@@ -120,7 +120,7 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun parentWhoseBodyEndedBeforeChildrenWaitsInCompletingNotSolid() {
-        // 3.2 «Наследование»: тело parent кончилось сразу, а дорожка сплошная до конца детей — будто он работает.
+        // опыт context/inheritance: тело parent кончилось сразу, а дорожка сплошная до конца детей — будто он работает.
         // Опыт должен вызвать bodyFinished(): ожидание детей — точками.
         val solid = allRuns.filter { it.hasTimeline }.flatMap { run ->
             run.lanes.mapNotNull { parent ->

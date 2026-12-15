@@ -102,7 +102,7 @@ class TimelineModelTest {
 
     @Test
     fun endMarkGoesAfterShortLastSegmentDrawnWiderThanItLasts() {
-        // 4.5 Unconfined: «после delay» длится миллисекунды, но рисуется 10 px — значок не должен лечь на неё
+        // опыт dispatchers/unconfined: «после delay» длится миллисекунды, но рисуется 10 px — значок не должен лечь на неё
         val lane = lane(
             Segment(SegmentKind.SUSPENDED, "main", 0, 500, seq = 1, endSeq = 2),
             Segment(SegmentKind.RUNNING, "DefaultExecutor", 500, 501, seq = 2, endSeq = 3),
@@ -117,7 +117,7 @@ class TimelineModelTest {
 
     @Test
     fun nextSegmentStartsAfterShortSegmentDrawnWiderThanItLasts() {
-        // 1.4 «Через withContext»: старт на main длится миллисекунды, рисуется 10 px — работа на worker начинается
+        // опыт suspension/suspend-not-background, шаг «Через withContext»: старт на main длится миллисекунды, рисуется 10 px — работа на worker начинается
         // за ним, а не поверх, иначе старт на main не виден
         val lane = lane(
             Segment(SegmentKind.RUNNING, "main", 0, 2, seq = 1, endSeq = 2),
@@ -135,7 +135,7 @@ class TimelineModelTest {
 
     @Test
     fun startsAtSameMomentStandAtSameXOnThreadAndOnCoroutineRows() {
-        // 4.6 «Три сразу»: три корутины стартуют на main в 0ms и засыпают — засечки на потоке встали лесенкой,
+        // три корутины стартуют на main в 0ms и засыпают — засечки на потоке встали лесенкой,
         // а у корутин все в 0: дорожки потоков и корутин разошлись
         val lanes = (1..3).map { i ->
             lane(
@@ -155,7 +155,7 @@ class TimelineModelTest {
 
     @Test
     fun instantWorkNextToBlockOnSameThreadMergesIntoBlockInsteadOfTick() {
-        // 3.4 «Контекст на время»: перед и после Thread.sleep на IO — засечки по 0ms, читались как работа
+        // опыт context/with-context-temporary: перед и после Thread.sleep на IO — засечки по 0ms, читались как работа
         // посреди ожидания. Старт на main и конец на main — события, они остаются.
         val lane = lane(
             Segment(SegmentKind.RUNNING, "main", 0, 1),
@@ -206,7 +206,7 @@ class TimelineModelTest {
 
     @Test
     fun secondsStayEvenWhenManyTicksHappenAtOneMoment() {
-        // 5.7 «Job() рвёт дерево»: засечки около 1s растягивали ось — секунда 1→2 была на треть шире
+        // опыт structured/broken-tree: засечки около 1s растягивали ось — секунда 1→2 была на треть шире
         val lanes = (1..3).map { i ->
             lane(
                 Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = i * 10L, endSeq = i * 10L + 1),
@@ -224,7 +224,7 @@ class TimelineModelTest {
 
     @Test
     fun tickStaysOneTickWideWhenOtherCoroutinesEndInsideIt() {
-        // 5.2 «Отмена идёт вниз»: с Main.immediate дети отменяются прямо внутри cancel() у canceller — его засечка
+        // опыт structured/cancel-down: с Main.immediate дети отменяются прямо внутри cancel() у canceller — его засечка
         // вбирала их засечки и становилась «жирной»
         val canceller = lane(
             Segment(SegmentKind.SUSPENDED, "main", 0, 1_000, seq = 1, endSeq = 2),
@@ -261,7 +261,7 @@ class TimelineModelTest {
 
     @Test
     fun secondRunOfComparisonStartsAtZero() {
-        // 1.7 «Отмена и suspend»: засечки первого запуска в те же миллисекунды сдвигали второй вправо
+        // опыт suspension/cancel-suspend: засечки первого запуска в те же миллисекунды сдвигали второй вправо
         fun run(run: Int, seq: Long) = lane(
             Segment(SegmentKind.RUNNING, "main", 0, 0, seq = seq, endSeq = seq + 1),
             Segment(SegmentKind.SUSPENDED, "main", 0, 500, seq = seq + 1, endSeq = seq + 2),
@@ -274,7 +274,7 @@ class TimelineModelTest {
 
     @Test
     fun threadBlocksAreNotLabeledWhenCoroutineRowsAreBelowExceptThreadWithoutCoroutine() {
-        // 1.1 «delay не блокирует»: «C1» над засечками потока смущал — чья работа, видно по дорожкам корутин внизу.
+        // опыт suspension/delay-not-blocking: «C1» над засечками потока смущал — чья работа, видно по дорожкам корутин внизу.
         // Поток старого API (1.6 «ждёт сервер») корутиной не подписан — его подпись остаётся.
         val lane = lane(
             Segment(SegmentKind.RUNNING, "worker", 0, 0),
