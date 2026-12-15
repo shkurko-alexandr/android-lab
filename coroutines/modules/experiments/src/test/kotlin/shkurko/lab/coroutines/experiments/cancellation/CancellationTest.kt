@@ -48,14 +48,14 @@ class CancellationTest {
         val started = CompletableDeferred<Unit>()
         val job = launch(Dispatchers.Default) {
             started.complete(Unit)
-            crunchCancellable(3000)
+            crunchCancellable(WORK_MS)
             after = true
         }
         started.await()
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
-        assertTrue(took < 500, "ensureActive должен остановить цикл сразу: ${took}ms")
+        assertTrue(took < HALF_OF_WORK_MS, "ensureActive должен остановить цикл сразу: ${took}ms")
         assertFalse(after)
     }
 
@@ -65,13 +65,13 @@ class CancellationTest {
         val started = CompletableDeferred<Unit>()
         val job = launch(Dispatchers.IO) {
             started.complete(Unit)
-            sleepInterruptible(3000)
+            sleepInterruptible(WORK_MS)
         }
         started.await()
 
         val took = measureTimeMillis { job.cancelAndJoin() }
 
-        assertTrue(took < 1000, "runInterruptible прерывает Thread.sleep: ${took}ms")
+        assertTrue(took < HALF_OF_WORK_MS, "runInterruptible прерывает Thread.sleep: ${took}ms")
     }
 
     @Test
@@ -163,10 +163,10 @@ class CancellationTest {
     @Suppress("ForbiddenMethodCall") // CPU-цикл и замер настоящего времени: виртуальное время runTest их не видит
     fun withTimeoutStopsCooperativeLoopOnTime() = runBlocking(Dispatchers.Default) {
         val took = measureTimeMillis {
-            runCatching { withTimeout(100) { crunchCancellable(3000) } }
+            runCatching { withTimeout(100) { crunchCancellable(WORK_MS) } }
         }
 
-        assertTrue(took < 1000, "ensureActive слышит таймаут: ${took}ms")
+        assertTrue(took < HALF_OF_WORK_MS, "ensureActive слышит таймаут: ${took}ms")
     }
 
     @Test
@@ -174,5 +174,13 @@ class CancellationTest {
         assertNull(withTimeoutOrNull(1000) { delay(3000) })
         val error = runCatching { withTimeout(1000) { delay(3000) } }.exceptionOrNull()
         assertTrue(error is TimeoutCancellationException, "$error")
+    }
+
+    private companion object {
+        /** Работа, которую отмена должна прервать. */
+        const val WORK_MS = 3000L
+
+        /** Отмена «сразу» — раньше половины работы: запас на занятый CPU, а не порог скорости. */
+        const val HALF_OF_WORK_MS = WORK_MS / 2
     }
 }

@@ -24,25 +24,35 @@ class ThreadsExperimentsTest {
     @Timeout(180, unit = TimeUnit.SECONDS)
     @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
+        val previous = uiThread
         uiThread = Executor { it.run() } // в JVM нет главного Looper
-        val ids = threadsExperiments.experimentTitles.keys
-        ids.forEachIndexed { index, id ->
-            val tracer = Tracer()
-            val experiment = threadsExperiments.experiments(ExperimentEnv(CoroutineScope(Job()), tracer))[index]
-            assertTrue(experiment.plainThreads, "$id: опыт без корутин должен быть plainThreads")
-            assertEquals(TimelineLanes.THREADS, experiment.timeline?.lanes, "$id: дорожки — потоки")
+        try {
+            val ids = threadsExperiments.experimentTitles.keys
+            ids.forEachIndexed { index, id ->
+                val tracer = Tracer()
+                val experiment = threadsExperiments.experiments(ExperimentEnv(CoroutineScope(Job()), tracer))[index]
+                assertTrue(experiment.plainThreads, "$id: опыт без корутин должен быть plainThreads")
+                assertEquals(TimelineLanes.THREADS, experiment.timeline?.lanes, "$id: дорожки — потоки")
 
-            val start = System.currentTimeMillis()
-            experiment.steps.single().run()
-            while (tracer.isThreadWorkBusy(System.currentTimeMillis() - start)) {
-                assertTrue(System.currentTimeMillis() - start < MAX_MS, "$id: не кончился за ${MAX_MS}ms")
-                Thread.sleep(POLL_MS)
+                val start = System.currentTimeMillis()
+                experiment.steps.single().run()
+                while (tracer.isThreadWorkBusy(System.currentTimeMillis() - start)) {
+                    assertTrue(System.currentTimeMillis() - start < MAX_MS, "$id: не кончился за ${MAX_MS}ms")
+                    Thread.sleep(POLL_MS)
+                }
+
+                val snapshot = tracer.snapshot.value
+                assertTrue(snapshot.threadWork.isNotEmpty(), "$id: на таймлайне нет работы потоков")
+                assertTrue(
+                    snapshot.threadWork.all {
+                        it.endMs != null && it.endMs!! > it.startMs
+                    },
+                    "$id: полоса без длины",
+                )
+                assertTrue(snapshot.log.isNotEmpty(), "$id: пустой лог")
             }
-
-            val snapshot = tracer.snapshot.value
-            assertTrue(snapshot.threadWork.isNotEmpty(), "$id: на таймлайне нет работы потоков")
-            assertTrue(snapshot.threadWork.all { it.endMs != null && it.endMs!! > it.startMs }, "$id: полоса без длины")
-            assertTrue(snapshot.log.isNotEmpty(), "$id: пустой лог")
+        } finally {
+            uiThread = previous
         }
     }
 
