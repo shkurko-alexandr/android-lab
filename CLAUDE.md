@@ -52,7 +52,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 | уроки: текст, опыты, «проверь себя» | `docs/product/content/AUTHOR.md` — бриф автора, для текста его достаточно; `CLAUDE.md` курса, раздел «Уроки»; меняется состав урока — ещё `METHOD.md`, `CARDS.md` |
 | план модулей, порядок уроков | ещё `docs/product/content/LESSONS.md` (граф понятий, «магия») |
 | код каркаса (`lab-kit/`, движок, экраны) | `docs/code/KOTLIN.md`; спека возможности — `docs/product/specs/` |
-| тесты, нестабильный тест | `docs/code/TESTING.md` |
+| тесты, нестабильный тест | `docs/code/TESTING.md`; ревью тестов — skill `test-review` |
 | новый экран, заметная переделка UI | `docs/product/DESIGN.md` |
 | отзывы | skill `read-feedback`, `docs/setup/FEEDBACK.md` |
 | раздача, версия | skill `test-deploy`, `docs/setup/DEPLOY.md` |
