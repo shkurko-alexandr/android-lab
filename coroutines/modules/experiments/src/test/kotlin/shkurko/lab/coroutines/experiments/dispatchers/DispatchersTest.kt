@@ -1,6 +1,10 @@
 package shkurko.lab.coroutines.experiments.dispatchers
 
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -56,5 +60,25 @@ class DispatchersTest {
         val cores = Runtime.getRuntime().availableProcessors()
         val max = measureMaxParallelism(Dispatchers.Default, tasks = cores * 2, blockMs = 100)
         assertTrue(max <= maxOf(cores, 2), "max=$max, cores=$cores")
+    }
+
+    /**
+     * Сколько задач реально выполнялось одновременно на [dispatcher].
+     * Каждая задача блокирует поток на [blockMs] — так проще всего увидеть лимит потоков.
+     */
+    private suspend fun measureMaxParallelism(dispatcher: CoroutineDispatcher, tasks: Int, blockMs: Long): Int {
+        val running = AtomicInteger()
+        val max = AtomicInteger()
+        coroutineScope {
+            repeat(tasks) {
+                launch(dispatcher) {
+                    val now = running.incrementAndGet()
+                    max.accumulateAndGet(now, ::maxOf)
+                    Thread.sleep(blockMs)
+                    running.decrementAndGet()
+                }
+            }
+        }
+        return max.get()
     }
 }
