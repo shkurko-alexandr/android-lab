@@ -2,12 +2,24 @@ package shkurko.lab.kit.theory
 
 /**
  * Обучалка — карточки о самом приложении (docs/product/specs/guide.md). Общие — здесь, от курса — о чём он
- * ([about]), как устроен опыт ([experiment]; опытов нет — null) и версии библиотек ([libraries]).
- * Это не теория: прогресса и отзывов у карточек нет.
+ * ([about]), как устроен опыт ([experiment]; опытов нет — null), есть ли уроки ([hasLessons]) и версии библиотек
+ * ([libraries]). Это не теория: прогресса и отзывов у карточек нет.
  */
-class Guide(val about: TheoryCard, val libraries: List<Library>, val experiment: TheoryCard? = null) {
-    val cards: List<TheoryCard> =
-        listOfNotNull(about, pagingCard, experiment, feedbackCard, findingCard, updatesCard(libraries))
+class Guide(
+    val about: TheoryCard,
+    val libraries: List<Library>,
+    val experiment: TheoryCard? = null,
+    val hasLessons: Boolean = false,
+) {
+    val cards: List<TheoryCard> = listOfNotNull(
+        about,
+        pagingCard,
+        experiment,
+        feedbackCard,
+        findingCard,
+        resetCard(hasLessons),
+        updatesCard(libraries),
+    )
 
     /** Библиотека, с которой собраны примеры курса: «Turbine 1.2». */
     data class Library(val name: String, val version: String)
@@ -20,7 +32,8 @@ private val pagingCard = TheoryCard(
     definition = "Карточки листаются одной рукой:\n" +
         "• тап по карточке — дальше;\n" +
         "• тап по левой трети — назад;\n" +
-        "• свайп и стрелки внизу делают то же самое.\n" +
+        "• свайп и стрелки ‹ › внизу — то же самое.\n" +
+        "А \"Продолжить\" на первой странице темы ведёт сразу туда, где ты остановился.\n" +
         "Полоска сверху показывает, где ты. Пройденное на ней становится зелёным.\n" +
         "После последней карточки темы откроется следующая тема.",
 )
@@ -43,8 +56,20 @@ private val findingCard = TheoryCard(
     definition = "• \"Продолжить\" на главном открывает место, где ты остановился.\n" +
         "• \"Найти в курсе\" внизу главного ищет по всем карточкам.\n" +
         "• Домик в шапке сразу возвращает на главный.\n" +
-        "• Чтобы пройти тему заново, открой её начало и нажми \"⋮\" → \"Сбросить прогресс\".\n" +
         "• Когда на телефоне включена тёмная тема, на главном появляется луна: там выбирают её цвета.",
+)
+
+private fun resetCard(hasLessons: Boolean) = TheoryCard(
+    id = "guide-reset",
+    title = "Пройти заново",
+    subtitle = "сброс — от темы до всего курса",
+    definition = "Прочитанное можно сбросить и пройти ещё раз:\n" +
+        "• одну тему — \"⋮\" на её первой странице;\n" +
+        "• раздел — \"⋮\" в списке его тем;\n" +
+        "• всё сразу — значок ↺ в шапке списка разделов.\n" +
+        (if (hasLessons) "В уроках так же: урок, модуль, все уроки.\n" else "") +
+        "Перед сбросом приложение спросит. Забудутся прочитанное, место, где остановился, и твои оценки. " +
+        "Отправленные отзывы останутся у автора.",
 )
 
 private fun updatesCard(libraries: List<Guide.Library>) = TheoryCard(

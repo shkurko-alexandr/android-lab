@@ -27,6 +27,7 @@ val coroutinesGuide = Guide(
             "Она останавливается, когда поток занят.",
         experiments = listOf(lessonLink(4, "запусти опыт и посмотри все три вкладки")),
     ),
+    hasLessons = true,
     libraries = listOf(
         Guide.Library("Kotlin", "2.4"),
         Guide.Library("kotlinx.coroutines", "1.11"),
