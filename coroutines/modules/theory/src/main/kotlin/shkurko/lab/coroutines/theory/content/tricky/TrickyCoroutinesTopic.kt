@@ -18,16 +18,17 @@ val trickyCoroutinesTopic = TheoryTopic(
             id = "coroutine-suspended",
             title = "Возврат suspend-функции",
             subtitle = "после компиляции",
-            question = "Что на самом деле возвращает `suspend`-функция после компиляции?",
-            definition = "`Any?`: результат (бывает и `null`) или маркер COROUTINE_SUSPENDED — \"я уснула\".\n" +
-                "Получив маркер, вызывающая функция возвращает его же — до низа стека, " +
-                "поток свободен до `resume()`.\n" +
-                "Проверки нет: Java или рефлексия вернут `null` и при типе `User`.",
-            analogy = "Табличка \"перерыв\" на окошке: очередь расходится, а окошко откроется, когда позовут.",
+            question = "`load()` дошла до `delay` и уснула. Что получил тот, кто её вызвал?",
+            definition = "Маркер `COROUTINE_SUSPENDED` — \"я уснула\". Получив его, вызывающая функция " +
+                "тоже возвращает маркер, и так до низа стека: поток свободен до `resume()`.\n" +
+                "Поэтому после компиляции `load()` возвращает `Any?`: общий тип у `User` и маркера только такой.\n" +
+                "Не уснула — вернёт сам `User`. `null` бывает, только если тип nullable (`User?`). " +
+                "При ошибке `null` не будет: вылетит исключение.",
             code = """
-                suspend fun load(): User
-                // после компиляции:
-                fun load(c: Continuation<User>): Any?
+                suspend fun load(): User {
+                    delay(1000)
+                    return api.user()
+                }
             """.trimIndent(),
             experiments = listOf(
                 lessonLink(21, "что компилятор делает с suspend-функцией"),

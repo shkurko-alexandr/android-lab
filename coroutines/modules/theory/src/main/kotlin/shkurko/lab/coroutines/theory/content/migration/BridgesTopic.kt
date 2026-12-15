@@ -73,11 +73,31 @@ val bridgesTopic = TheoryTopic(
             """.trimIndent(),
         ),
         TheoryCard(
+            id = "suspend-seen-from-java",
+            title = "suspend глазами Java",
+            subtitle = "лишний параметр и Object",
+            definition = "Java видит `suspend`-функцию такой, какой её сделал компилятор: со скрытым параметром " +
+                "`Continuation` и возвратом `Object`.\n" +
+                "Результата в ответе может не быть. Если функция уснула, придёт маркер `COROUTINE_SUSPENDED`, " +
+                "а сам `User` позже уйдёт в переданный `Continuation`.\n" +
+                "Kotlin верит своему типу. Если Java-класс реализует эту функцию и вернёт `null` вместо `User`, " +
+                "проверки нет: упадёт позже, при обращении к полю.",
+            analogy = "Звонок в справочную: отвечают сразу или говорят \"перезвоним\" — на номер, который ты оставил.",
+            code = """
+                // Kotlin
+                suspend fun load(): User
+                // Java видит
+                Object load(Continuation c)
+            """.trimIndent(),
+        ),
+        TheoryCard(
             id = "suspend-from-java",
-            title = "suspend из Java",
+            title = "Обёртка для Java",
             subtitle = "Java не умеет ждать корутину",
-            definition = "Из Java `suspend`-функцию нормально не вызвать: у неё скрытый параметр Continuation.\n" +
-                "Для Java-клиентов делают обёртку: CompletableFuture через `scope.future { }` или колбэк.",
+            definition = "Звать `suspend`-функцию из Java напрямую неудобно: нужен свой `Continuation`, " +
+                "а результат приходит то сразу, то позже.\n" +
+                "Поэтому для Java-кода делают обычную функцию-обёртку: `CompletableFuture` через " +
+                "`scope.future { }` или колбэк. Корутина живёт в `scope`, а Java получает привычный объект.",
             analogy = "Для гостя без смартфона распечатать билет на бумаге.",
             code = """
                 fun userAsync() =

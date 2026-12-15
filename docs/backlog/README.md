@@ -59,6 +59,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Пределы текста и кода — одним набором констант, правила ссылаются на него](labkit/labkit-034-content-limits-constants.md) — **36** (3·4·3), средний · Уроки
 - [Тест высоты карточки пропускает карточки, которые на телефоне не влезают](labkit/labkit-047-card-height-for-phone.md) — **36** (3·4·3), средний · Техдолг
 - [Отзывы уходят медленно — слать очередь пачкой и доводить отправку в фоне](labkit/labkit-056-feedback-send-speed.md) — **36** (3·4·3), средний · Отзывы
+- [Аудит спек и служебных MD — только универсальные правила](labkit/labkit-059-specs-and-docs-audit.md) — **36** (3·4·3), средний · Техдолг
 - [Что приложение пишет на устройство](labkit/labkit-009-device-files-cleanup.md) — **30** (2·3·5), средний · Техдолг
 - [Settings-плагин lab.settings и плагин theory-модуля](labkit/labkit-011-settings-plugin.md) — **30** (2·3·5), средний · Техдолг
 - [Сохранённый экран после обновления, в котором тем стало меньше](labkit/labkit-055-saved-stack-after-update.md) — **30** (3·2·5), средний · Техдолг
@@ -80,7 +81,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 ## Coroutines Lab — `coroutines/`
 
-- [П.15.1 «Возврат suspend-функции»: переписать, стык с Java — отдельно](coroutines/coroutines-077-suspend-return-card.md) — **75** (3·5·5), высокий · Уроки
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
