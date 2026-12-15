@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory
 
 import shkurko.lab.kit.theory.Guide
 import shkurko.lab.kit.theory.TheoryCard
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /** Обучалка Coroutines Lab: своё — о курсе, опыте и версиях, остальное — общее ([Guide]). */
 val coroutinesGuide = Guide(
@@ -25,7 +25,7 @@ val coroutinesGuide = Guide(
             "• Лог — события по порядку.\n" +
             "Кнопка посередине запускает шаг. В опытах про главный поток над таймлайном бежит точка. " +
             "Она останавливается, когда поток занят.",
-        experiments = listOf(lessonLink(4, "запусти опыт и посмотри все три вкладки")),
+        lessons = listOf(lessonRef(4, "запусти опыт и посмотри все три вкладки")),
     ),
     hasLessons = true,
     libraries = listOf(

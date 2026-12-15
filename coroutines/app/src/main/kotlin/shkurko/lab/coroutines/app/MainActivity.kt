@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         setLabContent(
             theory = coroutinesTheory,
             guide = coroutinesGuide,
-            experiments = LessonCatalog,
+            lessonDirectory = LessonCatalog,
             search = listOf(lessons.searchSection(), coroutinesTheory.searchSection()),
         ) { route -> CourseScreens(route, lessonProgress) }
     }

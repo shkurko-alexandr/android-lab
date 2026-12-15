@@ -4,7 +4,7 @@ package shkurko.lab.kit.theory
  * Уроки курса — для ссылок с карточек. Реализует курс:
  * модуль теории не зависит от модуля уроков.
  */
-interface ExperimentCatalog {
+interface LessonDirectory {
     /** Название урока по номеру; нет такого — null. */
     fun title(number: Int): String?
 
@@ -12,7 +12,7 @@ interface ExperimentCatalog {
     fun isAvailable(number: Int): Boolean
 
     /** У курса нет уроков. */
-    object None : ExperimentCatalog {
+    object None : LessonDirectory {
         override fun title(number: Int): String? = null
 
         override fun isAvailable(number: Int) = false

@@ -17,7 +17,7 @@ import shkurko.lab.kit.designsystem.text.plural
  * - [pair] — чем подписать эту пару: ошибка («Плохо» / «Так лучше») или замена старого API («Было» / «Стало»);
  * - [question] — только в «Каверзных вопросах»: вопрос, а [definition] и [analogy] — ответ, свёрнутый
  *   до нажатия; [title] тогда — краткая подсказка темы, [code] относится к вопросу;
- * - [experiments] — где понятие видно вживую и на что там смотреть;
+ * - [lessons] — где понятие видно вживую и на что там смотреть;
  * - [id] — постоянный код латиницей (`launch-vs-async`): ключ статуса «прочитано» и отзывов в таблице.
  *   Заголовок можно переписывать, код — нет.
  *
@@ -34,7 +34,7 @@ data class TheoryCard(
     val good: String? = null,
     val pair: CodePair = CodePair.Mistake,
     val question: String? = null,
-    val experiments: List<ExperimentTopicLink> = emptyList(),
+    val lessons: List<LessonRef> = emptyList(),
 )
 
 /** Что показывает пара [TheoryCard.bad] / [TheoryCard.good]. Старое API — не ошибка: когда код писали, он был верным. */
@@ -61,9 +61,9 @@ fun TheoryCard.asText(): String = listOfNotNull(
 ).joinToString("\n\n")
 
 /** Ссылка на урок: [focus] — что именно по этой карточке смотреть в уроке. */
-data class ExperimentTopicLink(val number: Int, val focus: String)
+data class LessonRef(val number: Int, val focus: String)
 
-fun lessonLink(number: Int, focus: String) = ExperimentTopicLink(number, focus)
+fun lessonRef(number: Int, focus: String) = LessonRef(number, focus)
 
 /**
  * Тема = набор карточек, которые читают по порядку.

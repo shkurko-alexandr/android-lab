@@ -80,7 +80,7 @@ class TheoryCardsScreenTest {
                     theory = theory,
                     topic = topic,
                     progress = progress,
-                    experiments = ExperimentCatalog.None,
+                    directory = LessonDirectory.None,
                     exits = TopicExits(
                         back = {},
                         list = {},

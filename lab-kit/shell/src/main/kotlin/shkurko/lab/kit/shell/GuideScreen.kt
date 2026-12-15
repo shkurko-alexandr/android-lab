@@ -36,8 +36,8 @@ import shkurko.lab.kit.designsystem.paging.pageSpacing
 import shkurko.lab.kit.designsystem.paging.rememberEdgeSwipe
 import shkurko.lab.kit.designsystem.paging.rememberTapHaptic
 import shkurko.lab.kit.designsystem.theme.LabTheme
-import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.Guide
+import shkurko.lab.kit.theory.LessonDirectory
 import shkurko.lab.kit.theory.TheoryCardView
 
 /**
@@ -47,7 +47,7 @@ import shkurko.lab.kit.theory.TheoryCardView
 @Composable
 internal fun GuideScreen(
     guide: Guide,
-    experiments: ExperimentCatalog,
+    directory: LessonDirectory,
     onOpenLesson: (number: Int) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -81,8 +81,8 @@ internal fun GuideScreen(
                 TheoryCardView(
                     guide.cards[page],
                     onShowAnswer = {},
-                    experiments = experiments,
-                    onOpenExperiments = onOpenLesson,
+                    directory = directory,
+                    onOpenLesson = onOpenLesson,
                 )
             }
             PageBarRow {

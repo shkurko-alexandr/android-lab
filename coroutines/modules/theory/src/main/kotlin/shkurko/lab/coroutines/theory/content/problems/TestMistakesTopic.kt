@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Ошибки в тестах корутин: почему тест падает или висит, хотя проверяемый код работает.
@@ -33,8 +33,8 @@ val testMistakesTopic = TheoryTopic(
                 )
                 Repo(io).load()
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(44, "Диспетчер передан параметром и идёт по часам теста"),
+            lessons = listOf(
+                lessonRef(44, "Диспетчер передан параметром и идёт по часам теста"),
             ),
         ),
         TheoryCard(
@@ -58,8 +58,8 @@ val testMistakesTopic = TheoryTopic(
                 }
                 vm.load()
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(45, "backgroundScope: сбор бесконечного flow"),
+            lessons = listOf(
+                lessonRef(45, "backgroundScope: сбор бесконечного flow"),
             ),
         ),
         TheoryCard(
@@ -82,8 +82,8 @@ val testMistakesTopic = TheoryTopic(
                     cancelAndIgnoreRemainingEvents()
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(45, "Turbine: значения flow по одному"),
+            lessons = listOf(
+                lessonRef(45, "Turbine: значения flow по одному"),
             ),
         ),
     ),

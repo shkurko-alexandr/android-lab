@@ -45,7 +45,7 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
 
 /**
  * Одна карточка: заголовок → подзаголовок → суть → аналогия → код («плохо / так лучше») → уроки.
- * Открыта курсу: урок показывает карточку в ленте с опытами так же, как теория. [experiments] и [onOpenExperiments] —
+ * Открыта курсу: урок показывает карточку в ленте с опытами так же, как теория. [directory] и [onOpenLesson] —
  * для карточек со ссылками на уроки; у карточек самого урока ссылок нет.
  */
 @Composable
@@ -53,8 +53,8 @@ fun TheoryCardView(
     card: TheoryCard,
     onShowAnswer: (TheoryCard) -> Unit,
     modifier: Modifier = Modifier,
-    experiments: ExperimentCatalog = ExperimentCatalog.None,
-    onOpenExperiments: (Int) -> Unit = {},
+    directory: LessonDirectory = LessonDirectory.None,
+    onOpenLesson: (Int) -> Unit = {},
 ) {
     // каверзный вопрос: сначала вопрос и код, ответ — по кнопке, чтобы успеть подумать
     var answerShown by rememberSaveable(card.id) { mutableStateOf(false) }
@@ -68,7 +68,7 @@ fun TheoryCardView(
             when {
                 card.question == null -> CardBlock(shape, Modifier.weight(1f)) {
                     CardTitle(card)
-                    Explanation(card, experiments, onOpenExperiments)
+                    Explanation(card, directory, onOpenLesson)
                 }
 
                 !answerShown -> CardBlock(shape, Modifier.weight(1f)) {
@@ -88,7 +88,7 @@ fun TheoryCardView(
                 else -> {
                     CardBlock(shape.topBlock()) { Question(card, card.question) }
                     CardBlock(shape.bottomBlock(), Modifier.weight(1f)) {
-                        Explanation(card, experiments, onOpenExperiments)
+                        Explanation(card, directory, onOpenLesson)
                     }
                 }
             }
@@ -130,29 +130,29 @@ private fun Question(card: TheoryCard, question: String) {
 
 /** Суть → аналогия → код → уроки; у вопроса это ответ, а код стоит при вопросе. */
 @Composable
-private fun Explanation(card: TheoryCard, experiments: ExperimentCatalog, onOpenExperiments: (Int) -> Unit) {
+private fun Explanation(card: TheoryCard, directory: LessonDirectory, onOpenLesson: (Int) -> Unit) {
     Paragraphs(card.definition)
     if (card.analogy.isNotBlank()) Analogy(card.analogy)
     if (card.question == null) card.code?.let { CodeBlock(it) }
     card.bad?.let { CodeBlock(it, label = card.pair.badLabel, tone = card.pair.badTone) }
     card.good?.let { CodeBlock(it, label = card.pair.goodLabel, tone = CodeTone.Good) }
-    if (card.experiments.isNotEmpty()) ExperimentLinks(card.experiments, experiments, onOpenExperiments)
+    if (card.lessons.isNotEmpty()) LessonRefs(card.lessons, directory, onOpenLesson)
 }
 
 @Composable
-private fun ExperimentLinks(
-    links: List<ExperimentTopicLink>,
-    experiments: ExperimentCatalog,
-    onOpenExperiments: (Int) -> Unit,
+private fun LessonRefs(
+    links: List<LessonRef>,
+    directory: LessonDirectory,
+    onOpenLesson: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(LabTheme.spacing.s)) {
         links.forEach { link ->
-            ExperimentTopicLinkItem(
+            LessonRefItem(
                 link,
-                experiments.title(link.number),
-                available = experiments.isAvailable(link.number),
+                directory.title(link.number),
+                available = directory.isAvailable(link.number),
             ) {
-                onOpenExperiments(link.number)
+                onOpenLesson(link.number)
             }
         }
     }
@@ -188,8 +188,8 @@ private fun Analogy(text: String) {
  * не тратить на него строку. Неготовый урок показан, но не нажимается.
  */
 @Composable
-private fun ExperimentTopicLinkItem(
-    link: ExperimentTopicLink,
+private fun LessonRefItem(
+    link: LessonRef,
     topicTitle: String?,
     available: Boolean,
     onClick: () -> Unit,

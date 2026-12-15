@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Ошибки, которые встречаются только в Android: жизненный цикл → события → работа дольше экрана → главный поток → утечки.
@@ -33,8 +33,8 @@ val androidMistakesTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(41, "repeatOnLifecycle: сбор останавливается в фоне"),
+            lessons = listOf(
+                lessonRef(41, "repeatOnLifecycle: сбор останавливается в фоне"),
             ),
         ),
         TheoryCard(
@@ -54,8 +54,8 @@ val androidMistakesTopic = TheoryTopic(
                     .getInstance(ctx)
                     .enqueue(uploadRequest)
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
+            lessons = listOf(
+                lessonRef(42, "Что выбрать: viewModelScope, applicationScope или WorkManager"),
             ),
         ),
         TheoryCard(
@@ -75,8 +75,8 @@ val androidMistakesTopic = TheoryTopic(
                     _state.value = repo.load()
                 } // UI собирает state сам
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(9, "UI только подписывается на состояние ViewModel"),
+            lessons = listOf(
+                lessonRef(9, "UI только подписывается на состояние ViewModel"),
             ),
         ),
     ),

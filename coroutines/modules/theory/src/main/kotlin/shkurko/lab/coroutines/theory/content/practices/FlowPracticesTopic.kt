@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.practices
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Порядок: как отдавать поток наружу → где менять контекст → как обрабатывать «только свежее» →
@@ -26,8 +26,8 @@ val flowPracticesTopic = TheoryTopic(
                 val state: StateFlow<UiState>
                     field = MutableStateFlow(UiState())
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
+            lessons = listOf(
+                lessonRef(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(
@@ -46,8 +46,8 @@ val flowPracticesTopic = TheoryTopic(
                     .map { parse(it) }
                     .flowOn(io) // read и parse — на IO
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(29, "emit из withContext падает, flowOn — работает"),
+            lessons = listOf(
+                lessonRef(29, "emit из withContext падает, flowOn — работает"),
             ),
         ),
         TheoryCard(
@@ -64,8 +64,8 @@ val flowPracticesTopic = TheoryTopic(
                     show(route)
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(30, "collectLatest и conflate на медленном коллекторе"),
+            lessons = listOf(
+                lessonRef(30, "collectLatest и conflate на медленном коллекторе"),
             ),
         ),
         TheoryCard(
@@ -81,9 +81,9 @@ val flowPracticesTopic = TheoryTopic(
                     .distinctUntilChanged()
                     .flatMapLatest { repo.search(it) }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(31, "debounce: запрос после паузы в наборе"),
-                lessonLink(32, "flatMapLatest отменяет устаревший запрос"),
+            lessons = listOf(
+                lessonRef(31, "debounce: запрос после паузы в наборе"),
+                lessonRef(32, "flatMapLatest отменяет устаревший запрос"),
             ),
         ),
         TheoryCard(
@@ -100,8 +100,8 @@ val flowPracticesTopic = TheoryTopic(
                     emit(Done(file))
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(42, "Прогресс CoroutineWorker на экране"),
+            lessons = listOf(
+                lessonRef(42, "Прогресс CoroutineWorker на экране"),
             ),
         ),
         TheoryCard(
@@ -118,8 +118,8 @@ val flowPracticesTopic = TheoryTopic(
                 }.stateIn(scope, WhileSubscribed(5_000),
                     UiState())
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(32, "combine: новое значение при изменении любого источника"),
+            lessons = listOf(
+                lessonRef(32, "combine: новое значение при изменении любого источника"),
             ),
         ),
         TheoryCard(
@@ -139,8 +139,8 @@ val flowPracticesTopic = TheoryTopic(
                 val prices = source
                     .shareIn(scope, Lazily)
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(36, "shareIn: один источник на несколько подписчиков"),
+            lessons = listOf(
+                lessonRef(36, "shareIn: один источник на несколько подписчиков"),
             ),
         ),
     ),

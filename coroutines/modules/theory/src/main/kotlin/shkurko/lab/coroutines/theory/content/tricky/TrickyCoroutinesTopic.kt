@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.tricky
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Необязательно: тонкие детали, о которых спрашивают на собеседованиях.
@@ -30,8 +30,8 @@ val trickyCoroutinesTopic = TheoryTopic(
                     return api.user()
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(21, "что компилятор делает с suspend-функцией"),
+            lessons = listOf(
+                lessonRef(21, "что компилятор делает с suspend-функцией"),
             ),
         ),
         TheoryCard(
@@ -45,8 +45,8 @@ val trickyCoroutinesTopic = TheoryTopic(
                 "Исключение — когда `isDispatchNeeded()` = `false` (Unconfined, `Main.immediate` уже на main): " +
                 "тогда продолжение идёт сразу.",
             analogy = "Секретарь: звонок не идёт прямо к директору, а записывается в очередь.",
-            experiments = listOf(
-                lessonLink(23, "Main и Main.immediate: когда продолжение выполняется сразу"),
+            lessons = listOf(
+                lessonRef(23, "Main и Main.immediate: когда продолжение выполняется сразу"),
             ),
         ),
         TheoryCard(
@@ -66,8 +66,8 @@ val trickyCoroutinesTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(12, "Default и IO: подписи потоков на таймлайне"),
+            lessons = listOf(
+                lessonRef(12, "Default и IO: подписи потоков на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -85,8 +85,8 @@ val trickyCoroutinesTopic = TheoryTopic(
                 } // тело кончилось сразу
                 println(job.isActive) // ?
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(7, "\"launch → Job\": isActive и isCompleted до и после join"),
+            lessons = listOf(
+                lessonRef(7, "\"launch → Job\": isActive и isCompleted до и после join"),
             ),
         ),
         TheoryCard(
@@ -122,8 +122,8 @@ val trickyCoroutinesTopic = TheoryTopic(
                 launch(Main.immediate) { log("B") }
                 log("C")
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(23, "launch(Main) и Main.immediate: порядок строк в логе"),
+            lessons = listOf(
+                lessonRef(23, "launch(Main) и Main.immediate: порядок строк в логе"),
             ),
         ),
         TheoryCard(

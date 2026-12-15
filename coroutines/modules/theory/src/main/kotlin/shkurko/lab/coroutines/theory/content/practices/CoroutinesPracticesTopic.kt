@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.practices
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Порядок: где запускать → как устроить suspend-функцию → параллельность и её пределы →
@@ -29,8 +29,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                 // отменится вместе с ViewModel
                 viewModelScope.launch { load() }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(17, "Утечки: корутина переживает свой экран"),
+            lessons = listOf(
+                lessonRef(17, "Утечки: корутина переживает свой экран"),
             ),
         ),
         TheoryCard(
@@ -50,8 +50,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                     launch { download() }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(8, "coroutineScope ждёт всех детей"),
+            lessons = listOf(
+                lessonRef(8, "coroutineScope ждёт всех детей"),
             ),
         ),
         TheoryCard(
@@ -68,8 +68,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                     u.await() to o.await()
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(8, "\"По очереди и async\": 1s вместо 2"),
+            lessons = listOf(
+                lessonRef(8, "\"По очереди и async\": 1s вместо 2"),
             ),
         ),
         TheoryCard(
@@ -88,8 +88,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                         withContext(io) { … }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(44, "Тест репозитория с подменённым IO"),
+            lessons = listOf(
+                lessonRef(44, "Тест репозитория с подменённым IO"),
             ),
         ),
         TheoryCard(
@@ -109,8 +109,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                         }
                     }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(22, "Закрыли посреди загрузки: мост слышит отмену и прерывает запрос"),
+            lessons = listOf(
+                lessonRef(22, "Закрыли посреди загрузки: мост слышит отмену и прерывает запрос"),
             ),
         ),
         TheoryCard(
@@ -126,8 +126,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                     remote.config()
                 } ?: Config.DEFAULT
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(16, "withTimeout и withTimeoutOrNull на таймлайне"),
+            lessons = listOf(
+                lessonRef(16, "withTimeout и withTimeoutOrNull на таймлайне"),
             ),
         ),
         TheoryCard(
@@ -146,8 +146,8 @@ val coroutinesPracticesTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(33, "retryWhen с задержкой для Flow"),
+            lessons = listOf(
+                lessonRef(33, "retryWhen с задержкой для Flow"),
             ),
         ),
     ),

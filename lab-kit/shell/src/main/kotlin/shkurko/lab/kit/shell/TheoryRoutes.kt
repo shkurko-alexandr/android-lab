@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import shkurko.lab.kit.designsystem.menu.ScreenMenu
 import shkurko.lab.kit.designsystem.paging.TopicExits
 import shkurko.lab.kit.designsystem.theme.NightPalette
-import shkurko.lab.kit.theory.ExperimentCatalog
+import shkurko.lab.kit.theory.LessonDirectory
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCardsScreen
 import shkurko.lab.kit.theory.TheoryPart
@@ -27,7 +27,7 @@ internal fun TheoryScreen(
     theory: Theory,
     nav: LabNavigator,
     services: LabServices,
-    experiments: ExperimentCatalog,
+    directory: LessonDirectory,
     feedback: ShellFeedback,
     night: NightPalette,
 ) {
@@ -65,7 +65,7 @@ internal fun TheoryScreen(
                 theory = theory,
                 topic = topic,
                 progress = services.readProgress,
-                experiments = experiments,
+                directory = directory,
                 exits = TopicExits(
                     back = nav::back,
                     list = { nav.showList(theory.partRoute(topic)) },

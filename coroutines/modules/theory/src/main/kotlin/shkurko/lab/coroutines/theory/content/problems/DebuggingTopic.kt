@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Отладка — проверка вручную, когда что-то пошло не так. Порядок: сделать корутины видимыми (debug-режим, имена, стек) → логи → Flow → зависания. Android-специфичные инструменты — в конце, subtitle начинается с «Android ·».
@@ -30,8 +30,8 @@ val debuggingTopic = TheoryTopic(
                 // поток: "main @load#12"
                 // at (Coroutine boundary)
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(10, "Имена корутин в логе: опыт \"Дети корутины feed\""),
+            lessons = listOf(
+                lessonRef(10, "Имена корутин в логе: опыт \"Дети корутины feed\""),
             ),
         ),
         TheoryCard(
@@ -47,8 +47,8 @@ val debuggingTopic = TheoryTopic(
                     log("старт") // main @sync#3
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(10, "CoroutineName — элемент контекста"),
+            lessons = listOf(
+                lessonRef(10, "CoroutineName — элемент контекста"),
             ),
         ),
         TheoryCard(
@@ -66,8 +66,8 @@ val debuggingTopic = TheoryTopic(
                 }
                 // main @load#12: user loaded
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(4, "Лог опыта: поток и корутина у каждой строки"),
+            lessons = listOf(
+                lessonRef(4, "Лог опыта: поток и корутина у каждой строки"),
             ),
         ),
         TheoryCard(
@@ -84,8 +84,8 @@ val debuggingTopic = TheoryTopic(
                     .onEach { log("item $it") }
                     .onCompletion { log("end $it") }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(33, "onCompletion: нормальное завершение, ошибка и отмена"),
+            lessons = listOf(
+                lessonRef(33, "onCompletion: нормальное завершение, ошибка и отмена"),
             ),
         ),
         TheoryCard(
@@ -126,8 +126,8 @@ val debuggingTopic = TheoryTopic(
                         .build()
                 )
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(11, "Main-safety: кто отвечает за переключение потока"),
+            lessons = listOf(
+                lessonRef(11, "Main-safety: кто отвечает за переключение потока"),
             ),
         ),
     ),

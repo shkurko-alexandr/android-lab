@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Топ ошибок с Flow: бесконечный collect → StateFlow и изменяемые данные → холодность → обработка ошибок. Ошибки с контекстом (withContext внутри flow) и stateIn в функции уже показаны в «Лучших практиках».
@@ -29,8 +29,8 @@ val flowMistakesTopic = TheoryTopic(
                 launch { state.collect { render(it) } }
                 launch { events.collect { show(it) } }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(34, "Горячий поток: collect не заканчивается"),
+            lessons = listOf(
+                lessonRef(34, "Горячий поток: collect не заканчивается"),
             ),
         ),
         TheoryCard(
@@ -49,8 +49,8 @@ val flowMistakesTopic = TheoryTopic(
                     it.copy(items = it.items + item)
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(35, "StateFlow пропускает значение, равное текущему"),
+            lessons = listOf(
+                lessonRef(35, "StateFlow пропускает значение, равное текущему"),
             ),
         ),
         TheoryCard(
@@ -69,8 +69,8 @@ val flowMistakesTopic = TheoryTopic(
                     .shareIn(scope, WhileSubscribed())
                 // один запрос на обоих подписчиков
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(34, "Холодный и горячий источник с двумя подписчиками"),
+            lessons = listOf(
+                lessonRef(34, "Холодный и горячий источник с двумя подписчиками"),
             ),
         ),
         TheoryCard(
@@ -88,8 +88,8 @@ val flowMistakesTopic = TheoryTopic(
                     .catch { showError(it) }
                     .launchIn(scope)
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(33, "catch ловит только то, что выше него"),
+            lessons = listOf(
+                lessonRef(33, "catch ловит только то, что выше него"),
             ),
         ),
         TheoryCard(
@@ -108,8 +108,8 @@ val flowMistakesTopic = TheoryTopic(
                 flow { emit(load()) }
                     .catch { emit(Error) }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(33, "Exception transparency: почему нельзя ловить вокруг emit"),
+            lessons = listOf(
+                lessonRef(33, "Exception transparency: почему нельзя ловить вокруг emit"),
             ),
         ),
         TheoryCard(
@@ -127,8 +127,8 @@ val flowMistakesTopic = TheoryTopic(
                     repo.search(q).catch { emit(Empty) }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(33, "catch снаружи: ошибка завершает flow"),
+            lessons = listOf(
+                lessonRef(33, "catch снаружи: ошибка завершает flow"),
             ),
         ),
         TheoryCard(
@@ -149,8 +149,8 @@ val flowMistakesTopic = TheoryTopic(
                 val eventsFlow = events.receiveAsFlow()
                 events.trySend(Deleted) // ждёт экран
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(38, "Канал без буфера и с буфером: когда событие теряется"),
+            lessons = listOf(
+                lessonRef(38, "Канал без буфера и с буфером: когда событие теряется"),
             ),
         ),
         TheoryCard(
@@ -169,8 +169,8 @@ val flowMistakesTopic = TheoryTopic(
                 // новый экран продолжит читать канал
                 val events = channel.receiveAsFlow()
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(38, "События после поворота: receiveAsFlow"),
+            lessons = listOf(
+                lessonRef(38, "События после поворота: receiveAsFlow"),
             ),
         ),
         TheoryCard(
@@ -193,8 +193,8 @@ val flowMistakesTopic = TheoryTopic(
                     awaitClose { gps.unregister(onPoint) }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(37, "callbackFlow и awaitClose: когда снимается слушатель"),
+            lessons = listOf(
+                lessonRef(37, "callbackFlow и awaitClose: когда снимается слушатель"),
             ),
         ),
         TheoryCard(
@@ -217,8 +217,8 @@ val flowMistakesTopic = TheoryTopic(
                 }
                 analytics.track("like")
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(35, "update: блок считается заново, если значение поменяли"),
+            lessons = listOf(
+                lessonRef(35, "update: блок считается заново, если значение поменяли"),
             ),
         ),
         TheoryCard(
@@ -239,8 +239,8 @@ val flowMistakesTopic = TheoryTopic(
                     .collect { bar.show(it) }
                 bar.show(100) // загрузка закончилась
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(31, "sample: прогресс загрузки раз в 500ms"),
+            lessons = listOf(
+                lessonRef(31, "sample: прогресс загрузки раз в 500ms"),
             ),
         ),
         TheoryCard(
@@ -263,8 +263,8 @@ val flowMistakesTopic = TheoryTopic(
                     emit(api.news()) // всегда последним
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(40, "Экран слушает базу, а обновление пишет в неё"),
+            lessons = listOf(
+                lessonRef(40, "Экран слушает базу, а обновление пишет в неё"),
             ),
         ),
     ),

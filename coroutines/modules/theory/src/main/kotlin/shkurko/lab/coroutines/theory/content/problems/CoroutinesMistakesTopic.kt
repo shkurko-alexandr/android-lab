@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Топ ошибок с корутинами: отмена → ошибки → структура → потоки и блокировки → общее состояние. Каждая карточка — «плохо → так лучше».
@@ -30,8 +30,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     throw e
                 } catch (e: Exception) { show(e) }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(15, "catch проглатывает отмену, и корутина не останавливается"),
+            lessons = listOf(
+                lessonRef(15, "catch проглатывает отмену, и корутина не останавливается"),
             ),
         ),
         TheoryCard(
@@ -52,8 +52,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     catch (e: IOException) { … }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(18, "launch и async: где на самом деле ловить ошибки"),
+            lessons = listOf(
+                lessonRef(18, "launch и async: где на самом деле ловить ошибки"),
             ),
         ),
         TheoryCard(
@@ -72,8 +72,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     coroutineScope { async { fail() } }
                 } catch (e: IOException) { … }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(19, "async: ошибка отменяет родителя раньше await"),
+            lessons = listOf(
+                lessonRef(19, "async: ошибка отменяет родителя раньше await"),
             ),
         ),
         TheoryCard(
@@ -92,8 +92,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     supervisorScope { launch { a() } }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(20, "Ловушка launch(SupervisorJob())"),
+            lessons = listOf(
+                lessonRef(20, "Ловушка launch(SupervisorJob())"),
             ),
         ),
         TheoryCard(
@@ -114,8 +114,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     withContext(io) { call.execute() }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(12, "Блокирующий код на Default и на IO"),
+            lessons = listOf(
+                lessonRef(12, "Блокирующий код на Default и на IO"),
             ),
         ),
         TheoryCard(
@@ -137,8 +137,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(14, "Цикл без проверок не останавливается; с ensureActive — на следующем шаге"),
+            lessons = listOf(
+                lessonRef(14, "Цикл без проверок не останавливается; с ensureActive — на следующем шаге"),
             ),
         ),
         TheoryCard(
@@ -178,8 +178,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     }
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(15, "Очистка в finally с NonCancellable и без"),
+            lessons = listOf(
+                lessonRef(15, "Очистка в finally с NonCancellable и без"),
             ),
         ),
         TheoryCard(
@@ -199,8 +199,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     fun release() = scope.cancel()
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(17, "Утечки: корутина переживает свой экран"),
+            lessons = listOf(
+                lessonRef(17, "Утечки: корутина переживает свой экран"),
             ),
         ),
         TheoryCard(
@@ -224,8 +224,8 @@ val coroutinesMistakesTopic = TheoryTopic(
                     urls[i] = api.upload(photo)
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(39, "Три загрузчика читают один канал"),
+            lessons = listOf(
+                lessonRef(39, "Три загрузчика читают один канал"),
             ),
         ),
     ),

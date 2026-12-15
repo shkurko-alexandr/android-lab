@@ -3,7 +3,7 @@ package shkurko.lab.coroutines.theory.content.migration
 import shkurko.lab.kit.theory.CodePair
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Старое API, которое встречается в больших проектах. Каждая карточка — «было → стало»: чем старое мешало и что
@@ -36,8 +36,8 @@ val deprecatedApiTopic = TheoryTopic(
                 }
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(41, "repeatOnLifecycle: сбор останавливается в фоне"),
+            lessons = listOf(
+                lessonRef(41, "repeatOnLifecycle: сбор останавливается в фоне"),
             ),
         ),
         TheoryCard(
@@ -63,8 +63,8 @@ val deprecatedApiTopic = TheoryTopic(
                 }
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(43, "advanceTimeBy и advanceUntilIdle: время двигает тест"),
+            lessons = listOf(
+                lessonRef(43, "advanceTimeBy и advanceUntilIdle: время двигает тест"),
             ),
         ),
         TheoryCard(
@@ -86,8 +86,8 @@ val deprecatedApiTopic = TheoryTopic(
                 // cleanup не нужен
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(44, "Порядок запуска на Standard и Unconfined"),
+            lessons = listOf(
+                lessonRef(44, "Порядок запуска на Standard и Unconfined"),
             ),
         ),
         TheoryCard(
@@ -111,8 +111,8 @@ val deprecatedApiTopic = TheoryTopic(
                 }
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(37, "callbackFlow и awaitClose: когда снимается слушатель"),
+            lessons = listOf(
+                lessonRef(37, "callbackFlow и awaitClose: когда снимается слушатель"),
             ),
         ),
         TheoryCard(
@@ -136,8 +136,8 @@ val deprecatedApiTopic = TheoryTopic(
                 theme.collect { apply(it) }
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(36, "shareIn: один источник на несколько подписчиков"),
+            lessons = listOf(
+                lessonRef(36, "shareIn: один источник на несколько подписчиков"),
             ),
         ),
         TheoryCard(
@@ -162,8 +162,8 @@ val deprecatedApiTopic = TheoryTopic(
                 loading.value = true
             """.trimIndent(),
             pair = CodePair.Replacement,
-            experiments = listOf(
-                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
+            lessons = listOf(
+                lessonRef(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
     ),

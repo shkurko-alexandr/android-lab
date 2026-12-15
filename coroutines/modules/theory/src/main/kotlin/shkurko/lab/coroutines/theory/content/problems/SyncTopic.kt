@@ -2,7 +2,7 @@ package shkurko.lab.coroutines.theory.content.problems
 
 import shkurko.lab.kit.theory.TheoryCard
 import shkurko.lab.kit.theory.TheoryTopic
-import shkurko.lab.kit.theory.lessonLink
+import shkurko.lab.kit.theory.lessonRef
 
 /*
  * Замки → атомики → один поток → неизменяемость → типовые задачи → ловушки → ограничение нагрузки.
@@ -27,8 +27,8 @@ val syncTopic = TheoryTopic(
                         total += x
                     }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(25, "Mutex: за токеном ходит одна корутина, остальные ждут"),
+            lessons = listOf(
+                lessonRef(25, "Mutex: за токеном ходит одна корутина, остальные ждут"),
             ),
         ),
         TheoryCard(
@@ -46,8 +46,8 @@ val syncTopic = TheoryTopic(
                     scope.launch { sync() } // один раз
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(25, "AtomicInteger: стресс-тест без потерь"),
+            lessons = listOf(
+                lessonRef(25, "AtomicInteger: стресс-тест без потерь"),
             ),
         ),
         TheoryCard(
@@ -65,8 +65,8 @@ val syncTopic = TheoryTopic(
                 suspend fun put(k: String, v: Int) =
                     withContext(serial) { cache[k] = v }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(26, "Thread confinement: все изменения на одном потоке"),
+            lessons = listOf(
+                lessonRef(26, "Thread confinement: все изменения на одном потоке"),
             ),
         ),
         TheoryCard(
@@ -83,8 +83,8 @@ val syncTopic = TheoryTopic(
                     cart.copy(items = cart.items + item)
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(35, "MutableStateFlow внутри, StateFlow наружу"),
+            lessons = listOf(
+                lessonRef(35, "MutableStateFlow внутри, StateFlow наружу"),
             ),
         ),
         TheoryCard(
@@ -102,8 +102,8 @@ val syncTopic = TheoryTopic(
                         .also { job = it }
                 }.await()
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(25, "Mutex вокруг общего состояния"),
+            lessons = listOf(
+                lessonRef(25, "Mutex вокруг общего состояния"),
             ),
         ),
         TheoryCard(
@@ -123,8 +123,8 @@ val syncTopic = TheoryTopic(
                     delay(100) // поток свободен
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(25, "Mutex вместо synchronized"),
+            lessons = listOf(
+                lessonRef(25, "Mutex вместо synchronized"),
             ),
         ),
         TheoryCard(
@@ -142,8 +142,8 @@ val syncTopic = TheoryTopic(
                 mutex.withLock { saveLocked() }
                 // saveLocked — без своего лока
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(25, "Mutex: замок для корутин"),
+            lessons = listOf(
+                lessonRef(25, "Mutex: замок для корутин"),
             ),
         ),
         TheoryCard(
@@ -163,8 +163,8 @@ val syncTopic = TheoryTopic(
                     if (token == null) token = api.token()
                 }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(26, "Thread confinement: все изменения на одном потоке"),
+            lessons = listOf(
+                lessonRef(26, "Thread confinement: все изменения на одном потоке"),
             ),
         ),
         TheoryCard(
@@ -182,8 +182,8 @@ val syncTopic = TheoryTopic(
                     }
                 }.awaitAll()
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(13, "\"Восемь фото, лимит 2\": отправки идут тройками"),
+            lessons = listOf(
+                lessonRef(13, "\"Восемь фото, лимит 2\": отправки идут тройками"),
             ),
         ),
         TheoryCard(
@@ -200,8 +200,8 @@ val syncTopic = TheoryTopic(
                 suspend fun load(id: Int) =
                     withContext(db) { dao.get(id) }
             """.trimIndent(),
-            experiments = listOf(
-                lessonLink(13, "limitedParallelism: свой лимит потоков"),
+            lessons = listOf(
+                lessonRef(13, "limitedParallelism: свой лимит потоков"),
             ),
         ),
     ),

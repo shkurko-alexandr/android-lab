@@ -214,7 +214,7 @@ abstract class TheoryContentRules {
                     add("${card.title}: у карточки «Плохо / Так лучше» не нужна аналогия")
                 }
                 // список уроков живёт в приложении курса; здесь проверяем только, что номер из плана курса
-                card.experiments.filter {
+                card.lessons.filter {
                     it.number !in 1..lastLesson
                 }.forEach { add("${card.title}: нет урока ${it.number}") }
             }
@@ -246,11 +246,11 @@ abstract class TheoryContentRules {
             card.code?.let { add(codeHeightDp(it)) }
             // у «плохо» / «так лучше» есть ещё строка-подпись
             listOfNotNull(card.bad, card.good).forEach { add(codeHeightDp(it) + 16) }
-            if (card.experiments.isNotEmpty()) {
+            if (card.lessons.isNotEmpty()) {
                 add(
-                    card.experiments.sumOf { link ->
+                    card.lessons.sumOf { link ->
                         16 + lines("Урок ${link.number} — ${link.focus}", 32) * 20
-                    } + (card.experiments.size - 1) * 8,
+                    } + (card.lessons.size - 1) * 8,
                 )
             }
         }

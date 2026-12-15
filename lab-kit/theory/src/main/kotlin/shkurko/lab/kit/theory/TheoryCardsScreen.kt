@@ -54,14 +54,14 @@ import shkurko.lab.kit.designsystem.theme.LabTheme
  * @param initialCard с какой карточки открыть тему (переход из поиска); null — со стартового экрана.
  * @param feedback кнопка отзыва о карточке на экране (её даёт каркас).
  * @param rated оценки карточек — сброс темы их забывает.
- * @param experiments уроки курса — для ссылок с карточек.
+ * @param directory уроки курса — для ссылок с карточек.
  */
 @Composable
 fun TheoryCardsScreen(
     theory: Theory,
     topic: TheoryTopic,
     progress: ReadProgress,
-    experiments: ExperimentCatalog,
+    directory: LessonDirectory,
     exits: TopicExits,
     onOpenLesson: (number: Int) -> Unit,
     menu: ScreenMenu,
@@ -131,8 +131,8 @@ fun TheoryCardsScreen(
                         TheoryCardView(
                             topic.cards[page - 1],
                             onShowAnswer = progress::markRead,
-                            experiments = experiments,
-                            onOpenExperiments = onOpenLesson,
+                            directory = directory,
+                            onOpenLesson = onOpenLesson,
                         )
                         PageNumber(
                             "${theory.topicNumber(topic)}.$page",

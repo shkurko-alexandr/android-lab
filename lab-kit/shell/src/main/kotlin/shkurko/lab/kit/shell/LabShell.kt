@@ -21,8 +21,8 @@ import kotlinx.coroutines.launch
 import shkurko.lab.kit.designsystem.theme.LabAppTheme
 import shkurko.lab.kit.feedback.FeedbackUser
 import shkurko.lab.kit.feedback.UserNameDialog
-import shkurko.lab.kit.theory.ExperimentCatalog
 import shkurko.lab.kit.theory.Guide
+import shkurko.lab.kit.theory.LessonDirectory
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.updater.UpdateDialog
 
@@ -43,14 +43,14 @@ class LabShellScope internal constructor(
 /**
  * Каркас приложения курса: тема, стек экранов, все экраны теории, шторка отзыва и диалог имени.
  * Экраны теории, обучалку [guide] и поиск по разделам [search] рисует сам; остальные ([Route.OfCourse]) — [routes] курса.
- * [experiments] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
+ * [directory] — для ссылок на уроки с карточек: они открывают [Route.Lesson].
  */
 @Composable
 internal fun LabShell(
     theory: Theory,
     guide: Guide,
     services: LabServices,
-    experiments: ExperimentCatalog,
+    directory: LessonDirectory,
     search: List<SearchSection>,
     routes: @Composable LabShellScope.(route: Route.OfCourse) -> Unit,
 ) {
@@ -95,12 +95,12 @@ internal fun LabShell(
                         Route.Search -> SearchScreen(search, onBack = nav::back, onOpen = nav::open)
 
                         Route.Guide ->
-                            GuideScreen(guide, experiments, onOpenLesson = {
+                            GuideScreen(guide, directory, onOpenLesson = {
                                 nav.open(Route.Lesson(it))
                             }, onClose = nav::back)
 
                         is Route.OfTheory ->
-                            TheoryScreen(route, theory, nav, services, experiments, feedback, night)
+                            TheoryScreen(route, theory, nav, services, directory, feedback, night)
 
                         is Route.OfCourse -> scope.routes(route)
                     }
