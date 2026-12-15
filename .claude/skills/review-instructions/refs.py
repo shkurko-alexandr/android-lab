@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Механическая часть аудита инструкций: размеры, наборы чтения под задачу, битые ссылки, старая память.
 
-    python3 .claude/skills/instructions-audit/refs.py           # отчёт
-    python3 .claude/skills/instructions-audit/refs.py --check   # только битые ссылки, код возврата 1 (tools/check.sh)
+    python3 .claude/skills/review-instructions/refs.py           # отчёт
+    python3 .claude/skills/review-instructions/refs.py --check   # только битые ссылки, код возврата 1 (tools/check.sh)
 """
 import pathlib
 import re
@@ -139,7 +139,7 @@ def main():
     broken = broken_refs(files, instructions)
     if "--check" in sys.argv:
         if broken:
-            print("Инструкции ссылаются на то, чего нет (.claude/skills/instructions-audit/refs.py):", file=sys.stderr)
+            print("Инструкции ссылаются на то, чего нет (.claude/skills/review-instructions/refs.py):", file=sys.stderr)
             print_broken(broken)
         return 1 if broken else 0
     report(instructions, broken)

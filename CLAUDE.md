@@ -13,7 +13,8 @@ lab-kit/         общие библиотеки shkurko.lab:design-system, :the
                  (shell — каркас приложения: навигация, экраны теории, отзывы, главный экран;
                  updater — автообновление с сервера обновлений, config — конфиг курса на Диске, docs/setup/DEPLOY.md)
 .claude/         общие skills (параметр — курс: --course compose, /to-device emulator compose) и хуки;
-                 skills от Google — копия github.com/android/skills; правила этого файла важнее их
+                 skills от Google — копия github.com/android/skills: командами android-cli и navigation-3,
+                 остальные — чек-листы в vendor/android-skills/ (читает /review-tech); правила этого файла важнее их
 tools/           cards.py — правки карточек; emulator/*.sh — скриншоты (LAB_COURSE=compose для Compose Lab)
 docs/            product/ — что делаем: specs/ (поведение ↔ тесты), content/ (METHOD.md — методика курса, CARDS.md — карточки, LESSONS.md — граф
                  понятий уроков), DESIGN.md — дизайн экранов; code/ — KOTLIN.md (идиомы), TESTING.md (тесты);
@@ -52,13 +53,13 @@ gradle/          libs.versions.toml — один каталог версий н�
 | уроки: текст, опыты, «проверь себя» | `docs/product/content/AUTHOR.md` — бриф автора, для текста его достаточно; `CLAUDE.md` курса, раздел «Уроки»; меняется состав урока — ещё `METHOD.md`, `CARDS.md` |
 | план модулей, порядок уроков | ещё `docs/product/content/LESSONS.md` (граф понятий, «магия») |
 | код каркаса (`lab-kit/`, движок, экраны) | `docs/code/KOTLIN.md`; спека возможности — `docs/product/specs/` |
-| тесты, нестабильный тест | `docs/code/TESTING.md`; ревью тестов — skill `test-review` |
+| тесты, нестабильный тест | `docs/code/TESTING.md`; ревью тестов — skill `review-test` |
 | новый экран, заметная переделка UI | `docs/product/DESIGN.md` |
 | отзывы | skill `read-feedback`, `docs/setup/FEEDBACK.md` |
 | раздача, версия | skill `test-deploy`, `docs/setup/DEPLOY.md` |
 | задачи | `docs/backlog/README.md` (оценка ICE, `tools/issues.py`); в таблицах задач — колонка с меткой (`coroutines-012`) |
 | баг нашёл владелец или тестировщик | после исправления — разбор в `docs/history/fuckups/` (шаблон — в его `README.md`) |
-| сами инструкции разошлись или разрослись | skill `instructions-audit` |
+| сами инструкции разошлись или разрослись | skill `review-instructions` |
 
 Уточнение владельца, которое пригодится снова, — правкой в файл из этой таблицы, а не в память и не в чек-лист.
 
@@ -87,7 +88,7 @@ gradle/          libs.versions.toml — один каталог версий н�
   Если автоматизировать нельзя — шагом в skill, который выполняется сам (авиарежим в `/to-device emulator`), а не памятью
   или «запускать руками». Новое правило без проверки — сразу задача в `docs/backlog/` на неё.
 - Правила о качестве текста уроков (повтор, пересказ кода, цель опыта) тестом не проверять: такой тест хрупкий —
-  ловит слова, а не смысл. Их ловит холодный читатель skill `content-review`: правило — пометкой в его `reader.md`.
+  ловит слова, а не смысл. Их ловит холодный читатель skill `review-content`: правило — пометкой в его `reader.md`.
 - Смотреть код возврата, а не хвост вывода: `./gradlew … | tail` скрывает падение.
 - `git diff --stat`: неожиданные удаления значат, что файл перезаписан, а не поправлен.
 

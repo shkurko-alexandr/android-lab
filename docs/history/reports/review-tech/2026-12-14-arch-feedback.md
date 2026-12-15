@@ -1,7 +1,7 @@
 # Arch-ревью `lab-kit/feedback` 2026-12-14 (CRL 0.50.1 / CPL 0.9.0)
 
 > Шаг 2 задачи `labkit-052`, четвёртый модуль после `shell`, `theory`, `design-system`. Снимок до правок; код не менялся.
-> Статика — `.claude/skills/tech-review/measure/static.sh coroutines :lab-kit:feedback`, покрытие по файлам — из отчёта kover.
+> Статика — `.claude/skills/review-tech/measure/static.sh coroutines :lab-kit:feedback`, покрытие по файлам — из отчёта kover.
 
 ## Общее впечатление
 Модуль маленький и здоровый: 8 файлов кода, самый большой `FeedbackUi.kt` (203 строки), detekt — 0 находок, функций с CC > 15

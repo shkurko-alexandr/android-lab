@@ -1,6 +1,6 @@
 #!/bin/bash
-# Статические метрики для /tech-review и замера импакта: detekt (сложность, длинные функции) и kover (покрытие).
-#   .claude/skills/tech-review/measure/static.sh [курс] [модуль]   — по умолчанию coroutines :core-engine
+# Статические метрики для /review-tech и замера импакта: detekt (сложность, длинные функции) и kover (покрытие).
+#   .claude/skills/review-tech/measure/static.sh [курс] [модуль]   — по умолчанию coroutines :core-engine
 # Одинаково для «было» и «стало»; «было» — на git worktree с коммитом до правок. Свои структурные метрики обзора
 # (сколько мест считает одно и то же) — в STRUCT ниже, на каждый обзор.
 ROOT=$(git rev-parse --show-toplevel) || exit 1

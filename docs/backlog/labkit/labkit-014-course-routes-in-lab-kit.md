@@ -1,7 +1,7 @@
 # Маршруты экранов курса — не в закрытом Route lab-kit
 
 - Дата: 2026-11-04
-- Источник: /tech-review arch coroutines app
+- Источник: /review-tech arch coroutines app
 - Область: lab-kit/shell
 - Версия: CRL 0.42.2
 - Влияние: 2 — новый экран курса — правки в lab-kit (оценка Claude)

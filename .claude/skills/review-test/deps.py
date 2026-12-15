@@ -4,7 +4,7 @@
 Последнюю версию берёт из maven-metadata.xml (Google Maven для androidx, иначе Maven Central) — в запрос уходят
 только имена библиотек. Нет сети — печатает только наши версии и места подключения.
 Подключена, но в коде не используется — кандидат на удаление (мёртвая зависимость).
-Запуск из корня репозитория: python3 .claude/skills/test-review/deps.py
+Запуск из корня репозитория: python3 .claude/skills/review-test/deps.py
 """
 import glob
 import re

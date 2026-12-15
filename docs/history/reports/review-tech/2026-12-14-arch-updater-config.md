@@ -2,7 +2,7 @@
 
 > Шаг 2 задачи `labkit-052`, пятый-шестой модули после `shell`, `theory`, `design-system`, `feedback`. Снимок до правок; код не менялся.
 > Два модуля — одним отчётом: `config` нужен только как «читалка Диска» для `updater` и для самого себя (`RemoteConfig`).
-> Статика — `.claude/skills/tech-review/measure/static.sh coroutines :lab-kit:updater`; для `config` скрипт падает (kover-отчёт там `report.xml`,
+> Статика — `.claude/skills/review-tech/measure/static.sh coroutines :lab-kit:updater`; для `config` скрипт падает (kover-отчёт там `report.xml`,
 > не `reportDebug.xml`) — числа сняты вручную из `lab-kit/config/build/reports/kover/report.xml`.
 
 ## Общее впечатление

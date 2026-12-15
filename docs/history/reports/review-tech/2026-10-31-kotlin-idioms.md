@@ -1,11 +1,11 @@
 # Импакт ревью «идиомы Kotlin» 2026-10-31 (CRL 0.38.1)
 
 > Снимок, не норма: эмулятор Medium Phone API 37, debug. «Было» — `55f4c39` (гайдлайн), «стало» — `887e23a`.
-> Пример отчёта `/tech-review arch` по `docs/code/KOTLIN.md`: гайдлайн → detekt как ворота перед пушем → рефакторинг волнами.
+> Пример отчёта `/review-tech arch` по `docs/code/KOTLIN.md`: гайдлайн → detekt как ворота перед пушем → рефакторинг волнами.
 
-**Как мерили.** `.claude/skills/tech-review/measure/static.sh` (detekt, kover, метрики гайдлайна) до и после; detekt `tools/detekt.sh` во всех
-сборках; вид — `.claude/skills/tech-review/measure/shots.sh` и ручные проверки навигации на эмуляторе; скорость — серия A-B-A
-(`.claude/skills/tech-review/measure/series.sh`, CPU на кадр во время опыта 4.2).
+**Как мерили.** `.claude/skills/review-tech/measure/static.sh` (detekt, kover, метрики гайдлайна) до и после; detekt `tools/detekt.sh` во всех
+сборках; вид — `.claude/skills/review-tech/measure/shots.sh` и ручные проверки навигации на эмуляторе; скорость — серия A-B-A
+(`.claude/skills/review-tech/measure/series.sh`, CPU на кадр во время опыта 4.2).
 
 ## Итог: структура (core-engine, если не сказано иначе)
 | метрика | было | стало | цель |

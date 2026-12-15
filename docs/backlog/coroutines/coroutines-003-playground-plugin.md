@@ -1,7 +1,7 @@
 # playground — на плагине lab.kotlin.library
 
 - Дата: 2026-10-24
-- Источник: /tech-review
+- Источник: /review-tech
 - Область: CRL playground
 - Версия: —
 - Влияние: 1 — одна копия настройки Java (оценка Claude)

@@ -1,7 +1,7 @@
 # Ревью контента 2026-11-05: 9 пунктов без решения
 
 - Дата: 2026-11-11
-- Источник: fable_analysis; отчёт `docs/history/reports/content-review/2026-11-05-coroutines.md`
+- Источник: fable_analysis; отчёт `docs/history/reports/review-content/2026-11-05-coroutines.md`
 - Область: CRL уроки, «На практике»
 - Версия: CRL 0.42.3
 - Влияние: 3 — дубли между уроками и «На практике», разные рекомендации про события (оценка Claude)

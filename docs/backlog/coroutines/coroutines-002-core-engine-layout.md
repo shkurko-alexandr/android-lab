@@ -1,7 +1,7 @@
 # core-engine: убрать уровень modules/core, testutil — в test-fixtures
 
 - Дата: 2026-10-24
-- Источник: /tech-review
+- Источник: /review-tech
 - Область: CRL core-engine, experiments
 - Версия: —
 - Влияние: 2 — лишний уровень папок и недоступный testutil (оценка Claude)

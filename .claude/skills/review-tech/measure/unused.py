@@ -9,7 +9,7 @@
 
 Не считаются: код внутри строк (примеры в карточках), override и operator (вызов через `in`, `[]`), @Preview,
 @Test (правила вызывает JUnit).
-Запуск из корня репозитория: python3 .claude/skills/tech-review/measure/unused.py
+Запуск из корня репозитория: python3 .claude/skills/review-tech/measure/unused.py
 """
 import os
 import re

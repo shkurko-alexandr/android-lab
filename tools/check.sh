@@ -21,6 +21,6 @@ status=0
 (cd "$ROOT/compose" && ./gradlew -q --continue $TASKS) || status=1
 python3 "$ROOT/tools/issues.py" --check || status=1 # поля задач и список docs/backlog/README.md
 python3 "$ROOT/tools/fuckups.py" --check || status=1 # поля разборов и список docs/history/fuckups/README.md
-python3 "$ROOT/.claude/skills/instructions-audit/refs.py" --check || status=1 # пути и тесты, названные в CLAUDE.md, docs и skills, существуют
+python3 "$ROOT/.claude/skills/review-instructions/refs.py" --check || status=1 # пути и тесты, названные в CLAUDE.md, docs и skills, существуют
 [ $status = 0 ] || echo "check: есть находки — detekt: <модуль>/build/reports/detekt, Lint: <модуль>/build/reports" >&2
 exit $status

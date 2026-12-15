@@ -1,7 +1,7 @@
 # Settings-плагин lab.settings и плагин theory-модуля
 
 - Дата: 2026-10-24
-- Источник: /tech-review
+- Источник: /review-tech
 - Область: build-logic
 - Версия: —
 - Влияние: 2 — меньше копий настройки сборки (оценка Claude)

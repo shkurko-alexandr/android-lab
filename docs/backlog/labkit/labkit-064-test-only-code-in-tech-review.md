@@ -1,8 +1,8 @@
-# Код приложения только для тестов — в обзор /tech-review
+# Код приложения только для тестов — в обзор /review-tech
 
 - Дата: 2026-12-15
-- Источник: владелец, `/test-review`
-- Область: .claude/skills/tech-review, .claude/skills/test-review/scan.py
+- Источник: владелец, `/review-test`
+- Область: .claude/skills/review-tech, .claude/skills/review-test/scan.py
 - Версия: —
 - Влияние: 2 — публичное API ради тестов расширяет lab-kit и держит мёртвый код живым (оценка Claude)
 - Уверенность: 3 — scan.py нашёл 5 кандидатов (`shownLogLines`, `lessonIdsInOrder`, `STEPS_MAX`…), не разобраны
@@ -11,9 +11,9 @@
 
 ## Детали
 TESTING.md: код приложения не подгоняется под тесты. Кандидатов ищет `scan.py` (раздел 8): объявление в `src/main`,
-на которое ссылаются только тесты, и `@VisibleForTesting`. `measure/unused.py` из `/tech-review` такие объявления
+на которое ссылаются только тесты, и `@VisibleForTesting`. `measure/unused.py` из `/review-tech` такие объявления
 считает живыми — у них есть ссылки.
 - Добавить в `unused.py` третью таблицу «ссылки только из тестов» (или звать `scan.py`) и строку в ось «Мёртвый код»
-  `/tech-review`.
+  `/review-tech`.
 - Разобрать 5 текущих кандидатов: перенести в тестовый `testutil`, сделать `private` и проверять снаружи
   или оставить с причиной.

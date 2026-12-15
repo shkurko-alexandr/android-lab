@@ -2,7 +2,7 @@
 
 > Шаг 2 задачи `labkit-052`, последние модули. Вместе с ними — `coroutines-004`: папки `lNN_*` в `:experiments` называются
 > «уроками», хотя это темы опытов. Снимок до правок; код не менялся.
-> Статика — `.claude/skills/tech-review/measure/static.sh coroutines lessons`. `app` — 4 файла, 220 строк, отдельно не мерил.
+> Статика — `.claude/skills/review-tech/measure/static.sh coroutines lessons`. `app` — 4 файла, 220 строк, отдельно не мерил.
 
 ## Общее впечатление
 `lessons` здоровый: detekt — 0 находок, `model` и `content` покрыты на 97 и 99 %, границы пакетов держит `PackageRulesTest`.

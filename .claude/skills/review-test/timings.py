@@ -3,7 +3,7 @@
 
 Печатает: время по модулям, самые долгие классы и тесты, тесты ближе к пределу 5 s, чем на запас ×3
 (docs/code/TESTING.md, раздел 3). Время — из XML, это время тестов без сборки и запуска Gradle.
-Запуск из корня репозитория: python3 .claude/skills/test-review/timings.py [область: coroutines | lab-kit | compose]
+Запуск из корня репозитория: python3 .claude/skills/review-test/timings.py [область: coroutines | lab-kit | compose]
 """
 import glob
 import os

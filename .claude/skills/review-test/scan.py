@@ -11,7 +11,7 @@
 7. Копипаст помощников: одно имя объявлено в тестах нескольких модулей.
 8. Код приложения ради тестов: объявление в src/main, на которое ссылаются только тесты; @VisibleForTesting.
 
-Запуск из корня репозитория: python3 .claude/skills/test-review/scan.py [область: coroutines | lab-kit/feedback | …]
+Запуск из корня репозитория: python3 .claude/skills/review-test/scan.py [область: coroutines | lab-kit/feedback | …]
 """
 import os
 import re

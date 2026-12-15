@@ -33,7 +33,7 @@ playground/              консольные примеры к темам оп�
 
 ## Движок опытов
 - Логика отдельно от рисования (общее правило — `../CLAUDE.md`): в `timeline` и ниже нет Compose, направление пакетов
-  проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/tech-review arch`).
+  проверяет `PackageRulesTest`; сложность и длину функций — detekt (метрики — `/review-tech arch`).
 
 ## Уроки
 Главный раздел приложения. Все 45 уроков пройдены по брифу автора; дальше правим
@@ -49,7 +49,7 @@ playground/              консольные примеры к темам оп�
   `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*CourseDocTest*' --rerun`.
 - Проверки: `LessonPlanTest`, `LessonConceptsTest`, `LessonMethodTest`, `LessonClaimsTest`; урок, не приведённый
   к методике, записан долгом в тесте (`MethodDebt`, `ClaimsDebt`) — исправил урок, вычеркни его номер.
-- Текст урока, как его видит ученик, и два чтения — skill `content-review`.
+- Текст урока, как его видит ученик, и два чтения — skill `review-content`.
 - Flow — «flow», не «поток»: «поток» в курсе значит thread.
 - Свой код курса (`name`, `log`, `launchMany`…) — только из «Сокращений курса» (`modules/lessons/.../content/Shortcuts.kt`): помощник
   убрали или добавили — поправить строку там; уроки у строки и пропуски ловит `ReferenceTest`. Имя корутины —

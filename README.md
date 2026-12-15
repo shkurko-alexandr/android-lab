@@ -66,5 +66,5 @@ Kotlin, Jetpack Compose, Material 3, Navigation 3, kotlinx-coroutines, JUnit 5, 
 - баги, найденные людьми, разобраны в [fuckups](docs/history/fuckups/README.md), задачи — в [backlog](docs/backlog/README.md).
 
 ## Лицензия
-[Apache 2.0](LICENSE). Часть skills в `.claude/skills/` — копии из [android/skills](https://github.com/android/skills) от Google,
+[Apache 2.0](LICENSE). Часть skills в `.claude/skills/` и `.claude/vendor/android-skills/` — копии из [android/skills](https://github.com/android/skills) от Google,
 тоже Apache 2.0: лицензия лежит в папке каждого.
