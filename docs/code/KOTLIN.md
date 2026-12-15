@@ -13,11 +13,11 @@
 параметр-функция, а не переопределение.
 ```kotlin
 // плохо: наследник ради одной фабрики, перегрузки open-функций, флаг через override
-object SuspendExperiments : ExperimentTopic(1, "…", "…") {
+object SuspendExperiments : ExperimentTopic("suspension") {
     override fun experiments(scope: CoroutineScope, tracer: Tracer) = …
 }
 // так: обычный класс, поведение — лямбда с окружением темы (scope, tracer, экран) как receiver
-val suspendExperiments = ExperimentTopic(number = 1, title = "…", summary = "…") {
+val suspendExperiments = ExperimentTopic("suspension") {
     with(tracer) { listOf(…) }
 }
 ```
