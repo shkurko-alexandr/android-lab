@@ -1,10 +1,5 @@
 package shkurko.lab.coroutines.experiments
 
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import java.util.concurrent.TimeUnit
-import kotlin.math.abs
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,17 +17,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
-import shkurko.lab.coroutines.core.engine.model.Screen
 import shkurko.lab.coroutines.core.engine.model.TimelineMode
-import shkurko.lab.coroutines.core.engine.timeline.TimelineAxis
-import shkurko.lab.coroutines.core.engine.timeline.TimelineModel
-import shkurko.lab.coroutines.core.engine.timeline.TimelineRow
-import shkurko.lab.coroutines.core.engine.timeline.TrackGeometry
-import shkurko.lab.coroutines.core.engine.timeline.TrackMetrics
 import shkurko.lab.coroutines.core.engine.timeline.timelineWindowMs
 import shkurko.lab.coroutines.core.engine.trace.Lane
 import shkurko.lab.coroutines.core.engine.trace.LaneStatus
@@ -41,8 +29,6 @@ import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
-import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
-import shkurko.lab.coroutines.core.engine.ui.shownLogLines
 import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
 import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
 import shkurko.lab.coroutines.experiments.builders.buildersExperiments
@@ -59,11 +45,15 @@ import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 
 /**
- * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки.
- * Таймаут больше общего: первый тест класса ждёт прогон всех опытов ([allRuns]) до [ENDLESS_AFTER_MS] настоящего времени.
+ * Опыты запускаются, как на экране, — в виртуальном времени; проверяем, чем кончились дорожки. Опыты на настоящих
+ * потоках — в [RealThreadExperimentsTest].
  */
-@Timeout(120, unit = TimeUnit.SECONDS)
-class ExperimentRunOfTopicsTest {
+class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
+
+    override val runs: List<RunResult> get() = allRuns
+
+    override val endlessHint = "не кончаются в виртуальном времени — бесконечные или на настоящих потоках " +
+        "(тогда — в REAL_THREADS)"
 
     /** [step] — номер шага опыта; null — все по очереди, как кнопкой. */
     private fun run(
@@ -100,60 +90,6 @@ class ExperimentRunOfTopicsTest {
         val snapshot = tracer.snapshot.value
         scope.cancel()
         return snapshot
-    }
-
-    @Test
-    fun everyExperimentEndsBySelfSoStepButtonComesBack() {
-        // Кнопка выключена, пока опыт идёт: бесконечный опыт оставил бы её «Идёт…» навсегда
-        val endless = allRuns.filterNot { it.ended }.map { it.name }
-        assertTrue(endless.isEmpty(), "не кончаются сами:\n" + endless.joinToString("\n"))
-    }
-
-    @Test
-    fun laneNamesFitLabelColumnOfTimeline() {
-        val long = allRuns.flatMap { run ->
-            run.laneNames.filter { it.length > LANE_NAME_MAX }.map { "${run.name}: «$it»" }
-        }
-            .distinct()
-        assertTrue(long.isEmpty(), "имя дорожки обрежется (колонка 124 dp):\n" + long.joinToString("\n"))
-    }
-
-    @Test
-    fun parentWhoseBodyEndedBeforeChildrenWaitsInCompletingNotSolid() {
-        // опыт context/inheritance: тело parent кончилось сразу, а дорожка сплошная до конца детей — будто он работает.
-        // Опыт должен вызвать bodyFinished(): ожидание детей — точками.
-        val solid = allRuns.filter { it.hasTimeline }.flatMap { run ->
-            run.lanes.mapNotNull { parent ->
-                val children = run.lanes.filter { it.parentId == parent.id }
-                val lastChild = children.maxByOrNull { it.endMs ?: Long.MAX_VALUE } ?: return@mapNotNull null
-                val last = parent.segments.lastOrNull() ?: return@mapNotNull null
-                val parentEnd = parent.endMs ?: return@mapNotNull null
-                val childEnd = lastChild.endMs ?: return@mapNotNull null
-                // сплошной отрезок открыт ещё до старта детей, а родитель кончился вместе с последним — ждал, а не работал
-                val waitedSolid = last.kind == SegmentKind.RUNNING &&
-                    last.seq < children.minOf { it.segments.first().seq } &&
-                    parentEnd - childEnd <= SAME_MOMENT_MS
-                "${run.name}: ${parent.name}".takeIf { waitedSolid }
-            }
-        }.distinct()
-        assertTrue(solid.isEmpty(), "родитель ждёт детей сплошной — нет bodyFinished():\n" + solid.joinToString("\n"))
-    }
-
-    @Test
-    fun logLinesFitScreenWidth() {
-        // строка шире экрана переносится, и колонка текста лога рвётся посреди фразы
-        val long = allRuns.filterNot { run -> LOG_WIDTH_DEBT.any { run.name.startsWith(it) } }.flatMap { run ->
-            run.shownLog.filter { it.length > LOG_WIDTH }.map { "${run.name}: ${it.length} › $it" }
-        }
-            .distinct()
-        assertTrue(long.isEmpty(), "строки лога шире экрана ($LOG_WIDTH):\n" + long.joinToString("\n"))
-    }
-
-    @Test
-    fun everyExperimentWritesItsOwnLogLine() {
-        // «▶ шаг» пишет экран; у опыта, где больше ничего, вкладка «Лог» пустая — смотреть нечего
-        val silent = allRuns.filter { it.logLines == 0 }.map { it.name }
-        assertTrue(silent.isEmpty(), "лог пуст:\n" + silent.joinToString("\n"))
     }
 
     @Test
@@ -477,7 +413,7 @@ class ExperimentRunOfTopicsTest {
                 val timeline = experiment.timeline
                 // хронологию задаёт пользователь — её длину опыт не знает
                 timeline != null && timeline.mode != TimelineMode.CHRONOLOGY &&
-                    "${topic.id}.${experiment.id}" !in REAL_THREADS
+                    !runsInRealTime(topic, experiment)
             }.mapNotNull { experiment ->
                 // одно окно на все шаги опыта: по самому длинному
                 val runs = experiment.steps.indices.map { virtualLanes(topic, experiment.id, it) }
@@ -504,62 +440,16 @@ class ExperimentRunOfTopicsTest {
 
     @Test
     fun threadAndCoroutineRowsAlignAndEndMarkFitsWindowOnPhoneWidth() {
-        // Ширина полос на телефоне 393 dp: минус колонка подписей 124 dp и поля страницы. Значок 14 dp, зазор 2,
-        // засечка 3 dp — геометрия в dp, как рисует TrackRow.
-        val metrics = TrackMetrics(minBarPx = 3f, markPx = 14f, gapPx = 2f)
-        val widthPx = 393f - 124f - 32f
         val wrong = virtualTimeTopics.flatMap { topic ->
-            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).filter { it.timeline != null }
+            topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+                .filter { it.timeline != null && !runsInRealTime(topic, it) }
                 .flatMap { experiment ->
-                    val timeline = experiment.timeline!!
                     experiment.steps.indices.flatMap { step ->
-                        val model = TimelineModel.of(
+                        timelineGeometryProblems(
+                            "${topic.id}.${experiment.id} [$step]",
                             virtualSnapshot(topic, experiment.id, step),
-                            timeline.lanes,
-                            timeline.mode,
+                            experiment.timeline!!,
                         )
-                        val tracks = model.rows.filterIsInstance<TimelineRow.Track>()
-                        val end = tracks.maxOfOrNull { it.endMs ?: 0 } ?: 0
-                        val windowMs = model.windowMs(end, timeline.startWindow.inWholeMilliseconds)
-                        val axis = TimelineAxis.of(tracks, widthPx, windowMs, metrics.minBarPx)
-                        val geometries = tracks.associateWith { TrackGeometry.of(it, axis, end, metrics) }
-                        // один момент — один x: блок потока стоит там же, где отрезок корутины из того же события
-                        val coroutineSpans = geometries.filterKeys { !it.key.startsWith("thread-") }.values
-                            .flatMap { it.spans }.associateBy { it.bar.seq to it.bar.endSeq }
-                        val misaligned = geometries.filterKeys { it.key.startsWith("thread-") }.flatMap { (track, g) ->
-                            g.spans.mapNotNull { span ->
-                                val twin = coroutineSpans[span.bar.seq to span.bar.endSeq] ?: return@mapNotNull null
-                                val same = abs(twin.startPx - span.startPx) < 0.01f &&
-                                    abs(twin.endPx - span.endPx) < 0.01f
-                                if (same) {
-                                    null
-                                } else {
-                                    "${topic.id}.${experiment.id} [$step] ${track.label.title}: блок " +
-                                        "${span.startPx}..${span.endPx} ≠ корутина ${twin.startPx}..${twin.endPx}"
-                                }
-                            }
-                        }
-                        misaligned + tracks.mapNotNull { track ->
-                            val g = geometries.getValue(track)
-                            val name = "${topic.id}.${experiment.id} [$step] ${track.label.title}"
-                            // короткий отрезок рисуется шире своей длительности — следующий идёт за ним, не поверх
-                            val overlap = g.spans.zipWithNext().firstOrNull { (a, b) -> b.startPx < a.endPx - 0.01f }
-                            if (overlap != null) return@mapNotNull "$name: отрезок поверх предыдущего"
-                            val wide = g.spans.firstOrNull {
-                                axis.isTick(it.bar) &&
-                                    it.endPx - it.startPx > axis.tickPx + 0.01f
-                            }
-                            if (wide != null) return@mapNotNull "$name: засечка шире одной: $wide"
-                            val x = g.endMarkX ?: return@mapNotNull null
-                            val barEnd = g.spans.maxOf { it.endPx }
-                            val left = x - metrics.markPx / 2
-                            val right = x + metrics.markPx / 2
-                            when {
-                                left < barEnd + metrics.gapPx - 0.01f -> "$name: значок налезает на полосу"
-                                right > widthPx + 0.01f -> "$name: значок за краем окна ($right > $widthPx)"
-                                else -> null
-                            }
-                        }
                     }
                 }
         }
@@ -595,18 +485,6 @@ class ExperimentRunOfTopicsTest {
         }
     }
 
-    /** Итог прогона опыта: кончился ли сам, какие дорожки, сколько строк лога написал. */
-    private class RunResult(
-        val name: String,
-        val ended: Boolean,
-        val lanes: List<Lane>,
-        val logLines: Int,
-        val hasTimeline: Boolean,
-        val shownLog: List<String>,
-    ) {
-        val laneNames: Set<String> get() = lanes.map { it.name }.toSet()
-    }
-
     @Test
     fun onlyTestingExperimentsLabelTheRealTimeColumnOfTheLog() {
         fun ids(filter: (Experiment) -> Boolean) = experimentTopics.flatMap { topic ->
@@ -628,127 +506,45 @@ class ExperimentRunOfTopicsTest {
         /** Темы, чьи опыты идут на виртуальном времени: без телефона и без опытов на обычных потоках. */
         private val virtualTimeTopics = experimentTopics.filterNot { it.needsDevice || it == threadsExperiments }
 
-        /** Окружение опыта с экраном, который открыт и виден (RESUMED), — как на телефоне. */
-        fun screenEnv(scope: CoroutineScope, tracer: Tracer): ExperimentEnv {
-            val owner = object : LifecycleOwner {
-                override val lifecycle = LifecycleRegistry.createUnsafe(this)
-            }
-            owner.lifecycle.currentState = Lifecycle.State.RESUMED
-            val screen = Screen()
-            screen.attach(scope, owner.lifecycle)
-            return ExperimentEnv(scope, tracer, screen)
-        }
-
-        /**
-         * Опыты на настоящих потоках (Default, IO, GlobalScope, свой пул, Thread.sleep, колбэк-API): их длительность
-         * виртуальное время не показывает — окно подбирать на эмуляторе. Без опыта в списке тест ловит его на полпути,
-         * и тем чаще, чем занятее процессор. Ключ — «тема.опыт»: id в разных темах повторяются.
-         */
-        val REAL_THREADS = setOf(
-            "suspension.sleep-freezes-main", "suspension.suspend-not-background", "suspension.callback-to-suspend",
-            "suspension.cancel-suspend", "suspension.callback-error", "suspension.delay-not-blocking",
-            "suspension.thread-sleep-blocks",
-            "builders.run-blocking",
-            "context.with-context-temporary",
-            "dispatchers.default-busy", "dispatchers.reads-on-io", "dispatchers.unconfined",
-            "dispatchers.immediate-compare", "dispatchers.limited-parallelism", "dispatchers.pipeline",
-            "structured.broken-tree",
-            "cancellation.cpu-loop-ignores-cancel", "cancellation.loop-checks-cancel",
-            "cancellation.yield-shares-thread", "cancellation.blocking-cancel", "cancellation.timeout-deaf-loop",
-            "shared.race", "shared.token-race", "shared.atomic", "shared.one-thread", "shared.mutex",
-            "shared.immutable-snapshot",
-            "coldflow.flow-on",
-            "bridges.callback-flow",
-        )
-
-        /**
-         * Сколько настоящего времени ждать, прежде чем назвать опыт бесконечным. Без нагрузки все кончаются за ~7s
-         * (дольше всех GlobalScope на настоящем delay), но при занятом эмуляторе — дольше. Ждём, пока заняты, поэтому
-         * большой предел замедляет только падающий прогон.
-         */
-        const val ENDLESS_AFTER_MS = 60_000L
-
         /** Запас на запуск корутин на телефоне. */
         const val JITTER_MS = 150L
 
         /** Самое узкое окно таймлайна — как у опыта по умолчанию. */
         const val MIN_WINDOW_MS = 2_000L
 
-        /** Колонка подписей 124 dp: столько символов `labelLarge` влезает рядом со значком. */
-        const val LANE_NAME_MAX = 12
+        /** Хватит любому опыту: самый долгий идёт ~10s, а виртуальное время ничего не стоит. */
+        const val VIRTUAL_END_MS = 60_000L
 
-        /** Конец родителя и ребёнка ближе этого — одно событие: Job родителя завершил ребёнок. */
-        const val SAME_MOMENT_MS = 5L
-
-        /**
-         * Все опыты разом, как на экране: хронология — оба шага (её первый шаг ждёт второго), остальные — каждый шаг
-         * отдельно. Часть опытов — на настоящих потоках, поэтому ждём и настоящее время, на общем виртуальном.
-         */
+        /** Все опыты на виртуальном времени разом, как на экране; шаги нажимаются через 2s. */
         val allRuns: List<RunResult> by lazy { runAll() }
-
-        /**
-         * Опыты, где строка лога ещё шире экрана (тест появился 2026-11-25). Темы от suspension до dispatchers — модули 0–4, их не трогаем без
-         * владельца; остальные — поправить при проходе модуля и вычеркнуть.
-         */
-        val LOG_WIDTH_DEBT = listOf(
-            "тема suspension, sleep-freezes-main,",
-            "тема suspension, callback-to-suspend,",
-            "тема suspension, callback-error,",
-            "тема context, thread-local,",
-            "тема context, thread-local-element,",
-            "тема dispatchers, unconfined,",
-            "тема dispatchers, pipeline,",
-            "тема structured, job-states,",
-            "тема flowerrors, on-completion,",
-            "тема bridges, callback-flow,",
-        )
-
-        /** Поток теста под именем, как на телефоне: главный поток JUnit — «main». */
-        private fun phoneThread(name: String) = if (name.startsWith("junit") ||
-            name.startsWith("Test worker")
-        ) {
-            "main"
-        } else {
-            name
-        }
 
         private class Run(
             val name: String,
+            val experiment: Experiment,
             val scopeJob: Job,
             val tracer: Tracer,
             val calls: List<() -> Unit>,
-            val hasTimeline: Boolean,
-            val logThreads: Boolean,
         )
 
-        @Suppress("ForbiddenMethodCall") // опыты на настоящих потоках: ждём, пока кончатся, по настоящим часам
         private fun runAll(): List<RunResult> {
             val scheduler = TestCoroutineScheduler()
             Dispatchers.setMain(StandardTestDispatcher(scheduler)) // опыты про Main.immediate
             val runs = virtualTimeTopics.flatMap { topic ->
-                topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer())).flatMap { experiment ->
-                    val orders = if (experiment.timeline?.mode == TimelineMode.CHRONOLOGY) {
-                        listOf(experiment.steps.indices.toList())
-                    } else {
-                        experiment.steps.indices.map { listOf(it) }
+                topic.experiments(ExperimentEnv(CoroutineScope(Job()), Tracer()))
+                    .filterNot { runsInRealTime(topic, it) }
+                    .flatMap { experiment ->
+                        stepOrders(experiment).map { order ->
+                            val scopeJob = SupervisorJob()
+                            val tracer = Tracer()
+                            // как на экране: ошибку ловит обработчик scope и пишет в лог
+                            val dispatcher = StandardTestDispatcher(scheduler)
+                            val scope = CoroutineScope(dispatcher + scopeJob + tracer.crashHandler())
+                            val steps = topic.experiments(screenEnv(scope, tracer))
+                                .first { it.id == experiment.id }.steps
+                            val calls = order.map { steps[it].run }
+                            Run(runName(topic, experiment, order), experiment, scopeJob, tracer, calls)
+                        }
                     }
-                    orders.map { order ->
-                        val scopeJob = SupervisorJob()
-                        val tracer = Tracer()
-                        // как на экране: ошибку ловит обработчик scope и пишет в лог
-                        val scope = CoroutineScope(StandardTestDispatcher(scheduler) + scopeJob + tracer.crashHandler())
-                        val steps = topic.experiments(screenEnv(scope, tracer)).first { it.id == experiment.id }.steps
-                        val name = "тема ${topic.id}, ${experiment.id}, шаги $order"
-                        Run(
-                            name,
-                            scopeJob,
-                            tracer,
-                            order.map { steps[it].run },
-                            experiment.timeline != null,
-                            experiment.logThreads,
-                        )
-                    }
-                }
             }
             try {
                 for (step in 0 until Experiment.STEPS_MAX) {
@@ -756,25 +552,11 @@ class ExperimentRunOfTopicsTest {
                     scheduler.advanceTimeBy(2_000)
                     scheduler.runCurrent()
                 }
-                val deadline = System.currentTimeMillis() + ENDLESS_AFTER_MS
-                while (runs.any { it.tracer.isBusy(it.scopeJob) } && System.currentTimeMillis() < deadline) {
-                    scheduler.advanceTimeBy(1_000)
-                    scheduler.runCurrent()
-                    Thread.sleep(20)
-                }
-                return runs.map { run ->
-                    val snapshot = run.tracer.snapshot.value
-                    RunResult(
-                        run.name,
-                        !run.tracer.isBusy(run.scopeJob),
-                        snapshot.lanes,
-                        snapshot.log.size,
-                        run.hasTimeline,
-                        shownLogLines(snapshot.log.map { it.copy(thread = phoneThread(it.thread)) }, run.logThreads)
-                            .zip(snapshot.log)
-                            .filterNot { (_, line) -> line.isError || line.isEvent }
-                            .map { it.first },
-                    )
+                // до предела, а не advanceUntilIdle: у горячих потоков бесконечные источники
+                scheduler.advanceTimeBy(VIRTUAL_END_MS)
+                scheduler.runCurrent()
+                return runs.map {
+                    RunResult(it.name, it.experiment, it.tracer.snapshot.value, ended = !it.tracer.isBusy(it.scopeJob))
                 }
             } finally {
                 runs.forEach { it.scopeJob.cancel() }

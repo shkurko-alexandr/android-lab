@@ -21,7 +21,7 @@ UI-тестов (`src/androidTest`) минимум — жесты и связк�
 | Логика | один класс, обычно в `runTest` | `LabNavigatorTest`, `TopicProgressTest`, `FeedbackDraftStoreTest` |
 | Весь контент | правило сразу для всех карточек, уроков, опытов курса | `TheoryContentRules` (`lab-kit/theory-testing`) → `TheoryContentTest` курса; `ExperimentRunOfTopicsTest`, `LessonConceptsTest` |
 | Правила архитектуры | границы пакетов и модулей по импортам исходников | `PackageRulesTest` (`core-engine`, `lessons`) |
-| Настоящие потоки | то, чего не видно в виртуальном времени: имя потока, ANR, гонки | `ThreadsExperimentsTest`, `reportGeneratorReadsFileOnIoThread`, `ExperimentRunnerTest` |
+| Настоящие потоки | то, чего не видно в виртуальном времени: имя потока, ANR, гонки | `RealThreadExperimentsTest`, `ThreadsExperimentsTest`, `reportGeneratorReadsFileOnIoThread`, `ExperimentRunnerTest` |
 
 - Правило для всего контента — один тест на абстракциях, а конкретные API и слова — данными: новый урок проверяется
   без правки теста.
@@ -56,12 +56,14 @@ worker.join()
 
 **Предел времени — с запасом в разы и на конкретный тест или опыт, не на пачку.** Предел ловит «не кончается
 никогда», а не «медленно»: если ждём, пока работа идёт, большой предел замедляет только падающий прогон.
-Опыт кончается за ~7 с — предел 60 с, а не 15 (`ENDLESS_AFTER_MS` в `ExperimentRunOfTopicsTest`).
+Длительности опытов рассчитаны на человека у экрана: тест по настоящим часам ускоряет их множителем трейсера
+(`fastTracer`, ×0,1 — `Tracer.timeScale`), а не поднимает предел. Шаги, main и потоки идут тогда по одним часам
+(`RealThreadExperimentsTest`); в виртуальном времени настоящие потоки опыта не ускорить — шаги там мгновенны.
 
 **Каждый тест — не дольше 5 с** (`junit.jupiter.execution.timeout.default` в `build-logic/.../JUnit5.kt`): зависший
 тест падает сам, с именем, а не держит весь прогон. Запас ×3 от замера: самый долгий обычный тест — 1,8 с под нагрузкой. Тест идёт в своём потоке (`SEPARATE_THREAD`), поэтому падает
 и бесконечный цикл, который не откликается на interrupt. Тесту на настоящих потоках, которому нужно больше, —
-`@Timeout` с причиной в комментарии (`ThreadsExperimentsTest`, `ExperimentRunOfTopicsTest`). У `runTest` свой
+`@Timeout` с причиной в комментарии. У `runTest` свой
 предел 60 с, но раньше срабатывает предел JUnit.
 
 **Угадывание времени ловит detekt** — по `src/test` свой набор правил (`build-logic/detekt-test.yml`): запрещены

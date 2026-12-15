@@ -8,7 +8,6 @@
 - Уверенность: 4 — владелец решил делать
 - Сложность: M
 - Группа: Техдолг
-- Условие: после coroutines-029 (множитель времени опытов)
 
 ## Детали
 В `ExperimentRunOfTopicsTest` 7 тестов `*ExperimentsEndAsDescribed` / `*ExperimentsFinish` (cancellation, exceptions,

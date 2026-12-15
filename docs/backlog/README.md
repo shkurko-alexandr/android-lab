@@ -83,10 +83,10 @@ RICE не берём: Reach (сколько людей затронет) у уч
 - [Утверждения курса: смысловые дубли и сводный отчёт](coroutines/coroutines-042-claims-duplicates-and-report.md) — **48** (4·4·3), высокий · Уроки
 - [Проверка: имя кода в описании опыта есть в его коде](coroutines/coroutines-069-description-names-match-code.md) — **40** (2·4·5), средний · Опыты
 - [Читать удобнее: крупнее описание опыта, озвучка](coroutines/coroutines-027-reading-comfort.md) — **36** (3·4·3), средний · UI
-- [Тесты опытов: бюджет времени на каждый опыт вместо общего предела](coroutines/coroutines-029-per-experiment-time-budget.md) — **36** (3·4·3), средний · Техдолг
 - [Отзывы на опыты и карточки уроков 0.32.1–0.44.1 — закрыть остаток](coroutines/coroutines-032-feedback-experiments.md) — **36** (3·4·3), средний · Отзывы
 - [Подсказка под таймлайном: куда смотреть в сложном опыте](coroutines/coroutines-045-timeline-hint.md) — **36** (3·4·3), средний · Опыты
 - [Тест читаемости карточек и описаний опытов](coroutines/coroutines-060-readability-test.md) — **36** (4·3·3), средний · Уроки
+- [Итоги опытов в тесте — таблицей «опыт · шаг · дорожка → чем кончилась»](coroutines/coroutines-078-experiment-outcomes-table.md) — **36** (3·4·3), средний · Техдолг
 - [Чужие потоки без корутин — дорожкой (GPS 16.1)](coroutines/coroutines-010-foreign-threads.md) — **30** (2·3·5), средний · Опыты
 - [Проверить на эмуляторе длинные строки лога](coroutines/coroutines-011-emulator-check-long-logs.md) — **30** (2·3·5), средний · Опыты
 - [Кнопка опыта после ухода со страницы](coroutines/coroutines-019-button-after-leaving.md) — **30** (2·3·5), средний · Опыты
@@ -109,7 +109,6 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 Ждут условия:
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
-- [Итоги опытов в тесте — таблицей «опыт · шаг · дорожка → чем кончилась»](coroutines/coroutines-078-experiment-outcomes-table.md) — после coroutines-029 (множитель времени опытов) · Техдолг
 
 ## Compose Lab — `compose/`
 

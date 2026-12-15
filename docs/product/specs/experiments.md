@@ -41,7 +41,8 @@
    хронологии («Позвонить»): он нужен, пока первый ещё идёт. «Идёт» — есть активные дорожки или живые дети scope
    экрана; опыт на обычных потоках — пока поток занят (`threadBusy`, `threadComputes`). Уход со страницы останавливает
    опыт; каждый опыт кончается сам, иначе кнопка не вернулась бы.
-   — `ExperimentRunnerTest`, `TimelineModelTest`, `LessonTopicTest`, `ExperimentControlTest`, `ExperimentRunOfTopicsTest`
+   — `ExperimentRunnerTest`, `TimelineModelTest`, `LessonTopicTest`, `ExperimentControlTest`, `ExperimentRunOfTopicsTest`,
+   `RealThreadExperimentsTest`
 
    | Режим | Когда | Таймлайн | Пример |
    |---|---|---|---|
