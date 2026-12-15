@@ -1,6 +1,7 @@
 package shkurko.lab.kit.shell
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
@@ -21,7 +22,7 @@ class ThemeSettingsTest {
 
     @After
     fun clearSavedChoice() {
-        context.getSharedPreferences("theme", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("theme", Context.MODE_PRIVATE).edit { clear() }
     }
 
     @Test

@@ -66,6 +66,7 @@ class DispatchersTest {
      * Сколько задач реально выполнялось одновременно на [dispatcher].
      * Каждая задача блокирует поток на [blockMs] — так проще всего увидеть лимит потоков.
      */
+    @Suppress("ForbiddenMethodCall") // блокируем настоящий поток: так видно, сколько потоков даёт диспетчер
     private suspend fun measureMaxParallelism(dispatcher: CoroutineDispatcher, tasks: Int, blockMs: Long): Int {
         val running = AtomicInteger()
         val max = AtomicInteger()
