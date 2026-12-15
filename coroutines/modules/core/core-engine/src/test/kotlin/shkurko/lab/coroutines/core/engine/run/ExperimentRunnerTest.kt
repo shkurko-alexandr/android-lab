@@ -1,6 +1,5 @@
 package shkurko.lab.coroutines.core.engine.run
 
-import java.util.concurrent.CountDownLatch
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -59,28 +58,40 @@ class ExperimentRunnerTest {
         assertFalse(tracer.isBusy(scopeJob))
     }
 
-    @Test
-    fun plainThreadExperimentIsBusyWhileThreadWorksAndShortlyAfter() {
-        var now = 0L
-        val clocked = Tracer { now }
-        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 0), "потоки ещё стартуют")
-        assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "ни один поток не работал")
+    // Опыт на обычных потоках: занятость — по записям threadBusy, часы трейсера подставные
+    private var now = 0L
+    private val clocked = Tracer { now }
 
-        val started = CountDownLatch(1)
-        val release = CountDownLatch(1)
-        val worker = Thread {
-            clocked.threadBusy("wait") {
-                started.countDown()
-                release.await()
-            }
-        }.apply { start() }
-        started.await()
-        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "поток занят")
-        release.countDown()
-        worker.join()
+    @Test
+    fun plainThreadExperimentIsBusyWhileThreadsAreStarting() {
+        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 0))
+    }
+
+    @Test
+    fun plainThreadExperimentIsIdleWhenNoThreadWorked() {
+        assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 1_000))
+    }
+
+    @Test
+    fun plainThreadExperimentIsBusyWhileThreadWorks() {
+        val busy = clocked.threadBusy("wait") { clocked.isThreadWorkBusy(sinceRunMs = 1_000) }
+
+        assertTrue(busy)
+    }
+
+    @Test
+    fun plainThreadExperimentIsBusyInShortPauseBetweenTasks() {
+        clocked.threadBusy("wait") {}
         now += 50
-        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000), "пауза между задачами одного потока")
-        now += 1_000
+
+        assertTrue(clocked.isThreadWorkBusy(sinceRunMs = 1_000))
+    }
+
+    @Test
+    fun plainThreadExperimentIsIdleAfterLongQuiet() {
+        clocked.threadBusy("wait") {}
+        now += 1_050
+
         assertFalse(clocked.isThreadWorkBusy(sinceRunMs = 2_000))
     }
 }
