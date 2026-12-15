@@ -3,14 +3,23 @@ package shkurko.lab.kit.shell
 import shkurko.lab.kit.theory.Theory
 import shkurko.lab.kit.theory.TheoryCard
 
-/** Карточка в поиске: где она лежит ([place] — «5.2 Как запустить корутину») и какой экран её открывает ([route]). */
-data class SearchEntry(val place: String, val card: TheoryCard, val route: Route) {
+/**
+ * Карточка в поиске: где она лежит ([place] — «5.2 Как запустить корутину») и какой экран её открывает ([route]);
+ * [terms] — понятия, которые она объясняет (`Semaphore`): по такому запросу она первая в своём разделе.
+ */
+data class SearchEntry(
+    val place: String,
+    val card: TheoryCard,
+    val route: Route,
+    val terms: List<String> = emptyList(),
+) {
     /** Готовится один раз, при первом поиске: на каждую букву заново — на медленном телефоне экран зависал. */
-    internal val text by lazy { SearchText(card) }
+    internal val text by lazy { SearchText(card, terms) }
 }
 
 /** Тексты карточки, готовые к поиску ([normalized]); части одного веса — вместе. */
-internal class SearchText(card: TheoryCard) {
+internal class SearchText(card: TheoryCard, terms: List<String>) {
+    val terms = terms.map { it.normalized() }
     val title = card.title.normalized()
     val subtitle = normalized(card.subtitle)
     val body = normalized(card.question, card.definition)
@@ -53,9 +62,11 @@ fun List<SearchSection>.search(query: String): List<SearchSection> {
 
 /**
  * Вес карточки для запроса [q]; 0 — не нашлось. Чем чаще запрос в тексте, аналогии и коде, тем больше, но все они
- * вместе (до 20) не перевешивают заголовок: он говорит, о чём карточка.
+ * вместе (до 20) не перевешивают заголовок: он говорит, о чём карточка. Запрос — понятие, которое карточка объясняет, —
+ * перевешивает всё: иначе урок, где понятие часто в коде, обошёл бы урок, который его вводит.
  */
-private fun SearchText.relevance(q: String): Int = titleWeight(q) +
+private fun SearchText.relevance(q: String): Int = (if (q in terms) TERM_WEIGHT else 0) +
+    titleWeight(q) +
     (if (subtitle.count(q) > 0) SUBTITLE_WEIGHT else 0) +
     TEXT_WEIGHT * body.count(q) +
     analogy.count(q) +
@@ -86,6 +97,7 @@ private fun List<String>.count(q: String): Int = asSequence().flatMap { it.place
 private fun String.placesOf(q: String): Sequence<Int> =
     generateSequence(indexOf(q)) { indexOf(q, it + 1) }.takeWhile { it >= 0 }
 
+private const val TERM_WEIGHT = 200
 private const val TITLE_FIRST_WORD_WEIGHT = 80
 private const val TITLE_WORD_WEIGHT = 60
 private const val TITLE_WORD_START_WEIGHT = 45

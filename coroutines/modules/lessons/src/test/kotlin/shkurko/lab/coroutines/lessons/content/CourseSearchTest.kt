@@ -34,12 +34,14 @@ class CourseSearchTest {
 
     @Test
     fun lessonThatExplainsTermComesFirst() {
-        val terms = listOf("launch", "Job", "Flow", "StateFlow", "withContext", "Channel", "async", "Mutex")
-        val explained = conceptIndex(lessons).associate { it.concept.title to it.lesson.number }
-        val firstHits = terms.associateWith { term ->
-            (sections.search(term).first().entries.first().route as Route.Lesson).number
+        // имя API — то, что ищут чаще всего; русские термины склоняются, их ищут по-разному
+        // составное понятие («MutableStateFlow и update») ищут по частям
+        val terms = conceptIndex(lessons).filter { it.concept.title.first() in 'A'..'z' }
+            .flatMap { entry -> entry.concept.title.split(" и ").map { it to entry.lesson.number } }
+        val firstHits = terms.map { (term, _) ->
+            term to (sections.search(term).first().entries.first().route as Route.Lesson).number
         }
-        assertEquals(terms.associateWith { explained[it] }, firstHits)
+        assertEquals(terms, firstHits)
     }
 
     @Test

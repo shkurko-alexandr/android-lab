@@ -63,6 +63,14 @@ class CardSearchTest {
     }
 
     @Test
+    fun cardExplainingQueriedTermComesFirst() {
+        val defining = SearchEntry("Раздел", inText, Route.TheoryTopic(0, 1), terms = listOf("Mutex"))
+        val entries = listOf(SearchEntry("Раздел", atStart, Route.TheoryTopic(0, 0)), defining)
+        val found = listOf(SearchSection("Раздел", entries)).search("mutex").single().entries
+        assertEquals(listOf(defining.card, atStart), found.map { it.card })
+    }
+
+    @Test
     fun sectionsKeepOrderAndEmptyOnesAreSkipped() {
         assertEquals(listOf("Первый", "Второй"), listOf(first, second).search("mutex").map { it.title })
         assertEquals(listOf("Второй"), listOf(first, second).search("отмен").map { it.title })
