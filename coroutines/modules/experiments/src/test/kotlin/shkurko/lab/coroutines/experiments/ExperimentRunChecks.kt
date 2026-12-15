@@ -22,7 +22,7 @@ import shkurko.lab.coroutines.core.engine.trace.SegmentKind
 import shkurko.lab.coroutines.core.engine.trace.TraceSnapshot
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.ui.LOG_WIDTH
-import shkurko.lab.coroutines.core.engine.ui.shownLogLines
+import shkurko.lab.coroutines.core.engine.ui.logRows
 import shkurko.lab.coroutines.experiments.testing.testingExperiments
 
 /**
@@ -123,10 +123,10 @@ class RunResult(val name: String, val experiment: Experiment, val snapshot: Trac
 
     /** Строки лога, как их видно на экране, без ошибок и событий движка. */
     val shownLog: List<String>
-        get() = shownLogLines(snapshot.log.map { it.copy(thread = phoneThread(it.thread)) }, experiment.logThreads)
+        get() = logRows(snapshot.log.map { it.copy(thread = phoneThread(it.thread)) }, experiment.logThreads)
             .zip(snapshot.log)
             .filterNot { (_, line) -> line.isError || line.isEvent }
-            .map { it.first }
+            .map { (row, _) -> row.prefix + row.text }
 
     /** Поток теста под именем, как на телефоне: главный поток JUnit — «main». */
     private fun phoneThread(name: String) =

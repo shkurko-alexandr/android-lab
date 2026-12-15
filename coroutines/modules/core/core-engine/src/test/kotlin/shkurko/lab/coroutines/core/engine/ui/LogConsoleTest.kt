@@ -22,6 +22,16 @@ class LogConsoleTest {
     }
 
     @Test
+    fun pauseExactlyAsLongAsGapIsNotSetApart() {
+        val log = listOf(
+            LogLine(0, "main", "a", "тик 1", isError = false),
+            LogLine(900, "main", "a", "тик 2", isError = false),
+        )
+
+        assertEquals(listOf(false, false), logPauses(log, 900.milliseconds))
+    }
+
+    @Test
     fun numberStaysWithItsUnitSoMegabytesDoNotWrapToNextLine() {
         assertEquals(
             "запуск: 12ms, всего: 1045ms, +3 МБ, 5s",
@@ -86,11 +96,11 @@ class LogConsoleTest {
             LogLine(300, "main", "compress", "сжал фото 1", isError = false),
         )
 
-        val before = shownLogLines(first, showThreads = false)
-        val after = shownLogLines(first + second, showThreads = false)
+        val before = logRows(first, showThreads = false)
+        val after = logRows(first + second, showThreads = false)
 
         assertEquals(before, after.take(first.size))
-        assertEquals("  300 compress: сжал фото 1", after.last())
+        assertEquals(LogRow("  300 compress: ", "сжал фото 1"), after.last())
     }
 
     @Test

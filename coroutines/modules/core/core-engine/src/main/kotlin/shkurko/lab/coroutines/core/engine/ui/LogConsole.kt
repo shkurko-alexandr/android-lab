@@ -36,7 +36,7 @@ internal fun LogConsole(
 ) {
     val state = rememberLazyListState()
     val marks = rememberLaneMarkInlines(MaterialTheme.colorScheme.surfaceContainerHighest)
-    val columns = remember(log) { runColumns(log) }
+    val rows = remember(log, showThreads) { logRows(log, showThreads) }
     val pauses = remember(log, gap) { logPauses(log, gap) }
     LaunchedEffect(log.size) {
         // подпись времени — первым элементом списка, поэтому последняя строка лога на одну дальше
@@ -82,9 +82,9 @@ internal fun LogConsole(
                 // пауза — пустой строкой: промежуток, когда ничего не шло, виден без чтения времени
                 val top = if (pauses[i]) LabTheme.spacing.l else runGap
                 Row(Modifier.padding(top = if (i > 0) top else 0.dp, bottom = runGap)) {
-                    Text(logPrefix(line, columns[i], showThreads), style = LabTheme.codeTypography.log, color = color)
+                    Text(rows[i].prefix, style = LabTheme.codeTypography.log, color = color)
                     Text(
-                        withLaneMarks(logText(line.text)),
+                        withLaneMarks(rows[i].text),
                         inlineContent = marks,
                         style = LabTheme.codeTypography.log,
                         color = color,
@@ -103,7 +103,7 @@ internal fun LogConsole(
 fun logPauses(log: List<LogLine>, gap: Duration?): List<Boolean> = log.mapIndexed { i, line ->
     val previous = log.getOrNull(i - 1)
     gap != null && previous != null && !line.isRun && !previous.isRun &&
-        line.timeMs - previous.timeMs >= gap.inWholeMilliseconds
+        line.timeMs - previous.timeMs > gap.inWholeMilliseconds
 }
 
 /** Число не отрывается от единицы: «3 МБ» не переносится так, что «МБ» уходит на следующую строку. Время пишется слитно — «1045ms». */
@@ -111,10 +111,13 @@ internal fun logText(text: String): String = text.replace(UNIT, "$1\u00A0$2")
 
 private val UNIT = Regex("(\\d) (МБ|КБ)(?!\\p{L})")
 
-/** Строки лога, как на экране: префикс и текст. По ним тест меряет ширину — не больше [LOG_WIDTH]. */
-fun shownLogLines(log: List<LogLine>, showThreads: Boolean): List<String> {
+/** Строка лога на экране: [prefix] — своей колонкой, [text] — справа от него. */
+data class LogRow(val prefix: String, val text: String)
+
+/** Строки лога, как их рисует [LogConsole]. По ним тест меряет ширину — `prefix + text` не больше [LOG_WIDTH]. */
+fun logRows(log: List<LogLine>, showThreads: Boolean): List<LogRow> {
     val columns = runColumns(log)
-    return log.mapIndexed { i, line -> logPrefix(line, columns[i], showThreads) + logText(line.text) }
+    return log.mapIndexed { i, line -> LogRow(logPrefix(line, columns[i], showThreads), logText(line.text)) }
 }
 
 /** Столько символов лога помещается в строку на телефоне шириной 393 dp (шрифт 11sp, замер на 0.44.2). */
