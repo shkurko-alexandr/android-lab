@@ -16,7 +16,10 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.DynamicTest
+import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestFactory
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
@@ -30,18 +33,10 @@ import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.crashHandler
 import shkurko.lab.coroutines.core.engine.trace.isBusy
 import shkurko.lab.coroutines.experiments.backpressure.backpressureExperiments
-import shkurko.lab.coroutines.experiments.bridges.bridgesExperiments
 import shkurko.lab.coroutines.experiments.builders.buildersExperiments
-import shkurko.lab.coroutines.experiments.cancellation.cancellationExperiments
-import shkurko.lab.coroutines.experiments.channels.channelsExperiments
-import shkurko.lab.coroutines.experiments.coldflow.coldFlowExperiments
-import shkurko.lab.coroutines.experiments.combining.combiningExperiments
 import shkurko.lab.coroutines.experiments.exceptions.exceptionsExperiments
 import shkurko.lab.coroutines.experiments.flowerrors.flowErrorsExperiments
-import shkurko.lab.coroutines.experiments.hotflows.hotFlowsExperiments
-import shkurko.lab.coroutines.experiments.parallel.parallelExperiments
 import shkurko.lab.coroutines.experiments.structured.structuredExperiments
-import shkurko.lab.coroutines.experiments.suspension.suspendExperiments
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 
 /**
@@ -92,6 +87,27 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
         return snapshot
     }
 
+    /** Прогоны по (тема, опыт, шаг): строки таблицы одного прогона его не повторяют. */
+    private val snapshots = mutableMapOf<Triple<ExperimentTopic, String, Int?>, TraceSnapshot>()
+
+    @TestFactory
+    fun experimentsEndAsDescribed(): List<DynamicTest> = experimentOutcomes.map { row ->
+        dynamicTest(row.name) {
+            val snapshot = snapshots.getOrPut(Triple(row.topic, row.experimentId, row.step)) {
+                snapshot(row.topic, row.experimentId, row.step)
+            }
+            when (val outcome = row.outcome) {
+                is Outcome.Lane ->
+                    assertEquals(outcome.status, snapshot.lanes.associate { it.name to it.status }[outcome.lane])
+
+                is Outcome.Log -> {
+                    val log = snapshot.log.map { it.text }
+                    assertEquals(outcome.present, outcome.line in log, "лог: $log")
+                }
+            }
+        }
+    }
+
     @Test
     fun parallelAsyncParentIsSuspendedWhileAwaitingNotRunningOnMain() {
         // «По очереди и async»: второй шаг — параллельный
@@ -102,21 +118,6 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
             root.segments.any { it.kind == SegmentKind.SUSPENDED },
             "root ждёт await() — должна быть приостановлена, а не работать: ${root.segments.map { it.kind }}",
         )
-    }
-
-    @Test
-    fun cancelSuspendCancellableBridgeEndsAtCancel() {
-        // колбэк облака пришёл бы с настоящего потока через 3s, а мост отменён на 1s виртуального времени
-        assertEquals(LaneStatus.CANCELLED, run(suspendExperiments, "cancel-suspend")["editor"])
-    }
-
-    @Test
-    fun errorUpReallyThrowsSoChildFailsAndSiblingsAreCancelled() {
-        val lanes = run(structuredExperiments, "error-up")
-
-        assertEquals(LaneStatus.FAILED, lanes["upload"])
-        assertEquals(LaneStatus.CANCELLED, lanes["draft"])
-        assertEquals(LaneStatus.FAILED, lanes["editor"])
     }
 
     @Test
@@ -169,79 +170,11 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
     }
 
     @Test
-    fun closingScreenScopeCancelsAllItsLoadsAndJobHandleJoinsOneAndCancelsOther() {
-        val screen = run(structuredExperiments, "close-screen")
-        assertEquals(List(3) { LaneStatus.CANCELLED }, (1..3).map { screen["load-$it"] })
-        assertEquals(LaneStatus.COMPLETED, screen["user"])
-        val jobs = run(buildersExperiments, "launch-job")
-        assertEquals(LaneStatus.COMPLETED, jobs["orders"])
-        assertEquals(LaneStatus.CANCELLED, jobs["avatar"])
+    fun jobHandleLogsActiveBeforeJoinDoneAfterJoinAndInactiveAfterCancel() {
         assertEquals(
             listOf("orders active: true", "orders done: true", "avatar active: false"),
             log(buildersExperiments, "launch-job"),
         )
-    }
-
-    @Test
-    fun supervisorJobChildReallyFailsAndNeighboursFinish() {
-        val lanes = run(structuredExperiments, "supervisor-job")
-
-        assertEquals(LaneStatus.FAILED, lanes["child B"])
-        assertEquals(LaneStatus.COMPLETED, lanes["child A"])
-        assertEquals(LaneStatus.COMPLETED, lanes["child C"])
-    }
-
-    @Test
-    fun cancellationExperimentsEndAsDescribed() {
-        // CPU-опыты идут на настоящих потоках — виртуальное время их не дожидается, их проверяет CancellationTest
-        assertEquals(LaneStatus.CANCELLED, run(cancellationExperiments, "with-timeout", step = 0)["catalog"])
-        assertEquals(LaneStatus.COMPLETED, run(cancellationExperiments, "with-timeout", step = 1)["catalog"])
-        assertTrue(
-            "показываю фильтры: встроенные" in log(cancellationExperiments, "with-timeout", step = 1),
-            "null — запасной вариант",
-        )
-        assertTrue(
-            "показываю ошибку" in log(cancellationExperiments, "catch-swallows-cancel", step = 0),
-            "catch (e: Exception) ловит отмену",
-        )
-        assertTrue(
-            "показываю ошибку" !in log(cancellationExperiments, "catch-swallows-cancel", step = 1),
-            "rethrow пропускает отмену дальше",
-        )
-        assertTrue(
-            "черновик сохранён" !in log(cancellationExperiments, "finally-non-cancellable", step = 0),
-            "delay в finally отменённой корутины бросает",
-        )
-        assertTrue(
-            "черновик сохранён" in log(cancellationExperiments, "finally-non-cancellable", step = 1),
-            "NonCancellable доделывает уборку",
-        )
-        val children = run(cancellationExperiments, "cancel-children")
-        assertEquals(LaneStatus.CANCELLED, children["child A"])
-        assertEquals(LaneStatus.COMPLETED, children["new child"])
-        assertEquals(LaneStatus.COMPLETED, children["parent"])
-    }
-
-    @Test
-    fun exceptionExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.FAILED, run(exceptionsExperiments, "try-around-launch", step = 0)["upload"])
-        assertEquals(LaneStatus.COMPLETED, run(exceptionsExperiments, "try-around-launch", step = 1)["upload"])
-        val parent = run(exceptionsExperiments, "async-fails-parent")
-        assertEquals(LaneStatus.FAILED, parent["filters"])
-        assertEquals(LaneStatus.FAILED, parent["editor"], "try вокруг await опоздал")
-        val frame = run(exceptionsExperiments, "coroutine-scope-rethrows")
-        assertEquals(LaneStatus.CANCELLED, frame["photo"])
-        assertEquals(LaneStatus.COMPLETED, frame["editor"], "try вокруг coroutineScope поймал ошибку")
-        assertTrue("показываю: не удалось открыть" in log(exceptionsExperiments, "coroutine-scope-rethrows"))
-        assertEquals(LaneStatus.COMPLETED, run(exceptionsExperiments, "root-async-await")["caller"])
-        val supervised = run(exceptionsExperiments, "supervisor-scope")
-        assertEquals(LaneStatus.FAILED, supervised["upload-2"])
-        assertEquals(LaneStatus.COMPLETED, supervised["upload-1"])
-        assertEquals(LaneStatus.COMPLETED, supervised["upload-3"])
-        assertEquals(LaneStatus.COMPLETED, supervised["editor"])
-        val trap = run(exceptionsExperiments, "supervisor-job-trap")
-        assertEquals(LaneStatus.CANCELLED, trap["B"])
-        assertEquals(LaneStatus.FAILED, trap["parent"])
     }
 
     @Test
@@ -252,88 +185,21 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
     }
 
     @Test
-    fun parallelExperimentsEndAsDescribed() {
-        val first = run(parallelExperiments, "first-wins")
-        assertEquals(LaneStatus.COMPLETED, first["mirror B"])
-        assertEquals(LaneStatus.CANCELLED, first["mirror A"])
-        assertEquals(LaneStatus.COMPLETED, first["loader"])
-        val all = run(parallelExperiments, "one-error-cancels-all", step = 0)
-        assertEquals(LaneStatus.FAILED, all["file 3"])
-        assertEquals(LaneStatus.CANCELLED, all["file 1"])
-        assertEquals(LaneStatus.FAILED, all["loader"])
-        val partial = run(parallelExperiments, "one-error-cancels-all", step = 1)
-        assertEquals(LaneStatus.FAILED, partial["file 3"])
-        assertEquals(LaneStatus.COMPLETED, partial["file 1"])
-        assertEquals(LaneStatus.COMPLETED, partial["loader"])
+    fun slowCollectorWithoutBufferRunsInOneCoroutine() {
+        assertEquals(mapOf("ui" to LaneStatus.COMPLETED), run(backpressureExperiments, "slow-collector"))
     }
 
     @Test
-    fun channelExperimentsFinish() {
-        listOf("conflated", "unlimited").forEach { id ->
-            val lanes = run(channelsExperiments, id)
-            assertEquals(LaneStatus.COMPLETED, lanes["sender"], id)
-            assertEquals(LaneStatus.COMPLETED, lanes["receiver"], id)
-        }
-        assertTrue(
-            "потеряно" in log(channelsExperiments, "no-screen", step = 0),
-            "без буфера trySend не нашёл получателя",
-        )
-        assertEquals(
-            LaneStatus.CANCELLED,
-            run(channelsExperiments, "no-screen", step = 0)["screen"],
-            "экран так и не дождался",
-        )
-        assertTrue(
-            "Snackbar: удалено" in log(channelsExperiments, "no-screen", step = 1),
-            "с буфером событие дождалось",
-        )
-        listOf(0, 1).forEach { step ->
-            assertEquals(
-                LaneStatus.COMPLETED,
-                run(channelsExperiments, "pipeline", step = step)[
-                    if (step ==
-                        0
-                    ) {
-                        "album"
-                    } else {
-                        "upload"
-                    },
-                ],
-            )
-        }
-        assertEquals(LaneStatus.CANCELLED, run(channelsExperiments, "after-rotation", step = 1)["screen-2"])
-        assertEquals(LaneStatus.COMPLETED, run(channelsExperiments, "fan-out")["upload-3"])
-        val select = run(channelsExperiments, "select")
-        assertEquals(LaneStatus.COMPLETED, select["screen"])
-        assertEquals(LaneStatus.CANCELLED, select["mirror-1"], "медленное зеркало отменено вручную")
-    }
-
-    @Test
-    fun coldFlowExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.COMPLETED, run(coldFlowExperiments, "cold-start")["collector"])
-        assertEquals(LaneStatus.COMPLETED, run(coldFlowExperiments, "terminal")["collector"])
-        // emit-wrong-context и flow-on уходят на настоящий IO — их проверяет ColdFlowTest
-    }
-
-    @Test
-    fun backpressureExperimentsFinish() {
-        assertEquals(
-            mapOf("ui" to LaneStatus.COMPLETED),
-            run(backpressureExperiments, "slow-collector"),
-            "без буфера — одна корутина",
-        )
-        listOf(0, 1).forEach { step ->
-            val fresh = run(backpressureExperiments, "only-fresh", step)
-            assertEquals(LaneStatus.COMPLETED, fresh["ui"], "шаг $step")
-            assertEquals(LaneStatus.COMPLETED, fresh["sensor"], "датчик — своя дорожка, шаг $step")
-        }
+    fun conflateDrawsEveryOtherValueAndCollectLatestOnlyTheLast() {
         val shown = { step: Int ->
             log(backpressureExperiments, "only-fresh", step).filter { it.startsWith("нарисовал") }
         }
         assertEquals(listOf("нарисовал 1", "нарисовал 3", "нарисовал 5", "нарисовал 6"), shown(0), "conflate")
         assertEquals(listOf("нарисовал 6"), shown(1), "collectLatest не дорисует, пока датчик работает")
-        assertEquals(LaneStatus.COMPLETED, run(backpressureExperiments, "debounce")["search"])
-        assertEquals(LaneStatus.COMPLETED, run(backpressureExperiments, "sample")["progress"])
+    }
+
+    @Test
+    fun sampleMissesHundredPercentThatCameAfterFlowEnded() {
         assertEquals(
             listOf("показываю 50 %"),
             log(backpressureExperiments, "sample"),
@@ -342,68 +208,20 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
     }
 
     @Test
-    fun combiningExperimentsEndAsDescribed() {
-        assertEquals(
-            null,
-            run(combiningExperiments, "flat-map-concat", step = 0)["user 1"],
-            "concat — в корутине коллектора",
-        )
-        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "flat-map-concat", step = 1)["user 3"])
-        val latest = run(combiningExperiments, "flat-map-latest")
-        assertEquals(LaneStatus.CANCELLED, latest["ko"])
-        assertEquals(LaneStatus.COMPLETED, latest["kotlin"])
-        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "combine", step = 0)["chat"])
-        assertEquals(LaneStatus.COMPLETED, run(combiningExperiments, "combine", step = 1)["chat"])
-    }
-
-    @Test
-    fun flowErrorExperimentsEndAsDescribed() {
-        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "catch-upstream", step = 0)["screen"])
-        assertEquals(LaneStatus.FAILED, run(flowErrorsExperiments, "catch-upstream", step = 1)["screen"])
+    fun catchUpstreamShowsStubAsLastLine() {
         assertEquals(
             "показываю: нет сети",
             log(flowErrorsExperiments, "catch-upstream", step = 0).last(),
             "ошибка до catch",
         )
-        assertEquals(LaneStatus.FAILED, run(flowErrorsExperiments, "transparency")["collector"])
-        val completion = run(flowErrorsExperiments, "on-completion")
-        assertEquals(LaneStatus.COMPLETED, completion["normal"])
-        assertEquals(LaneStatus.COMPLETED, completion["error"])
-        assertEquals(LaneStatus.CANCELLED, completion["cancelled"])
-        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "retry", step = 0)["screen"])
-        assertEquals(LaneStatus.COMPLETED, run(flowErrorsExperiments, "retry", step = 1)["screen"])
+    }
+
+    @Test
+    fun retryLogsTwoErrorsInBothSteps() {
         listOf(0, 1).forEach { step ->
-            assertEquals(
-                2,
-                log(flowErrorsExperiments, "retry", step).count {
-                    it.startsWith("ошибка")
-                },
-                "ошибки в логе, шаг $step",
-            )
+            val errors = log(flowErrorsExperiments, "retry", step).count { it.startsWith("ошибка") }
+            assertEquals(2, errors, "ошибки в логе, шаг $step")
         }
-    }
-
-    @Test
-    fun hotFlowExperimentsEndAsDescribed() {
-        val afterCollect = run(hotFlowsExperiments, "code-after-collect")
-        assertEquals(LaneStatus.COMPLETED, afterCollect["cold"], "холодный collect кончился сам")
-        assertEquals(LaneStatus.CANCELLED, afterCollect["hot"], "горячий collect отменили")
-        val hot = run(hotFlowsExperiments, "cold-vs-hot")
-        assertEquals(LaneStatus.CANCELLED, hot["hot-2"])
-        assertEquals(LaneStatus.CANCELLED, hot["socket"], "сокет замолчал после ухода экранов")
-    }
-
-    @Test
-    fun bridgeExperimentsEndAsDescribed() {
-        // callback-flow и unsubscribe идут от настоящего потока «gps» — их проверяет BridgesTest
-        assertEquals(LaneStatus.FAILED, run(bridgesExperiments, "no-await-close")["map"])
-        assertEquals(LaneStatus.COMPLETED, run(bridgesExperiments, "channel-flow", step = 0)["refresh"], "сервер успел")
-        assertTrue("показываю 5 чатов с сервера" in log(bridgesExperiments, "channel-flow", step = 0))
-        assertEquals(
-            LaneStatus.CANCELLED,
-            run(bridgesExperiments, "channel-flow", step = 1)["refresh"],
-            "ушёл экран — ушёл refresh",
-        )
     }
 
     @Test
