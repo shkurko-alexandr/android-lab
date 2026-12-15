@@ -81,7 +81,7 @@ gradle/          libs.versions.toml — один каталог версий н�
 - «Исправлено» — только после того, как воспроизвёл сценарий владельца (его шаги, его данные через `run-as`).
 
 **Перед коммитом**
-- Формат и неиспользуемые импорты (Spotless, и в тестах), detekt, Android Lint и компиляция без предупреждений (`tools/check.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
+- Формат и неиспользуемые импорты (Spotless, и в тестах), detekt, Android Lint, компиляция без предупреждений и unit-тесты (`tools/check.sh`; хук `.githooks/pre-push` не пустит пуш с находками —
   в новом клоне подключить: `git config core.hooksPath .githooks`). Новое правило — по одному, с исправлением всех находок.
 - Правило, которое должно держаться всегда, — проверкой, а не текстом: тест, линтер или задача в `tools/check.sh`.
   Если автоматизировать нельзя — шагом в skill, который выполняется сам (авиарежим в `/to-device emulator`), а не памятью
@@ -104,7 +104,7 @@ cd coroutines                            # или compose; lab-kit провер�
 ./gradlew testDebugUnitTest              # все тесты курса и lab-kit
 ./gradlew spotlessApply                  # отформатировать код (ktlint, правила — .editorconfig)
 ./gradlew spotlessCheck                  # проверить формат — перед каждым коммитом
-../tools/check.sh                        # Spotless, detekt, Lint, сборка без предупреждений — оба курса и lab-kit; его же запускает pre-push
+../tools/check.sh                        # Spotless, detekt, Lint, сборка без предупреждений, тесты — оба курса и lab-kit; его же запускает pre-push
 ./gradlew :app:assembleDebug
 ANDROID_SERIAL=emulator-5554 ./gradlew :lab-kit:feedback:connectedDebugAndroidTest  # UI-тесты модуля
 ```
