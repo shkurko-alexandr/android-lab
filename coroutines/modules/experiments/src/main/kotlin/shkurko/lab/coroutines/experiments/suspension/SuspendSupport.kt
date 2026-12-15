@@ -49,7 +49,7 @@ private class ThreadCloud(private val tracer: Tracer) : Cloud {
         val found = id == CLOUD_PHOTO
         val worker = thread(name = "cloud-sdk") {
             try {
-                tracer.threadBusy("ждёт сервер") { Thread.sleep(if (found) CLOUD_LOAD_MS else CLOUD_ERROR_MS) }
+                tracer.threadSleep(if (found) CLOUD_LOAD_MS else CLOUD_ERROR_MS, "ждёт сервер")
                 if (found) {
                     tracer.logPlain("SDK: $id скачано — зову колбэк")
                     onDone(id)

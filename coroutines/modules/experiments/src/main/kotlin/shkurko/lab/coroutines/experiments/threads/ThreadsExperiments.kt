@@ -25,7 +25,7 @@ val threadsExperiments = ExperimentTopic("threads") {
                 plainThreads = true,
             ) {
                 logPlain("нажали «Открыть»")
-                threadBusy("Thread.sleep(2000)") { Thread.sleep(2000) }
+                threadSleep(2000)
                 logPlain("показываем снимок")
             },
 
@@ -40,7 +40,7 @@ val threadsExperiments = ExperimentTopic("threads") {
                 plainThreads = true,
             ) {
                 logPlain("main засыпает — коснись заголовка")
-                threadBusy("Thread.sleep(8000)") { Thread.sleep(8_000) }
+                threadSleep(8_000)
                 logPlain("проснулся: касания снова обрабатываются")
             },
 
@@ -58,7 +58,7 @@ val threadsExperiments = ExperimentTopic("threads") {
                 thread(name = "loader") {
                     repeat(3) { i ->
                         logPlain("запрос ${i + 1}: жду ответ")
-                        threadBusy("Thread.sleep(1000)") { Thread.sleep(1000) }
+                        threadSleep(1000)
                     }
                     logPlain("все три готовы")
                 }
@@ -101,7 +101,7 @@ val threadsExperiments = ExperimentTopic("threads") {
             ) {
                 logPlain("нажали «Загрузить»")
                 thread(name = "loader") {
-                    threadBusy("загрузка") { Thread.sleep(1000) }
+                    threadSleep(1000, "загрузка")
                     logPlain("загрузил снимок")
                     runOnUiThread {
                         logPlain("показываю снимок")

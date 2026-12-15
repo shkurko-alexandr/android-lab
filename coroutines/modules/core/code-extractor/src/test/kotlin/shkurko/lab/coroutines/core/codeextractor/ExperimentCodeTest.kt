@@ -251,9 +251,10 @@ class ExperimentCodeTest {
     }
 
     @Test
-    fun unwrapsThreadBusyOfPlainThreadExperiments() {
+    fun showsThreadWorkOfPlainThreadExperimentsAsPlainCalls() {
         val body = """
-            threadBusy("Thread.sleep") { Thread.sleep(2000) }
+            threadSleep(2000)
+            threadSleep(1_000, "загрузка")
             thread {
                 threadComputes("считает") {
                     compute(1000)
@@ -261,7 +262,10 @@ class ExperimentCodeTest {
             }
         """
 
-        assertEquals("Thread.sleep(2000)\nthread {\n    compute(1000)\n}", ExperimentCode.clean(body))
+        assertEquals(
+            "Thread.sleep(2000)\nThread.sleep(1_000)\nthread {\n    compute(1000)\n}",
+            ExperimentCode.clean(body),
+        )
     }
 
     @Test

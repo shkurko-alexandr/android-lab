@@ -213,6 +213,7 @@ object ExperimentCode {
                 line.replace(PAUSE) { "delay(${duration(it.groupValues[1].replace("_", "").toLong())})" }
                     .replace(PAUSE_VARIABLE, "delay($1)")
                     .replace(BLOCK, "Thread.sleep($1)")
+                    .replace(THREAD_SLEEP, "Thread.sleep($1)")
                     .replace(SUSPENDED_INLINE, "$1")
                     .replace("logPlain(", "log(")
                     .trimEnd()
@@ -276,6 +277,7 @@ object ExperimentCode {
     private val PAUSE = Regex("""\bpause\((\d[\d_]*)(?:, $STRING)?\)""")
     private val PAUSE_VARIABLE = Regex("""\bpause\(([a-z]\w*)(?:, $STRING)?\)""")
     private val BLOCK = Regex("""\bblockThread\((\d[\d_]*)(?:, $STRING)?\)""")
+    private val THREAD_SLEEP = Regex("""\bthreadSleep\((\d[\d_]*)(?:, $STRING)?\)""")
 
     // threadBusy, threadComputes — запись работы обычного потока (опыты без корутин): на вкладке виден только блок
     private val SUSPENDED_INLINE = Regex("""\b(?:suspended|blocking|threadBusy|threadComputes)\($STRING\) \{ (.*) \}""")

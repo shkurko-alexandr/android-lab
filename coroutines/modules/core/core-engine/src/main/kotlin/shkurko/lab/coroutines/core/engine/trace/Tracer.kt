@@ -32,8 +32,11 @@ import kotlinx.coroutines.yield
  * ```
  * Изучать внутренности этого файла НЕ обязательно. Но если интересно — тут используются
  * StateFlow (тема hotflows), invokeOnCompletion (тема structured) и Job.parent.
+ *
+ * [timeScale] — множитель длительностей «работы» ([pause], [blockThread], [cpuWork], [threadSleep]): тест опытов
+ * в настоящем времени ускоряет их; в подписях — исходные числа.
  */
-class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
+class Tracer(private val timeScale: Double = 1.0, private val clock: () -> Long = System::currentTimeMillis) {
 
     /** Всё, что знает трейсер. Экран подписывается на этот StateFlow и перерисовывается. */
     val snapshot: StateFlow<TraceSnapshot>
@@ -159,7 +162,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     // ---------------------------------------------------------------------------------------------
 
     /** То же, что `delay(ms)`, но на таймлайне видно состояние «приостановлена» (поток свободен). */
-    suspend fun pause(ms: Long, note: String = "delay($ms)"): Unit = suspended(note) { delay(ms) }
+    suspend fun pause(ms: Long, note: String = "delay($ms)"): Unit = suspended(note) { delay(scaled(ms)) }
 
     /**
      * Обернуть любую приостановку (await, join, receive…), чтобы она была видна на таймлайне.
@@ -179,7 +182,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
      */
     @Suppress("SleepInsteadOfDelay") // суть опыта: поток занят, а не корутина ждёт
     suspend fun blockThread(ms: Long, note: String = "Thread.sleep($ms)"): Unit = segment(SegmentKind.BLOCKED, note) {
-        Thread.sleep(ms)
+        Thread.sleep(scaled(ms))
     }
 
     /** Отрезок [kind] на время [block]; после — снова «работает», возможно, уже на другом потоке. */
@@ -203,7 +206,7 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     suspend fun cpuWork(ms: Long, cooperative: Boolean = false) {
         val job = laneJob()
         markThreadSwitch(job)
-        val end = System.nanoTime() + ms * 1_000_000
+        val end = System.nanoTime() + scaled(ms) * 1_000_000
         var x = 0L
         while (System.nanoTime() < end) {
             x += System.nanoTime() % 7
@@ -218,12 +221,23 @@ class Tracer(private val clock: () -> Long = System::currentTimeMillis) {
     @Volatile
     private var sink = 0L
 
+    private fun scaled(ms: Long): Long = (ms * timeScale).toLong()
+
     /**
      * Обычный поток (не корутина) ждёт в [block] — на дорожке потоков штриховка с подписью [label].
      * `tracer.threadBusy("ждёт сервер") { Thread.sleep(2000) }` — так видно поток старого API рядом с корутинами.
      * В опыте без корутин ось времени начинает первая такая работа (иначе её начинает [watch]).
      */
     fun <T> threadBusy(label: String, block: () -> T): T = threadSegment(label, SegmentKind.BLOCKED, block)
+
+    /**
+     * Обычный поток спит [ms] — [threadBusy] с `Thread.sleep` внутри, длительность через [timeScale].
+     * На вкладке «Код» — `Thread.sleep(ms)`.
+     */
+    fun threadSleep(
+        ms: Long,
+        label: String = "Thread.sleep($ms)",
+    ): Unit = threadBusy(label) { Thread.sleep(scaled(ms)) }
 
     /** Обычный поток считает в [block] — сплошная полоса: поток занят работой, а не ожиданием. */
     fun <T> threadComputes(label: String, block: () -> T): T = threadSegment(label, SegmentKind.RUNNING, block)

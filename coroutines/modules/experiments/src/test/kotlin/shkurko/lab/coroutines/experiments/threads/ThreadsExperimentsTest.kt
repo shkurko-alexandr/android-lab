@@ -1,19 +1,18 @@
 package shkurko.lab.coroutines.experiments.threads
 
 import java.util.concurrent.Executor
-import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
 import shkurko.lab.coroutines.core.engine.trace.Tracer
 import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
+import shkurko.lab.coroutines.experiments.testutil.fastTracer
 
 /**
  * Опыты на обычных потоках: в виртуальном времени (`ExperimentRunOfTopicsTest`) их не прогнать — там корутины,
@@ -22,14 +21,13 @@ import shkurko.lab.coroutines.core.engine.trace.isThreadWorkBusy
 class ThreadsExperimentsTest {
 
     @Test
-    @Timeout(180, unit = TimeUnit.SECONDS)
     @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
         val previous = uiThread
         uiThread = Executor { it.run() } // в JVM нет главного Looper
         try {
             val runs = threadsExperiments.experimentTitles.keys.mapIndexed { index, id ->
-                val tracer = Tracer()
+                val tracer = fastTracer()
                 val experiment = threadsExperiments.experiments(ExperimentEnv(CoroutineScope(Job()), tracer))[index]
                 Run(id, experiment, tracer)
             }
@@ -67,8 +65,9 @@ class ThreadsExperimentsTest {
     }
 
     private companion object {
-        // ANR вживую — 8s сна на главном потоке; запас — на занятый эмулятором CPU, ждём только пока опыт идёт
-        const val MAX_MS = 60_000L
+        // Самый долгий — ANR, 8s сна на main, с fastTracer — 0,8s. Меньше общего таймаута JUnit (5 s): зависший опыт
+        // назван по имени; ждём, только пока опыт идёт
+        const val MAX_MS = 4_000L
         const val POLL_MS = 20L
     }
 }

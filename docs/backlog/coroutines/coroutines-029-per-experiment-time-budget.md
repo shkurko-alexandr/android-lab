@@ -36,3 +36,14 @@
   на вкладке «Код» как `Thread.sleep(8000)` (как уже делает с `blockThread`, `ExperimentCodeTest`).
 - Проверить, что масштаб не трогает виртуальное время: геометрия таймлайна (окна, засечки) считается от реальных длин.
 - Итог: оба класса укладываются в общий таймаут JUnit (5 с, `JUnit5.kt`) — явные `@Timeout` и предел 60 с убрать.
+
+### Сделано 2026-12-15
+- `Tracer(timeScale)`: множитель для `pause`, `blockThread`, `cpuWork`, `threadSleep`; `threadSleep(ms)` на вкладке «Код» —
+  `Thread.sleep(ms)`. `ThreadsExperimentsTest` — с `fastTracer()` (0,1): 8,1 → 2,1 с, без `@Timeout`.
+- Замер `ExperimentRunOfTopicsTest` (7,4 с прогон, 5,1 с геометрия): ≈5 с — опыты, блокирующие main настоящим временем
+  (`sleep-freezes-main`, `suspend-not-background`, `run-blocking`), остальное — хвост опытов на настоящих потоках;
+  `runTest` в опытах `testing` на подменённом Main крутит общий планировщик всех опытов.
+- Сверка логов при 1 и 0,1 в нынешнем `runAll` разошлась (`broken-tree`, `global-scope`, `blocking-cancel`): шаги идут
+  в виртуальном времени (2 с между нажатиями мгновенно), а потоки — в настоящем. Ускорять `REAL_THREADS` можно только
+  в отдельном классе, где и шаги, и main идут по настоящим часам — это первый пункт «Сделать».
+- `structured.global-scope` (GlobalScope на Default) нет в `REAL_THREADS` — добавить при выносе.
