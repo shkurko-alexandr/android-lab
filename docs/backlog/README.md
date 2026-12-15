@@ -108,6 +108,7 @@ RICE не берём: Reach (сколько людей затронет) у уч
 
 Ждут условия:
 - [Урок про Deadlock и Starvation — из убранных «Основ»](coroutines/coroutines-025-deadlock-starvation-lesson.md) — после разбора `coroutines-024` · Уроки
+- [Итоги опытов в тесте — таблицей «опыт · шаг · дорожка → чем кончилась»](coroutines/coroutines-078-experiment-outcomes-table.md) — после coroutines-029 (множитель времени опытов) · Техдолг
 
 ## Compose Lab — `compose/`
 
