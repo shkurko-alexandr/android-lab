@@ -10,6 +10,7 @@
 6. Мёртвый код тестов: помощник в src/test, имя которого больше нигде не встречается.
 7. Копипаст помощников: одно имя объявлено в тестах нескольких модулей.
 8. Код приложения ради тестов: объявление в src/main, на которое ссылаются только тесты; @VisibleForTesting.
+Содержимое \"\"\"…\"\"\" не читается: там код-образец для разбора, а не тесты; скобки в строках не считаются.
 
 Запуск из корня репозитория: python3 .claude/skills/review-test/scan.py [область: coroutines | lab-kit/feedback | …]
 """
@@ -42,15 +43,29 @@ def files(area):
     return out
 
 
+RAW_STRING = re.compile(r'"""(.*?)"""', re.S)
+
+
+def blank_raw_strings(text):
+    """Код внутри \"\"\"…\"\"\" — входные данные теста, а не тест: вырезать, сохранив номера строк."""
+    return RAW_STRING.sub(lambda m: '"""' + re.sub(r"[^\n]", " ", m.group(1)) + '"""', text)
+
+
+STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"')
+
+
 def body(text, start):
-    """Тело функции: от `{` до парной `}`; у `= выражение` без `{` в строке — до пустой строки."""
+    """Тело функции: от `{` до парной `}`; у `= выражение` без `{` в строке — до пустой строки.
+    Скобки внутри строк («removeSuffix(" {")») не считаются."""
+    original = text
+    text = text[:start] + STRING.sub(lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', text[start:])
     eq = text.find("=", start)
     brace = text.find("{", start)
     if eq != -1 and (brace == -1 or eq < brace):
         line_end = text.find("\n", eq)
         if brace == -1 or brace > line_end:
             end = text.find("\n\n", eq)
-            return text[eq:end if end != -1 else len(text)]
+            return original[eq:end if end != -1 else len(text)]
     depth = 0
     for i in range(brace, len(text)):
         if text[i] == "{":
@@ -58,8 +73,8 @@ def body(text, start):
         elif text[i] == "}":
             depth -= 1
             if depth == 0:
-                return text[brace:i + 1]
-    return text[brace:]
+                return original[brace:i + 1]
+    return original[brace:]
 
 
 def line_of(text, pos):
@@ -84,7 +99,7 @@ def act_blocks(code):
 def main():
     area = sys.argv[1] if len(sys.argv) > 1 else ""
     all_files = files("")
-    texts = {f: open(f, encoding="utf-8").read() for f in all_files}
+    texts = {f: blank_raw_strings(open(f, encoding="utf-8").read()) for f in all_files}
     scope = [f for f in all_files if not area or f.startswith(area)]
     tests = [f for f in scope if any(d in f for d in TEST_DIRS)]
     report = defaultdict(list)
