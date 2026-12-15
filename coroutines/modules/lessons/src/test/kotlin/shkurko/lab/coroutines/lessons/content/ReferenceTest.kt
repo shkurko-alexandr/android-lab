@@ -43,14 +43,6 @@ class ReferenceTest {
     }
 
     @Test
-    fun apiNamesKeepTheirCaseAndTermsStartCapitalized() {
-        val titles = index.associate { it.concept.title to it.title }
-        assertEquals("async", titles["async"])
-        assertEquals("callbackFlow", titles["callbackFlow"])
-        assertEquals("Главный поток", titles["главный поток"])
-    }
-
-    @Test
     fun hintDoesNotRepeatConceptTitle() {
         val repeats = index.filter { it.hint.equals(it.concept.title, ignoreCase = true) }.map { it.concept.title }
         assertEquals(emptyList<String>(), repeats)

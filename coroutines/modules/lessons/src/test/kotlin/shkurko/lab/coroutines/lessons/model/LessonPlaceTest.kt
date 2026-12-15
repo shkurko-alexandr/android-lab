@@ -6,8 +6,9 @@ import org.junit.jupiter.api.Test
 import shkurko.lab.coroutines.core.engine.progress.ExperimentKey
 import shkurko.lab.coroutines.core.engine.progress.INTRO_STEP
 import shkurko.lab.coroutines.core.engine.progress.Progress
-import shkurko.lab.coroutines.experiments.threads.threadsExperiments
-import shkurko.lab.kit.theory.TheoryCard
+import shkurko.lab.coroutines.lessons.testutil.testCard
+import shkurko.lab.coroutines.lessons.testutil.testExperiment
+import shkurko.lab.coroutines.lessons.testutil.testLesson
 
 /** «Продолжить» на главном: куда ведёт плашка уроков и когда её нет. */
 class LessonPlaceTest {
@@ -15,23 +16,8 @@ class LessonPlaceTest {
     private val lessons = (1..3).map(::lesson)
 
     /** Шаги урока: 0 — карточка, 1 — опыт, 2 — карточка, 3 — «проверь себя». */
-    private fun lesson(number: Int) = Lesson(
-        number = number,
-        id = "lesson-$number",
-        title = "Урок $number",
-        question = "",
-        goal = "",
-        introduces = emptyList(),
-        steps = listOf(
-            card("c0"),
-            LessonStep.Experiment(topic = threadsExperiments, id = "main-freeze"),
-            card("c2"),
-            card("c3", question = "Что будет?"),
-        ),
-    )
-
-    private fun card(id: String, question: String? = null) =
-        LessonStep.Card(TheoryCard(id, id, subtitle = null, definition = "", question = question))
+    private fun lesson(number: Int) =
+        testLesson(number, testCard("c0"), testExperiment(), testCard("c2"), testCard("c3", question = "Что будет?"))
 
     private fun steps(lesson: Int, vararg steps: Int) =
         steps.map { ExperimentKey(lesson, lessons[lesson - 1].stepIds[it]) }
