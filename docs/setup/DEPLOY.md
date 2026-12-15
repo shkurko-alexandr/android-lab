@@ -14,7 +14,7 @@ data/<курс>/config/config.json   конфиг курса: откуда пр�
 data/<курс>/debug/            debug-сборка для телефона владельца, выкладывается по флагу (подпись debug-ключом
   <курс>-lab-latest-debug.apk этого Mac: release поверх debug не встанет, и наоборот)
   <курс>-lab-latest-debug.update
-data/<курс>/feedback/         таблица отзывов (docs/setup/FEEDBACK.md; перенос в папку адрес скрипта не меняет)
+data/<курс>/feedback/         таблица отзывов (docs/setup/FEEDBACK.md)
 ```
 Id папок — в `<курс>/local.properties`: `config.folder` (зашит в APK), `config.updates.release` → `courses/<курс>`,
 `config.updates.debug` → `data/<курс>/debug`.
@@ -35,7 +35,7 @@ Id папок — в `<курс>/local.properties`: `config.folder` (зашит 
 Это для работы «без кабеля»: телефон владельца подхватит сборку при старте или по тапу на версию.
 
 В git после деплоя появляется тег `<курс>/vX.Y.Z` на выложенном коммите:
-`git log coroutines/v0.14.0..coroutines/v0.15.0` — что вошло в версию (до 0.13.0 включительно теги — `vX.Y.Z`).
+`git log coroutines/v0.14.0..coroutines/v0.15.0` — что вошло в версию.
 Скрипт кладёт файлы в папку, которую называет `deploy.py` (`folderId`), поэтому он один на все курсы:
 `deploy.url` — в `local.properties` каждого курса, `deploy.py --course <курс>` берёт его оттуда.
 
@@ -135,9 +135,8 @@ function reply(value) {
 
 ## Подпись
 
-Release-сборка подписана ключом `~/.android/android-lab-release.jks` (с 2026-10-21, «Android Lab»; пароли — `release.*`
-в `local.properties`), один на все курсы.
-До Coroutines Lab 0.14.0 был другой ключ (`coroutines-lab-release-old.jks`): старую версию перед 0.14.0 нужно удалить.
+Release-сборка подписана ключом `~/.android/android-lab-release.jks` (пароли — `release.*` в `local.properties`),
+один на все курсы.
 **Сохрани копию ключа и паролей**: без них новые версии не встанут поверх уже установленных у знакомых.
 
 APK с другой подписью (например, debug-сборка из Android Studio) поверх релизной не установится —

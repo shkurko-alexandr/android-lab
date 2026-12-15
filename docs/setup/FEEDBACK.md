@@ -5,7 +5,6 @@
 и уходят, когда появится связь. Адрес таблицы не задан — очередь только копится; достать её можно лишь
 через `run-as` (`files/feedback_outbox.csv`, все отзывы — `files/feedback_history.csv`), формат — как в таблице.
 
-
 У каждого курса своя таблица и свой скрипт (шаги ниже — на курс): адреса — в `<курс>/local.properties`,
 читать — `read_feedback.py --course <курс>`. Так отзывы курсов не смешиваются, а колонки и скрипт одинаковые.
 
@@ -33,13 +32,11 @@
 показанные строки на `archive` (служебное поле `_action=archive`, ключи строк — `timestamp|installId`).
 Значения пишутся по заголовкам, а не по порядку; поле без столбца скрипт добавит справа — новое поле отзыва
 не требует правки скрипта. Порядок колонок нового листа присылает приложение (`_columns` = `Feedback.COLUMNS`).
-Поля на `_` в таблицу не пишутся; `_sheet` от сборок, где лист выбирало приложение, скрипт не слушает —
-их отзывы тоже идут на `inbox`.
+Поля на `_` в таблицу не пишутся.
 
 ```js
 const INBOX = 'inbox';
 const ARCHIVE = 'archive';
-const REVIEW_USER = 'review'; // отметка «разобрано до сюда» на старых листах — её убирает migrate()
 
 function doPost(e) {
   const lock = LockService.getScriptLock(); // два запроса одновременно не перепишут одну строку
@@ -74,30 +71,6 @@ function archive(keys) {
     j = k - 1;
   }
   return String(picked.length);
-}
-
-/**
- * Один раз при переходе на inbox и archive: разложить старые листы по версиям (theory-0.46.X, 0.17.X…)
- * и удалить их. Строки выше последней отметки «разобрано» — на archive, ниже — на inbox.
- * Запускать из редактора: выбрать migrate → «Выполнить».
- */
-function migrate() {
-  const book = SpreadsheetApp.getActiveSpreadsheet();
-  // новые листы стоят первыми — идём от старых, чтобы в архиве строки шли по времени
-  const old = book.getSheets().filter(s => s.getName() !== INBOX && s.getName() !== ARCHIVE).reverse();
-  old.forEach(s => {
-    const table = read(s);
-    table.rows.forEach(r => { r.kind = r.kind || 'theory'; }); // листы до 0.18 — только теория, колонки kind нет
-    const last = table.rows.map(r => r.user).lastIndexOf(REVIEW_USER);
-    const notMark = r => r.user !== REVIEW_USER;
-    const done = table.rows.slice(0, last + 1).filter(notMark);
-    const fresh = table.rows.slice(last + 1).filter(notMark);
-    const fields = table.header.concat(table.header.indexOf('kind') < 0 ? ['kind'] : []);
-    append(sheet(ARCHIVE), done, fields);
-    append(sheet(INBOX, 0), fresh, fields);
-    Logger.log(s.getName() + ': в архив ' + done.length + ', в inbox ' + fresh.length);
-    book.deleteSheet(s);
-  });
 }
 
 /** Лист по имени; нет — создать: на месте index или последним. */
@@ -136,15 +109,6 @@ function text(s) {
 
 `inbox` стоит первым листом — свежие отзывы видны сразу при открытии таблицы.
 
-### Переход со старых листов (один раз на таблицу курса)
-
-Раньше лист выбирало приложение: `theory-0.46.X`, `experiments-0.43.X`, а «разобрано» отмечала строка
-`user = review`. Переход:
-1. **Расширения → Apps Script**: заменить код на новый, сохранить.
-2. **Начать развёртывание → Управление развёртываниями → Изменить → Новая версия** — адрес `/exec` тот же.
-3. В редакторе выбрать функцию `migrate` → **Выполнить**; в журнале — сколько строк с какого листа куда ушло.
-4. Проверить: `python3 .claude/skills/read-feedback/read_feedback.py --course <курс>` — новые отзывы.
-
 ## Чтение отзывов (для Claude, skill `read-feedback`)
 
 Таблица открыта по ссылке на чтение — так Claude скачивает её CSV-выгрузкой, без изменений в скрипте.
@@ -178,10 +142,10 @@ function text(s) {
 | appVersion | версия приложения |
 | user, installId | имя (если ввели) и случайный id установки |
 | device, android | модель телефона и версия Android |
-| kind | о чём отзыв: `theory` — карточка «На практике», `lessons` — шаг урока (с 2026-12-11); до того — `experiments`, опыт темы опытов |
+| kind | о чём отзыв: `theory` — карточка «На практике», `lessons` — шаг урока |
 | part, topic, cardId | коды раздела (`basics`), темы (`cancellation`) и карточки (`launch-vs-async`). У шага урока — `lessons`, код урока и ключ шага: `card:<код>`, код опыта (`doorbell`) или `intro` — стартовый экран |
 | comment | комментарий |
-| cardText | текст карточки в момент отзыва (с 0.12.0): карточку могли переписать, а отзыв о старом тексте. У опыта — заголовок и вкладка «Код» |
+| cardText | текст карточки в момент отзыва: карточку могли переписать, а отзыв о старом тексте. У опыта — заголовок и вкладка «Код» |
 | textRating, analogyRating, codeRating | оценки 1–5 текста, аналогии и кода, каждая по желанию; пусто — не оценили или кода нет. У опыта текст — его описание, аналогии нет |
 | traceRating | оценка 1–5 таймлайна и лога — только у опыта CRL |
 

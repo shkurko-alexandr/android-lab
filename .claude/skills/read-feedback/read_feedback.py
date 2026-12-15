@@ -31,8 +31,6 @@ import lab_env  # noqa: E402 — общее для скриптов: курсы,
 COURSE = "coroutines"  # меняется по --course
 INBOX = "inbox"
 TEST_USERS = {"Claude"}  # тестовые строки проверки: в сводку не берём, в архив уносим
-# Отметка «разобрано до сюда» старой схемы (лист на версию): есть на inbox — значит, migrate() ещё не запускали
-REVIEW_USER = "review"
 
 
 def local_properties():
@@ -104,9 +102,6 @@ def main():
     text = pathlib.Path(args.csv).read_text() if args.csv else fetch_csv(args.sheet)
     rows = list(csv.DictReader(io.StringIO(text)))
     if not args.csv:
-        # Нет такого листа — Google молча отдаёт первый; старые листы узнаём по отметкам «разобрано»
-        if any(r.get("user") == REVIEW_USER for r in rows):
-            sys.exit(f"Листа {args.sheet} нет — в таблице старые листы по версиям: запусти migrate() (docs/setup/FEEDBACK.md)")
         print(f"Лист {args.sheet}")
     tests = [r for r in rows if r.get("user") in TEST_USERS]
     rows = [r for r in rows if r.get("user") not in TEST_USERS]
