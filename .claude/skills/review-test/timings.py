@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Время unit-тестов по отчётам JUnit (build/test-results) — после прогона `./gradlew testDebugUnitTest --rerun`.
 
+Отчёты Android-модулей — в test-results/test<Вариант>UnitTest/, JVM-модулей (lab.kotlin.library) — в test-results/test/.
+Если у модуля два набора (модуль сменил тип), берётся свежий.
 Печатает: время по модулям, самые долгие классы и тесты, тесты ближе к пределу 5 s, чем на запас ×3
 (docs/code/TESTING.md, раздел 3). Время — из XML, это время тестов без сборки и запуска Gradle.
 Запуск из корня репозитория: python3 .claude/skills/review-test/timings.py [область: coroutines | lab-kit | compose]
@@ -15,10 +17,31 @@ SLOW_S = LIMIT_S / 3  # запас ×3 — правило TESTING.md
 TOP = 12
 
 
+def fresh_reports(area):
+    """XML-отчёты unit-тестов; у модуля с несколькими наборами — только самый свежий набор."""
+    pattern = f"{area or '*'}/**/build/test-results/test*/*.xml"
+    sets = {}
+    for f in glob.glob(pattern, recursive=True):
+        report_dir = os.path.dirname(f)
+        name = os.path.basename(report_dir)
+        if name == "test" or name.endswith("UnitTest"):
+            sets.setdefault(report_dir, []).append(f)
+    by_module = {}
+    for report_dir, files in sets.items():
+        module = report_dir.split("/build/test-results/")[0]
+        by_module.setdefault(module, []).append((max(os.path.getmtime(f) for f in files), report_dir, files))
+    result = []
+    for module, found in by_module.items():
+        found.sort(reverse=True)
+        for _, stale, _ in found[1:]:
+            print(f"! {module}: старый набор отчётов {os.path.basename(stale)}/ пропущен")
+        result += found[0][2]
+    return result
+
+
 def main():
     area = sys.argv[1] if len(sys.argv) > 1 else ""
-    pattern = f"{area or '*'}/**/build/test-results/test*UnitTest/*.xml"
-    files = [f for f in glob.glob(pattern, recursive=True) if "/androidTest" not in f]
+    files = fresh_reports(area)
     if not files:
         sys.exit("нет отчётов: сначала ./gradlew testDebugUnitTest --rerun в папке курса")
     modules, classes, tests = {}, [], []

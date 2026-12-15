@@ -27,6 +27,8 @@ context: fork
 ```bash
 source tools/env.sh                                  # JAVA_HOME
 (cd coroutines && time ./gradlew testDebugUnitTest --rerun -q); (cd compose && ./gradlew testDebugUnitTest --rerun -q)
+# JVM-модули: --rerun у testDebugUnitTest их задачу test не перезапускает
+(cd coroutines && ./gradlew :code-extractor:test :lab-kit:config:test --rerun -q)
 python3 .claude/skills/review-test/timings.py      # время: модули, долгие классы и тесты, у предела 5 s
 python3 .claude/skills/review-test/scan.py [область] # без проверки, несколько Act, логика, имена, мёртвое, код для тестов
 python3 .claude/skills/review-test/deps.py          # тестовые зависимости: у нас и последняя стабильная, неиспользуемые
