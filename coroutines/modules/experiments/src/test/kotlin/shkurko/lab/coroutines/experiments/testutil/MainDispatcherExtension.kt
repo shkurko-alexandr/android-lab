@@ -13,7 +13,7 @@ import org.junit.jupiter.api.extension.ExtensionContext
 /**
  * В unit-тестах нет Android main-потока → Dispatchers.Main недоступен.
  * Расширение JUnit 5 подменяет его тестовым диспетчером на время каждого теста
- * (понадобится для ViewModel, тема lifecycle):
+ * (так же — для ViewModel; пример — ExperimentRunOfTopicsTest):
  *
  *   @JvmField @RegisterExtension
  *   val main = MainDispatcherExtension()

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import org.junit.jupiter.api.extension.RegisterExtension
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.ExperimentTopic
@@ -37,6 +38,7 @@ import shkurko.lab.coroutines.experiments.builders.buildersExperiments
 import shkurko.lab.coroutines.experiments.exceptions.exceptionsExperiments
 import shkurko.lab.coroutines.experiments.flowerrors.flowErrorsExperiments
 import shkurko.lab.coroutines.experiments.structured.structuredExperiments
+import shkurko.lab.coroutines.experiments.testutil.MainDispatcherExtension
 import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 
 /**
@@ -46,6 +48,11 @@ import shkurko.lab.coroutines.experiments.threads.threadsExperiments
 class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
 
     override val runs: List<RunResult> get() = allRuns
+
+    /** Dispatchers.Main в опытах на виртуальном времени — на том же планировщике, что и прогон. */
+    @JvmField
+    @RegisterExtension
+    val main = MainDispatcherExtension(StandardTestDispatcher())
 
     override val endlessHint = "не кончаются в виртуальном времени — бесконечные или на настоящих потоках " +
         "(тогда — в REAL_THREADS)"
@@ -286,21 +293,17 @@ class ExperimentRunOfTopicsTest : ExperimentRunChecks() {
     private fun virtualLanes(topic: ExperimentTopic, experimentId: String, step: Int): List<Lane> =
         virtualSnapshot(topic, experimentId, step).lanes
 
+    /** Время трейсера — от его первого события: прогоны в одном тесте делят планировщик [main], но не время. */
     private fun virtualSnapshot(topic: ExperimentTopic, experimentId: String, step: Int): TraceSnapshot {
-        val test = TestScope(StandardTestDispatcher())
-        Dispatchers.setMain(StandardTestDispatcher(test.testScheduler))
-        try {
-            val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
-            val tracer = Tracer { test.testScheduler.currentTime }
-            topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps[step].run()
-            test.advanceTimeBy(60_000)
-            test.runCurrent()
-            val snapshot = tracer.snapshot.value
-            scope.cancel()
-            return snapshot
-        } finally {
-            Dispatchers.resetMain()
-        }
+        val test = TestScope(main.dispatcher)
+        val scope = CoroutineScope(test.coroutineContext + SupervisorJob() + CoroutineExceptionHandler { _, _ -> })
+        val tracer = Tracer { test.testScheduler.currentTime }
+        topic.experiments(screenEnv(scope, tracer)).first { it.id == experimentId }.steps[step].run()
+        test.advanceTimeBy(60_000)
+        test.runCurrent()
+        val snapshot = tracer.snapshot.value
+        scope.cancel()
+        return snapshot
     }
 
     @Test
