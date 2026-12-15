@@ -1,12 +1,14 @@
 package shkurko.lab.coroutines.experiments.threads
 
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.model.TimelineLanes
@@ -21,6 +23,7 @@ import shkurko.lab.coroutines.experiments.testutil.fastTracer
 class ThreadsExperimentsTest {
 
     @Test
+    @Timeout(5, unit = TimeUnit.SECONDS) // Thread.sleep опытов не ускоряется — прогон ~2,2s, выше общего предела 3 s
     @Suppress("ForbiddenMethodCall") // обычные потоки и Thread.sleep: ждём конца опыта по настоящим часам
     fun everyExperimentRunsOnPlainThreadsShowsThemAndEndsBySelf() {
         val previous = uiThread

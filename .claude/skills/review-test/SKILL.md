@@ -29,7 +29,7 @@ source tools/env.sh                                  # JAVA_HOME
 (cd coroutines && time ./gradlew testDebugUnitTest --rerun -q); (cd compose && ./gradlew testDebugUnitTest --rerun -q)
 # JVM-модули: --rerun у testDebugUnitTest их задачу test не перезапускает
 (cd coroutines && ./gradlew :code-extractor:test :lab-kit:config:test --rerun -q)
-python3 .claude/skills/review-test/timings.py      # время: модули, долгие классы и тесты, у предела 5 s
+python3 .claude/skills/review-test/timings.py      # время: модули, долгие классы и тесты, у предела 3 s
 python3 .claude/skills/review-test/scan.py [область] # без проверки, несколько Act, логика, имена, мёртвое, код для тестов
 python3 .claude/skills/review-test/deps.py          # тестовые зависимости: у нас и последняя стабильная, неиспользуемые
 ```
@@ -65,7 +65,7 @@ python3 .claude/skills/review-test/deps.py          # тестовые зави�
 вручную — параметры по умолчанию, которые меняют только тесты (`grep` по вызовам), `internal` в lab-kit,
 который зовут только тесты курса.
 
-**Время прогона:** курс — минуты, один тест — меньше трети предела 5 s. Долгий класс — почему: настоящие потоки
+**Время прогона:** курс — минуты, один тест — в пределе 3 s с запасом ×1,5. Долгий класс — почему: настоящие потоки
 (нужны ли), большой множитель времени, повторная сборка одного и того же в каждом тесте (кэш на класс).
 Отдельно — время Gradle вокруг тестов (`time` всего прогона минус сумма из `timings.py`).
 
@@ -86,7 +86,7 @@ python3 .claude/skills/review-test/deps.py          # тестовые зави�
 - detekt по тестам (`build-logic/detekt-test.yml`) — запрет вызова или конструкции (как `Thread.sleep`);
 - тест-страж по исходникам (как `PackageRulesTest`) — «каждый тест с проверкой», «нет `@Disabled` без ссылки на задачу»,
   «имя теста не `test…`»;
-- `tools/check.sh` — время: тест дольше трети предела или курс дольше порога (по `timings.py`);
+- предел JUnit (`build-logic/.../JUnit5.kt`) — время одного теста; `tools/check.sh` — курс дольше порога (по `timings.py`);
 - регулярная задача (`/schedule`) — свежесть зависимостей: сеть в pre-push не тащить;
 - этот skill — то, что автоматизировать нельзя (AAA по смыслу, понятность), строкой в его разделе 2.
 Своё правило — по одному, с исправлением всех находок; проверку, которую не сделали сразу, — задачей в бэклог.

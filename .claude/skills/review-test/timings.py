@@ -3,7 +3,7 @@
 
 Отчёты Android-модулей — в test-results/test<Вариант>UnitTest/, JVM-модулей (lab.kotlin.library) — в test-results/test/.
 Если у модуля два набора (модуль сменил тип), берётся свежий.
-Печатает: время по модулям, самые долгие классы и тесты, тесты ближе к пределу 5 s, чем на запас ×3
+Печатает: время по модулям, самые долгие классы и тесты, тесты ближе к пределу 3 s, чем на запас ×1,5
 (docs/code/TESTING.md, раздел 3). Время — из XML, это время тестов без сборки и запуска Gradle.
 Запуск из корня репозитория: python3 .claude/skills/review-test/timings.py [область: coroutines | lab-kit | compose]
 """
@@ -12,8 +12,8 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-LIMIT_S = 5.0  # junit.jupiter.execution.timeout.default
-SLOW_S = LIMIT_S / 3  # запас ×3 — правило TESTING.md
+LIMIT_S = 3.0  # junit.jupiter.execution.timeout.default
+SLOW_S = LIMIT_S / 1.5  # запас ×1,5 — правило TESTING.md
 TOP = 12
 
 
@@ -73,7 +73,7 @@ def main():
     for t, name in sorted(tests, reverse=True)[:TOP]:
         print(f"  {t:6.2f}  {name}")
     slow = [x for x in tests if x[0] > SLOW_S]
-    print(f"\nДольше {SLOW_S:.1f} s (запас до предела {LIMIT_S:.0f} s меньше ×3): {len(slow)}")
+    print(f"\nДольше {SLOW_S:.1f} s (запас до предела {LIMIT_S:.0f} s меньше ×1,5): {len(slow)}")
     for t, name in sorted(slow, reverse=True):
         print(f"  {t:6.2f}  {name}")
 

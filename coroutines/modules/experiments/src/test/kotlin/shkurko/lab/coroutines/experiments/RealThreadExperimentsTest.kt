@@ -1,5 +1,6 @@
 package shkurko.lab.coroutines.experiments
 
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -9,6 +10,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import shkurko.lab.coroutines.core.engine.model.Experiment
 import shkurko.lab.coroutines.core.engine.model.ExperimentEnv
 import shkurko.lab.coroutines.core.engine.trace.Tracer
@@ -23,6 +25,7 @@ import shkurko.lab.coroutines.experiments.testutil.fastTracer
  * у каждого опыта свой поток main, шаги нажимаются с паузой, работа ускорена в 1 / [TEST_TIME_SCALE] раз
  * ([fastTracer]). Опыты идут разом: прогон — как самый долгий.
  */
+@Timeout(5, unit = TimeUnit.SECONDS) // секунды в коде урока не ускоряются — прогон ~2,5s, выше общего предела 3 s
 class RealThreadExperimentsTest : ExperimentRunChecks() {
 
     override val runs: List<RunResult> get() = allRuns
@@ -43,6 +46,7 @@ class RealThreadExperimentsTest : ExperimentRunChecks() {
 }
 
 /** Опыты, которые на телефоне идут одни и в тесте — тоже ([SOLO]): прогон отдельным классом, со своим таймаутом. */
+@Timeout(5, unit = TimeUnit.SECONDS) // как у RealThreadExperimentsTest
 class SoloExperimentsTest : ExperimentRunChecks() {
 
     override val runs: List<RunResult> get() = allRuns
@@ -62,7 +66,7 @@ private val SOLO = setOf("suspension.threads-1000")
 
 /**
  * Сколько ждать прогон. Прогон идёт ~2,5s: секунды в коде урока (`Thread.sleep`, `delay` вне трейсера, IO в runTest)
- * не ускоряются. Меньше общего таймаута JUnit (5 s): зависший опыт назван по имени.
+ * не ускоряются. Меньше @Timeout классов (5 s): зависший опыт назван по имени.
  */
 private const val ENDLESS_AFTER_MS = 4_000L
 
