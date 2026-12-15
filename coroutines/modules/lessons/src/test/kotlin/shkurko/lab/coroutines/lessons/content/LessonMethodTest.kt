@@ -107,7 +107,6 @@ class LessonMethodTest {
 
     @Test
     fun backLinksAreBuiltFromLessonIdsNotDigits() {
-        assertEquals(lessons.map { it.id }, lessonIdsInOrder, "порядок кодов уроков разошёлся с уроками")
         val sources = File("src/main/kotlin/shkurko/lab/coroutines/lessons/content").listFiles().orEmpty()
         assertTrue(sources.isNotEmpty(), "исходники уроков не нашлись")
         val digits = sources

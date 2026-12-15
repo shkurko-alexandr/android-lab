@@ -100,6 +100,3 @@ internal fun lesson(
 /** Номер урока по его коду. */
 internal fun lessonNumber(id: String): Int =
     (lessonOrder.indexOf(id) + 1).also { check(it > 0) { "нет урока $id" } }
-
-/** Коды уроков по порядку — для сверки с [lessons] в тесте. */
-internal val lessonIdsInOrder: List<String> get() = lessonOrder
