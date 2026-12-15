@@ -33,9 +33,9 @@ class UpdateMetaTest {
     }
 
     @Test
-    fun oldFileWithoutBuildNumberGivesZeroNotError() {
-        val old = text.lines().filterNot { it.startsWith("buildNumber") }.joinToString("\n")
-        assertEquals(0, UpdateMeta.parse(old)?.buildNumber)
+    fun fileWithoutBuildNumberGivesZeroSoNumberIsNotShown() {
+        val without = text.lines().filterNot { it.startsWith("buildNumber") }.joinToString("\n")
+        assertEquals(0, UpdateMeta.parse(without)?.buildNumber)
     }
 
     @Test

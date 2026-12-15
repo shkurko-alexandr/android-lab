@@ -14,8 +14,7 @@ class ExperimentProgressTest {
     private fun progress(vararg stored: String) = ExperimentProgress(load = { stored.toSet() }, save = { saved = it })
 
     @Test
-    fun storedLinesOfOldVersionsAreReadAsIs() {
-        // строки «тема/id» и «тема/id#шаг» на телефоне — с прошлых версий: формат не менялся
+    fun storedLinesAreReadAndGarbageIsSkipped() {
         val read = progress("1/a", "2/b#0", "мусор").progress.value
         assertEquals(setOf(ExperimentKey(1, "a")), read.ran)
         assertEquals(mapOf(ExperimentKey(2, "b") to setOf(0)), read.steps)

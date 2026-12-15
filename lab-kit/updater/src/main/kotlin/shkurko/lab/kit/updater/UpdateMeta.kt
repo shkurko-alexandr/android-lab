@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
  * - что нового — раздел CHANGELOG этой версии
  * ```
  * [buildTime] — секунды с 1970 года: по нему решаем, новее ли сборка ([UpdatePolicy.isNewer]).
- * [buildNumber] — номер сборки (число коммитов) для показа; в старых файлах его нет — 0.
+ * [buildNumber] — номер сборки (число коммитов) для показа; нет в файле — 0, номер не показываем.
  * [notes] — всё после строки `---`: что нового в версии (разметка CHANGELOG), показывает [notesText].
  */
 data class UpdateMeta(
