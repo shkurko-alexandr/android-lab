@@ -25,7 +25,7 @@ context: fork
 ## 1. Сначала числа
 Скрипты — из корня репозитория; каждая строка их вывода — кандидат, подтвердить чтением.
 ```bash
-export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+source tools/env.sh                                  # JAVA_HOME
 (cd coroutines && time ./gradlew testDebugUnitTest --rerun -q); (cd compose && ./gradlew testDebugUnitTest --rerun -q)
 python3 .claude/skills/review-test/timings.py      # время: модули, долгие классы и тесты, у предела 5 s
 python3 .claude/skills/review-test/scan.py [область] # без проверки, несколько Act, логика, имена, мёртвое, код для тестов

@@ -16,7 +16,7 @@ argument-hint: "[coroutines|compose] <уроки: 7-9 | модуль 2>"
 ## 1. Выгрузить уроки текстом
 Читатели читают не Kotlin, а то, что видит ученик: карточки, описания и код опытов, «проверь себя», лог опыта.
 ```bash
-export JAVA_HOME="$HOME/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+source tools/env.sh                                  # JAVA_HOME
 cd coroutines
 LESSON_TEXT_DIR=<scratchpad>/lessons LESSON_LOG=<NN-MM> ./gradlew :lessons:testDebugUnitTest --tests '*LessonTextTest*' --rerun
 ```
