@@ -57,7 +57,7 @@ class ThreadsExperimentsTest {
     }
 
     private companion object {
-        // ANR вживую — 12s сна на главном потоке; запас — на занятый эмулятором CPU, ждём только пока опыт идёт
+        // ANR вживую — 8s сна на главном потоке; запас — на занятый эмулятором CPU, ждём только пока опыт идёт
         const val MAX_MS = 60_000L
         const val POLL_MS = 20L
     }

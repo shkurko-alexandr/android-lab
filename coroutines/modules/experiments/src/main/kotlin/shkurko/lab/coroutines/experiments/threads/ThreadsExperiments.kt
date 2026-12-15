@@ -33,14 +33,14 @@ val threadsExperiments = ExperimentTopic("threads") {
                 id = "anr",
                 title = "ANR вживую",
                 description = "Проверим, как система поступает с приложением, которое не отвечает. main уснёт на " +
-                    "12s. Запусти, сразу коснись заголовка и жди; появится диалог — выбери \"Подождать\".\n" +
+                    "8s. Запусти, сразу коснись заголовка и жди; появится диалог — выбери \"Подождать\".\n" +
                     "Предскажи: через сколько секунд система вмешается и что предложит?",
-                timeline = Timeline(mainPulse = true, startWindow = 13.seconds, lanes = TimelineLanes.THREADS),
+                timeline = Timeline(mainPulse = true, startWindow = 9.seconds, lanes = TimelineLanes.THREADS),
                 logThreads = true,
                 plainThreads = true,
             ) {
                 logPlain("main засыпает — коснись заголовка")
-                threadBusy("Thread.sleep(12000)") { Thread.sleep(12_000) }
+                threadBusy("Thread.sleep(8000)") { Thread.sleep(8_000) }
                 logPlain("проснулся: касания снова обрабатываются")
             },
 
