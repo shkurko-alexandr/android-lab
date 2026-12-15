@@ -12,11 +12,6 @@ import shkurko.lab.coroutines.lessons.content.Course.where
 class LessonConceptsTest {
 
     @Test
-    fun lessonsAreNumberedInARowFromOne() {
-        assertEquals((1..Course.lessons.size).toList(), Course.lessons.map { it.number }, "уроки — подряд с первого")
-    }
-
-    @Test
     fun everyConceptIsIntroducedByExactlyOneLesson() {
         val byConcept = Course.lessons.flatMap { lesson -> lesson.introduces.map { it to lesson.number } }
             .groupBy({ it.first }, { it.second })

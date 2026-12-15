@@ -46,7 +46,7 @@ playground/              консольные примеры к темам оп�
 - `docs/LEARNER.md` — что ученик знает на входе; `docs/LESSONS_PLAN.md` — план, каркас модулей и решения владельца
   (большой: читать раздел своего модуля); `docs/reviews/` — история проходов модулей 3–7, для работы не нужна.
 - `docs/LESSON_CLAIMS.md`, `docs/LESSON_GRAPH.md` и `docs/EXPERIMENT_TOPICS.md` собираются из кода, руками не править:
-  `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*DocTest*' --rerun`.
+  `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*CourseDocTest*' --rerun`.
 - Проверки: `LessonPlanTest`, `LessonConceptsTest`, `LessonMethodTest`, `LessonClaimsTest`; урок, не приведённый
   к методике, записан долгом в тесте (`MethodDebt`, `ClaimsDebt`) — исправил урок, вычеркни его номер.
 - Текст урока, как его видит ученик, и два чтения — skill `content-review`.

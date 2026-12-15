@@ -3,7 +3,7 @@ package shkurko.lab.coroutines.lessons.content
 import shkurko.lab.coroutines.lessons.content.Course.lessonOf
 import shkurko.lab.coroutines.lessons.model.Concept
 
-/** docs/LESSON_GRAPH.md — граф курса из словаря понятий и уроков; сверяет `LessonGraphDocTest`. */
+/** docs/LESSON_GRAPH.md — граф курса из словаря понятий и уроков; сверяет `CourseDocTest`. */
 object LessonGraphDoc {
     const val CONTEXT_MODULE = 3
 
@@ -11,10 +11,10 @@ object LessonGraphDoc {
         appendLine("# Граф уроков Coroutines Lab")
         appendLine()
         appendLine(
-            "Генерирует `LessonGraphDocTest` из `Concepts.kt` и уроков — руками не править.",
+            "Генерирует `CourseDocTest` из `Concepts.kt` и уроков — руками не править.",
         )
         appendLine(
-            "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.",
+            "Обновить: `$UPDATE_COMMAND`.",
         )
         appendLine("Правила — `docs/product/content/LESSONS.md`.")
         appendLine()

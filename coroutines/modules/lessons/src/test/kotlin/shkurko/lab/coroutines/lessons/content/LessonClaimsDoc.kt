@@ -6,7 +6,7 @@ import shkurko.lab.coroutines.lessons.model.LessonStep
 import shkurko.lab.coroutines.lessons.model.StepRole
 import shkurko.lab.coroutines.lessons.model.role
 
-/** docs/LESSON_CLAIMS.md — таблицы «утверждение × роль» из уроков; сверяет `LessonClaimsDocTest`. */
+/** docs/LESSON_CLAIMS.md — таблицы «утверждение × роль» из уроков; сверяет `CourseDocTest`. */
 object LessonClaimsDoc {
     private val roles = listOf(StepRole.Explanation, StepRole.Show, StepRole.Transfer)
     private const val UNMARKED =
@@ -15,9 +15,9 @@ object LessonClaimsDoc {
     fun render(): String = buildString {
         appendLine("# Утверждения уроков Coroutines Lab")
         appendLine()
-        appendLine("Генерирует `LessonClaimsDocTest` из уроков (`claims` урока, `serves` шага) — руками не править.")
+        appendLine("Генерирует `CourseDocTest` из уроков (`claims` урока, `serves` шага) — руками не править.")
         appendLine(
-            "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonClaimsDocTest*' --rerun`.",
+            "Обновить: `$UPDATE_COMMAND`.",
         )
         appendLine("Правила таблицы — `docs/product/content/METHOD.md`, раздел 2; проверяет `LessonClaimsTest`.")
         appendLine("`N.M` — шаг M урока N; «—» — пусто.")

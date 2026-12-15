@@ -4,7 +4,7 @@ import java.io.File
 import shkurko.lab.coroutines.core.codeextractor.ExperimentCode
 import shkurko.lab.coroutines.lessons.model.LessonStep
 
-/** docs/EXPERIMENT_TOPICS.md — папки `:experiments` и уроки, где стоят их опыты; сверяет `ExperimentTopicsDocTest`. */
+/** docs/EXPERIMENT_TOPICS.md — папки `:experiments` и уроки, где стоят их опыты; сверяет `CourseDocTest`. */
 object ExperimentTopicsDoc {
     private val root = File("../experiments/src/main/kotlin/shkurko/lab/coroutines/experiments")
 
@@ -21,9 +21,9 @@ object ExperimentTopicsDoc {
 
         appendLine("# Темы опытов Coroutines Lab")
         appendLine()
-        appendLine("Генерирует `ExperimentTopicsDocTest` из уроков и папок `:experiments` — руками не править.")
+        appendLine("Генерирует `CourseDocTest` из уроков и папок `:experiments` — руками не править.")
         appendLine(
-            "Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*ExperimentTopicsDocTest*' --rerun`.",
+            "Обновить: `$UPDATE_COMMAND`.",
         )
         appendLine("Порядок — по первому уроку, где встречается опыт темы.")
         appendLine()

@@ -1,7 +1,7 @@
 # Темы опытов Coroutines Lab
 
-Генерирует `ExperimentTopicsDocTest` из уроков и папок `:experiments` — руками не править.
-Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*ExperimentTopicsDocTest*' --rerun`.
+Генерирует `CourseDocTest` из уроков и папок `:experiments` — руками не править.
+Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*CourseDocTest*' --rerun`.
 Порядок — по первому уроку, где встречается опыт темы.
 
 | Папка | О чём | Уроки | Опытов в уроках |

@@ -1,7 +1,7 @@
 # Утверждения уроков Coroutines Lab
 
-Генерирует `LessonClaimsDocTest` из уроков (`claims` урока, `serves` шага) — руками не править.
-Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonClaimsDocTest*' --rerun`.
+Генерирует `CourseDocTest` из уроков (`claims` урока, `serves` шага) — руками не править.
+Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*CourseDocTest*' --rerun`.
 Правила таблицы — `docs/product/content/METHOD.md`, раздел 2; проверяет `LessonClaimsTest`.
 `N.M` — шаг M урока N; «—» — пусто.
 

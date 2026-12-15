@@ -49,8 +49,8 @@ class LessonPlanTest {
     }
 
     @Test
-    fun lessonsGoInOrderWithUniqueIds() {
-        assertEquals(lessons.map { it.number }.sorted(), lessons.map { it.number }, "уроки не по порядку")
+    fun lessonsAreNumberedInARowFromOneWithUniqueIds() {
+        assertEquals((1..lessons.size).toList(), lessons.map { it.number }, "уроки — подряд с первого")
         assertEquals(lessons.map { it.id }.distinct(), lessons.map { it.id }, "код урока повторяется")
     }
 
@@ -72,10 +72,9 @@ class LessonPlanTest {
     }
 
     @Test
-    fun modulesGoFromZeroAndKeepLessonsInOrder() {
+    fun modulesGoFromZeroAndAreNotEmpty() {
         assertEquals(lessonModules.indices.toList(), lessonModules.map { it.number }, "модули — по порядку с нуля")
         assertTrue(lessonModules.none { it.lessons.isEmpty() }, "пустой модуль")
-        assertEquals((1..lessons.size).toList(), lessons.map { it.number }, "уроки — сквозь модули, с 1 подряд")
     }
 
     private companion object {

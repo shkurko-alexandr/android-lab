@@ -1,7 +1,7 @@
 # Граф уроков Coroutines Lab
 
-Генерирует `LessonGraphDocTest` из `Concepts.kt` и уроков — руками не править.
-Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*LessonGraphDocTest*' --rerun`.
+Генерирует `CourseDocTest` из `Concepts.kt` и уроков — руками не править.
+Обновить: `UPDATE_DOCS=1 ./gradlew :lessons:testDebugUnitTest --tests '*CourseDocTest*' --rerun`.
 Правила — `docs/product/content/LESSONS.md`.
 
 ## Уроки
