@@ -62,6 +62,8 @@ internal fun LabShell(
         val feedback = rememberShellFeedback(services)
         // Приложение ушло в фон — отправляем все черновики: процесс могут выгрузить, а живут они в памяти
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) { feedback.sendAll() }
+        // Вернулись — досылаем: в фоне Android замораживает приложение, и отправка могла оборваться
+        LifecycleEventEffect(Lifecycle.Event.ON_START) { services.sendFeedbackNow() }
         // Имя спрашиваем один раз — при первом запуске
         var askName by rememberSaveable { mutableStateOf(!services.feedbackUser.nameAsked) }
         val scope = remember(nav, services, feedback) {

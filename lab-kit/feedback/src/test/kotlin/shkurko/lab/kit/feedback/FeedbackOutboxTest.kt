@@ -23,7 +23,7 @@ class FeedbackOutboxTest {
     fun offlineFeedbackStaysQueuedAndIsSentWhenOnline() = runTest {
         var online = false
         val sent = mutableListOf<Feedback>()
-        val outbox = FeedbackOutbox(FeedbackStore(dir)) { f -> online.also { if (it) sent += f } }
+        val outbox = FeedbackOutbox(FeedbackStore(dir)) { batch -> online.also { if (it) sent += batch } }
 
         outbox.submit(feedback("a"))
         assertEquals(1, outbox.outbox.value.size)
@@ -39,9 +39,9 @@ class FeedbackOutboxTest {
         val sent = mutableListOf<Feedback>()
         val store = FeedbackStore(dir).apply { add(feedback("a")) }
         // IO — на часах теста: на настоящем IO advanceUntilIdle не ждёт файлов, и под нагрузкой проверка опережает отправку
-        val outbox = FeedbackOutbox(store, StandardTestDispatcher(testScheduler)) { f ->
+        val outbox = FeedbackOutbox(store, StandardTestDispatcher(testScheduler)) { batch ->
             kotlinx.coroutines.delay(100) // медленная сеть
-            sent += f
+            sent += batch
             true
         }
         launch { outbox.flush() }
@@ -65,13 +65,29 @@ class FeedbackOutboxTest {
     }
 
     @Test
-    fun failureInTheMiddleKeepsTheRestQueued() = runTest {
+    fun queueIsSentInBatchesInOrder() = runTest {
+        val count = FeedbackOutbox.BATCH_SIZE + 1
+        val batches = mutableListOf<List<String>>()
+        val outbox = FeedbackOutbox(FeedbackStore(dir).apply { repeat(count) { add(feedback("$it")) } }) { batch ->
+            batches += batch.map { it.comment }
+            true
+        }
+        outbox.flush()
+        assertEquals(listOf(FeedbackOutbox.BATCH_SIZE, 1), batches.map { it.size })
+        assertEquals((0 until count).map { "$it" }, batches.flatten())
+        assertEquals(0, outbox.outbox.value.size)
+    }
+
+    @Test
+    fun failedBatchStopsSendingAndStaysQueued() = runTest {
+        val count = FeedbackOutbox.BATCH_SIZE * 2 + 1
         var calls = 0
-        val outbox = FeedbackOutbox(FeedbackStore(dir).apply { listOf("a", "b", "c").forEach { add(feedback(it)) } }) {
+        val outbox = FeedbackOutbox(FeedbackStore(dir).apply { repeat(count) { add(feedback("$it")) } }) {
             ++calls <= 1
         }
         outbox.flush()
-        assertEquals(listOf("b", "c"), outbox.outbox.value.map { it.comment })
+        assertEquals(2, calls) // третью пачку после неудачи не шлём
+        assertEquals((FeedbackOutbox.BATCH_SIZE until count).map { "$it" }, outbox.outbox.value.map { it.comment })
         assertEquals(SendStatus.Failed, outbox.status.value)
     }
 

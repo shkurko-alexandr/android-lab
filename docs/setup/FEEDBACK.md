@@ -27,7 +27,13 @@
 
 ## Код Apps Script
 
-**Два листа: `inbox` и `archive`.** Скрипт пишет каждый отзыв на `inbox` — там всегда только неразобранное.
+**Два листа: `inbox` и `archive`.** Скрипт пишет отзывы на `inbox` — там всегда только неразобранное.
+Приложение шлёт очередь пачкой (`_action=batch`): `_rows` — JSON-массив строк, каждая — значения в порядке `_columns`.
+Скрипт отвечает `batch:N` — сколько строк получил; другой ответ приложение считает неудачей и пачку оставляет в очереди.
+Строку, которая уже есть на `inbox` (тот же `timestamp|installId`), скрипт пропускает: ответ мог потеряться после
+записи, и повтор не даст дубля. Сборки до пачек шлют по отзыву без `_action` — скрипт принимает и их.
+**Скрипт обновить в обеих таблицах до установки сборки с пачками**: старый скрипт на пачку пишет пустую строку
+и отвечает `ok`, очередь не уходит.
 Вид отзыва (`kind`) и версия — колонки, а не листы. После разбора `read_feedback.py --archive` переносит
 показанные строки на `archive` (служебное поле `_action=archive`, ключи строк — `timestamp|installId`).
 Значения пишутся по заголовкам, а не по порядку; поле без столбца скрипт добавит справа — новое поле отзыва
@@ -43,9 +49,10 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const p = e.parameter;
-    if (p._action === 'archive') return text(archive(JSON.parse(p.keys || '[]')));
     // порядок колонок присылает приложение (_columns): в e.parameter порядок полей теряется
     const order = String(p._columns || '').split(',').filter(k => k);
+    if (p._action === 'archive') return text(archive(JSON.parse(p.keys || '[]')));
+    if (p._action === 'batch') return text(batch(order, JSON.parse(p._rows || '[]')));
     const fields = order.concat(Object.keys(p).filter(k => order.indexOf(k) < 0)).filter(k => k.charAt(0) !== '_');
     append(sheet(INBOX, 0), [p], fields);
     return text('ok');
@@ -54,13 +61,28 @@ function doPost(e) {
   }
 }
 
+/** Пачка отзывов: строки — массивы значений в порядке columns. Уже записанное пропускаем. Ответ — сколько получено. */
+function batch(columns, rows) {
+  const inbox = sheet(INBOX, 0);
+  const seen = new Set(read(inbox).rows.map(key));
+  const fresh = rows
+    .map(v => columns.reduce((row, c, i) => { row[c] = v[i]; return row; }, {}))
+    .filter(row => !seen.has(key(row)));
+  append(inbox, fresh, columns);
+  return 'batch:' + rows.length;
+}
+
+function key(row) {
+  return row.timestamp + '|' + row.installId;
+}
+
 /** Перенести строки inbox с ключами keys («timestamp|installId») на archive. Ответ — сколько перенесено. */
 function archive(keys) {
   const inbox = sheet(INBOX, 0);
   const table = read(inbox);
   const wanted = new Set(keys);
   const picked = [];
-  table.rows.forEach((row, i) => { if (wanted.has(row.timestamp + '|' + row.installId)) picked.push(i); });
+  table.rows.forEach((row, i) => { if (wanted.has(key(row))) picked.push(i); });
   // сначала копия, потом удаление: сбой посередине даст дубль в архиве, а не потерю отзыва
   append(sheet(ARCHIVE), picked.map(i => table.rows[i]), table.header);
   // удаляем снизу вверх подряд идущими кусками: номера строк выше не сдвигаются

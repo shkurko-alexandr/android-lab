@@ -67,7 +67,7 @@ class FeedbackStoreTest {
         FeedbackStore(dir).apply {
             add(a)
             add(b)
-            markSent(a)
+            markSent(listOf(a))
         }
         val restarted = FeedbackStore(dir).apply { load() }
         assertEquals(listOf(a, b), restarted.history.value)

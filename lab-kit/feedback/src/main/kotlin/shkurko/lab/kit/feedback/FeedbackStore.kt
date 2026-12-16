@@ -47,9 +47,9 @@ class FeedbackStore(dir: File) {
     }
 
     /** Убрать из очереди то, что дошло до таблицы. */
-    internal fun markSent(sent: Feedback) {
+    internal fun markSent(sent: List<Feedback>) {
         load()
-        outbox.update { it - sent }
+        outbox.update { it - sent.toSet() }
         write(outboxFile, outbox.value)
     }
 

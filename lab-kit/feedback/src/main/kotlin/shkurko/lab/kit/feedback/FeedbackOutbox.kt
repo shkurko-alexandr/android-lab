@@ -49,8 +49,8 @@ class FeedbackOutbox(
     }
 
     /**
-     * Отправить очередь по порядку. Первая неудача — стоп: сети нет, попробуем в следующий раз
-     * (новый отзыв, запуск, появилась сеть, «Отправить сейчас»).
+     * Отправить очередь пачками по [BATCH_SIZE], по порядку. Первая неудача — стоп: сети нет, попробуем в следующий раз
+     * (новый отзыв, запуск, возврат в приложение, появилась сеть, «Отправить сейчас»).
      */
     suspend fun flush() {
         val sender = sender ?: return
@@ -60,17 +60,22 @@ class FeedbackOutbox(
             status.value = SendStatus.Sending
             var failed = false
             try {
-                for (feedback in store.outbox.value) {
-                    if (!sender.send(feedback)) {
+                for (batch in store.outbox.value.chunked(BATCH_SIZE)) {
+                    if (!sender.send(batch)) {
                         failed = true
                         break
                     }
-                    withContext(io) { store.markSent(feedback) }
+                    withContext(io) { store.markSent(batch) }
                 }
             } finally {
                 status.value = if (failed) SendStatus.Failed else SendStatus.Idle
             }
         }
+    }
+
+    companion object {
+        /** Отзывов в одном запросе: со снимками текста карточек это десятки килобайт, запрос не затягивается. */
+        const val BATCH_SIZE = 20
     }
 }
 

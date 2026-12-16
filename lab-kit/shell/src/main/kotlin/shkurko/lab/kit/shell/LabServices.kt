@@ -68,7 +68,7 @@ class LabServices(private val app: Application, val buildInfo: LabBuildInfo) {
         NetworkWatcher { sendFeedbackNow() }.start(app)
     }
 
-    /** Отправить очередь отзывов в scope приложения: «Отправить сейчас» на главном и появление сети. */
+    /** Отправить очередь отзывов в scope приложения: «Отправить сейчас» на главном, появление сети, возврат в приложение. */
     internal fun sendFeedbackNow() {
         appScope.launch(CoroutineName("feedback-flush")) { feedback.flush() }
     }

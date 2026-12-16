@@ -16,6 +16,7 @@ dependencies {
     api(project(":design-system"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json) // пачка отзывов уходит JSON-массивом
 
     testImplementation(libs.kotlinx.coroutines.test)
 
